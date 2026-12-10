@@ -1,0 +1,190 @@
+// Cardfold-Prototyp in Rust + Slint: Tresor entsperren, Karten zeichnen, messen.
+import { Button, LineEdit, ScrollView } from "std-widgets.slint";
+import "fonts/Kredit.otf";
+import "fonts/Manrope-Variable.ttf";
+
+// Verlauf: Winkel und drei Farben (Anfang, Mitte, Ende)
+export struct Grad { angle: float, c0: color, c1: color, c2: color }
+
+export struct CardData {
+    title: string,
+    base: Grad,
+    s1-path: string, s1-fill: Grad, s1-opacity: float,
+    s2-path: string, s2-fill: Grad, s2-opacity: float,
+    finish: int,             // 0 matt, 1 Glanz, 2 Metall, 3 Hologramm
+    text-color: color,
+    shadow-color: color,
+    embossed: bool,
+    number: string,
+    holder: string,
+    expiry: string,
+    cvv: string,
+    revealed: bool,
+    chip: int,               // 0 gold, 1 silber, 2 keiner
+    issuer: string,          // Wortmarke, wenn kein Banklogo
+    bank-logo: image, has-bank-logo: bool,
+    net-logo: image, has-net-logo: bool,
+    network: string,
+}
+
+component EmbossedText {
+    in property <string> text;
+    in property <length> size;
+    in property <color> ink;
+    in property <color> shadow;
+    in property <bool> embossed;
+    in property <length> u;
+    if embossed: Text {
+        x: 0.18 * u; y: 0.18 * u;
+        text: root.text; font-family: "Kredit"; font-size: root.size; color: root.shadow;
+    }
+    if embossed: Text {
+        x: -0.10 * u; y: -0.10 * u;
+        text: root.text; font-family: "Kredit"; font-size: root.size; color: #ffffff60;
+    }
+    Text {
+        x: 0; y: 0;
+        text: root.text;
+        font-family: embossed ? "Kredit" : "Manrope";
+        font-weight: embossed ? 400 : 600;
+        font-size: root.size; color: root.ink;
+        letter-spacing: embossed ? 0.25 * u : 0.15 * u;
+    }
+}
+
+component Card inherits Rectangle {
+    in property <CardData> d;
+    pure function g(x: Grad) -> brush {
+        return @linear-gradient(x.angle * 1deg, x.c0 0%, x.c1 50%, x.c2 100%);
+    }
+    callback clicked();
+    // 1 mm in Pixeln (Kartenbreite 85,6 mm)
+    property <length> u: self.width / 85.6;
+    height: self.width * 53.98 / 85.6;
+    border-radius: 3.18 * u;
+    clip: true;
+    background: g(d.base);
+    drop-shadow-blur: 6px; drop-shadow-color: #0005; drop-shadow-offset-y: 2px;
+
+    if d.s1-path != "": Path {
+        width: parent.width; height: parent.height;
+        viewbox-width: 85.6; viewbox-height: 53.98;
+        commands: d.s1-path; fill: g(d.s1-fill); opacity: d.s1-opacity;
+    }
+    if d.s2-path != "": Path {
+        width: parent.width; height: parent.height;
+        viewbox-width: 85.6; viewbox-height: 53.98;
+        commands: d.s2-path; fill: g(d.s2-fill); opacity: d.s2-opacity;
+    }
+    // Oberfläche (Glanz, Metall, Hologramm)
+    if d.finish == 1: Rectangle { background: @linear-gradient(135deg, #ffffff59 0%, #ffffff00 45%, #ffffff00 100%); }
+    if d.finish == 2: Rectangle { background: @linear-gradient(110deg, #ffffff00 0%, #ffffff40 30%, #ffffff00 50%, #ffffff33 72%, #ffffff00 100%); }
+    if d.finish == 3: Rectangle { background: @linear-gradient(120deg, #ff6ec730 0%, #70e1ff30 30%, #a0ff8c30 55%, #ffe66e30 80%, #c88cff30 100%); }
+
+    // Banklogo oder Wortmarke oben links
+    if d.has-bank-logo: Image {
+        x: 5 * u; y: 4.2 * u; width: 26 * u; height: 8 * u;
+        source: d.bank-logo; image-fit: contain; horizontal-alignment: left;
+    }
+    if !d.has-bank-logo: Text {
+        x: 5 * u; y: 4.2 * u;
+        text: d.issuer; font-family: "Manrope"; font-weight: 700; font-size: 3.6 * u; color: d.text-color;
+    }
+    // Chip
+    if d.chip < 2: Rectangle {
+        x: 9.5 * u; y: 18.5 * u; width: 11 * u; height: 8.5 * u; border-radius: 1.3 * u;
+        background: d.chip == 0 ? @linear-gradient(135deg, #f6e3a6 0%, #c99a3e 55%, #f0d58a 100%)
+                                : @linear-gradient(135deg, #f4f5f7 0%, #a9aeb6 55%, #e6e8eb 100%);
+        Rectangle { y: parent.height / 2; height: 0.25 * u; background: #0003; }
+        Rectangle { x: parent.width * 0.42; width: 0.25 * u; background: #0003; }
+    }
+    // Nummer, Inhaber, Ablauf
+    EmbossedText {
+        x: 6 * u; y: 29.5 * u;
+        text: d.number; size: (d.embossed ? 4.6 : 3.9) * u; u: u;
+        ink: d.text-color; shadow: d.shadow-color; embossed: d.embossed;
+    }
+    Text { x: 47 * u; y: 37 * u; text: "GÜLTIG\nBIS"; font-size: 1.3 * u; color: d.text-color; font-family: "Manrope"; }
+    EmbossedText {
+        x: 52 * u; y: 37.2 * u;
+        text: d.expiry; size: (d.embossed ? 3.4 : 3.0) * u; u: u;
+        ink: d.text-color; shadow: d.shadow-color; embossed: d.embossed;
+    }
+    EmbossedText {
+        x: 6 * u; y: 44.5 * u;
+        text: d.holder; size: (d.embossed ? 3.5 : 3.0) * u; u: u;
+        ink: d.text-color; shadow: d.shadow-color; embossed: d.embossed;
+    }
+    if d.revealed: Text {
+        x: 6 * u; y: 37.4 * u;
+        text: "CVV " + d.cvv; font-family: "Manrope"; font-weight: 700; font-size: 2.8 * u; color: d.text-color;
+    }
+    // Netzlogo unten rechts
+    if d.has-net-logo: Image {
+        x: parent.width - 5.5 * u - 20 * u; y: parent.height - 4.2 * u - 10 * u;
+        width: 20 * u; height: 10 * u;
+        source: d.net-logo; image-fit: contain; horizontal-alignment: right; vertical-alignment: bottom;
+    }
+    if !d.has-net-logo: Text {
+        x: parent.width - 25 * u; y: parent.height - 9 * u; width: 19.5 * u;
+        horizontal-alignment: right;
+        text: d.network; font-family: "Manrope"; font-weight: 800; font-size: 3.2 * u; color: d.text-color;
+    }
+    TouchArea { clicked => { root.clicked(); } mouse-cursor: pointer; }
+}
+
+export component AppWindow inherits Window {
+    title: "Cardfold (Rust-Prototyp)";
+    preferred-width: 900px; preferred-height: 700px;
+    background: #1d2427;
+    default-font-family: "Manrope";
+
+    in-out property <bool> unlocked: false;
+    in-out property <bool> busy: false;
+    in-out property <string> status: "";
+    in-out property <string> vault-name: "";
+    in property <[CardData]> cards;
+    callback unlock(string);
+    callback toggle(int);
+
+    if !unlocked: VerticalLayout {
+        alignment: center;
+        HorizontalLayout {
+            alignment: center;
+            VerticalLayout {
+                width: 340px; spacing: 12px;
+                Text { text: "Cardfold"; font-size: 30px; font-weight: 800; color: #e8f1ef; horizontal-alignment: center; }
+                Text { text: root.vault-name; color: #9fb4b1; horizontal-alignment: center; }
+                pw := LineEdit {
+                    input-type: password; placeholder-text: "Hauptpasswort";
+                    enabled: !root.busy;
+                    accepted => { root.unlock(self.text); }
+                }
+                Button {
+                    text: root.busy ? "Entsperre …" : "Entsperren";
+                    enabled: !root.busy; primary: true;
+                    clicked => { root.unlock(pw.text); }
+                }
+                Text { text: root.status; color: #f0b9a8; horizontal-alignment: center; wrap: word-wrap; }
+            }
+        }
+    }
+
+    if unlocked: VerticalLayout {
+        padding: 16px; spacing: 10px;
+        Text { text: root.vault-name + " · " + root.cards.length + " Karten · Klick zeigt Nummer und CVV"; color: #e8f1ef; font-size: 16px; font-weight: 700; }
+        ScrollView {
+            property <int> cols: max(1, floor((self.visible-width - 16px) / 380px));
+            property <length> cw: (self.visible-width - 16px) / cols - 16px;
+            content-height: ceil(root.cards.length / cols) * (cw * 53.98 / 85.6 + 16px) + 16px;
+            for c[i] in root.cards: Card {
+                x: 8px + mod(i, cols) * (cw + 16px);
+                y: 8px + floor(i / cols) * (cw * 53.98 / 85.6 + 16px);
+                width: cw;
+                d: c;
+                clicked => { root.toggle(i); }
+            }
+        }
+        Text { text: root.status; color: #9fb4b1; font-size: 12px; }
+    }
+}

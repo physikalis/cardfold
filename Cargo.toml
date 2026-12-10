@@ -1,0 +1,18 @@
+[package]
+name = "cardfold-rs"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+keepass = "0.18"
+serde_json = "1.0.157"
+slint = { version = "1.19", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software", "image-default-formats", "accessibility"] }
+
+[build-dependencies]
+slint-build = "1.19"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+opt-level = 3
