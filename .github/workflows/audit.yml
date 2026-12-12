@@ -1,0 +1,40 @@
+# Sicherheitsprüfung gegen die RustSec-Datenbank (bekannte Lücken, nicht mehr gepflegte Crates).
+# Der Bericht landet immer im Branch „audit-bericht“; Claude liest ihn lokal per git fetch.
+name: cargo audit
+on:
+  schedule: [{ cron: "0 3 * * *" }]   # täglich 03:00 UTC
+  push: { paths: ["**/Cargo.lock", ".github/workflows/audit.yml"] }
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: cargo-audit installieren
+        run: cargo install cargo-audit --locked
+      - name: Prüfen
+        run: |
+          mkdir -p bericht
+          status=0
+          for lock in Cargo.lock android/rust/Cargo.lock web/Cargo.lock; do
+            echo "== $lock" >> bericht/audit.txt
+            cargo audit --file "$lock" --json > "bericht/$(echo $lock | tr / _).json" || status=1
+            cargo audit --file "$lock" >> bericht/audit.txt 2>&1 || true
+          done
+          echo "status=$status" >> "$GITHUB_ENV"
+          date -u +"%Y-%m-%dT%H:%MZ" > bericht/zeit.txt
+          echo "$status" > bericht/befund.txt
+      - name: Bericht in Branch audit-bericht schreiben
+        run: |
+          git config user.name "audit-bot"
+          git config user.email "audit-bot@users.noreply.github.com"
+          git checkout --orphan audit-bericht
+          git rm -rf --cached . > /dev/null
+          git add bericht
+          git commit -m "cargo audit $(cat bericht/zeit.txt) befund=$(cat bericht/befund.txt)"
+          git push -f origin audit-bericht
+      - name: Fehlschlagen bei Befund (Mail von GitHub)
+        if: env.status != '0'
+        run: exit 1
