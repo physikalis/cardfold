@@ -72,7 +72,7 @@ fn main() {
         if dir.join("aendern").exists() {
             let _ = std::fs::remove_file(dir.join("aendern"));
             let (live, _) = v.entries();
-            if let Some(mut a) = live.into_iter().find(|x| x.title == "American Express") {
+            if let Some(mut a) = live.into_iter().find(|x| x.title.starts_with("American Express")) {
                 let note = format!("am Laptop geändert {}", chrono::Local::now().format("%H:%M:%S"));
                 a.set("Notes", &note);
                 v.upsert(&a).unwrap();

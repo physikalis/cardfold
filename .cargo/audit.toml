@@ -1,0 +1,8 @@
+# Geprüfte Befunde von cargo audit. Jeder Eintrag mit Begründung und Datum; neue Befunde schlagen weiter Alarm.
+[advisories]
+ignore = [
+  # 12.12.2026 – curve25519-dalek 4.1.3 (über spake2 0.4 und snow 0.9): Rechenfehler nur im AVX-512-Backend.
+  # Das wird bei 4.x nur mit Nightly-Rust gebaut; Cardfold baut mit stable, Android läuft auf ARM. Nicht betroffen.
+  # Erledigt sich, sobald snow 0.10 (dalek 5.1) und eine spake2-Version mit dalek >= 5.1 übernommen sind.
+  "RUSTSEC-2026-0620",
+]

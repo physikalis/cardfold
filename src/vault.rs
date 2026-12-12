@@ -69,6 +69,13 @@ fn canon_entry(e: &mut keepass::db::Entry) -> bool {
     if e.autotype.as_ref().is_some_and(|a| a.enabled && a.default_sequence.is_none() && a.associations.is_empty()
         && a.data_transfer_obfuscation == keepass::db::DataTransferObfuscation::None) { e.autotype = None; ch = true; }
     if e.custom_data.remove("_LAST_MODIFIED").is_some() { ch = true; }
+    // Die Bibliothek liest Werte wie „true“ als Base64 ein (Binary [b6 bb 9e]), im Speicher stehen sie als Text.
+    // Beides ergibt dasselbe XML; als Text vereinheitlicht, damit gleiche Stände gleich bleiben. Kein Speichergrund.
+    for item in e.custom_data.values_mut() {
+        if let Some(CustomDataValue::Binary(_)) = item.value {
+            item.value = cd_text(item.value.as_ref()).map(CustomDataValue::String);
+        }
+    }
     ch
 }
 
@@ -1091,6 +1098,92 @@ mod hist_diag {
             let mut u = t.clone(); u.dedup();
             println!("{:?}: {} Stände", e.fields.get("Title").map(|v| v.to_string()), t.len());
             assert_eq!(t.len(), u.len(), "doppelte Zeitpunkte bei {:?}", e.fields.get("Title").map(|v| v.to_string()));
+        }
+    }
+}
+
+#[cfg(test)]
+mod hist_diag2 {
+    use super::*;
+    fn dups(db: &Database) -> usize {
+        db.iter_all_entries().map(|e| {
+            let h = e.history.as_ref().map(|h| h.get_entries().clone()).unwrap_or_default();
+            let mut n = 0;
+            for i in 0..h.len() { for j in i + 1..h.len() { if same_version(&h[i], &h[j]) { n += 1; } } }
+            n
+        }).sum()
+    }
+    #[test]
+    fn binary_vs_text_favorite() {
+        let mut db = Database::with_config(DatabaseConfig::default());
+        let mut root = db.root_mut();
+        let mut e = root.add_entry();
+        e.fields.insert("Title".into(), Value::unprotected("X".to_string()));
+        let (mut a, mut b) = ((*e).clone(), (*e).clone());
+        drop(e); drop(root);
+        a.custom_data.insert(KEY_FAV.into(), CustomDataItem { value: Some(CustomDataValue::String("true".into())), last_modification_time: None });
+        b.custom_data.insert(KEY_FAV.into(), CustomDataItem { value: Some(CustomDataValue::Binary(vec![182, 187, 158])), last_modification_time: None });
+        assert!(!same_version(&a, &b));
+        canon_entry(&mut a); canon_entry(&mut b);
+        assert!(same_version(&a, &b));
+    }
+    /// Ablauf wie auf den Handys: Favorit/Text über upsert ändern, Datei speichern, Bytes beim anderen Gerät einmischen.
+    #[test]
+    fn phone_like_rounds() {
+        let dir = std::env::temp_dir().join(format!("cf-phone-rounds-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let (ap, bp) = (dir.join("a.kdbx"), dir.join("b.kdbx"));
+        let mut a = Vault::create(&ap, "pw", "T").unwrap();
+        let mut c = a.new_entry("credit_card");
+        c.title = "Discover".into();
+        a.upsert(&c).unwrap();
+        std::fs::copy(&ap, &bp).unwrap();
+        let mut b = Vault::open(&bp, "pw").unwrap();
+        for r in 0..12 {
+            let (src, dst, sp) = if r % 2 == 0 { (&mut a, &mut b, &ap) } else { (&mut b, &mut a, &bp) };
+            let (live, _) = src.entries();
+            let mut e = live.into_iter().find(|e| e.title == "Discover").unwrap();
+            e.favorite = !e.favorite;
+            if r % 3 == 0 { e.values.insert("Product".into(), format!("P{r}")); }
+            src.upsert(&e).unwrap();
+            let bytes = std::fs::read(sp).unwrap();
+            dst.merge_transfer(&bytes, "pw").unwrap();
+            for v in [&*src, &*dst] { assert_eq!(dups(&v.db), 0, "Runde {r}"); }
+        }
+        let fa = Database::open(&mut std::fs::File::open(&ap).unwrap(), DatabaseKey::new().with_password("pw")).unwrap();
+        let n = fa.iter_all_entries().map(|e| e.history.as_ref().map_or(0, |h| h.get_entries().len())).max().unwrap();
+        assert!(n <= 10, "Verlauf {n}");
+        assert_eq!(dups(&fa), 0);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+    /// Echte Handydateien: Redmi öffnen (räumt auf), Wiko-Stand hineinmischen, dann zurück.
+    #[test]
+    fn merge_real_files() {
+        let (Ok(r), Ok(w)) = (std::env::var("CARDFOLD_R"), std::env::var("CARDFOLD_W")) else { return };
+        let dir = std::env::temp_dir().join("cf-merge-test");
+        let _ = std::fs::create_dir_all(&dir);
+        let (rp, wp) = (dir.join("r.kdbx"), dir.join("w.kdbx"));
+        std::fs::copy(&r, &rp).unwrap(); std::fs::copy(&w, &wp).unwrap();
+        let raw = Database::open(&mut std::fs::File::open(&rp).unwrap(), DatabaseKey::new().with_password("test1234")).unwrap();
+        println!("Redmi roh: {} doppelte", dups(&raw));
+        for e in raw.iter_all_entries() {
+            let Some(h) = e.history.as_ref() else { continue };
+            if h.get_entries().len() < 10 { continue; }
+            println!("aktuell {:?} fav={:?}", e.times.last_modification, e.custom_data.get("cardfold.favorite").map(|c| format!("{:?}", c.value)));
+            for (i, x) in h.get_entries().iter().enumerate() {
+                println!("  [{i}] {:?} fav={:?} prod={:?} bank={:?}", x.times.last_modification, x.custom_data.get("cardfold.favorite").map(|c| format!("{:?}", c.value)), x.get("Product"), x.get("Bank"));
+            }
+        }
+        let mut rv = Vault::open(&rp, "test1234").unwrap();
+        println!("Redmi nach Öffnen: {} doppelte", dups(&rv.db));
+        let mut wv = Vault::open(&wp, "test1234").unwrap();
+        for runde in 0..3 {
+            let wb = std::fs::read(&wp).unwrap();
+            rv.merge_transfer(&wb, "test1234").unwrap();
+            let rb = std::fs::read(&rp).unwrap();
+            wv.merge_transfer(&rb, "test1234").unwrap();
+            let rd = Database::open(&mut std::fs::File::open(&rp).unwrap(), DatabaseKey::new().with_password("test1234")).unwrap();
+            println!("Runde {runde}: Redmi-Datei {} doppelte, Speicher {}, Wiko {}", dups(&rd), dups(&rv.db), dups(&wv.db));
         }
     }
 }
