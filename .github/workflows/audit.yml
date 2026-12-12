@@ -3,16 +3,23 @@
 name: cargo audit
 on:
   schedule: [{ cron: "0 3 * * *" }]   # täglich 03:00 UTC
-  push: { paths: ["**/Cargo.lock", ".github/workflows/audit.yml"] }
+  # Nur main: Dependabot-Zweige sollen den Bericht nicht überschreiben und keine Fehlermails auslösen.
+  push: { branches: [main], paths: ["**/Cargo.lock", ".cargo/audit.toml", ".github/workflows/audit.yml"] }
   workflow_dispatch:
 permissions:
   contents: write
+concurrency: { group: audit, cancel-in-progress: true }
 jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: cargo-audit aus dem Zwischenspeicher
+        id: cache
+        uses: actions/cache@v4
+        with: { path: ~/.cargo/bin/cargo-audit, key: cargo-audit-${{ runner.os }}-v1 }
       - name: cargo-audit installieren
+        if: steps.cache.outputs.cache-hit != 'true'
         run: cargo install cargo-audit --locked
       - name: Prüfen
         run: |
