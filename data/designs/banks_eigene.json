@@ -1,0 +1,505 @@
+{
+  "version": 1,
+  "country": "multi",
+  "banks": [
+    {
+      "id": "easybank",
+      "name": "easybank (Österreich)",
+      "country": "AT",
+      "bins": [],
+      "products": [
+        {
+          "product": "easy Debit Mastercard",
+          "network": "debit_mastercard",
+          "kind": "debit",
+          "basedOn": "base.matte-black",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.easybank.debit-mastercard",
+            "name": "easy Debit Mastercard",
+            "base": {
+              "colors": [
+                "#1C1C1E",
+                "#2A2A2D"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Schlichte dunkle Karte ohne zweite Form; Nummer und Ablaufdatum flach gedruckt auf der Vorderseite, Mastercard-Logo unten rechts.",
+          "sources": [
+            "https://www.easybank.at/",
+            "https://www.easybank.at/easybank/kreditkarten",
+            "https://www.easybank.at/easybank/services/debitkarte"
+          ]
+        },
+        {
+          "product": "easy metal card (Debit Mastercard)",
+          "network": "debit_mastercard",
+          "kind": "debit",
+          "basedOn": "base.matte-black",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.easybank.metal",
+            "name": "easy metal card (Debit Mastercard)",
+            "base": {
+              "colors": [
+                "#18181A",
+                "#2E2E31"
+              ],
+              "angle": 120
+            },
+            "shapes": [],
+            "pattern": {
+              "kind": "brushed",
+              "color": "#FFFFFF",
+              "opacity": 0.05,
+              "scale": 1.0
+            },
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#E6E6E6",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back"
+          },
+          "notes": "Limitierte Metall-Debitkarte; als dunkle, gebürstete Metalloberfläche mit gelaserter heller Schrift angenommen.",
+          "sources": [
+            "https://www.easybank.at/easybank/konto/metal"
+          ]
+        },
+        {
+          "product": "easy kreditkarte",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.matte-black",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.easybank.easy-kreditkarte",
+            "name": "easy kreditkarte",
+            "base": {
+              "colors": [
+                "#202022",
+                "#35353A"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Standard-Kreditkarte im dunklen easybank-Look, ohne Muster; Logo oben links.",
+          "sources": [
+            "https://www.easybank.at/",
+            "https://www.easybank.at/easybank/kreditkarten",
+            "https://www.easybank.at/easybank/services/debitkarte"
+          ]
+        },
+        {
+          "product": "easy kreditkarte gold",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.metal-gold",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.easybank.easy-kreditkarte-gold",
+            "name": "easy kreditkarte gold",
+            "base": {
+              "colors": [
+                "#B8913A",
+                "#E3C77A",
+                "#A67C2E"
+              ],
+              "angle": 120
+            },
+            "shapes": [],
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#1E1E1E",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Goldfarbene Karte mit metallischem Verlauf, dunkle Schrift.",
+          "sources": [
+            "https://www.easybank.at/",
+            "https://www.easybank.at/easybank/kreditkarten",
+            "https://www.easybank.at/easybank/services/debitkarte"
+          ]
+        },
+        {
+          "product": "Studentenkreditkarte",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.matte-black",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.easybank.studentenkreditkarte",
+            "name": "Studentenkreditkarte",
+            "base": {
+              "colors": [
+                "#202022",
+                "#35353A"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Vermutlich gleiche Gestaltung wie die easy kreditkarte.",
+          "sources": [
+            "https://www.easybank.at/",
+            "https://www.easybank.at/easybank/kreditkarten",
+            "https://www.easybank.at/easybank/services/debitkarte"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "easybank-de",
+      "name": "easybank (Deutschland, ehem. Barclays)",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "easybank Visa",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.matte-black",
+          "generation": "current",
+          "confidence": "medium",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.easybank-de.visa",
+            "name": "easybank Visa",
+            "base": {
+              "colors": [
+                "#141414",
+                "#232323"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#C9CBCE",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back"
+          },
+          "notes": "Seit 02/2026: schlichte schwarze Karte aus recyceltem Kunststoff, kein Grün; Visa-Logo silbern auf der Rückseite, easybank-Schriftzug dezent vorn.",
+          "sources": [
+            "https://vielfliegertreff.de/forum/threads/easybank-visa-kreditkarte.165865/post-4501004",
+            "https://kreditkarte.check24.de/karten/easybank-platinum/",
+            "https://www.urlaubstracker.de/kreditkarte/schwarze"
+          ]
+        },
+        {
+          "product": "easybank Kreditkarte Platinum",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.matte-black",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.easybank-de.platinum",
+            "name": "easybank Kreditkarte Platinum",
+            "base": {
+              "colors": [
+                "#1A1A1C",
+                "#3A3B3F"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#D7D8DA",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back"
+          },
+          "notes": "Schwarze Premiumkarte (ehem. Barclays Platinum Double, bis 08/2026 als Doppel mit Mastercard); Gestaltung wie easybank Visa angenommen, leicht aufgehellter Verlauf.",
+          "sources": [
+            "https://vielfliegertreff.de/forum/threads/easybank-visa-kreditkarte.165865/post-4501004",
+            "https://kreditkarte.check24.de/karten/easybank-platinum/",
+            "https://www.urlaubstracker.de/kreditkarte/schwarze"
+          ]
+        },
+        {
+          "product": "Barclays Visa (vorheriges Design)",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.gloss-black",
+          "generation": "previous",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.easybank-de.barclays-visa-alt",
+            "name": "Barclays Visa (vorheriges Design)",
+            "base": {
+              "colors": [
+                "#0E0E10",
+                "#2B2C30"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Vorgänger bis 2026: schwarze Barclays-Karte mit Adler-Logo; noch im Umlauf bis zum Kartentausch.",
+          "sources": [
+            "https://www.urlaubstracker.de/kreditkarte/schwarze"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hanseatic",
+      "name": "Hanseatic Bank",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "GenialCard",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.matte-black",
+          "generation": "current",
+          "confidence": "medium",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.hanseatic.genialcard",
+            "name": "GenialCard",
+            "base": {
+              "colors": [
+                "#151515",
+                "#262626"
+              ],
+              "angle": 160
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back"
+          },
+          "notes": "Hochformat, mattschwarz, vorn nur Globus-Logo, Hanseatic-Bank-Schriftzug und Visa; alle Kartendaten hochkant auf der Rückseite gedruckt (mit QR-Code).",
+          "sources": [
+            "https://www.hanseaticbank.de/kreditkarte/genialcard",
+            "https://www.hanseaticbank.de/kreditkarte/kreditkarten-im-vergleich",
+            "https://www.reiseuhu.de/specials/genialcard-im-neuen-design"
+          ]
+        },
+        {
+          "product": "GenialCard (vorheriges Design)",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.gloss-black",
+          "generation": "previous",
+          "confidence": "medium",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.hanseatic.genialcard-alt",
+            "name": "GenialCard (vorheriges Design)",
+            "base": {
+              "colors": [
+                "#0B0B0C",
+                "#2E2F33"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#C8CACD",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Querformat, glänzend schwarz, Kartennummer, Name und Daten silbern hochgeprägt auf der Vorderseite.",
+          "sources": [
+            "https://www.hanseaticbank.de/kreditkarte/genialcard",
+            "https://www.hanseaticbank.de/kreditkarte/kreditkarten-im-vergleich",
+            "https://www.reiseuhu.de/specials/genialcard-im-neuen-design"
+          ]
+        },
+        {
+          "product": "GoldCard",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.metal-gold",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.hanseatic.goldcard",
+            "name": "GoldCard",
+            "base": {
+              "colors": [
+                "#A8823A",
+                "#D9BC78",
+                "#9A7430"
+              ],
+              "angle": 160
+            },
+            "shapes": [],
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#1C1C1C",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "back"
+          },
+          "notes": "Goldene Reisekreditkarte; vermutlich im selben Hochformat-Layout wie die neue GenialCard mit Daten auf der Rückseite.",
+          "sources": [
+            "https://www.hanseaticbank.de/kreditkarte/goldcard",
+            "https://www.hanseaticbank.de/kreditkarte/kreditkarten-im-vergleich"
+          ]
+        },
+        {
+          "product": "GoldCard (vorheriges Design)",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.metal-gold",
+          "generation": "previous",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.hanseatic.goldcard-alt",
+            "name": "GoldCard (vorheriges Design)",
+            "base": {
+              "colors": [
+                "#B08A3E",
+                "#E5CC8A",
+                "#A47B32"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#2A2A2A",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Querformat, glänzendes Gold, Daten hochgeprägt.",
+          "sources": [
+            "https://www.hanseaticbank.de/kreditkarte/goldcard",
+            "https://www.hanseaticbank.de/kreditkarte/kreditkarten-im-vergleich"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "traderepublic",
+      "name": "Trade Republic",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "Trade Republic Karte Classic",
+          "network": "visa_debit",
+          "kind": "debit",
+          "basedOn": "base.matte-black",
+          "generation": "current",
+          "confidence": "medium",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.traderepublic.classic",
+            "name": "Trade Republic Karte Classic",
+            "base": {
+              "colors": [
+                "#101010",
+                "#1E1E1E"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back"
+          },
+          "notes": "Schwarze Kunststoffkarte (5 € einmalig), minimalistisch; keine Kartennummer auf der Karte, Daten nur in der App.",
+          "sources": [
+            "https://www.urlaubstracker.de/kreditkarte/trade-republic-karte/",
+            "https://www.finanztip.de/community/forum/thema/37951-mirror-kreditkarte-von-trade-republic/",
+            "https://assets.traderepublic.com/assets/files/240109_TradeRepublic_Pressemitteilung_Karte_DE_DE.pdf"
+          ]
+        },
+        {
+          "product": "Trade Republic Mirror Card",
+          "network": "visa_debit",
+          "kind": "debit",
+          "basedOn": "base.metal-silver",
+          "generation": "current",
+          "confidence": "medium",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.traderepublic.mirror",
+            "name": "Trade Republic Mirror Card",
+            "base": {
+              "colors": [
+                "#C9CCD0",
+                "#F4F5F6",
+                "#9EA2A8",
+                "#E2E4E7"
+              ],
+              "angle": 120
+            },
+            "shapes": [],
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#111111",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back"
+          },
+          "notes": "Verspiegelte Metallkarte (50 € einmalig), hochglänzend silbern; keine Nummer, kein Ablaufdatum, hinten nur der Name.",
+          "sources": [
+            "https://www.urlaubstracker.de/kreditkarte/trade-republic-karte/",
+            "https://www.finanztip.de/community/forum/thema/37951-mirror-kreditkarte-von-trade-republic/",
+            "https://assets.traderepublic.com/assets/files/240109_TradeRepublic_Pressemitteilung_Karte_DE_DE.pdf"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+//! Datenmodell eines Kartendesigns (wie lib/core/model/card_design.dart).
+//! Gelesen und geschrieben als JSON im Feld „Cardfold Design“; dieselben
+//! Schlüssel und Standardwerte wie die Flutter-Fassung.
+
+use serde_json::{json, Map, Value};
+
+macro_rules! named_enum {
+    ($name:ident { $($v:ident = $s:literal),+ $(,)? }) => {
+        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        pub enum $name { $($v),+ }
+        impl $name {
+            pub const ALL: &'static [$name] = &[$($name::$v),+];
+            pub fn name(self) -> &'static str { match self { $($name::$v => $s),+ } }
+            pub fn parse(s: Option<&str>, fallback: $name) -> $name {
+                match s { $(Some($s) => $name::$v,)+ _ => fallback }
+            }
+            pub fn index(self) -> i32 { Self::ALL.iter().position(|x| *x == self).unwrap_or(0) as i32 }
+            pub fn from_index(i: i32) -> $name { *Self::ALL.get(i.max(0) as usize).unwrap_or(&Self::ALL[0]) }
+        }
+    };
+}
+
+named_enum!(ShapeKind { None = "none", Curve = "curve", Diagonal = "diagonal", Wave = "wave", Band = "band", Arc = "arc", Circle = "circle", Split = "split" });
+named_enum!(PatternKind { None = "none", Guilloche = "guilloche", Carbon = "carbon", Dots = "dots", Lines = "lines", Waves = "waves", Grid = "grid", Brushed = "brushed" });
+named_enum!(FinishKind { Matte = "matte", Gloss = "gloss", Metallic = "metallic", Holographic = "holographic" });
+named_enum!(TextStyleKind { Embossed = "embossed", Printed = "printed" });
+named_enum!(ChipKind { Gold = "gold", Silver = "silver", None = "none" });
+named_enum!(NumberPlacement { Front = "front", Back = "back", None = "none" });
+named_enum!(Orientation { Landscape = "landscape", Portrait = "portrait" });
+named_enum!(LogoPosition { TopLeft = "topLeft", TopRight = "topRight", BottomLeft = "bottomLeft", BottomRight = "bottomRight", Center = "center" });
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Gradient {
+    pub colors: Vec<u32>,
+    pub angle: f64,
+}
+
+impl Gradient {
+    pub fn solid(c: u32) -> Self { Gradient { colors: vec![c], angle: 0.0 } }
+    pub fn is_solid(&self) -> bool { self.colors.len() == 1 }
+    fn from_json(j: &Value) -> Self {
+        let colors: Vec<u32> = j.get("colors").and_then(Value::as_array)
+            .map(|a| a.iter().filter_map(parse_color).collect())
+            .unwrap_or_default();
+        Gradient {
+            colors: if colors.is_empty() { vec![0xFF808080] } else { colors },
+            angle: j.get("angle").and_then(Value::as_f64).unwrap_or(135.0),
+        }
+    }
+    fn to_json(&self) -> Value { json!({"colors": self.colors.iter().map(|c| hex(*c)).collect::<Vec<_>>(), "angle": self.angle}) }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct ShapeLayer {
+    pub kind: ShapeKind,
+    pub fill: Gradient,
+    pub position: f64,
+    pub size: f64,
+    pub mirror: bool,
+    pub opacity: f64,
+}
+
+impl ShapeLayer {
+    fn from_json(j: &Value) -> Self {
+        ShapeLayer {
+            kind: ShapeKind::parse(j.get("kind").and_then(Value::as_str), ShapeKind::None),
+            fill: j.get("fill").map(Gradient::from_json).unwrap_or(Gradient::solid(0xFF808080)),
+            position: num(j, "position", 0.5),
+            size: num(j, "size", 0.5),
+            mirror: j.get("mirror").and_then(Value::as_bool).unwrap_or(false),
+            opacity: num(j, "opacity", 1.0),
+        }
+    }
+    fn to_json(&self) -> Value {
+        json!({"kind": self.kind.name(), "fill": self.fill.to_json(), "position": self.position,
+               "size": self.size, "mirror": self.mirror, "opacity": self.opacity})
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct PatternLayer {
+    pub kind: PatternKind,
+    pub color: u32,
+    pub opacity: f64,
+    pub scale: f64,
+}
+
+impl PatternLayer {
+    fn from_json(j: &Value) -> Self {
+        PatternLayer {
+            kind: PatternKind::parse(j.get("kind").and_then(Value::as_str), PatternKind::None),
+            color: j.get("color").and_then(parse_color).unwrap_or(0xFFFFFFFF),
+            opacity: num(j, "opacity", 0.08),
+            scale: num(j, "scale", 1.0),
+        }
+    }
+    fn to_json(&self) -> Value {
+        json!({"kind": self.kind.name(), "color": hex(self.color), "opacity": self.opacity, "scale": self.scale})
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct CardDesign {
+    pub id: String,
+    pub name: String,
+    pub base: Gradient,
+    pub shapes: Vec<ShapeLayer>,
+    pub pattern: Option<PatternLayer>,
+    pub finish: FinishKind,
+    pub text_style: TextStyleKind,
+    pub text_color: u32,
+    pub chip: ChipKind,
+    pub contactless: bool,
+    pub number_placement: NumberPlacement,
+    pub orientation: Orientation,
+    pub bank_logo_position: LogoPosition,
+    pub background_image_ref: Option<String>,
+    pub bank_logo_ref: Option<String>,
+    pub network_logo_ref: Option<String>,
+}
+
+impl CardDesign {
+    /// Neutrales Standarddesign, falls nichts gewählt ist.
+    pub fn fallback() -> Self {
+        CardDesign {
+            id: "base.plain-slate".into(),
+            name: "Schiefer".into(),
+            base: Gradient { colors: vec![0xFF2C2C2A, 0xFF444441], angle: 135.0 },
+            shapes: vec![],
+            pattern: None,
+            finish: FinishKind::Matte,
+            text_style: TextStyleKind::Embossed,
+            text_color: 0xFFF1EFE8,
+            chip: ChipKind::Gold,
+            contactless: true,
+            number_placement: NumberPlacement::Front,
+            orientation: Orientation::Landscape,
+            bank_logo_position: LogoPosition::TopLeft,
+            background_image_ref: None,
+            bank_logo_ref: None,
+            network_logo_ref: None,
+        }
+    }
+
+    pub fn from_json(j: &Value) -> Option<Self> {
+        let o = j.as_object()?;
+        let s = |k: &str| o.get(k).and_then(Value::as_str);
+        Some(CardDesign {
+            id: s("id").unwrap_or("custom").into(),
+            name: s("name").unwrap_or("").into(),
+            base: Gradient::from_json(o.get("base")?),
+            shapes: o.get("shapes").and_then(Value::as_array)
+                .map(|a| a.iter().take(2).map(ShapeLayer::from_json).collect()).unwrap_or_default(),
+            pattern: o.get("pattern").filter(|p| !p.is_null()).map(PatternLayer::from_json),
+            finish: FinishKind::parse(s("finish"), FinishKind::Matte),
+            text_style: TextStyleKind::parse(s("textStyle"), TextStyleKind::Embossed),
+            text_color: o.get("textColor").and_then(parse_color).unwrap_or(0xFFF1EFE8),
+            chip: ChipKind::parse(s("chip"), ChipKind::Gold),
+            contactless: o.get("contactless").and_then(Value::as_bool).unwrap_or(true),
+            number_placement: NumberPlacement::parse(s("numberPlacement"), NumberPlacement::Front),
+            orientation: Orientation::parse(s("orientation"), Orientation::Landscape),
+            bank_logo_position: LogoPosition::parse(s("bankLogoPosition").or(s("logoPosition")), LogoPosition::TopLeft),
+            background_image_ref: s("backgroundImageRef").map(Into::into),
+            bank_logo_ref: s("bankLogoRef").map(Into::into),
+            network_logo_ref: s("networkLogoRef").map(Into::into),
+        })
+    }
+
+    pub fn parse(text: &str) -> Option<Self> {
+        serde_json::from_str::<Value>(text).ok().as_ref().and_then(Self::from_json)
+    }
+
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("id".into(), json!(self.id));
+        m.insert("name".into(), json!(self.name));
+        m.insert("base".into(), self.base.to_json());
+        m.insert("shapes".into(), Value::Array(self.shapes.iter().map(ShapeLayer::to_json).collect()));
+        if let Some(p) = &self.pattern { m.insert("pattern".into(), p.to_json()); }
+        m.insert("finish".into(), json!(self.finish.name()));
+        m.insert("textStyle".into(), json!(self.text_style.name()));
+        m.insert("textColor".into(), json!(hex(self.text_color)));
+        m.insert("chip".into(), json!(self.chip.name()));
+        m.insert("contactless".into(), json!(self.contactless));
+        m.insert("numberPlacement".into(), json!(self.number_placement.name()));
+        m.insert("orientation".into(), json!(self.orientation.name()));
+        m.insert("bankLogoPosition".into(), json!(self.bank_logo_position.name()));
+        if let Some(v) = &self.background_image_ref { m.insert("backgroundImageRef".into(), json!(v)); }
+        if let Some(v) = &self.bank_logo_ref { m.insert("bankLogoRef".into(), json!(v)); }
+        if let Some(v) = &self.network_logo_ref { m.insert("networkLogoRef".into(), json!(v)); }
+        Value::Object(m)
+    }
+
+    pub fn to_json_string(&self) -> String { self.to_json().to_string() }
+}
+
+fn num(j: &Value, k: &str, d: f64) -> f64 { j.get(k).and_then(Value::as_f64).unwrap_or(d) }
+
+/// Farbe als „#AARRGGBB“ oder „#RRGGBB“ (dann deckend) oder Zahl.
+pub fn parse_color(v: &Value) -> Option<u32> {
+    if let Some(n) = v.as_u64() { return Some(n as u32); }
+    let s = v.as_str()?.trim_start_matches('#');
+    let s = if s.len() == 6 { format!("FF{s}") } else { s.to_string() };
+    u32::from_str_radix(&s, 16).ok()
+}
+
+pub fn hex(c: u32) -> String { format!("#{c:08X}") }

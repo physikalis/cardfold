@@ -1,0 +1,27 @@
+[package]
+name = "cardfold-web"
+version = "0.1.0"
+edition = "2024"
+description = "Cardfold – Nur-Lesen-Ansicht im Browser (WebAssembly)"
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[workspace]
+
+[dependencies]
+keepass = { version = "0.18", features = ["save_kdbx4", "_merge"] }
+serde_json = "1.0"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std", "wasmbind"] }
+base64 = "0.22"
+argon2 = { package = "rust-argon2", version = "3" }
+getrandom = { version = "0.3", features = ["wasm_js"] }
+blake2 = "0.10"
+wasm-bindgen = "0.2"
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = "s"
+strip = true

@@ -1,0 +1,115 @@
+//! Auto-Type in der App: Treffer zum Fenstertitel suchen, Auswahl anbieten, Tippfolge starten.
+
+use super::*;
+use crate::autotype_win as at;
+
+impl App {
+    /// Strg+Alt+A wurde gedrückt; [hwnd] ist das Fenster, das vorn war.
+    pub(crate) fn autotype_hotkey(&mut self, hwnd: isize) {
+        let title = at::window_title(hwnd);
+        if at::is_own_window(hwnd) { return; }
+        if self.vaults.is_empty() {
+            at::raise_own();
+            self.snack(self.t("autotypeLocked"), None);
+            return;
+        }
+        let found = self.autotype_matches(&title);
+        if found.len() == 1 {
+            let (vi, uuid, seq) = found[0].clone();
+            self.autotype_run(vi, &uuid, hwnd, seq);
+            return;
+        }
+        // mehrere oder keiner: Auswahl in Cardfold
+        let (list, head) = if found.is_empty() {
+            let all: Vec<(usize, String, Option<String>)> = self.vaults.iter().enumerate()
+                .flat_map(|(vi, o)| o.live.iter().filter(|e| e.get("Password").is_some()).map(move |e| (vi, e.uuid.clone(), None))).collect();
+            (all, self.tf("autotypeNone", &[("title", &title)]))
+        } else { (found, self.tf("autotypePick", &[("title", &title)])) };
+        if list.is_empty() { at::raise_own(); self.snack(self.tf("autotypeNone", &[("title", &title)]), None); return; }
+        let mut names: Vec<String> = list.iter().map(|(vi, u, _)| {
+            let e = self.vaults[*vi].entry(u).unwrap();
+            let t = if e.title.is_empty() { self.t("untitled") } else { e.title.clone() };
+            match e.get("UserName") { Some(n) => format!("{t} · {n}"), None => t }
+        }).collect();
+        let mut order: Vec<usize> = (0..list.len()).collect();
+        order.sort_by_key(|i| names[*i].to_lowercase());
+        let list: Vec<_> = order.iter().map(|i| list[*i].clone()).collect();
+        names = order.iter().map(|i| names[*i].clone()).collect();
+        let w = self.w();
+        w.set_pick_title(ss(head));
+        w.set_pick_items(smodel(names));
+        w.set_pick_selected(-1);
+        w.set_pick_open(true);
+        self.list = Some(ListAct::AutoType(hwnd, list));
+        at::raise_own();
+    }
+
+    pub(crate) fn autotype_chosen(&mut self, hwnd: isize, list: Vec<(usize, String, Option<String>)>, i: usize) {
+        let Some((vi, uuid, seq)) = list.get(i).cloned() else { return };
+        self.autotype_run(vi, &uuid, hwnd, seq);
+    }
+
+    /// Passende Anmeldungen: zuerst KDBX-Fensterzuordnungen, sonst Titel oder Webadresse im Fenstertitel.
+    fn autotype_matches(&self, title: &str) -> Vec<(usize, String, Option<String>)> {
+        let tl = title.to_lowercase();
+        let mut out = vec![];
+        for (vi, o) in self.vaults.iter().enumerate() {
+            for e in &o.live {
+                if e.get("Password").is_none() { continue; }
+                let (enabled, def, assoc) = o.v.autotype(&e.uuid);
+                if !enabled { continue; }
+                if let Some((_, s)) = assoc.iter().find(|(w, _)| !w.trim().is_empty() && at::wildcard(w.trim(), title)) {
+                    out.push((vi, e.uuid.clone(), Some(s.clone()).filter(|s| !s.trim().is_empty()).or(def.clone())));
+                    continue;
+                }
+                let t = e.title.trim().to_lowercase();
+                let by_title = t.chars().count() >= 3 && tl.contains(&t);
+                let by_url = e.get("URL").map(|u| {
+                    let host = u.trim().split("://").last().unwrap_or("").split(['/', ':', '?']).next().unwrap_or("").to_lowercase();
+                    let labels: Vec<&str> = host.split('.').filter(|l| !l.is_empty() && *l != "www").collect();
+                    let main = if labels.len() >= 2 { labels[labels.len() - 2] } else { labels.first().copied().unwrap_or("") };
+                    main.chars().count() >= 3 && tl.contains(main)
+                }).unwrap_or(false);
+                if by_title || by_url { out.push((vi, e.uuid.clone(), def)); }
+            }
+        }
+        out
+    }
+
+    fn autotype_acts(&self, vi: usize, uuid: &str, seq: Option<String>) -> Vec<at::Act> {
+        let Some(e) = self.vaults[vi].entry(uuid).cloned() else { return vec![] };
+        let seq = seq.unwrap_or_else(|| if e.get("UserName").is_some() { "{USERNAME}{TAB}{PASSWORD}{ENTER}".into() } else { "{PASSWORD}{ENTER}".into() });
+        at::parse(&seq, |k| if k == "Title" { e.title.clone() } else { e.get(k).unwrap_or("").to_string() })
+    }
+
+    fn autotype_run(&mut self, vi: usize, uuid: &str, hwnd: isize, seq: Option<String>) {
+        let acts = self.autotype_acts(vi, uuid, seq);
+        if acts.is_empty() { return; }
+        std::thread::spawn(move || {
+            let err = at::type_into(hwnd, &acts);
+            if let Some(e) = err {
+                let _ = slint::invoke_from_event_loop(move || with_app(move |a| {
+                    let k = if e == "focus" { "autotypeAborted" } else { "autotypeFailed" };
+                    a.snack(a.t(k), None);
+                }));
+            }
+        });
+    }
+
+    /// Knopf in der Detailansicht: Cardfold minimieren und in das dann vordere Fenster tippen.
+    pub(crate) fn d_autotype(&mut self) {
+        let Some((vi, e)) = self.selected_entry() else { return };
+        let (_, def, _) = self.vaults[vi].v.autotype(&e.uuid);
+        let acts = self.autotype_acts(vi, &e.uuid, def);
+        if acts.is_empty() { return; }
+        self.w().window().set_minimized(true);
+        std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(500));
+            let h = at::foreground();
+            let err = if h == 0 || at::is_own_window(h) { Some("focus".to_string()) } else { at::type_into(h, &acts) };
+            if err.is_some() {
+                let _ = slint::invoke_from_event_loop(move || with_app(move |a| { a.snack(a.t("autotypeAborted"), None); }));
+            }
+        });
+    }
+}

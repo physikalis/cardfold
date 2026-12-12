@@ -1,0 +1,44 @@
+[package]
+name = "cardfold-android"
+version = "0.1.0"
+edition = "2024"
+
+# Android-Probe: Rust-Kern + Slint-Oberfläche als libcardfold.so, Kotlin nur für Fingerabdruck und Autofill.
+[lib]
+name = "cardfold"
+path = "src/lib.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+keepass = { version = "0.18", features = ["save_kdbx4", "_merge"] }
+resvg = { version = "0.49", default-features = false, features = ["text", "raster-images"] }
+serde_json = "1.0.157"
+slint = { version = "1.19", default-features = false, features = ["std", "compat-1-2", "backend-android-activity-06", "renderer-software", "image-default-formats"] }
+android-activity = { version = "0.6", features = ["native-activity"] }
+jni = "0.21"
+log = "0.4"
+android_logger = "0.15"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+base64 = "0.22"
+argon2 = { package = "rust-argon2", version = "3" }
+getrandom = "0.3"
+snow = "0.9"
+spake2 = "0.4"
+blake2 = "0.10"
+socket2 = "0.5"
+if-addrs = "0.13"
+qrcode = { version = "0.14", default-features = false }
+rqrr = "0.9"
+
+[build-dependencies]
+slint-build = "1.19"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+opt-level = 3
+
+# Lokaler Patch: Tastaturverbindung nach Feldwechsel neu starten (siehe vendor/…/java, „Cardfold-Patch“)
+[patch.crates-io]
+i-slint-backend-android-activity = { path = "vendor/i-slint-backend-android-activity" }

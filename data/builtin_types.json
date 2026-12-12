@@ -1,0 +1,1668 @@
+[
+ {
+  "id": "credit_card",
+  "nameKey": "type_credit_card",
+  "icon": "credit_card",
+  "builtIn": true,
+  "isPaymentCard": true,
+  "showAsCard": true,
+  "fields": [
+   {
+    "key": "Issuer",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_issuer",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Product",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_product",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Card Kind",
+    "kind": "select",
+    "group": "card",
+    "labelKey": "field_cardKind",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "credit",
+     "debit",
+     "prepaid",
+     "charge"
+    ],
+    "defaultValue": "credit"
+   },
+   {
+    "key": "Network",
+    "kind": "select",
+    "group": "card",
+    "labelKey": "field_network",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "visa",
+     "visa_debit",
+     "vpay",
+     "mastercard",
+     "debit_mastercard",
+     "maestro",
+     "girocard",
+     "amex",
+     "diners",
+     "discover",
+     "jcb",
+     "unionpay",
+     "other"
+    ]
+   },
+   {
+    "key": "Network 2",
+    "kind": "select",
+    "group": "card",
+    "labelKey": "field_network2",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "visa",
+     "visa_debit",
+     "vpay",
+     "mastercard",
+     "debit_mastercard",
+     "maestro",
+     "girocard",
+     "amex",
+     "diners",
+     "discover",
+     "jcb",
+     "unionpay",
+     "other"
+    ]
+   },
+   {
+    "key": "Card Number",
+    "kind": "pan",
+    "group": "card",
+    "labelKey": "field_cardNumber",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Cardholder",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_cardholder",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Valid From",
+    "kind": "expiry",
+    "group": "card",
+    "labelKey": "field_validFrom",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Expiry",
+    "kind": "expiry",
+    "group": "card",
+    "labelKey": "field_expiry",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Sequence Number",
+    "kind": "number",
+    "group": "card",
+    "labelKey": "field_sequenceNumber",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "CVV",
+    "kind": "secret",
+    "group": "card",
+    "labelKey": "field_cvv",
+    "protected": true,
+    "showOnCard": true
+   },
+   {
+    "key": "PIN",
+    "kind": "secret",
+    "group": "secrets",
+    "labelKey": "field_pin",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Initial PIN",
+    "kind": "secret",
+    "group": "secrets",
+    "labelKey": "field_initialPin",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Online Payment Password",
+    "kind": "secret",
+    "group": "secrets",
+    "labelKey": "field_onlinePaymentPassword",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Phone Banking PIN",
+    "kind": "secret",
+    "group": "secrets",
+    "labelKey": "field_phoneBankingPin",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Security Questions",
+    "kind": "multiline",
+    "group": "secrets",
+    "labelKey": "field_securityQuestions",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "IBAN",
+    "kind": "iban",
+    "group": "account",
+    "labelKey": "field_iban",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "BIC",
+    "kind": "text",
+    "group": "account",
+    "labelKey": "field_bic",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Account Number",
+    "kind": "text",
+    "group": "account",
+    "labelKey": "field_accountNumber",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Account Number Same Bank",
+    "kind": "text",
+    "group": "account",
+    "labelKey": "field_accountNumberSameBank",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "CCI",
+    "kind": "text",
+    "group": "account",
+    "labelKey": "field_cci",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Reference Account",
+    "kind": "text",
+    "group": "account",
+    "labelKey": "field_referenceAccount",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Credit Limit",
+    "kind": "number",
+    "group": "account",
+    "labelKey": "field_creditLimit",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Statement Day",
+    "kind": "number",
+    "group": "account",
+    "labelKey": "field_statementDay",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Payment Due Day",
+    "kind": "number",
+    "group": "account",
+    "labelKey": "field_paymentDueDay",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Currency",
+    "kind": "text",
+    "group": "account",
+    "labelKey": "field_currency",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "URL",
+    "kind": "url",
+    "group": "online",
+    "labelKey": "field_url",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "UserName",
+    "kind": "text",
+    "group": "online",
+    "labelKey": "field_userName",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Password",
+    "kind": "password",
+    "group": "online",
+    "labelKey": "field_password",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Customer Number",
+    "kind": "text",
+    "group": "online",
+    "labelKey": "field_customerNumber",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Banking App",
+    "kind": "text",
+    "group": "online",
+    "labelKey": "field_bankingApp",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "TAN Method",
+    "kind": "text",
+    "group": "online",
+    "labelKey": "field_tanMethod",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Block Hotline Domestic",
+    "kind": "phone",
+    "group": "emergency",
+    "labelKey": "field_blockHotlineDomestic",
+    "protected": false,
+    "showOnCard": false,
+    "defaultValue": "116 116"
+   },
+   {
+    "key": "Block Hotline Abroad",
+    "kind": "phone",
+    "group": "emergency",
+    "labelKey": "field_blockHotlineAbroad",
+    "protected": false,
+    "showOnCard": false,
+    "defaultValue": "+49 116 116"
+   },
+   {
+    "key": "Bank Block Number",
+    "kind": "phone",
+    "group": "emergency",
+    "labelKey": "field_bankBlockNumber",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Network Emergency Number",
+    "kind": "phone",
+    "group": "emergency",
+    "labelKey": "field_networkEmergencyNumber",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Service Phone",
+    "kind": "phone",
+    "group": "emergency",
+    "labelKey": "field_servicePhone",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Service Email",
+    "kind": "email",
+    "group": "emergency",
+    "labelKey": "field_serviceEmail",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Insurance",
+    "kind": "multiline",
+    "group": "benefits",
+    "labelKey": "field_insurance",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Insurance Hotline",
+    "kind": "phone",
+    "group": "benefits",
+    "labelKey": "field_insuranceHotline",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Loyalty Program",
+    "kind": "text",
+    "group": "benefits",
+    "labelKey": "field_loyaltyProgram",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Loyalty Number",
+    "kind": "text",
+    "group": "benefits",
+    "labelKey": "field_loyaltyNumber",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Lounge Access",
+    "kind": "text",
+    "group": "benefits",
+    "labelKey": "field_loungeAccess",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Annual Fee",
+    "kind": "text",
+    "group": "benefits",
+    "labelKey": "field_annualFee",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Foreign Transaction Fee",
+    "kind": "text",
+    "group": "benefits",
+    "labelKey": "field_foreignFee",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Mobile Wallet",
+    "kind": "boolean",
+    "group": "other",
+    "labelKey": "field_mobileWallet",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Previous Card Numbers",
+    "kind": "multiline",
+    "group": "other",
+    "labelKey": "field_previousNumbers",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Expiry Reminder",
+    "kind": "boolean",
+    "group": "other",
+    "labelKey": "field_expiryReminder",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Notes",
+    "kind": "multiline",
+    "group": "other",
+    "labelKey": "field_notes",
+    "protected": false,
+    "showOnCard": false
+   }
+  ]
+ },
+ {
+  "id": "debit_card",
+  "nameKey": "type_debit_card",
+  "icon": "payment",
+  "builtIn": true,
+  "isPaymentCard": true,
+  "showAsCard": true,
+  "fields": [
+   {
+    "key": "Issuer",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_issuer",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Product",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_product",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Card Kind",
+    "kind": "select",
+    "group": "card",
+    "labelKey": "field_cardKind",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "credit",
+     "debit",
+     "prepaid",
+     "charge"
+    ],
+    "defaultValue": "debit"
+   },
+   {
+    "key": "Network",
+    "kind": "select",
+    "group": "card",
+    "labelKey": "field_network",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "visa",
+     "visa_debit",
+     "vpay",
+     "mastercard",
+     "debit_mastercard",
+     "maestro",
+     "girocard",
+     "amex",
+     "diners",
+     "discover",
+     "jcb",
+     "unionpay",
+     "other"
+    ]
+   },
+   {
+    "key": "Network 2",
+    "kind": "select",
+    "group": "card",
+    "labelKey": "field_network2",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "visa",
+     "visa_debit",
+     "vpay",
+     "mastercard",
+     "debit_mastercard",
+     "maestro",
+     "girocard",
+     "amex",
+     "diners",
+     "discover",
+     "jcb",
+     "unionpay",
+     "other"
+    ]
+   },
+   {
+    "key": "Card Number",
+    "kind": "pan",
+    "group": "card",
+    "labelKey": "field_cardNumber",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Cardholder",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_cardholder",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Valid From",
+    "kind": "expiry",
+    "group": "card",
+    "labelKey": "field_validFrom",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Expiry",
+    "kind": "expiry",
+    "group": "card",
+    "labelKey": "field_expiry",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Sequence Number",
+    "kind": "number",
+    "group": "card",
+    "labelKey": "field_sequenceNumber",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "CVV",
+    "kind": "secret",
+    "group": "card",
+    "labelKey": "field_cvv",
+    "protected": true,
+    "showOnCard": true
+   },
+   {
+    "key": "PIN",
+    "kind": "secret",
+    "group": "secrets",
+    "labelKey": "field_pin",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Initial PIN",
+    "kind": "secret",
+    "group": "secrets",
+    "labelKey": "field_initialPin",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Online Payment Password",
+    "kind": "secret",
+    "group": "secrets",
+    "labelKey": "field_onlinePaymentPassword",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Phone Banking PIN",
+    "kind": "secret",
+    "group": "secrets",
+    "labelKey": "field_phoneBankingPin",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Security Questions",
+    "kind": "multiline",
+    "group": "secrets",
+    "labelKey": "field_securityQuestions",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "IBAN",
+    "kind": "iban",
+    "group": "account",
+    "labelKey": "field_iban",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "BIC",
+    "kind": "text",
+    "group": "account",
+    "labelKey": "field_bic",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Account Number",
+    "kind": "text",
+    "group": "account",
+    "labelKey": "field_accountNumber",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Account Number Same Bank",
+    "kind": "text",
+    "group": "account",
+    "labelKey": "field_accountNumberSameBank",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "CCI",
+    "kind": "text",
+    "group": "account",
+    "labelKey": "field_cci",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Reference Account",
+    "kind": "text",
+    "group": "account",
+    "labelKey": "field_referenceAccount",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Payment Due Day",
+    "kind": "number",
+    "group": "account",
+    "labelKey": "field_paymentDueDay",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Currency",
+    "kind": "text",
+    "group": "account",
+    "labelKey": "field_currency",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "URL",
+    "kind": "url",
+    "group": "online",
+    "labelKey": "field_url",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "UserName",
+    "kind": "text",
+    "group": "online",
+    "labelKey": "field_userName",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Password",
+    "kind": "password",
+    "group": "online",
+    "labelKey": "field_password",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Customer Number",
+    "kind": "text",
+    "group": "online",
+    "labelKey": "field_customerNumber",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Banking App",
+    "kind": "text",
+    "group": "online",
+    "labelKey": "field_bankingApp",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "TAN Method",
+    "kind": "text",
+    "group": "online",
+    "labelKey": "field_tanMethod",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Block Hotline Domestic",
+    "kind": "phone",
+    "group": "emergency",
+    "labelKey": "field_blockHotlineDomestic",
+    "protected": false,
+    "showOnCard": false,
+    "defaultValue": "116 116"
+   },
+   {
+    "key": "Block Hotline Abroad",
+    "kind": "phone",
+    "group": "emergency",
+    "labelKey": "field_blockHotlineAbroad",
+    "protected": false,
+    "showOnCard": false,
+    "defaultValue": "+49 116 116"
+   },
+   {
+    "key": "Bank Block Number",
+    "kind": "phone",
+    "group": "emergency",
+    "labelKey": "field_bankBlockNumber",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Network Emergency Number",
+    "kind": "phone",
+    "group": "emergency",
+    "labelKey": "field_networkEmergencyNumber",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Service Phone",
+    "kind": "phone",
+    "group": "emergency",
+    "labelKey": "field_servicePhone",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Service Email",
+    "kind": "email",
+    "group": "emergency",
+    "labelKey": "field_serviceEmail",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Insurance",
+    "kind": "multiline",
+    "group": "benefits",
+    "labelKey": "field_insurance",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Insurance Hotline",
+    "kind": "phone",
+    "group": "benefits",
+    "labelKey": "field_insuranceHotline",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Loyalty Program",
+    "kind": "text",
+    "group": "benefits",
+    "labelKey": "field_loyaltyProgram",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Loyalty Number",
+    "kind": "text",
+    "group": "benefits",
+    "labelKey": "field_loyaltyNumber",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Lounge Access",
+    "kind": "text",
+    "group": "benefits",
+    "labelKey": "field_loungeAccess",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Annual Fee",
+    "kind": "text",
+    "group": "benefits",
+    "labelKey": "field_annualFee",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Foreign Transaction Fee",
+    "kind": "text",
+    "group": "benefits",
+    "labelKey": "field_foreignFee",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Mobile Wallet",
+    "kind": "boolean",
+    "group": "other",
+    "labelKey": "field_mobileWallet",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Previous Card Numbers",
+    "kind": "multiline",
+    "group": "other",
+    "labelKey": "field_previousNumbers",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Expiry Reminder",
+    "kind": "boolean",
+    "group": "other",
+    "labelKey": "field_expiryReminder",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Notes",
+    "kind": "multiline",
+    "group": "other",
+    "labelKey": "field_notes",
+    "protected": false,
+    "showOnCard": false
+   }
+  ]
+ },
+ {
+  "id": "login",
+  "nameKey": "type_login",
+  "icon": "login",
+  "builtIn": true,
+  "isPaymentCard": false,
+  "showAsCard": false,
+  "fields": [
+   {
+    "key": "UserName",
+    "kind": "text",
+    "group": "login",
+    "labelKey": "field_userName",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Password",
+    "kind": "password",
+    "group": "login",
+    "labelKey": "field_password",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "URL",
+    "kind": "url",
+    "group": "login",
+    "labelKey": "field_url",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Notes",
+    "kind": "multiline",
+    "group": "other",
+    "labelKey": "field_notes",
+    "protected": false,
+    "showOnCard": false
+   }
+  ]
+ },
+ {
+  "id": "identity_card",
+  "nameKey": "type_identity_card",
+  "icon": "badge",
+  "builtIn": true,
+  "isPaymentCard": false,
+  "showAsCard": true,
+  "fields": [
+   {
+    "key": "Document Type",
+    "kind": "select",
+    "group": "identity",
+    "labelKey": "field_documentType",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "id_card",
+     "passport",
+     "residence_permit",
+     "driving_licence",
+     "other"
+    ],
+    "defaultValue": "id_card"
+   },
+   {
+    "key": "Document Number",
+    "kind": "text",
+    "group": "identity",
+    "labelKey": "field_documentNumber",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Full Name",
+    "kind": "text",
+    "group": "identity",
+    "labelKey": "field_fullName",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Date of Birth",
+    "kind": "date",
+    "group": "identity",
+    "labelKey": "field_dateOfBirth",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Place of Birth",
+    "kind": "text",
+    "group": "identity",
+    "labelKey": "field_placeOfBirth",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Issue Date",
+    "kind": "date",
+    "group": "identity",
+    "labelKey": "field_issueDate",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Expiry Date",
+    "kind": "date",
+    "group": "identity",
+    "labelKey": "field_expiryDate",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Issuing Authority",
+    "kind": "text",
+    "group": "identity",
+    "labelKey": "field_issuingAuthority",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Nationality",
+    "kind": "text",
+    "group": "identity",
+    "labelKey": "field_nationality",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "CAN",
+    "kind": "number",
+    "group": "secrets",
+    "labelKey": "field_can",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "eID PIN",
+    "kind": "secret",
+    "group": "secrets",
+    "labelKey": "field_eidPin",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "eID PUK",
+    "kind": "secret",
+    "group": "secrets",
+    "labelKey": "field_eidPuk",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Notes",
+    "kind": "multiline",
+    "group": "other",
+    "labelKey": "field_notes",
+    "protected": false,
+    "showOnCard": false
+   }
+  ]
+ },
+ {
+  "id": "membership",
+  "nameKey": "type_membership",
+  "icon": "card_membership",
+  "builtIn": true,
+  "isPaymentCard": false,
+  "showAsCard": true,
+  "fields": [
+   {
+    "key": "Issuer",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_issuer",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Product",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_product",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Member Number",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_memberNumber",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Cardholder",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_cardholder",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Status Level",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_statusLevel",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Member Since",
+    "kind": "date",
+    "group": "card",
+    "labelKey": "field_memberSince",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Expiry",
+    "kind": "expiry",
+    "group": "card",
+    "labelKey": "field_expiry",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Barcode Value",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_barcodeValue",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Barcode Format",
+    "kind": "select",
+    "group": "card",
+    "labelKey": "field_barcodeFormat",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "none",
+     "code128",
+     "ean13",
+     "qr",
+     "pdf417",
+     "aztec",
+     "datamatrix"
+    ]
+   },
+   {
+    "key": "PIN",
+    "kind": "secret",
+    "group": "secrets",
+    "labelKey": "field_pin",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "URL",
+    "kind": "url",
+    "group": "online",
+    "labelKey": "field_url",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "UserName",
+    "kind": "text",
+    "group": "online",
+    "labelKey": "field_userName",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Password",
+    "kind": "password",
+    "group": "online",
+    "labelKey": "field_password",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Service Phone",
+    "kind": "phone",
+    "group": "emergency",
+    "labelKey": "field_servicePhone",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Notes",
+    "kind": "multiline",
+    "group": "other",
+    "labelKey": "field_notes",
+    "protected": false,
+    "showOnCard": false
+   }
+  ]
+ },
+ {
+  "id": "insurance_card",
+  "nameKey": "type_insurance_card",
+  "icon": "health_and_safety",
+  "builtIn": true,
+  "isPaymentCard": false,
+  "showAsCard": true,
+  "fields": [
+   {
+    "key": "Issuer",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_insurer",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Product",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_product",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Cardholder",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_insuredPerson",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Insurance Number",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_insuranceNumber",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Policy Number",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_policyNumber",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Insurer ID",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_insurerId",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Tariff",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_tariff",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Valid From",
+    "kind": "expiry",
+    "group": "card",
+    "labelKey": "field_validFrom",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Expiry",
+    "kind": "expiry",
+    "group": "card",
+    "labelKey": "field_expiry",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "PIN",
+    "kind": "secret",
+    "group": "secrets",
+    "labelKey": "field_pin",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "URL",
+    "kind": "url",
+    "group": "online",
+    "labelKey": "field_url",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "UserName",
+    "kind": "text",
+    "group": "online",
+    "labelKey": "field_userName",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Password",
+    "kind": "password",
+    "group": "online",
+    "labelKey": "field_password",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Customer Number",
+    "kind": "text",
+    "group": "online",
+    "labelKey": "field_customerNumber",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Service Phone",
+    "kind": "phone",
+    "group": "emergency",
+    "labelKey": "field_servicePhone",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Emergency Phone",
+    "kind": "phone",
+    "group": "emergency",
+    "labelKey": "field_emergencyPhone",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Notes",
+    "kind": "multiline",
+    "group": "other",
+    "labelKey": "field_notes",
+    "protected": false,
+    "showOnCard": false
+   }
+  ]
+ },
+ {
+  "id": "bank_account",
+  "nameKey": "type_bank_account",
+  "icon": "account_balance",
+  "builtIn": true,
+  "isPaymentCard": false,
+  "showAsCard": false,
+  "fields": [
+   {
+    "key": "Issuer",
+    "kind": "text",
+    "group": "account",
+    "labelKey": "field_bank",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Account Holder",
+    "kind": "text",
+    "group": "account",
+    "labelKey": "field_accountHolder",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Account Type",
+    "kind": "select",
+    "group": "account",
+    "labelKey": "field_accountType",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "checking",
+     "savings",
+     "deposit",
+     "loan",
+     "other"
+    ]
+   },
+   {
+    "key": "IBAN",
+    "kind": "iban",
+    "group": "account",
+    "labelKey": "field_iban",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "BIC",
+    "kind": "text",
+    "group": "account",
+    "labelKey": "field_bic",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Account Number",
+    "kind": "text",
+    "group": "account",
+    "labelKey": "field_accountNumber",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Account Number Same Bank",
+    "kind": "text",
+    "group": "account",
+    "labelKey": "field_accountNumberSameBank",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "CCI",
+    "kind": "text",
+    "group": "account",
+    "labelKey": "field_cci",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Bank Code",
+    "kind": "text",
+    "group": "account",
+    "labelKey": "field_bankCode",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Currency",
+    "kind": "text",
+    "group": "account",
+    "labelKey": "field_currency",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "URL",
+    "kind": "url",
+    "group": "online",
+    "labelKey": "field_url",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "UserName",
+    "kind": "text",
+    "group": "online",
+    "labelKey": "field_userName",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Password",
+    "kind": "password",
+    "group": "online",
+    "labelKey": "field_password",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Customer Number",
+    "kind": "text",
+    "group": "online",
+    "labelKey": "field_customerNumber",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Banking App",
+    "kind": "text",
+    "group": "online",
+    "labelKey": "field_bankingApp",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "TAN Method",
+    "kind": "text",
+    "group": "online",
+    "labelKey": "field_tanMethod",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Phone Banking PIN",
+    "kind": "secret",
+    "group": "secrets",
+    "labelKey": "field_phoneBankingPin",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Security Questions",
+    "kind": "multiline",
+    "group": "secrets",
+    "labelKey": "field_securityQuestions",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Service Phone",
+    "kind": "phone",
+    "group": "emergency",
+    "labelKey": "field_servicePhone",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Notes",
+    "kind": "multiline",
+    "group": "other",
+    "labelKey": "field_notes",
+    "protected": false,
+    "showOnCard": false
+   }
+  ]
+ },
+ {
+  "id": "wifi",
+  "nameKey": "type_wifi",
+  "icon": "wifi",
+  "builtIn": true,
+  "isPaymentCard": false,
+  "showAsCard": false,
+  "fields": [
+   {
+    "key": "SSID",
+    "kind": "text",
+    "group": "login",
+    "labelKey": "field_ssid",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Password",
+    "kind": "password",
+    "group": "login",
+    "labelKey": "field_password",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "WiFi Security",
+    "kind": "select",
+    "group": "login",
+    "labelKey": "field_wifiSecurity",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "wpa3",
+     "wpa2",
+     "wpa",
+     "wep",
+     "none"
+    ],
+    "defaultValue": "wpa2"
+   },
+   {
+    "key": "Hidden Network",
+    "kind": "boolean",
+    "group": "login",
+    "labelKey": "field_hiddenNetwork",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Notes",
+    "kind": "multiline",
+    "group": "other",
+    "labelKey": "field_notes",
+    "protected": false,
+    "showOnCard": false
+   }
+  ]
+ },
+ {
+  "id": "software_license",
+  "nameKey": "type_software_license",
+  "icon": "key",
+  "builtIn": true,
+  "isPaymentCard": false,
+  "showAsCard": false,
+  "fields": [
+   {
+    "key": "Product",
+    "kind": "text",
+    "group": "other",
+    "labelKey": "field_product",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Version",
+    "kind": "text",
+    "group": "other",
+    "labelKey": "field_softwareVersion",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "License Key",
+    "kind": "multiline",
+    "group": "secrets",
+    "labelKey": "field_licenseKey",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Licensed To",
+    "kind": "text",
+    "group": "other",
+    "labelKey": "field_licensedTo",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Registered Email",
+    "kind": "email",
+    "group": "other",
+    "labelKey": "field_registeredEmail",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Purchase Date",
+    "kind": "date",
+    "group": "other",
+    "labelKey": "field_purchaseDate",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Order Number",
+    "kind": "text",
+    "group": "other",
+    "labelKey": "field_orderNumber",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "URL",
+    "kind": "url",
+    "group": "online",
+    "labelKey": "field_url",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "UserName",
+    "kind": "text",
+    "group": "online",
+    "labelKey": "field_userName",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Password",
+    "kind": "password",
+    "group": "online",
+    "labelKey": "field_password",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Notes",
+    "kind": "multiline",
+    "group": "other",
+    "labelKey": "field_notes",
+    "protected": false,
+    "showOnCard": false
+   }
+  ]
+ },
+ {
+  "id": "secure_note",
+  "nameKey": "type_secure_note",
+  "icon": "sticky_note_2",
+  "builtIn": true,
+  "isPaymentCard": false,
+  "showAsCard": false,
+  "fields": [
+   {
+    "key": "Notes",
+    "kind": "multiline",
+    "group": "other",
+    "labelKey": "field_notes",
+    "protected": false,
+    "showOnCard": false
+   }
+  ]
+ }
+]

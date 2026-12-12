@@ -1,0 +1,213 @@
+// Farben (Material 3, aus Petrol #2F6F73 wie die Flutter-Fassung) und Bedienelemente.
+import { Palette } from "std-widgets.slint";
+import { Ic } from "icons.slint";
+
+export global Th {
+    in-out property <bool> dark: Palette.color-scheme == ColorScheme.dark;
+    out property <color> primary: dark ? #80d4d9 : #00696e;
+    out property <color> on-primary: dark ? #003739 : #ffffff;
+    out property <color> primary-container: dark ? #004f53 : #9cf0f6;
+    out property <color> on-primary-container: dark ? #9cf0f6 : #004f53;
+    out property <color> secondary-container: dark ? #324b4d : #cce8e9;
+    out property <color> on-secondary-container: dark ? #cce8e9 : #324b4d;
+    out property <color> tertiary: dark ? #b6c7e9 : #4e5f7d;
+    out property <color> error: dark ? #ffb4ab : #ba1a1a;
+    out property <color> surface: dark ? #0e1415 : #f4fafa;
+    out property <color> on-surface: dark ? #dde4e4 : #161d1d;
+    out property <color> on-surface-variant: dark ? #bec8c9 : #3f4949;
+    out property <color> container-low: dark ? #161d1d : #eff5f5;
+    out property <color> container: dark ? #1a2121 : #e9efef;
+    out property <color> container-high: dark ? #252b2b : #e3e9e9;
+    out property <color> container-highest: dark ? #303636 : #dde4e4;
+    out property <color> outline: dark ? #899393 : #6f7979;
+    out property <color> outline-variant: dark ? #3f4949 : #bec8c9;
+    out property <color> inverse-surface: dark ? #dde4e4 : #2b3232;
+    out property <color> on-inverse-surface: dark ? #2b3232 : #ecf2f2;
+    out property <length> title-large: 22px;
+    out property <length> title-medium: 16px;
+    out property <length> body: 14px;
+    out property <length> label: 12px;
+}
+
+export component Icon inherits Text {
+    in property <string> icon;
+    text: icon;
+    font-family: "Material Icons";
+    font-size: 20px;
+    color: Th.on-surface-variant;
+    vertical-alignment: center;
+    horizontal-alignment: center;
+}
+
+export component IconBtn inherits Rectangle {
+    in property <string> icon;
+    in property <string> tip;
+    in property <bool> enabled: true;
+    in property <color> ink: Th.on-surface-variant;
+    in property <length> size: 20px;
+    callback clicked;
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    background: ta.has-hover && enabled ? Th.on-surface.with-alpha(0.08) : transparent;
+    accessible-role: button;
+    accessible-label: tip;
+    accessible-action-default => { clicked(); }
+    Icon { icon: root.icon; font-size: size; color: enabled ? ink : ink.with-alpha(0.38); }
+    ta := TouchArea { enabled: root.enabled; clicked => { root.clicked(); } mouse-cursor: pointer; }
+    if ta.has-hover && tip != "": Rectangle {
+        y: parent.height + 4px;
+        x: (parent.width - self.width) / 2;
+        width: tt.preferred-width + 16px;
+        height: 24px;
+        background: Th.inverse-surface.with-alpha(0.92);
+        border-radius: 4px;
+        tt := Text { text: tip; color: Th.on-inverse-surface; font-size: 12px; }
+    }
+}
+
+export component Btn inherits Rectangle {
+    // kind: filled | tonal | outlined | text | danger
+    in property <string> text;
+    in property <string> icon;
+    in property <string> kind: "filled";
+    in property <bool> enabled: true;
+    callback clicked;
+    property <color> fg: !enabled ? Th.on-surface.with-alpha(0.38)
+        : kind == "filled" ? Th.on-primary : kind == "tonal" ? Th.on-secondary-container : kind == "danger" ? #ffffff : Th.primary;
+    height: 40px;
+    min-width: 64px;
+    horizontal-stretch: 0;
+    border-radius: 20px;
+    background: !enabled ? (kind == "filled" || kind == "tonal" || kind == "danger" ? Th.on-surface.with-alpha(0.12) : transparent)
+        : kind == "filled" ? (ta.has-hover ? Th.primary.mix(Th.on-primary, 0.92) : Th.primary)
+        : kind == "tonal" ? (ta.has-hover ? Th.secondary-container.mix(Th.on-secondary-container, 0.92) : Th.secondary-container)
+        : kind == "danger" ? Th.error
+        : ta.has-hover ? Th.primary.with-alpha(0.08) : transparent;
+    border-width: kind == "outlined" ? 1px : 0;
+    border-color: Th.outline;
+    accessible-role: button;
+    accessible-label: text;
+    accessible-action-default => { clicked(); }
+    HorizontalLayout {
+        padding-left: icon != "" ? 16px : 24px;
+        padding-right: 24px;
+        spacing: 8px;
+        alignment: center;
+        if icon != "": Icon { icon: root.icon; color: fg; font-size: 18px; }
+        Text { text: root.text; color: fg; font-size: 14px; font-weight: 500; vertical-alignment: center; }
+    }
+    ta := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+export component SectionHeader inherits Text {
+    font-size: 14px;
+    font-weight: 600;
+    color: Th.primary;
+}
+
+export component NavRow inherits Rectangle {
+    in property <string> icon;
+    in property <string> text;
+    in property <string> trailing;
+    in property <bool> selected;
+    // Eingeklappte Leiste: nur das Symbol, mittig
+    in property <bool> compact;
+    out property <bool> hovered: ta.has-hover;
+    callback clicked;
+    height: 40px;
+    border-radius: 10px;
+    background: selected ? Th.secondary-container : ta.has-hover ? Th.on-surface.with-alpha(0.06) : transparent;
+    accessible-role: button;
+    accessible-label: text;
+    HorizontalLayout {
+        padding-left: compact ? 0px : 16px;
+        padding-right: compact ? 0px : 16px;
+        spacing: 16px;
+        alignment: compact ? LayoutAlignment.center : LayoutAlignment.stretch;
+        Icon { icon: root.icon; width: 20px; color: selected ? Th.on-secondary-container : Th.on-surface-variant; }
+        if !compact: Text { text: root.text; color: selected ? Th.on-secondary-container : Th.on-surface; font-size: 14px; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+        if !compact && trailing != "": Text { text: trailing; color: Th.on-surface-variant; font-size: 12px; vertical-alignment: center; }
+    }
+    ta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+// Segmentschalter wie Flutters SegmentedButton.
+export component Seg inherits Rectangle {
+    in property <[string]> items;
+    in property <int> current;
+    callback changed(int);
+    height: 36px;
+    border-radius: 18px;
+    border-width: 1px;
+    border-color: Th.outline;
+    clip: true;
+    HorizontalLayout {
+        for it[i] in items: Rectangle {
+            background: i == current ? Th.secondary-container : sta.has-hover ? Th.on-surface.with-alpha(0.06) : transparent;
+            border-width: 0;
+            HorizontalLayout {
+                padding-left: 12px; padding-right: 12px; spacing: 6px; alignment: center;
+                if i == current: Icon { icon: Ic.check; font-size: 16px; color: Th.on-secondary-container; }
+                Text { text: it; font-size: 13px; font-weight: 500; vertical-alignment: center; color: i == current ? Th.on-secondary-container : Th.on-surface; }
+            }
+            if i > 0: Rectangle { x: 0; width: 1px; background: Th.outline; }
+            sta := TouchArea { mouse-cursor: pointer; clicked => { root.changed(i); } }
+        }
+    }
+}
+
+export component Chip inherits Rectangle {
+    in property <string> text;
+    in property <bool> selected;
+    callback clicked;
+    height: 32px;
+    border-radius: 8px;
+    border-width: selected ? 0 : 1px;
+    border-color: Th.outline-variant;
+    background: selected ? Th.secondary-container : cta.has-hover ? Th.on-surface.with-alpha(0.06) : transparent;
+    HorizontalLayout {
+        padding-left: 12px; padding-right: 12px; spacing: 6px;
+        if selected: Icon { icon: Ic.check; font-size: 16px; color: Th.on-secondary-container; }
+        Text { text: root.text; font-size: 13px; vertical-alignment: center; color: selected ? Th.on-secondary-container : Th.on-surface-variant; }
+    }
+    cta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+// Halbtransparenter Hintergrund mit mittigem Dialog.
+export component DialogFrame inherits Rectangle {
+    in property <string> title;
+    in property <length> dialog-width: 420px;
+    callback dismissed;
+    background: #00000066;
+    TouchArea { clicked => { root.dismissed(); } }
+    Rectangle {
+        width: min(dialog-width, root.width - 32px);
+        height: min(lay.preferred-height, root.height - 48px);
+        background: Th.container-high;
+        border-radius: 28px;
+        drop-shadow-blur: 24px;
+        drop-shadow-color: #00000055;
+        TouchArea { }
+        lay := VerticalLayout {
+            padding: 24px;
+            spacing: 16px;
+            if title != "": Text { text: title; font-size: 22px; color: Th.on-surface; wrap: word-wrap; }
+            @children
+        }
+    }
+}
+
+export component Snack inherits Rectangle {
+    in property <string> text;
+    width: min(560px, txt.preferred-width + 48px);
+    height: max(48px, txt.preferred-height + 28px);
+    border-radius: 8px;
+    background: Th.inverse-surface;
+    drop-shadow-blur: 8px;
+    drop-shadow-color: #00000044;
+    txt := Text { x: 16px; width: parent.width - 32px; text: root.text; color: Th.on-inverse-surface; wrap: word-wrap; font-size: 14px; }
+}
+
+export component Divider inherits Rectangle { height: 1px; background: Th.outline-variant.with-alpha(0.6); }
+export component VDivider inherits Rectangle { width: 1px; background: Th.outline-variant.with-alpha(0.6); }

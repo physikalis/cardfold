@@ -1,0 +1,472 @@
+// Alle Eingabefelder ohne Vorschläge und Autokorrektur: die Tastatur soll sich nichts aus dem Tresor merken.
+// Android-Probe: Entsperren (Passwort / Fingerabdruck), Kartenliste mit Umdrehen, Kopieren.
+import { LineEdit, ListView, Palette, ComboBox } from "std-widgets.slint";
+import { Th, Icon, IconBtn, Btn, Seg, SectionHeader } from "../../../ui/theme.slint";
+import { Ic } from "../../../ui/icons.slint";
+import "../../../ui/fonts/MaterialIcons-Cardfold.otf";
+// Manrope mit zusätzlichem ● (U+25CF) für die Punkte im Passwortfeld; Android hat für Slint keine Ersatzschrift.
+import "fonts/Manrope-Variable.ttf";
+
+export struct Item {
+    title: string,
+    sub: string,
+    is-card: bool,
+    logo: image,
+    has-number: bool,
+    has-user: bool,
+    has-pw: bool,
+}
+
+// Eine Zeile der Detailansicht („Bezeichnung: Wert“).
+export struct DLine { label: string, value: string, secret: bool, revealed: bool }
+
+export struct HelpPara { kind: string, text: string }
+
+export struct SyncDev { name: string, sub: string, this: bool, phone: bool }
+
+export component AppWindow inherits Window {
+    in-out property <string> screen: "unlock";
+    in property <string> vault-name;
+    in property <string> status;
+    in property <bool> busy;
+    in property <bool> bio-available;
+    in property <bool> bio-enrolled;
+    in property <[Item]> items;
+    in property <string> info;
+    in property <length> top-inset: 36px;
+    in property <length> bottom-inset: 16px;
+    in-out property <string> pw;
+    in-out property <string> query;
+    callback unlock(string);
+    callback bio-unlock();
+    callback bio-enroll();
+    callback lock();
+    callback copy(int, string);
+    callback open-entry(int);
+
+    // Detailansicht: offene Karte (vorn unmaskiert, Tippen dreht), Kartenfelder als Kopierknöpfe, Rest als kompakter Textblock
+    in property <string> d-title;
+    in property <string> d-sub;
+    in property <bool> d-is-card;
+    in property <image> d-card;
+    in property <image> d-card-back;
+    // Umdrehen wie in der Flutter-Fassung: 400 ms, ease-in-out; ab 90° die andere Seite.
+    property <angle> d-turn: d-back ? 180deg : 0deg;
+    animate d-turn { duration: 400ms; easing: ease-in-out; }
+    in property <bool> d-back;
+    in property <bool> d-portrait;
+    in property <[DLine]> d-lines;
+    callback d-close();
+    callback d-card-tap(float, float);
+    callback d-copy(int);
+    callback d-reveal(int);
+
+    // Einstellungen (Darstellung, Zwischenablage)
+    in property <int> st-theme;
+    in property <bool> st-list-icons: true;
+    in property <bool> st-icons-large;
+    in property <bool> st-detail-compact: true;
+    in property <int> st-clip;
+    in property <[string]> st-clip-items;
+    in property <int> st-lock;
+    in property <[string]> st-lock-items;
+    in property <bool> st-lock-screen-off: true;
+    in property <[HelpPara]> help-items;
+    callback open-help();
+    callback help-close();
+    callback open-settings();
+    callback settings-close();
+    callback st-changed(string, int);
+    changed st-theme => { Palette.color-scheme = st-theme == 1 ? ColorScheme.light : st-theme == 2 ? ColorScheme.dark : ColorScheme.unknown; }
+    callback search(string);
+
+    // Abgleich
+    in property <string> sync-status;
+    in property <string> sync-me;
+    in property <[SyncDev]> sync-devices;
+    callback open-sync();
+    callback sync-now();
+    callback sync-add();
+    callback sync-join();
+    callback sync-remove(int);
+    in-out property <string> pair-mode;
+    in property <image> pair-qr;
+    in property <string> pair-code;
+    in property <string> pair-addrs;
+    in property <string> pair-status;
+    in property <bool> pair-busy;
+    in property <[string]> pair-found;
+    in-out property <int> pair-found-index: -1;
+    in-out property <string> pair-code-input;
+    in-out property <string> pair-addr-input;
+    callback pair-cancel();
+    callback pair-start(string, string, int);
+    callback pair-scan();
+    callback start-from-device();
+    in property <string> adopt-info;
+    in-out property <string> adopt-name;
+    in property <string> adopt-error;
+    callback adopt(string, string, string);
+    callback adopt-cancel();
+
+    background: Th.surface;
+    default-font-family: "Manrope";
+    default-font-size: 15px;
+
+    if screen == "unlock": VerticalLayout {
+        padding: 24px;
+        padding-top: root.top-inset + 48px;
+        spacing: 16px;
+        alignment: start;
+        Icon { icon: Ic.lock-outline; font-size: 48px; height: 56px; color: Th.primary; }
+        Text { text: "Cardfold"; font-size: 28px; font-weight: 700; color: Th.on-surface; horizontal-alignment: center; }
+        Text { text: root.vault-name; color: Th.on-surface-variant; horizontal-alignment: center; }
+        pwf := LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false };
+            placeholder-text: "Hauptpasswort";
+            input-type: password;
+            text <=> root.pw;
+            enabled: !root.busy;
+            accepted => { root.unlock(self.text); }
+        }
+        Btn { text: root.busy ? "Entsperre …" : "Entsperren"; icon: Ic.lock-open-outlined; enabled: !root.busy; height: 48px; clicked => { root.unlock(root.pw); } }
+        if root.bio-enrolled: Btn {
+            text: "Mit Fingerabdruck";
+            icon: Ic.fingerprint;
+            kind: "tonal";
+            height: 48px;
+            enabled: !root.busy && root.bio-available;
+            clicked => { root.bio-unlock(); }
+        }
+        Btn { text: "Von anderem Gerät übernehmen"; icon: Ic.devices; kind: "text"; height: 44px; enabled: !root.busy; clicked => { root.start-from-device(); } }
+        Text { text: root.status; color: Th.error; wrap: word-wrap; horizontal-alignment: center; }
+        Text { text: root.info; color: Th.on-surface-variant; font-size: 12px; wrap: word-wrap; horizontal-alignment: center; }
+    }
+
+    if screen == "adopt": VerticalLayout {
+        padding: 24px;
+        padding-top: root.top-inset + 24px;
+        spacing: 14px;
+        alignment: start;
+        Text { text: "Tresor übernehmen"; font-size: 24px; font-weight: 700; color: Th.on-surface; }
+        Text { text: root.adopt-info; wrap: word-wrap; color: Th.primary; }
+        Text { text: "Name"; font-size: 12px; color: Th.on-surface-variant; }
+        LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; text <=> root.adopt-name; }
+        a1 := LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: "Hauptpasswort für dieses Gerät"; input-type: password; }
+        a2 := LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: "Hauptpasswort wiederholen"; input-type: password; }
+        Text { text: "Das Hauptpasswort lässt sich nicht wiederherstellen. Es darf ein anderes sein als auf dem anderen Gerät."; wrap: word-wrap; font-size: 12px; color: Th.tertiary; }
+        if root.adopt-error != "": Text { text: root.adopt-error; color: Th.error; wrap: word-wrap; }
+        HorizontalLayout { spacing: 8px; alignment: end;
+            Btn { text: "Abbrechen"; kind: "text"; height: 44px; clicked => { root.adopt-cancel(); } }
+            Btn { text: root.busy ? "Speichere …" : "Übernehmen"; icon: Ic.check; height: 44px; enabled: !root.busy; clicked => { root.adopt(root.adopt-name, a1.text, a2.text); } }
+        }
+    }
+
+    if screen == "sync": VerticalLayout {
+        padding-top: root.top-inset;
+        padding-bottom: root.bottom-inset;
+        HorizontalLayout {
+            padding-left: 4px; padding-right: 8px; height: 56px; spacing: 4px;
+            IconBtn { icon: Ic.arrow-back; tip: "Zurück"; size: 24px; width: 48px; height: 48px; clicked => { root.screen = "list"; } }
+            Text { text: "Abgleich · " + root.vault-name; font-size: 20px; font-weight: 600; color: Th.on-surface; vertical-alignment: center; overflow: elide; }
+        }
+        Flickable {
+            VerticalLayout {
+                padding: 16px; spacing: 12px; alignment: start;
+                Text { text: "Geräte gleichen sich direkt im eigenen WLAN ab, ohne Internet und ohne Server, solange der Tresor auf beiden geöffnet ist."; wrap: word-wrap; font-size: 13px; color: Th.on-surface-variant; }
+                Rectangle {
+                    border-radius: 12px; background: Th.container-low; border-width: 1px; border-color: Th.outline-variant;
+                    HorizontalLayout { padding: 12px; spacing: 12px;
+                        Icon { icon: Ic.smartphone; width: 24px; color: Th.primary; }
+                        VerticalLayout { alignment: center;
+                            Text { text: "Dieses Gerät: " + root.sync-me; color: Th.on-surface; overflow: elide; }
+                            Text { text: root.sync-status; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                        }
+                    }
+                }
+                Btn { text: "Jetzt abgleichen"; icon: Ic.sync; height: 48px; clicked => { root.sync-now(); } }
+                Btn { text: "Mit Gerät koppeln"; icon: Ic.qr-code; kind: "tonal"; height: 48px; clicked => { root.sync-join(); } }
+                Btn { text: "Gerät hinzufügen"; icon: Ic.devices; kind: "outlined"; height: 48px; clicked => { root.sync-add(); } }
+                Text { text: "Gekoppelte Geräte"; font-size: 13px; font-weight: 600; color: Th.primary; }
+                if root.sync-devices.length <= 1: Text { text: "Noch kein anderes Gerät gekoppelt."; color: Th.on-surface-variant; }
+                for d[i] in root.sync-devices: HorizontalLayout {
+                    height: 56px; spacing: 12px;
+                    Icon { icon: d.phone ? Ic.smartphone : Ic.computer; width: 24px; color: d.this ? Th.primary : Th.on-surface-variant; }
+                    VerticalLayout { alignment: center;
+                        Text { text: d.name; color: Th.on-surface; overflow: elide; }
+                        Text { text: d.sub; font-size: 12px; color: Th.on-surface-variant; overflow: elide; }
+                    }
+                    if !d.this: IconBtn { icon: Ic.delete-outline; tip: "Entfernen"; ink: Th.error; width: 44px; height: 44px; clicked => { root.sync-remove(i); } }
+                }
+            }
+        }
+    }
+
+    if pair-mode != "": Rectangle {
+        background: Th.surface;
+        TouchArea { }
+        VerticalLayout {
+            padding: 20px;
+            padding-top: root.top-inset + 16px;
+            padding-bottom: root.bottom-inset + 8px;
+            spacing: 12px;
+            alignment: start;
+            Text { text: root.pair-mode == "host" ? "Gerät hinzufügen" : "Mit Gerät koppeln"; font-size: 22px; font-weight: 700; color: Th.on-surface; }
+            if root.pair-mode == "host": VerticalLayout { spacing: 12px;
+                Text { text: "Auf dem anderen Gerät „Mit Gerät koppeln“ wählen und den QR-Code scannen oder den Code eingeben."; wrap: word-wrap; color: Th.on-surface-variant; }
+                HorizontalLayout { alignment: center;
+                    Rectangle { width: 248px; height: 248px; background: #ffffff; border-radius: 8px;
+                        Image { source: root.pair-qr; width: 232px; height: 232px; image-rendering: pixelated; }
+                    }
+                }
+                Text { text: root.pair-code; font-size: 34px; font-weight: 700; letter-spacing: 3px; color: Th.on-surface; horizontal-alignment: center; }
+                Text { text: root.pair-addrs; font-size: 12px; color: Th.on-surface-variant; horizontal-alignment: center; wrap: word-wrap; }
+            }
+            if root.pair-mode == "join": VerticalLayout { spacing: 10px;
+                Text { text: "Auf dem anderen Gerät „Gerät hinzufügen“ wählen. Dann den QR-Code scannen oder das gefundene Gerät antippen und den Code eingeben."; wrap: word-wrap; color: Th.on-surface-variant; }
+                Btn { text: "QR-Code scannen"; icon: Ic.qr-code; height: 48px; enabled: !root.pair-busy; clicked => { root.pair-scan(); } }
+                Text { text: root.pair-found.length == 0 ? "Suche Geräte im Netz …" : "Gefundene Geräte"; font-size: 12px; color: Th.on-surface-variant; }
+                for f[i] in root.pair-found: Rectangle {
+                    height: 48px; border-radius: 10px;
+                    background: i == root.pair-found-index ? Th.primary-container : Th.container-low;
+                    HorizontalLayout { padding-left: 12px; spacing: 10px;
+                        Icon { icon: i == root.pair-found-index ? Ic.check : Ic.computer; width: 22px; }
+                        Text { text: f; vertical-alignment: center; color: Th.on-surface; overflow: elide; }
+                    }
+                    TouchArea { clicked => { root.pair-found-index = i; } }
+                }
+                LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: "Code (8 Ziffern)"; input-type: number; text <=> root.pair-code-input; }
+                LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: "Adresse, falls nichts gefunden wird"; text <=> root.pair-addr-input; }
+            }
+            Text { text: root.pair-status; color: Th.primary; wrap: word-wrap; horizontal-alignment: center; }
+            HorizontalLayout { spacing: 8px; alignment: end;
+                Btn { text: "Abbrechen"; kind: "text"; height: 44px; clicked => { root.pair-cancel(); } }
+                if root.pair-mode == "join": Btn { text: root.pair-busy ? "Kopple …" : "Koppeln"; icon: Ic.check; height: 44px; enabled: !root.pair-busy; clicked => { root.pair-start(root.pair-code-input, root.pair-addr-input, root.pair-found-index); } }
+            }
+        }
+    }
+
+    if screen == "list": VerticalLayout {
+        padding-top: root.top-inset;
+        padding-bottom: root.bottom-inset;
+        HorizontalLayout {
+            padding-left: 16px;
+            padding-right: 8px;
+            height: 56px;
+            spacing: 4px;
+            Text { text: root.vault-name; font-size: 22px; font-weight: 600; color: Th.on-surface; vertical-alignment: center; overflow: elide; }
+            IconBtn { icon: Ic.sync; tip: "Abgleich"; size: 24px; width: 48px; height: 48px; clicked => { root.open-sync(); } }
+            IconBtn { icon: Ic.settings-outlined; tip: "Einstellungen"; size: 24px; width: 48px; height: 48px; clicked => { root.open-settings(); } }
+            if root.bio-available && !root.bio-enrolled: IconBtn { icon: Ic.fingerprint; tip: "Fingerabdruck einrichten"; ink: Th.primary; size: 24px; width: 48px; height: 48px; clicked => { root.bio-enroll(); } }
+            IconBtn { icon: Ic.lock-outline; tip: "Sperren"; size: 24px; width: 48px; height: 48px; clicked => { root.lock(); } }
+        }
+        HorizontalLayout {
+            padding-left: 16px;
+            padding-right: 16px;
+            padding-bottom: 8px;
+            LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false };
+                placeholder-text: "Suchen";
+                text <=> root.query;
+                edited(t) => { root.search(t); }
+            }
+        }
+        if root.status != "": Text { text: root.status; color: Th.primary; horizontal-alignment: center; wrap: word-wrap; }
+        ListView {
+            for it[i] in root.items: VerticalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                padding-top: 8px;
+                padding-bottom: 8px;
+                spacing: 6px;
+                HorizontalLayout {
+                    spacing: 4px;
+                    alignment: stretch;
+                    if root.st-list-icons: Rectangle {
+                        width: root.st-icons-large ? 82px : 54px;
+                        if it.logo.width > 0: Image { source: it.logo; colorize: Th.on-surface-variant.with-alpha(0.75); width: self.source.width * 1phx; height: self.source.height * 1phx; }
+                        if it.logo.width == 0: Icon { icon: it.is-card ? Ic.credit-card : Ic.vpn-key-outlined; font-size: root.st-icons-large ? 30px : 22px; }
+                    }
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        VerticalLayout {
+                            alignment: center;
+                            Text { text: it.title; font-size: 16px; font-weight: 600; color: Th.on-surface; overflow: elide; }
+                            if it.sub != "": Text { text: it.sub; font-size: 13px; color: Th.on-surface-variant; overflow: elide; }
+                        }
+                        TouchArea { clicked => { root.open-entry(i); } }
+                    }
+                    if it.has-number: IconBtn { icon: Ic.numbers; tip: "Nummer kopieren"; width: 44px; height: 44px; clicked => { root.copy(i, "Card Number"); } }
+                    if it.has-user: IconBtn { icon: Ic.person-outline; tip: "Benutzer kopieren"; width: 44px; height: 44px; clicked => { root.copy(i, "UserName"); } }
+                    if it.has-pw: IconBtn { icon: Ic.key; tip: "Passwort kopieren"; width: 44px; height: 44px; clicked => { root.copy(i, "Password"); } }
+                }
+                Rectangle { height: 1px; background: Th.outline-variant; }
+            }
+        }
+        Text { text: root.info; color: Th.on-surface-variant; font-size: 11px; horizontal-alignment: center; wrap: word-wrap; }
+    }
+
+    if screen == "detail": FocusScope {
+        init => { self.focus(); }
+        key-pressed(e) => { if e.text == Key.Back || e.text == Key.Escape { root.d-close(); return accept; } reject }
+        VerticalLayout {
+            padding-top: root.top-inset;
+            padding-bottom: root.bottom-inset;
+            HorizontalLayout {
+                padding-left: 4px;
+                padding-right: 8px;
+                height: 56px;
+                spacing: 4px;
+                IconBtn { icon: Ic.arrow-back; tip: "Zurück"; size: 24px; width: 48px; height: 48px; clicked => { root.d-close(); } }
+                VerticalLayout {
+                    alignment: center;
+                    Text { text: root.d-title; font-size: 20px; font-weight: 600; color: Th.on-surface; overflow: elide; }
+                    if root.d-sub != "": Text { text: root.d-sub; font-size: 12px; color: Th.on-surface-variant; overflow: elide; }
+                }
+                IconBtn { icon: Ic.lock-outline; tip: "Sperren"; size: 24px; width: 48px; height: 48px; clicked => { root.lock(); } }
+            }
+            if root.status != "": Text { text: root.status; color: Th.primary; horizontal-alignment: center; wrap: word-wrap; }
+            Flickable {
+                VerticalLayout {
+                    padding-left: 16px;
+                    padding-right: 16px;
+                    padding-top: 4px;
+                    padding-bottom: 16px;
+                    spacing: 10px;
+                    // Im Querformat nicht über die ganze Breite: höchstens 440 px, mittig.
+                    if root.d-is-card: HorizontalLayout {
+                        alignment: center;
+                        Rectangle {
+                            width: min(440px, root.width - 32px);
+                            height: root.d-portrait ? self.width * 1.5858 : self.width / 1.5858;
+                            Image {
+                                source: root.d-turn < 90deg ? root.d-card : root.d-card-back;
+                                width: parent.width * max(0.002, abs(cos(root.d-turn)));
+                                height: parent.height * (1 + 0.05 * sin(root.d-turn));
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                                image-fit: fill;
+                            }
+                            // Antippen: Feld auf der Karte kopieren, sonst umdrehen.
+                            cardta := TouchArea { clicked => { root.d-card-tap(cardta.pressed-x / cardta.width, cardta.pressed-y / cardta.height); } }
+                        }
+                    }
+                    if root.d-is-card: Text { text: (root.d-back ? "Tippen auf CVV oder Feld kopiert · sonst Vorderseite" : "Tippen auf Nummer, Name oder Datum kopiert · sonst Rückseite"); font-size: 12px; color: Th.on-surface-variant; horizontal-alignment: center; wrap: word-wrap; }
+                    if root.d-lines.length > 0 && root.st-detail-compact: Rectangle {
+                        border-width: 1px;
+                        border-color: Th.outline-variant;
+                        border-radius: 8px;
+                        VerticalLayout {
+                            padding: 10px;
+                            spacing: 2px;
+                            for l[i] in root.d-lines: HorizontalLayout {
+                                spacing: 6px;
+                                min-height: 26px;
+                                Rectangle {
+                                    horizontal-stretch: 1;
+                                    HorizontalLayout {
+                                        spacing: 6px;
+                                        Text { text: l.label + ":"; width: 150px; font-size: 13px; color: Th.primary; horizontal-alignment: right; vertical-alignment: center; overflow: elide; }
+                                        Text { text: l.value; font-size: 13px; color: Th.on-surface; vertical-alignment: center; wrap: word-wrap; horizontal-stretch: 1; }
+                                    }
+                                    TouchArea { clicked => { root.d-copy(i); } }
+                                }
+                                if l.secret: IconBtn { icon: l.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: "Zeigen"; size: 18px; width: 30px; height: 26px; clicked => { root.d-reveal(i); } }
+                            }
+                        }
+                    }
+                    // Tabelle: jede Angabe eigene Zeile, Bezeichnung über dem Wert.
+                    if root.d-lines.length > 0 && !root.st-detail-compact: VerticalLayout {
+                        spacing: 0px;
+                        for l[i] in root.d-lines: VerticalLayout {
+                            HorizontalLayout {
+                                padding-top: 10px; padding-bottom: 10px; spacing: 6px;
+                                Rectangle {
+                                    horizontal-stretch: 1;
+                                    VerticalLayout {
+                                        spacing: 2px;
+                                        Text { text: l.label; font-size: 12px; color: Th.primary; }
+                                        Text { text: l.value; font-size: 16px; color: Th.on-surface; wrap: word-wrap; }
+                                    }
+                                    TouchArea { clicked => { root.d-copy(i); } }
+                                }
+                                if l.secret: IconBtn { icon: l.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: "Zeigen"; size: 22px; width: 44px; height: 44px; clicked => { root.d-reveal(i); } }
+                            }
+                            Rectangle { height: 1px; background: Th.outline-variant; }
+                        }
+                    }
+                    Text { text: "Tippen auf eine Zeile kopiert den Wert · Zurück verbirgt die Daten"; font-size: 11px; color: Th.on-surface-variant; horizontal-alignment: center; wrap: word-wrap; }
+                }
+            }
+        }
+    }
+
+    if screen == "settings": FocusScope {
+        init => { self.focus(); }
+        key-pressed(e) => { if e.text == Key.Back || e.text == Key.Escape { root.settings-close(); return accept; } reject }
+        VerticalLayout {
+            padding-top: root.top-inset;
+            padding-bottom: root.bottom-inset;
+            HorizontalLayout {
+                padding-left: 4px; padding-right: 8px; height: 56px; spacing: 4px;
+                IconBtn { icon: Ic.arrow-back; tip: "Zurück"; size: 24px; width: 48px; height: 48px; clicked => { root.settings-close(); } }
+                Text { text: "Einstellungen"; font-size: 20px; font-weight: 600; color: Th.on-surface; vertical-alignment: center; }
+            }
+            Flickable {
+                VerticalLayout {
+                    padding-left: 16px; padding-right: 16px; padding-bottom: 16px; spacing: 8px;
+                    SectionHeader { text: "Darstellung"; }
+                    Text { text: "Hintergrund"; color: Th.on-surface; }
+                    HorizontalLayout { alignment: start; Seg { items: ["Wie das System", "Hell", "Dunkel"]; current: root.st-theme; changed(i) => { root.st-changed("theme", i); } } }
+                    Text { text: "Liste"; color: Th.on-surface; }
+                    HorizontalLayout { alignment: start; Seg { items: ["Mit Logos", "Nur Namen"]; current: root.st-list-icons ? 0 : 1; changed(i) => { root.st-changed("icons", i); } } }
+                    if root.st-list-icons: Text { text: "Größe der Logos"; color: Th.on-surface; }
+                    if root.st-list-icons: HorizontalLayout { alignment: start; Seg { items: ["Klein", "Groß"]; current: root.st-icons-large ? 1 : 0; changed(i) => { root.st-changed("iconsize", i); } } }
+                    Text { text: "Details"; color: Th.on-surface; }
+                    HorizontalLayout { alignment: start; Seg { items: ["Kompaktes Textfeld", "Tabelle"]; current: root.st-detail-compact ? 0 : 1; changed(i) => { root.st-changed("detail", i); } } }
+                    Rectangle { height: 8px; }
+                    SectionHeader { text: "Zwischenablage"; }
+                    Text { text: "Kopierte Daten löschen nach"; color: Th.on-surface; }
+                    ComboBox { model: root.st-clip-items; current-index: root.st-clip; selected => { root.st-changed("clip", self.current-index); } }
+                    Text {
+                        text: root.st-clip <= 1 ? "Kurz: die Zwischenablage ist schnell wieder leer."
+                            : "Solange die Daten in der Zwischenablage liegen, steht oben eine feste Benachrichtigung mit „Vergessen“.";
+                        font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap;
+                    }
+                    Rectangle { height: 8px; }
+                    SectionHeader { text: "Automatische Sperre"; }
+                    Text { text: "Nach Verlassen der App"; color: Th.on-surface; }
+                    ComboBox { model: root.st-lock-items; current-index: root.st-lock; selected => { root.st-changed("lock", self.current-index); } }
+                    Text { text: "Beim Ausschalten des Bildschirms"; color: Th.on-surface; }
+                    HorizontalLayout { alignment: start; Seg { items: ["Sperren", "Offen lassen"]; current: root.st-lock-screen-off ? 0 : 1; changed(i) => { root.st-changed("screenoff", i); } } }
+                    Rectangle { height: 8px; }
+                    HorizontalLayout { alignment: start; Btn { text: "Vor- und Nachteile"; icon: Ic.help-outline; kind: "tonal"; clicked => { root.open-help(); } } }
+                }
+            }
+        }
+    }
+
+    if screen == "help": FocusScope {
+        init => { self.focus(); }
+        key-pressed(e) => { if e.text == Key.Back || e.text == Key.Escape { root.help-close(); return accept; } reject }
+        VerticalLayout {
+            padding-top: root.top-inset;
+            padding-bottom: root.bottom-inset;
+            HorizontalLayout {
+                padding-left: 4px; padding-right: 8px; height: 56px; spacing: 4px;
+                IconBtn { icon: Ic.arrow-back; tip: "Zurück"; size: 24px; width: 48px; height: 48px; clicked => { root.help-close(); } }
+                Text { text: "Hilfe"; font-size: 20px; font-weight: 600; color: Th.on-surface; vertical-alignment: center; }
+            }
+            Flickable {
+                VerticalLayout {
+                    padding-left: 16px; padding-right: 16px; padding-bottom: 16px; spacing: 8px;
+                    for p in root.help-items: Text {
+                        text: p.text;
+                        wrap: word-wrap;
+                        font-size: p.kind == "title" ? 17px : p.kind == "note" ? 13px : 15px;
+                        font-weight: p.kind == "title" || p.kind == "sub" || p.kind == "tip" ? 600 : 400;
+                        color: p.kind == "title" || p.kind == "tip" ? Th.primary : p.kind == "note" ? Th.on-surface-variant : Th.on-surface;
+                    }
+                }
+            }
+        }
+    }
+}

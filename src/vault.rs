@@ -1,0 +1,1096 @@
+//! KDBX-4-Tresor mit derselben Abbildung wie kdbx_vault.dart:
+//! Felder als String-Felder, Design als JSON in „Cardfold Design“, Typ in
+//! „Cardfold Type“, eigene Typen/gelernte BINs in meta.customData, Papierkorb =
+//! KDBX-Papierkorb, Favorit in entry.customData „cardfold.favorite“.
+
+use crate::design::CardDesign;
+use crate::types::*;
+use chrono::{Datelike, Local, NaiveDateTime, Utc};
+use keepass::config::{DatabaseConfig, KdfConfig};
+use keepass::db::{CustomDataItem, CustomDataValue, EntryId, GroupId, Times, Value};
+use keepass::{Database, DatabaseKey};
+use std::collections::{HashMap, HashSet};
+use std::path::{Path, PathBuf};
+
+const KEY_TYPES: &str = "cardfold.types";
+const KEY_BINS: &str = "cardfold.bins";
+const KEY_FAV: &str = "cardfold.favorite";
+const STANDARD_KEYS: [&str; 5] = ["Title", "UserName", "Password", "URL", "Notes"];
+const TRASH_DAYS: i64 = 30;
+
+#[derive(Clone, Debug)]
+pub struct Entry {
+    pub uuid: String,
+    pub type_id: String,
+    pub title: String,
+    pub values: HashMap<String, String>,
+    pub design: Option<CardDesign>,
+    pub attachments: Vec<String>,
+    pub tags: Vec<String>,
+    pub favorite: bool,
+    pub in_trash: bool,
+    pub created: NaiveDateTime,
+    pub modified: NaiveDateTime,
+    /// Zeitpunkt des Verschiebens in den Papierkorb.
+    pub moved: Option<NaiveDateTime>,
+    /// Ordner (KDBX-Gruppe, Base64-UUID); leer = oberste Ebene.
+    pub folder: String,
+}
+
+/// Ordner = KDBX-Gruppe. KeePassXC zeigt dieselben Ordner (mit Banklogo bzw. eigenem Bild als Gruppensymbol).
+#[derive(Clone, Debug)]
+pub struct Folder {
+    pub uuid: String,
+    pub name: String,
+    /// Elternordner; leer = oberste Ebene.
+    pub parent: String,
+    /// "" = Ordnersymbol, "sym:<Name>", "bank:<Bank-Kennung>", "img" (eigenes Bild = Gruppensymbol)
+    pub icon: String,
+    /// Bilddaten des Gruppensymbols (PNG), falls vorhanden.
+    pub icon_png: Option<Vec<u8>>,
+}
+
+impl Entry {
+    pub fn get(&self, k: &str) -> Option<&str> { self.values.get(k).map(String::as_str).filter(|v| !v.is_empty()) }
+    pub fn set(&mut self, k: &str, v: &str) {
+        if v.is_empty() { self.values.remove(k); } else { self.values.insert(k.into(), v.into()); }
+    }
+}
+
+/// Ein Schritt eines Imports: Eintrag anlegen oder ändern.
+/// Einheitliche Schreibweise eines Eintrags: KeePassXC ergänzt beim Speichern leere Standardfelder,
+/// Auto-Type „an“ und `_LAST_MODIFIED`, ohne den Änderungszeitpunkt zu ändern. Ohne Angleichung hält
+/// die Zusammenführung beide Fassungen für verschieden und verdoppelt den Verlauf bei jedem Abgleich.
+fn canon_entry(e: &mut keepass::db::Entry) -> bool {
+    let mut ch = false;
+    for k in ["UserName", "Password", "URL", "Notes"] {
+        if e.fields.get(k).is_some_and(|v| v.is_empty()) { e.fields.remove(k); ch = true; }
+    }
+    if e.autotype.as_ref().is_some_and(|a| a.enabled && a.default_sequence.is_none() && a.associations.is_empty()
+        && a.data_transfer_obfuscation == keepass::db::DataTransferObfuscation::None) { e.autotype = None; ch = true; }
+    if e.custom_data.remove("_LAST_MODIFIED").is_some() { ch = true; }
+    ch
+}
+
+/// Gleicher Stand eines Eintrags: gleicher Änderungszeitpunkt und gleicher Inhalt. Ortsangaben
+/// (vorheriger Ordner, Zeitpunkt des Verschiebens) zählen nicht: die kennt nicht jedes Gerät gleich.
+fn same_version(a: &keepass::db::Entry, b: &keepass::db::Entry) -> bool {
+    let att = |e: &keepass::db::Entry| {
+        let s = format!("{e:?}");
+        let i = s.find("attachments: ").unwrap_or(0);
+        let j = s[i..].find(", previous_parent_group").map_or(s.len(), |j| i + j);
+        s[i..j].to_string()
+    };
+    a.times.last_modification == b.times.last_modification && a.times.expiry == b.times.expiry && a.times.expires == b.times.expires
+        && a.fields == b.fields && a.autotype == b.autotype && a.tags == b.tags && a.custom_data == b.custom_data
+        && a.icon() == b.icon() && a.foreground_color == b.foreground_color && a.background_color == b.background_color
+        && a.override_url == b.override_url && a.quality_check == b.quality_check && att(a) == att(b)
+}
+
+/// Alle Einträge angleichen und den Verlauf aufräumen: doppelte Stände (gleicher Zeitpunkt, gleicher Inhalt)
+/// und Kopien des aktuellen Stands entfernen, höchstens `max` Stände behalten (KeePass: -1 = unbegrenzt).
+pub(crate) fn tidy_db(db: &mut Database) -> bool {
+    let max = match db.meta.history_max_items { Some(n) if n < 0 => usize::MAX, Some(n) => n as usize, None => 10 };
+    let ids: Vec<EntryId> = db.iter_all_entries().map(|e| e.id()).collect();
+    let mut changed = false;
+    for id in ids {
+        let Some(mut e) = db.entry_mut(id) else { continue };
+        if canon_entry(&mut e) { changed = true; }
+        let Some(h) = e.history.as_ref() else { continue };
+        let old = h.get_entries().clone();
+        let cur = { let mut c: keepass::db::Entry = (*e).clone(); c.history = None; c };
+        let mut kept: Vec<keepass::db::Entry> = Vec::with_capacity(old.len().min(max));
+        let mut dirty = false;
+        for mut x in old.iter().cloned() {
+            if canon_entry(&mut x) { dirty = true; }
+            if same_version(&x, &cur) || kept.iter().any(|k| same_version(k, &x)) || kept.len() >= max { dirty = true; continue; }
+            kept.push(x);
+        }
+        if !dirty { continue; }
+        // add_entry setzt vorn ein: von alt nach neu einfügen, damit die Reihenfolge (neueste zuerst) bleibt.
+        let mut nh = keepass::db::History::default();
+        for x in kept.into_iter().rev() { nh.add_entry(x); }
+        e.history = Some(nh);
+        changed = true;
+    }
+    changed
+}
+
+pub struct ImportOp {
+    pub entry: Entry,
+    /// Felder aus `entry` übernehmen (sonst nur Verlauf ergänzen).
+    pub write: bool,
+    /// Bisherigen Stand vor dem Ändern in den Verlauf legen.
+    pub snapshot: bool,
+    /// Weitere ältere Passwörter (älteste zuerst) für den Verlauf.
+    pub old_passwords: Vec<String>,
+}
+
+#[derive(Debug)]
+pub enum VaultError { WrongPassword, Io(String), Other(String) }
+
+impl std::fmt::Display for VaultError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self { VaultError::WrongPassword => write!(f, "falsches Passwort"), VaultError::Io(s) | VaultError::Other(s) => write!(f, "{s}") }
+    }
+}
+
+/// Zusammengesetzter Schlüssel: Hauptpasswort plus optionale Schlüsseldatei.
+fn make_key(password: &str, keyfile: Option<&[u8]>) -> Result<DatabaseKey, VaultError> {
+    let k = DatabaseKey::new().with_password(password);
+    match keyfile {
+        Some(b) => k.with_keyfile(&mut &b[..]).map_err(|e| VaultError::Other(format!("Schlüsseldatei: {e}"))),
+        None => Ok(k),
+    }
+}
+
+pub fn standard_kdf() -> KdfConfig {
+    KdfConfig::Argon2 { iterations: 2, memory: 32 * 1024 * 1024, parallelism: 2, version: argon2::Version::Version13 }
+}
+
+pub struct Vault {
+    pub path: PathBuf,
+    db: Database,
+    password: String,
+    pub dirty: bool,
+    /// Zählt jedes Speichern (für den Abgleich).
+    pub generation: u64,
+    pub backup_issue: Option<String>,
+    pending: HashMap<String, EntryId>,
+    undecodable_design: HashSet<String>,
+    /// Inhalt der Schlüsseldatei (zweiter Faktor wie bei KeePassXC), falls gesetzt.
+    keyfile: Option<Vec<u8>>,
+}
+
+/// CustomData-Wert als Text. Die Bibliothek liest jeden Wert, der zufällig gültiges Base64 ist
+/// (z. B. „true“), als Binärdaten; das wird hier wieder in den ursprünglichen Text zurückgewandelt.
+fn cd_text(v: Option<&CustomDataValue>) -> Option<String> {
+    use base64::Engine;
+    match v? {
+        CustomDataValue::String(s) => Some(s.clone()),
+        CustomDataValue::Binary(b) => Some(base64::engine::general_purpose::STANDARD.encode(b)),
+    }
+}
+
+fn gid_b64(id: GroupId) -> String {
+    use base64::Engine;
+    base64::engine::general_purpose::STANDARD.encode(id.uuid().as_bytes())
+}
+
+const KEY_FOLDER_ICON: &str = "cardfold.icon";
+
+fn uuid_b64(id: EntryId) -> String {
+    use base64::Engine;
+    base64::engine::general_purpose::STANDARD.encode(id.uuid().as_bytes())
+}
+
+impl Vault {
+    pub fn create(path: &Path, password: &str, name: &str) -> Result<Vault, VaultError> {
+        let mut config = DatabaseConfig::default();
+        config.kdf_config = standard_kdf();
+        let mut db = Database::with_config(config);
+        db.meta.database_name = Some(name.to_string());
+        db.root_mut().name = name.to_string();
+        db.meta.recyclebin_enabled = Some(true);
+        let mut v = Vault { path: path.into(), db, password: password.into(), dirty: true, generation: 0, backup_issue: None, pending: HashMap::new(), undecodable_design: HashSet::new(), keyfile: None };
+        v.save()?;
+        Ok(v)
+    }
+
+    pub fn open(path: &Path, password: &str) -> Result<Vault, VaultError> { Self::open_with(path, password, None) }
+
+    /// Öffnen mit Hauptpasswort und optionaler Schlüsseldatei.
+    pub fn open_with(path: &Path, password: &str, keyfile: Option<Vec<u8>>) -> Result<Vault, VaultError> {
+        let mut f = std::fs::File::open(path).map_err(|e| VaultError::Io(e.to_string()))?;
+        let db = Database::open(&mut f, make_key(password, keyfile.as_deref())?).map_err(|e| {
+            let s = e.to_string();
+            if matches!(e, keepass::db::DatabaseOpenError::Key(_)) || s.to_lowercase().contains("incorrect") { VaultError::WrongPassword } else { VaultError::Other(s) }
+        })?;
+        let mut v = Vault { path: path.into(), db, password: password.into(), dirty: false, generation: 0, backup_issue: None, pending: HashMap::new(), undecodable_design: HashSet::new(), keyfile };
+        if !matches!(v.db.config.kdf_config, KdfConfig::Argon2 { .. }) || !matches!(v.db.config.version, keepass::DatabaseVersion::KDB4(_)) {
+            v.db.config.kdf_config = standard_kdf();
+            v.db.config.version = keepass::DatabaseVersion::KDB4(1);
+            v.dirty = true;
+        }
+        if v.stamp_locations() { v.dirty = true; }
+        if tidy_db(&mut v.db) { v.dirty = true; }
+        if v.purge_trash() || v.dirty { let _ = v.save(); }
+        Ok(v)
+    }
+
+    /// Nur lesen, direkt aus Bytes (Browserfassung): nichts wird gespeichert oder umgestellt.
+    pub fn open_bytes_readonly(name: &str, bytes: &[u8], password: &str, keyfile: Option<Vec<u8>>) -> Result<Vault, VaultError> {
+        let mut db = Database::open(&mut &bytes[..], make_key(password, keyfile.as_deref())?).map_err(|e| {
+            let s = e.to_string();
+            if matches!(e, keepass::db::DatabaseOpenError::Key(_)) || s.to_lowercase().contains("incorrect") { VaultError::WrongPassword } else { VaultError::Other(s) }
+        })?;
+        tidy_db(&mut db); // nur im Speicher: aufgeblähter Verlauf soll das Lesen nicht bremsen
+        Ok(Vault { path: PathBuf::from(name), db, password: password.into(), dirty: false, generation: 0, backup_issue: None, pending: HashMap::new(), undecodable_design: HashSet::new(), keyfile })
+    }
+
+    pub fn name(&self) -> String {
+        self.db.meta.database_name.clone().filter(|n| !n.is_empty())
+            .unwrap_or_else(|| self.path.file_stem().map(|s| s.to_string_lossy().into()).unwrap_or_default())
+    }
+
+    // ---- Speichern -----------------------------------------------------------------
+
+    pub fn save(&mut self) -> Result<(), VaultError> {
+        // Die Bibliothek schreibt nur KDBX 4.1; ältere 4.x-Dateien (z. B. aus der Flutter-Fassung) werden angehoben.
+        let _ = self.db.upgrade();
+        let mut bytes = Vec::new();
+        self.db.save(&mut bytes, make_key(&self.password, self.keyfile.as_deref())?).map_err(|e| VaultError::Other(e.to_string()))?;
+        self.backup_issue = backup_before_save(&self.path);
+        let tmp = self.path.with_extension("kdbx.cardfold-tmp");
+        std::fs::write(&tmp, &bytes).map_err(|e| VaultError::Io(e.to_string()))?;
+        if std::fs::rename(&tmp, &self.path).is_err() {
+            let _ = std::fs::remove_file(&self.path);
+            std::fs::rename(&tmp, &self.path).map_err(|e| VaultError::Io(e.to_string()))?;
+        }
+        self.dirty = false;
+        self.generation += 1;
+        Ok(())
+    }
+
+    fn changed(&mut self) -> Result<(), VaultError> { self.dirty = true; self.save() }
+
+    // ---- Einträge ------------------------------------------------------------------
+
+    fn trash_id(&self) -> Option<GroupId> { self.db.recycle_bin().map(|g| g.id()) }
+
+    fn in_group(&self, mut g: Option<GroupId>, target: GroupId) -> bool {
+        while let Some(id) = g {
+            if id == target { return true; }
+            g = self.db.group(id).and_then(|x| x.parent().map(|p| p.id()));
+        }
+        false
+    }
+
+    fn templates_group(&self) -> Option<GroupId> {
+        self.db.meta.entry_templates_group.map(GroupId::from_uuid)
+    }
+
+    fn find(&self, uuid: &str) -> Option<EntryId> {
+        self.db.iter_all_entries().find(|e| uuid_b64(e.id()) == uuid).map(|e| e.id())
+    }
+
+    fn to_entry(&mut self, id: EntryId, in_trash: bool) -> Entry {
+        let e = self.db.entry(id).unwrap();
+        let mut values = HashMap::new();
+        let (mut title, mut type_id, mut design_json) = (String::new(), None, None);
+        for (k, v) in &e.fields {
+            let s: &str = v.get();
+            match k.as_str() {
+                "Title" => title = s.to_string(),
+                F_TYPE => type_id = Some(s.to_string()),
+                F_DESIGN => design_json = Some(s.to_string()),
+                _ => { if !s.is_empty() { values.insert(k.clone(), s.to_string()); } }
+            }
+        }
+        let uuid = uuid_b64(id);
+        let mut design = None;
+        if let Some(j) = design_json.filter(|j| !j.is_empty()) {
+            match CardDesign::parse(&j) {
+                Some(d) => { design = Some(d); self.undecodable_design.remove(&uuid); }
+                None => { self.undecodable_design.insert(uuid.clone()); }
+            }
+        }
+        let e = self.db.entry(id).unwrap();
+        let created = e.times.creation.unwrap_or_default();
+        let parent = e.parent().id();
+        let folder = if in_trash || parent == self.db.root().id() { String::new() } else { gid_b64(parent) };
+        let e = self.db.entry(id).unwrap();
+        Entry {
+            folder,
+            uuid,
+            type_id: type_id.filter(|t| !t.is_empty()).unwrap_or("login".into()),
+            title,
+            values,
+            design,
+            attachments: e.attachments_named().map(|(n, _)| n.to_string()).collect(),
+            tags: e.tags.iter().flat_map(|t| t.split([';', ','])).map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).collect(),
+            favorite: cd_text(e.custom_data.get(KEY_FAV).and_then(|c| c.value.as_ref())).as_deref() == Some("true"),
+            in_trash,
+            created,
+            modified: e.times.last_modification.unwrap_or(created),
+            moved: e.times.location_changed,
+        }
+    }
+
+    /// (lebende Einträge, Papierkorb)
+    pub fn entries(&mut self) -> (Vec<Entry>, Vec<Entry>) {
+        let trash = self.trash_id();
+        let tpl = self.templates_group();
+        let ids: Vec<(EntryId, GroupId)> = self.db.iter_all_entries().map(|e| (e.id(), e.parent().id())).collect();
+        let (mut live, mut bin) = (vec![], vec![]);
+        for (id, parent) in ids {
+            if tpl.is_some_and(|t| self.in_group(Some(parent), t)) { continue; }
+            let it = trash.is_some_and(|t| self.in_group(Some(parent), t));
+            let e = self.to_entry(id, it);
+            if it { bin.push(e) } else { live.push(e) }
+        }
+        (live, bin)
+    }
+
+    pub fn new_entry(&mut self, type_id: &str) -> Entry {
+        let t = self.type_by_id(type_id);
+        let now = Utc::now().naive_utc();
+        let id = EntryId::new();
+        let mut values = HashMap::new();
+        for f in &t.fields {
+            if let Some(d) = f.default_value.as_ref().filter(|d| !d.is_empty()) { values.insert(f.key.clone(), d.clone()); }
+        }
+        let e = Entry { uuid: uuid_b64(id), type_id: t.id, title: String::new(), values, design: None, attachments: vec![], tags: vec![],
+                        favorite: false, in_trash: false, created: now, modified: now, moved: None, folder: String::new() };
+        self.pending.insert(e.uuid.clone(), id);
+        e
+    }
+
+    fn apply(&mut self, id: EntryId, c: &Entry) {
+        let t = self.type_by_id(&c.type_id);
+        let extra_protected: HashSet<String> = parse_extra_fields(c.values.get(EXTRA_FIELDS_KEY).map(String::as_str)).into_iter().filter(|f| f.protected).map(|f| f.key).collect();
+        let undecodable = self.undecodable_design.contains(&c.uuid);
+        let mut e = self.db.entry_mut(id).unwrap();
+        let was_protected = |e: &keepass::db::Entry, k: &str| e.fields.get(k).is_some_and(|v| v.is_protected());
+        let put = |e: &mut keepass::db::Entry, k: &str, v: &str, p: bool| {
+            e.fields.insert(k.to_string(), if p { Value::protected(v.to_string()) } else { Value::unprotected(v.to_string()) });
+        };
+        let p = was_protected(&e, "Title");
+        put(&mut e, "Title", &c.title, p);
+        put(&mut e, F_TYPE, &c.type_id, false);
+        match &c.design {
+            Some(d) => put(&mut e, F_DESIGN, &d.to_json_string(), false),
+            None => { if !undecodable { e.fields.remove(F_DESIGN); } }
+        }
+        let existing: Vec<String> = e.fields.keys().cloned().collect();
+        for k in existing {
+            if k == "Title" || k == F_TYPE || k == F_DESIGN { continue; }
+            if c.values.get(&k).is_some_and(|v| !v.is_empty()) { continue; }
+            if STANDARD_KEYS.contains(&k.as_str()) { let p = was_protected(&e, &k); put(&mut e, &k, "", p); } else { e.fields.remove(&k); }
+        }
+        for (k, v) in &c.values {
+            if k == "Title" || k == F_TYPE || k == F_DESIGN || v.is_empty() { continue; }
+            let protect = t.field(k).is_some_and(|f| f.protected) || extra_protected.contains(k) || was_protected(&e, k) || k == "Password";
+            put(&mut e, k, v, protect);
+        }
+        let tags: Vec<String> = c.tags.iter().map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).collect();
+        if e.tags != tags { e.tags = tags; }
+        if c.favorite || e.custom_data.contains_key(KEY_FAV) {
+            e.custom_data.insert(KEY_FAV.into(), CustomDataItem { value: Some(CustomDataValue::String(c.favorite.to_string())), last_modification_time: Some(Times::now()) });
+        }
+        e.times.last_modification = Some(Times::now());
+    }
+
+    pub fn upsert(&mut self, c: &Entry) -> Result<(), VaultError> {
+        let id = match self.find(&c.uuid) {
+            Some(id) => id,
+            None => {
+                let id = self.pending.remove(&c.uuid).ok_or_else(|| VaultError::Other("Unbekannter Eintrag".into()))?;
+                let target = self.folder_gid(&c.folder).unwrap_or_else(|| self.db.root().id());
+                let mut g = self.db.group_mut(target).unwrap();
+                let mut e = g.add_entry_with_id(id).map_err(|e| VaultError::Other(e.to_string()))?;
+                e.times.creation = Some(c.created);
+                e.times.location_changed = Some(c.created);
+                e.id()
+            }
+        };
+        self.place(id, &c.folder);
+        self.apply(id, c);
+        self.changed()
+    }
+
+    /// Viele Importschritte auf einmal, gespeichert wird nur einmal am Ende.
+    /// Ein bisheriger Stand kommt wie bei KeePassXC in den Verlauf des Eintrags.
+    pub fn import_batch(&mut self, ops: &[ImportOp]) -> Result<usize, VaultError> {
+        let now = Utc::now().naive_utc();
+        for op in ops {
+            let c = &op.entry;
+            let existing = self.find(&c.uuid);
+            let id = match existing {
+                Some(id) => id,
+                None => {
+                    let Some(id) = self.pending.remove(&c.uuid) else { continue };
+                    let target = self.folder_gid(&c.folder).unwrap_or_else(|| self.db.root().id());
+                    let mut g = self.db.group_mut(target).unwrap();
+                    let mut e = g.add_entry_with_id(id).map_err(|e| VaultError::Other(e.to_string()))?;
+                    e.times.creation = Some(c.created);
+                    e.times.location_changed = Some(c.created);
+                    e.id()
+                }
+            };
+            if op.snapshot && existing.is_some() {
+                let mut e = self.db.entry_mut(id).unwrap();
+                let base: keepass::db::Entry = (*e).clone();
+                e.history.get_or_insert_with(Default::default).add_entry(base);
+            }
+            if op.write || existing.is_none() {
+                self.place(id, &c.folder);
+                self.apply(id, c);
+            }
+            // Ältere Passwörter (älteste zuerst) als Verlaufsstände, zeitlich knapp vor jetzt.
+            let n = op.old_passwords.len() as i64;
+            if n > 0 {
+                let mut e = self.db.entry_mut(id).unwrap();
+                let base: keepass::db::Entry = (*e).clone();
+                for (i, pw) in op.old_passwords.iter().enumerate() {
+                    let mut h = base.clone();
+                    h.fields.insert("Password".into(), Value::protected(pw.clone()));
+                    h.times.last_modification = Some(now - chrono::Duration::seconds(n + 1 - i as i64));
+                    e.history.get_or_insert_with(Default::default).add_entry(h);
+                }
+                e.times.last_modification = Some(now);
+            }
+        }
+        self.changed()?;
+        Ok(ops.len())
+    }
+
+    fn ensure_trash(&mut self) -> GroupId {
+        if let Some(t) = self.trash_id() { return t; }
+        let mut root = self.db.root_mut();
+        let mut g = root.add_group();
+        g.name = "Recycle Bin".into();
+        g.enable_autotype = Some(false);
+        g.enable_searching = Some(false);
+        let id = g.id();
+        self.db.meta.recyclebin_uuid = Some(id.uuid());
+        self.db.meta.recyclebin_enabled = Some(true);
+        self.db.meta.recyclebin_changed = Some(Times::now());
+        id
+    }
+
+    pub fn move_to_trash(&mut self, uuid: &str) -> Result<(), VaultError> {
+        let Some(id) = self.find(uuid) else { return Ok(()) };
+        let bin = self.ensure_trash();
+        let parent = self.db.entry(id).unwrap().parent().id();
+        if self.in_group(Some(parent), bin) { return Ok(()); }
+        let mut e = self.db.entry_mut(id).unwrap();
+        let _ = e.move_to(bin);
+        e.times.location_changed = Some(Times::now());
+        self.changed()
+    }
+
+    pub fn restore(&mut self, uuid: &str) -> Result<(), VaultError> {
+        let Some(id) = self.find(uuid) else { return Ok(()) };
+        let Some(bin) = self.trash_id() else { return Ok(()) };
+        let prev = self.db.entry(id).unwrap().previous_parent().map(|g| g.id());
+        let root = self.db.root().id();
+        let target = prev.filter(|g| *g != bin && !self.in_group(Some(*g), bin) && self.db.group(*g).is_some()).unwrap_or(root);
+        let mut e = self.db.entry_mut(id).unwrap();
+        let _ = e.move_to(target);
+        e.times.location_changed = Some(Times::now());
+        self.changed()
+    }
+
+    pub fn delete_permanently(&mut self, uuid: &str) -> Result<(), VaultError> {
+        if self.pending.remove(uuid).is_some() { return Ok(()); }
+        let Some(id) = self.find(uuid) else { return Ok(()) };
+        self.db.entry_mut(id).unwrap().track_changes().remove();
+        self.undecodable_design.remove(uuid);
+        self.changed()
+    }
+
+    pub fn empty_trash(&mut self) -> Result<(), VaultError> {
+        let (_, bin) = self.entries();
+        for e in bin {
+            if let Some(id) = self.find(&e.uuid) { self.db.entry_mut(id).unwrap().track_changes().remove(); }
+        }
+        self.changed()
+    }
+
+    // ---- Ordner (KDBX-Gruppen) -----------------------------------------------------
+
+    /// Fehlende Zeitstempel „Ort geändert“ nachtragen (Erstellzeit): Ohne sie übernimmt das Zusammenführen keine Verschiebungen.
+    fn stamp_locations(&mut self) -> bool {
+        let e_ids: Vec<EntryId> = self.db.iter_all_entries().filter(|e| e.times.location_changed.is_none()).map(|e| e.id()).collect();
+        let g_ids: Vec<GroupId> = self.db.iter_all_groups().filter(|g| g.times.location_changed.is_none()).map(|g| g.id()).collect();
+        for id in &e_ids { let mut e = self.db.entry_mut(*id).unwrap(); e.times.location_changed = Some(e.times.creation.unwrap_or_else(Times::epoch)); }
+        for id in &g_ids { let mut g = self.db.group_mut(*id).unwrap(); g.times.location_changed = Some(g.times.creation.unwrap_or_else(Times::epoch)); }
+        !e_ids.is_empty() || !g_ids.is_empty()
+    }
+
+    fn folder_gid(&self, uuid: &str) -> Option<GroupId> {
+        if uuid.is_empty() { return None; }
+        let bin = self.trash_id();
+        let tpl = self.templates_group();
+        self.db.iter_all_groups().map(|g| g.id())
+            .find(|g| gid_b64(*g) == uuid)
+            .filter(|g| !bin.is_some_and(|b| self.in_group(Some(*g), b)) && !tpl.is_some_and(|t| self.in_group(Some(*g), t)))
+    }
+
+    /// Eintrag in den gewünschten Ordner legen (nur wenn er nicht schon dort liegt; nie aus dem Papierkorb heraus).
+    fn place(&mut self, id: EntryId, folder: &str) {
+        let target = self.folder_gid(folder).unwrap_or_else(|| self.db.root().id());
+        let parent = self.db.entry(id).unwrap().parent().id();
+        if parent == target { return; }
+        if self.trash_id().is_some_and(|b| self.in_group(Some(parent), b)) { return; }
+        let mut e = self.db.entry_mut(id).unwrap();
+        let _ = e.track_changes().move_to(target);
+    }
+
+    /// Alle Ordner außer Papierkorb und Vorlagen, Eltern vor Kindern, je Ebene alphabetisch.
+    pub fn folders(&self) -> Vec<Folder> {
+        let bin = self.trash_id();
+        let tpl = self.templates_group();
+        let mut out = vec![];
+        fn walk(v: &Vault, g: GroupId, parent: &str, bin: Option<GroupId>, tpl: Option<GroupId>, out: &mut Vec<Folder>) {
+            let Some(gr) = v.db.group(g) else { return };
+            let mut kids: Vec<GroupId> = gr.group_ids().filter(|k| Some(*k) != bin && Some(*k) != tpl).collect();
+            kids.sort_by_key(|k| v.db.group(*k).map(|x| x.name.to_lowercase()).unwrap_or_default());
+            for k in kids {
+                let x = v.db.group(k).unwrap();
+                let icon = cd_text(x.custom_data.get(KEY_FOLDER_ICON).and_then(|c| c.value.as_ref())).unwrap_or_default();
+                let icon_png = x.custom_icon().map(|ci| ci.data.clone());
+                let uuid = gid_b64(k);
+                out.push(Folder { uuid: uuid.clone(), name: x.name.clone(), parent: parent.to_string(), icon, icon_png });
+                walk(v, k, &uuid, bin, tpl, out);
+            }
+        }
+        walk(self, self.db.root().id(), "", bin, tpl, &mut out);
+        out
+    }
+
+    /// Neuen Ordner anlegen; liefert die Kennung.
+    pub fn create_folder(&mut self, name: &str, parent: &str, icon: &str, icon_png: Option<Vec<u8>>) -> Result<String, VaultError> {
+        let p = self.folder_gid(parent).unwrap_or_else(|| self.db.root().id());
+        let id = {
+            let mut g = self.db.group_mut(p).unwrap();
+            let mut n = g.add_group();
+            n.name = name.trim().to_string();
+            n.times.location_changed = Some(Times::now());
+            n.id()
+        };
+        self.style_folder(id, icon, icon_png);
+        self.changed()?;
+        Ok(gid_b64(id))
+    }
+
+    fn style_folder(&mut self, id: GroupId, icon: &str, icon_png: Option<Vec<u8>>) {
+        let mut g = self.db.group_mut(id).unwrap();
+        if icon.is_empty() { g.custom_data.remove(KEY_FOLDER_ICON); } else {
+            g.custom_data.insert(KEY_FOLDER_ICON.into(), CustomDataItem { value: Some(CustomDataValue::String(icon.to_string())), last_modification_time: Some(Times::now()) });
+        }
+        match icon_png {
+            Some(png) => { let same = g.custom_icon_mut().is_some_and(|c| c.data == png); if !same { g.set_icon_custom_new(png); } }
+            None => g.set_icon_builtin(48),
+        }
+        g.times.last_modification = Some(Times::now());
+    }
+
+    /// Name, Symbol und Elternordner ändern.
+    pub fn update_folder(&mut self, uuid: &str, name: &str, parent: &str, icon: &str, icon_png: Option<Vec<u8>>) -> Result<(), VaultError> {
+        let Some(id) = self.folder_gid(uuid) else { return Err(VaultError::Other("Ordner nicht gefunden".into())) };
+        { let mut g = self.db.group_mut(id).unwrap(); g.name = name.trim().to_string(); }
+        self.style_folder(id, icon, icon_png);
+        let target = self.folder_gid(parent).unwrap_or_else(|| self.db.root().id());
+        let cur = self.db.group(id).unwrap().parent().map(|p| p.id());
+        if cur != Some(target) && !self.in_group(Some(target), id) {
+            let mut g = self.db.group_mut(id).unwrap();
+            let _ = g.track_changes().move_to(target);
+        }
+        self.changed()
+    }
+
+    /// Ordner auflösen: Inhalt (Einträge und Unterordner) rutscht eine Ebene nach oben, nichts wird gelöscht.
+    pub fn delete_folder(&mut self, uuid: &str) -> Result<(), VaultError> {
+        let Some(id) = self.folder_gid(uuid) else { return Ok(()) };
+        let parent = self.db.group(id).unwrap().parent().map(|p| p.id()).unwrap_or_else(|| self.db.root().id());
+        let (entries, groups): (Vec<EntryId>, Vec<GroupId>) = { let g = self.db.group(id).unwrap(); (g.entry_ids().collect(), g.group_ids().collect()) };
+        for e in entries { let _ = self.db.entry_mut(e).unwrap().track_changes().move_to(parent); }
+        for k in groups { let _ = self.db.group_mut(k).unwrap().track_changes().move_to(parent); }
+        let _ = self.db.group_mut(id).unwrap().track_changes().remove();
+        self.changed()
+    }
+
+    /// Auto-Type-Angaben aus der KDBX (wie KeePass/KeePassXC): (aktiv, Standardfolge, [(Fenstermuster, Folge)]).
+    pub fn autotype(&self, uuid: &str) -> (bool, Option<String>, Vec<(String, String)>) {
+        let Some(id) = self.find(uuid) else { return (true, None, vec![]) };
+        match &self.db.entry(id).unwrap().autotype {
+            Some(a) => (a.enabled, a.default_sequence.clone().filter(|s| !s.trim().is_empty()),
+                        a.associations.iter().map(|x| (x.window.clone(), x.sequence.clone())).collect()),
+            None => (true, None, vec![]),
+        }
+    }
+
+    /// Eintrag in einen Ordner verschieben ("" = oberste Ebene).
+    pub fn move_entry(&mut self, uuid: &str, folder: &str) -> Result<(), VaultError> {
+        let Some(id) = self.find(uuid) else { return Ok(()) };
+        self.place(id, folder);
+        self.changed()
+    }
+
+    /// Papierkorb-Inhalte älter als 30 Tage löschen.
+    fn purge_trash(&mut self) -> bool {
+        let Some(bin) = self.trash_id() else { return false };
+        let cutoff = Utc::now().naive_utc() - chrono::Duration::days(TRASH_DAYS);
+        let old: Vec<EntryId> = self.db.iter_all_entries()
+            .filter(|e| self.in_group(Some(e.parent().id()), bin))
+            .filter(|e| e.times.location_changed.or(e.times.last_modification).is_some_and(|t| t < cutoff))
+            .map(|e| e.id()).collect();
+        for id in &old { self.db.entry_mut(*id).unwrap().track_changes().remove(); }
+        !old.is_empty()
+    }
+
+    // ---- Typen ---------------------------------------------------------------------
+
+    fn custom_types(&self) -> Vec<CardType> {
+        match cd_text(self.db.meta.custom_data.get(KEY_TYPES).and_then(|c| c.value.as_ref())) {
+            Some(s) => serde_json::from_str::<serde_json::Value>(&s).ok()
+                .and_then(|v| v.as_array().map(|a| a.iter().filter_map(CardType::from_json).collect())).unwrap_or_default(),
+            _ => vec![],
+        }
+    }
+
+    /// Eingebaute Typen (ggf. von eigenen gleicher Kennung überlagert) plus eigene.
+    pub fn types(&self) -> Vec<CardType> {
+        let custom = self.custom_types();
+        let mut out: Vec<CardType> = builtin_types().iter().map(|b| custom.iter().find(|t| t.id == b.id).cloned().unwrap_or_else(|| b.clone())).collect();
+        out.extend(custom.into_iter().filter(|t| builtin_type(&t.id).is_none()));
+        out
+    }
+
+    pub fn type_by_id(&self, id: &str) -> CardType {
+        self.types().into_iter().find(|t| t.id == id).unwrap_or_else(|| {
+            let mut t = builtin_type("login").cloned().unwrap();
+            t.id = id.into();
+            t.built_in = false;
+            t
+        })
+    }
+
+    fn write_types(&mut self, list: &[CardType]) -> Result<(), VaultError> {
+        let s = serde_json::Value::Array(list.iter().map(CardType::to_json).collect()).to_string();
+        self.db.meta.custom_data.insert(KEY_TYPES.into(), CustomDataItem { value: Some(CustomDataValue::String(s)), last_modification_time: Some(Times::now()) });
+        self.changed()
+    }
+
+    pub fn save_type(&mut self, t: CardType) -> Result<(), VaultError> {
+        let mut list = self.custom_types();
+        match list.iter_mut().find(|x| x.id == t.id) { Some(x) => *x = t, None => list.push(t) }
+        self.write_types(&list)
+    }
+
+    pub fn delete_type(&mut self, id: &str) -> Result<(), VaultError> {
+        let mut list = self.custom_types();
+        if !list.iter().any(|t| t.id == id) { return Ok(()); }
+        if builtin_type(id).is_none() {
+            let (a, b) = self.entries();
+            if a.iter().chain(&b).any(|e| e.type_id == id) { return Err(VaultError::Other("Der Typ wird noch von Einträgen verwendet.".into())); }
+        }
+        list.retain(|t| t.id != id);
+        self.write_types(&list)
+    }
+
+    // ---- Gelernte BINs ---------------------------------------------------------------
+
+    pub fn learned_bins(&self) -> HashMap<String, String> {
+        match cd_text(self.db.meta.custom_data.get(KEY_BINS).and_then(|c| c.value.as_ref())) {
+            Some(s) => serde_json::from_str(&s).unwrap_or_default(),
+            _ => HashMap::new(),
+        }
+    }
+
+    pub fn learn_bin(&mut self, prefix: &str, bank_id: &str) -> Result<(), VaultError> {
+        if !crate::templates::is_valid_bin_prefix(prefix) { return Err(VaultError::Other("Nummernanfang muss 6 bis 8 Ziffern haben".into())); }
+        let mut m = self.learned_bins();
+        if bank_id.is_empty() { m.remove(prefix); } else { m.insert(prefix.into(), bank_id.into()); }
+        let s = serde_json::to_string(&m).unwrap();
+        self.db.meta.custom_data.insert(KEY_BINS.into(), CustomDataItem { value: Some(CustomDataValue::String(s)), last_modification_time: Some(Times::now()) });
+        self.changed()
+    }
+
+    // ---- Anhänge -------------------------------------------------------------------
+
+    pub fn attachment(&self, uuid: &str, name: &str) -> Option<Vec<u8>> {
+        let id = self.find(uuid)?;
+        let e = self.db.entry(id)?;
+        let a = e.attachment_by_name(name)?;
+        Some(a.data.get().clone())
+    }
+
+    pub fn add_attachment(&mut self, uuid: &str, name: &str, bytes: Vec<u8>) -> Result<(), VaultError> {
+        let id = self.find(uuid).ok_or_else(|| VaultError::Other("Eintrag nicht gefunden".into()))?;
+        let mut e = self.db.entry_mut(id).unwrap();
+        e.remove_attachment_by_name(name);
+        e.add_attachment(name, Value::unprotected(bytes));
+        self.changed()
+    }
+
+    pub fn remove_attachment(&mut self, uuid: &str, name: &str) -> Result<(), VaultError> {
+        let Some(id) = self.find(uuid) else { return Ok(()) };
+        self.db.entry_mut(id).unwrap().remove_attachment_by_name(name);
+        self.changed()
+    }
+
+    // ---- Hauptpasswort -----------------------------------------------------------------
+
+    pub fn verify_password(&self, pw: &str) -> bool {
+        let (a, b) = (self.password.as_bytes(), pw.as_bytes());
+        a.len() == b.len() && a.iter().zip(b).fold(0u8, |d, (x, y)| d | (x ^ y)) == 0
+    }
+
+    /// Ist eine Schlüsseldatei als zweiter Faktor gesetzt?
+    pub fn has_keyfile(&self) -> bool { self.keyfile.is_some() }
+
+    /// Schlüsseldatei setzen oder entfernen und sofort neu verschlüsseln.
+    pub fn set_keyfile(&mut self, keyfile: Option<Vec<u8>>) -> Result<(), VaultError> {
+        if let Some(k) = &keyfile { make_key("", Some(k))?; }
+        let old = std::mem::replace(&mut self.keyfile, keyfile);
+        self.dirty = true;
+        if let Err(e) = self.save() { self.keyfile = old; return Err(e); }
+        Ok(())
+    }
+
+    /// Hauptpasswort des geöffneten Tresors (für Windows Hello / Fingerabdruck).
+    pub fn master_password(&self) -> &str { &self.password }
+
+    pub fn change_password(&mut self, pw: &str) -> Result<(), VaultError> {
+        self.password = pw.into();
+        self.db.meta.master_key_changed = Some(Times::now());
+        self.changed()
+    }
+
+    pub fn rename(&mut self, name: &str) -> Result<(), VaultError> {
+        self.db.meta.database_name = Some(name.into());
+        self.db.meta.database_name_changed = Some(Times::now());
+        self.changed()
+    }
+
+    pub fn master_key_changed(&self) -> Option<NaiveDateTime> { self.db.meta.master_key_changed }
+
+    // ---- Abgleich ----------------------------------------------------------------------
+    // Gemeinsam (wird mit abgeglichen): cardfold.sync.group (Kennung + Geheimnis), cardfold.sync.devices
+    // (öffentliche Schlüssel der gekoppelten Geräte). Nur lokal (wird vor dem Senden entfernt und
+    // beim Zusammenführen bewahrt): cardfold.sync.local (eigener privater Schlüssel, Adressen).
+
+    pub fn meta_text(&self, key: &str) -> Option<String> { cd_text(self.db.meta.custom_data.get(key).and_then(|c| c.value.as_ref())) }
+
+    pub fn set_meta_text(&mut self, key: &str, value: Option<String>) {
+        match value {
+            Some(v) => { self.db.meta.custom_data.insert(key.into(), CustomDataItem { value: Some(CustomDataValue::String(v)), last_modification_time: Some(Times::now()) }); }
+            None => { self.db.meta.custom_data.remove(key); }
+        }
+        self.dirty = true;
+    }
+
+    pub fn save_if_dirty(&mut self) -> Result<(), VaultError> { if self.dirty { self.save() } else { Ok(()) } }
+
+    /// Kopie zum Senden: ohne lokale Abgleichsdaten, mit Einmalpasswort und leichter Schlüsselableitung
+    /// (die Verbindung ist schon verschlüsselt). Rückgabe: (KDBX-Bytes, Einmalpasswort).
+    pub fn transfer(&self) -> Result<(Vec<u8>, String), VaultError> {
+        let mut db = self.db.clone();
+        db.meta.custom_data.retain(|k, _| !k.starts_with(SYNC_LOCAL_PREFIX));
+        db.config.kdf_config = KdfConfig::Argon2 { iterations: 1, memory: 1024 * 1024, parallelism: 1, version: argon2::Version::Version13 };
+        let _ = db.upgrade();
+        let mut raw = [0u8; 24];
+        getrandom::fill(&mut raw).map_err(|e| VaultError::Other(e.to_string()))?;
+        use base64::Engine;
+        let pw = base64::engine::general_purpose::STANDARD.encode(raw);
+        let mut bytes = Vec::new();
+        db.save(&mut bytes, DatabaseKey::new().with_password(&pw)).map_err(|e| VaultError::Other(e.to_string()))?;
+        Ok((bytes, pw))
+    }
+
+    /// Übertragene Fassung eines anderen Geräts einarbeiten (KeePass-Zusammenführung über UUIDs,
+    /// neuere Fassung gewinnt, ältere wandert in den Verlauf). Geräteliste wird vereinigt.
+    /// Rückgabe: Anzahl der Änderungen.
+    pub fn merge_transfer(&mut self, bytes: &[u8], pw: &str) -> Result<usize, VaultError> {
+        let mut other = Database::open(&mut &bytes[..], DatabaseKey::new().with_password(pw)).map_err(|e| VaultError::Other(e.to_string()))?;
+        tidy_db(&mut other);
+        let mut tidied = tidy_db(&mut self.db);
+        let before = self.fingerprint();
+        let local: Vec<(String, CustomDataItem)> = self.db.meta.custom_data.iter().filter(|(k, _)| k.starts_with(SYNC_LOCAL_PREFIX)).map(|(k, v)| (k.clone(), v.clone())).collect();
+        let mine = self.meta_text(KEY_SYNC_DEVICES);
+        let theirs = cd_text(other.meta.custom_data.get(KEY_SYNC_DEVICES).and_then(|c| c.value.as_ref()));
+        let log = self.db.merge(&other).map_err(|e| VaultError::Other(e.to_string()))?;
+        for (k, v) in local { self.db.meta.custom_data.insert(k, v); }
+        let union = union_devices(mine.as_deref(), theirs.as_deref());
+        if union.is_some() && union != self.meta_text(KEY_SYNC_DEVICES) {
+            // Zeitstempel der neueren Liste behalten, damit beide Seiten denselben Stand erreichen.
+            let t = [self.db.meta.custom_data.get(KEY_SYNC_DEVICES), other.meta.custom_data.get(KEY_SYNC_DEVICES)].into_iter().flatten().filter_map(|c| c.last_modification_time).max();
+            self.db.meta.custom_data.insert(KEY_SYNC_DEVICES.into(), CustomDataItem { value: Some(CustomDataValue::String(union.unwrap())), last_modification_time: t.or(Some(Times::now())) });
+        }
+        if tidy_db(&mut self.db) { tidied = true; }
+        let n = log.events.len();
+        if self.fingerprint() != before || tidied { self.dirty = true; self.save()?; }
+        Ok(n)
+    }
+
+    /// Fassung eines anderen Geräts als eigenen, neuen Tresor übernehmen (eigenes Passwort).
+    pub fn adopt(path: &Path, bytes: &[u8], pw: &str, new_password: &str) -> Result<Vault, VaultError> {
+        let mut db = Database::open(&mut &bytes[..], DatabaseKey::new().with_password(pw)).map_err(|e| VaultError::Other(e.to_string()))?;
+        db.config.kdf_config = standard_kdf();
+        db.meta.master_key_changed = Some(Times::now());
+        let mut v = Vault { path: path.into(), db, password: new_password.into(), dirty: true, generation: 0, backup_issue: None, pending: HashMap::new(), undecodable_design: HashSet::new(), keyfile: None };
+        v.save()?;
+        Ok(v)
+    }
+
+    /// Eigener Geräteschlüssel für diesen Tresor (nur gültig auf derselben Installation;
+    /// eine kopierte Datei bekommt auf dem neuen Gerät einen neuen Schlüssel).
+    pub fn sync_identity(&self, install_id: &str) -> Option<crate::sync::Identity> {
+        self.meta_text(KEY_SYNC_LOCAL).as_deref().and_then(crate::sync::Identity::from_json).filter(|i| i.install_id == install_id)
+    }
+    pub fn sync_group(&self) -> Option<crate::sync::Group> { self.meta_text(KEY_SYNC_GROUP).as_deref().and_then(crate::sync::Group::from_json) }
+    pub fn sync_members(&self) -> Vec<crate::sync::Member> { crate::sync::members_from_json(self.meta_text(KEY_SYNC_DEVICES).as_deref()) }
+    pub fn set_sync_members(&mut self, m: &[crate::sync::Member]) { self.set_meta_text(KEY_SYNC_DEVICES, Some(crate::sync::members_to_json(m))); }
+
+    /// Abgleich einrichten: Geräteschlüssel, Gruppe und eigener Eintrag in der Geräteliste.
+    pub fn sync_setup(&mut self, device_name: &str, install_id: &str) -> Result<crate::sync::Identity, VaultError> {
+        let me = match self.sync_identity(install_id) {
+            Some(i) => i,
+            None => { let i = crate::sync::Identity::generate(device_name, install_id); self.set_meta_text(KEY_SYNC_LOCAL, Some(i.to_json())); i }
+        };
+        if self.sync_group().is_none() { self.set_meta_text(KEY_SYNC_GROUP, Some(crate::sync::Group::generate().to_json())); }
+        let mut m = self.sync_members();
+        if !m.iter().any(|x| x.id == me.device_id) { m.push(me.as_member()); self.set_sync_members(&m); }
+        self.save_if_dirty()?;
+        Ok(me)
+    }
+
+    /// Nach einer Kopplung als neues Gerät: eigene Daten eintragen.
+    pub fn sync_store_joined(&mut self, me: &crate::sync::Identity, group: &crate::sync::Group, members: &[crate::sync::Member]) -> Result<(), VaultError> {
+        self.set_meta_text(KEY_SYNC_LOCAL, Some(me.to_json()));
+        self.set_meta_text(KEY_SYNC_GROUP, Some(group.to_json()));
+        let mut m = crate::sync::members_from_json(Some(&union_devices(self.meta_text(KEY_SYNC_DEVICES).as_deref(), Some(&crate::sync::members_to_json(members))).unwrap_or_default()));
+        if !m.iter().any(|x| x.id == me.device_id) { m.push(me.as_member()); }
+        self.set_sync_members(&m);
+        self.save()
+    }
+
+    /// Stand für die Netzwerkfäden; None, wenn der Abgleich nicht eingerichtet ist.
+    pub fn sync_snapshot(&self, install_id: &str) -> Option<crate::sync::Snapshot> {
+        let (me, group) = (self.sync_identity(install_id)?, self.sync_group()?);
+        let transfer = self.transfer().ok()?;
+        Some(crate::sync::Snapshot { group, me, members: self.sync_members(), vault_name: self.name(), fingerprint: self.fingerprint(), transfer: std::sync::Arc::new(transfer) })
+    }
+
+    /// Inhaltlicher Fingerabdruck (ohne lokale Daten): gleich, wenn zwei Geräte denselben Stand haben.
+    pub fn fingerprint(&self) -> String {
+        use std::fmt::Write;
+        let mut s = String::new();
+        for l in self.fingerprint_lines() { let _ = writeln!(s, "{l}"); }
+        crate::sync::digest_hex(s.as_bytes())
+    }
+
+    pub fn fingerprint_lines(&self) -> Vec<String> {
+        let t = |x: Option<NaiveDateTime>| x.map(|d| d.and_utc().timestamp()).unwrap_or(0);
+        let mut lines: Vec<String> = vec![];
+        for e in self.db.iter_all_entries() {
+            // Verlauf zählt nicht: die KeePass-Zusammenführung legt ihn je nach Richtung unterschiedlich an.
+            lines.push(format!("e{}|{}|{}|{}", e.id().uuid(), t(e.times.last_modification), t(e.times.location_changed), e.parent().id().uuid()));
+        }
+        for g in self.db.iter_all_groups() {
+            let p = g.parent().map(|p| p.id().uuid().to_string()).unwrap_or_default();
+            lines.push(format!("g{}|{}|{}|{}|{}", g.id().uuid(), g.name, t(g.times.last_modification), t(g.times.location_changed), p));
+        }
+        for u in self.db.deleted_objects.keys() { lines.push(format!("d{u}")); }
+        for (k, v) in &self.db.meta.custom_data {
+            if k.starts_with(SYNC_LOCAL_PREFIX) { continue; }
+            lines.push(format!("m{k}={}", cd_text(v.value.as_ref()).unwrap_or_default()));
+        }
+        lines.push(format!("n{}", self.db.meta.database_name.clone().unwrap_or_default()));
+        lines.sort();
+        lines
+    }
+}
+
+pub const SYNC_LOCAL_PREFIX: &str = "cardfold.sync.local";
+pub const KEY_SYNC_LOCAL: &str = "cardfold.sync.local";
+pub const KEY_SYNC_GROUP: &str = "cardfold.sync.group";
+pub const KEY_SYNC_DEVICES: &str = "cardfold.sync.devices";
+
+/// Vereinigung zweier Gerätelisten (JSON-Arrays) über die Gerätekennung; das spätere Hinzufügen oder Entfernen gilt.
+fn union_devices(a: Option<&str>, b: Option<&str>) -> Option<String> {
+    let parse = |s: Option<&str>| -> Vec<serde_json::Value> { s.and_then(|s| serde_json::from_str::<serde_json::Value>(s).ok()).and_then(|v| v.as_array().cloned()).unwrap_or_default() };
+    let (la, lb) = (parse(a), parse(b));
+    if la.is_empty() && lb.is_empty() { return None; }
+    let mut out: Vec<serde_json::Value> = la;
+    for d in lb {
+        let id = d["id"].as_str().unwrap_or_default().to_string();
+        match out.iter_mut().find(|x| x["id"].as_str() == Some(id.as_str())) {
+            Some(x) => {
+                // Jeweils den späteren Zeitpunkt: Hinzufügen und Entfernen; aktiv ist, was zuletzt geschah.
+                if d["removed"].as_i64() > x["removed"].as_i64() { x["removed"] = d["removed"].clone(); }
+                if d["added"].as_i64() > x["added"].as_i64() { x["added"] = d["added"].clone(); x["public"] = d["public"].clone(); }
+                if d["renamed"].as_i64().unwrap_or(0) > x["renamed"].as_i64().unwrap_or(0) { x["name"] = d["name"].clone(); x["renamed"] = d["renamed"].clone(); }
+            }
+            None => out.push(d),
+        }
+    }
+    out.sort_by(|x, y| x["id"].as_str().cmp(&y["id"].as_str()));
+    Some(serde_json::Value::Array(out).to_string())
+}
+
+// ---- Sicherungen (wie backup_service.dart) -------------------------------------------
+
+pub const BACKUP_FOLDER: &str = "Cardfold-Sicherungen";
+
+pub fn secondary_backup_dir() -> &'static std::sync::Mutex<Option<String>> {
+    static D: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+    &D
+}
+
+pub fn backup_dir_for(vault: &Path, base: Option<&Path>) -> PathBuf {
+    let base = base.map(Path::to_path_buf).unwrap_or_else(|| vault.parent().unwrap_or(Path::new(".")).to_path_buf());
+    base.join(BACKUP_FOLDER).join(vault.file_stem().unwrap_or_default())
+}
+
+fn stamp() -> String { Local::now().format("%Y-%m-%d_%H-%M-%S-%3f").to_string() }
+
+fn parse_stamp(name: &str) -> Option<NaiveDateTime> {
+    let base = name.strip_suffix(".kdbx")?;
+    let core = &base[..base.len().min(23)];
+    NaiveDateTime::parse_from_str(core, "%Y-%m-%d_%H-%M-%S-%3f").ok()
+}
+
+fn copy_into(src: &Path, dir: &Path, st: &str) -> std::io::Result<()> {
+    std::fs::create_dir_all(dir)?;
+    let mut target = dir.join(format!("{st}.kdbx"));
+    let mut n = 1;
+    while target.exists() { target = dir.join(format!("{st}-{n}.kdbx")); n += 1; }
+    let tmp = target.with_extension("kdbx.tmp");
+    std::fs::copy(src, &tmp)?;
+    std::fs::rename(&tmp, &target)
+}
+
+/// 10 neueste behalten, dazu je Monat eine für 12 Monate.
+fn prune(dir: &Path) {
+    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    let mut files: Vec<(NaiveDateTime, PathBuf)> = rd.flatten().filter_map(|e| parse_stamp(&e.file_name().to_string_lossy()).map(|t| (t, e.path()))).collect();
+    files.sort_by(|a, b| b.0.cmp(&a.0));
+    let now = Local::now().naive_local();
+    let oldest = (now.year() * 12 + now.month() as i32 - 1) - 11;
+    let mut months = HashSet::new();
+    for (i, (t, p)) in files.iter().enumerate() {
+        let m = t.year() * 12 + t.month() as i32 - 1;
+        let keep = i < 10 || (m >= oldest && months.insert(m));
+        if !keep { let _ = std::fs::remove_file(p); }
+    }
+}
+
+/// Kopie der bisherigen Datei vor dem Überschreiben; Rückgabe: Problem am zweiten Ort.
+fn backup_before_save(vault: &Path) -> Option<String> {
+    if !vault.exists() { return None; }
+    let st = stamp();
+    let mut issue = None;
+    let d = backup_dir_for(vault, None);
+    if let Err(e) = copy_into(vault, &d, &st) { issue = Some(format!("Sicherung fehlgeschlagen: {e}")); } else { prune(&d); }
+    let second = secondary_backup_dir().lock().unwrap().clone();
+    if let Some(s) = second.filter(|s| !s.trim().is_empty()) {
+        if !Path::new(&s).is_dir() { issue = Some(format!("Zweiter Sicherungsort ist nicht erreichbar: {s}")); }
+        else {
+            let d2 = backup_dir_for(vault, Some(Path::new(&s)));
+            if let Err(e) = copy_into(vault, &d2, &st) { issue = Some(format!("Sicherung am zweiten Ort fehlgeschlagen: {e}")); } else { prune(&d2); }
+        }
+    }
+    issue
+}
+
+#[cfg(test)]
+mod hist_tests {
+    use super::*;
+    use keepass::db::{AutoType, DataTransferObfuscation};
+
+    fn base() -> Database {
+        let mut db = Database::with_config(DatabaseConfig::default());
+        let t = NaiveDateTime::parse_from_str("2026-12-10 15:08:27", "%Y-%m-%d %H:%M:%S").unwrap();
+        let mut root = db.root_mut();
+        let mut e = root.add_entry();
+        e.fields.insert("Title".into(), Value::unprotected("Karte".to_string()));
+        e.fields.insert("PIN".into(), Value::protected("1234".to_string()));
+        e.times.last_modification = Some(t);
+        e.times.creation = Some(t);
+        e.history = Some(Default::default());
+        drop(root);
+        db
+    }
+
+    /// Wie KeePassXC denselben Stand speichert: leere Standardfelder, Auto-Type, _LAST_MODIFIED – gleiche Zeit.
+    fn as_keepassxc(db: &mut Database) {
+        let id = db.iter_all_entries().next().unwrap().id();
+        let mut e = db.entry_mut(id).unwrap();
+        for k in ["UserName", "URL", "Notes"] { e.fields.insert(k.into(), Value::unprotected(String::new())); }
+        e.fields.insert("Password".into(), Value::protected(String::new()));
+        e.autotype = Some(AutoType { enabled: true, default_sequence: None, data_transfer_obfuscation: DataTransferObfuscation::None, associations: vec![] });
+        e.custom_data.insert("_LAST_MODIFIED".into(), CustomDataItem { value: Some(CustomDataValue::String("Fri Dec 11 17:12:05 2026 GMT".into())), last_modification_time: None });
+    }
+
+    fn hist_len(db: &Database) -> usize { db.iter_all_entries().next().unwrap().history.as_ref().map_or(0, |h| h.get_entries().len()) }
+
+    fn rounds(tidy: bool) -> (usize, usize) {
+        let mut a = base();
+        let mut b = a.clone();
+        as_keepassxc(&mut b);
+        for _ in 0..12 {
+            if tidy { tidy_db(&mut a); tidy_db(&mut b); }
+            let bb = b.clone(); a.merge(&bb).unwrap();
+            if tidy { tidy_db(&mut a); }
+            let aa = a.clone(); b.merge(&aa).unwrap();
+            if tidy { tidy_db(&mut b); }
+        }
+        (hist_len(&a), hist_len(&b))
+    }
+
+    /// Abgleich Cardfold ↔ KeePassXC-Schreibweise: ohne Angleichung wächst der Verlauf, mit bleibt er leer.
+    #[test]
+    fn no_history_growth() {
+        let (a, b) = rounds(false);
+        println!("ohne Angleichung: Verlauf {a} / {b}");
+        let (a, b) = rounds(true);
+        assert_eq!((a, b), (0, 0));
+    }
+
+    /// Verlauf mit echten Änderungen bleibt erhalten, höchstens 10 Stände.
+    #[test]
+    fn keeps_real_history() {
+        let mut db = base();
+        let id = db.iter_all_entries().next().unwrap().id();
+        for i in 0..15 {
+            let mut e = db.entry_mut(id).unwrap();
+            let _ = e.track_changes();
+            e.fields.insert("PIN".into(), Value::protected(format!("{i:04}")));
+            e.times.last_modification = Some(e.times.last_modification.unwrap() + chrono::Duration::seconds(60));
+        }
+        assert_eq!(hist_len(&db), 15);
+        assert!(tidy_db(&mut db));
+        assert_eq!(hist_len(&db), 10);
+        let h = db.iter_all_entries().next().unwrap().history.clone().unwrap();
+        let t: Vec<_> = h.get_entries().iter().map(|x| x.times.last_modification.unwrap()).collect();
+        assert!(t.windows(2).all(|w| w[0] > w[1]), "neueste zuerst");
+        assert!(!tidy_db(&mut db));
+    }
+
+    /// Aufgeblähten Tresor eines Handys aufräumen (CARDFOLD_HIST=<kdbx>, Passwort test1234; arbeitet auf einer Kopie).
+    #[test]
+    fn repair_bloated() {
+        let Ok(p) = std::env::var("CARDFOLD_HIST") else { return };
+        let copy = std::path::PathBuf::from(format!("{p}.repariert.kdbx"));
+        std::fs::copy(&p, &copy).unwrap();
+        let before = std::fs::metadata(&copy).unwrap().len();
+        let v = Vault::open(&copy, "test1234").unwrap();
+        let max = v.db.iter_all_entries().map(|e| e.history.as_ref().map_or(0, |h| h.get_entries().len())).max().unwrap();
+        let after = std::fs::metadata(&copy).unwrap().len();
+        println!("Größe {before} → {after} Bytes, längster Verlauf {max}");
+        assert!(max <= 10);
+    }
+}
+
+#[cfg(test)]
+mod hist_diag {
+    use super::*;
+    /// Echter Handytresor nach 6 Abgleichrunden (CARDFOLD_HIST2=<kdbx>): danach je Zeitpunkt nur ein Stand.
+    #[test]
+    fn one_version_per_time() {
+        let Ok(p) = std::env::var("CARDFOLD_HIST2") else { return };
+        let mut db = Database::open(&mut std::fs::File::open(&p).unwrap(), DatabaseKey::new().with_password("test1234")).unwrap();
+        tidy_db(&mut db);
+        for e in db.iter_all_entries() {
+            let Some(h) = e.history.as_ref() else { continue };
+            let t: Vec<_> = h.get_entries().iter().map(|x| x.times.last_modification).collect();
+            let mut u = t.clone(); u.dedup();
+            println!("{:?}: {} Stände", e.fields.get("Title").map(|v| v.to_string()), t.len());
+            assert_eq!(t.len(), u.len(), "doppelte Zeitpunkte bei {:?}", e.fields.get("Title").map(|v| v.to_string()));
+        }
+    }
+}

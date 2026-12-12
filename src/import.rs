@@ -1,0 +1,342 @@
+//! Import von Browser-Passwörtern (Firefox-CSV, auch Chrome/Edge-CSV), dublettenfrei.
+//!
+//! Schlüssel einer Anmeldung = Website (ohne „www.“) + Benutzername (ohne Groß/klein).
+//! Webzugänge von Karten (Kreditkarte, Konto, Versicherung …) haben Vorrang:
+//! Passt eine Anmeldung zu einer Karte, wird sie nur dort eingetragen.
+
+use crate::vault::{Entry, ImportOp, Vault};
+use chrono::{DateTime, NaiveDateTime};
+use std::collections::HashMap;
+
+#[derive(Clone, Debug)]
+pub struct Login {
+    pub url: String,
+    pub host: String,
+    pub user: String,
+    pub password: String,
+    pub created: Option<NaiveDateTime>,
+    pub changed: Option<NaiveDateTime>,
+    /// Ältere Passwörter derselben Anmeldung aus der Datei (älteste zuerst).
+    pub older: Vec<String>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum Match {
+    /// Noch nicht in Cardfold.
+    New,
+    /// Schon vorhanden, gleiches Passwort.
+    Same { uuid: String, card: bool },
+    /// Vorhanden mit anderem Passwort.
+    Differs { uuid: String, card: bool, title: String, modified: NaiveDateTime },
+}
+
+#[derive(Clone, Debug)]
+pub struct Row {
+    pub login: Login,
+    pub m: Match,
+    /// true = Firefox-Passwort übernehmen, false = Cardfold behalten.
+    pub take_browser: bool,
+    /// Gleicher Tag geändert: Wahl offen gelassen (Vorschlag: Cardfold behalten).
+    pub undecided: bool,
+}
+
+#[derive(Default, Debug)]
+pub struct Plan {
+    pub rows: Vec<Row>,
+    /// Zeilen in der Datei (ohne Kopfzeile).
+    pub lines: usize,
+    /// In der Datei selbst doppelt (zusammengefasst).
+    pub merged: usize,
+    /// Übersprungen: unvollständig oder browserintern.
+    pub skipped: usize,
+}
+
+impl Plan {
+    pub fn count(&self, f: impl Fn(&Row) -> bool) -> usize { self.rows.iter().filter(|r| f(r)).count() }
+    pub fn new_count(&self) -> usize { self.count(|r| r.m == Match::New) }
+    pub fn same_count(&self) -> usize { self.count(|r| matches!(r.m, Match::Same { .. })) }
+    pub fn differs_count(&self) -> usize { self.count(|r| matches!(r.m, Match::Differs { .. })) }
+    pub fn card_count(&self) -> usize { self.count(|r| matches!(r.m, Match::Same { card: true, .. } | Match::Differs { card: true, .. })) }
+}
+
+// ---- CSV ----------------------------------------------------------------------------------
+
+/// CSV nach RFC 4180: Anführungszeichen, verdoppelte "" und Zeilenumbrüche im Feld.
+pub fn parse_csv(text: &str) -> Vec<Vec<String>> {
+    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
+    let mut rows = vec![];
+    let mut row = vec![];
+    let mut field = String::new();
+    let mut quoted = false;
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        if quoted {
+            if c == '"' {
+                if chars.peek() == Some(&'"') { field.push('"'); chars.next(); } else { quoted = false; }
+            } else { field.push(c); }
+            continue;
+        }
+        match c {
+            '"' => quoted = true,
+            ',' => row.push(std::mem::take(&mut field)),
+            '\r' => {}
+            '\n' => { row.push(std::mem::take(&mut field)); rows.push(std::mem::take(&mut row)); }
+            _ => field.push(c),
+        }
+    }
+    if !field.is_empty() || !row.is_empty() { row.push(field); rows.push(row); }
+    rows.retain(|r| !(r.len() == 1 && r[0].trim().is_empty()));
+    rows
+}
+
+fn ms_time(s: &str) -> Option<NaiveDateTime> {
+    let ms: i64 = s.trim().parse().ok().filter(|v| *v > 0)?;
+    DateTime::from_timestamp_millis(ms).map(|d| d.naive_utc())
+}
+
+/// Liest die exportierte Datei. Fehler = Text für die Oberfläche.
+pub fn read_logins(text: &str) -> Result<(Vec<Login>, usize, usize), String> {
+    let rows = parse_csv(text);
+    let Some((head, body)) = rows.split_first() else { return Err("empty".into()) };
+    let col = |names: &[&str]| head.iter().position(|h| names.contains(&h.trim().to_lowercase().as_str()));
+    let (Some(cu), Some(cn), Some(cp)) = (col(&["url", "origin"]), col(&["username", "login", "benutzername"]), col(&["password", "passwort"])) else {
+        return Err("columns".into());
+    };
+    let (cc, cch) = (col(&["timecreated"]), col(&["timepasswordchanged"]));
+    let get = |r: &Vec<String>, i: Option<usize>| i.and_then(|i| r.get(i)).map(|s| s.trim().to_string()).unwrap_or_default();
+    let (mut out, mut skipped) = (vec![], 0);
+    for r in body {
+        let url = get(r, Some(cu));
+        let password = r.get(cp).cloned().unwrap_or_default();
+        let host = host_of(&url);
+        if url.is_empty() || password.is_empty() || host.is_empty() || is_internal(&url) { skipped += 1; continue; }
+        let changed = ms_time(&get(r, cch));
+        let created = ms_time(&get(r, cc));
+        out.push(Login { url, host, user: get(r, Some(cn)), password, created, changed: changed.or(created), older: vec![] });
+    }
+    Ok((out, body.len(), skipped))
+}
+
+fn is_internal(url: &str) -> bool {
+    let u = url.to_lowercase();
+    u.starts_with("chrome://") || u.starts_with("about:") || u.starts_with("moz-extension://") || u.starts_with("chrome-extension://")
+}
+
+// ---- Adressen -----------------------------------------------------------------------------
+
+/// Rechnername ohne Schema, Pfad, Benutzerteil und „www.“, klein geschrieben.
+pub fn host_of(url: &str) -> String {
+    let s = url.trim();
+    let s = s.split_once("://").map(|(_, r)| r).unwrap_or(s);
+    let s = s.split(['/', '?', '#']).next().unwrap_or("");
+    let s = s.rsplit_once('@').map(|(_, h)| h).unwrap_or(s);
+    let s = s.trim_end_matches('.').to_lowercase();
+    s.strip_prefix("www.").map(String::from).unwrap_or(s)
+}
+
+/// Registrierbare Domain, grob: bcp.com.pe, example.co.uk, example.com.
+pub fn base_domain(host: &str) -> String {
+    let h = host.split(':').next().unwrap_or(host);
+    if h.parse::<std::net::IpAddr>().is_ok() || !h.contains('.') { return h.to_string(); }
+    let l: Vec<&str> = h.split('.').collect();
+    let n = l.len();
+    const SLD: [&str; 10] = ["com", "co", "org", "net", "gob", "gov", "edu", "ac", "nom", "or"];
+    if n >= 3 && l[n - 1].len() == 2 && SLD.contains(&l[n - 2]) { l[n - 3..].join(".") } else { l[n - 2..].join(".") }
+}
+
+fn norm_user(u: &str) -> String { u.trim().to_lowercase() }
+
+// ---- Plan ---------------------------------------------------------------------------------
+
+/// Gleiche Anmeldung mehrfach in der Datei → die zuletzt geänderte gilt, ältere Passwörter in den Verlauf.
+pub fn dedupe(list: Vec<Login>) -> (Vec<Login>, usize) {
+    let mut by_key: HashMap<(String, String), Vec<Login>> = HashMap::new();
+    let mut order = vec![];
+    for l in list {
+        let k = (l.host.clone(), norm_user(&l.user));
+        if !by_key.contains_key(&k) { order.push(k.clone()); }
+        by_key.entry(k).or_default().push(l);
+    }
+    let mut merged = 0;
+    let out = order.into_iter().map(|k| {
+        let mut v = by_key.remove(&k).unwrap();
+        merged += v.len() - 1;
+        v.sort_by_key(|l| l.changed);
+        let mut last = v.pop().unwrap();
+        let mut older: Vec<String> = vec![];
+        for l in v { if l.password != last.password && !older.contains(&l.password) { older.push(l.password); } }
+        last.older = older;
+        last
+    }).collect();
+    (out, merged)
+}
+
+/// Ordnet jede Anmeldung einem vorhandenen Eintrag zu. `is_card` sagt, ob ein Eintrag eine Karte
+/// (kein reiner Login) ist. Karten zuerst, genaue Website vor gleicher Domain (nur bei Karten).
+pub fn plan(logins: Vec<Login>, lines: usize, skipped: usize, entries: &[Entry], is_card: impl Fn(&Entry) -> bool) -> Plan {
+    let (logins, merged) = dedupe(logins);
+    struct Cand<'a> { e: &'a Entry, host: String, base: String, user: String, card: bool }
+    let cands: Vec<Cand> = entries.iter().filter_map(|e| {
+        let url = e.get("URL")?;
+        let user = norm_user(e.get("UserName")?);
+        let host = host_of(url);
+        if host.is_empty() || user.is_empty() { return None; }
+        Some(Cand { base: base_domain(&host), host, user, card: is_card(e), e })
+    }).collect();
+    let rows = logins.into_iter().map(|l| {
+        let u = norm_user(&l.user);
+        let base = base_domain(&l.host);
+        let found = cands.iter().find(|c| c.card && c.host == l.host && c.user == u)
+            .or_else(|| cands.iter().find(|c| !c.card && c.host == l.host && c.user == u))
+            .or_else(|| cands.iter().find(|c| c.card && c.base == base && c.user == u));
+        let (m, take_browser, undecided) = match found {
+            None => (Match::New, true, false),
+            Some(c) if c.e.get("Password") == Some(l.password.as_str()) => (Match::Same { uuid: c.e.uuid.clone(), card: c.card }, false, false),
+            Some(c) => {
+                let mine = c.e.modified;
+                let (take, open) = match l.changed {
+                    Some(t) if t.date() == mine.date() => (false, true),
+                    Some(t) => (t > mine, false),
+                    None => (false, true),
+                };
+                (Match::Differs { uuid: c.e.uuid.clone(), card: c.card, title: c.e.title.clone(), modified: mine }, take, open)
+            }
+        };
+        Row { login: l, m, take_browser, undecided }
+    }).collect();
+    Plan { rows, lines, merged, skipped }
+}
+
+/// Änderungen für den Tresor: (Schritte, neu, aktualisiert, behalten).
+pub fn build_ops(plan: &Plan, v: &mut Vault, live: &[Entry], folder: &str) -> (Vec<ImportOp>, usize, usize, usize) {
+    let mut ops = vec![];
+    let (mut created, mut updated, mut kept) = (0, 0, 0);
+    for r in &plan.rows {
+        let l = &r.login;
+        match &r.m {
+            Match::Same { .. } => {}
+            Match::New => {
+                let mut e = v.new_entry("login");
+                e.title = l.host.clone();
+                e.set("URL", &l.url);
+                e.set("UserName", &l.user);
+                e.set("Password", &l.password);
+                e.folder = folder.to_string();
+                if let Some(c) = l.created { e.created = c; }
+                ops.push(ImportOp { entry: e, write: true, snapshot: false, old_passwords: l.older.clone() });
+                created += 1;
+            }
+            Match::Differs { uuid, .. } => {
+                let Some(mut e) = live.iter().find(|e| &e.uuid == uuid).cloned() else { continue };
+                if r.take_browser {
+                    // Nur das Passwort ändert sich – bei Karten bleibt alles andere, wie es ist.
+                    e.set("Password", &l.password);
+                    ops.push(ImportOp { entry: e, write: true, snapshot: true, old_passwords: vec![] });
+                    updated += 1;
+                } else {
+                    let mut old = l.older.clone();
+                    old.push(l.password.clone());
+                    ops.push(ImportOp { entry: e, write: false, snapshot: false, old_passwords: old });
+                    kept += 1;
+                }
+            }
+        }
+    }
+    (ops, created, updated, kept)
+}
+
+/// Datei überschreiben, dann löschen (auf SSDs ohne Gewähr, dass nichts zurückbleibt).
+pub fn wipe_file(p: &std::path::Path) -> std::io::Result<()> {
+    use std::io::Write;
+    let len = std::fs::metadata(p)?.len() as usize;
+    {
+        let mut f = std::fs::OpenOptions::new().write(true).open(p)?;
+        f.write_all(&vec![0u8; len])?;
+        f.sync_all()?;
+    }
+    std::fs::remove_file(p)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hosts() {
+        assert_eq!(host_of("https://www.Example.com/login?x=1"), "example.com");
+        assert_eq!(host_of("http://user@shop.example.com:8080/"), "shop.example.com:8080");
+        assert_eq!(host_of("bcp.com.pe"), "bcp.com.pe");
+        assert_eq!(base_domain("zonasegura.viabcp.com"), "viabcp.com");
+        assert_eq!(base_domain("www.bcp.com.pe"), "bcp.com.pe");
+        assert_eq!(base_domain("192.168.0.1"), "192.168.0.1");
+    }
+
+    #[test]
+    fn csv_quotes() {
+        let t = "\u{feff}\"url\",\"username\",\"password\"\r\n\"https://a.example\",\"x\",\"p,\"\"q\"\"\nz\"\r\n";
+        let r = parse_csv(t);
+        assert_eq!(r.len(), 2);
+        assert_eq!(r[1][2], "p,\"q\"\nz");
+    }
+
+    #[test]
+    fn firefox_file() {
+        let t = "\"url\",\"username\",\"password\",\"httpRealm\",\"formActionOrigin\",\"guid\",\"timeCreated\",\"timeLastUsed\",\"timePasswordChanged\"\n\
+\"https://www.example.com\",\"erika\",\"alt\",,\"\",\"{1}\",\"1600000000000\",\"1600000000000\",\"1600000000000\"\n\
+\"https://example.com\",\"Erika\",\"neu\",,\"\",\"{2}\",\"1700000000000\",\"1700000000000\",\"1700000000000\"\n\
+\"chrome://FirefoxAccounts\",\"x\",\"y\",,,\"{3}\",\"1\",\"1\",\"1\"\n\
+\"https://leer.example\",\"a\",\"\",,,\"{4}\",\"1\",\"1\",\"1\"\n";
+        let (l, lines, skipped) = read_logins(t).unwrap();
+        assert_eq!((l.len(), lines, skipped), (2, 4, 2));
+        let (d, merged) = dedupe(l);
+        assert_eq!((d.len(), merged), (1, 1));
+        assert_eq!(d[0].password, "neu");
+        assert_eq!(d[0].older, vec!["alt".to_string()]);
+    }
+
+    /// Ganzer Ablauf mit echtem Tresor. Pfad über CARDFOLD_IMPORT_TEST (sonst übersprungen),
+    /// der Tresor bleibt dort zum Nachprüfen mit keepassxc-cli liegen (Passwort „Test-Passwort 123!“).
+    #[test]
+    fn with_vault() {
+        let Some(dir) = std::env::var_os("CARDFOLD_IMPORT_TEST") else { return };
+        let path = std::path::Path::new(&dir).join("Importtest.kdbx");
+        let _ = std::fs::remove_file(&path);
+        let mut v = Vault::create(&path, "Test-Passwort 123!", "Importtest").unwrap();
+        let add = |v: &mut Vault, ty: &str, title: &str, url: &str, user: &str, pw: &str| {
+            let mut e = v.new_entry(ty);
+            e.title = title.into();
+            e.set("URL", url); e.set("UserName", user); e.set("Password", pw);
+            if ty == "credit_card" { e.set("Card Number", "4000056655665556"); e.set("Cardholder", "ERIKA MUSTERFRAU"); }
+            v.upsert(&e).unwrap();
+        };
+        add(&mut v, "credit_card", "Visa Testbank", "https://banco.example.com.pe/login", "erika", "karte-alt");
+        add(&mut v, "bank_account", "Konto Bank2", "bank2.example.de", "max", "konto-gleich");
+        add(&mut v, "login", "Shop", "https://shop.example.com", "erika@example.com", "shop-cardfold");
+        add(&mut v, "login", "Forum", "https://forum.example.org", "erika_m", "forum-gleich");
+        let csv = "\"url\",\"username\",\"password\",\"httpRealm\",\"formActionOrigin\",\"guid\",\"timeCreated\",\"timeLastUsed\",\"timePasswordChanged\"\n\
+\"https://banco.example.com.pe\",\"Erika\",\"karte-neu\",,\"\",\"{1}\",\"1800000000000\",\"1800000000000\",\"1800000000000\"\n\
+\"https://login.bank2.example.de\",\"max\",\"konto-gleich\",,\"\",\"{2}\",\"1600000000000\",\"1600000000000\",\"1600000000000\"\n\
+\"https://www.shop.example.com\",\"erika@example.com\",\"shop-firefox-alt\",,\"\",\"{3}\",\"1600000000000\",\"1600000000000\",\"1600000000000\"\n\
+\"https://forum.example.org\",\"erika_m\",\"forum-gleich\",,\"\",\"{4}\",\"1600000000000\",\"1600000000000\",\"1600000000000\"\n\
+\"https://neu.example.net\",\"anna\",\"neu-alt\",,\"\",\"{5}\",\"1500000000000\",\"1500000000000\",\"1500000000000\"\n\
+\"https://neu.example.net\",\"anna\",\"neu-aktuell\",,\"\",\"{6}\",\"1700000000000\",\"1700000000000\",\"1700000000000\"\n";
+        let (logins, lines, skipped) = read_logins(csv).unwrap();
+        let (live, _) = v.entries();
+        let p = plan(logins, lines, skipped, &live, |e| e.type_id != "login");
+        assert_eq!((p.new_count(), p.same_count(), p.differs_count(), p.card_count(), p.merged), (1, 2, 2, 2, 1));
+        let folder = v.create_folder("Firefox-Import", "", "sym:public_outlined", None).unwrap();
+        let (ops, c, u, k) = build_ops(&p, &mut v, &live, &folder);
+        assert_eq!((c, u, k), (1, 1, 1));
+        v.import_batch(&ops).unwrap();
+        drop(v);
+        let mut v = Vault::open(&path, "Test-Passwort 123!").unwrap();
+        let (live, _) = v.entries();
+        assert_eq!(live.len(), 5, "nur ein neuer Eintrag, keiner für die Karte");
+        let card = live.iter().find(|e| e.title == "Visa Testbank").unwrap();
+        assert_eq!(card.get("Password"), Some("karte-neu"));
+        assert_eq!(card.get("Card Number"), Some("4000056655665556"));
+        assert_eq!(live.iter().find(|e| e.title == "Shop").unwrap().get("Password"), Some("shop-cardfold"));
+        let n = live.iter().find(|e| e.title == "neu.example.net").unwrap();
+        assert_eq!((n.get("Password"), n.folder.as_str()), (Some("neu-aktuell"), folder.as_str()));
+    }
+}

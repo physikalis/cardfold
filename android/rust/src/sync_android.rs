@@ -1,0 +1,357 @@
+//! Abgleich auf Android: derselbe Kern wie am PC (sync.rs), Oberfläche in android.slint.
+
+use crate::sync::{self, Engine, Event, Group, Identity, Member};
+use crate::*;
+use slint::{Rgba8Pixel, SharedPixelBuffer};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+
+pub struct Adopt { pub group: Group, pub members: Vec<Member>, pub me: Identity, pub bytes: Vec<u8>, pub pw: String }
+
+#[derive(Default)]
+pub struct SyncSt {
+    pub engine: Option<Engine>,
+    pub pushed: Option<u64>,
+    pub status: String,
+    pub last: HashMap<String, String>,
+    pub found: Vec<(String, SocketAddr)>,
+    /// Kopplung von der Entsperrseite: neuer Tresor
+    pub join_new: bool,
+    pub adopt: Option<Adopt>,
+    pub timer: Option<slint::Timer>,
+}
+
+fn hhmm() -> String { chrono::Local::now().format("%H:%M").to_string() }
+
+pub fn install_id(dir: &Path) -> String {
+    let f = dir.join("install-id");
+    if let Ok(s) = std::fs::read_to_string(&f) { if !s.trim().is_empty() { return s.trim().into(); } }
+    let mut b = [0u8; 12];
+    getrandom::fill(&mut b).expect("Zufall");
+    let id: String = b.iter().map(|x| format!("{x:02x}")).collect();
+    let _ = std::fs::write(f, &id);
+    id
+}
+
+pub fn device_name() -> String {
+    with_activity(|env, act| {
+        let o = env.call_method(act, "deviceName", "()Ljava/lang/String;", &[])?.l()?;
+        let s: String = env.get_string(&JString::from(o))?.into();
+        Ok(s)
+    }).unwrap_or_else(|| "Android".into())
+}
+
+fn multicast(on: bool) { with_activity(|env, act| { env.call_method(act, "multicast", "(Z)V", &[JValue::Bool(on as u8)])?; Ok(()) }); }
+
+fn qr_image(data: &str) -> Image {
+    let Ok(code) = qrcode::QrCode::with_error_correction_level(data.as_bytes(), qrcode::EcLevel::M) else { return Image::default() };
+    let (w, q) = (code.width(), 2usize);
+    let n = w + 2 * q;
+    let colors = code.to_colors();
+    let mut buf = SharedPixelBuffer::<Rgba8Pixel>::new(n as u32, n as u32);
+    let px = buf.make_mut_slice();
+    for y in 0..n {
+        for x in 0..n {
+            let dark = x >= q && y >= q && x < q + w && y < q + w && colors[(y - q) * w + (x - q)] == qrcode::Color::Dark;
+            let v = if dark { 0 } else { 255 };
+            px[y * n + x] = Rgba8Pixel { r: v, g: v, b: v, a: 255 };
+        }
+    }
+    Image::from_rgba8(buf)
+}
+
+pub fn engine() -> Option<Engine> {
+    if let Some(e) = with_st(|s| s.sync.engine.clone()).flatten() { return Some(e); }
+    let cb = |e: Event| { let _ = slint::invoke_from_event_loop(move || on_event(e)); };
+    match Engine::start(IpAddr::V4(Ipv4Addr::UNSPECIFIED), sync::TCP_PORT, sync::UDP_PORT, cb) {
+        Ok(e) => {
+            log::info!("Abgleich: TCP {}", e.port());
+            multicast(true);
+            with_st(|s| s.sync.engine = Some(e.clone()));
+            Some(e)
+        }
+        Err(err) => { log::error!("Abgleich: {err}"); with_st(|s| s.w().set_pair_status(ss(format!("Netz nicht verfügbar: {err}")))); None }
+    }
+}
+
+/// Nach dem Entsperren: Netzdienst starten, wenn der Tresor schon gekoppelt ist.
+pub fn after_unlock() {
+    let ready = with_st(|s| s.vault.as_ref().is_some_and(|v| v.sync_identity(&s.install_id).is_some() && v.sync_members().len() > 1)).unwrap_or(false);
+    if ready && engine().is_some() { push(true); }
+}
+
+pub fn on_lock(s: &mut St) {
+    if let Some(e) = &s.sync.engine { e.clear(); }
+    s.sync.pushed = None;
+    s.sync.adopt = None;
+    s.sync.join_new = false;
+    s.sync.timer = None;
+    s.w().set_pair_mode(ss(""));
+    multicast(false);
+}
+
+/// Neuen Stand an den Netzdienst geben.
+pub fn push(kick: bool) {
+    with_st(|s| {
+        let (Some(e), Some(v)) = (s.sync.engine.clone(), s.vault.as_ref()) else { return };
+        if s.sync.pushed == Some(v.generation) && !kick { return; }
+        s.sync.pushed = Some(v.generation);
+        if let Some(snap) = v.sync_snapshot(&s.install_id) {
+            let sid = snap.group.sync_id.clone();
+            e.set_vault(snap);
+            if kick { e.sync_now(&sid); }
+        }
+    });
+}
+
+fn on_event(ev: Event) {
+    let Some(w) = with_st(|s| s.w()) else { return };
+    match ev {
+        Event::Received { from, from_name, bytes, pw, .. } => {
+            let r = with_st(|s| s.vault.as_mut().map(|v| v.merge_transfer(&bytes, &pw))).flatten();
+            match r {
+                Some(Ok(n)) => {
+                    with_st(|s| { s.sync.status = format!("Zuletzt synchronisiert {} mit {from_name}", hhmm()); s.sync.last.insert(from, hhmm()); });
+                    push(false);
+                    if n > 0 { reload_list(); }
+                }
+                Some(Err(e)) => { with_st(|s| s.sync.status = format!("Synchronisation fehlgeschlagen: {e}")); }
+                None => {}
+            }
+        }
+        Event::Done { from_name, exchanged, .. } => {
+            if !exchanged { with_st(|s| s.sync.status = format!("{}: gleicher Stand wie {from_name}", hhmm())); }
+        }
+        Event::PairedHost { member, .. } => {
+            with_st(|s| {
+                if let Some(v) = s.vault.as_mut() {
+                    let mut m = v.sync_members();
+                    m.retain(|x| x.id != member.id);
+                    m.push(member.clone());
+                    v.set_sync_members(&m);
+                    let _ = v.save();
+                }
+                s.sync.status = format!("{} ist gekoppelt", member.name);
+                s.sync.last.insert(member.id.clone(), hhmm());
+            });
+            w.set_pair_mode(ss(""));
+            push(false);
+        }
+        Event::Joined { group, members, vault_name, host_name, me, bytes, pw } => {
+            w.set_pair_busy(false);
+            w.set_pair_mode(ss(""));
+            let new = with_st(|s| std::mem::take(&mut s.sync.join_new)).unwrap_or(true);
+            if new {
+                with_st(|s| s.sync.adopt = Some(Adopt { group, members, me, bytes, pw }));
+                w.set_adopt_info(ss(format!("Von {host_name} empfangen: {vault_name}. Auf diesem Gerät bekommt der Tresor ein eigenes Hauptpasswort.")));
+                // Freien Namen vorschlagen, damit nichts überschrieben wird und kein Tippen nötig ist.
+                let dir = with_st(|s| s.data_dir.clone()).unwrap_or_default();
+                let free = |n: &str| !dir.join(format!("{n}.kdbx")).exists();
+                let mut name = vault_name.clone();
+                if !free(&name) { name = format!("{vault_name} ({host_name})"); }
+                let mut i = 2;
+                while !free(&name) { name = format!("{vault_name} ({host_name}) {i}"); i += 1; }
+                w.set_adopt_name(ss(name));
+                w.set_adopt_error(ss(""));
+                w.set_screen(ss("adopt"));
+            } else {
+                let r = with_st(|s| s.vault.as_mut().map(|v| v.merge_transfer(&bytes, &pw).and_then(|_| v.sync_store_joined(&me, &group, &members)))).flatten();
+                with_st(|s| s.sync.status = match &r { Some(Err(e)) => format!("Kopplung fehlgeschlagen: {e}"), _ => format!("Mit {host_name} gekoppelt und synchronisiert {}", hhmm()) });
+                push(false);
+                reload_list();
+            }
+        }
+        Event::PairFailed(msg) => { w.set_pair_busy(false); w.set_pair_status(ss(format!("Kopplung fehlgeschlagen: {msg}"))); }
+        Event::Found { label, addr } => {
+            with_st(|s| {
+                if s.sync.found.iter().any(|(_, a)| *a == addr) { return; }
+                s.sync.found.push((label, addr));
+                let items: Vec<SharedString> = s.sync.found.iter().map(|(l, a)| ss(format!("{l} ({})", a.ip()))).collect();
+                w.set_pair_found(Rc::new(VecModel::from(items)).into());
+                if s.sync.found.len() == 1 { w.set_pair_found_index(0); }
+            });
+        }
+        Event::Error(msg) => log::warn!("Abgleich: {msg}"),
+    }
+    refresh_sync();
+}
+
+pub fn refresh_sync() {
+    with_st(|s| {
+        let w = s.w();
+        let Some(v) = s.vault.as_ref() else { return };
+        let me = v.sync_identity(&s.install_id);
+        w.set_sync_me(ss(me.as_ref().map(|m| m.name.clone()).unwrap_or_else(device_name)));
+        w.set_sync_status(ss(if me.is_none() { "Auf diesem Gerät noch nicht eingerichtet".into() } else if s.sync.status.is_empty() { "Noch nicht synchronisiert".into() } else { s.sync.status.clone() }));
+        let mut devs = vec![];
+        if let Some(me) = &me {
+            let mut ms = v.sync_members();
+            ms.retain(|m| m.active());
+            ms.sort_by_key(|m| (m.id != me.device_id, m.name.to_lowercase()));
+            for m in ms {
+                let this = m.id == me.device_id;
+                let sub = if this { "dieses Gerät".to_string() } else {
+                    let seen = match s.sync.engine.as_ref().and_then(|e| e.peer_addr(&m.id)) { Some(a) => format!("im Netz unter {}", a.ip()), None => "gerade nicht im Netz".into() };
+                    match s.sync.last.get(&m.id) { Some(t) => format!("zuletzt synchronisiert {t} · {seen}"), None => seen }
+                };
+                devs.push(SyncDev { name: ss(&m.name), sub: ss(sub), this, phone: m.kind == "phone" });
+            }
+        }
+        w.set_sync_devices(Rc::new(VecModel::from(devs)).into());
+    });
+}
+
+fn setup() -> bool {
+    let name = device_name();
+    let r = with_st(|s| { let iid = s.install_id.clone(); s.vault.as_mut().map(|v| v.sync_setup(&name, &iid).map(|_| ())) }).flatten();
+    match r {
+        Some(Ok(())) => true,
+        Some(Err(e)) => { with_st(|s| s.sync.status = format!("Fehler: {e}")); false }
+        None => false,
+    }
+}
+
+pub fn open_sync() {
+    let Some(w) = with_st(|s| s.w()) else { return };
+    w.set_screen(ss("sync"));
+    refresh_sync();
+    let t = slint::Timer::default();
+    t.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(1), || {
+        let on = with_st(|s| s.w().get_screen() == "sync").unwrap_or(false);
+        if on { push(false); refresh_sync(); } else { with_st(|s| s.sync.timer = None); }
+    });
+    with_st(|s| s.sync.timer = Some(t));
+}
+
+pub fn sync_now() {
+    if engine().is_none() || !setup() { return; }
+    with_st(|s| s.sync.status = "Suche Geräte im Netz …".into());
+    push(true);
+    refresh_sync();
+}
+
+pub fn sync_add() {
+    let Some(e) = engine() else { return };
+    if !setup() { return; }
+    push(false);
+    let Some((w, g)) = with_st(|s| (s.w(), s.vault.as_ref().and_then(|v| v.sync_group()))) else { return };
+    let Some(g) = g else { return };
+    let code = sync::new_pair_code();
+    e.offer_pairing(&g.sync_id, &code);
+    let ips: Vec<String> = sync::local_addrs().iter().map(|(ip, _)| ip.to_string()).collect();
+    let digits: String = code.chars().filter(|c| c.is_ascii_digit()).collect();
+    w.set_pair_qr(qr_image(&format!("cardfold-pair:1:{digits}:{}:{}", e.port(), ips.join(","))));
+    w.set_pair_code(ss(&code));
+    w.set_pair_addrs(ss(if ips.is_empty() { "Kein WLAN gefunden".into() } else { ips.iter().map(|i| format!("{i}:{}", e.port())).collect::<Vec<_>>().join(", ") }));
+    w.set_pair_status(ss("Warte auf das andere Gerät …"));
+    w.set_pair_busy(true);
+    w.set_pair_mode(ss("host"));
+}
+
+pub fn open_join(new: bool) {
+    if engine().is_none() { return; }
+    with_st(|s| {
+        s.sync.join_new = new;
+        s.sync.found.clear();
+        let w = s.w();
+        w.set_pair_found(Rc::new(VecModel::<SharedString>::default()).into());
+        w.set_pair_found_index(-1);
+        w.set_pair_code_input(ss(""));
+        w.set_pair_addr_input(ss(""));
+        w.set_pair_status(ss(if sync::local_addrs().is_empty() { "Kein WLAN gefunden. Ist das Handy im WLAN?" } else { "" }));
+        w.set_pair_busy(false);
+        w.set_pair_mode(ss("join"));
+    });
+}
+
+pub fn pair_start(code: &str, addr: &str, idx: i32, extra: Vec<SocketAddr>) {
+    let Some(w) = with_st(|s| s.w()) else { return };
+    let digits: String = code.chars().filter(|c| c.is_ascii_digit()).collect();
+    if digits.len() != 8 { w.set_pair_status(ss("Der Code hat 8 Ziffern.")); return; }
+    let mut addrs = extra;
+    let a = addr.trim();
+    if !a.is_empty() {
+        match a.parse::<SocketAddr>().ok().or_else(|| a.parse::<IpAddr>().ok().map(|ip| SocketAddr::new(ip, sync::TCP_PORT))) {
+            Some(x) => addrs.push(x),
+            None => { w.set_pair_status(ss("Adresse nicht lesbar")); return; }
+        }
+    }
+    if let Some(x) = with_st(|s| usize::try_from(idx).ok().and_then(|i| s.sync.found.get(i)).map(|f| f.1)).flatten() { addrs.push(x); }
+    if addrs.is_empty() { w.set_pair_status(ss("Bitte ein gefundenes Gerät wählen, den QR-Code scannen oder eine Adresse eingeben.")); return; }
+    let Some(e) = engine() else { return };
+    let iid = with_st(|s| s.install_id.clone()).unwrap_or_default();
+    // Schon eingerichteter Tresor behält seinen Geräteschlüssel, sonst stünde das Handy doppelt in der Liste.
+    let existing = with_st(|s| if s.sync.join_new { None } else { s.vault.as_ref().and_then(|v| v.sync_identity(&iid)) }).flatten();
+    match existing { Some(me) => e.join_as(addrs, &digits, me), None => e.join(addrs, &digits, &device_name(), &iid) }
+    w.set_pair_busy(true);
+    w.set_pair_status(ss("Kopple …"));
+}
+
+/// Ergebnis der Scan-Ansicht: „cardfold-pair:1:<code>:<port>:<ip,ip>“.
+pub fn scan_result(text: Option<String>, error: Option<String>) {
+    let Some(w) = with_st(|s| s.w()) else { return };
+    let Some(t) = text else { if let Some(e) = error { w.set_pair_status(ss(e)); } return };
+    let p: Vec<&str> = t.split(':').collect();
+    if p.len() < 5 || p[0] != "cardfold-pair" || p[1] != "1" { w.set_pair_status(ss("Das ist kein Cardfold-Kopplungscode.")); return; }
+    let port: u16 = p[3].parse().unwrap_or(sync::TCP_PORT);
+    let addrs: Vec<SocketAddr> = p[4].split(',').filter_map(|ip| ip.parse::<IpAddr>().ok()).map(|ip| SocketAddr::new(ip, port)).collect();
+    w.set_pair_code_input(ss(p[2]));
+    pair_start(p[2], "", -1, addrs);
+}
+
+pub fn pair_cancel() {
+    if let Some(e) = with_st(|s| s.sync.engine.clone()).flatten() { e.cancel_pairing(); }
+    with_st(|s| { s.sync.join_new = false; let w = s.w(); w.set_pair_mode(ss("")); w.set_pair_busy(false); });
+}
+
+pub fn sync_remove(i: usize) {
+    with_st(|s| {
+        let Some(v) = s.vault.as_mut() else { return };
+        let Some(me) = v.sync_identity(&s.install_id) else { return };
+        let mut ms = v.sync_members();
+        ms.retain(|m| m.active());
+        ms.sort_by_key(|m| (m.id != me.device_id, m.name.to_lowercase()));
+        let Some(id) = ms.get(i).filter(|m| m.id != me.device_id).map(|m| m.id.clone()) else { return };
+        let mut all = v.sync_members();
+        for m in all.iter_mut().filter(|m| m.id == id) { m.removed = Some(chrono::Utc::now().timestamp()); }
+        v.set_sync_members(&all);
+        let _ = v.save();
+    });
+    push(false);
+    refresh_sync();
+}
+
+/// Übernommenen Tresor mit eigenem Passwort speichern und öffnen.
+pub fn adopt(name: &str, p1: &str, p2: &str) {
+    let Some((w, dir)) = with_st(|s| (s.w(), s.data_dir.clone())) else { return };
+    let name = name.trim();
+    if name.is_empty() { w.set_adopt_error(ss("Bitte einen Namen eingeben.")); return; }
+    if p1.chars().count() < 8 { w.set_adopt_error(ss("Das Hauptpasswort braucht mindestens 8 Zeichen.")); return; }
+    if p1 != p2 { w.set_adopt_error(ss("Die Passwörter stimmen nicht überein.")); return; }
+    let file: String = name.chars().map(|c| if "<>:\"/\\|?*".contains(c) { '_' } else { c }).collect();
+    let path = dir.join(format!("{file}.kdbx"));
+    if path.exists() { w.set_adopt_error(ss("Ein Tresor mit diesem Namen liegt schon auf dem Gerät.")); return; }
+    let Some(a) = with_st(|s| s.sync.adopt.take()).flatten() else { return };
+    let pw = p1.to_string();
+    w.set_busy(true);
+    std::thread::spawn(move || {
+        let r = vault::Vault::adopt(&path, &a.bytes, &a.pw, &pw).and_then(|mut v| { v.sync_store_joined(&a.me, &a.group, &a.members)?; Ok(v) });
+        if r.is_ok() { let _ = std::fs::write(path.parent().unwrap().join("aktuell"), path.file_name().unwrap().to_string_lossy().as_bytes()); }
+        let _ = slint::invoke_from_event_loop(move || {
+            if let Some(w) = with_st(|s| s.w()) { w.set_screen(ss("unlock")); }
+            opened(r, pw, 0);
+            after_unlock();
+        });
+    });
+}
+
+/// QR-Code aus der Y-Ebene eines Kamerabilds lesen.
+pub fn decode_qr(y: &[u8], width: usize, height: usize, stride: usize) -> Option<String> {
+    if y.len() < stride * (height - 1) + width { return None; }
+    // Halbe Auflösung reicht für einen Bildschirm-QR-Code und ist viermal schneller.
+    let (w2, h2) = (width / 2, height / 2);
+    let mut img = rqrr::PreparedImage::prepare_from_greyscale(w2, h2, |x, yy| y[(yy * 2) * stride + x * 2]);
+    for g in img.detect_grids() { if let Ok((_, s)) = g.decode() { return Some(s); } }
+    let mut img = rqrr::PreparedImage::prepare_from_greyscale(width, height, |x, yy| y[yy * stride + x]);
+    for g in img.detect_grids() { if let Ok((_, s)) = g.decode() { return Some(s); } }
+    None
+}

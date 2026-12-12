@@ -1,190 +1,1738 @@
-// Cardfold-Prototyp in Rust + Slint: Tresor entsperren, Karten zeichnen, messen.
-import { Button, LineEdit, ScrollView } from "std-widgets.slint";
-import "fonts/Kredit.otf";
-import "fonts/Manrope-Variable.ttf";
+// Cardfold in Rust/Slint – Oberfläche mit demselben Aufbau wie die Flutter-Fassung 0.1.
+import { LineEdit, TextEdit, ComboBox, Switch, Slider, ScrollView, CheckBox, Spinner, Palette } from "std-widgets.slint";
+import { Th, Icon, IconBtn, Btn, SectionHeader, NavRow, Seg, Chip, DialogFrame, Divider, VDivider } from "theme.slint";
+import { Ic } from "icons.slint";
+import "fonts/MaterialIcons-Cardfold.otf";
 
-// Verlauf: Winkel und drei Farben (Anfang, Mitte, Ende)
-export struct Grad { angle: float, c0: color, c1: color, c2: color }
+export { Ic, Th }
 
-export struct CardData {
-    title: string,
-    base: Grad,
-    s1-path: string, s1-fill: Grad, s1-opacity: float,
-    s2-path: string, s2-fill: Grad, s2-opacity: float,
-    finish: int,             // 0 matt, 1 Glanz, 2 Metall, 3 Hologramm
-    text-color: color,
-    shadow-color: color,
-    embossed: bool,
-    number: string,
-    holder: string,
-    expiry: string,
-    cvv: string,
-    revealed: bool,
-    chip: int,               // 0 gold, 1 silber, 2 keiner
-    issuer: string,          // Wortmarke, wenn kein Banklogo
-    bank-logo: image, has-bank-logo: bool,
-    net-logo: image, has-net-logo: bool,
-    network: string,
+export global L {
+    in property <int> lang;
+    pure callback tr(string, int) -> string;
+    public pure function t(k: string) -> string { return tr(k, lang); }
 }
 
-component EmbossedText {
-    in property <string> text;
-    in property <length> size;
-    in property <color> ink;
-    in property <color> shadow;
-    in property <bool> embossed;
-    in property <length> u;
-    if embossed: Text {
-        x: 0.18 * u; y: 0.18 * u;
-        text: root.text; font-family: "Kredit"; font-size: root.size; color: root.shadow;
+export struct Recent { path: string, name: string, missing: bool }
+export struct NavItem { kind: string, vault: int, id: string, label: string, icon: string, count: string, dirty: bool, selected: bool, closable: bool }
+export struct Tile { key: string, title: string, sub: string, img: image, back: image, show-back: bool, portrait: bool, icon: string, favorite: bool, warn: string, warn-error: bool, selected: bool, logo: image, depth: int, folder: bool, expanded: bool, count: string }
+export struct DField { header: string, key: string, label: string, value: string, secret: bool, revealed: bool, kind: string, warn: string }
+export struct EField { key: string, label: string, kind: string, value: string, options: [string], idx: int, secret: bool, revealed: bool, header: string, error: string, hint: string, custom: bool, generator: bool }
+export struct Tpl { id: string, name: string, img: image, selected: bool, header: string }
+export struct TypeRow { id: string, name: string, icon: string, sub: string, custom: bool }
+export struct TField { label: string, sub: string }
+export struct ImRow { site: string, user: string, when: string, card: string, choice: int, open: bool }
+export struct SyncDev { name: string, sub: string, this: bool, phone: bool }
+export struct DesignUi {
+    c1: color, c2: color, gradient: bool, angle: float,
+    shape-index: int, s-kind: int, s-color: color, s-position: float, s-size: float, s-mirror: bool, s-opacity: float,
+    p-kind: int, p-color: color, p-opacity: float, p-scale: float,
+    finish: int, text-style: int, text-color: color, chip: int, contactless: bool, number: int, orientation: int, logo-pos: int,
+}
+
+// ---- Kartenkachel mit Umdrehen (Breite schrumpft auf 0 und wächst mit der anderen Seite) ----
+
+component CardTile inherits VerticalLayout {
+    in property <Tile> tile;
+    in property <length> card-w;
+    callback tapped;
+    spacing: 6px;
+    property <float> t: tile.show-back ? 1 : 0;
+    animate t { duration: 400ms; easing: ease-in-out; }
+    property <length> ch: card-w / 1.5858;
+    property <length> cw: tile.portrait ? ch / 1.5858 : card-w;
+    Rectangle {
+        height: ch + 10px;
+        border-radius: card-w * 3.18 / 85.6 + 3px;
+        border-width: 2px;
+        border-color: tile.selected ? Th.primary : transparent;
+        Rectangle {
+            width: cw * abs(1 - 2 * t);
+            height: ch;
+            border-radius: cw * 3.18 / 85.6;
+            drop-shadow-blur: ch * 0.06;
+            drop-shadow-offset-y: ch * 0.025;
+            drop-shadow-color: #00000038;
+            background: #00000001;
+            Image { width: 100%; height: 100%; source: t < 0.5 ? tile.img : tile.back; image-fit: fill; }
+        }
+        TouchArea { mouse-cursor: pointer; clicked => { root.tapped(); } }
     }
-    if embossed: Text {
-        x: -0.10 * u; y: -0.10 * u;
-        text: root.text; font-family: "Kredit"; font-size: root.size; color: #ffffff60;
+    HorizontalLayout {
+        padding-left: 6px; padding-right: 6px; spacing: 4px;
+        Icon { icon: Ic.star; font-size: 18px; height: 20px; visible: tile.favorite; width: tile.favorite ? 20px : 0px; color: Th.primary; }
+        Text { text: tile.title; font-size: 14px; font-weight: 500; color: Th.on-surface; overflow: elide; horizontal-stretch: 1; }
     }
-    Text {
-        x: 0; y: 0;
-        text: root.text;
-        font-family: embossed ? "Kredit" : "Manrope";
-        font-weight: embossed ? 400 : 600;
-        font-size: root.size; color: root.ink;
-        letter-spacing: embossed ? 0.25 * u : 0.15 * u;
+    HorizontalLayout {
+        padding-left: 6px; padding-right: 6px; spacing: 6px;
+        Text { text: tile.sub; font-size: 12px; color: Th.on-surface-variant; overflow: elide; horizontal-stretch: 1; }
+        if tile.warn != "": Text { text: tile.warn; font-size: 12px; color: tile.warn-error ? Th.error : Th.tertiary; }
     }
 }
 
-component Card inherits Rectangle {
-    in property <CardData> d;
-    pure function g(x: Grad) -> brush {
-        return @linear-gradient(x.angle * 1deg, x.c0 0%, x.c1 50%, x.c2 100%);
+component RowTile inherits Rectangle {
+    in property <Tile> tile;
+    in property <bool> show-icon: true;
+    in property <bool> large;
+    in property <bool> drop-target;
+    callback tapped;
+    callback edit-folder;
+    callback drag(length);
+    callback drop();
+    callback drag-cancel();
+    property <bool> dragged;
+    // Startpunkt in Fensterkoordinaten: die Zeile wandert beim Ziehen mit, lokale Koordinaten würden sich aufheben
+    property <length> press-abs;
+    property <length> box-w: tile.folder ? 30px : large ? 74px : 46px;
+    height: 56px;
+    border-radius: 10px;
+    border-width: drop-target ? 2px : 0px;
+    border-color: Th.primary;
+    background: drop-target ? Th.primary.with-alpha(0.14) : dragged ? Th.secondary-container : tile.selected ? Th.secondary-container : rta.has-hover ? Th.on-surface.with-alpha(0.05) : transparent;
+    rta := TouchArea {
+        mouse-cursor: pointer;
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.down { root.dragged = false; root.press-abs = self.mouse-y + self.absolute-position.y; }
+            // Slint meldet „clicked“ vor „up“: deshalb hier ablegen und erst danach zurücksetzen
+            if e.kind == PointerEventKind.up && root.dragged { root.dragged = false; root.drop(); }
+            if e.kind == PointerEventKind.cancel && root.dragged { root.dragged = false; root.drag-cancel(); }
+        }
+        // Ziehen: Karte (nicht Ordner) auf einen Ordner ziehen
+        moved => {
+            if self.pressed && !tile.folder && abs(self.mouse-y + self.absolute-position.y - root.press-abs) > 8px { root.dragged = true; }
+            if root.dragged { root.drag(self.mouse-y + self.absolute-position.y - root.press-abs); }
+        }
+        clicked => { if !root.dragged { root.tapped(); } }
     }
-    callback clicked();
-    // 1 mm in Pixeln (Kartenbreite 85,6 mm)
-    property <length> u: self.width / 85.6;
-    height: self.width * 53.98 / 85.6;
-    border-radius: 3.18 * u;
-    clip: true;
-    background: g(d.base);
-    drop-shadow-blur: 6px; drop-shadow-color: #0005; drop-shadow-offset-y: 2px;
-
-    if d.s1-path != "": Path {
-        width: parent.width; height: parent.height;
-        viewbox-width: 85.6; viewbox-height: 53.98;
-        commands: d.s1-path; fill: g(d.s1-fill); opacity: d.s1-opacity;
+    HorizontalLayout {
+        padding-left: 12px + tile.depth * 24px; padding-right: 8px; spacing: 12px;
+        if tile.folder: Icon { icon: tile.expanded ? Ic.expand-more : Ic.chevron-right; width: 20px; color: Th.on-surface-variant; }
+        if show-icon || tile.folder: Rectangle { width: root.box-w;
+            // Kartenminiatur bzw. eigenes Ordnerbild
+            if tile.img.width > 0: Rectangle {
+                width: root.box-w; height: tile.folder ? 30px : root.box-w / 1.5858;
+                border-radius: tile.folder ? 6px : 3px; clip: true;
+                Image { source: tile.img; width: 100%; height: 100%; image-fit: contain; }
+            }
+            // Banklogo, im Farbschema eingefärbt
+            if tile.img.width == 0 && tile.logo.width > 0: Image { source: tile.logo; colorize: tile.folder ? Th.primary : Th.on-surface-variant.with-alpha(0.75);
+                width: min(root.box-w, self.source.width * 1phx); height: self.source.height * 1phx * min(1, root.box-w / max(1px, self.source.width * 1phx)); }
+            if tile.img.width == 0 && tile.logo.width == 0: Icon { icon: tile.icon; font-size: tile.folder ? 24px : large ? 30px : 22px; color: tile.folder ? Th.primary : Th.on-surface-variant; }
+        }
+        VerticalLayout {
+            alignment: center;
+            HorizontalLayout { spacing: 4px;
+                Icon { icon: Ic.star; font-size: 16px; height: 18px; visible: tile.favorite; width: tile.favorite ? 18px : 0px; color: Th.primary; }
+                Text { text: tile.title; font-size: 14px; font-weight: tile.folder ? 600 : 400; color: Th.on-surface; overflow: elide; horizontal-stretch: 1; }
+            }
+            if tile.sub != "": Text { text: tile.sub; font-size: 12px; color: Th.on-surface-variant; overflow: elide; }
+        }
+        if tile.folder && rta.has-hover: IconBtn { icon: Ic.edit-outlined; tip: L.t("editFolder"); width: 36px; height: 36px; y: 10px; clicked => { root.edit-folder(); } }
+        if tile.folder: Text { text: tile.count; font-size: 12px; color: Th.on-surface-variant; vertical-alignment: center; }
+        if !tile.folder: Icon { icon: Ic.chevron-right; width: 24px; }
     }
-    if d.s2-path != "": Path {
-        width: parent.width; height: parent.height;
-        viewbox-width: 85.6; viewbox-height: 53.98;
-        commands: d.s2-path; fill: g(d.s2-fill); opacity: d.s2-opacity;
-    }
-    // Oberfläche (Glanz, Metall, Hologramm)
-    if d.finish == 1: Rectangle { background: @linear-gradient(135deg, #ffffff59 0%, #ffffff00 45%, #ffffff00 100%); }
-    if d.finish == 2: Rectangle { background: @linear-gradient(110deg, #ffffff00 0%, #ffffff40 30%, #ffffff00 50%, #ffffff33 72%, #ffffff00 100%); }
-    if d.finish == 3: Rectangle { background: @linear-gradient(120deg, #ff6ec730 0%, #70e1ff30 30%, #a0ff8c30 55%, #ffe66e30 80%, #c88cff30 100%); }
-
-    // Banklogo oder Wortmarke oben links
-    if d.has-bank-logo: Image {
-        x: 5 * u; y: 4.2 * u; width: 26 * u; height: 8 * u;
-        source: d.bank-logo; image-fit: contain; horizontal-alignment: left;
-    }
-    if !d.has-bank-logo: Text {
-        x: 5 * u; y: 4.2 * u;
-        text: d.issuer; font-family: "Manrope"; font-weight: 700; font-size: 3.6 * u; color: d.text-color;
-    }
-    // Chip
-    if d.chip < 2: Rectangle {
-        x: 9.5 * u; y: 18.5 * u; width: 11 * u; height: 8.5 * u; border-radius: 1.3 * u;
-        background: d.chip == 0 ? @linear-gradient(135deg, #f6e3a6 0%, #c99a3e 55%, #f0d58a 100%)
-                                : @linear-gradient(135deg, #f4f5f7 0%, #a9aeb6 55%, #e6e8eb 100%);
-        Rectangle { y: parent.height / 2; height: 0.25 * u; background: #0003; }
-        Rectangle { x: parent.width * 0.42; width: 0.25 * u; background: #0003; }
-    }
-    // Nummer, Inhaber, Ablauf
-    EmbossedText {
-        x: 6 * u; y: 29.5 * u;
-        text: d.number; size: (d.embossed ? 4.6 : 3.9) * u; u: u;
-        ink: d.text-color; shadow: d.shadow-color; embossed: d.embossed;
-    }
-    Text { x: 47 * u; y: 37 * u; text: "GÜLTIG\nBIS"; font-size: 1.3 * u; color: d.text-color; font-family: "Manrope"; }
-    EmbossedText {
-        x: 52 * u; y: 37.2 * u;
-        text: d.expiry; size: (d.embossed ? 3.4 : 3.0) * u; u: u;
-        ink: d.text-color; shadow: d.shadow-color; embossed: d.embossed;
-    }
-    EmbossedText {
-        x: 6 * u; y: 44.5 * u;
-        text: d.holder; size: (d.embossed ? 3.5 : 3.0) * u; u: u;
-        ink: d.text-color; shadow: d.shadow-color; embossed: d.embossed;
-    }
-    if d.revealed: Text {
-        x: 6 * u; y: 37.4 * u;
-        text: "CVV " + d.cvv; font-family: "Manrope"; font-weight: 700; font-size: 2.8 * u; color: d.text-color;
-    }
-    // Netzlogo unten rechts
-    if d.has-net-logo: Image {
-        x: parent.width - 5.5 * u - 20 * u; y: parent.height - 4.2 * u - 10 * u;
-        width: 20 * u; height: 10 * u;
-        source: d.net-logo; image-fit: contain; horizontal-alignment: right; vertical-alignment: bottom;
-    }
-    if !d.has-net-logo: Text {
-        x: parent.width - 25 * u; y: parent.height - 9 * u; width: 19.5 * u;
-        horizontal-alignment: right;
-        text: d.network; font-family: "Manrope"; font-weight: 800; font-size: 3.2 * u; color: d.text-color;
-    }
-    TouchArea { clicked => { root.clicked(); } mouse-cursor: pointer; }
 }
+
+// ---- Detailansicht eines Eintrags -----------------------------------------------------------
+
+component Detail inherits VerticalLayout {
+    in property <string> title;
+    in property <string> subtitle;
+    in property <string> modified;
+    in property <bool> favorite;
+    in property <bool> can-autotype;
+    in property <[DField]> fields;
+    in property <[string]> attachments;
+    in property <bool> show-card;
+    in property <image> card;
+    in property <image> card-back-img;
+    in property <bool> card-portrait;
+    in property <bool> back;
+    // Umdrehen wie in der Flutter-Fassung: 400 ms, ease-in-out, um die senkrechte Achse; ab 90° die andere Seite.
+    property <angle> turn: back ? 180deg : 0deg;
+    animate turn { duration: 400ms; easing: ease-in-out; }
+    in property <[DField]> card-fields;
+    in property <int> card-field-count;
+    in property <bool> compact: true;
+    callback card-tap(float, float);
+    callback toggle-favorite;
+    callback edit;
+    callback trash;
+    callback move;
+    callback autotype;
+    callback copy(int);
+    callback reveal(int);
+    callback save-attachment(int);
+    padding: 16px;
+    spacing: 8px;
+    HorizontalLayout {
+        spacing: 4px;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            Text { text: title; font-size: 22px; color: Th.on-surface; wrap: word-wrap; }
+            Text { text: subtitle; font-size: 13px; color: Th.on-surface-variant; }
+        }
+        IconBtn { icon: favorite ? Ic.star : Ic.star-outline; tip: L.t("favorite"); ink: favorite ? Th.primary : Th.on-surface-variant; clicked => { root.toggle-favorite(); } }
+        IconBtn { icon: Ic.edit-outlined; tip: L.t("edit"); clicked => { root.edit(); } }
+        if can-autotype: IconBtn { icon: Ic.keyboard; tip: L.t("autotypeTip"); clicked => { root.autotype(); } }
+        IconBtn { icon: Ic.drive-file-move; tip: L.t("moveTo"); clicked => { root.move(); } }
+        IconBtn { icon: Ic.delete-outline; tip: L.t("moveToTrash"); clicked => { root.trash(); } }
+    }
+    if show-card: HorizontalLayout {
+        alignment: start;
+        Rectangle {
+            width: min(440px, root.width - 32px);
+            height: self.width / 1.5858;
+            Rectangle {
+                property <length> full: card-portrait ? parent.height / 1.5858 : parent.width;
+                width: self.full * max(0.002, abs(cos(root.turn)));
+                // Leichte Perspektive: in der Mitte der Drehung kommt die Karte etwas näher.
+                height: parent.height * (1 + 0.05 * sin(root.turn));
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                border-radius: self.full * 3.18 / 85.6;
+                drop-shadow-blur: parent.height * 0.06; drop-shadow-offset-y: parent.height * 0.025; drop-shadow-color: #00000038;
+                background: #00000001;
+                Image { width: 100%; height: 100%; source: root.turn < 90deg ? root.card : root.card-back-img; image-fit: fill; }
+                // Klick auf ein Feld der Karte kopiert es, sonst wird umgedreht.
+                cardta := TouchArea { mouse-cursor: pointer; clicked => { root.card-tap(cardta.pressed-x / cardta.width, cardta.pressed-y / cardta.height); } }
+            }
+        }
+    }
+    if show-card: Text { text: back ? L.t("cardFlipFront") : L.t("cardFlipBack"); font-size: 12px; color: Th.on-surface-variant; }
+    if show-card && card-fields.length > 0: HorizontalLayout {
+        alignment: start; spacing: 4px;
+        for c[i] in card-fields: Btn { text: c.label; icon: Ic.copy-outlined; kind: "text"; clicked => { root.copy(i); } }
+    }
+    dsv := ScrollView {
+        vertical-stretch: 1;
+        content-width: self.visible-width;
+        VerticalLayout {
+            width: dsv.visible-width;
+            alignment: start;
+            spacing: 2px;
+            // Kompakt wie eWallet: ein umrandetes Textfeld, „Bezeichnung: Wert“ je Zeile, Knöpfe nur beim Überfahren.
+            if compact && fields.length > 0: Rectangle {
+                border-width: 1px; border-color: Th.outline-variant; border-radius: 4px;
+                VerticalLayout {
+                    padding: 8px; spacing: 0px;
+                    for f[i] in fields: Rectangle {
+                        min-height: 22px;
+                        cta := TouchArea { }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            Text { text: f.label + ":"; font-size: 13px; color: Th.primary; width: 150px; horizontal-alignment: right; vertical-alignment: center; overflow: elide; }
+                            Text { text: f.value; font-size: 13px; color: Th.on-surface; wrap: word-wrap; vertical-alignment: center; horizontal-stretch: 1; }
+                            if f.warn != "": Text { text: f.warn; font-size: 11px; color: Th.error; vertical-alignment: center; }
+                            HorizontalLayout {
+                                width: 44px; alignment: end;
+                                if f.secret && (cta.has-hover || f.revealed): IconBtn { width: 22px; height: 22px; size: 14px; icon: f.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: f.revealed ? L.t("hide") : L.t("show"); clicked => { root.reveal(i); } }
+                                if cta.has-hover && f.kind != "boolean": IconBtn { width: 22px; height: 22px; size: 14px; icon: Ic.copy-outlined; tip: L.t("copy"); clicked => { root.copy(i + card-field-count); } }
+                            }
+                        }
+                    }
+                }
+            }
+            // Tabelle: Gruppen mit Überschrift, eine Zeile je Feld.
+            if !compact: VerticalLayout { for f[i] in fields: VerticalLayout {
+                if f.header != "": VerticalLayout { padding-top: 10px; padding-bottom: 2px; SectionHeader { text: f.header; font-size: 12px; } }
+                Rectangle {
+                    background: fta.has-hover ? Th.on-surface.with-alpha(0.04) : transparent;
+                    min-height: 28px;
+                    fta := TouchArea { }
+                    HorizontalLayout {
+                        padding-left: 4px; padding-right: 0px; spacing: 8px;
+                        Text { text: f.label; font-size: 13px; color: Th.on-surface-variant; width: 150px; vertical-alignment: center; overflow: elide; }
+                        VerticalLayout {
+                            horizontal-stretch: 1; alignment: center; padding-top: 4px; padding-bottom: 4px;
+                            Text { text: f.value; font-size: 13px; color: Th.on-surface; wrap: word-wrap; }
+                            if f.warn != "": Text { text: f.warn; font-size: 11px; color: Th.error; }
+                        }
+                        if f.secret: IconBtn { width: 28px; height: 28px; size: 16px; icon: f.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: f.revealed ? L.t("hide") : L.t("show"); clicked => { root.reveal(i); } }
+                        if f.kind == "url": IconBtn { width: 28px; height: 28px; size: 16px; icon: Ic.link; tip: L.t("copyAddress"); clicked => { root.copy(i + card-field-count); } }
+                        if f.kind != "boolean": IconBtn { width: 28px; height: 28px; size: 16px; icon: Ic.copy-outlined; tip: L.t("copy"); clicked => { root.copy(i + card-field-count); } }
+                    }
+                    Rectangle { y: parent.height - 1px; height: 1px; background: Th.outline-variant.with-alpha(0.6); }
+                }
+            } }
+            if attachments.length > 0: VerticalLayout {
+                padding-top: 14px; spacing: 4px;
+                SectionHeader { text: L.t("attachments"); }
+                for a[i] in attachments: NavRow { icon: Ic.attach-file; text: a; trailing: ""; clicked => { root.save-attachment(i); } }
+            }
+            VerticalLayout { padding-top: 12px; padding-bottom: 24px; spacing: 4px;
+                Text { text: modified; font-size: 12px; color: Th.on-surface-variant; }
+                if show-card: Text { text: L.t("cardHideHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+            }
+        }
+    }
+}
+
+// ---- Bausteine des Design-Editors ------------------------------------------------------
+
+component ColorField inherits HorizontalLayout {
+    in property <string> label;
+    in property <color> value;
+    callback pick;
+    spacing: 10px;
+    Rectangle {
+        width: 36px; height: 36px; border-radius: 8px;
+        background: value; border-width: 1px; border-color: Th.outline;
+        TouchArea { mouse-cursor: pointer; clicked => { root.pick(); } }
+    }
+    Text { text: label; vertical-alignment: center; color: Th.on-surface; }
+}
+
+component LabeledSlider inherits HorizontalLayout {
+    in property <string> label;
+    in property <float> minimum;
+    in property <float> maximum: 1;
+    in property <float> value;
+    in property <string> shown;
+    callback moved(float);
+    spacing: 10px;
+    Text { text: label; width: 110px; vertical-alignment: center; color: Th.on-surface; }
+    Slider { minimum: root.minimum; maximum: root.maximum; value: root.value; changed(v) => { root.moved(v); } horizontal-stretch: 1; }
+    Text { text: shown; width: 56px; vertical-alignment: center; horizontal-alignment: right; color: Th.on-surface-variant; }
+}
+
+component Labeled inherits HorizontalLayout {
+    in property <string> label;
+    spacing: 10px;
+    Text { text: label; width: 160px; vertical-alignment: center; color: Th.on-surface; wrap: word-wrap; }
+    @children
+}
+
+component TplStrip inherits Flickable {
+    in property <[Tpl]> items;
+    callback chosen(string);
+    height: 142px;
+    content-width: items.length * 172px;
+    HorizontalLayout {
+        spacing: 12px; alignment: start;
+        for t in items: VerticalLayout {
+            width: 160px; spacing: 3px;
+            Text { text: t.header; font-size: 11px; color: Th.primary; overflow: elide; height: 14px; }
+            Rectangle {
+                height: 101px; border-radius: 9px; border-width: t.selected ? 3px : 0; border-color: Th.primary;
+                Image { x: 4px; y: 4px; width: parent.width - 8px; height: parent.height - 8px; source: t.img; image-fit: contain; }
+                TouchArea { mouse-cursor: pointer; clicked => { root.chosen(t.id); } }
+            }
+            Text { text: t.name; font-size: 11px; color: Th.on-surface-variant; overflow: elide; height: 16px; }
+        }
+    }
+}
+
+// ---- Hauptfenster -----------------------------------------------------------------------
 
 export component AppWindow inherits Window {
-    title: "Cardfold (Rust-Prototyp)";
-    preferred-width: 900px; preferred-height: 700px;
-    background: #1d2427;
-    default-font-family: "Manrope";
+    title: "Cardfold";
+    icon: @image-url("cardfold_icon.png");
+    preferred-width: 1280px;
+    preferred-height: 820px;
+    min-width: 400px;
+    min-height: 480px;
+    background: Th.surface;
+    default-font-size: 14px;
 
-    in-out property <bool> unlocked: false;
-    in-out property <bool> busy: false;
-    in-out property <string> status: "";
-    in-out property <string> vault-name: "";
-    in property <[CardData]> cards;
+    in property <string> page: "start";
+    in property <bool> busy;
+    in property <string> snack;
+    in property <string> clip-note;
+    in property <bool> st-clip-once;
+    callback clip-forget();
+    callback open-help();
+    in property <string> snack-action;
+    callback snack-act();
+
+    // ---- Start ----
+    in property <[Recent]> recent;
+    in-out property <string> start-mode: "list"; // list | unlock | new
+    in property <string> unlock-name;
+    in property <string> unlock-path;
+    in-out property <string> unlock-error;
+    in property <bool> start-as-route;
+    in property <bool> locked-note;
+    in-out property <string> nv-name;
+    in property <string> nv-folder;
+    in-out property <string> nv-error;
+    in property <bool> nv-cloud;
+    callback open-recent(int);
+    callback remove-recent(int);
+    callback pick-vault();
     callback unlock(string);
-    callback toggle(int);
+    callback biometric();
+    // Windows Hello: Knopf im Sperrbildschirm, Schalter je Tresor in den Einstellungen.
+    in property <bool> hello-ready;
+    in property <bool> hello-available;
+    in property <[bool]> st-hello;
+    callback st-hello-toggle(int, bool);
+    callback choose-folder();
+    callback create-vault(string, string, string);
+    callback back-to-vaults();
 
-    if !unlocked: VerticalLayout {
-        alignment: center;
-        HorizontalLayout {
+    // ---- Hauptansicht ----
+    in-out property <string> search;
+    callback search-changed(string);
+    callback lock();
+    in property <[NavItem]> nav;
+    callback nav-clicked(int);
+    callback nav-close(int);
+    in property <string> content: "entries"; // entries | trash | types | settings
+    in property <string> list-title;
+    in property <string> list-count;
+    in property <bool> can-new;
+    in property <[Tile]> tiles;
+    in property <[Tile]> rows;
+    in property <string> empty-text;
+    callback new-entry();
+    callback new-folder();
+    callback tile-edit(string);
+    callback row-drop(string, int);
+    callback tile-clicked(string);
+    callback tile-width(length);
+    in property <bool> has-detail;
+    in-out property <bool> nav-collapsed;
+    property <string> nav-tip;
+    property <length> nav-tip-y;
+    callback nav-collapse-toggle(bool);
+    out property <bool> side: (root.width - (root.width >= 840px ? (nav-collapsed ? 73px : 281px) : 0)) >= 760px;
+    in-out property <bool> detail-page;
+    in property <string> d-title;
+    in property <string> d-subtitle;
+    in property <string> d-modified;
+    in property <bool> d-favorite;
+    in property <bool> d-can-autotype;
+    callback d-autotype();
+    in property <string> autotype-status;
+    in property <[DField]> d-fields;
+    in property <[string]> d-attachments;
+    in property <bool> d-show-card;
+    in property <image> d-card;
+    in property <image> d-card-back;
+    in property <bool> d-portrait;
+    in property <bool> d-back;
+    in property <[DField]> d-card-fields;
+    in property <int> d-card-field-count;
+    callback d-flip();
+    callback d-card-tap(float, float);
+    callback d-close();
+    callback d-favorite-toggle();
+    callback d-edit();
+    callback d-trash();
+    callback d-move();
+    callback d-copy(int);
+    callback d-reveal(int);
+    callback d-attachment(int);
+
+    // ---- Papierkorb ----
+    in property <[Tile]> trash-items;
+    callback restore(int);
+    callback delete-forever(int);
+
+    // ---- Eintrag bearbeiten ----
+    in-out property <bool> ed-open;
+    in property <string> ed-title;
+    in property <[string]> ed-types;
+    in property <int> ed-type-index;
+    in property <[string]> ed-folders;
+    in property <int> ed-folder-index;
+    callback ed-folder-changed(int);
+    in property <string> ed-entry-title;
+    in property <string> ed-title-hint;
+    in property <[EField]> ed-fields;
+    in property <bool> ed-show-card;
+    in property <image> ed-preview;
+    in property <bool> ed-portrait;
+    in property <string> ed-type-line;
+    in property <string> ed-bank-text;
+    in property <int> ed-style-index;
+    in property <string> ed-style-note;
+    in property <[Tpl]> ed-templates;
+    in property <bool> ed-more;
+    in property <bool> ed-saving;
+    in property <string> ed-error;
+    callback ed-type-changed(int);
+    callback ed-title-edited(string);
+    callback ed-field-edited(int, string);
+    callback ed-field-index(int, int);
+    callback ed-field-reveal(int);
+    callback ed-field-generate(int);
+    callback ed-field-remove(int);
+    callback ed-add-field();
+    callback ed-choose-bank();
+    callback ed-style(int);
+    callback ed-template(string);
+    callback ed-toggle-more();
+    callback ed-custom-design();
+    callback ed-custom-image();
+    callback ed-flip();
+    callback ed-save();
+    callback ed-cancel();
+    callback ed-preview-width(length);
+
+    // ---- Design-Editor ----
+    in-out property <bool> de-open;
+    in property <image> de-preview;
+    in property <bool> de-portrait;
+    in property <DesignUi> de;
+    in property <[string]> shape-kinds;
+    in property <[string]> pattern-kinds;
+    in property <[string]> finish-kinds;
+    in property <[string]> style-kinds;
+    in property <[string]> chip-kinds;
+    in property <[string]> number-kinds;
+    in property <[string]> orientation-kinds;
+    in property <[string]> logo-kinds;
+    in property <[Tpl]> de-templates;
+    callback de-set(string, float);
+    callback de-pick(string);
+    callback de-shape-select(int);
+    callback de-template(string);
+    callback de-apply();
+    callback de-cancel();
+    callback de-export();
+    callback de-preview-width(length);
+
+    in-out property <bool> color-open;
+    in-out property <string> color-hex;
+    in property <string> color-error;
+    in property <[color]> swatches;
+    callback swatch-chosen(int);
+    callback color-chosen(string);
+
+    // ---- Typen ----
+    in property <[string]> vault-names;
+    in property <int> types-vault;
+    in property <[TypeRow]> types-builtin;
+    in property <[TypeRow]> types-custom;
+    callback types-vault-changed(int);
+    callback type-new();
+    callback type-open(string);
+    callback type-copy(string);
+    in-out property <bool> te-open;
+    in property <bool> te-readonly;
+    in property <string> te-title;
+    in property <string> te-name;
+    in property <int> te-icon;
+    in property <string> te-icon-glyph;
+    in property <[string]> te-icons;
+    in property <bool> te-show-card;
+    in property <[string]> te-templates;
+    in-out property <int> te-template-index;
+    in property <[TField]> te-fields;
+    in property <string> te-error;
+    in property <bool> te-can-delete;
+    callback te-name-edited(string);
+    callback te-icon-changed(int);
+    callback te-show-card-changed(bool);
+    callback te-template(int);
+    callback te-move(int, int);
+    callback te-rename(int);
+    callback te-remove(int);
+    callback te-add();
+    callback te-save();
+    callback te-delete();
+    callback te-close();
+
+    // ---- Abgleich ----
+    in property <string> sync-vault;
+    in property <string> sync-status;
+    in property <string> sync-me;
+    in property <[SyncDev]> sync-devices;
+    in property <bool> sync-firewall-note;
+    callback sync-add();
+    callback sync-join();
+    callback sync-now();
+    callback sync-remove(int);
+    callback sync-rename();
+    in-out property <string> pair-mode; // "" | host | join
+    in property <image> pair-qr;
+    in property <string> pair-code;
+    in property <string> pair-addrs;
+    in property <string> pair-status;
+    in property <bool> pair-busy;
+    in property <[string]> pair-found;
+    in-out property <int> pair-found-index: -1;
+    in-out property <string> pair-code-input;
+    in-out property <string> pair-addr-input;
+    callback pair-cancel();
+    callback pair-start(string, string, int);
+    callback start-from-device();
+    in-out property <string> nv-adopt;
+
+    // ---- Einstellungen ----
+    in property <int> st-lang;
+    in property <[string]> st-lang-items;
+    // Darstellung (Einstellungen)
+    in property <int> ui-theme;
+    in property <bool> list-icons: true;
+    in property <bool> list-thumbs: true;
+    in property <bool> icons-large;
+    in property <bool> detail-compact: true;
+    changed ui-theme => { Palette.color-scheme = ui-theme == 1 ? ColorScheme.light : ui-theme == 2 ? ColorScheme.dark : ColorScheme.unknown; }
+    in property <int> st-text;
+    in property <int> st-idle;
+    in property <int> st-bg;
+    in property <int> st-clip;
+    in property <bool> st-reminder;
+    in property <string> st-backup;
+    in property <[string]> st-idle-items;
+    in property <[string]> st-bg-items;
+    in property <[string]> st-clip-items;
+    in property <string> version;
+    callback st-changed(string, int);
+    callback st-choose-backup();
+    callback st-remove-backup();
+    callback st-change-password(int);
+    callback st-emergency(int);
+    callback st-keyfile(int);
+    callback st-import(int);
+    // Import aus Firefox
+    in-out property <bool> im-open;
+    in property <string> im-vault;
+    in property <string> im-file;
+    in property <bool> im-cloud;
+    in property <string> im-error;
+    in property <bool> im-ready;
+    in property <int> im-lines;
+    in property <int> im-new;
+    in property <int> im-same;
+    in property <int> im-differs;
+    in property <int> im-cards;
+    in property <string> im-info;
+    in property <[ImRow]> im-rows;
+    in property <string> im-button;
+    in-out property <bool> im-folder: true;
+    in-out property <bool> im-wipe: true;
+    callback im-choose();
+    callback im-choice(int, int);
+    callback im-run();
+    callback im-cancel();
+    in property <string> unlock-keyfile;
+    callback unlock-choose-keyfile();
+
+    // ---- Dialoge ----
+    in-out property <bool> confirm-open;
+    in property <string> confirm-title;
+    in property <string> confirm-text;
+    in property <string> confirm-label;
+    in property <bool> confirm-danger;
+    callback confirm-result(bool);
+
+    in-out property <bool> input-open;
+    in property <string> input-title;
+    in property <string> input-label;
+    in-out property <string> input-value;
+    in property <bool> input-with-kind;
+    in property <bool> input-with-group;
+    in property <[string]> input-kinds;
+    in property <[string]> input-groups;
+    in-out property <int> input-kind;
+    in-out property <int> input-group;
+    in-out property <bool> input-protected;
+    in property <string> input-error;
+    callback input-result(bool, string);
+
+    // Ordnerdialog
+    in-out property <bool> fo-open;
+    in property <string> fo-title;
+    in-out property <string> fo-name;
+    in property <[string]> fo-parents;
+    in-out property <int> fo-parent;
+    in property <int> fo-mode;
+    in property <image> fo-img;
+    in property <image> fo-logo;
+    in property <string> fo-glyph;
+    in property <[string]> fo-glyphs;
+    in property <string> fo-bank-name;
+    in property <bool> fo-can-delete;
+    in property <string> fo-error;
+    callback fo-mode-set(int);
+    callback fo-choose-bank();
+    callback fo-choose-image();
+    callback fo-glyph-set(int);
+    callback fo-save();
+    callback fo-delete();
+
+    in-out property <bool> pick-open;
+    in property <string> pick-title;
+    in property <[string]> pick-items;
+    in property <int> pick-selected;
+    callback pick-result(int);
+
+    in-out property <bool> gen-open;
+    in-out property <float> gen-length: 20;
+    in-out property <bool> gen-lower: true;
+    in-out property <bool> gen-upper: true;
+    in-out property <bool> gen-digits: true;
+    in-out property <bool> gen-symbols: true;
+    in-out property <bool> gen-ambiguous;
+    in property <string> gen-value;
+    in property <string> gen-strength;
+    in property <int> gen-level;
+    callback gen-refresh();
+    callback gen-apply();
+
+    in-out property <string> pw-mode; // "" | change | remind | reset
+    in property <string> pw-title;
+    in property <string> pw-text;
+    in property <string> pw-error;
+    in property <string> pw-ok;
+    in-out property <string> pw-a;
+    in-out property <string> pw-b;
+    in-out property <string> pw-c;
+    callback pw-submit(string, string, string);
+    callback pw-forgot();
+    callback pw-cancel();
+
+    // ======================================================================================
+
+    if page == "start": ScrollView {
+        width: 100%; height: 100%;
+        content-width: self.visible-width;
+        VerticalLayout {
             alignment: center;
-            VerticalLayout {
-                width: 340px; spacing: 12px;
-                Text { text: "Cardfold"; font-size: 30px; font-weight: 800; color: #e8f1ef; horizontal-alignment: center; }
-                Text { text: root.vault-name; color: #9fb4b1; horizontal-alignment: center; }
-                pw := LineEdit {
-                    input-type: password; placeholder-text: "Hauptpasswort";
-                    enabled: !root.busy;
-                    accepted => { root.unlock(self.text); }
+            padding: 24px;
+            HorizontalLayout {
+                alignment: center;
+                VerticalLayout {
+                    width: min(480px, root.width - 48px);
+                    spacing: 16px;
+                    HorizontalLayout {
+                        spacing: 12px; alignment: center;
+                        Image { source: @image-url("cardfold_icon.png"); width: 56px; height: 56px; }
+                        Text { text: L.t("appTitle"); font-size: 32px; color: Th.on-surface; vertical-alignment: center; }
+                    }
+                    Text { text: L.t("offlineNotice"); wrap: word-wrap; horizontal-alignment: center; color: Th.on-surface-variant; font-size: 13px; }
+                    if locked-note: Text { text: L.t("startLocked"); wrap: word-wrap; horizontal-alignment: center; color: Th.primary; }
+
+                    if start-mode == "list": VerticalLayout {
+                        spacing: 8px;
+                        Text { text: L.t("startRecentVaults"); font-size: 16px; font-weight: 600; color: Th.on-surface; }
+                        if recent.length == 0: Text { text: L.t("startNoRecentVaults"); color: Th.on-surface-variant; }
+                        for r[i] in recent: Rectangle {
+                            height: 60px; border-radius: 14px;
+                            background: rta.has-hover ? Th.container-high : Th.container-low;
+                            border-width: 1px; border-color: Th.outline-variant.with-alpha(0.6);
+                            rta := TouchArea { mouse-cursor: pointer; clicked => { root.open-recent(i); } }
+                            HorizontalLayout {
+                                padding-left: 16px; padding-right: 4px; padding-top: 10px; padding-bottom: 10px; spacing: 12px;
+                                Icon { icon: r.missing ? Ic.error-outline : Ic.lock-outline; width: 24px; color: r.missing ? Th.error : Th.primary; }
+                                VerticalLayout { alignment: center; horizontal-stretch: 1;
+                                    Text { text: r.name; font-size: 15px; color: Th.on-surface; overflow: elide; }
+                                    Text { text: r.missing ? L.t("startFileMissing") : r.path; font-size: 12px; color: r.missing ? Th.error : Th.on-surface-variant; overflow: elide; }
+                                }
+                                IconBtn { icon: Ic.close; tip: L.t("startRemoveFromList"); clicked => { root.remove-recent(i); } }
+                            }
+                        }
+                        HorizontalLayout {
+                            spacing: 12px; padding-top: 8px; alignment: center;
+                            Btn { text: L.t("startOpenVault"); icon: Ic.folder-open-outlined; kind: "tonal"; clicked => { root.pick-vault(); } }
+                            Btn { text: L.t("startNewVault"); icon: Ic.add; clicked => { root.nv-error = ""; root.nv-adopt = ""; root.start-mode = "new"; } }
+                        }
+                        HorizontalLayout { alignment: center;
+                            Btn { text: L.t("startFromDevice"); icon: Ic.devices; kind: "text"; clicked => { root.start-from-device(); } }
+                        }
+                        if start-as-route: HorizontalLayout { alignment: center;
+                            Btn { text: L.t("startBackToVaults"); icon: Ic.arrow-back; kind: "text"; clicked => { root.back-to-vaults(); } }
+                        }
+                    }
+
+                    if start-mode == "unlock": Rectangle {
+                        border-radius: 14px; background: Th.container-low;
+                        border-width: 1px; border-color: Th.outline-variant.with-alpha(0.6);
+                        VerticalLayout {
+                            padding: 20px; spacing: 12px;
+                            Text { text: L.t("unlockTitle"); font-size: 20px; color: Th.on-surface; }
+                            Text { text: unlock-name; font-size: 15px; color: Th.primary; }
+                            Text { text: unlock-path; font-size: 12px; color: Th.on-surface-variant; overflow: elide; }
+                            pw := LineEdit {
+                                input-type: password; placeholder-text: L.t("masterPassword"); enabled: !busy;
+                                accepted(t) => { root.unlock(t); }
+                                init => { self.focus(); }
+                            }
+                            HorizontalLayout { spacing: 8px; alignment: start;
+                                Btn { text: unlock-keyfile != "" ? L.t("keyfile") + ": " + unlock-keyfile : L.t("keyfileOptional"); icon: Ic.key; kind: "text"; enabled: !busy; clicked => { root.unlock-choose-keyfile(); } }
+                            }
+                            if unlock-error != "": Text { text: unlock-error; color: Th.error; wrap: word-wrap; }
+                            HorizontalLayout {
+                                spacing: 8px;
+                                if hello-ready: Btn { text: L.t("unlockHello"); icon: Ic.fingerprint; kind: "tonal"; enabled: !busy; clicked => { root.biometric(); } }
+                                Rectangle { horizontal-stretch: 1; }
+                                if busy: Spinner { indeterminate: true; width: 32px; height: 32px; }
+                                Btn { text: L.t("cancel"); kind: "text"; enabled: !busy; clicked => { root.start-mode = "list"; root.unlock-error = ""; } }
+                                Btn { text: L.t("unlockButton"); icon: Ic.lock-open-outlined; enabled: !busy; clicked => { root.unlock(pw.text); } }
+                            }
+                        }
+                    }
+
+                    if start-mode == "new": Rectangle {
+                        border-radius: 14px; background: Th.container-low;
+                        border-width: 1px; border-color: Th.outline-variant.with-alpha(0.6);
+                        VerticalLayout {
+                            padding: 20px; spacing: 12px;
+                            Text { text: nv-adopt != "" ? L.t("adoptTitle") : L.t("newVaultTitle"); font-size: 20px; color: Th.on-surface; }
+                            if nv-adopt != "": Text { text: nv-adopt; wrap: word-wrap; color: Th.primary; }
+                            Text { text: L.t("vaultName"); font-size: 12px; color: Th.on-surface-variant; }
+                            LineEdit { text <=> root.nv-name; placeholder-text: L.t("vaultNameHint"); }
+                            Text { text: L.t("storageLocation"); font-size: 12px; color: Th.on-surface-variant; }
+                            HorizontalLayout { spacing: 8px;
+                                Text { text: nv-folder == "" ? L.t("noFolderChosen") : nv-folder; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; color: Th.on-surface; }
+                                Btn { text: L.t("chooseFolder"); icon: Ic.folder-outlined; kind: "outlined"; clicked => { root.choose-folder(); } }
+                            }
+                            Text { text: nv-cloud ? L.t("cloudWarning") : L.t("cloudHint"); wrap: word-wrap; font-size: 12px; color: nv-cloud ? Th.error : Th.on-surface-variant; }
+                            p1 := LineEdit { input-type: password; placeholder-text: L.t("masterPassword"); }
+                            p2 := LineEdit { input-type: password; placeholder-text: L.t("masterPasswordRepeat"); }
+                            Text { text: L.t("masterPasswordWarning"); wrap: word-wrap; font-size: 12px; color: Th.tertiary; }
+                            if nv-error != "": Text { text: nv-error; color: Th.error; wrap: word-wrap; }
+                            HorizontalLayout { spacing: 8px; alignment: end;
+                                if busy: Spinner { indeterminate: true; width: 32px; height: 32px; }
+                                Btn { text: L.t("cancel"); kind: "text"; clicked => { root.start-mode = "list"; } }
+                                Btn { text: L.t("create"); icon: Ic.check; enabled: !busy; clicked => { root.create-vault(root.nv-name, p1.text, p2.text); } }
+                            }
+                        }
+                    }
                 }
-                Button {
-                    text: root.busy ? "Entsperre …" : "Entsperren";
-                    enabled: !root.busy; primary: true;
-                    clicked => { root.unlock(pw.text); }
-                }
-                Text { text: root.status; color: #f0b9a8; horizontal-alignment: center; wrap: word-wrap; }
             }
         }
     }
 
-    if unlocked: VerticalLayout {
-        padding: 16px; spacing: 10px;
-        Text { text: root.vault-name + " · " + root.cards.length + " Karten · Klick zeigt Nummer und CVV"; color: #e8f1ef; font-size: 16px; font-weight: 700; }
-        ScrollView {
-            property <int> cols: max(1, floor((self.visible-width - 16px) / 380px));
-            property <length> cw: (self.visible-width - 16px) / cols - 16px;
-            content-height: ceil(root.cards.length / cols) * (cw * 53.98 / 85.6 + 16px) + 16px;
-            for c[i] in root.cards: Card {
-                x: 8px + mod(i, cols) * (cw + 16px);
-                y: 8px + floor(i / cols) * (cw * 53.98 / 85.6 + 16px);
-                width: cw;
-                d: c;
-                clicked => { root.toggle(i); }
+    if page == "home": VerticalLayout {
+        width: 100%; height: 100%;
+        // Kopfzeile mit Suche
+        HorizontalLayout {
+            height: 64px;
+            padding-left: 16px; padding-right: 8px; padding-top: 10px; padding-bottom: 10px; spacing: 8px;
+            if root.width >= 840px: Icon { icon: Ic.style-outlined; color: Th.primary; width: 24px; }
+            if root.width >= 840px: Text { text: L.t("appTitle"); font-size: 22px; color: Th.on-surface; vertical-alignment: center; }
+            if root.width >= 840px: Rectangle { width: 16px; }
+            Rectangle {
+                max-width: 560px;
+                horizontal-stretch: 1;
+                border-radius: 22px;
+                background: Th.container-high;
+                HorizontalLayout {
+                    padding-left: 12px; padding-right: 4px; spacing: 8px;
+                    Icon { icon: Ic.search; width: 24px; }
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        Text { x: 0; width: 100%; text: L.t("searchHint"); color: Th.on-surface-variant; font-size: 15px; visible: root.search == ""; vertical-alignment: center; height: 100%; }
+                        TextInput {
+                            width: 100%; height: 100%;
+                            text <=> root.search;
+                            vertical-alignment: center;
+                            color: Th.on-surface;
+                            font-size: 15px;
+                            single-line: true;
+                            edited => { root.search-changed(self.text); }
+                        }
+                    }
+                    if search != "": IconBtn { icon: Ic.close; tip: L.t("clearSearch"); width: 36px; height: 36px; y: 4px; clicked => { root.search = ""; root.search-changed(""); } }
+                }
+            }
+            Rectangle { horizontal-stretch: 0; }
+            IconBtn { icon: Ic.lock-outline; tip: L.t("lockNow"); clicked => { root.lock(); } }
+        }
+        HorizontalLayout {
+            vertical-stretch: 1;
+            if root.width >= 840px: Rectangle {
+                width: nav-collapsed ? 72px : 280px;
+                animate width { duration: 150ms; easing: ease-in-out; }
+                background: Th.container-low;
+                ScrollView {
+                    content-width: self.visible-width;
+                    VerticalLayout {
+                        padding-top: 4px; padding-bottom: 8px;
+                        HorizontalLayout {
+                            padding-left: 8px; padding-right: 8px; height: 44px;
+                            alignment: nav-collapsed ? LayoutAlignment.center : LayoutAlignment.end;
+                            IconBtn { icon: nav-collapsed ? Ic.chevron-right : Ic.chevron-left; tip: nav-collapsed ? "" : L.t("navCollapse");
+                                clicked => { root.nav-collapsed = !root.nav-collapsed; root.nav-tip = ""; root.nav-collapse-toggle(root.nav-collapsed); }
+                            }
+                        }
+                        for n[i] in nav: HorizontalLayout {
+                            padding-left: 8px; padding-right: 8px;
+                            if n.kind == "vault" && nav-collapsed: VerticalLayout { padding-top: 10px; padding-bottom: 6px; padding-left: 14px; padding-right: 14px;
+                                Rectangle { height: 3px; border-radius: 1.5px; background: n.dirty ? Th.tertiary : Th.primary.with-alpha(0.5); }
+                            }
+                            if n.kind == "vault" && !nav-collapsed: HorizontalLayout {
+                                padding-left: 12px; padding-top: 12px; padding-bottom: 4px; height: 48px;
+                                Text { text: n.label; color: Th.primary; font-size: 14px; font-weight: 600; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+                                if n.dirty: Rectangle { width: 16px; Rectangle { width: 8px; height: 8px; border-radius: 4px; background: Th.tertiary; } }
+                                if n.closable: IconBtn { icon: Ic.close; size: 18px; width: 32px; height: 32px; tip: L.t("closeVault"); clicked => { root.nav-close(i); } }
+                            }
+                            if n.kind == "divider": VerticalLayout { padding-top: 8px; padding-bottom: 8px; padding-left: 12px; padding-right: 12px; Divider { } }
+                            if n.kind != "vault" && n.kind != "divider": NavRow {
+                                icon: n.icon; text: n.label; trailing: n.count; selected: n.selected; compact: root.nav-collapsed;
+                                clicked => { root.nav-tip = ""; root.nav-clicked(i); }
+                                changed hovered => {
+                                    if self.hovered && root.nav-collapsed { root.nav-tip = n.label; root.nav-tip-y = self.absolute-position.y; }
+                                    else if root.nav-tip == n.label { root.nav-tip = ""; }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if root.width >= 840px: VDivider { }
+            content-area := Rectangle {
+                horizontal-stretch: 1;
+                changed width => { if root.side { root.detail-page = false; } }
+
+                if content == "entries": HorizontalLayout {
+                    // Esc verdeckt die offene Karte; der Fokus kommt beim Antippen eines Eintrags hierher.
+                    esc := FocusScope {
+                        width: 0px; height: 0px;
+                        key-pressed(e) => { if e.text == Key.Escape { root.d-close(); return accept; } reject }
+                    }
+                    VerticalLayout {
+                        horizontal-stretch: root.side ? 0 : 1;
+                        min-width: root.side ? 360px : 0px;
+                        max-width: root.side ? 360px : 100000px;
+                        HorizontalLayout {
+                            padding-left: 20px; padding-right: 16px; padding-top: 16px; padding-bottom: 8px; spacing: 8px;
+                            Text { text: list-title; font-size: 22px; color: Th.on-surface; vertical-alignment: center; overflow: elide; }
+                            Text { text: list-count; font-size: 16px; color: Th.outline; vertical-alignment: center; horizontal-stretch: 1; }
+                            if can-new: IconBtn { icon: Ic.create-new-folder; tip: L.t("newFolder"); y: 2px; clicked => { root.new-folder(); } }
+                            if can-new: Btn { text: L.t("newEntry"); icon: Ic.add; clicked => { root.new-entry(); } }
+                        }
+                        if tiles.length == 0 && rows.length == 0: VerticalLayout {
+                            alignment: center; spacing: 8px; vertical-stretch: 1;
+                            Icon { icon: Ic.inbox-outlined; font-size: 48px; color: Th.outline; }
+                            Text { text: empty-text; horizontal-alignment: center; color: Th.on-surface-variant; wrap: word-wrap; }
+                        }
+                        if tiles.length > 0 || rows.length > 0: sv := ScrollView {
+                            mouse-drag-pan-enabled: false;
+                            vertical-stretch: 1;
+                            property <length> avail: self.visible-width - 32px;
+                            property <length> gap: 16px;
+                            property <int> cols: max(1, floor((avail + gap) / (260px + gap)));
+                            property <length> tw: min(320px, (avail - gap * (cols - 1)) / cols);
+                            property <length> row-h: (tw - 10px) / 1.5858 + 10px + 6px + 40px + 20px;
+                            property <length> grid-h: tiles.length == 0 ? 0 : ceil(tiles.length / cols) * row-h;
+                            changed tw => { root.tile-width(tw - 10px); }
+                            init => { root.tile-width(tw - 10px); }
+                            content-width: self.visible-width;
+                            content-height: grid-h + rows.length * 58px + 48px;
+                            property <int> drag-from: -1;
+                            property <length> drag-dy;
+                            property <int> drag-target: drag-from < 0 ? -1 : floor((drag-from * 58px + drag-dy + 29px) / 58px);
+                            for t[i] in tiles: CardTile {
+                                x: 16px + mod(i, cols) * (tw + gap);
+                                y: 8px + floor(i / cols) * row-h;
+                                width: tw;
+                                card-w: tw - 10px;
+                                tile: t;
+                                tapped => { root.tile-clicked(t.key); }
+                            }
+                            for r[i] in rows: RowTile {
+                                x: 12px; width: sv.visible-width - 24px;
+                                y: 8px + grid-h + i * 58px + (sv.drag-from == i ? sv.drag-dy : 0px);
+                                z: sv.drag-from == i ? 10 : 0;
+                                opacity: sv.drag-from == i ? 0.85 : 1;
+                                tile: r; show-icon: root.list-icons; large: root.icons-large;
+                                drop-target: sv.drag-from >= 0 && sv.drag-from != i && sv.drag-target == i;
+                                tapped => { esc.focus(); root.tile-clicked(r.key); }
+                                edit-folder => { root.tile-edit(r.key); }
+                                drag(dy) => { sv.drag-from = i; sv.drag-dy = dy; }
+                                drop() => { let t = sv.drag-target; sv.drag-from = -1; sv.drag-dy = 0; root.row-drop(r.key, t); }
+                                drag-cancel() => { sv.drag-from = -1; sv.drag-dy = 0; }
+                            }
+                        }
+                    }
+                    if root.side: VDivider { }
+                    if root.side: Rectangle {
+                        horizontal-stretch: 1;
+                        // Klick daneben verdeckt die offene Karte.
+                        TouchArea { clicked => { root.d-close(); } }
+                        if !has-detail: VerticalLayout {
+                            alignment: center; spacing: 8px;
+                            Icon { icon: Ic.touch-app-outlined; font-size: 48px; color: Th.outline; }
+                            Text { text: L.t("selectEntryHint"); horizontal-alignment: center; color: Th.on-surface-variant; }
+                        }
+                        if has-detail: Detail {
+                            show-card: d-show-card; card: d-card; card-back-img: d-card-back; card-portrait: d-portrait;
+                            back: d-back; card-fields: d-card-fields; card-field-count: d-card-field-count; compact: root.detail-compact;
+                            card-tap(x, y) => { esc.focus(); root.d-card-tap(x, y); }
+                            title: d-title; subtitle: d-subtitle; modified: d-modified; favorite: d-favorite; can-autotype: d-can-autotype; fields: d-fields; attachments: d-attachments;
+                            toggle-favorite => { root.d-favorite-toggle(); }
+                            edit => { root.d-edit(); }
+                            trash => { root.d-trash(); }
+                            move => { root.d-move(); }
+                            autotype => { root.d-autotype(); }
+                            copy(i) => { root.d-copy(i); }
+                            reveal(i) => { root.d-reveal(i); }
+                            save-attachment(i) => { root.d-attachment(i); }
+                        }
+                    }
+                }
+
+                if content == "trash": VerticalLayout {
+                    padding-left: 20px; padding-right: 16px; padding-top: 16px; spacing: 4px;
+                    Text { text: L.t("trash"); font-size: 22px; color: Th.on-surface; }
+                    Text { text: L.t("trashHint"); color: Th.on-surface-variant; font-size: 13px; wrap: word-wrap; }
+                    if trash-items.length == 0: VerticalLayout { alignment: center; vertical-stretch: 1; spacing: 8px;
+                        Icon { icon: Ic.delete-outline; font-size: 48px; color: Th.outline; }
+                        Text { text: L.t("trashEmpty"); horizontal-alignment: center; color: Th.on-surface-variant; }
+                    }
+                    if trash-items.length > 0: ScrollView {
+                        vertical-stretch: 1;
+                        content-width: self.visible-width;
+                        VerticalLayout {
+                            padding-top: 12px;
+                            for t[i] in trash-items: HorizontalLayout {
+                                height: 56px; spacing: 12px;
+                                Icon { icon: t.icon; width: 24px; }
+                                VerticalLayout { alignment: center; horizontal-stretch: 1;
+                                    Text { text: t.title; color: Th.on-surface; overflow: elide; }
+                                    Text { text: t.sub; font-size: 12px; color: Th.on-surface-variant; overflow: elide; }
+                                }
+                                IconBtn { icon: Ic.restore-from-trash-outlined; tip: L.t("restore"); clicked => { root.restore(i); } }
+                                IconBtn { icon: Ic.delete-forever-outlined; tip: L.t("deletePermanently"); ink: Th.error; clicked => { root.delete-forever(i); } }
+                            }
+                        }
+                    }
+                }
+
+                if content == "types": ScrollView {
+                    content-width: self.visible-width;
+                    VerticalLayout {
+                        padding: 20px; spacing: 8px;
+                        HorizontalLayout { spacing: 12px;
+                            Text { text: L.t("typesTitle"); font-size: 22px; color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; }
+                            if vault-names.length > 1: ComboBox { model: vault-names; current-index: types-vault; selected => { root.types-vault-changed(self.current-index); } }
+                            Btn { text: L.t("newType"); icon: Ic.add; clicked => { root.type-new(); } }
+                        }
+                        SectionHeader { text: L.t("typesCustom"); }
+                        if types-custom.length == 0: Text { text: L.t("typesNoCustom"); color: Th.on-surface-variant; }
+                        for t in types-custom: NavRow { icon: t.icon; text: t.name; trailing: t.sub; clicked => { root.type-open(t.id); } }
+                        VerticalLayout { padding-top: 12px; SectionHeader { text: L.t("typesBuiltIn"); } }
+                        for t in types-builtin: HorizontalLayout {
+                            NavRow { icon: t.icon; text: t.name; trailing: t.sub; horizontal-stretch: 1; clicked => { root.type-open(t.id); } }
+                            IconBtn { icon: Ic.copy-all-outlined; tip: L.t("copyType"); clicked => { root.type-copy(t.id); } }
+                        }
+                    }
+                }
+
+                if content == "sync": ScrollView {
+                    content-width: self.visible-width;
+                    VerticalLayout {
+                        padding: 24px; spacing: 14px;
+                        HorizontalLayout { spacing: 12px;
+                            Icon { icon: Ic.sync; font-size: 26px; color: Th.primary; width: 30px; }
+                            Text { text: L.t("sync") + " · " + sync-vault; font-size: 22px; color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                        }
+                        Text { text: L.t("syncHint"); wrap: word-wrap; color: Th.on-surface-variant; font-size: 13px; }
+                        Rectangle {
+                            border-radius: 12px; background: Th.container-low; border-width: 1px; border-color: Th.outline-variant.with-alpha(0.6);
+                            HorizontalLayout { padding: 14px; spacing: 12px;
+                                Icon { icon: Ic.computer; width: 24px; color: Th.primary; }
+                                VerticalLayout { horizontal-stretch: 1; alignment: center;
+                                    Text { text: L.t("syncThisDevice") + ": " + sync-me; color: Th.on-surface; overflow: elide; }
+                                    Text { text: sync-status; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                                }
+                                IconBtn { icon: Ic.edit; tip: L.t("syncRenameDevice"); clicked => { root.sync-rename(); } }
+                            }
+                        }
+                        HorizontalLayout { spacing: 8px; alignment: start;
+                            Btn { text: L.t("syncNow"); icon: Ic.sync; clicked => { root.sync-now(); } }
+                            Btn { text: L.t("syncAddDevice"); icon: Ic.qr-code; kind: "tonal"; clicked => { root.sync-add(); } }
+                            Btn { text: L.t("syncJoin"); icon: Ic.devices; kind: "outlined"; clicked => { root.sync-join(); } }
+                        }
+                        if sync-firewall-note: Text { text: L.t("syncFirewall"); wrap: word-wrap; font-size: 12px; color: Th.tertiary; }
+                        SectionHeader { text: L.t("syncDevices"); }
+                        if sync-devices.length <= 1: Text { text: L.t("syncNoDevices"); color: Th.on-surface-variant; }
+                        for d[i] in sync-devices: HorizontalLayout {
+                            height: 56px; spacing: 12px;
+                            Icon { icon: d.phone ? Ic.smartphone : Ic.computer; width: 24px; color: d.this ? Th.primary : Th.on-surface-variant; }
+                            VerticalLayout { alignment: center; horizontal-stretch: 1;
+                                Text { text: d.name; color: Th.on-surface; overflow: elide; }
+                                Text { text: d.sub; font-size: 12px; color: Th.on-surface-variant; overflow: elide; }
+                            }
+                            if !d.this: IconBtn { icon: Ic.delete-outline; tip: L.t("syncRemoveDevice"); ink: Th.error; clicked => { root.sync-remove(i); } }
+                        }
+                    }
+                }
+
+                if content == "help": ScrollView {
+                    content-width: self.visible-width;
+                    VerticalLayout {
+                        padding: 24px; spacing: 10px;
+                        Text { text: L.t("help"); font-size: 22px; color: Th.on-surface; }
+                        Text { text: L.t("helpIntro"); wrap: word-wrap; color: Th.on-surface; }
+                        SectionHeader { text: L.t("helpClipTitle"); }
+                        Text { text: L.t("helpClipShort"); font-weight: 600; color: Th.on-surface; }
+                        Text { text: L.t("helpClipShortPro"); wrap: word-wrap; color: Th.on-surface; }
+                        Text { text: L.t("helpClipShortCon"); wrap: word-wrap; color: Th.on-surface; }
+                        Text { text: L.t("helpClipLong"); font-weight: 600; color: Th.on-surface; }
+                        Text { text: L.t("helpClipLongPro"); wrap: word-wrap; color: Th.on-surface; }
+                        Text { text: L.t("helpClipLongCon"); wrap: word-wrap; color: Th.on-surface; }
+                        Text { text: L.t("helpClipOnce"); font-weight: 600; color: Th.on-surface; }
+                        Text { text: L.t("helpClipOncePro"); wrap: word-wrap; color: Th.on-surface; }
+                        Text { text: L.t("helpClipOnceCon"); wrap: word-wrap; color: Th.on-surface; }
+                        Text { text: L.t("helpClipCardfold"); wrap: word-wrap; color: Th.on-surface-variant; font-size: 13px; }
+                        SectionHeader { text: L.t("helpLockTitle"); }
+                        Text { text: L.t("helpLockShort"); font-weight: 600; color: Th.on-surface; wrap: word-wrap; }
+                        Text { text: L.t("helpLockShortPro"); wrap: word-wrap; color: Th.on-surface; }
+                        Text { text: L.t("helpLockShortCon"); wrap: word-wrap; color: Th.on-surface; }
+                        Text { text: L.t("helpLockLong"); font-weight: 600; color: Th.on-surface; }
+                        Text { text: L.t("helpLockLongPro"); wrap: word-wrap; color: Th.on-surface; }
+                        Text { text: L.t("helpLockLongCon"); wrap: word-wrap; color: Th.on-surface; }
+                        Text { text: L.t("helpHelloTitle"); font-weight: 600; color: Th.on-surface; }
+                        Text { text: L.t("helpHelloPro"); wrap: word-wrap; color: Th.on-surface; }
+                        Text { text: L.t("helpHelloCon"); wrap: word-wrap; color: Th.on-surface; }
+                        Rectangle { height: 6px; }
+                        Text { text: L.t("helpRecommendation"); wrap: word-wrap; color: Th.primary; font-weight: 600; }
+                    }
+                }
+                if content == "settings": ScrollView {
+                    content-width: self.visible-width;
+                    VerticalLayout {
+                        padding: 24px; spacing: 14px;
+                        Text { text: L.t("settings"); font-size: 22px; color: Th.on-surface; }
+                        SectionHeader { text: L.t("settingsLanguage"); }
+                        HorizontalLayout { alignment: start; ComboBox { min-width: 240px; model: st-lang-items; current-index: st-lang; selected => { root.st-changed("lang", self.current-index); } } }
+                        SectionHeader { text: L.t("settingsAppearance"); }
+                        Labeled { alignment: start; label: L.t("appearanceTheme"); Seg { items: [L.t("languageSystem"), L.t("themeLight"), L.t("themeDark")]; current: ui-theme; changed(i) => { root.st-changed("theme", i); } } }
+                        Labeled { alignment: start; label: L.t("appearanceList"); Seg { items: [L.t("listThumbs"), L.t("listLogos"), L.t("listWithoutIcons")]; current: !list-icons ? 2 : list-thumbs ? 0 : 1; changed(i) => { root.st-changed("icons", i); } } }
+                        if list-icons: Labeled { alignment: start; label: L.t("appearanceIconSize"); Seg { items: [L.t("iconsSmall"), L.t("iconsLarge")]; current: icons-large ? 1 : 0; changed(i) => { root.st-changed("iconsize", i); } } }
+                        Labeled { alignment: start; label: L.t("appearanceDetails"); Seg { items: [L.t("detailsCompact"), L.t("detailsTable")]; current: detail-compact ? 0 : 1; changed(i) => { root.st-changed("detail", i); } } }
+                        SectionHeader { text: L.t("settingsCardText"); }
+                        HorizontalLayout { alignment: start; Seg { items: [L.t("cardTextPerCard"), L.t("cardTextAllEmbossed"), L.t("cardTextAllPrinted")]; current: st-text; changed(i) => { root.st-changed("text", i); } } }
+                        SectionHeader { text: L.t("settingsLock"); }
+                        Labeled { label: L.t("lockIdle"); ComboBox { model: st-idle-items; current-index: st-idle; selected => { root.st-changed("idle", self.current-index); } } }
+                        Labeled { label: L.t("lockMinimized"); ComboBox { model: st-bg-items; current-index: st-bg; selected => { root.st-changed("bg", self.current-index); } } }
+                        Labeled { label: L.t("clipboardClear"); ComboBox { model: st-clip-items; current-index: st-clip; selected => { root.st-changed("clip", self.current-index); } } }
+                        HorizontalLayout { spacing: 12px;
+                            VerticalLayout { horizontal-stretch: 1;
+                                Text { text: L.t("clipOnce"); color: Th.on-surface; }
+                                Text { text: L.t("clipOnceHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                            }
+                            Switch { checked: st-clip-once; toggled => { root.st-changed("cliponce", self.checked ? 1 : 0); } }
+                        }
+                        HorizontalLayout { alignment: start; Btn { text: L.t("helpProsCons"); icon: Ic.help-outline; kind: "text"; clicked => { root.open-help(); } } }
+                        if autotype-status != "": HorizontalLayout { spacing: 12px;
+                            Icon { icon: Ic.keyboard; width: 24px; }
+                            Text { text: autotype-status; font-size: 13px; color: Th.on-surface-variant; wrap: word-wrap; horizontal-stretch: 1; }
+                        }
+                        SectionHeader { text: L.t("settingsSecurity"); }
+                        HorizontalLayout { spacing: 12px;
+                            VerticalLayout { horizontal-stretch: 1;
+                                Text { text: L.t("passwordReminder"); color: Th.on-surface; }
+                                Text { text: L.t("passwordReminderHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                            }
+                            Switch { checked: st-reminder; toggled => { root.st-changed("reminder", self.checked ? 1 : 0); } }
+                        }
+                        for v[i] in vault-names: HorizontalLayout { spacing: 12px;
+                            Text { text: L.t("vault") + ": " + v; vertical-alignment: center; horizontal-stretch: 1; color: Th.on-surface; }
+                            if hello-available: HorizontalLayout { spacing: 6px;
+                                Text { text: L.t("helloSwitch"); vertical-alignment: center; color: Th.on-surface; }
+                                Switch { checked: st-hello[i]; toggled => { root.st-hello-toggle(i, self.checked); } }
+                            }
+                            Btn { text: L.t("emergencySheet"); icon: Ic.health-and-safety-outlined; kind: "text"; clicked => { root.st-emergency(i); } }
+                            Btn { text: L.t("keyfile"); icon: Ic.key; kind: "text"; clicked => { root.st-keyfile(i); } }
+                            Btn { text: L.t("importButton"); icon: Ic.upload-file; kind: "text"; clicked => { root.st-import(i); } }
+                            Btn { text: L.t("changeMasterPassword"); icon: Ic.password-outlined; kind: "outlined"; clicked => { root.st-change-password(i); } }
+                        }
+                        if hello-available: Text { text: L.t("helloHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                        SectionHeader { text: L.t("settingsBackup"); }
+                        Text { text: L.t("secondBackupDir"); color: Th.on-surface; }
+                        Text { text: L.t("secondBackupHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                        HorizontalLayout { spacing: 8px;
+                            Text { text: st-backup == "" ? L.t("notSet") : st-backup; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; color: Th.on-surface; }
+                            if st-backup != "": Btn { text: L.t("remove"); kind: "text"; clicked => { root.st-remove-backup(); } }
+                            Btn { text: L.t("chooseFolder"); icon: Ic.usb-outlined; kind: "outlined"; clicked => { root.st-choose-backup(); } }
+                        }
+                        SectionHeader { text: L.t("settingsAbout"); }
+                        Text { text: L.t("appTitle") + " " + version + " (Rust/Slint)"; color: Th.on-surface; }
+                        Text { text: L.t("offlineNotice"); wrap: word-wrap; color: Th.on-surface-variant; font-size: 13px; }
+                    }
+                }
             }
         }
-        Text { text: root.status; color: #9fb4b1; font-size: 12px; }
+    }
+
+    // Detailseite bei schmalem Fenster
+    if page == "home" && detail-page && has-detail: Rectangle {
+        width: 100%; height: 100%;
+        background: Th.surface;
+        TouchArea { }
+        VerticalLayout {
+            HorizontalLayout { padding: 8px; alignment: start; IconBtn { icon: Ic.arrow-back; tip: L.t("back"); clicked => { root.detail-page = false; } } }
+            Detail {
+                vertical-stretch: 1;
+                show-card: d-show-card; card: d-card; card-back-img: d-card-back; card-portrait: d-portrait;
+                back: d-back; card-fields: d-card-fields; card-field-count: d-card-field-count; compact: root.detail-compact;
+                card-tap(x, y) => { root.d-card-tap(x, y); }
+                title: d-title; subtitle: d-subtitle; modified: d-modified; favorite: d-favorite; can-autotype: d-can-autotype; fields: d-fields; attachments: d-attachments;
+                toggle-favorite => { root.d-favorite-toggle(); }
+                edit => { root.d-edit(); }
+                trash => { root.d-trash(); }
+                            move => { root.d-move(); }
+                            autotype => { root.d-autotype(); }
+                copy(i) => { root.d-copy(i); }
+                reveal(i) => { root.d-reveal(i); }
+                save-attachment(i) => { root.d-attachment(i); }
+            }
+        }
+    }
+
+    // ---- Eintrag bearbeiten ----
+    if ed-open: Rectangle {
+        width: 100%; height: 100%;
+        background: Th.surface;
+        TouchArea { }
+        property <bool> two: ed-show-card && root.width >= 1100px;
+        VerticalLayout {
+            HorizontalLayout {
+                height: 64px;
+                padding-left: 8px; padding-right: 12px; padding-top: 12px; padding-bottom: 12px; spacing: 8px;
+                IconBtn { icon: Ic.close; tip: L.t("cancel"); clicked => { root.ed-cancel(); } }
+                Text { text: ed-title; font-size: 22px; color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; }
+                if ed-error != "": Text { text: ed-error; color: Th.error; vertical-alignment: center; }
+                Btn { text: L.t("save"); icon: Ic.check; enabled: !ed-saving; clicked => { root.ed-save(); } }
+            }
+            HorizontalLayout {
+                vertical-stretch: 1;
+                if two: Rectangle {
+                    width: 420px;
+                    background: Th.container-low;
+                    VerticalLayout {
+                        padding: 16px; spacing: 12px; alignment: start;
+                        Text { text: L.t("preview"); font-size: 14px; font-weight: 600; color: Th.on-surface; }
+                        Rectangle {
+                            height: self.width / 1.5858;
+                            changed width => { root.ed-preview-width(self.width); }
+                            init => { root.ed-preview-width(self.width); }
+                            Image { x: 0; source: ed-preview; height: parent.height; width: ed-portrait ? parent.height / 1.5858 : parent.width; image-fit: fill; }
+                            TouchArea { mouse-cursor: pointer; clicked => { root.ed-flip(); } }
+                        }
+                        Text { text: L.t("flipCard"); font-size: 12px; color: Th.on-surface-variant; }
+                        Text { text: ed-type-line; font-size: 12px; color: Th.on-surface-variant; }
+                    }
+                }
+                if two: VDivider { }
+                esv := ScrollView {
+                    horizontal-stretch: 1;
+                    content-width: self.visible-width;
+                    HorizontalLayout {
+                        width: esv.visible-width;
+                        alignment: center;
+                        VerticalLayout {
+                            width: min(720px, esv.visible-width - 32px);
+                            padding-top: 16px; padding-bottom: 48px; spacing: 10px;
+                            if ed-show-card && !two: HorizontalLayout { alignment: center;
+                                Rectangle {
+                                    width: min(340px, esv.visible-width - 32px);
+                                    height: self.width / 1.5858;
+                                    init => { root.ed-preview-width(self.width); }
+                                    Image { source: ed-preview; height: parent.height; width: ed-portrait ? parent.height / 1.5858 : parent.width; image-fit: fill; }
+                                    TouchArea { mouse-cursor: pointer; clicked => { root.ed-flip(); } }
+                                }
+                            }
+                            Text { text: L.t("entryType"); font-size: 12px; color: Th.on-surface-variant; }
+                            ComboBox { model: ed-types; current-index: ed-type-index; selected => { root.ed-type-changed(self.current-index); } }
+                            Text { text: L.t("folderField"); font-size: 12px; color: Th.on-surface-variant; }
+                            ComboBox { model: ed-folders; current-index: ed-folder-index; selected => { root.ed-folder-changed(self.current-index); } }
+                            Text { text: L.t("field_title"); font-size: 12px; color: Th.on-surface-variant; }
+                            LineEdit { text: ed-entry-title; placeholder-text: ed-title-hint; edited(t) => { root.ed-title-edited(t); } }
+                            for f[i] in ed-fields: VerticalLayout {
+                                spacing: 4px;
+                                if f.header != "": VerticalLayout { padding-top: 14px; SectionHeader { text: f.header; } }
+                                if f.kind == "_bank": HorizontalLayout { spacing: 8px;
+                                    Icon { icon: Ic.account-balance-outlined; width: 24px; }
+                                    Text { text: ed-bank-text; vertical-alignment: center; horizontal-stretch: 1; color: Th.on-surface; wrap: word-wrap; }
+                                    Btn { text: L.t("chooseBank"); kind: "text"; clicked => { root.ed-choose-bank(); } }
+                                }
+                                if f.kind == "_design": VerticalLayout { spacing: 10px;
+                                    HorizontalLayout { spacing: 12px; alignment: start;
+                                        Text { text: L.t("textStyle"); vertical-alignment: center; color: Th.on-surface; }
+                                        Seg { items: [L.t("textStyleEmbossed"), L.t("textStylePrinted")]; current: ed-style-index; changed(i) => { root.ed-style(i); } }
+                                    }
+                                    if ed-style-note != "": Text { text: ed-style-note; font-size: 12px; color: Th.tertiary; wrap: word-wrap; }
+                                    TplStrip { items: ed-templates; chosen(id) => { root.ed-template(id); } }
+                                    HorizontalLayout { spacing: 8px;
+                                        Btn { text: L.t("moreDesigns"); icon: ed-more ? Ic.expand-less : Ic.expand-more; kind: "text"; clicked => { root.ed-toggle-more(); } }
+                                        Rectangle { horizontal-stretch: 1; }
+                                        Btn { text: L.t("customImage"); icon: Ic.image-outlined; kind: "outlined"; clicked => { root.ed-custom-image(); } }
+                                        Btn { text: L.t("customDesign"); icon: Ic.palette-outlined; kind: "tonal"; clicked => { root.ed-custom-design(); } }
+                                    }
+                                }
+                                if f.kind == "_add": HorizontalLayout { alignment: start;
+                                    Btn { text: L.t("addCustomField"); icon: Ic.add; kind: "outlined"; clicked => { root.ed-add-field(); } }
+                                }
+                                if f.kind != "_bank" && f.kind != "_design" && f.kind != "_add": HorizontalLayout {
+                                    spacing: 4px;
+                                    VerticalLayout {
+                                        horizontal-stretch: 1; spacing: 2px;
+                                        Text { text: f.label; font-size: 12px; color: Th.on-surface-variant; }
+                                        if f.kind == "select": ComboBox { model: f.options; current-index: f.idx; selected => { root.ed-field-index(i, self.current-index); } }
+                                        if f.kind == "boolean": HorizontalLayout { alignment: start; Switch { checked: f.value == "true"; toggled => { root.ed-field-edited(i, self.checked ? "true" : ""); } } }
+                                        if f.kind == "multiline" && (!f.secret || f.revealed): TextEdit { text: f.value; height: 96px; wrap: word-wrap; edited(t) => { root.ed-field-edited(i, t); } }
+                                        if f.kind == "multiline" && f.secret && !f.revealed: Rectangle {
+                                            height: 96px; border-radius: 4px; border-width: 1px; border-color: Th.outline;
+                                            Text { x: 16px; y: 12px; text: f.value == "" ? "" : "••••••••"; color: Th.on-surface; }
+                                        }
+                                        if f.kind != "select" && f.kind != "boolean" && f.kind != "multiline": LineEdit {
+                                            text: f.value;
+                                            // Einzeilige Geheimfelder: Slint-Passwortfeld mit eigenem Auge zum Aufdecken.
+                                            input-type: f.secret ? InputType.password : InputType.text;
+                                            placeholder-text: f.kind == "expiry" ? "MM/JJ" : f.kind == "date" ? "TT.MM.JJJJ" : "";
+                                            edited(t) => { root.ed-field-edited(i, t); }
+                                        }
+                                        if f.error != "": Text { text: f.error; font-size: 12px; color: Th.error; wrap: word-wrap; }
+                                        if f.hint != "" && f.error == "": Text { text: f.hint; font-size: 12px; color: Th.primary; wrap: word-wrap; }
+                                    }
+                                    if f.secret && f.kind == "multiline": VerticalLayout { padding-top: 16px; alignment: start; IconBtn { icon: f.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: f.revealed ? L.t("hidePassword") : L.t("showPassword"); clicked => { root.ed-field-reveal(i); } } }
+                                    if f.generator: VerticalLayout { padding-top: 16px; alignment: start; IconBtn { icon: Ic.auto-awesome-outlined; tip: L.t("generatePassword"); clicked => { root.ed-field-generate(i); } } }
+                                    if f.custom: VerticalLayout { padding-top: 16px; alignment: start; IconBtn { icon: Ic.remove-circle-outline; tip: L.t("removeField"); clicked => { root.ed-field-remove(i); } } }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // ---- Design-Editor ----
+    if de-open: Rectangle {
+        width: 100%; height: 100%;
+        background: Th.surface;
+        TouchArea { }
+        VerticalLayout {
+            HorizontalLayout {
+                height: 64px;
+                padding-left: 8px; padding-right: 12px; padding-top: 12px; padding-bottom: 12px; spacing: 8px;
+                IconBtn { icon: Ic.close; tip: L.t("cancel"); clicked => { root.de-cancel(); } }
+                Text { text: L.t("customDesign"); font-size: 22px; color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; }
+                Btn { text: L.t("design_exportSvg"); icon: Ic.download; kind: "text"; clicked => { root.de-export(); } }
+                Btn { text: L.t("apply"); icon: Ic.check; clicked => { root.de-apply(); } }
+            }
+            HorizontalLayout {
+                vertical-stretch: 1;
+                Rectangle {
+                    width: min(460px, root.width * 0.45);
+                    background: Th.container-low;
+                    Rectangle {
+                        x: 20px; y: 20px;
+                        width: parent.width - 40px;
+                        height: self.width / 1.5858;
+                        changed width => { root.de-preview-width(self.width); }
+                        init => { root.de-preview-width(self.width); }
+                        Image { x: 0; source: de-preview; height: parent.height; width: de-portrait ? parent.height / 1.5858 : parent.width; image-fit: fill; }
+                    }
+                }
+                VDivider { }
+                dsv := ScrollView {
+                    horizontal-stretch: 1;
+                    content-width: self.visible-width;
+                    VerticalLayout {
+                        width: dsv.visible-width;
+                        padding: 20px; spacing: 10px;
+                        SectionHeader { text: L.t("design_sectionBase"); }
+                        HorizontalLayout { spacing: 24px; alignment: start;
+                            ColorField { label: L.t("design_color1"); value: de.c1; pick => { root.de-pick("c1"); } }
+                            CheckBox { text: L.t("design_gradient"); checked: de.gradient; toggled => { root.de-set("gradient", self.checked ? 1 : 0); } }
+                            if de.gradient: ColorField { label: L.t("design_color2"); value: de.c2; pick => { root.de-pick("c2"); } }
+                        }
+                        if de.gradient: LabeledSlider { label: L.t("design_angle"); maximum: 360; value: de.angle; shown: round(de.angle) + "°"; moved(v) => { root.de-set("angle", v); } }
+
+                        SectionHeader { text: L.t("design_sectionShape"); }
+                        HorizontalLayout { spacing: 8px; alignment: start;
+                            Chip { text: L.t("design_shape1"); selected: de.shape-index == 0; clicked => { root.de-shape-select(0); } }
+                            Chip { text: L.t("design_shape2"); selected: de.shape-index == 1; clicked => { root.de-shape-select(1); } }
+                        }
+                        Labeled { label: L.t("design_shapeKind"); ComboBox { model: shape-kinds; current-index: de.s-kind; selected => { root.de-set("s-kind", self.current-index); } } }
+                        if de.s-kind > 0: VerticalLayout { spacing: 10px;
+                            ColorField { label: L.t("design_color1"); value: de.s-color; pick => { root.de-pick("s"); } }
+                            LabeledSlider { label: L.t("design_position"); maximum: 1; value: de.s-position; shown: round(de.s-position * 100) + " %"; moved(v) => { root.de-set("s-position", v); } }
+                            LabeledSlider { label: L.t("design_size"); minimum: 0.05; maximum: 1; value: de.s-size; shown: round(de.s-size * 100) + " %"; moved(v) => { root.de-set("s-size", v); } }
+                            LabeledSlider { label: L.t("design_opacity"); value: de.s-opacity; shown: round(de.s-opacity * 100) + " %"; moved(v) => { root.de-set("s-opacity", v); } }
+                            CheckBox { text: L.t("design_mirror"); checked: de.s-mirror; toggled => { root.de-set("s-mirror", self.checked ? 1 : 0); } }
+                        }
+
+                        SectionHeader { text: L.t("design_sectionPattern"); }
+                        Labeled { label: L.t("design_patternKind"); ComboBox { model: pattern-kinds; current-index: de.p-kind; selected => { root.de-set("p-kind", self.current-index); } } }
+                        if de.p-kind > 0: VerticalLayout { spacing: 10px;
+                            ColorField { label: L.t("design_patternColor"); value: de.p-color; pick => { root.de-pick("p"); } }
+                            LabeledSlider { label: L.t("design_opacity"); maximum: 0.5; value: de.p-opacity; shown: round(de.p-opacity * 100) + " %"; moved(v) => { root.de-set("p-opacity", v); } }
+                            LabeledSlider { label: L.t("design_scale"); minimum: 0.5; maximum: 3; value: de.p-scale; shown: round(de.p-scale * 10) / 10 + "×"; moved(v) => { root.de-set("p-scale", v); } }
+                        }
+
+                        SectionHeader { text: L.t("design_sectionFinish"); }
+                        HorizontalLayout { alignment: start; Seg { items: finish-kinds; current: de.finish; changed(i) => { root.de-set("finish", i); } } }
+
+                        SectionHeader { text: L.t("design_sectionText"); }
+                        Labeled { label: L.t("design_textStyle"); HorizontalLayout { alignment: start; Seg { items: style-kinds; current: de.text-style; changed(i) => { root.de-set("text-style", i); } } } }
+                        ColorField { label: L.t("design_textColor"); value: de.text-color; pick => { root.de-pick("t"); } }
+                        Labeled { label: L.t("design_chip"); HorizontalLayout { alignment: start; Seg { items: chip-kinds; current: de.chip; changed(i) => { root.de-set("chip", i); } } } }
+                        CheckBox { text: L.t("design_contactless"); checked: de.contactless; toggled => { root.de-set("contactless", self.checked ? 1 : 0); } }
+                        Labeled { label: L.t("design_number"); HorizontalLayout { alignment: start; Seg { items: number-kinds; current: de.number; changed(i) => { root.de-set("number", i); } } } }
+                        Labeled { label: L.t("design_orientation"); HorizontalLayout { alignment: start; Seg { items: orientation-kinds; current: de.orientation; changed(i) => { root.de-set("orientation", i); } } } }
+                        Labeled { label: L.t("design_logoPosition"); ComboBox { model: logo-kinds; current-index: de.logo-pos; selected => { root.de-set("logo-pos", self.current-index); } } }
+
+                        SectionHeader { text: L.t("design_sectionTemplates"); }
+                        TplStrip { items: de-templates; chosen(id) => { root.de-template(id); } }
+                    }
+                }
+            }
+        }
+    }
+
+    // ---- Typ bearbeiten ----
+    if te-open: DialogFrame {
+        width: 100%; height: 100%;
+        title: te-title;
+        dialog-width: 640px;
+        dismissed => { root.te-close(); }
+        if te-readonly: Text { text: L.t("typeBuiltInReadOnly"); color: Th.on-surface-variant; wrap: word-wrap; }
+        HorizontalLayout { spacing: 12px;
+            VerticalLayout { horizontal-stretch: 1;
+                Text { text: L.t("typeName"); font-size: 12px; color: Th.on-surface-variant; }
+                LineEdit { text: te-name; enabled: !te-readonly; edited(t) => { root.te-name-edited(t); } }
+            }
+            VerticalLayout {
+                Text { text: L.t("typeIcon"); font-size: 12px; color: Th.on-surface-variant; }
+                HorizontalLayout { spacing: 6px;
+                    Icon { icon: te-icon-glyph; width: 24px; }
+                    ComboBox { enabled: !te-readonly; model: te-icons; current-index: te-icon; selected => { root.te-icon-changed(self.current-index); } }
+                }
+            }
+        }
+        HorizontalLayout { spacing: 12px;
+            VerticalLayout { horizontal-stretch: 1;
+                Text { text: L.t("typeShowAsCard"); color: Th.on-surface; }
+                Text { text: L.t("typeShowAsCardHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+            }
+            Switch { enabled: !te-readonly; checked: te-show-card; toggled => { root.te-show-card-changed(self.checked); } }
+        }
+        if !te-readonly: Labeled { label: L.t("typeTemplate"); ComboBox { model: te-templates; current-index <=> root.te-template-index; selected => { root.te-template(self.current-index); } } }
+        SectionHeader { text: L.t("typeFields"); }
+        if te-fields.length == 0: Text { text: L.t("typeNoFields"); color: Th.on-surface-variant; }
+        tsv := ScrollView {
+            min-height: min(te-fields.length * 46px, 300px);
+            content-width: self.visible-width;
+            VerticalLayout {
+                width: tsv.visible-width;
+                for f[i] in te-fields: HorizontalLayout {
+                    height: 46px; spacing: 2px;
+                    VerticalLayout { horizontal-stretch: 1; alignment: center;
+                        Text { text: f.label; color: Th.on-surface; overflow: elide; }
+                        Text { text: f.sub; font-size: 11px; color: Th.on-surface-variant; overflow: elide; }
+                    }
+                    if !te-readonly: IconBtn { icon: Ic.arrow-upward; tip: L.t("moveUp"); enabled: i > 0; clicked => { root.te-move(i, -1); } }
+                    if !te-readonly: IconBtn { icon: Ic.arrow-downward; tip: L.t("moveDown"); enabled: i < te-fields.length - 1; clicked => { root.te-move(i, 1); } }
+                    if !te-readonly: IconBtn { icon: Ic.drive-file-rename-outline; tip: L.t("renameField"); clicked => { root.te-rename(i); } }
+                    if !te-readonly: IconBtn { icon: Ic.visibility-off-outlined; tip: L.t("hideField"); clicked => { root.te-remove(i); } }
+                }
+            }
+        }
+        if !te-readonly: HorizontalLayout { alignment: start; Btn { text: L.t("addCustomField"); icon: Ic.add; kind: "outlined"; clicked => { root.te-add(); } } }
+        if te-error != "": Text { text: te-error; color: Th.error; wrap: word-wrap; }
+        HorizontalLayout { spacing: 8px;
+            if te-can-delete: Btn { text: L.t("deleteType"); icon: Ic.delete-outline; kind: "text"; clicked => { root.te-delete(); } }
+            Rectangle { horizontal-stretch: 1; }
+            Btn { text: te-readonly ? L.t("close") : L.t("cancel"); kind: "text"; clicked => { root.te-close(); } }
+            if !te-readonly: Btn { text: L.t("save"); icon: Ic.check; clicked => { root.te-save(); } }
+        }
+    }
+
+    // ---- Dialoge ----
+    if color-open: DialogFrame {
+        width: 100%; height: 100%;
+        title: L.t("design_pickColor");
+        dismissed => { root.color-open = false; }
+        for r in 4: HorizontalLayout {
+            spacing: 6px;
+            for c in 8: Rectangle {
+                width: 40px; height: 32px; border-radius: 6px;
+                background: swatches[r * 8 + c]; border-width: 1px; border-color: Th.outline-variant;
+                TouchArea { mouse-cursor: pointer; clicked => { root.swatch-chosen(r * 8 + c); } }
+            }
+        }
+        Text { text: L.t("design_hex"); font-size: 12px; color: Th.on-surface-variant; }
+        LineEdit { text <=> root.color-hex; accepted => { root.color-chosen(root.color-hex); } }
+        if color-error != "": Text { text: color-error; color: Th.error; }
+        HorizontalLayout { spacing: 8px; alignment: end;
+            Btn { text: L.t("cancel"); kind: "text"; clicked => { root.color-open = false; } }
+            Btn { text: L.t("apply"); clicked => { root.color-chosen(root.color-hex); } }
+        }
+    }
+
+    if gen-open: DialogFrame {
+        width: 100%; height: 100%;
+        title: L.t("generatePassword");
+        dialog-width: 480px;
+        dismissed => { root.gen-open = false; }
+        Rectangle {
+            height: 56px; border-radius: 10px; background: Th.container-highest;
+            HorizontalLayout { padding-left: 12px; padding-right: 4px; padding-top: 8px; padding-bottom: 8px;
+                Text { text: gen-value; font-family: "Consolas"; font-size: 16px; color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                IconBtn { icon: Ic.refresh; tip: L.t("generatorRegenerate"); clicked => { root.gen-refresh(); } }
+            }
+        }
+        HorizontalLayout { spacing: 6px; height: 6px;
+            for k in 5: Rectangle { border-radius: 3px; background: k <= gen-level ? (gen-level <= 1 ? Th.error : gen-level == 2 ? #c99a00 : Th.primary) : Th.outline-variant; }
+        }
+        Text { text: gen-strength; font-size: 12px; color: Th.on-surface-variant; }
+        LabeledSlider { label: L.t("generatorLength"); minimum: 8; maximum: 64; value: gen-length; shown: round(gen-length); moved(v) => { root.gen-length = round(v); root.gen-refresh(); } }
+        CheckBox { text: L.t("generatorLowercase"); checked <=> root.gen-lower; toggled => { root.gen-refresh(); } }
+        CheckBox { text: L.t("generatorUppercase"); checked <=> root.gen-upper; toggled => { root.gen-refresh(); } }
+        CheckBox { text: L.t("generatorDigits"); checked <=> root.gen-digits; toggled => { root.gen-refresh(); } }
+        CheckBox { text: L.t("generatorSymbols"); checked <=> root.gen-symbols; toggled => { root.gen-refresh(); } }
+        CheckBox { text: L.t("generatorAvoidAmbiguous"); checked <=> root.gen-ambiguous; toggled => { root.gen-refresh(); } }
+        HorizontalLayout { spacing: 8px; alignment: end;
+            Btn { text: L.t("cancel"); kind: "text"; clicked => { root.gen-open = false; } }
+            Btn { text: L.t("apply"); clicked => { root.gen-apply(); } }
+        }
+    }
+
+    if input-open: DialogFrame {
+        width: 100%; height: 100%;
+        title: input-title;
+        dismissed => { root.input-result(false, ""); }
+        Text { text: input-label; font-size: 12px; color: Th.on-surface-variant; }
+        LineEdit { text <=> root.input-value; accepted => { root.input-result(true, root.input-value); } init => { self.focus(); } }
+        if input-with-kind: VerticalLayout { spacing: 10px;
+            Labeled { label: L.t("fieldKind"); ComboBox { model: input-kinds; current-index <=> root.input-kind; } }
+            if input-with-group: Labeled { label: L.t("fieldGroup"); ComboBox { model: input-groups; current-index <=> root.input-group; } }
+            CheckBox { text: L.t("fieldProtected"); checked <=> root.input-protected; }
+        }
+        if input-error != "": Text { text: input-error; color: Th.error; wrap: word-wrap; }
+        HorizontalLayout { spacing: 8px; alignment: end;
+            Btn { text: L.t("cancel"); kind: "text"; clicked => { root.input-result(false, ""); } }
+            Btn { text: L.t("apply"); clicked => { root.input-result(true, root.input-value); } }
+        }
+    }
+
+    // Hinweis zur eingeklappten Leiste (Name des Symbols)
+    if nav-tip != "" && nav-collapsed: Rectangle {
+        x: 76px; y: nav-tip-y + 8px;
+        width: ntt.preferred-width + 16px; height: 26px;
+        background: Th.inverse-surface.with-alpha(0.92);
+        border-radius: 4px;
+        ntt := Text { text: root.nav-tip; color: Th.on-inverse-surface; font-size: 12px; }
+    }
+
+    if fo-open: DialogFrame {
+        width: 100%; height: 100%;
+        title: fo-title;
+        dialog-width: 480px;
+        dismissed => { root.fo-open = false; }
+        Text { text: L.t("folderName"); font-size: 12px; color: Th.on-surface-variant; }
+        LineEdit { text <=> root.fo-name; accepted => { root.fo-save(); } init => { self.focus(); } }
+        Text { text: L.t("folderParent"); font-size: 12px; color: Th.on-surface-variant; }
+        ComboBox { model: fo-parents; current-index <=> root.fo-parent; }
+        Text { text: L.t("folderIcon"); font-size: 12px; color: Th.on-surface-variant; }
+        Seg { items: [L.t("folderIconFolder"), L.t("folderIconBank"), L.t("folderIconImage"), L.t("folderIconSymbol")]; current: fo-mode; changed(i) => { root.fo-mode-set(i); } }
+        HorizontalLayout { spacing: 12px; height: 48px;
+            Rectangle { width: 48px; height: 48px; border-radius: 10px; background: Th.container; clip: true;
+                if fo-img.width > 0: Image { source: fo-img; width: 44px; height: 44px; image-fit: contain; }
+                if fo-img.width == 0 && fo-logo.width > 0: Image { source: fo-logo; colorize: Th.primary; width: 40px; height: 40px; image-fit: contain; }
+                if fo-img.width == 0 && fo-logo.width == 0: Icon { icon: fo-glyph; font-size: 28px; color: Th.primary; }
+            }
+            if fo-mode == 1: Btn { text: fo-bank-name != "" ? fo-bank-name : L.t("folderChooseBank"); kind: "outlined"; icon: Ic.account-balance-outlined; y: 4px; clicked => { root.fo-choose-bank(); } }
+            if fo-mode == 2: Btn { text: L.t("folderChooseImage"); kind: "outlined"; icon: Ic.image-outlined; y: 4px; clicked => { root.fo-choose-image(); } }
+        }
+        if fo-mode == 3: Flickable {
+            height: 132px;
+            content-height: ceil(fo-glyphs.length / 9) * 44px;
+            for g[i] in fo-glyphs: Rectangle {
+                x: mod(i, 9) * 46px; y: floor(i / 9) * 44px; width: 42px; height: 40px; border-radius: 8px;
+                background: g == fo-glyph ? Th.secondary-container : gta.has-hover ? Th.on-surface.with-alpha(0.06) : transparent;
+                Icon { icon: g; font-size: 24px; color: g == fo-glyph ? Th.on-secondary-container : Th.on-surface-variant; }
+                gta := TouchArea { mouse-cursor: pointer; clicked => { root.fo-glyph-set(i); } }
+            }
+        }
+        if fo-error != "": Text { text: fo-error; color: Th.error; wrap: word-wrap; }
+        HorizontalLayout { spacing: 8px;
+            if fo-can-delete: Btn { text: L.t("folderDelete"); kind: "danger"; clicked => { root.fo-delete(); } }
+            Rectangle { horizontal-stretch: 1; }
+            Btn { text: L.t("cancel"); kind: "text"; clicked => { root.fo-open = false; } }
+            Btn { text: L.t("save"); clicked => { root.fo-save(); } }
+        }
+    }
+
+    if im-open: DialogFrame {
+        width: 100%; height: 100%;
+        title: L.t("importTitle");
+        dialog-width: 660px;
+        dismissed => { root.im-cancel(); }
+        Text { text: L.t("importHint") + " " + L.t("vault") + ": " + im-vault; font-size: 13px; color: Th.on-surface-variant; wrap: word-wrap; }
+        Rectangle { border-radius: 12px; border-width: 1px; border-color: Th.outline-variant; height: 48px;
+            HorizontalLayout { padding-left: 12px; padding-right: 4px; spacing: 8px;
+                Icon { icon: Ic.description-outlined; font-size: 20px; }
+                Text { text: im-file == "" ? L.t("importNoFile") : im-file; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; color: Th.on-surface; font-size: 13px; }
+                Btn { text: L.t("importOtherFile"); kind: "text"; y: 4px; clicked => { root.im-choose(); } }
+            }
+        }
+        Text { text: L.t("importWarn"); font-size: 12px; color: im-cloud ? Th.error : Th.tertiary; wrap: word-wrap; }
+        if im-cloud: Text { text: L.t("importCloud"); font-size: 12px; color: Th.error; wrap: word-wrap; }
+        if im-error != "": Text { text: im-error; color: Th.error; wrap: word-wrap; }
+        if im-ready: HorizontalLayout { spacing: 8px; height: 60px;
+            for t[i] in [{ l: L.t("importInFile"), n: im-lines }, { l: L.t("importNew"), n: im-new }, { l: L.t("importSame"), n: im-same }, { l: L.t("importDiffers"), n: im-differs }]: Rectangle {
+                border-radius: 12px;
+                background: i == 1 ? Th.primary-container : i == 3 && t.n > 0 ? Th.secondary-container : Th.container;
+                VerticalLayout { padding: 8px; padding-left: 12px; spacing: 0px;
+                    Text { text: t.l; font-size: 12px; color: i == 1 ? Th.on-primary-container : Th.on-surface-variant; }
+                    Text { text: t.n; font-size: 20px; font-weight: 500; color: i == 1 ? Th.on-primary-container : Th.on-surface; }
+                }
+            }
+        }
+        if im-ready && im-info != "": Text { text: im-info; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+        if im-ready && im-differs > 0: Text { text: L.t("importWhich"); font-size: 14px; font-weight: 500; color: Th.on-surface; }
+        if im-ready && im-differs > 0: imsv := ScrollView {
+            min-height: min(im-rows.length * 64px, 256px);
+            content-width: self.visible-width;
+            VerticalLayout {
+                width: imsv.visible-width;
+                for r[i] in im-rows: Rectangle {
+                    height: 64px;
+                    background: r.open ? Th.secondary-container.with-alpha(0.5) : transparent;
+                    Rectangle { y: 0; height: 1px; background: Th.outline-variant.with-alpha(0.6); }
+                    HorizontalLayout { padding-left: 8px; padding-right: 8px; spacing: 12px;
+                        VerticalLayout { horizontal-stretch: 1; alignment: center; spacing: 2px;
+                            Text { text: r.site; color: Th.on-surface; overflow: elide; font-size: 13px; }
+                            Text { text: r.card != "" ? r.user + "  ·  " + L.t("importCardOf") + " " + r.card : r.user; color: r.card != "" ? Th.primary : Th.on-surface-variant; overflow: elide; font-size: 12px; }
+                        }
+                        Text { text: r.when; font-size: 12px; color: Th.on-surface-variant; vertical-alignment: center; width: 150px; }
+                        Seg { items: ["Firefox", "Cardfold"]; current: r.choice; y: 14px; width: 210px; changed(c) => { root.im-choice(i, c); } }
+                    }
+                }
+            }
+        }
+        if im-ready && im-differs > 0: Text { text: L.t("importHistory"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+        if im-ready: CheckBox { text: L.t("importFolder"); checked <=> root.im-folder; }
+        if im-ready: CheckBox { text: L.t("importWipe"); checked <=> root.im-wipe; }
+        HorizontalLayout { spacing: 8px;
+            Rectangle { horizontal-stretch: 1; }
+            Btn { text: L.t("cancel"); kind: "text"; clicked => { root.im-cancel(); } }
+            Btn { text: im-ready ? im-button : L.t("importTitle"); enabled: im-ready; clicked => { root.im-run(); } }
+        }
+    }
+
+    if pick-open: DialogFrame {
+        width: 100%; height: 100%;
+        title: pick-title;
+        dismissed => { root.pick-open = false; }
+        lsv := ScrollView {
+            min-height: min(pick-items.length * 42px, 420px);
+            content-width: self.visible-width;
+            VerticalLayout {
+                width: lsv.visible-width;
+                for it[i] in pick-items: NavRow { icon: i == pick-selected ? Ic.check : ""; text: it; trailing: ""; clicked => { root.pick-result(i); } }
+            }
+        }
+        HorizontalLayout { alignment: end; Btn { text: L.t("cancel"); kind: "text"; clicked => { root.pick-open = false; } } }
+    }
+
+    if pw-mode != "": DialogFrame {
+        width: 100%; height: 100%;
+        title: pw-title;
+        dismissed => { root.pw-cancel(); }
+        if pw-text != "": Text { text: pw-text; wrap: word-wrap; color: Th.on-surface-variant; }
+        if pw-mode != "reset": LineEdit { input-type: password; text <=> root.pw-a; placeholder-text: pw-mode == "change" ? L.t("currentPassword") : L.t("masterPassword"); init => { self.focus(); } accepted => { if pw-mode == "remind" { root.pw-submit(root.pw-a, "", ""); } } }
+        if pw-mode != "remind": LineEdit { input-type: password; text <=> root.pw-b; placeholder-text: L.t("newPassword"); }
+        if pw-mode != "remind": LineEdit { input-type: password; text <=> root.pw-c; placeholder-text: L.t("newPasswordRepeat"); }
+        if pw-mode != "remind": Text { text: L.t("masterPasswordWarning"); wrap: word-wrap; font-size: 12px; color: Th.tertiary; }
+        if pw-error != "": Text { text: pw-error; color: Th.error; wrap: word-wrap; }
+        if pw-ok != "": Text { text: pw-ok; color: Th.primary; wrap: word-wrap; }
+        HorizontalLayout { spacing: 8px;
+            if pw-mode == "remind": Btn { text: L.t("reminderForgot"); kind: "text"; clicked => { root.pw-forgot(); } }
+            Rectangle { horizontal-stretch: 1; }
+            Btn { text: pw-mode == "remind" ? L.t("later") : L.t("cancel"); kind: "text"; clicked => { root.pw-cancel(); } }
+            Btn { text: pw-mode == "remind" ? L.t("reminderCheck") : L.t("save"); clicked => { root.pw-submit(root.pw-a, root.pw-b, root.pw-c); } }
+        }
+    }
+
+    if pair-mode != "": DialogFrame {
+        width: 100%; height: 100%;
+        title: pair-mode == "host" ? L.t("syncAddDevice") : (nv-adopt == "" && root.page == "start" ? L.t("startFromDevice") : L.t("syncJoin"));
+        dialog-width: 520px;
+        dismissed => { root.pair-cancel(); }
+        if pair-mode == "host": VerticalLayout { spacing: 12px;
+            Text { text: L.t("syncHostHint"); wrap: word-wrap; color: Th.on-surface-variant; }
+            HorizontalLayout { alignment: center;
+                Rectangle { width: 232px; height: 232px; background: #ffffff; border-radius: 8px;
+                    Image { source: pair-qr; width: 216px; height: 216px; image-rendering: pixelated; }
+                }
+            }
+            HorizontalLayout { alignment: center; spacing: 10px;
+                Text { text: L.t("syncCode") + ":"; vertical-alignment: center; color: Th.on-surface-variant; }
+                Text { text: pair-code; font-size: 30px; font-weight: 700; letter-spacing: 3px; color: Th.on-surface; }
+            }
+            Text { text: L.t("syncAddress") + ": " + pair-addrs; horizontal-alignment: center; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+            HorizontalLayout { alignment: center; spacing: 8px;
+                if pair-busy: Spinner { indeterminate: true; width: 24px; height: 24px; }
+                Text { text: pair-status; color: Th.primary; vertical-alignment: center; wrap: word-wrap; }
+            }
+        }
+        if pair-mode == "join": VerticalLayout { spacing: 10px;
+            Text { text: L.t("syncJoinHint"); wrap: word-wrap; color: Th.on-surface-variant; }
+            Text { text: L.t("syncFound"); font-size: 12px; color: Th.on-surface-variant; }
+            if pair-found.length == 0: HorizontalLayout { spacing: 8px;
+                Spinner { indeterminate: true; width: 20px; height: 20px; }
+                Text { text: L.t("syncNoneFound"); color: Th.on-surface-variant; vertical-alignment: center; }
+            }
+            for f[i] in pair-found: NavRow { icon: i == pair-found-index ? Ic.check : Ic.devices; text: f; trailing: ""; clicked => { root.pair-found-index = i; } }
+            Text { text: L.t("syncCode"); font-size: 12px; color: Th.on-surface-variant; }
+            LineEdit { text <=> root.pair-code-input; placeholder-text: "0000 0000"; init => { self.focus(); } accepted => { root.pair-start(root.pair-code-input, root.pair-addr-input, root.pair-found-index); } }
+            Text { text: L.t("syncManualAddress"); font-size: 12px; color: Th.on-surface-variant; }
+            LineEdit { text <=> root.pair-addr-input; }
+            HorizontalLayout { spacing: 8px;
+                if pair-busy: Spinner { indeterminate: true; width: 24px; height: 24px; }
+                Text { text: pair-status; color: pair-status == "" ? Th.on-surface-variant : Th.primary; vertical-alignment: center; wrap: word-wrap; horizontal-stretch: 1; }
+            }
+        }
+        HorizontalLayout { spacing: 8px; alignment: end;
+            Btn { text: L.t("cancel"); kind: "text"; clicked => { root.pair-cancel(); } }
+            if pair-mode == "join": Btn { text: L.t("syncPair"); icon: Ic.check; enabled: !pair-busy; clicked => { root.pair-start(root.pair-code-input, root.pair-addr-input, root.pair-found-index); } }
+        }
+    }
+
+    if confirm-open: DialogFrame {
+        width: 100%; height: 100%;
+        title: confirm-title;
+        dismissed => { root.confirm-result(false); }
+        Text { text: confirm-text; wrap: word-wrap; color: Th.on-surface-variant; }
+        HorizontalLayout { spacing: 8px; alignment: end;
+            Btn { text: L.t("cancel"); kind: "text"; clicked => { root.confirm-result(false); } }
+            Btn { text: confirm-label; kind: confirm-danger ? "danger" : "filled"; clicked => { root.confirm-result(true); } }
+        }
+    }
+
+    // Fester Hinweis, solange kopierte Daten länger in der Zwischenablage liegen.
+    if clip-note != "": Rectangle {
+        y: root.height - (snack != "" ? 140px : 76px);
+        height: 52px;
+        x: (root.width - self.width) / 2;
+        width: min(520px, root.width - 32px);
+        border-radius: 8px;
+        background: Th.secondary-container;
+        border-width: 1px; border-color: Th.outline-variant;
+        drop-shadow-blur: 6px; drop-shadow-color: #00000033;
+        HorizontalLayout { padding-left: 14px; padding-right: 6px; padding-top: 6px; padding-bottom: 6px; spacing: 8px;
+            Icon { icon: Ic.copy-outlined; color: Th.on-secondary-container; }
+            Text { text: clip-note; color: Th.on-secondary-container; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+            Btn { text: L.t("clipForget"); kind: "filled"; clicked => { root.clip-forget(); } }
+        }
+    }
+
+    if snack != "": Rectangle {
+        y: root.height - 76px;
+        height: 56px;
+        x: (root.width - self.width) / 2;
+        width: min(600px, root.width - 32px);
+        border-radius: 8px;
+        background: Th.inverse-surface;
+        drop-shadow-blur: 8px; drop-shadow-color: #00000044;
+        HorizontalLayout { padding-left: 16px; padding-right: 8px; spacing: 8px;
+            Text { text: snack; color: Th.on-inverse-surface; vertical-alignment: center; wrap: word-wrap; horizontal-stretch: 1; }
+            if snack-action != "": Rectangle { width: sa.preferred-width + 24px;
+                sa := Text { text: snack-action; color: Th.dark ? #00696e : #80d4d9; font-weight: 600; }
+                TouchArea { mouse-cursor: pointer; clicked => { root.snack-act(); } }
+            }
+        }
     }
 }

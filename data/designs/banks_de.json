@@ -1,0 +1,3565 @@
+{
+  "version": 1,
+  "country": "DE",
+  "banks": [
+    {
+      "id": "sparkasse",
+      "name": "Sparkassen",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "Sparkassen-Card (Debitkarte)",
+          "network": "girocard",
+          "kind": "debit",
+          "basedOn": "base.solid-color",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.sparkasse.sparkassen-card",
+            "name": "Sparkassen-Card (Debitkarte)",
+            "base": {
+              "colors": [
+                "#F01414",
+                "#D50000"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "center"
+          },
+          "notes": "Neues Design 2026: kräftiges Sparkassen-Rot, großes S als Tonrelief mittig, Vorderseite ohne Daten; alle Kartendaten gebündelt auf der Rückseite. Co-Badge girocard mit Visa Debit oder Debit Mastercard (je nach Sparkasse).",
+          "sources": [
+            "https://www.kms-team.com/en/news/new-design-for-sparkassen-card/",
+            "https://www.it-finanzmagazin.de/dsgv-stellt-neues-design-fuer-die-sparkassen-card-vor-247061/",
+            "https://www.berliner-sparkasse.de/de/home/privatkunden/girokonto/sparkassen-card-visacard-debitkarte.html"
+          ]
+        },
+        {
+          "product": "Sparkassen-Card (Debitkarte), Design bis 2026",
+          "network": "girocard",
+          "kind": "debit",
+          "basedOn": "base.circle-large",
+          "generation": "previous",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.sparkasse.sparkassen-card-alt",
+            "name": "Sparkassen-Card (Debitkarte), Design bis 2026",
+            "base": {
+              "colors": [
+                "#FF1A1A",
+                "#E00000"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [
+              {
+                "kind": "circle",
+                "fill": {
+                  "colors": [
+                    "#FFFFFF"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.72,
+                "size": 0.95,
+                "mirror": false,
+                "opacity": 0.1
+              }
+            ],
+            "pattern": {
+              "kind": "dots",
+              "color": "#FFFFFF",
+              "opacity": 0.18,
+              "scale": 0.8
+            },
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Bisheriges Design (seit ca. 2011): Rot mit weißem S-Logo oben links und einem großen, aus Punkten gebildeten Kreis rechts; Name, IBAN und Kartennummer vorn gedruckt.",
+          "sources": [
+            "https://www.kms-team.com/en/news/new-design-for-sparkassen-card/",
+            "https://www.it-finanzmagazin.de/dsgv-stellt-neues-design-fuer-die-sparkassen-card-vor-247061/",
+            "https://www.bing.com/images/search?q=Sparkassen-Card+girocard"
+          ]
+        },
+        {
+          "product": "Sparkasse Mastercard Standard",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.relief-metal",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.sparkasse.mastercard-standard",
+            "name": "Sparkasse Mastercard Standard",
+            "base": {
+              "colors": [
+                "#B9BDBF",
+                "#E6E8E8",
+                "#C3C6C5"
+              ],
+              "angle": 120.0
+            },
+            "shapes": [
+              {
+                "kind": "circle",
+                "fill": {
+                  "colors": [
+                    "#FFFFFF"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.5,
+                "size": 0.9,
+                "mirror": false,
+                "opacity": 0.18
+              }
+            ],
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#2B2E33",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "center"
+          },
+          "notes": "Neues Kreditkartendesign: Silber mit großem S als Prägerelief in der Mitte, Vorderseite reduziert, Daten hinten; Netzlogo oben rechts.",
+          "sources": [
+            "https://www.sparkasse.de/pk/produkte/konten-und-karten/karten/kreditkarten/mastercard.html",
+            "https://www.kms-team.com/en/news/new-design-for-sparkassen-card/",
+            "https://www.it-finanzmagazin.de/dsgv-stellt-neues-design-fuer-die-sparkassen-card-vor-247061/"
+          ]
+        },
+        {
+          "product": "Sparkasse Mastercard Gold",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.metal-gold",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.sparkasse.mastercard-gold",
+            "name": "Sparkasse Mastercard Gold",
+            "base": {
+              "colors": [
+                "#B8995A",
+                "#E3CF98",
+                "#A8884A"
+              ],
+              "angle": 120.0
+            },
+            "shapes": [
+              {
+                "kind": "circle",
+                "fill": {
+                  "colors": [
+                    "#FFFFFF"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.5,
+                "size": 0.9,
+                "mirror": false,
+                "opacity": 0.15
+              }
+            ],
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#3A2E12",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "center"
+          },
+          "notes": "Neues Design: Gold metallisch mit großem S-Relief mittig, Daten auf der Rückseite.",
+          "sources": [
+            "https://www.sparkasse.de/pk/produkte/konten-und-karten/karten/kreditkarten/mastercard.html",
+            "https://www.kms-team.com/en/news/new-design-for-sparkassen-card/",
+            "https://www.it-finanzmagazin.de/dsgv-stellt-neues-design-fuer-die-sparkassen-card-vor-247061/"
+          ]
+        },
+        {
+          "product": "Sparkasse Mastercard Platinum",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.metal-dark",
+          "generation": "current",
+          "confidence": "low",
+          "design": {
+            "id": "bank.sparkasse.mastercard-platinum",
+            "name": "Sparkasse Mastercard Platinum",
+            "base": {
+              "colors": [
+                "#232325",
+                "#3C3C40",
+                "#202022"
+              ],
+              "angle": 120.0
+            },
+            "shapes": [
+              {
+                "kind": "circle",
+                "fill": {
+                  "colors": [
+                    "#FFFFFF"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.5,
+                "size": 0.9,
+                "mirror": false,
+                "opacity": 0.08
+              }
+            ],
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#D9DCDF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "center"
+          },
+          "notes": "Bisher schwarz mit feinen Schräglinien, S-Logo oben links und geprägter Nummer vorn; ein Platinum-Bild im neuen Design war nicht auffindbar, daher dunkles Anthrazit mit S-Relief angenommen.",
+          "sources": [
+            "https://www.sparkasse.de/pk/produkte/konten-und-karten/karten/kreditkarten/mastercard.html",
+            "https://www.bing.com/images/search?q=Sparkasse+Platinum+Kreditkarte+neues+Design+2026"
+          ]
+        },
+        {
+          "product": "Sparkasse Visa Card Standard",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.relief-metal",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.sparkasse.visa-standard",
+            "name": "Sparkasse Visa Card Standard",
+            "base": {
+              "colors": [
+                "#B9BDBF",
+                "#E6E8E8",
+                "#C3C6C5"
+              ],
+              "angle": 120.0
+            },
+            "shapes": [
+              {
+                "kind": "circle",
+                "fill": {
+                  "colors": [
+                    "#FFFFFF"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.5,
+                "size": 0.9,
+                "mirror": false,
+                "opacity": 0.18
+              }
+            ],
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#2B2E33",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "center"
+          },
+          "notes": "Neues Kreditkartendesign: Silber mit großem S als Prägerelief in der Mitte, Vorderseite reduziert, Daten hinten; Netzlogo oben rechts.",
+          "sources": [
+            "https://www.sparkasse.de/pk/produkte/konten-und-karten/karten/kreditkarten/visa.html",
+            "https://www.kms-team.com/en/news/new-design-for-sparkassen-card/",
+            "https://www.it-finanzmagazin.de/dsgv-stellt-neues-design-fuer-die-sparkassen-card-vor-247061/"
+          ]
+        },
+        {
+          "product": "Sparkasse Visa Card Gold",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.metal-gold",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.sparkasse.visa-gold",
+            "name": "Sparkasse Visa Card Gold",
+            "base": {
+              "colors": [
+                "#B8995A",
+                "#E3CF98",
+                "#A8884A"
+              ],
+              "angle": 120.0
+            },
+            "shapes": [
+              {
+                "kind": "circle",
+                "fill": {
+                  "colors": [
+                    "#FFFFFF"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.5,
+                "size": 0.9,
+                "mirror": false,
+                "opacity": 0.15
+              }
+            ],
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#3A2E12",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "center"
+          },
+          "notes": "Neues Design: Gold metallisch mit großem S-Relief mittig, Daten auf der Rückseite.",
+          "sources": [
+            "https://www.sparkasse.de/pk/produkte/konten-und-karten/karten/kreditkarten/visa.html",
+            "https://www.kms-team.com/en/news/new-design-for-sparkassen-card/",
+            "https://www.it-finanzmagazin.de/dsgv-stellt-neues-design-fuer-die-sparkassen-card-vor-247061/"
+          ]
+        },
+        {
+          "product": "Sparkasse Visa Card Platinum",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.metal-dark",
+          "generation": "current",
+          "confidence": "low",
+          "design": {
+            "id": "bank.sparkasse.visa-platinum",
+            "name": "Sparkasse Visa Card Platinum",
+            "base": {
+              "colors": [
+                "#232325",
+                "#3C3C40",
+                "#202022"
+              ],
+              "angle": 120.0
+            },
+            "shapes": [
+              {
+                "kind": "circle",
+                "fill": {
+                  "colors": [
+                    "#FFFFFF"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.5,
+                "size": 0.9,
+                "mirror": false,
+                "opacity": 0.08
+              }
+            ],
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#D9DCDF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "center"
+          },
+          "notes": "Bisher schwarz mit feinen Schräglinien, S-Logo oben links und geprägter Nummer vorn; ein Platinum-Bild im neuen Design war nicht auffindbar, daher dunkles Anthrazit mit S-Relief angenommen.",
+          "sources": [
+            "https://www.sparkasse.de/pk/produkte/konten-und-karten/karten/kreditkarten/visa.html",
+            "https://www.bing.com/images/search?q=Sparkasse+Platinum+Kreditkarte+neues+Design+2026"
+          ]
+        },
+        {
+          "product": "Sparkasse Mastercard Basis (Debit)",
+          "network": "debit_mastercard",
+          "kind": "debit",
+          "basedOn": "base.solid-color",
+          "generation": "current",
+          "confidence": "low",
+          "design": {
+            "id": "bank.sparkasse.mastercard-basis",
+            "name": "Sparkasse Mastercard Basis (Debit)",
+            "base": {
+              "colors": [
+                "#F01414",
+                "#D50000"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "center"
+          },
+          "notes": "Guthabenbasierte Karte; Gestaltung im neuen Design nicht belegt, rot wie die Sparkassen-Card angenommen.",
+          "sources": [
+            "https://www.sparkasse.de/pk/produkte/konten-und-karten/karten/kreditkarten/mastercard.html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vr",
+      "name": "Volksbanken Raiffeisenbanken",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "girocard (Debitkarte)",
+          "network": "girocard",
+          "kind": "debit",
+          "basedOn": "base.gradient-diagonal",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.vr.girocard",
+            "name": "girocard (Debitkarte)",
+            "base": {
+              "colors": [
+                "#4E9AD6",
+                "#BFE0F4",
+                "#EAF5FC"
+              ],
+              "angle": 150.0
+            },
+            "shapes": [],
+            "pattern": {
+              "kind": "waves",
+              "color": "#0066B3",
+              "opacity": 0.1,
+              "scale": 1.0
+            },
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#0A2A4A",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Hellblau-weißer Verlauf mit kräftigerem Blau oben links und feinen Wellenlinien, VR-Logo oben links; Name und IBAN vorn gedruckt. Co-Badge mit Visa Debit oder Debit Mastercard; einzelne Banken nutzen eigene Motive.",
+          "sources": [
+            "https://www.vr.de/privatkunden/produkte/konten-karten/girocard.html",
+            "https://www.vr.de/privatkunden/aktuelles/news/neue-girocard.html"
+          ]
+        },
+        {
+          "product": "Mastercard Gold (GoldCard)",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.guilloche-classic",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.vr.mastercard-gold",
+            "name": "Mastercard Gold (GoldCard)",
+            "base": {
+              "colors": [
+                "#B8963E",
+                "#E3CB86",
+                "#A9873A"
+              ],
+              "angle": 120.0
+            },
+            "shapes": [],
+            "pattern": {
+              "kind": "guilloche",
+              "color": "#FFFFFF",
+              "opacity": 0.14,
+              "scale": 1.0
+            },
+            "finish": "metallic",
+            "textStyle": "embossed",
+            "textColor": "#3A2E12",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Gold mit feinen geschwungenen Linien (Guilloche-artig), VR-Logo oben links, geprägte Nummer vorn, Mastercard unten rechts.",
+          "sources": [
+            "https://www.bing.com/images/search?q=Volksbank+Mastercard+Classic+Gold+Platinum+Kreditkarte+VR"
+          ]
+        },
+        {
+          "product": "Visa Gold",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.guilloche-classic",
+          "generation": "current",
+          "confidence": "low",
+          "design": {
+            "id": "bank.vr.visa-gold",
+            "name": "Visa Gold",
+            "base": {
+              "colors": [
+                "#B8963E",
+                "#E3CB86",
+                "#A9873A"
+              ],
+              "angle": 120.0
+            },
+            "shapes": [],
+            "pattern": {
+              "kind": "guilloche",
+              "color": "#FFFFFF",
+              "opacity": 0.14,
+              "scale": 1.0
+            },
+            "finish": "metallic",
+            "textStyle": "embossed",
+            "textColor": "#3A2E12",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Wie die GoldCard, mit Visa-Logo; Ausgabe je nach Bank.",
+          "sources": [
+            "https://www.bing.com/images/search?q=Volksbank+Mastercard+Classic+Gold+Platinum+Kreditkarte+VR"
+          ]
+        },
+        {
+          "product": "Mastercard Classic (ClassicCard)",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.curve-two-tone",
+          "generation": "current",
+          "confidence": "low",
+          "design": {
+            "id": "bank.vr.mastercard-classic",
+            "name": "Mastercard Classic (ClassicCard)",
+            "base": {
+              "colors": [
+                "#005CA9",
+                "#003D7A"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [
+              {
+                "kind": "curve",
+                "fill": {
+                  "colors": [
+                    "#3D8FD6",
+                    "#0066B3"
+                  ],
+                  "angle": 135.0
+                },
+                "position": 0.62,
+                "size": 0.38,
+                "mirror": false,
+                "opacity": 0.8
+              }
+            ],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Blau in VR-Hausfarbe mit hellerer Kurve; Gestaltung nur aus älteren Abbildungen bekannt und je Bank verschieden.",
+          "sources": [
+            "https://www.bing.com/images/search?q=Volksbank+Mastercard+Classic+Gold+Platinum+Kreditkarte+VR"
+          ]
+        },
+        {
+          "product": "Mastercard Platinum",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.metal-dark",
+          "generation": "current",
+          "confidence": "low",
+          "design": {
+            "id": "bank.vr.mastercard-platinum",
+            "name": "Mastercard Platinum",
+            "base": {
+              "colors": [
+                "#2A2C30",
+                "#45484D",
+                "#26282B"
+              ],
+              "angle": 120.0
+            },
+            "shapes": [],
+            "finish": "metallic",
+            "textStyle": "embossed",
+            "textColor": "#E0E2E4",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Dunkles Anthrazit, VR-Logo oben links; Farbe geschätzt.",
+          "sources": [
+            "https://www.bing.com/images/search?q=Volksbank+Mastercard+Classic+Gold+Platinum+Kreditkarte+VR"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deutsche-bank",
+      "name": "Deutsche Bank",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "Deutsche Bank Card (Debitkarte, Design 2025)",
+          "network": "girocard",
+          "kind": "debit",
+          "basedOn": "base.vertical-minimal",
+          "generation": "current",
+          "confidence": "low",
+          "design": {
+            "id": "bank.deutsche-bank.deutsche-bank-card",
+            "name": "Deutsche Bank Card (Debitkarte, Design 2025)",
+            "base": {
+              "colors": [
+                "#0018A8",
+                "#00105E"
+              ],
+              "angle": 160.0
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Überarbeitetes Design 2025 (Dateiname DB_Cards_2025, Co-Badge girocard + Debit Mastercard): ohne Unterschriftsfeld, mit Kerbe; Abbildungen zeigen eine dunkelblaue Karte mit Logo oben. Hochformat und Nummer hinten nicht sicher belegt.",
+          "sources": [
+            "https://www.deutsche-bank.de/pk/konto-und-karte/bankgeschaefte-erledigen/deutsche-bank-card.html",
+            "https://www.deutsche-bank.de/pk/service-und-kontakt/services/fragen-antworten/konto-und-debitkarten/ich-habe-eine-deutsche-bank-kontokarte-im-neuen-design-erhalten_-was-hat-es-damit-auf-sich.html",
+            "https://www.bing.com/images/search?q=%22Deutsche+Bank+Card%22+2025+girocard+Mastercard+Debit+neues+Design"
+          ]
+        },
+        {
+          "product": "Deutsche Bank Card (Debitkarte), bisheriges Design",
+          "network": "girocard",
+          "kind": "debit",
+          "basedOn": "base.gradient-diagonal",
+          "generation": "previous",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.deutsche-bank.deutsche-bank-card-alt",
+            "name": "Deutsche Bank Card (Debitkarte), bisheriges Design",
+            "base": {
+              "colors": [
+                "#E3EEF8",
+                "#9CC3E6",
+                "#4F8FCC"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [
+              {
+                "kind": "band",
+                "fill": {
+                  "colors": [
+                    "#1F5FB0",
+                    "#0B3F8A"
+                  ],
+                  "angle": 90.0
+                },
+                "position": 0.48,
+                "size": 0.22,
+                "mirror": false,
+                "opacity": 0.6
+              }
+            ],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#1A2B4A",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Hellblauer Verlauf mit großem räumlichem Logo-Würfel in der Mitte, Name und IBAN vorn gedruckt.",
+          "sources": [
+            "https://www.bing.com/images/search?q=%22Deutsche+Bank+Card%22+2025+girocard+Mastercard+Debit+neues+Design"
+          ]
+        },
+        {
+          "product": "Deutsche Bank Kreditkarte (Standard)",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.gradient-diagonal",
+          "generation": "current",
+          "confidence": "low",
+          "design": {
+            "id": "bank.deutsche-bank.kreditkarte",
+            "name": "Deutsche Bank Kreditkarte (Standard)",
+            "base": {
+              "colors": [
+                "#4A86C8",
+                "#1D5AA6",
+                "#0B3F8A"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [
+              {
+                "kind": "band",
+                "fill": {
+                  "colors": [
+                    "#FFFFFF"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.5,
+                "size": 0.22,
+                "mirror": false,
+                "opacity": 0.15
+              }
+            ],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Blauer Verlauf mit großem räumlichem Logo als Relief mittig, geprägte Nummer vorn.",
+          "sources": [
+            "https://www.bing.com/images/search?q=Deutsche+Bank+Kreditkarte+Gold+Platinum+Standard+Mastercard"
+          ]
+        },
+        {
+          "product": "Deutsche Bank Kreditkarte Gold",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.metal-gold",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.deutsche-bank.kreditkarte-gold",
+            "name": "Deutsche Bank Kreditkarte Gold",
+            "base": {
+              "colors": [
+                "#9C7A3C",
+                "#E2C77E",
+                "#B48E46"
+              ],
+              "angle": 120.0
+            },
+            "shapes": [
+              {
+                "kind": "band",
+                "fill": {
+                  "colors": [
+                    "#FFFFFF"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.5,
+                "size": 0.22,
+                "mirror": false,
+                "opacity": 0.18
+              }
+            ],
+            "finish": "metallic",
+            "textStyle": "embossed",
+            "textColor": "#2E230C",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Gold metallisch mit großem räumlichem Logo-Relief in der Mitte, geprägte Nummer vorn, Mastercard unten rechts.",
+          "sources": [
+            "https://www.bing.com/images/search?q=Deutsche+Bank+Kreditkarte+Gold+Platinum+Standard+Mastercard"
+          ]
+        },
+        {
+          "product": "Deutsche Bank Kreditkarte Platinum",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.metal-silver",
+          "generation": "current",
+          "confidence": "low",
+          "design": {
+            "id": "bank.deutsche-bank.kreditkarte-platinum",
+            "name": "Deutsche Bank Kreditkarte Platinum",
+            "base": {
+              "colors": [
+                "#8F969C",
+                "#D5D9DC",
+                "#8A9096"
+              ],
+              "angle": 120.0
+            },
+            "shapes": [
+              {
+                "kind": "band",
+                "fill": {
+                  "colors": [
+                    "#FFFFFF"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.5,
+                "size": 0.22,
+                "mirror": false,
+                "opacity": 0.15
+              }
+            ],
+            "finish": "metallic",
+            "textStyle": "embossed",
+            "textColor": "#1F2327",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Silbergrau metallisch mit Logo-Relief; Farbton geschätzt.",
+          "sources": [
+            "https://www.bing.com/images/search?q=Deutsche+Bank+Kreditkarte+Gold+Platinum+Standard+Mastercard"
+          ]
+        },
+        {
+          "product": "Lufthansa Miles & More Credit Card Blue",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.solid-color",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.deutsche-bank.miles-and-more-blue",
+            "name": "Lufthansa Miles & More Credit Card Blue",
+            "base": {
+              "colors": [
+                "#05164D",
+                "#0A2265"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Seit 01.10.2025 von der Deutschen Bank (vorher DKB). Lufthansa-Dunkelblau, schlicht, Kranich-Logo oben links (nicht nachgezeichnet), Mastercard unten rechts.",
+          "sources": [
+            "https://www.db.com/news/detail/20250917-neue-partnerschaft-bringt-bessere-leistungen-lufthansa-miles-and-more-credit-card-wechselt-zur-deutschen-bank?language_id=3",
+            "https://www.miles-and-more.com/de/de/program/credit-cards/deutsche-bank.html",
+            "https://reisetopia.de/news/miles-more-kreditkarte-erste-details/",
+            "https://www.bing.com/images/search?q=Lufthansa+Miles+%26+More+Credit+Card+Deutsche+Bank+Blue+Gold+2025"
+          ]
+        },
+        {
+          "product": "Lufthansa Miles & More Credit Card Gold",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.metal-gold",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.deutsche-bank.miles-and-more-gold",
+            "name": "Lufthansa Miles & More Credit Card Gold",
+            "base": {
+              "colors": [
+                "#C9AE6E",
+                "#DCC48C",
+                "#B9995A"
+              ],
+              "angle": 120.0
+            },
+            "shapes": [],
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#05164D",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Mattes Lufthansa-Gold, schlicht, Logo oben links; Name vorn gedruckt.",
+          "sources": [
+            "https://www.db.com/news/detail/20250917-neue-partnerschaft-bringt-bessere-leistungen-lufthansa-miles-and-more-credit-card-wechselt-zur-deutschen-bank?language_id=3",
+            "https://www.miles-and-more.com/de/de/program/credit-cards/deutsche-bank.html",
+            "https://reisetopia.de/news/miles-more-kreditkarte-erste-details/",
+            "https://www.bing.com/images/search?q=Lufthansa+Miles+%26+More+Credit+Card+Deutsche+Bank+Blue+Gold+2025"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "commerzbank",
+      "name": "Commerzbank",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "Commerzbank Debitkarte (girocard / Debit Mastercard)",
+          "network": "girocard",
+          "kind": "debit",
+          "basedOn": "base.relief-metal",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.commerzbank.debitkarte",
+            "name": "Commerzbank Debitkarte (girocard / Debit Mastercard)",
+            "base": {
+              "colors": [
+                "#B4B8BB",
+                "#DADCDD",
+                "#A9ADB0"
+              ],
+              "angle": 120.0
+            },
+            "shapes": [
+              {
+                "kind": "diagonal",
+                "fill": {
+                  "colors": [
+                    "#FFFFFF"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.55,
+                "size": 0.35,
+                "mirror": false,
+                "opacity": 0.22
+              }
+            ],
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#2B2E33",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Silbergrau mit großem, hellerem Band-Logo als Tonrelief rechts der Mitte; Schriftzug oben links, Daten vorn flach gedruckt.",
+          "sources": [
+            "https://www.commerzbank.de/konzern/newsroom/pressemitteilungen/partnerschaft-visa.html",
+            "https://www.finanztip.de/daily/von-mastercard-zu-visa-was-commerzbank-kunden-beachten-muessen/",
+            "https://www.bing.com/images/search?q=Commerzbank+Kreditkarte+Debitkarte+neues+Design",
+            "https://www.bing.com/images/search?q=Commerzbank+Debitkarte+Mastercard+Girocard+Karte"
+          ]
+        },
+        {
+          "product": "Commerzbank Visa Debitkarte (ab 2026)",
+          "network": "visa_debit",
+          "kind": "debit",
+          "basedOn": "base.relief-metal",
+          "generation": "current",
+          "confidence": "low",
+          "design": {
+            "id": "bank.commerzbank.visa-debit",
+            "name": "Commerzbank Visa Debitkarte (ab 2026)",
+            "base": {
+              "colors": [
+                "#0F4F55",
+                "#0A3A40"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [
+              {
+                "kind": "diagonal",
+                "fill": {
+                  "colors": [
+                    "#FFFFFF"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.55,
+                "size": 0.35,
+                "mirror": false,
+                "opacity": 0.1
+              }
+            ],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Umstellung von Mastercard auf Visa ab 2026; Pressebild zeigt dunkles Petrol mit großem Band-Relief und Visa unten rechts.",
+          "sources": [
+            "https://www.commerzbank.de/konzern/newsroom/pressemitteilungen/partnerschaft-visa.html",
+            "https://www.finanztip.de/daily/von-mastercard-zu-visa-was-commerzbank-kunden-beachten-muessen/",
+            "https://www.bing.com/images/search?q=Commerzbank+Kreditkarte+Debitkarte+neues+Design",
+            "https://www.bing.com/images/search?q=Commerzbank+Visa+Debitkarte+Kreditkarte+2026+neue+Karte"
+          ]
+        },
+        {
+          "product": "Commerzbank Young Visa",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.relief-metal",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.commerzbank.young-visa",
+            "name": "Commerzbank Young Visa",
+            "base": {
+              "colors": [
+                "#13575D",
+                "#0B3D42"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [
+              {
+                "kind": "diagonal",
+                "fill": {
+                  "colors": [
+                    "#FFFFFF"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.55,
+                "size": 0.35,
+                "mirror": false,
+                "opacity": 0.1
+              }
+            ],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Dunkles Petrol mit großem, etwas hellerem Band-Logo als Relief, Visa unten rechts.",
+          "sources": [
+            "https://www.commerzbank.de/konzern/newsroom/pressemitteilungen/partnerschaft-visa.html",
+            "https://www.finanztip.de/daily/von-mastercard-zu-visa-was-commerzbank-kunden-beachten-muessen/",
+            "https://www.bing.com/images/search?q=Commerzbank+Kreditkarte+Debitkarte+neues+Design"
+          ]
+        },
+        {
+          "product": "Commerzbank Classic Kreditkarte",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.relief-metal",
+          "generation": "current",
+          "confidence": "low",
+          "design": {
+            "id": "bank.commerzbank.classic-kreditkarte",
+            "name": "Commerzbank Classic Kreditkarte",
+            "base": {
+              "colors": [
+                "#B4B8BB",
+                "#DADCDD",
+                "#A9ADB0"
+              ],
+              "angle": 120.0
+            },
+            "shapes": [
+              {
+                "kind": "diagonal",
+                "fill": {
+                  "colors": [
+                    "#FFFFFF"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.55,
+                "size": 0.35,
+                "mirror": false,
+                "opacity": 0.22
+              }
+            ],
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#2B2E33",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Silbergrau mit Band-Relief wie die Debitkarte; laut Commerzbank wird das Mastercard-Angebot schrittweise durch Visa ersetzt.",
+          "sources": [
+            "https://www.commerzbank.de/konzern/newsroom/pressemitteilungen/partnerschaft-visa.html",
+            "https://www.finanztip.de/daily/von-mastercard-zu-visa-was-commerzbank-kunden-beachten-muessen/",
+            "https://www.bing.com/images/search?q=Commerzbank+Kreditkarte+Debitkarte+neues+Design"
+          ]
+        },
+        {
+          "product": "Commerzbank GoldKreditkarte",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.metal-gold",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.commerzbank.gold-kreditkarte",
+            "name": "Commerzbank GoldKreditkarte",
+            "base": {
+              "colors": [
+                "#A88A52",
+                "#D9C28D",
+                "#B39457"
+              ],
+              "angle": 120.0
+            },
+            "shapes": [
+              {
+                "kind": "diagonal",
+                "fill": {
+                  "colors": [
+                    "#FFFFFF"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.55,
+                "size": 0.35,
+                "mirror": false,
+                "opacity": 0.18
+              }
+            ],
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#3A2E12",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Gold metallisch mit großem, hellerem Band-Logo als Relief rechts; Chip links, Netzlogo unten rechts.",
+          "sources": [
+            "https://www.commerzbank.de/konzern/newsroom/pressemitteilungen/partnerschaft-visa.html",
+            "https://www.finanztip.de/daily/von-mastercard-zu-visa-was-commerzbank-kunden-beachten-muessen/",
+            "https://www.bing.com/images/search?q=Commerzbank+Kreditkarte+Debitkarte+neues+Design"
+          ]
+        },
+        {
+          "product": "Commerzbank PremiumKreditkarte",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.metal-dark",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.commerzbank.premium-kreditkarte",
+            "name": "Commerzbank PremiumKreditkarte",
+            "base": {
+              "colors": [
+                "#1E1F21",
+                "#33353A",
+                "#1A1B1D"
+              ],
+              "angle": 120.0
+            },
+            "shapes": [
+              {
+                "kind": "diagonal",
+                "fill": {
+                  "colors": [
+                    "#FFFFFF"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.55,
+                "size": 0.35,
+                "mirror": false,
+                "opacity": 0.08
+              }
+            ],
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#D9DCDF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Fast schwarz mit dunkelgrauem Band-Logo als Relief, sehr zurückhaltend.",
+          "sources": [
+            "https://www.commerzbank.de/konzern/newsroom/pressemitteilungen/partnerschaft-visa.html",
+            "https://www.finanztip.de/daily/von-mastercard-zu-visa-was-commerzbank-kunden-beachten-muessen/",
+            "https://www.bing.com/images/search?q=Commerzbank+Kreditkarte+Debitkarte+neues+Design"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "postbank",
+      "name": "Postbank",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "Postbank Visa Card (Kreditkarte)",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.diagonal-split",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.postbank.visa-card",
+            "name": "Postbank Visa Card (Kreditkarte)",
+            "base": {
+              "colors": [
+                "#0B3C9C",
+                "#1554C0",
+                "#0A2F80"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [
+              {
+                "kind": "diagonal",
+                "fill": {
+                  "colors": [
+                    "#3C7DDB",
+                    "#1E5BBF"
+                  ],
+                  "angle": 135.0
+                },
+                "position": 0.45,
+                "size": 0.3,
+                "mirror": false,
+                "opacity": 0.55
+              },
+              {
+                "kind": "diagonal",
+                "fill": {
+                  "colors": [
+                    "#5A97E8",
+                    "#2F6FD0"
+                  ],
+                  "angle": 135.0
+                },
+                "position": 0.58,
+                "size": 0.12,
+                "mirror": false,
+                "opacity": 0.4
+              }
+            ],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topRight"
+          },
+          "notes": "Kräftiges Blau mit hellblauen schrägen Bändern in der Mitte, gelbes Feld mit Postbank-Logo oben rechts; geprägte Nummer vorn.",
+          "sources": [
+            "https://www.bing.com/images/search?q=Postbank+Visa+Card+Debitkarte+Kreditkarte",
+            "https://kreditkarten.com/wp-content/uploads/2023/01/postbank-visa-card-prepaid.jpg"
+          ]
+        },
+        {
+          "product": "Postbank Visa Card Prepaid",
+          "network": "visa",
+          "kind": "prepaid",
+          "basedOn": "base.diagonal-split",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.postbank.visa-card-prepaid",
+            "name": "Postbank Visa Card Prepaid",
+            "base": {
+              "colors": [
+                "#0B3C9C",
+                "#1554C0",
+                "#0A2F80"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [
+              {
+                "kind": "diagonal",
+                "fill": {
+                  "colors": [
+                    "#3C7DDB",
+                    "#1E5BBF"
+                  ],
+                  "angle": 135.0
+                },
+                "position": 0.45,
+                "size": 0.3,
+                "mirror": false,
+                "opacity": 0.55
+              },
+              {
+                "kind": "diagonal",
+                "fill": {
+                  "colors": [
+                    "#5A97E8",
+                    "#2F6FD0"
+                  ],
+                  "angle": 135.0
+                },
+                "position": 0.58,
+                "size": 0.12,
+                "mirror": false,
+                "opacity": 0.4
+              }
+            ],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topRight"
+          },
+          "notes": "Gleiches Design wie die Visa Card, Aufdruck PREPAID.",
+          "sources": [
+            "https://www.bing.com/images/search?q=Postbank+Visa+Card+Debitkarte+Kreditkarte",
+            "https://kreditkarten.com/wp-content/uploads/2023/01/postbank-visa-card-prepaid.jpg"
+          ]
+        },
+        {
+          "product": "Postbank Visa Card Gold",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.diagonal-split",
+          "generation": "current",
+          "confidence": "low",
+          "design": {
+            "id": "bank.postbank.visa-card-gold",
+            "name": "Postbank Visa Card Gold",
+            "base": {
+              "colors": [
+                "#B08D45",
+                "#DCC082",
+                "#A98640"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [
+              {
+                "kind": "diagonal",
+                "fill": {
+                  "colors": [
+                    "#FFFFFF"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.45,
+                "size": 0.3,
+                "mirror": false,
+                "opacity": 0.2
+              }
+            ],
+            "finish": "metallic",
+            "textStyle": "embossed",
+            "textColor": "#2E230C",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topRight"
+          },
+          "notes": "Gold mit hellen schrägen Bändern und gelbem Logofeld oben rechts.",
+          "sources": [
+            "https://www.bing.com/images/search?q=Postbank+Visa+Card+Debitkarte+Kreditkarte",
+            "https://kreditkarten.com/wp-content/uploads/2023/01/postbank-visa-card-prepaid.jpg"
+          ]
+        },
+        {
+          "product": "Postbank Card (Debitkarte, girocard + Visa Debit)",
+          "network": "girocard",
+          "kind": "debit",
+          "basedOn": "base.diagonal-split",
+          "generation": "current",
+          "confidence": "low",
+          "design": {
+            "id": "bank.postbank.card",
+            "name": "Postbank Card (Debitkarte, girocard + Visa Debit)",
+            "base": {
+              "colors": [
+                "#0B3C9C",
+                "#1554C0",
+                "#0A2F80"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [
+              {
+                "kind": "diagonal",
+                "fill": {
+                  "colors": [
+                    "#3C7DDB",
+                    "#1E5BBF"
+                  ],
+                  "angle": 135.0
+                },
+                "position": 0.45,
+                "size": 0.3,
+                "mirror": false,
+                "opacity": 0.55
+              },
+              {
+                "kind": "diagonal",
+                "fill": {
+                  "colors": [
+                    "#5A97E8",
+                    "#2F6FD0"
+                  ],
+                  "angle": 135.0
+                },
+                "position": 0.58,
+                "size": 0.12,
+                "mirror": false,
+                "opacity": 0.4
+              }
+            ],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topRight"
+          },
+          "notes": "Blau mit gelbem Logofeld oben rechts wie die Kreditkarten; Bänder und Ausgabeform je nach Generation verschieden.",
+          "sources": [
+            "https://www.bing.com/images/search?q=Postbank+Visa+Card+Debitkarte+Kreditkarte",
+            "https://kreditkarten.com/wp-content/uploads/2023/01/postbank-visa-card-prepaid.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hvb",
+      "name": "HypoVereinsbank (UniCredit)",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "HVB Mastercard (Standard)",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.chevron-band",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.hvb.mastercard",
+            "name": "HVB Mastercard (Standard)",
+            "base": {
+              "colors": [
+                "#C1121F",
+                "#9E0F1A"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [
+              {
+                "kind": "diagonal",
+                "fill": {
+                  "colors": [
+                    "#FFFFFF",
+                    "#F3C6CB"
+                  ],
+                  "angle": 135.0
+                },
+                "position": 0.18,
+                "size": 0.14,
+                "mirror": false,
+                "opacity": 0.9
+              },
+              {
+                "kind": "diagonal",
+                "fill": {
+                  "colors": [
+                    "#F7D7DA",
+                    "#E59AA2"
+                  ],
+                  "angle": 135.0
+                },
+                "position": 0.32,
+                "size": 0.08,
+                "mirror": true,
+                "opacity": 0.6
+              }
+            ],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topRight"
+          },
+          "notes": "Neues Design: tiefes UniCredit-Rot, links weiß-rosa Winkelbänder (Pfeilform), UniCredit-Logo oben rechts, Mastercard unten rechts.",
+          "sources": [
+            "https://www.bing.com/images/search?q=HypoVereinsbank+Kreditkarte+Gold+Platinum+Visa+Mastercard",
+            "https://www.hypovereinsbank.de/content/dam/hypovereinsbank/privatkunden/image/karten/.HVB-Tabelle-Mastercards-628/HVB-Tabelle-Mastercards-628-2x.webp"
+          ]
+        },
+        {
+          "product": "HVB Mastercard Gold",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.chevron-band",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.hvb.mastercard-gold",
+            "name": "HVB Mastercard Gold",
+            "base": {
+              "colors": [
+                "#B3111F",
+                "#8E0D18"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [
+              {
+                "kind": "diagonal",
+                "fill": {
+                  "colors": [
+                    "#E8D6B0",
+                    "#C9A86A"
+                  ],
+                  "angle": 135.0
+                },
+                "position": 0.18,
+                "size": 0.14,
+                "mirror": false,
+                "opacity": 0.95
+              },
+              {
+                "kind": "diagonal",
+                "fill": {
+                  "colors": [
+                    "#D9C08E",
+                    "#B8955A"
+                  ],
+                  "angle": 135.0
+                },
+                "position": 0.32,
+                "size": 0.08,
+                "mirror": true,
+                "opacity": 0.6
+              }
+            ],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topRight"
+          },
+          "notes": "Neues Design: tiefes Rot mit goldbeigen Winkelbändern links, Logo oben rechts.",
+          "sources": [
+            "https://www.bing.com/images/search?q=HypoVereinsbank+Kreditkarte+Gold+Platinum+Visa+Mastercard",
+            "https://www.hypovereinsbank.de/content/dam/hypovereinsbank/privatkunden/image/karten/.HVB-Tabelle-Mastercards-628/HVB-Tabelle-Mastercards-628-2x.webp"
+          ]
+        },
+        {
+          "product": "HVB Visa Debitkarte",
+          "network": "visa_debit",
+          "kind": "debit",
+          "basedOn": "base.chevron-band",
+          "generation": "current",
+          "confidence": "low",
+          "design": {
+            "id": "bank.hvb.visa-debit",
+            "name": "HVB Visa Debitkarte",
+            "base": {
+              "colors": [
+                "#C1121F",
+                "#9E0F1A"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [
+              {
+                "kind": "diagonal",
+                "fill": {
+                  "colors": [
+                    "#FFFFFF",
+                    "#F3C6CB"
+                  ],
+                  "angle": 135.0
+                },
+                "position": 0.18,
+                "size": 0.14,
+                "mirror": false,
+                "opacity": 0.9
+              }
+            ],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topRight"
+          },
+          "notes": "Übernahme des roten UniCredit-Designs angenommen; ältere Karten sind weiß-silbern mit rotem HVB-Logo oben links.",
+          "sources": [
+            "https://www.bing.com/images/search?q=HypoVereinsbank+Kreditkarte+Gold+Platinum+Visa+Mastercard",
+            "https://www.hypovereinsbank.de/content/dam/hypovereinsbank/privatkunden/image/karten/.HVB-Tabelle-Mastercards-628/HVB-Tabelle-Mastercards-628-2x.webp"
+          ]
+        },
+        {
+          "product": "HVB Mastercard, bisheriges Design",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.metal-silver",
+          "generation": "previous",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.hvb.mastercard-alt",
+            "name": "HVB Mastercard, bisheriges Design",
+            "base": {
+              "colors": [
+                "#A9AEB2",
+                "#E3E5E6",
+                "#B5B9BC"
+              ],
+              "angle": 120.0
+            },
+            "shapes": [
+              {
+                "kind": "diagonal",
+                "fill": {
+                  "colors": [
+                    "#FFFFFF"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.35,
+                "size": 0.3,
+                "mirror": false,
+                "opacity": 0.25
+              }
+            ],
+            "finish": "metallic",
+            "textStyle": "embossed",
+            "textColor": "#2B2E33",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Silbergrau mit hellen Schrägflächen, rotes HVB-Logo oben links, geprägte Nummer vorn.",
+          "sources": [
+            "https://www.bing.com/images/search?q=HypoVereinsbank+Kreditkarte+Gold+Platinum+Visa+Mastercard",
+            "https://www.hypovereinsbank.de/content/dam/hypovereinsbank/privatkunden/image/karten/.HVB-Tabelle-Mastercards-628/HVB-Tabelle-Mastercards-628-2x.webp"
+          ]
+        },
+        {
+          "product": "HVB Mastercard Gold, bisheriges Design",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.metal-gold",
+          "generation": "previous",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.hvb.mastercard-gold-alt",
+            "name": "HVB Mastercard Gold, bisheriges Design",
+            "base": {
+              "colors": [
+                "#B7A57E",
+                "#DCD0B0",
+                "#A8966C"
+              ],
+              "angle": 120.0
+            },
+            "shapes": [
+              {
+                "kind": "diagonal",
+                "fill": {
+                  "colors": [
+                    "#FFFFFF"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.35,
+                "size": 0.3,
+                "mirror": false,
+                "opacity": 0.2
+              }
+            ],
+            "finish": "metallic",
+            "textStyle": "embossed",
+            "textColor": "#2E2610",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Hellgold/Beige mit hellen Schrägflächen, rotes HVB-Logo oben links.",
+          "sources": [
+            "https://www.bing.com/images/search?q=HypoVereinsbank+Kreditkarte+Gold+Platinum+Visa+Mastercard",
+            "https://www.hypovereinsbank.de/content/dam/hypovereinsbank/privatkunden/image/karten/.HVB-Tabelle-Mastercards-628/HVB-Tabelle-Mastercards-628-2x.webp"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ing",
+      "name": "ING Deutschland",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "ING Visa Debitkarte",
+          "network": "visa_debit",
+          "kind": "debit",
+          "basedOn": "base.vertical-minimal",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.ing.visa-debit",
+            "name": "ING Visa Debitkarte",
+            "base": {
+              "colors": [
+                "#FF6200",
+                "#F25700"
+              ],
+              "angle": 160.0
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Neues Design: Hochformat, flächiges ING-Orange, Logo oben links, Visa unten rechts, Kerbe am Rand; Daten auf der Rückseite.",
+          "sources": [
+            "https://www.ing.de/hilfe/zahlungsverkehr/karten/farbwechsel/",
+            "https://www.mobiflip.de/ing-deutschland-visa-debit-und-girocard-erhalten-neues-design/",
+            "https://www.bing.com/images/search?q=ING+Visa+Debitkarte+orange+neues+Design+2026"
+          ]
+        },
+        {
+          "product": "ING girocard",
+          "network": "girocard",
+          "kind": "debit",
+          "basedOn": "base.vertical-minimal",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.ing.girocard",
+            "name": "ING girocard",
+            "base": {
+              "colors": [
+                "#A9D8F2",
+                "#8CC8EB"
+              ],
+              "angle": 160.0
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#0A2A4A",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Neues Design: Hellblau zur Unterscheidung von der orangen Visa Debit, sonst gleicher Aufbau.",
+          "sources": [
+            "https://www.ing.de/hilfe/zahlungsverkehr/karten/farbwechsel/",
+            "https://www.mobiflip.de/ing-deutschland-visa-debit-und-girocard-erhalten-neues-design/",
+            "https://www.bing.com/images/search?q=ING+Visa+Debitkarte+orange+neues+Design+2026"
+          ]
+        },
+        {
+          "product": "ING Visa Debitkarte, bisheriges Design",
+          "network": "visa_debit",
+          "kind": "debit",
+          "basedOn": "base.solid-color",
+          "generation": "previous",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.ing.visa-debit-alt",
+            "name": "ING Visa Debitkarte, bisheriges Design",
+            "base": {
+              "colors": [
+                "#FF6A00",
+                "#F05A00"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Querformat, Orange mit Löwen-Logo oben links und Nummer vorn.",
+          "sources": [
+            "https://www.ing.de/hilfe/zahlungsverkehr/karten/farbwechsel/",
+            "https://www.mobiflip.de/ing-deutschland-visa-debit-und-girocard-erhalten-neues-design/",
+            "https://www.bing.com/images/search?q=ING+Visa+Debitkarte+orange+neues+Design+2026"
+          ]
+        },
+        {
+          "product": "ING Visa Card (Kreditkarte)",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.vertical-minimal",
+          "generation": "current",
+          "confidence": "low",
+          "design": {
+            "id": "bank.ing.visa-card",
+            "name": "ING Visa Card (Kreditkarte)",
+            "base": {
+              "colors": [
+                "#FF6200",
+                "#E85600"
+              ],
+              "angle": 160.0
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Gestaltung der Kreditkarte nicht gesondert belegt; orange wie die Debitkarte angenommen.",
+          "sources": [
+            "https://www.ing.de/hilfe/zahlungsverkehr/karten/farbwechsel/",
+            "https://www.mobiflip.de/ing-deutschland-visa-debit-und-girocard-erhalten-neues-design/",
+            "https://www.bing.com/images/search?q=ING+Visa+Debitkarte+orange+neues+Design+2026"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dkb",
+      "name": "DKB – Deutsche Kreditbank",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "DKB Visa Debitkarte",
+          "network": "visa_debit",
+          "kind": "debit",
+          "basedOn": "base.vertical-gradient",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.dkb.visa-debit",
+            "name": "DKB Visa Debitkarte",
+            "base": {
+              "colors": [
+                "#3EC6E0",
+                "#1A9CE6",
+                "#0B6FCB"
+              ],
+              "angle": 160.0
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Hochformat, Verlauf von Türkis oben links zu kräftigem Blau unten rechts, DKB-Logo oben, Visa unten rechts, Daten hinten.",
+          "sources": [
+            "https://www.dkb.de/privatkunden/karten/debitkarte",
+            "https://www.dkb.de/privatkunden/karten",
+            "https://www.bing.com/images/search?q=DKB+Visa+Debitkarte+neues+Design"
+          ]
+        },
+        {
+          "product": "DKB Visa Kreditkarte",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.vertical-gradient",
+          "generation": "current",
+          "confidence": "low",
+          "design": {
+            "id": "bank.dkb.visa-kreditkarte",
+            "name": "DKB Visa Kreditkarte",
+            "base": {
+              "colors": [
+                "#2FB4DE",
+                "#148DEA",
+                "#0A5CB8"
+              ],
+              "angle": 160.0
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Gleiches Hochformat-Design wie die Debitkarte mit Aufdruck Credit; Farbunterschied nicht belegt.",
+          "sources": [
+            "https://www.dkb.de/privatkunden/karten/debitkarte",
+            "https://www.dkb.de/privatkunden/karten",
+            "https://www.bing.com/images/search?q=DKB+Visa+Debitkarte+neues+Design",
+            "https://www.dkb.de/kreditkarte"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "comdirect",
+      "name": "comdirect (Commerzbank)",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "comdirect Visa-Debitkarte",
+          "network": "visa_debit",
+          "kind": "debit",
+          "basedOn": "base.vertical-arc",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.comdirect.visa-debit",
+            "name": "comdirect Visa-Debitkarte",
+            "base": {
+              "colors": [
+                "#FFF200"
+              ],
+              "angle": 0.0
+            },
+            "shapes": [
+              {
+                "kind": "circle",
+                "fill": {
+                  "colors": [
+                    "#000000"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.18,
+                "size": 1.3,
+                "mirror": false,
+                "opacity": 0.06
+              }
+            ],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#1A1A1A",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Hochformat, Signalgelb mit großem, nur leicht dunklerem c-Bogen unten links; Logo oben links, Name vorn gedruckt, Nummer hinten.",
+          "sources": [
+            "https://www.bing.com/images/search?q=comdirect+Visa-Debitkarte+Karte+Design",
+            "https://www.planetbackpack.de/wp-content/uploads/2021/03/comdirect-karten-trio.jpg"
+          ]
+        },
+        {
+          "product": "comdirect Visa-Kreditkarte",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.vertical-arc",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.comdirect.visa-kreditkarte",
+            "name": "comdirect Visa-Kreditkarte",
+            "base": {
+              "colors": [
+                "#141414"
+              ],
+              "angle": 0.0
+            },
+            "shapes": [
+              {
+                "kind": "circle",
+                "fill": {
+                  "colors": [
+                    "#FFFFFF"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.18,
+                "size": 1.3,
+                "mirror": false,
+                "opacity": 0.1
+              }
+            ],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Hochformat, Schwarz mit dunkelgrauem c-Bogen, weiße Schrift.",
+          "sources": [
+            "https://www.bing.com/images/search?q=comdirect+Visa-Debitkarte+Karte+Design",
+            "https://www.planetbackpack.de/wp-content/uploads/2021/03/comdirect-karten-trio.jpg"
+          ]
+        },
+        {
+          "product": "comdirect girocard",
+          "network": "girocard",
+          "kind": "debit",
+          "basedOn": "base.vertical-arc",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.comdirect.girocard",
+            "name": "comdirect girocard",
+            "base": {
+              "colors": [
+                "#8BE04A",
+                "#2FD08A",
+                "#16BFC4"
+              ],
+              "angle": 45.0
+            },
+            "shapes": [
+              {
+                "kind": "circle",
+                "fill": {
+                  "colors": [
+                    "#FFFFFF"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.18,
+                "size": 1.3,
+                "mirror": false,
+                "opacity": 0.12
+              }
+            ],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#0F2A2A",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Hochformat, Verlauf von Hellgrün unten links zu Türkis oben rechts mit c-Bogen.",
+          "sources": [
+            "https://www.bing.com/images/search?q=comdirect+Visa-Debitkarte+Karte+Design",
+            "https://www.planetbackpack.de/wp-content/uploads/2021/03/comdirect-karten-trio.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "consorsbank",
+      "name": "Consorsbank (BNP Paribas)",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "Consorsbank Visa Debitkarte",
+          "network": "visa_debit",
+          "kind": "debit",
+          "basedOn": "base.solid-color",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.consorsbank.visa-debit",
+            "name": "Consorsbank Visa Debitkarte",
+            "base": {
+              "colors": [
+                "#1A4A5A",
+                "#0F3440"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "bottomRight"
+          },
+          "notes": "Dunkles Petrol mit sanftem Lichtverlauf, Visa oben links, Sprechblasen-Logo unten rechts in einer Randkerbe.",
+          "sources": [
+            "https://www.bing.com/images/search?q=Consorsbank+Visa+Debitkarte+Karte+Design",
+            "https://www.consorsbank.de/content/dam/de-cb/b2c/content/images/girokonto/card_visa_gold@2x.webp"
+          ]
+        },
+        {
+          "product": "Consorsbank Visa Kreditkarte",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.solid-color",
+          "generation": "current",
+          "confidence": "low",
+          "design": {
+            "id": "bank.consorsbank.visa-kreditkarte",
+            "name": "Consorsbank Visa Kreditkarte",
+            "base": {
+              "colors": [
+                "#A9DDE6",
+                "#8CCFDB"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#0F3440",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "bottomRight"
+          },
+          "notes": "Helles Aqua-Blau im gleichen Aufbau; Zuordnung Farbe zu Produkt nicht sicher.",
+          "sources": [
+            "https://www.bing.com/images/search?q=Consorsbank+Visa+Debitkarte+Karte+Design",
+            "https://www.consorsbank.de/content/dam/de-cb/b2c/content/images/girokonto/card_visa_gold@2x.webp"
+          ]
+        },
+        {
+          "product": "Consorsbank Visa Card Gold",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.metal-gold",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.consorsbank.visa-gold",
+            "name": "Consorsbank Visa Card Gold",
+            "base": {
+              "colors": [
+                "#C8A866",
+                "#E6D29E",
+                "#B8964F"
+              ],
+              "angle": 120.0
+            },
+            "shapes": [],
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#3A2E12",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "bottomRight"
+          },
+          "notes": "Gold metallisch, Visa oben links, Logo unten rechts mit Randkerbe, Vorderseite ohne Nummer.",
+          "sources": [
+            "https://www.bing.com/images/search?q=Consorsbank+Visa+Debitkarte+Karte+Design",
+            "https://www.consorsbank.de/content/dam/de-cb/b2c/content/images/girokonto/card_visa_gold@2x.webp"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "n26",
+      "name": "N26",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "N26 Standard",
+          "network": "debit_mastercard",
+          "kind": "debit",
+          "basedOn": "base.solid-color",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.n26.standard",
+            "name": "N26 Standard",
+            "base": {
+              "colors": [
+                "#E9ECEC",
+                "#D3D8D8"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#1F1F1F",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Standard ist virtuell; die optionale Plastikkarte ist hell/transparent wirkend mit dunkler Schrift; N26-Logo oben links, Mastercard unten rechts, Nummer hinten.",
+          "sources": [
+            "https://images.iphone-ticker.de/wp-content/uploads/2025/06/n26-tarife.jpg",
+            "https://www.bing.com/images/search?q=N26+Karten+Farben+Standard+Smart+Go+Metal+2025"
+          ]
+        },
+        {
+          "product": "N26 Smart",
+          "network": "debit_mastercard",
+          "kind": "debit",
+          "basedOn": "base.solid-color",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.n26.smart",
+            "name": "N26 Smart",
+            "base": {
+              "colors": [
+                "#D98C8C"
+              ],
+              "angle": 0.0
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Einfarbig matt in wählbaren Pastellfarben (Rhubarb #D98C8C, Ocean #2E6E78, Sand #D9C6A5, Aqua #8FC9C3, Slate #5C6B73); Logo oben links, Nummer hinten.",
+          "sources": [
+            "https://images.iphone-ticker.de/wp-content/uploads/2025/06/n26-tarife.jpg",
+            "https://www.bing.com/images/search?q=N26+Karten+Farben+Standard+Smart+Go+Metal+2025"
+          ]
+        },
+        {
+          "product": "N26 Go (früher You)",
+          "network": "debit_mastercard",
+          "kind": "debit",
+          "basedOn": "base.solid-color",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.n26.go",
+            "name": "N26 Go (früher You)",
+            "base": {
+              "colors": [
+                "#2E6E78"
+              ],
+              "angle": 0.0
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Einfarbig matt, Standardfarbe dunkles Petrol; weitere Farben wählbar.",
+          "sources": [
+            "https://images.iphone-ticker.de/wp-content/uploads/2025/06/n26-tarife.jpg",
+            "https://www.bing.com/images/search?q=N26+Karten+Farben+Standard+Smart+Go+Metal+2025"
+          ]
+        },
+        {
+          "product": "N26 Metal Charcoal Black",
+          "network": "debit_mastercard",
+          "kind": "debit",
+          "basedOn": "base.metal-dark",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.n26.metal-charcoal",
+            "name": "N26 Metal Charcoal Black",
+            "base": {
+              "colors": [
+                "#1C1C1E",
+                "#2E2E31"
+              ],
+              "angle": 110.0
+            },
+            "shapes": [],
+            "pattern": {
+              "kind": "brushed",
+              "color": "#FFFFFF",
+              "opacity": 0.1,
+              "scale": 1.0
+            },
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#D9D9D9",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Edelstahlkarte (18 g), fein gebürstet, gelaserte Schrift, Nummer hinten.",
+          "sources": [
+            "https://images.iphone-ticker.de/wp-content/uploads/2025/06/n26-tarife.jpg",
+            "https://www.bing.com/images/search?q=N26+Karten+Farben+Standard+Smart+Go+Metal+2025"
+          ]
+        },
+        {
+          "product": "N26 Metal Slate Grey",
+          "network": "debit_mastercard",
+          "kind": "debit",
+          "basedOn": "base.brushed-steel",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.n26.metal-slate",
+            "name": "N26 Metal Slate Grey",
+            "base": {
+              "colors": [
+                "#6E747A",
+                "#8E949A",
+                "#62686E"
+              ],
+              "angle": 110.0
+            },
+            "shapes": [],
+            "pattern": {
+              "kind": "brushed",
+              "color": "#FFFFFF",
+              "opacity": 0.1,
+              "scale": 1.0
+            },
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#F2F2F2",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Edelstahlkarte (18 g), fein gebürstet, gelaserte Schrift, Nummer hinten.",
+          "sources": [
+            "https://images.iphone-ticker.de/wp-content/uploads/2025/06/n26-tarife.jpg",
+            "https://www.bing.com/images/search?q=N26+Karten+Farben+Standard+Smart+Go+Metal+2025"
+          ]
+        },
+        {
+          "product": "N26 Metal Quartz Rose",
+          "network": "debit_mastercard",
+          "kind": "debit",
+          "basedOn": "base.metal-rosegold",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.n26.metal-rose",
+            "name": "N26 Metal Quartz Rose",
+            "base": {
+              "colors": [
+                "#C9A39A",
+                "#E3C5BD",
+                "#B98F86"
+              ],
+              "angle": 110.0
+            },
+            "shapes": [],
+            "pattern": {
+              "kind": "brushed",
+              "color": "#FFFFFF",
+              "opacity": 0.1,
+              "scale": 1.0
+            },
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#3B2326",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Edelstahlkarte (18 g), fein gebürstet, gelaserte Schrift, Nummer hinten.",
+          "sources": [
+            "https://images.iphone-ticker.de/wp-content/uploads/2025/06/n26-tarife.jpg",
+            "https://www.bing.com/images/search?q=N26+Karten+Farben+Standard+Smart+Go+Metal+2025"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "revolut",
+      "name": "Revolut",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "Revolut Standard",
+          "network": "visa_debit",
+          "kind": "debit",
+          "basedOn": "base.holographic",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.revolut.standard",
+            "name": "Revolut Standard",
+            "base": {
+              "colors": [
+                "#F0508C",
+                "#8A45D6",
+                "#2C2170"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Verlauf von Pink über Violett zu Dunkelblau, Revolut-Schriftzug oben links; zahlreiche Wunschdesigns möglich. Netz je nach Ausgabe Visa oder Mastercard.",
+          "sources": [
+            "https://www.pokipsie.ch/wp-content/uploads/2020/12/Standard-Premium-und-Metall.jpg",
+            "https://www.bing.com/images/search?q=Revolut+card+Standard+Plus+Premium+Metal+Ultra+designs"
+          ]
+        },
+        {
+          "product": "Revolut Premium",
+          "network": "visa_debit",
+          "kind": "debit",
+          "basedOn": "base.matte-black",
+          "generation": "current",
+          "confidence": "low",
+          "design": {
+            "id": "bank.revolut.premium",
+            "name": "Revolut Premium",
+            "base": {
+              "colors": [
+                "#2A2B30",
+                "#3B3D44"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#E8E8E8",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Dunkles Spacegrau, matt; Farben wählbar.",
+          "sources": [
+            "https://www.pokipsie.ch/wp-content/uploads/2020/12/Standard-Premium-und-Metall.jpg",
+            "https://www.bing.com/images/search?q=Revolut+card+Standard+Plus+Premium+Metal+Ultra+designs"
+          ]
+        },
+        {
+          "product": "Revolut Metal",
+          "network": "visa_debit",
+          "kind": "debit",
+          "basedOn": "base.metal-dark",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.revolut.metal",
+            "name": "Revolut Metal",
+            "base": {
+              "colors": [
+                "#1E1F22",
+                "#3A3C40",
+                "#1B1C1E"
+              ],
+              "angle": 110.0
+            },
+            "shapes": [],
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#D9DCDF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Metallkarte in Schwarz, Silber, Gold oder Roségold; gelaserte Schrift, Nummer hinten.",
+          "sources": [
+            "https://www.pokipsie.ch/wp-content/uploads/2020/12/Standard-Premium-und-Metall.jpg",
+            "https://www.bing.com/images/search?q=Revolut+card+Standard+Plus+Premium+Metal+Ultra+designs"
+          ]
+        },
+        {
+          "product": "Revolut Ultra",
+          "network": "visa_debit",
+          "kind": "debit",
+          "basedOn": "base.mirror-steel",
+          "generation": "current",
+          "confidence": "low",
+          "design": {
+            "id": "bank.revolut.ultra",
+            "name": "Revolut Ultra",
+            "base": {
+              "colors": [
+                "#9DA2A7",
+                "#E6E8EA",
+                "#B4B8BC",
+                "#F4F5F6"
+              ],
+              "angle": 110.0
+            },
+            "shapes": [],
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#1F2327",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Platinbeschichtete Metallkarte, hellgrau-silbern mit starkem Glanz.",
+          "sources": [
+            "https://www.pokipsie.ch/wp-content/uploads/2020/12/Standard-Premium-und-Metall.jpg",
+            "https://www.bing.com/images/search?q=Revolut+card+Standard+Plus+Premium+Metal+Ultra+designs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c24",
+      "name": "C24 Bank",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "C24 Smart Mastercard",
+          "network": "debit_mastercard",
+          "kind": "debit",
+          "basedOn": "base.vertical-minimal",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.c24.smart",
+            "name": "C24 Smart Mastercard",
+            "base": {
+              "colors": [
+                "#14305E",
+                "#0C2148"
+              ],
+              "angle": 160.0
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Hochformat, Nachtblau, C24-Logo oben links, Mastercard unten, Daten hinten.",
+          "sources": [
+            "https://images.ifun.de/wp-content/uploads/2022/09/c24-kontotypen_1500_1500-700x402.jpg",
+            "https://www.bing.com/images/search?q=C24+Bank+Smartkonto+Karte+Mastercard+Farben"
+          ]
+        },
+        {
+          "product": "C24 Plus / Pro Mastercard (Wunschfarbe)",
+          "network": "debit_mastercard",
+          "kind": "debit",
+          "basedOn": "base.vertical-minimal",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.c24.plus",
+            "name": "C24 Plus / Pro Mastercard (Wunschfarbe)",
+            "base": {
+              "colors": [
+                "#8FD3C1",
+                "#76C4B0"
+              ],
+              "angle": 160.0
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#10332B",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Hochformat in Wunschfarbe (u. a. Grau, Mint, Blau, Orange, Rosa); hier Mint als Beispiel.",
+          "sources": [
+            "https://images.ifun.de/wp-content/uploads/2022/09/c24-kontotypen_1500_1500-700x402.jpg",
+            "https://www.bing.com/images/search?q=C24+Bank+Smartkonto+Karte+Mastercard+Farben"
+          ]
+        },
+        {
+          "product": "C24 Max Metall-Mastercard",
+          "network": "debit_mastercard",
+          "kind": "debit",
+          "basedOn": "base.metal-dark",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.c24.max-metal",
+            "name": "C24 Max Metall-Mastercard",
+            "base": {
+              "colors": [
+                "#1E1F22",
+                "#3A3C40",
+                "#1B1C1E"
+              ],
+              "angle": 110.0
+            },
+            "shapes": [],
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#D9DCDF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Metallkarte in Schwarz oder Silber, Hochformat, gelaserte Schrift.",
+          "sources": [
+            "https://images.ifun.de/wp-content/uploads/2022/09/c24-kontotypen_1500_1500-700x402.jpg",
+            "https://www.bing.com/images/search?q=C24+Bank+Smartkonto+Karte+Mastercard+Farben"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "santander-de",
+      "name": "Santander Consumer Bank (Deutschland)",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "Santander BestCard Basic",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.dots-modern",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.santander-de.bestcard-basic",
+            "name": "Santander BestCard Basic",
+            "base": {
+              "colors": [
+                "#C9D4DC",
+                "#AFBDC8"
+              ],
+              "angle": 160.0
+            },
+            "shapes": [],
+            "pattern": {
+              "kind": "dots",
+              "color": "#FFFFFF",
+              "opacity": 0.4,
+              "scale": 1.4
+            },
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#1E2A33",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "bottomLeft"
+          },
+          "notes": "Hochformat, helles Blaugrau mit verstreuten weißen Glanzpunkten, rotes Santander-Logo, Visa unten.",
+          "sources": [
+            "https://www.bing.com/images/search?q=Santander+BestCard+Basic+Extra+Premium+Kreditkarte"
+          ]
+        },
+        {
+          "product": "Santander BestCard Extra",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.dots-modern",
+          "generation": "current",
+          "confidence": "low",
+          "design": {
+            "id": "bank.santander-de.bestcard-extra",
+            "name": "Santander BestCard Extra",
+            "base": {
+              "colors": [
+                "#C5D3CC",
+                "#A9BCB3"
+              ],
+              "angle": 160.0
+            },
+            "shapes": [],
+            "pattern": {
+              "kind": "dots",
+              "color": "#FFFFFF",
+              "opacity": 0.4,
+              "scale": 1.4
+            },
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#1E2A33",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "bottomLeft"
+          },
+          "notes": "Gleicher Aufbau wie Basic; Farbton (helles Grau-Grün) nicht sicher.",
+          "sources": [
+            "https://www.bing.com/images/search?q=Santander+BestCard+Basic+Extra+Premium+Kreditkarte"
+          ]
+        },
+        {
+          "product": "Santander BestCard Premium",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.dots-modern",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.santander-de.bestcard-premium",
+            "name": "Santander BestCard Premium",
+            "base": {
+              "colors": [
+                "#141414",
+                "#232323"
+              ],
+              "angle": 160.0
+            },
+            "shapes": [],
+            "pattern": {
+              "kind": "dots",
+              "color": "#D4AF37",
+              "opacity": 0.45,
+              "scale": 1.4
+            },
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#D4AF37",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "bottomLeft"
+          },
+          "notes": "Hochformat, Schwarz mit goldenen Glanzpunkten, goldenes Visa-Logo.",
+          "sources": [
+            "https://www.bing.com/images/search?q=Santander+BestCard+Basic+Extra+Premium+Kreditkarte"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "targobank",
+      "name": "TARGOBANK",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "TARGOBANK Online-Classic-Kreditkarte",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.diagonal-split",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.targobank.online-classic",
+            "name": "TARGOBANK Online-Classic-Kreditkarte",
+            "base": {
+              "colors": [
+                "#C9CDD2",
+                "#E3E5E8",
+                "#B9BEC4"
+              ],
+              "angle": 120.0
+            },
+            "shapes": [
+              {
+                "kind": "diagonal",
+                "fill": {
+                  "colors": [
+                    "#2E3440"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.42,
+                "size": 0.2,
+                "mirror": false,
+                "opacity": 0.35
+              },
+              {
+                "kind": "diagonal",
+                "fill": {
+                  "colors": [
+                    "#2E3440"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.58,
+                "size": 0.2,
+                "mirror": true,
+                "opacity": 0.35
+              }
+            ],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#1F2430",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Hellgrau-Silber mit großen, gekreuzten dunkelgrauen Schrägformen (vergrößertes Bildzeichen) in der Mitte, Logo oben links, Visa oben rechts.",
+          "sources": [
+            "https://www.bing.com/images/search?q=Targobank+Online-Classic+Kreditkarte+Visa+Karte"
+          ]
+        },
+        {
+          "product": "TARGOBANK Premium-Kreditkarte",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.diagonal-split",
+          "generation": "current",
+          "confidence": "low",
+          "design": {
+            "id": "bank.targobank.premium",
+            "name": "TARGOBANK Premium-Kreditkarte",
+            "base": {
+              "colors": [
+                "#B39457",
+                "#DCC48C",
+                "#A98A4E"
+              ],
+              "angle": 120.0
+            },
+            "shapes": [
+              {
+                "kind": "diagonal",
+                "fill": {
+                  "colors": [
+                    "#5A4520"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.42,
+                "size": 0.2,
+                "mirror": false,
+                "opacity": 0.25
+              },
+              {
+                "kind": "diagonal",
+                "fill": {
+                  "colors": [
+                    "#5A4520"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.58,
+                "size": 0.2,
+                "mirror": true,
+                "opacity": 0.25
+              }
+            ],
+            "finish": "metallic",
+            "textStyle": "embossed",
+            "textColor": "#2E230C",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Gold- bzw. Schwarzvariante mit gleichem Kreuzmotiv; Zuordnung geschätzt.",
+          "sources": [
+            "https://www.bing.com/images/search?q=Targobank+Online-Classic+Kreditkarte+Visa+Karte"
+          ]
+        },
+        {
+          "product": "TARGOBANK Kreditkarte, bisheriges Design",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.gradient-diagonal",
+          "generation": "previous",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.targobank.online-classic-alt",
+            "name": "TARGOBANK Kreditkarte, bisheriges Design",
+            "base": {
+              "colors": [
+                "#0A2E6E",
+                "#143F8F"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Dunkelblau mit hellblauen Akzenten, geprägte Nummer vorn.",
+          "sources": [
+            "https://www.bing.com/images/search?q=Targobank+Online-Classic+Kreditkarte+Visa+Karte"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "advanzia",
+      "name": "Advanzia Bank (gebührenfrei.com)",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "Gebührenfrei Mastercard Gold",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.metal-gold",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.advanzia.mastercard-gold",
+            "name": "Gebührenfrei Mastercard Gold",
+            "base": {
+              "colors": [
+                "#B8933F",
+                "#E2C374",
+                "#A9873A"
+              ],
+              "angle": 120.0
+            },
+            "shapes": [
+              {
+                "kind": "arc",
+                "fill": {
+                  "colors": [
+                    "#F4DFA0"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.35,
+                "size": 1.1,
+                "mirror": false,
+                "opacity": 0.35
+              },
+              {
+                "kind": "curve",
+                "fill": {
+                  "colors": [
+                    "#F4DFA0"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.55,
+                "size": 0.45,
+                "mirror": true,
+                "opacity": 0.25
+              }
+            ],
+            "finish": "metallic",
+            "textStyle": "embossed",
+            "textColor": "#3A2E12",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topRight"
+          },
+          "notes": "Gold mit großen, helleren geschwungenen Bögen (Alpha-Motiv) über die ganze Fläche; Schriftzug gold oben links, gebührenfrei.com oben rechts, geprägte Nummer vorn.",
+          "sources": [
+            "https://www.bing.com/images/search?q=Gebuhrenfrei+Mastercard+Gold+Advanzia+Karte"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amex-de",
+      "name": "American Express Europe (Deutschland)",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "American Express Green Card",
+          "network": "amex",
+          "kind": "charge",
+          "basedOn": "base.solid-color",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.amex-de.green",
+            "name": "American Express Green Card",
+            "base": {
+              "colors": [
+                "#A8D5B0",
+                "#8FC79C"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [],
+            "pattern": {
+              "kind": "guilloche",
+              "color": "#FFFFFF",
+              "opacity": 0.15,
+              "scale": 1.0
+            },
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#1F3B28",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Helles Mintgrün mit feiner Guilloche, Centurion-Porträt mittig (nicht nachgezeichnet), Amex-Schriftzug oben, Nummer vorn.",
+          "sources": [
+            "https://www.bing.com/images/search?q=American+Express+Deutschland+Green+Gold+Platinum+Card+2025"
+          ]
+        },
+        {
+          "product": "American Express Gold Card",
+          "network": "amex",
+          "kind": "charge",
+          "basedOn": "base.metal-gold",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.amex-de.gold",
+            "name": "American Express Gold Card",
+            "base": {
+              "colors": [
+                "#B8944E",
+                "#E0C584",
+                "#A9853F"
+              ],
+              "angle": 120.0
+            },
+            "shapes": [],
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#3A2E12",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Metallkarte, warmes Gold, Centurion mittig, Nummer vorn gelasert.",
+          "sources": [
+            "https://www.bing.com/images/search?q=American+Express+Deutschland+Green+Gold+Platinum+Card+2025"
+          ]
+        },
+        {
+          "product": "American Express Platinum Card",
+          "network": "amex",
+          "kind": "charge",
+          "basedOn": "base.brushed-steel",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.amex-de.platinum",
+            "name": "American Express Platinum Card",
+            "base": {
+              "colors": [
+                "#A3A8AD",
+                "#DCDFE2",
+                "#9EA3A8"
+              ],
+              "angle": 110.0
+            },
+            "shapes": [],
+            "pattern": {
+              "kind": "brushed",
+              "color": "#FFFFFF",
+              "opacity": 0.16,
+              "scale": 1.0
+            },
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#1F2327",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Metallkarte, hellsilbern gebürstet, Centurion mittig, Nummer vorn gelasert.",
+          "sources": [
+            "https://www.bing.com/images/search?q=American+Express+Deutschland+Green+Gold+Platinum+Card+2025"
+          ]
+        },
+        {
+          "product": "PAYBACK American Express Karte",
+          "network": "amex",
+          "kind": "credit",
+          "basedOn": "base.wave-bottom",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.amex-de.payback",
+            "name": "PAYBACK American Express Karte",
+            "base": {
+              "colors": [
+                "#1E56D6",
+                "#0B2E99"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [
+              {
+                "kind": "wave",
+                "fill": {
+                  "colors": [
+                    "#5FA8FF",
+                    "#2C7BEA"
+                  ],
+                  "angle": 0.0
+                },
+                "position": 0.55,
+                "size": 0.2,
+                "mirror": false,
+                "opacity": 0.6
+              }
+            ],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Kräftiges Blau mit hellblauen, wellenförmigen Lichtbahnen, PAYBACK-Logo oben rechts, Amex-Logo oben links, geprägte Nummer vorn.",
+          "sources": [
+            "https://www.bing.com/images/search?q=Payback+American+Express+Karte+Deutschland"
+          ]
+        },
+        {
+          "product": "American Express Blue Card",
+          "network": "amex",
+          "kind": "credit",
+          "basedOn": "base.gradient-diagonal",
+          "generation": "current",
+          "confidence": "low",
+          "design": {
+            "id": "bank.amex-de.blue",
+            "name": "American Express Blue Card",
+            "base": {
+              "colors": [
+                "#5BB4E8",
+                "#2E86D0"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Hellblau transparent wirkend; Produkt in Deutschland nur noch eingeschränkt angeboten.",
+          "sources": [
+            "https://www.bing.com/images/search?q=American+Express+Deutschland+Green+Gold+Platinum+Card+2025"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zinia",
+      "name": "Zinia (Open Bank S.A., Santander-Gruppe)",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "Amazon Visa",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.vertical-minimal",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.zinia.amazon-visa",
+            "name": "Amazon Visa",
+            "base": {
+              "colors": [
+                "#151515",
+                "#232323"
+              ],
+              "angle": 160.0
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Seit 2024 von Zinia/Openbank (vorher LBB). Hochformat, Schwarz, Amazon-Schriftzug mit Lächeln oben (nicht nachgezeichnet), Visa unten rechts, Daten hinten; mindestens 90 % recyceltes PVC.",
+          "sources": [
+            "https://www.test.de/Neue-Amazon-Kreditkarte-Keine-Grundgebuehr-aber-viel-weniger-Rabattpunkte-6145135-0/",
+            "https://www.notebookcheck.com/Erste-Abrechnung-der-neuen-Amazon-Visa-Card-von-Zinia-Ein-kurzer-Schreck-bei-Revolut-und-Curve-aber-sonst-gut.895889.0.html",
+            "https://www.bing.com/images/search?q=Amazon+Visa+Zinia+Karte+Kreditkarte"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "adac",
+      "name": "ADAC Kreditkarte (Solaris SE)",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "ADAC Kreditkarte (Visa)",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.matte-black",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.adac.visa",
+            "name": "ADAC Kreditkarte (Visa)",
+            "base": {
+              "colors": [
+                "#1E1E20",
+                "#2F3033"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topRight"
+          },
+          "notes": "Seit 09/2024 mit Solaris SE. Schwarz/Anthrazit, gelbes ADAC-Logo oben rechts, Visa unten rechts, Nummer vorn.",
+          "sources": [
+            "https://www.adac.de/produkte/finanzdienstleistungen/kreditkarte/partner-solaris/",
+            "https://www.finanztip.de/kreditkarten/adac-kreditkarte",
+            "https://www.bing.com/images/search?q=ADAC+Kreditkarte+Visa+Solaris+Karte+Basis+Gold"
+          ]
+        },
+        {
+          "product": "ADAC Kreditkarte Gold (LBB, bisherig)",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.metal-gold",
+          "generation": "previous",
+          "confidence": "low",
+          "design": {
+            "id": "bank.adac.gold-alt",
+            "name": "ADAC Kreditkarte Gold (LBB, bisherig)",
+            "base": {
+              "colors": [
+                "#B8963E",
+                "#E3CB86",
+                "#A9873A"
+              ],
+              "angle": 120.0
+            },
+            "shapes": [],
+            "finish": "metallic",
+            "textStyle": "embossed",
+            "textColor": "#2E230C",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Frühere Goldkarte der Landesbank Berlin mit gelbem Logofeld; noch im Umlauf, Netz je nach Ausgabe.",
+          "sources": [
+            "https://www.adac.de/produkte/finanzdienstleistungen/kreditkarte/partner-solaris/",
+            "https://www.finanztip.de/kreditkarten/adac-kreditkarte",
+            "https://www.bing.com/images/search?q=ADAC+Kreditkarte+Visa+Solaris+Karte+Basis+Gold"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tf-bank",
+      "name": "TF Bank",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "TF Bank Mastercard Gold",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.metal-gold",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.tf-bank.mastercard-gold",
+            "name": "TF Bank Mastercard Gold",
+            "base": {
+              "colors": [
+                "#CDBB8A",
+                "#E9DDB8",
+                "#BFA971"
+              ],
+              "angle": 120.0
+            },
+            "shapes": [],
+            "finish": "metallic",
+            "textStyle": "embossed",
+            "textColor": "#3A3018",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft"
+          },
+          "notes": "Helles, blasses Gold mit feinem Glanzverlauf, TF Bank-Schriftzug oben links, geprägte Nummer vorn, Mastercard unten rechts.",
+          "sources": [
+            "https://www.bing.com/images/search?q=TF+Bank+Mastercard+Gold+Karte+Deutschland"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bunq",
+      "name": "bunq",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "bunq Metal Card",
+          "network": "debit_mastercard",
+          "kind": "debit",
+          "basedOn": "base.metal-dark",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.bunq.metal",
+            "name": "bunq Metal Card",
+            "base": {
+              "colors": [
+                "#141414",
+                "#2A2A2C",
+                "#121212"
+              ],
+              "angle": 110.0
+            },
+            "shapes": [],
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#D9D9D9",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "topRight"
+          },
+          "notes": "Schwarze Metallkarte, bunq-Schriftzug oben rechts, gelaserter Name, Nummer hinten.",
+          "sources": [
+            "https://www.bing.com/images/search?q=bunq+card+colors+2025+metal+card"
+          ]
+        },
+        {
+          "product": "bunq Debitkarte",
+          "network": "debit_mastercard",
+          "kind": "debit",
+          "basedOn": "base.solid-color",
+          "generation": "current",
+          "confidence": "low",
+          "design": {
+            "id": "bank.bunq.debit",
+            "name": "bunq Debitkarte",
+            "base": {
+              "colors": [
+                "#2FB673",
+                "#249A5F"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "topRight"
+          },
+          "notes": "Kunststoffkarte in wählbaren Farben; Standardfarbe nicht sicher belegt, hier Grün.",
+          "sources": [
+            "https://www.bing.com/images/search?q=bunq+card+colors+2025+metal+card"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vivid",
+      "name": "Vivid Money",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "Vivid Visa Debitkarte",
+          "network": "visa_debit",
+          "kind": "debit",
+          "basedOn": "base.vertical-minimal",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.vivid.visa",
+            "name": "Vivid Visa Debitkarte",
+            "base": {
+              "colors": [
+                "#9A5BFF",
+                "#6E2EE8"
+              ],
+              "angle": 160.0
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "center"
+          },
+          "notes": "Hochformat, kräftiges Violett mit leichtem Verlauf, vivid-Schriftzug, Visa unten rechts; Daten hinten.",
+          "sources": [
+            "https://www.bing.com/images/search?q=Vivid+Money+Karte+Visa+Prime+Design"
+          ]
+        },
+        {
+          "product": "Vivid Prime Metallkarte",
+          "network": "visa_debit",
+          "kind": "debit",
+          "basedOn": "base.metal-dark",
+          "generation": "current",
+          "confidence": "low",
+          "design": {
+            "id": "bank.vivid.prime-metal",
+            "name": "Vivid Prime Metallkarte",
+            "base": {
+              "colors": [
+                "#4B2A8C",
+                "#6C45B8",
+                "#3E2178"
+              ],
+              "angle": 110.0
+            },
+            "shapes": [],
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "center"
+          },
+          "notes": "Metallkarte in Violett-Tönen; Farbton geschätzt.",
+          "sources": [
+            "https://www.bing.com/images/search?q=Vivid+Money+Karte+Visa+Prime+Design"
+          ]
+        }
+      ]
+    }
+  ]
+}

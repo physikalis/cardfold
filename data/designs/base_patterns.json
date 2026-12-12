@@ -1,0 +1,764 @@
+{
+  "version": 1,
+  "designs": [
+    {
+      "id": "base.plain-slate",
+      "name": "Schiefer",
+      "base": {
+        "colors": [
+          "#2C2C2A",
+          "#444441"
+        ],
+        "angle": 135.0
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "embossed",
+      "textColor": "#F1EFE8",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.solid-color",
+      "name": "Einfarbig",
+      "base": {
+        "colors": [
+          "#1F5FA8"
+        ],
+        "angle": 0.0
+      },
+      "shapes": [],
+      "finish": "gloss",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.gradient-diagonal",
+      "name": "Verlauf diagonal",
+      "base": {
+        "colors": [
+          "#0B3D91",
+          "#2E86DE"
+        ],
+        "angle": 135.0
+      },
+      "shapes": [],
+      "finish": "gloss",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.matte-black",
+      "name": "Mattschwarz",
+      "base": {
+        "colors": [
+          "#1B1B1D",
+          "#2A2A2D"
+        ],
+        "angle": 135.0
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#E8E8E8",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.gloss-black",
+      "name": "Hochglanz schwarz",
+      "base": {
+        "colors": [
+          "#0E0E10",
+          "#2B2B30"
+        ],
+        "angle": 135.0
+      },
+      "shapes": [],
+      "finish": "gloss",
+      "textStyle": "embossed",
+      "textColor": "#E6E6E6",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.metal-gold",
+      "name": "Gold metallisch",
+      "base": {
+        "colors": [
+          "#B8943F",
+          "#E6CE86",
+          "#A8843A"
+        ],
+        "angle": 120.0
+      },
+      "shapes": [],
+      "finish": "metallic",
+      "textStyle": "embossed",
+      "textColor": "#3A2E12",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.metal-silver",
+      "name": "Silber Hochglanz",
+      "base": {
+        "colors": [
+          "#A9AEB3",
+          "#E9ECEF",
+          "#9EA3A8"
+        ],
+        "angle": 120.0
+      },
+      "shapes": [],
+      "finish": "metallic",
+      "textStyle": "embossed",
+      "textColor": "#2B2E33",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.metal-rosegold",
+      "name": "Roségold",
+      "base": {
+        "colors": [
+          "#B76E79",
+          "#E8B4A8",
+          "#A86470"
+        ],
+        "angle": 120.0
+      },
+      "shapes": [],
+      "finish": "metallic",
+      "textStyle": "printed",
+      "textColor": "#3B2326",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.brushed-steel",
+      "name": "Gebürsteter Stahl",
+      "base": {
+        "colors": [
+          "#8E9399",
+          "#C5C9CE",
+          "#8A8F95"
+        ],
+        "angle": 100.0
+      },
+      "shapes": [],
+      "pattern": {
+        "kind": "brushed",
+        "color": "#FFFFFF",
+        "opacity": 0.18,
+        "scale": 1.0
+      },
+      "finish": "metallic",
+      "textStyle": "printed",
+      "textColor": "#1E2226",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.holographic",
+      "name": "Holografisch",
+      "base": {
+        "colors": [
+          "#A8C0FF",
+          "#E0B3FF",
+          "#B3FFE4",
+          "#FFD6A5"
+        ],
+        "angle": 120.0
+      },
+      "shapes": [],
+      "finish": "holographic",
+      "textStyle": "printed",
+      "textColor": "#1E1E2A",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.curve-two-tone",
+      "name": "Kurve zweifarbig",
+      "base": {
+        "colors": [
+          "#003A70"
+        ],
+        "angle": 0.0
+      },
+      "shapes": [
+        {
+          "kind": "curve",
+          "fill": {
+            "colors": [
+              "#00A3E0"
+            ],
+            "angle": 0.0
+          },
+          "position": 0.6,
+          "size": 0.4,
+          "mirror": false,
+          "opacity": 1.0
+        }
+      ],
+      "finish": "gloss",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.diagonal-split",
+      "name": "Diagonal geteilt",
+      "base": {
+        "colors": [
+          "#1D3557"
+        ],
+        "angle": 0.0
+      },
+      "shapes": [
+        {
+          "kind": "diagonal",
+          "fill": {
+            "colors": [
+              "#457B9D"
+            ],
+            "angle": 0.0
+          },
+          "position": 0.55,
+          "size": 0.45,
+          "mirror": false,
+          "opacity": 1.0
+        }
+      ],
+      "finish": "gloss",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.wave-bottom",
+      "name": "Welle unten",
+      "base": {
+        "colors": [
+          "#0D47A1",
+          "#1565C0"
+        ],
+        "angle": 135.0
+      },
+      "shapes": [
+        {
+          "kind": "wave",
+          "fill": {
+            "colors": [
+              "#42A5F5",
+              "#1E88E5"
+            ],
+            "angle": 0.0
+          },
+          "position": 0.78,
+          "size": 0.12,
+          "mirror": false,
+          "opacity": 0.9
+        }
+      ],
+      "finish": "gloss",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.band-vertical",
+      "name": "Band senkrecht",
+      "base": {
+        "colors": [
+          "#F4F4F2"
+        ],
+        "angle": 0.0
+      },
+      "shapes": [
+        {
+          "kind": "band",
+          "fill": {
+            "colors": [
+              "#D7263D"
+            ],
+            "angle": 0.0
+          },
+          "position": 0.2,
+          "size": 0.18,
+          "mirror": false,
+          "opacity": 1.0
+        }
+      ],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#222222",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.arc-corner",
+      "name": "Bogen in der Ecke",
+      "base": {
+        "colors": [
+          "#12355B"
+        ],
+        "angle": 0.0
+      },
+      "shapes": [
+        {
+          "kind": "arc",
+          "fill": {
+            "colors": [
+              "#F2A900"
+            ],
+            "angle": 0.0
+          },
+          "position": 1.0,
+          "size": 0.9,
+          "mirror": false,
+          "opacity": 0.9
+        }
+      ],
+      "finish": "gloss",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.circle-large",
+      "name": "Großer Kreis",
+      "base": {
+        "colors": [
+          "#C8102E"
+        ],
+        "angle": 0.0
+      },
+      "shapes": [
+        {
+          "kind": "circle",
+          "fill": {
+            "colors": [
+              "#FFFFFF"
+            ],
+            "angle": 0.0
+          },
+          "position": 0.75,
+          "size": 1.1,
+          "mirror": false,
+          "opacity": 0.12
+        }
+      ],
+      "finish": "gloss",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.carbon",
+      "name": "Karbon",
+      "base": {
+        "colors": [
+          "#1A1A1A",
+          "#2B2B2B"
+        ],
+        "angle": 135.0
+      },
+      "shapes": [],
+      "pattern": {
+        "kind": "carbon",
+        "color": "#FFFFFF",
+        "opacity": 0.22,
+        "scale": 1.0
+      },
+      "finish": "gloss",
+      "textStyle": "embossed",
+      "textColor": "#D9D9D9",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.guilloche-classic",
+      "name": "Guilloche klassisch",
+      "base": {
+        "colors": [
+          "#0F4C81",
+          "#1B6CA8"
+        ],
+        "angle": 135.0
+      },
+      "shapes": [],
+      "pattern": {
+        "kind": "guilloche",
+        "color": "#FFFFFF",
+        "opacity": 0.12,
+        "scale": 1.0
+      },
+      "finish": "gloss",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.dots-modern",
+      "name": "Punkte modern",
+      "base": {
+        "colors": [
+          "#C9D3DA",
+          "#AEBBC6"
+        ],
+        "angle": 135.0
+      },
+      "shapes": [],
+      "pattern": {
+        "kind": "dots",
+        "color": "#FFFFFF",
+        "opacity": 0.35,
+        "scale": 1.2
+      },
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#1E2A33",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.split-horizontal",
+      "name": "Waagerecht geteilt",
+      "base": {
+        "colors": [
+          "#FFFFFF"
+        ],
+        "angle": 0.0
+      },
+      "shapes": [
+        {
+          "kind": "split",
+          "fill": {
+            "colors": [
+              "#0055A5"
+            ],
+            "angle": 0.0
+          },
+          "position": 0.62,
+          "size": 0.38,
+          "mirror": false,
+          "opacity": 1.0
+        }
+      ],
+      "finish": "gloss",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.vertical-minimal",
+      "name": "Hochformat minimal",
+      "base": {
+        "colors": [
+          "#1C1C1E"
+        ],
+        "angle": 0.0
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#F2F2F2",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.mirror-steel",
+      "name": "Spiegelmetall",
+      "base": {
+        "colors": [
+          "#8C9196",
+          "#F4F6F8",
+          "#B9BEC3",
+          "#FFFFFF",
+          "#8A8F94"
+        ],
+        "angle": 110.0
+      },
+      "shapes": [],
+      "finish": "metallic",
+      "textStyle": "printed",
+      "textColor": "#1F2327",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.curve-accent-bottom",
+      "name": "Akzentkurve unten",
+      "base": {
+        "colors": [
+          "#0B2A5B"
+        ],
+        "angle": 0.0
+      },
+      "shapes": [
+        {
+          "kind": "curve",
+          "fill": {
+            "colors": [
+              "#FF7900"
+            ],
+            "angle": 0.0
+          },
+          "position": 0.86,
+          "size": 0.06,
+          "mirror": false,
+          "opacity": 1.0
+        }
+      ],
+      "finish": "gloss",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.metal-dark",
+      "name": "Anthrazit metallisch",
+      "base": {
+        "colors": [
+          "#2E3033",
+          "#4A4D52",
+          "#2A2C2F"
+        ],
+        "angle": 110.0
+      },
+      "shapes": [],
+      "pattern": {
+        "kind": "brushed",
+        "color": "#FFFFFF",
+        "opacity": 0.12,
+        "scale": 1.0
+      },
+      "finish": "metallic",
+      "textStyle": "printed",
+      "textColor": "#D9DCDF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.vertical-gradient",
+      "name": "Hochformat Verlauf",
+      "base": {
+        "colors": [
+          "#3EC6E0",
+          "#148DEA",
+          "#0A5CB8"
+        ],
+        "angle": 160.0
+      },
+      "shapes": [],
+      "finish": "gloss",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.vertical-arc",
+      "name": "Hochformat mit Bogen",
+      "base": {
+        "colors": [
+          "#FFF500"
+        ],
+        "angle": 0.0
+      },
+      "shapes": [
+        {
+          "kind": "circle",
+          "fill": {
+            "colors": [
+              "#000000"
+            ],
+            "angle": 0.0
+          },
+          "position": 0.2,
+          "size": 1.3,
+          "mirror": false,
+          "opacity": 0.06
+        }
+      ],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#1A1A1A",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft"
+    },
+    {
+      "id": "base.relief-metal",
+      "name": "Metall mit Tonrelief",
+      "base": {
+        "colors": [
+          "#B9BDC1",
+          "#E4E6E8",
+          "#AEB2B6"
+        ],
+        "angle": 120.0
+      },
+      "shapes": [
+        {
+          "kind": "circle",
+          "fill": {
+            "colors": [
+              "#FFFFFF"
+            ],
+            "angle": 0.0
+          },
+          "position": 0.5,
+          "size": 0.9,
+          "mirror": false,
+          "opacity": 0.18
+        }
+      ],
+      "finish": "metallic",
+      "textStyle": "printed",
+      "textColor": "#2B2E33",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "center"
+    },
+    {
+      "id": "base.chevron-band",
+      "name": "Winkelband links",
+      "base": {
+        "colors": [
+          "#B0121E"
+        ],
+        "angle": 0.0
+      },
+      "shapes": [
+        {
+          "kind": "diagonal",
+          "fill": {
+            "colors": [
+              "#FFFFFF"
+            ],
+            "angle": 0.0
+          },
+          "position": 0.18,
+          "size": 0.12,
+          "mirror": false,
+          "opacity": 0.85
+        },
+        {
+          "kind": "diagonal",
+          "fill": {
+            "colors": [
+              "#FFFFFF"
+            ],
+            "angle": 0.0
+          },
+          "position": 0.3,
+          "size": 0.08,
+          "mirror": true,
+          "opacity": 0.55
+        }
+      ],
+      "finish": "gloss",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft"
+    }
+  ]
+}

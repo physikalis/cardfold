@@ -1,0 +1,2299 @@
+{
+  "version": 1,
+  "country": "PE",
+  "banks": [
+    {
+      "id": "bcp",
+      "name": "BCP – Banco de Crédito del Perú",
+      "country": "PE",
+      "bins": [],
+      "products": [
+        {
+          "product": "Tarjeta de Débito Visa Clásica BCP",
+          "network": "visa_debit",
+          "kind": "debit",
+          "basedOn": "base.curve-two-tone",
+          "generation": "current",
+          "confidence": "medium",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bcp.debito-visa-clasica",
+            "name": "Tarjeta de Débito Visa Clásica BCP",
+            "base": {
+              "colors": [
+                "#002A8D",
+                "#0A3FB4"
+              ],
+              "angle": 135
+            },
+            "shapes": [
+              {
+                "kind": "curve",
+                "fill": {
+                  "colors": [
+                    "#FF7800",
+                    "#FF8F1F"
+                  ],
+                  "angle": 135
+                },
+                "position": 0.62,
+                "size": 0.38,
+                "mirror": false,
+                "opacity": 1.0
+              }
+            ],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Geschwungene Kurve von links unten nach rechts oben trennt BCP-Blau oben von Orange unten; glänzend, BCP-Logo oben links, Visa unten rechts.",
+          "sources": [
+            "https://www.viabcp.com/tarjetas/debito/visa-clasica-bcp",
+            "https://www.viabcp.com/tarjetas/debito-diseno",
+            "https://www.infobae.com/peru/2026/04/08/bcp-aumenta-comisiones-por-tarjetas-de-debito-y-retiro-de-efectivo-desde-cuando-aplica/"
+          ]
+        },
+        {
+          "product": "Tarjeta de Débito Oro BCP",
+          "network": "visa_debit",
+          "kind": "debit",
+          "basedOn": "base.metal-gold",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bcp.debito-oro",
+            "name": "Tarjeta de Débito Oro BCP",
+            "base": {
+              "colors": [
+                "#B8913F",
+                "#E2C47F",
+                "#A8812F"
+              ],
+              "angle": 135
+            },
+            "shapes": [
+              {
+                "kind": "curve",
+                "fill": {
+                  "colors": [
+                    "#002A8D"
+                  ],
+                  "angle": 0
+                },
+                "position": 0.7,
+                "size": 0.3,
+                "mirror": false,
+                "opacity": 0.9
+              }
+            ],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#1A1A1A",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Gold-Debitkarte; Aufbau wie die Clásica, Gold statt Blau, schmale blaue Kurve unten.",
+          "sources": [
+            "https://www.viabcp.com/tarjetas/debito-oro"
+          ]
+        },
+        {
+          "product": "Tarjeta de Débito LATAM Pass BCP",
+          "network": "visa_debit",
+          "kind": "debit",
+          "basedOn": "base.curve-two-tone",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bcp.debito-latam-pass",
+            "name": "Tarjeta de Débito LATAM Pass BCP",
+            "base": {
+              "colors": [
+                "#1B0088",
+                "#002A8D"
+              ],
+              "angle": 135
+            },
+            "shapes": [
+              {
+                "kind": "curve",
+                "fill": {
+                  "colors": [
+                    "#E8114B"
+                  ],
+                  "angle": 0
+                },
+                "position": 0.75,
+                "size": 0.25,
+                "mirror": false,
+                "opacity": 0.9
+              }
+            ],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Indigo-blau im LATAM-Pass-Stil mit korallenfarbener Akzentkurve unten.",
+          "sources": [
+            "https://www.viabcp.com/tarjetas/debito-latampass"
+          ]
+        },
+        {
+          "product": "Visa Clásica BCP",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.curve-two-tone",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bcp.visa-clasica",
+            "name": "Visa Clásica BCP",
+            "base": {
+              "colors": [
+                "#002A8D",
+                "#0A3FB4"
+              ],
+              "angle": 135
+            },
+            "shapes": [
+              {
+                "kind": "curve",
+                "fill": {
+                  "colors": [
+                    "#FF7800"
+                  ],
+                  "angle": 0
+                },
+                "position": 0.72,
+                "size": 0.28,
+                "mirror": false,
+                "opacity": 1.0
+              }
+            ],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Blau mit oranger Kurve unten, schmaler als bei der Debitkarte; Daten hochgeprägt.",
+          "sources": [
+            "https://www.viabcp.com/tarjetas/tarjetas-credito",
+            "https://www.viabcp.com/ayuda-bcp/tarjetas/cuales-son-tipos-tarjeta-credito"
+          ]
+        },
+        {
+          "product": "Visa Oro BCP",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.metal-gold",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bcp.visa-oro",
+            "name": "Visa Oro BCP",
+            "base": {
+              "colors": [
+                "#B8913F",
+                "#E2C47F",
+                "#A8812F"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#1A1A1A",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Goldverlauf, BCP-Logo blau/orange oben links.",
+          "sources": [
+            "https://www.viabcp.com/tarjetas/tarjetas-credito",
+            "https://www.viabcp.com/ayuda-bcp/tarjetas/cuales-son-tipos-tarjeta-credito"
+          ]
+        },
+        {
+          "product": "Visa Platinum BCP",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.metal-silver",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bcp.visa-platinum",
+            "name": "Visa Platinum BCP",
+            "base": {
+              "colors": [
+                "#8E9399",
+                "#D3D6DA",
+                "#7C8187"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "metallic",
+            "textStyle": "embossed",
+            "textColor": "#1A1A1A",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Silbergrauer Metallic-Verlauf.",
+          "sources": [
+            "https://www.viabcp.com/tarjetas/tarjetas-credito",
+            "https://www.viabcp.com/ayuda-bcp/tarjetas/cuales-son-tipos-tarjeta-credito"
+          ]
+        },
+        {
+          "product": "Visa Signature BCP",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.gloss-black",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bcp.visa-signature",
+            "name": "Visa Signature BCP",
+            "base": {
+              "colors": [
+                "#0D1B3D",
+                "#1F2A44"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#E6E6E6",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Sehr dunkles Nachtblau bis Schwarz, flach gedruckte silberne Schrift.",
+          "sources": [
+            "https://www.viabcp.com/tarjetas/tarjetas-credito",
+            "https://www.viabcp.com/ayuda-bcp/tarjetas/cuales-son-tipos-tarjeta-credito"
+          ]
+        },
+        {
+          "product": "Tarjeta de Crédito iO",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.gradient-diagonal",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bcp.io",
+            "name": "Tarjeta de Crédito iO",
+            "base": {
+              "colors": [
+                "#5B2DCB",
+                "#1B0F4D"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back"
+          },
+          "notes": "Digitale Einsteiger-Kreditkarte des BCP; als violett-dunkler Diagonalverlauf ohne Nummer vorn angenommen.",
+          "sources": [
+            "https://comparabien.com.pe/producto/tarjetas-credito/tarjeta-io-1"
+          ]
+        },
+        {
+          "product": "Visa Clásica BCP LATAM Pass",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.gradient-diagonal",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bcp.latam-clasica",
+            "name": "Visa Clásica BCP LATAM Pass",
+            "base": {
+              "colors": [
+                "#0A3FB4",
+                "#1B0088"
+              ],
+              "angle": 135
+            },
+            "shapes": [
+              {
+                "kind": "arc",
+                "fill": {
+                  "colors": [
+                    "#E8114B"
+                  ],
+                  "angle": 0
+                },
+                "position": 0.85,
+                "size": 0.35,
+                "mirror": false,
+                "opacity": 0.85
+              }
+            ],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Blau-Indigo-Verlauf im LATAM-Pass-Stil, korallenroter Bogen in der Ecke rechts unten.",
+          "sources": [
+            "https://www.viabcp.com/bcp-latam-pass",
+            "https://www.viabcp.com/tarjetas/visa-latampass-clasica",
+            "https://comparabien.com.pe/producto/tarjetas-credito/bcp-visa-latam-pass-oro"
+          ]
+        },
+        {
+          "product": "Visa Oro BCP LATAM Pass",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.metal-gold",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bcp.latam-oro",
+            "name": "Visa Oro BCP LATAM Pass",
+            "base": {
+              "colors": [
+                "#B48A3A",
+                "#E6CB86",
+                "#A47B2E"
+              ],
+              "angle": 135
+            },
+            "shapes": [
+              {
+                "kind": "arc",
+                "fill": {
+                  "colors": [
+                    "#1B0088"
+                  ],
+                  "angle": 0
+                },
+                "position": 0.85,
+                "size": 0.3,
+                "mirror": false,
+                "opacity": 0.8
+              }
+            ],
+            "finish": "metallic",
+            "textStyle": "embossed",
+            "textColor": "#1A1A1A",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Gold mit indigofarbenem Eckbogen.",
+          "sources": [
+            "https://www.viabcp.com/bcp-latam-pass",
+            "https://www.viabcp.com/tarjetas/visa-latampass-clasica",
+            "https://comparabien.com.pe/producto/tarjetas-credito/bcp-visa-latam-pass-oro"
+          ]
+        },
+        {
+          "product": "Visa Platinum BCP LATAM Pass",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.metal-silver",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bcp.latam-platinum",
+            "name": "Visa Platinum BCP LATAM Pass",
+            "base": {
+              "colors": [
+                "#7F858C",
+                "#C9CDD2",
+                "#6E737A"
+              ],
+              "angle": 135
+            },
+            "shapes": [
+              {
+                "kind": "arc",
+                "fill": {
+                  "colors": [
+                    "#1B0088"
+                  ],
+                  "angle": 0
+                },
+                "position": 0.85,
+                "size": 0.3,
+                "mirror": false,
+                "opacity": 0.7
+              }
+            ],
+            "finish": "metallic",
+            "textStyle": "embossed",
+            "textColor": "#111111",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Platin-/Silbergrau mit Indigo-Akzent.",
+          "sources": [
+            "https://www.viabcp.com/bcp-latam-pass",
+            "https://www.viabcp.com/tarjetas/visa-latampass-clasica",
+            "https://comparabien.com.pe/producto/tarjetas-credito/bcp-visa-latam-pass-oro"
+          ]
+        },
+        {
+          "product": "Visa Signature BCP LATAM Pass",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.arc-corner",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bcp.latam-signature",
+            "name": "Visa Signature BCP LATAM Pass",
+            "base": {
+              "colors": [
+                "#120A4A",
+                "#1B0088"
+              ],
+              "angle": 135
+            },
+            "shapes": [
+              {
+                "kind": "arc",
+                "fill": {
+                  "colors": [
+                    "#E8114B"
+                  ],
+                  "angle": 0
+                },
+                "position": 0.88,
+                "size": 0.28,
+                "mirror": false,
+                "opacity": 0.8
+              }
+            ],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Tiefes Indigo-Blau, korallenroter Eckbogen, flache Schrift.",
+          "sources": [
+            "https://www.viabcp.com/bcp-latam-pass",
+            "https://www.viabcp.com/tarjetas/visa-latampass-clasica",
+            "https://comparabien.com.pe/producto/tarjetas-credito/bcp-visa-latam-pass-oro"
+          ]
+        },
+        {
+          "product": "Visa Infinite Iridium BCP LATAM Pass",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.brushed-steel",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bcp.latam-infinite-iridium",
+            "name": "Visa Infinite Iridium BCP LATAM Pass",
+            "base": {
+              "colors": [
+                "#2A2C30",
+                "#4B4E54",
+                "#222428"
+              ],
+              "angle": 120
+            },
+            "shapes": [],
+            "pattern": {
+              "kind": "brushed",
+              "color": "#FFFFFF",
+              "opacity": 0.06,
+              "scale": 1.0
+            },
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#D9DADC",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back"
+          },
+          "notes": "Seit 2024 (Relaunch der Visa Infinite): dunkles Iridium-Anthrazit, metallisch, sehr reduziert.",
+          "sources": [
+            "https://forbes.pe/brand-voice/2024-04-15/visa-infinite-iridium-bcp-latam-pass-la-tarjeta-con-la-que-el-bcp-busca-seguir-cautivando-a-sus-clientes",
+            "https://gestion.pe/publirreportaje/bcp-presenta-la-nueva-tarjeta-visa-infinite-iridium-latam-pass-noticia/",
+            "https://www.viabcp.com/tarjetas/visa-latampass-infinite"
+          ]
+        },
+        {
+          "product": "Visa Infinite Sapphire BCP LATAM Pass",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.gradient-diagonal",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bcp.latam-infinite-sapphire",
+            "name": "Visa Infinite Sapphire BCP LATAM Pass",
+            "base": {
+              "colors": [
+                "#0B1F5C",
+                "#1A3C9E",
+                "#0A1A4A"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#E8E9EC",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back"
+          },
+          "notes": "Banca-Exclusiva-Karte in saphirblauem Metallic-Verlauf.",
+          "sources": [
+            "https://gestion.pe/publirreportaje/bcp-lanza-la-nueva-tarjeta-de-credito-visa-infinite-sapphire-bcp-latam-pass-noticia/",
+            "https://www.viabcp.com/tarjetas/sapphire"
+          ]
+        },
+        {
+          "product": "Visa Infinite BCP LATAM Pass (vorheriges Design)",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.gloss-black",
+          "generation": "previous",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bcp.latam-infinite-alt",
+            "name": "Visa Infinite BCP LATAM Pass (vorheriges Design)",
+            "base": {
+              "colors": [
+                "#0A0A0A",
+                "#262626"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#D0D0D0",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Schwarze Infinite-Karte vor dem Relaunch 2024; Inhaber müssen nicht wechseln, daher noch verbreitet.",
+          "sources": [
+            "https://forbes.pe/brand-voice/2024-04-15/visa-infinite-iridium-bcp-latam-pass-la-tarjeta-con-la-que-el-bcp-busca-seguir-cautivando-a-sus-clientes",
+            "https://gestion.pe/publirreportaje/bcp-presenta-la-nueva-tarjeta-visa-infinite-iridium-latam-pass-noticia/",
+            "https://www.viabcp.com/tarjetas/visa-latampass-infinite"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "interbank",
+      "name": "Interbank",
+      "country": "PE",
+      "bins": [],
+      "products": [
+        {
+          "product": "Tarjeta de Débito Interbank",
+          "network": "visa_debit",
+          "kind": "debit",
+          "basedOn": "base.wave-bottom",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.interbank.debito",
+            "name": "Tarjeta de Débito Interbank",
+            "base": {
+              "colors": [
+                "#00A94F",
+                "#05BE50"
+              ],
+              "angle": 135
+            },
+            "shapes": [
+              {
+                "kind": "wave",
+                "fill": {
+                  "colors": [
+                    "#0A2E6E"
+                  ],
+                  "angle": 0
+                },
+                "position": 0.7,
+                "size": 0.3,
+                "mirror": false,
+                "opacity": 1.0
+              }
+            ],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Interbank-Grün mit dunkelblauer Welle unten; Logo oben links.",
+          "sources": [
+            "https://interbank.pe/tarjetas/tarjetas-credito",
+            "https://comparabien.com.pe/producto/tarjetas-credito/interbank-interbank-visa-oro"
+          ]
+        },
+        {
+          "product": "Visa Clásica Interbank",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.wave-bottom",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.interbank.visa-clasica",
+            "name": "Visa Clásica Interbank",
+            "base": {
+              "colors": [
+                "#0A2E6E",
+                "#123E8C"
+              ],
+              "angle": 135
+            },
+            "shapes": [
+              {
+                "kind": "wave",
+                "fill": {
+                  "colors": [
+                    "#00A94F"
+                  ],
+                  "angle": 0
+                },
+                "position": 0.75,
+                "size": 0.25,
+                "mirror": false,
+                "opacity": 1.0
+              }
+            ],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Dunkelblau mit grüner Welle unten.",
+          "sources": [
+            "https://comparabien.com.pe/producto/tarjetas-credito/interbank-interbank-master-card-clasica"
+          ]
+        },
+        {
+          "product": "Visa Oro Interbank",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.metal-gold",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.interbank.visa-oro",
+            "name": "Visa Oro Interbank",
+            "base": {
+              "colors": [
+                "#B8913F",
+                "#E2C47F",
+                "#A8812F"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#1A1A1A",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Goldverlauf, grün-blaues Interbank-Logo oben links.",
+          "sources": [
+            "https://interbank.pe/tarjetas/tarjetas-credito",
+            "https://comparabien.com.pe/producto/tarjetas-credito/interbank-interbank-visa-oro"
+          ]
+        },
+        {
+          "product": "Visa Platinum Interbank",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.metal-silver",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.interbank.visa-platinum",
+            "name": "Visa Platinum Interbank",
+            "base": {
+              "colors": [
+                "#8A9096",
+                "#D0D3D7",
+                "#787D84"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "metallic",
+            "textStyle": "embossed",
+            "textColor": "#111111",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Silbergrau metallisch.",
+          "sources": [
+            "https://interbank.pe/tarjetas/tarjetas-credito",
+            "https://comparabien.com.pe/producto/tarjetas-credito/interbank-interbank-visa-oro"
+          ]
+        },
+        {
+          "product": "Visa Signature Interbank",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.matte-black",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.interbank.visa-signature",
+            "name": "Visa Signature Interbank",
+            "base": {
+              "colors": [
+                "#141414",
+                "#2A2A2A"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#E0E0E0",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Schwarz, matt, flach gedruckt.",
+          "sources": [
+            "https://interbank.pe/tarjetas/tarjetas-credito",
+            "https://comparabien.com.pe/producto/tarjetas-credito/interbank-interbank-visa-oro"
+          ]
+        },
+        {
+          "product": "Visa Infinite Interbank",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.matte-black",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.interbank.visa-infinite",
+            "name": "Visa Infinite Interbank",
+            "base": {
+              "colors": [
+                "#0C0C0C",
+                "#1F1F1F"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "pattern": {
+              "kind": "brushed",
+              "color": "#FFFFFF",
+              "opacity": 0.05,
+              "scale": 1.0
+            },
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#D6D6D6",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back"
+          },
+          "notes": "Schwarz mit metallischem Schimmer, sehr reduziert.",
+          "sources": [
+            "https://interbank.pe/tarjetas/tarjetas-credito",
+            "https://comparabien.com.pe/producto/tarjetas-credito/interbank-interbank-visa-oro"
+          ]
+        },
+        {
+          "product": "Visa Benefit Interbank",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.diagonal-split",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.interbank.benefit",
+            "name": "Visa Benefit Interbank",
+            "base": {
+              "colors": [
+                "#0A2E6E",
+                "#0F4AA0"
+              ],
+              "angle": 135
+            },
+            "shapes": [
+              {
+                "kind": "diagonal",
+                "fill": {
+                  "colors": [
+                    "#05BE50",
+                    "#00A94F"
+                  ],
+                  "angle": 135
+                },
+                "position": 0.6,
+                "size": 0.4,
+                "mirror": false,
+                "opacity": 1.0
+              }
+            ],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Nachfolger der CashBack-Linie (seit 2021); als Blau mit grüner Diagonalfläche angenommen.",
+          "sources": [
+            "https://www.global66.com/blog/?p=10162"
+          ]
+        },
+        {
+          "product": "American Express Gold Interbank",
+          "network": "amex",
+          "kind": "credit",
+          "basedOn": "base.metal-gold",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.interbank.amex-gold",
+            "name": "American Express Gold Interbank",
+            "base": {
+              "colors": [
+                "#B39045",
+                "#E0C885",
+                "#A3802F"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "pattern": {
+              "kind": "guilloche",
+              "color": "#FFFFFF",
+              "opacity": 0.06,
+              "scale": 1.0
+            },
+            "finish": "metallic",
+            "textStyle": "embossed",
+            "textColor": "#2A2A2A",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Gold mit feinem Guilloche-Muster im Amex-Stil, Amex-Zenturio-Feld mittig (nicht nachgezeichnet).",
+          "sources": [
+            "https://interbank.pe/tarjetas/tarjetas-credito",
+            "https://comparabien.com.pe/producto/tarjetas-credito/interbank-interbank-visa-oro"
+          ]
+        },
+        {
+          "product": "American Express Platinum Interbank",
+          "network": "amex",
+          "kind": "credit",
+          "basedOn": "base.metal-silver",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.interbank.amex-platinum",
+            "name": "American Express Platinum Interbank",
+            "base": {
+              "colors": [
+                "#A7ACB2",
+                "#E1E3E6",
+                "#8F949A"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "pattern": {
+              "kind": "guilloche",
+              "color": "#FFFFFF",
+              "opacity": 0.06,
+              "scale": 1.0
+            },
+            "finish": "metallic",
+            "textStyle": "embossed",
+            "textColor": "#1A1A1A",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Platin-Silber mit Guilloche im Amex-Stil.",
+          "sources": [
+            "https://interbank.pe/tarjetas/tarjetas-credito",
+            "https://comparabien.com.pe/producto/tarjetas-credito/interbank-interbank-visa-oro"
+          ]
+        },
+        {
+          "product": "Visa CashBack Interbank (vorheriges Design)",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.gradient-diagonal",
+          "generation": "previous",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.interbank.cashback-alt",
+            "name": "Visa CashBack Interbank (vorheriges Design)",
+            "base": {
+              "colors": [
+                "#0A2E6E",
+                "#00A94F"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Bis 2021 ausgegebene CashBack-Oro/Platinum/Signature-Linie; Restbestände noch im Umlauf.",
+          "sources": [
+            "https://www.global66.com/blog/?p=10162"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bbva-pe",
+      "name": "BBVA Perú",
+      "country": "PE",
+      "bins": [],
+      "products": [
+        {
+          "product": "Tarjeta de Débito Mastercard BBVA",
+          "network": "debit_mastercard",
+          "kind": "debit",
+          "basedOn": "base.gradient-diagonal",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bbva-pe.debito-mastercard",
+            "name": "Tarjeta de Débito Mastercard BBVA",
+            "base": {
+              "colors": [
+                "#072146",
+                "#1464A5"
+              ],
+              "angle": 150
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back"
+          },
+          "notes": "Smart-Generation: dunkelblau-blauer Verlauf, keine Nummer vorn, Daten und dynamischer CVV in der App.",
+          "sources": [
+            "https://www.bbva.com/es/pe/innovacion/bbva-revoluciona-el-mercado-financiero-peruano-con-las-tarjetas-smart/",
+            "https://www.bbva.pe/personas/productos/tarjetas/credito/nueva-tarjeta-de-credito-smart-sin-contacto.html",
+            "https://www.bbva.pe/personas/productos/tarjetas/debito/card-mastercard.html"
+          ]
+        },
+        {
+          "product": "Visa Bfree BBVA",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.gradient-diagonal",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bbva-pe.bfree",
+            "name": "Visa Bfree BBVA",
+            "base": {
+              "colors": [
+                "#1973B8",
+                "#5BBEFF"
+              ],
+              "angle": 150
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back"
+          },
+          "notes": "Hellblauer Verlauf im BBVA-Aqua-Stil, ohne aufgedruckte Nummer.",
+          "sources": [
+            "https://www.bbva.com/es/pe/innovacion/bbva-revoluciona-el-mercado-financiero-peruano-con-las-tarjetas-smart/",
+            "https://www.bbva.pe/personas/productos/tarjetas/credito/nueva-tarjeta-de-credito-smart-sin-contacto.html"
+          ]
+        },
+        {
+          "product": "Tarjeta Platinum BBVA",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.metal-silver",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bbva-pe.platinum",
+            "name": "Tarjeta Platinum BBVA",
+            "base": {
+              "colors": [
+                "#8C929A",
+                "#CDD1D6"
+              ],
+              "angle": 150
+            },
+            "shapes": [],
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#072146",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back"
+          },
+          "notes": "Silbergrau, Smart-Karte ohne Nummer vorn.",
+          "sources": [
+            "https://www.bbva.com/es/pe/innovacion/bbva-revoluciona-el-mercado-financiero-peruano-con-las-tarjetas-smart/",
+            "https://www.bbva.pe/personas/productos/tarjetas/credito/nueva-tarjeta-de-credito-smart-sin-contacto.html"
+          ]
+        },
+        {
+          "product": "Visa Signature BBVA (Puntos Vida / LifeMiles)",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.matte-black",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bbva-pe.visa-signature",
+            "name": "Visa Signature BBVA (Puntos Vida / LifeMiles)",
+            "base": {
+              "colors": [
+                "#111317",
+                "#24282F"
+              ],
+              "angle": 150
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back"
+          },
+          "notes": "Schwarz matt, BBVA-Logo hell; LifeMiles-Variante mit Partnerlogo.",
+          "sources": [
+            "https://www.bbva.com/es/pe/innovacion/bbva-revoluciona-el-mercado-financiero-peruano-con-las-tarjetas-smart/",
+            "https://www.bbva.pe/personas/productos/tarjetas/credito/nueva-tarjeta-de-credito-smart-sin-contacto.html"
+          ]
+        },
+        {
+          "product": "Visa Infinite BBVA",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.matte-black",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bbva-pe.visa-infinite",
+            "name": "Visa Infinite BBVA",
+            "base": {
+              "colors": [
+                "#0A0B0D",
+                "#1C1E22"
+              ],
+              "angle": 150
+            },
+            "shapes": [],
+            "pattern": {
+              "kind": "brushed",
+              "color": "#FFFFFF",
+              "opacity": 0.05,
+              "scale": 1.0
+            },
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#D8D9DB",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back"
+          },
+          "notes": "Schwarz mit metallischem Schimmer.",
+          "sources": [
+            "https://www.bbva.com/es/pe/innovacion/bbva-revoluciona-el-mercado-financiero-peruano-con-las-tarjetas-smart/",
+            "https://www.bbva.pe/personas/productos/tarjetas/credito/nueva-tarjeta-de-credito-smart-sin-contacto.html"
+          ]
+        },
+        {
+          "product": "Mastercard Black BBVA",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.matte-black",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bbva-pe.mastercard-black",
+            "name": "Mastercard Black BBVA",
+            "base": {
+              "colors": [
+                "#0E0E10",
+                "#202024"
+              ],
+              "angle": 150
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back"
+          },
+          "notes": "Schwarz matt.",
+          "sources": [
+            "https://www.bbva.com/es/pe/innovacion/bbva-revoluciona-el-mercado-financiero-peruano-con-las-tarjetas-smart/",
+            "https://www.bbva.pe/personas/productos/tarjetas/credito/nueva-tarjeta-de-credito-smart-sin-contacto.html"
+          ]
+        },
+        {
+          "product": "Tarjeta Special Edition BBVA",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.metal-silver",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bbva-pe.special-edition",
+            "name": "Tarjeta Special Edition BBVA",
+            "base": {
+              "colors": [
+                "#2B2E33",
+                "#5A5F66",
+                "#2B2E33"
+              ],
+              "angle": 120
+            },
+            "shapes": [],
+            "pattern": {
+              "kind": "brushed",
+              "color": "#FFFFFF",
+              "opacity": 0.07,
+              "scale": 1.0
+            },
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#E5E6E8",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back"
+          },
+          "notes": "Premium-Upgrade-Karte; als dunkle Metallkarte angenommen.",
+          "sources": [
+            "https://www.bbva.pe/personas/productos/tarjetas/credito/upgrade/tarjeta-special-edition.html"
+          ]
+        },
+        {
+          "product": "Visa Clásica BBVA (vorheriges Design)",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.gradient-diagonal",
+          "generation": "previous",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bbva-pe.visa-clasica-alt",
+            "name": "Visa Clásica BBVA (vorheriges Design)",
+            "base": {
+              "colors": [
+                "#004481",
+                "#1973B8"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Querformat, blau glänzend, Nummer geprägt; wird nicht mehr neu vertrieben (Aviso 09/2025), noch im Umlauf.",
+          "sources": [
+            "https://www.bbva.pe/content/dam/public-web/peru/documents/personas/avisos-importantes/Avisos-importantes-banco-set-2025-v3.pdf"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scotiabank-pe",
+      "name": "Scotiabank Perú",
+      "country": "PE",
+      "bins": [],
+      "products": [
+        {
+          "product": "Tarjeta de Débito Visa Scotiabank",
+          "network": "visa_debit",
+          "kind": "debit",
+          "basedOn": "base.solid-color",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.scotiabank-pe.debito",
+            "name": "Tarjeta de Débito Visa Scotiabank",
+            "base": {
+              "colors": [
+                "#EC111A",
+                "#C40E16"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Scotiabank-Rot, schlicht, weißes Logo oben links.",
+          "sources": [
+            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-signature",
+            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-infinite",
+            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-platinum"
+          ]
+        },
+        {
+          "product": "Visa Platinum Scotiabank",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.metal-silver",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.scotiabank-pe.visa-platinum",
+            "name": "Visa Platinum Scotiabank",
+            "base": {
+              "colors": [
+                "#5E6369",
+                "#A9AEB4"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "metallic",
+            "textStyle": "embossed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Grau-silberner Metallic-Verlauf, rotes Logo.",
+          "sources": [
+            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-signature",
+            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-infinite",
+            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-platinum"
+          ]
+        },
+        {
+          "product": "Visa Signature Scotiabank",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.gloss-black",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.scotiabank-pe.visa-signature",
+            "name": "Visa Signature Scotiabank",
+            "base": {
+              "colors": [
+                "#16181B",
+                "#2C2F34"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#E5E5E5",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Anthrazit-schwarz, rotes Scotiabank-Logo.",
+          "sources": [
+            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-signature",
+            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-infinite",
+            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-platinum"
+          ]
+        },
+        {
+          "product": "Singular Visa Infinite Scotiabank",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.matte-black",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.scotiabank-pe.singular-infinite",
+            "name": "Singular Visa Infinite Scotiabank",
+            "base": {
+              "colors": [
+                "#0B0B0C",
+                "#1D1D20"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "pattern": {
+              "kind": "brushed",
+              "color": "#FFFFFF",
+              "opacity": 0.05,
+              "scale": 1.0
+            },
+            "finish": "metallic",
+            "textStyle": "printed",
+            "textColor": "#D4D4D4",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back"
+          },
+          "notes": "Schwarz metallisch, Premium-Linie Singular.",
+          "sources": [
+            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-signature",
+            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-infinite",
+            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-platinum"
+          ]
+        },
+        {
+          "product": "AAdvantage Visa Signature Scotiabank",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.gradient-diagonal",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.scotiabank-pe.aadvantage-signature",
+            "name": "AAdvantage Visa Signature Scotiabank",
+            "base": {
+              "colors": [
+                "#0B2A4A",
+                "#36495E"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Co-Brand mit American Airlines; dunkelblau-grauer Verlauf.",
+          "sources": [
+            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-signature",
+            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-infinite",
+            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-platinum"
+          ]
+        },
+        {
+          "product": "AAdvantage Visa Infinite Scotiabank",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.matte-black",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.scotiabank-pe.aadvantage-infinite",
+            "name": "AAdvantage Visa Infinite Scotiabank",
+            "base": {
+              "colors": [
+                "#101215",
+                "#2A2E33"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#E0E0E0",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back"
+          },
+          "notes": "Schwarz mit AAdvantage-Logo.",
+          "sources": [
+            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-signature",
+            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-infinite",
+            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-platinum"
+          ]
+        },
+        {
+          "product": "CrediScotia Visa Única",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.solid-color",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.scotiabank-pe.crediscotia-unica",
+            "name": "CrediScotia Visa Única",
+            "base": {
+              "colors": [
+                "#D7141B",
+                "#A50F14"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Karte der Tochter CrediScotia Financiera; als rote Karte angenommen.",
+          "sources": [
+            "https://comparabien.com.pe/producto/tarjetas-credito/crediscotia-visa-unica"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "banbif",
+      "name": "BanBif",
+      "country": "PE",
+      "bins": [],
+      "products": [
+        {
+          "product": "Tarjeta de Débito Visa BanBif",
+          "network": "visa_debit",
+          "kind": "debit",
+          "basedOn": "base.wave-bottom",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.banbif.debito",
+            "name": "Tarjeta de Débito Visa BanBif",
+            "base": {
+              "colors": [
+                "#003B71",
+                "#0057A0"
+              ],
+              "angle": 135
+            },
+            "shapes": [
+              {
+                "kind": "wave",
+                "fill": {
+                  "colors": [
+                    "#7AB800"
+                  ],
+                  "angle": 0
+                },
+                "position": 0.78,
+                "size": 0.22,
+                "mirror": false,
+                "opacity": 1.0
+              }
+            ],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Blau mit hellgrüner Welle unten (Hausfarben angenommen).",
+          "sources": []
+        },
+        {
+          "product": "Visa Clásica BanBif",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.wave-bottom",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.banbif.visa-clasica",
+            "name": "Visa Clásica BanBif",
+            "base": {
+              "colors": [
+                "#003B71",
+                "#0057A0"
+              ],
+              "angle": 135
+            },
+            "shapes": [
+              {
+                "kind": "wave",
+                "fill": {
+                  "colors": [
+                    "#7AB800"
+                  ],
+                  "angle": 0
+                },
+                "position": 0.78,
+                "size": 0.22,
+                "mirror": false,
+                "opacity": 1.0
+              }
+            ],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Wie die Debitkarte, Daten geprägt.",
+          "sources": []
+        },
+        {
+          "product": "Visa Platinum BanBif",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.metal-silver",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.banbif.visa-platinum",
+            "name": "Visa Platinum BanBif",
+            "base": {
+              "colors": [
+                "#868C93",
+                "#CDD0D4"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "metallic",
+            "textStyle": "embossed",
+            "textColor": "#1A1A1A",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Silbergrau.",
+          "sources": []
+        },
+        {
+          "product": "Visa Signature BanBif",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.gloss-black",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.banbif.visa-signature",
+            "name": "Visa Signature BanBif",
+            "base": {
+              "colors": [
+                "#121417",
+                "#2A2D31"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#E0E0E0",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Schwarz.",
+          "sources": []
+        },
+        {
+          "product": "Visa Infinite BanBif",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.matte-black",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.banbif.visa-infinite",
+            "name": "Visa Infinite BanBif",
+            "base": {
+              "colors": [
+                "#0A0A0B",
+                "#1C1C1E"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#D0D0D0",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back"
+          },
+          "notes": "Schwarz matt.",
+          "sources": []
+        }
+      ]
+    },
+    {
+      "id": "diners-pe",
+      "name": "Diners Club Perú",
+      "country": "PE",
+      "bins": [],
+      "products": [
+        {
+          "product": "Diners Club",
+          "network": "diners",
+          "kind": "credit",
+          "basedOn": "base.metal-silver",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.diners-pe.diners-club",
+            "name": "Diners Club",
+            "base": {
+              "colors": [
+                "#B9C0C8",
+                "#E6EAEE",
+                "#9EA6B0"
+              ],
+              "angle": 135
+            },
+            "shapes": [
+              {
+                "kind": "circle",
+                "fill": {
+                  "colors": [
+                    "#0F3D7A"
+                  ],
+                  "angle": 0
+                },
+                "position": 0.2,
+                "size": 0.18,
+                "mirror": false,
+                "opacity": 0.15
+              }
+            ],
+            "finish": "metallic",
+            "textStyle": "embossed",
+            "textColor": "#0F2C5A",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Klassisches Silber-Blau der Diners-Karten, Diners-Logo oben links.",
+          "sources": [
+            "https://comparabien.com.pe/company/diners-club-internacional",
+            "https://comparabien.com.pe/producto/tarjetas-credito/diners-diners-club-miles",
+            "https://comparabien.com.pe/producto/tarjetas-credito/diners-club-miles-especial-edition",
+            "https://www.global66.com/blog/?p=14399"
+          ]
+        },
+        {
+          "product": "Diners Club Miles",
+          "network": "diners",
+          "kind": "credit",
+          "basedOn": "base.gradient-diagonal",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.diners-pe.miles",
+            "name": "Diners Club Miles",
+            "base": {
+              "colors": [
+                "#0F3D7A",
+                "#2A68B0"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Blauer Verlauf.",
+          "sources": [
+            "https://comparabien.com.pe/company/diners-club-internacional",
+            "https://comparabien.com.pe/producto/tarjetas-credito/diners-diners-club-miles",
+            "https://comparabien.com.pe/producto/tarjetas-credito/diners-club-miles-especial-edition",
+            "https://www.global66.com/blog/?p=14399"
+          ]
+        },
+        {
+          "product": "Diners Club Miles Special Edition",
+          "network": "diners",
+          "kind": "credit",
+          "basedOn": "base.matte-black",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.diners-pe.miles-special-edition",
+            "name": "Diners Club Miles Special Edition",
+            "base": {
+              "colors": [
+                "#0E0F12",
+                "#24262B"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#D8D8D8",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Schwarze Premium-Variante.",
+          "sources": [
+            "https://comparabien.com.pe/company/diners-club-internacional",
+            "https://comparabien.com.pe/producto/tarjetas-credito/diners-diners-club-miles",
+            "https://comparabien.com.pe/producto/tarjetas-credito/diners-club-miles-especial-edition",
+            "https://www.global66.com/blog/?p=14399"
+          ]
+        },
+        {
+          "product": "Diners Club Free",
+          "network": "diners",
+          "kind": "credit",
+          "basedOn": "base.plain-slate",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.diners-pe.free",
+            "name": "Diners Club Free",
+            "base": {
+              "colors": [
+                "#E9ECEF",
+                "#C9CED4"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#0F2C5A",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Hellgraue/weiße Einsteigerkarte ohne Jahresgebühr.",
+          "sources": [
+            "https://comparabien.com.pe/company/diners-club-internacional",
+            "https://comparabien.com.pe/producto/tarjetas-credito/diners-diners-club-miles",
+            "https://comparabien.com.pe/producto/tarjetas-credito/diners-club-miles-especial-edition",
+            "https://www.global66.com/blog/?p=14399"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bn",
+      "name": "Banco de la Nación",
+      "country": "PE",
+      "bins": [],
+      "products": [
+        {
+          "product": "Tarjeta Multired Global Débito Visa",
+          "network": "visa_debit",
+          "kind": "debit",
+          "basedOn": "base.wave-bottom",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bn.multired-debito",
+            "name": "Tarjeta Multired Global Débito Visa",
+            "base": {
+              "colors": [
+                "#D71920",
+                "#B5121B"
+              ],
+              "angle": 135
+            },
+            "shapes": [
+              {
+                "kind": "wave",
+                "fill": {
+                  "colors": [
+                    "#FFFFFF"
+                  ],
+                  "angle": 0
+                },
+                "position": 0.78,
+                "size": 0.22,
+                "mirror": false,
+                "opacity": 0.95
+              }
+            ],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Rot mit weißer Welle unten, Multired-Schriftzug; Daten geprägt.",
+          "sources": [
+            "https://www.bn.com.pe/clientes/banca-internet/formatos/guia-usuario-tarjeta-debito.pdf",
+            "https://www.bn.com.pe/"
+          ]
+        },
+        {
+          "product": "Tarjeta de Crédito Visa Banco de la Nación",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.gradient-diagonal",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bn.credito-visa",
+            "name": "Tarjeta de Crédito Visa Banco de la Nación",
+            "base": {
+              "colors": [
+                "#8E1118",
+                "#D71920"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Dunkelroter Verlauf.",
+          "sources": [
+            "https://www.bn.com.pe/clientes/banca-internet/formatos/guia-usuario-tarjeta-debito.pdf",
+            "https://www.bn.com.pe/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "falabella-pe",
+      "name": "Banco Falabella Perú (CMR)",
+      "country": "PE",
+      "bins": [],
+      "products": [
+        {
+          "product": "CMR Visa",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.curve-two-tone",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.falabella-pe.cmr-visa",
+            "name": "CMR Visa",
+            "base": {
+              "colors": [
+                "#5DAA2F",
+                "#2E8B3A"
+              ],
+              "angle": 135
+            },
+            "shapes": [
+              {
+                "kind": "curve",
+                "fill": {
+                  "colors": [
+                    "#1F6B2C"
+                  ],
+                  "angle": 0
+                },
+                "position": 0.7,
+                "size": 0.3,
+                "mirror": false,
+                "opacity": 0.8
+              }
+            ],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "CMR-Grün mit dunklerer Kurve unten, CMR-Logo oben links.",
+          "sources": [
+            "https://comparabien.com.pe/producto/tarjetas-credito/falabella-cmr-visa",
+            "https://comparabien.com.pe/producto/tarjetas-credito/falabella-cmr-visa-platinum",
+            "https://www.global66.com/blog/como-obtener-una-tarjeta-cmr/"
+          ]
+        },
+        {
+          "product": "CMR Visa Platinum",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.metal-silver",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.falabella-pe.cmr-visa-platinum",
+            "name": "CMR Visa Platinum",
+            "base": {
+              "colors": [
+                "#4A4F55",
+                "#8C9197"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "metallic",
+            "textStyle": "embossed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Dunkelgrau-silbern mit grünem CMR-Logo.",
+          "sources": [
+            "https://comparabien.com.pe/producto/tarjetas-credito/falabella-cmr-visa",
+            "https://comparabien.com.pe/producto/tarjetas-credito/falabella-cmr-visa-platinum",
+            "https://www.global66.com/blog/como-obtener-una-tarjeta-cmr/"
+          ]
+        },
+        {
+          "product": "CMR Visa Signature",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.gloss-black",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.falabella-pe.cmr-visa-signature",
+            "name": "CMR Visa Signature",
+            "base": {
+              "colors": [
+                "#121212",
+                "#2A2A2A"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#E0E0E0",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Schwarz.",
+          "sources": [
+            "https://comparabien.com.pe/producto/tarjetas-credito/falabella-cmr-visa",
+            "https://comparabien.com.pe/producto/tarjetas-credito/falabella-cmr-visa-platinum",
+            "https://www.global66.com/blog/como-obtener-una-tarjeta-cmr/"
+          ]
+        },
+        {
+          "product": "CMR Mastercard (Premium/Elite, vorheriges Design)",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.gradient-diagonal",
+          "generation": "previous",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.falabella-pe.cmr-mastercard-alt",
+            "name": "CMR Mastercard (Premium/Elite, vorheriges Design)",
+            "base": {
+              "colors": [
+                "#2E8B3A",
+                "#1F2A24"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "2019 eingeführte Mastercard-Linie, Status unklar; selten.",
+          "sources": [
+            "https://infomercado.pe/falabella-ofrecera-tarjetas-de-credito-con-mastercard/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ripley-pe",
+      "name": "Banco Ripley Perú",
+      "country": "PE",
+      "bins": [],
+      "products": [
+        {
+          "product": "Tarjeta Ripley Mastercard",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.gradient-diagonal",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.ripley-pe.mastercard",
+            "name": "Tarjeta Ripley Mastercard",
+            "base": {
+              "colors": [
+                "#4B1E78",
+                "#7B3FA6"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Ripley-Violett im Diagonalverlauf; Personalisierung möglich.",
+          "sources": [
+            "https://www.peru-retail.com/banco-ripley-y-mastercard-permitiran-personalizar-las-tarjetas-de-credito/"
+          ]
+        },
+        {
+          "product": "Tarjeta Ripley Gold Mastercard",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.metal-gold",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.ripley-pe.gold-mastercard",
+            "name": "Tarjeta Ripley Gold Mastercard",
+            "base": {
+              "colors": [
+                "#B48A3A",
+                "#E2C47F",
+                "#A47B2E"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "metallic",
+            "textStyle": "embossed",
+            "textColor": "#3A1F5C",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Gold mit violettem Ripley-Logo.",
+          "sources": [
+            "https://www.peru-retail.com/banco-ripley-y-mastercard-permitiran-personalizar-las-tarjetas-de-credito/"
+          ]
+        },
+        {
+          "product": "Tarjeta Ripley Black Mastercard",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.matte-black",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.ripley-pe.black-mastercard",
+            "name": "Tarjeta Ripley Black Mastercard",
+            "base": {
+              "colors": [
+                "#121014",
+                "#2B2530"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#E0E0E0",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Schwarz mit leichtem Violettstich.",
+          "sources": [
+            "https://www.peru-retail.com/banco-ripley-y-mastercard-permitiran-personalizar-las-tarjetas-de-credito/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oh-pe",
+      "name": "Financiera Oh! (Oechsle)",
+      "country": "PE",
+      "bins": [],
+      "products": [
+        {
+          "product": "Tarjeta Oh! Mastercard",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.gradient-diagonal",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.oh-pe.oh-mastercard",
+            "name": "Tarjeta Oh! Mastercard",
+            "base": {
+              "colors": [
+                "#F04E23",
+                "#C7202F"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "embossed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Orange-roter Verlauf mit großem Oh!-Schriftzug.",
+          "sources": [
+            "https://comparabien.com.pe/producto/tarjetas-credito/uno-tarjeta-oh",
+            "https://comparabien.com.pe/producto/tarjetas-credito/tarjeta-oh-preaprobada"
+          ]
+        },
+        {
+          "product": "Tarjeta Ceroh! Mastercard",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.solid-color",
+          "generation": "current",
+          "confidence": "low",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.oh-pe.ceroh",
+            "name": "Tarjeta Ceroh! Mastercard",
+            "base": {
+              "colors": [
+                "#1E1E1E",
+                "#333333"
+              ],
+              "angle": 135
+            },
+            "shapes": [
+              {
+                "kind": "circle",
+                "fill": {
+                  "colors": [
+                    "#F04E23"
+                  ],
+                  "angle": 0
+                },
+                "position": 0.8,
+                "size": 0.45,
+                "mirror": false,
+                "opacity": 0.9
+              }
+            ],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "front"
+          },
+          "notes": "Variante ohne Membresía; als dunkle Karte mit orangefarbenem Kreis angenommen.",
+          "sources": [
+            "https://comparabien.com.pe/producto/tarjetas-credito/uno-tarjeta-oh",
+            "https://comparabien.com.pe/producto/tarjetas-credito/tarjeta-oh-preaprobada"
+          ]
+        }
+      ]
+    }
+  ]
+}
