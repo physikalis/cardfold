@@ -4,4 +4,15 @@ fn main() {
     if std::env::var("TARGET").is_ok_and(|t| t.contains("android")) {
         println!("cargo:rustc-link-lib=dylib=c++_shared");
     }
+    // Banklogos fest einbauen wie in der Desktop-Version (Ordner data/logos, nur lokal, nicht im Repository).
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/logos");
+    println!("cargo:rerun-if-changed={}", dir.display());
+    let mut names: Vec<_> = std::fs::read_dir(&dir).map(|r| r.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "svg")).collect()).unwrap_or_default();
+    names.sort();
+    let mut out = String::from("pub static LOGOS: &[(&str, &[u8])] = &[\n");
+    for p in names {
+        out.push_str(&format!("    ({:?}, include_bytes!({:?})),\n", p.file_name().unwrap().to_string_lossy(), p.canonicalize().unwrap().display().to_string()));
+    }
+    out.push_str("];\n");
+    std::fs::write(std::path::Path::new(&std::env::var("OUT_DIR").unwrap()).join("logos.rs"), out).unwrap();
 }

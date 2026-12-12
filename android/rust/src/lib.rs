@@ -1044,11 +1044,26 @@ fn back() -> bool {
 
 // ---- Start -------------------------------------------------------------------------------------
 
+mod embedded_logos { include!(concat!(env!("OUT_DIR"), "/logos.rs")); }
+
+/// Eingebaute Banklogos nach files/logos legen (nur fehlende oder geänderte), damit jedes Gerät sie hat.
+fn unpack_logos(data_dir: &Path) {
+    let dir = data_dir.join("logos");
+    if std::fs::create_dir_all(&dir).is_err() { return; }
+    let mut n = 0;
+    for (name, bytes) in embedded_logos::LOGOS {
+        let p = dir.join(name);
+        if std::fs::metadata(&p).map(|m| m.len() as usize).ok() != Some(bytes.len()) && std::fs::write(&p, bytes).is_ok() { n += 1; }
+    }
+    if n > 0 { log::info!("cardfold: {n} Logos ausgepackt"); }
+}
+
 #[unsafe(no_mangle)]
 fn android_main(app: slint::android::AndroidApp) {
     android_logger::init_once(android_logger::Config::default().with_max_level(log::LevelFilter::Info).with_tag("cardfold"));
     let t0 = Instant::now();
     let data_dir = app.internal_data_path().unwrap_or_else(|| PathBuf::from("/data/data/de.physikalis.cardfold.rs/files"));
+    unpack_logos(&data_dir);
     let _ = APP.set(app.clone());
     slint::android::init(app).expect("Slint-Android");
     let w = AppWindow::new().expect("Fenster");
