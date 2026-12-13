@@ -38,9 +38,14 @@ pub struct Settings {
     pub folders_closed: Vec<String>,
     /// Schlüsseldatei je Tresor (Tresorpfad → Pfad der Schlüsseldatei)
     pub keyfiles: std::collections::BTreeMap<String, String>,
+    /// Browser-Anschluss (Erweiterung KeePassXC-Browser) eingeschaltet.
+    pub browser: bool,
 }
 
 pub const REMINDER_DAYS: [i64; 4] = [1, 3, 7, 14];
+
+/// Ordner der Einstellungen (%APPDATA%\Cardfold).
+pub fn config_dir() -> PathBuf { file().parent().unwrap().to_path_buf() }
 
 fn file() -> PathBuf {
     let base = std::env::var_os("APPDATA").map(PathBuf::from)
@@ -76,6 +81,7 @@ impl Settings {
             nav_collapsed: j.get("ui.navCollapsed").and_then(Value::as_bool).unwrap_or(false),
             keyfiles: j.get("vaults.keyfiles").and_then(Value::as_object).map(|o| o.iter().filter_map(|(k, v)| v.as_str().map(|s| (k.clone(), s.to_string()))).collect()).unwrap_or_default(),
             folders_closed: j.get("ui.foldersClosed").and_then(Value::as_array).map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect()).unwrap_or_default(),
+            browser: j.get("browser.enabled").and_then(Value::as_bool).unwrap_or(false),
         }
     }
 
@@ -113,6 +119,7 @@ impl Settings {
             "ui.navCollapsed": self.nav_collapsed,
             "ui.foldersClosed": self.folders_closed,
             "vaults.keyfiles": self.keyfiles,
+            "browser.enabled": self.browser,
         });
         let o = j.as_object_mut().unwrap();
         if let Some(e) = self.global_embossed { o.insert("design.globalTextStyle".into(), json!(if e { "embossed" } else { "printed" })); }

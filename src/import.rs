@@ -245,6 +245,31 @@ pub fn build_ops(plan: &Plan, v: &mut Vault, live: &[Entry], folder: &str) -> (V
     (ops, created, updated, kept)
 }
 
+/// Anmeldungen für Firefox (about:logins → „Aus Datei importieren“), Spalten wie Firefox' eigener Export.
+/// Mit dabei sind alle Einträge mit Website und Passwort, auch Webzugänge von Karten.
+/// Firefox übernimmt bei gleicher Website und gleichem Benutzernamen den neueren Stand (timePasswordChanged).
+pub fn firefox_csv(entries: &[Entry]) -> (String, usize) {
+    fn q(s: &str) -> String { format!("\"{}\"", s.replace('"', "\"\"")) }
+    let mut out = String::from("\"url\",\"username\",\"password\",\"httpRealm\",\"formActionOrigin\",\"guid\",\"timeCreated\",\"timeLastUsed\",\"timePasswordChanged\"\r\n");
+    let mut n = 0;
+    for e in entries {
+        let (Some(url), Some(pw)) = (e.get("URL"), e.get("Password")) else { continue };
+        let url = url.trim();
+        if url.is_empty() || is_internal(url) { continue; }
+        let full = if url.contains("://") { url.to_string() } else { format!("https://{url}") };
+        let origin = match full.find("://").map(|i| i + 3) {
+            Some(s) => { let rest = &full[s..]; let end = rest.find(['/', '?', '#']).unwrap_or(rest.len()); format!("{}{}", &full[..s], &rest[..end]) }
+            None => full.clone(),
+        };
+        let ms = |t: NaiveDateTime| t.and_utc().timestamp_millis().to_string();
+        let user = e.get("UserName").unwrap_or("");
+        out.push_str(&[q(&full), q(user), q(pw), String::new(), q(&origin), String::new(), q(&ms(e.created)), q(&ms(e.modified)), q(&ms(e.modified))].join(","));
+        out.push_str("\r\n");
+        n += 1;
+    }
+    (out, n)
+}
+
 /// Datei überschreiben, dann löschen (auf SSDs ohne Gewähr, dass nichts zurückbleibt).
 pub fn wipe_file(p: &std::path::Path) -> std::io::Result<()> {
     use std::io::Write;
@@ -277,6 +302,23 @@ mod tests {
         let r = parse_csv(t);
         assert_eq!(r.len(), 2);
         assert_eq!(r[1][2], "p,\"q\"\nz");
+    }
+
+    #[test]
+    fn firefox_export_roundtrip() {
+        let t = chrono::NaiveDate::from_ymd_opt(2026, 1, 2).unwrap().and_hms_opt(3, 4, 5).unwrap();
+        let mk = |url: &str, user: &str, pw: &str| Entry { uuid: "u".into(), type_id: "login".into(), title: "t".into(),
+            values: [("URL", url), ("UserName", user), ("Password", pw)].iter().filter(|(_, v)| !v.is_empty()).map(|(k, v)| (k.to_string(), v.to_string())).collect(),
+            design: None, attachments: vec![], tags: vec![], favorite: false, in_trash: false, created: t, modified: t, moved: None, folder: String::new() };
+        let list = vec![mk("shop.example.com/login", "erika", "p,\"q\"\nz"), mk("https://a.example/x?y=1", "", "geheim"), mk("https://ohne.example", "x", ""), mk("chrome://x", "a", "b")];
+        let (csv, n) = firefox_csv(&list);
+        assert_eq!(n, 2);
+        let (logins, lines, skipped) = read_logins(&csv).unwrap();
+        assert_eq!((lines, skipped, logins.len()), (2, 0, 2));
+        assert_eq!(logins[0].url, "https://shop.example.com/login");
+        assert_eq!(logins[0].password, "p,\"q\"\nz");
+        assert_eq!(logins[0].changed, Some(t));
+        assert!(csv.contains("\"https://a.example\""), "formActionOrigin = Herkunft ohne Pfad");
     }
 
     #[test]

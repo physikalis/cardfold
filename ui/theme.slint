@@ -100,6 +100,56 @@ export component Btn inherits Rectangle {
     ta := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.clicked(); } }
 }
 
+/// Schalter im Material-Stil. Ersetzt den Switch der Standard-Widgets: dessen Klickfläche reagiert in
+/// ScrollViews nicht auf die Maus (Slint 1.19), nur auf die Bedienhilfe.
+export component Toggle inherits Rectangle {
+    in-out property <bool> checked;
+    in property <bool> enabled: true;
+    callback toggled;
+    function flip() { if (!root.enabled) { return; } root.checked = !root.checked; root.toggled(); }
+    width: 52px;
+    height: 32px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    border-radius: 16px;
+    border-width: 2px;
+    border-color: root.checked ? Th.primary : Th.outline;
+    background: root.checked ? Th.primary : Th.container-highest;
+    opacity: root.enabled ? 1 : 0.38;
+    accessible-role: switch;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { root.flip(); }
+    forward-focus: fs;
+    animate background, border-color { duration: 75ms; }
+    halo := Rectangle {
+        width: 40px; height: 40px; border-radius: 20px;
+        x: knob.x + knob.width / 2 - self.width / 2;
+        y: (parent.height - self.height) / 2;
+        background: root.checked ? Th.primary : Th.on-surface;
+        opacity: ta.pressed ? 0.12 : (ta.has-hover || fs.has-focus) ? 0.08 : 0;
+    }
+    knob := Rectangle {
+        width: ta.pressed ? 28px : root.checked ? 24px : 16px;
+        height: self.width;
+        border-radius: self.width / 2;
+        x: root.checked ? parent.width - self.width - 4px : (ta.pressed ? 2px : 8px);
+        y: (parent.height - self.height) / 2;
+        background: root.checked ? Th.on-primary : Th.outline;
+        animate x, width { duration: 75ms; }
+    }
+    ta := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.flip(); } }
+    fs := FocusScope {
+        width: 0px;
+        enabled: root.enabled;
+        key-pressed(e) => {
+            if (e.text == Key.Space || e.text == Key.Return) { root.flip(); return accept; }
+            return reject;
+        }
+    }
+}
+
 export component SectionHeader inherits Text {
     font-size: 14px;
     font-weight: 600;

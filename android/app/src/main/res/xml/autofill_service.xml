@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Browser ohne eigene Autofill-Unterstützung: Android liefert die Formularfelder im Kompatibilitätsmodus
+     (ab Android 9). Firefox und neuere Chrome-Fassungen liefern sie auch selbst. -->
+<autofill-service xmlns:android="http://schemas.android.com/apk/res/android">
+    <compatibility-package android:name="com.android.chrome" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="com.chrome.beta" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="com.chrome.dev" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="com.chrome.canary" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="org.chromium.chrome" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="org.mozilla.firefox" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="org.mozilla.firefox_beta" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="org.mozilla.fenix" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="org.mozilla.focus" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="org.mozilla.klar" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="com.microsoft.emmx" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="com.brave.browser" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="com.opera.browser" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="com.opera.mini.native" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="com.vivaldi.browser" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="com.duckduckgo.mobile.android" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="com.sec.android.app.sbrowser" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="com.mi.globalbrowser" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="com.android.browser" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="com.kiwibrowser.browser" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="org.bromite.bromite" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="com.ecosia.android" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="com.yandex.browser" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="com.UCMobile.intl" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="com.huawei.browser" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="com.heytap.browser" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="com.oppo.browser" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="com.vivo.browser" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="com.transsion.phoenix" android:maxLongVersionCode="10000000000" />
+    <compatibility-package android:name="com.qwant.liberty" android:maxLongVersionCode="10000000000" />
+</autofill-service>

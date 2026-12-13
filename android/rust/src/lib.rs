@@ -5,6 +5,7 @@
 #[path = "../../../src/templates.rs"] #[allow(dead_code)] mod templates;
 #[path = "../../../src/types.rs"] #[allow(dead_code)] mod types;
 #[path = "../../../src/vault.rs"] #[allow(dead_code)] mod vault;
+#[path = "../../../src/import.rs"] #[allow(dead_code)] mod import;
 #[path = "../../../src/sync.rs"] #[allow(dead_code)] mod sync;
 #[path = "../../../src/i18n.rs"] #[allow(dead_code)] mod i18n;
 // Nur lesend eingebunden: Material-Symbolname → Zeichen der Ikonenschrift (gleiche Tabelle wie am PC).
@@ -977,15 +978,14 @@ pub extern "system" fn Java_de_physikalis_cardfold_rs_Native_findLogins<'l>(mut 
     env.new_string(out).map(|s| s.into_raw()).unwrap_or(std::ptr::null_mut())
 }
 
-/// Rechnername ohne „www.“ aus einer Adresse.
-fn host_of(u: &str) -> String {
-    u.split("://").nth(1).unwrap_or(u).split(['/', ':', '?']).next().unwrap_or("").trim_start_matches("www.").to_lowercase()
-}
-
-/// Passt der Eintrag (Feld URL) zur App bzw. Webseite?
-fn url_matches(url: &str, pkg: &str, want_domain: &str) -> bool {
-    (!pkg.is_empty() && url == format!("androidapp://{pkg}"))
-        || (!want_domain.is_empty() && { let h = host_of(url); !h.is_empty() && (h == want_domain || want_domain.ends_with(&format!(".{h}"))) })
+/// Wie gut passt der Eintrag (Feld URL) zur App bzw. Webseite? 2 = gleiche App oder gleicher Rechner
+/// (auch Unterseite wie login.bank.de zu bank.de), 1 = gleiche Domain (zonasegura.viabcp.com zu viabcp.com), 0 = gar nicht.
+fn url_score(url: &str, pkg: &str, want_host: &str) -> u8 {
+    if !pkg.is_empty() && url == format!("androidapp://{pkg}") { return 2; }
+    let h = import::host_of(url);
+    if want_host.is_empty() || h.is_empty() || url.starts_with("androidapp://") { return 0; }
+    if h == want_host || want_host.ends_with(&format!(".{h}")) { return 2; }
+    if import::base_domain(&h) == import::base_domain(want_host) { 1 } else { 0 }
 }
 
 fn find_logins(dir: &Path, pw: &str, pkg: &str, domain: &str) -> String {
@@ -993,15 +993,16 @@ fn find_logins(dir: &Path, pw: &str, pkg: &str, domain: &str) -> String {
     let Some(path) = vault_path(dir) else { return serde_json::json!({"error": "kein Tresor"}).to_string() };
     let mut v = match vault::Vault::open(&path, pw) { Ok(v) => v, Err(e) => return serde_json::json!({"error": e.to_string()}).to_string() };
     let (live, _) = v.entries();
-    let want_domain = host_of(domain);
-    let mut hits = vec![];
+    let want_host = import::host_of(domain);
+    let mut scored = vec![];
     let mut others = vec![];
     for e in live.iter().filter(|e| e.get("Password").is_some()) {
-        let url = e.get("URL").unwrap_or("");
-        let exact = url_matches(url, pkg, &want_domain);
-        let j = serde_json::json!({"title": e.title, "user": e.get("UserName").unwrap_or(""), "pass": e.get("Password").unwrap_or(""), "match": exact});
-        if exact { hits.push(j) } else { others.push(j) }
+        let score = url_score(e.get("URL").unwrap_or(""), pkg, &want_host);
+        let j = serde_json::json!({"title": e.title, "user": e.get("UserName").unwrap_or(""), "pass": e.get("Password").unwrap_or(""), "match": score > 0});
+        if score > 0 { scored.push((score, j)) } else { others.push(j) }
     }
+    scored.sort_by(|a, b| b.0.cmp(&a.0));
+    let mut hits: Vec<serde_json::Value> = scored.into_iter().map(|(_, j)| j).collect();
     log::info!("Autofill-Suche: {} Treffer, {} weitere, {} ms", hits.len(), others.len(), t0.elapsed().as_millis());
     hits.extend(others.into_iter().take(3));
     serde_json::Value::Array(hits).to_string()

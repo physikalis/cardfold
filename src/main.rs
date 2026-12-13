@@ -4,6 +4,9 @@
 mod card;
 mod design;
 mod i18n;
+mod browser;
+mod browser_ui;
+mod ewallet;
 mod import;
 mod import_ui;
 #[cfg(windows)]
@@ -221,7 +224,7 @@ struct De { design: CardDesign, shape: usize, preview_w: f32, face: Face, backgr
 
 struct Te { vi: usize, id: Option<String>, readonly: bool, name: String, icon: String, show_card: bool, payment: bool, default_design: Option<String>, fields: Vec<FieldDef> }
 
-enum ConfirmAct { DeleteFolder(usize, String, String), Discard, DeleteForever(usize, String), DeleteType(usize, String), RemoveDevice(usize, String) }
+enum ConfirmAct { Browser(browser_ui::BrAsk), WipeExport, DeleteFolder(usize, String, String), Discard, DeleteForever(usize, String), DeleteType(usize, String), RemoveDevice(usize, String) }
 enum InputAct { EditorField, TypeField, RenameField(usize), RenameDevice(usize) }
 enum ListAct { Bank(Vec<Option<String>>), FolderBank(Vec<Option<String>>), Move(usize, String, Vec<String>), AutoType(isize, Vec<(usize, String, Option<String>)>), Keyfile(usize, Vec<String>) }
 enum SnackAct { Undo(PathBuf, String) }
@@ -272,6 +275,8 @@ struct App {
     sync: sync_ui::SyncState,
     im: Option<import_ui::ImState>,
     im_vi: usize,
+    /// Exportdatei für Firefox: wird nach Frist, beim Sperren und beim Beenden überschrieben und gelöscht.
+    fx_export: Option<(PathBuf, Instant)>,
 }
 
 thread_local! { static APP: RefCell<Option<Weak<RefCell<App>>>> = const { RefCell::new(None) }; }
@@ -536,6 +541,7 @@ impl App {
                 let path = v.path.clone();
                 self.vaults.push(OV::new(v));
                 self.sync_vault_opened(self.vaults.len() - 1);
+                browser_ui::broadcast(false);
                 if let Some(issue) = self.vaults.last().and_then(|o| o.v.backup_issue.clone()) { eprintln!("Sicherung: {issue}"); }
                 self.target = Target::Section(path, CARDS.into());
                 w.set_start_mode(ss("list"));
@@ -586,7 +592,11 @@ impl App {
 
     fn lock(&mut self) {
         self.sync_lock();
+        self.fx_wipe(false);
         if self.vaults.is_empty() { return; }
+        browser_ui::broadcast(true);
+        // Offene Rückfrage verwerfen (eine wartende Browser-Anfrage bekommt dann „abgebrochen“).
+        self.confirm = None;
         self.vaults.clear();
         self.cache.clear();
         self.ed = None;
@@ -1229,6 +1239,8 @@ impl App {
         let Some(act) = self.confirm.take() else { return };
         if !ok { return; }
         match act {
+            ConfirmAct::Browser(a) => self.br_confirmed(a),
+            ConfirmAct::WipeExport => self.fx_wipe(true),
             ConfirmAct::Discard => self.close_editor(),
             ConfirmAct::DeleteFolder(vi, u, n) => self.fo_delete_confirmed(vi, u, n),
             ConfirmAct::DeleteForever(vi, uuid) => { let r = self.vaults[vi].v.delete_permanently(&uuid); self.after_change(vi, r); }
@@ -2076,6 +2088,7 @@ impl App {
             "iconsize" => { self.st.icons_large = i == 1; }
             "detail" => self.st.detail_compact = i == 0,
             "cliponce" => self.st.clipboard_once = i == 1,
+            "browser" => { self.br_toggle(i == 1); return; }
             "reminder" => { self.st.reminder_enabled = i == 1; if i == 1 && self.st.reminder_next_ms.is_none() { self.reset_reminder(); } }
             _ => {}
         }
@@ -2171,6 +2184,7 @@ impl App {
 
     fn tick(&mut self) {
         self.sync_tick();
+        if self.fx_export.as_ref().is_some_and(|(_, t)| t.elapsed() >= import_ui::FX_EXPORT_LIFETIME) { self.fx_wipe(true); }
         // Kopie „bis zum ersten Einfügen“ wurde eingefügt (oder ersetzt): Hinweis weg.
         #[cfg(windows)]
         if clip_win::take_done() && self.clip_once {
@@ -2277,7 +2291,7 @@ fn main() {
         tiles, rows, unlock_path: None, hello_available: false, nv_folder: None, ed: None, de: None, color_target: String::new(), te: None, types_vault: 0, confirm: None,
         input: None, list: None, fo: None, ed_folder_ids: vec![], gen_target: None, pw_vault: 0, snack_act: None, snack_timer: Timer::default(), clip_timer: Timer::default(), clip_value: None, clip_once: false, hidden_since: None, opened_at: Instant::now(),
         sync: Default::default(),
-        im: None, im_vi: 0,
+        im: None, im_vi: 0, fx_export: None,
     };
     let s = Rc::new(RefCell::new(app));
     APP.with(|a| *a.borrow_mut() = Some(Rc::downgrade(&s)));
@@ -2397,6 +2411,8 @@ fn main() {
     on!(on_st_emergency, |i| |a: &mut App| a.st_emergency(i.max(0) as usize));
     on!(on_st_keyfile, |i| |a: &mut App| a.st_keyfile(i.max(0) as usize));
     on!(on_st_import, |i| |a: &mut App| a.im_open(i.max(0) as usize));
+    on!(on_st_import_ewallet, |i| |a: &mut App| a.ew_open(i.max(0) as usize));
+    on!(on_st_export_firefox, |i| |a: &mut App| a.fx_export(i.max(0) as usize));
     on!(on_im_choose, | | |a: &mut App| a.im_choose());
     on!(on_im_choice, |i, c| |a: &mut App| a.im_choice(i, c));
     on!(on_im_run, | | |a: &mut App| a.im_run());
@@ -2444,7 +2460,11 @@ fn main() {
             a.w().set_hello_available(ok);
         }));
     });
+    with_app(|a| a.br_startup());
     w.run().expect("Ereignisschleife");
+    browser_ui::stop();
+    // Eine noch liegende Firefox-Exportdatei beim Beenden nicht zurücklassen.
+    if let Ok(mut a) = s.try_borrow_mut() { a.fx_wipe(false); }
     drop(s);
 }
 

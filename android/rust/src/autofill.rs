@@ -57,9 +57,9 @@ pub extern "system" fn Java_de_physikalis_cardfold_rs_Native_saveCheck<'l>(mut e
 
 fn same_target(e: &vault::Entry, url: &str) -> bool {
     let have = e.get("URL").unwrap_or("");
-    if let Some(pkg) = url.strip_prefix("androidapp://") { return have == url || url_matches(have, pkg, ""); }
-    let h = host_of(url);
-    !h.is_empty() && host_of(have) == h
+    if url.starts_with("androidapp://") { return have == url; }
+    let h = import::host_of(url);
+    !h.is_empty() && import::host_of(have) == h
 }
 
 fn save_check(dir: &str, pw: &str, url: &str, user: &str) -> String {
@@ -95,7 +95,7 @@ fn save_commit(dir: &str, pw: &str, json: &str) -> String {
         match live.into_iter().find(|e| e.uuid == uuid) { Some(e) => e, None => return err("Eintrag nicht mehr vorhanden") }
     } else {
         let mut e = v.new_entry("login");
-        e.title = if title.trim().is_empty() { host_of(&url) } else { title.trim().to_string() };
+        e.title = if title.trim().is_empty() { import::host_of(&url) } else { title.trim().to_string() };
         e.set("URL", &url);
         e
     };

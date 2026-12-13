@@ -235,6 +235,9 @@ impl Vault {
         Ok(Vault { path: PathBuf::from(name), db, password: password.into(), dirty: false, generation: 0, backup_issue: None, pending: HashMap::new(), undecodable_design: HashSet::new(), keyfile })
     }
 
+    /// Wurzel-UUID in Hex (für den Browser-Anschluss, wie KeePassXC).
+    pub fn root_hex(&self) -> String { self.db.root().id().uuid().simple().to_string() }
+
     pub fn name(&self) -> String {
         self.db.meta.database_name.clone().filter(|n| !n.is_empty())
             .unwrap_or_else(|| self.path.file_stem().map(|s| s.to_string_lossy().into()).unwrap_or_default())

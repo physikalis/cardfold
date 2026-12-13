@@ -1,0 +1,60 @@
+Category: Internet
+
+Card Testshop Äpfel & Birnen
+System Testshop Äpfel & Birnen
+User Name erika@example.com
+Password Shop#Test42
+URL https://shop.example.net/anmelden
+Other Kundennummer 4711
+Sicherheitsfrage Lieblingsfarbe: Grün
+Card Notes
+
+Nur eine Zeile Notiz.
+
+Category: Foren
+
+Card Testforum
+Title Testforum
+Info1 Mitglied seit 2019
+Meine Kunden Nummer K-77
+
+Category: My Cards
+
+Card Girokonto Testbank
+Bank Name Testbank
+Telephone +49 69 9876543
+Account Type Girokonto
+Account Number DE89 3704 0044 0532 0130 00
+PIN 9876
+Other Information Gemeinschaftskonto ERIKA MUSTERFRAU
+Sort Code 37040044
+SWIFT Code TESTDEFFXXX
+PIN2 4321
+URL https://konto.example.org
+User Name 12345678
+Password Giro-Test 2026
+
+Card Testbank Visa
+Card Provider Testbank
+Credit Card Type Visa
+Card Number 4111 1111 1111 1111
+Expiration Date 24.12.2029
+PIN 1234
+Name on Card ERIKA MUSTERFRAU
+Phone Number +49 30 1234567
+Start Date 24.12.2029
+3-digit CVC# 123
+URL https://banking.example.com/login
+User Name erika.test
+Password Kennwort;mit"Sonderzeichen,äöü
+Card Notes
+
+Testkarte für den Import.
+Zweite Zeile mit Umlauten äöüß und €, Komma; Semikolon "Zitat".
+
+Card WLAN zu Hause
+Note SSID: Testnetz
+Schlüssel: geheim-ABC-123
+
+Nach Leerzeile: Router im Flur.
+
