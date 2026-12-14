@@ -459,17 +459,16 @@
           "kind": "debit",
           "basedOn": "base.matte-black",
           "generation": "current",
-          "confidence": "medium",
+          "confidence": "low",
           "logoPosition": "top-left",
           "design": {
             "id": "bank.traderepublic.classic",
             "name": "Trade Republic Karte Classic",
             "base": {
               "colors": [
-                "#101010",
-                "#1E1E1E"
+                "#111111"
               ],
-              "angle": 135
+              "angle": 0
             },
             "shapes": [],
             "finish": "matte",
@@ -477,15 +476,54 @@
             "textColor": "#FFFFFF",
             "chip": "silver",
             "contactless": true,
-            "numberPlacement": "back",
+            "numberPlacement": "none",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft",
+            "layout": "classic",
+            "bankLogoRef": "asset:logos/traderepublic.svg",
             "logoTint": "#FFFFFF",
-            "networkTint": "#FFFFFF"
+            "signaturePanel": false,
+            "place": {
+              "front": {
+                "logo": [
+                  9.0,
+                  5.9,
+                  38.5,
+                  3.4
+                ],
+                "chip": [
+                  9.0,
+                  17.0,
+                  12,
+                  9.8
+                ],
+                "hide": [
+                  "holder",
+                  "network",
+                  "contactless",
+                  "number",
+                  "expiry"
+                ]
+              },
+              "back": {
+                "hide": [
+                  "network",
+                  "expiry",
+                  "cvv",
+                  "signature",
+                  "number",
+                  "issuer"
+                ],
+                "holder": [
+                  4.3,
+                  45.0
+                ]
+              }
+            }
           },
-          "notes": "Schwarze Kunststoffkarte (5 € einmalig), minimalistisch; keine Kartennummer auf der Karte, Daten nur in der App.",
+          "notes": "Ohne Foto. Schwarze Plastikkarte laut Quellen; Anordnung (Logo oben links, Chip links) von der Mirror Card übernommen, Farbe und Logo unbelegt.",
           "sources": [
-            "https://www.urlaubstracker.de/kreditkarte/trade-republic-karte/",
-            "https://www.finanztip.de/community/forum/thema/37951-mirror-kreditkarte-von-trade-republic/",
-            "https://assets.traderepublic.com/assets/files/240109_TradeRepublic_Pressemitteilung_Karte_DE_DE.pdf"
+            "https://www.urlaubstracker.de/kreditkarte/trade-republic-karte/"
           ]
         },
         {
@@ -501,26 +539,67 @@
             "name": "Trade Republic Mirror Card",
             "base": {
               "colors": [
-                "#C9CCD0",
-                "#F4F5F6",
-                "#9EA2A8",
-                "#E2E4E7"
+                "#DADADA",
+                "#C6C6C6",
+                "#B4B4B4"
               ],
-              "angle": 120
+              "angle": 105
             },
             "shapes": [],
-            "finish": "metallic",
+            "finish": "gloss",
             "textStyle": "printed",
-            "textColor": "#111111",
+            "textColor": "#707070",
             "chip": "silver",
             "contactless": true,
-            "numberPlacement": "back"
+            "numberPlacement": "none",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft",
+            "layout": "classic",
+            "bankLogoRef": "asset:logos/traderepublic.svg",
+            "logoTint": "#F6F6F6",
+            "signaturePanel": false,
+            "place": {
+              "front": {
+                "logo": [
+                  9.0,
+                  5.9,
+                  38.5,
+                  3.4
+                ],
+                "chip": [
+                  9.0,
+                  17.0,
+                  12,
+                  9.8
+                ],
+                "hide": [
+                  "holder",
+                  "network",
+                  "contactless",
+                  "number",
+                  "expiry"
+                ]
+              },
+              "back": {
+                "hide": [
+                  "network",
+                  "expiry",
+                  "cvv",
+                  "signature",
+                  "number",
+                  "issuer"
+                ],
+                "holder": [
+                  4.3,
+                  45.0
+                ]
+              }
+            }
           },
-          "notes": "Verspiegelte Metallkarte (50 € einmalig), hochglänzend silbern; keine Nummer, kein Ablaufdatum, hinten nur der Name.",
+          "notes": "Verspiegelt silbern (#DADADA bis #B4B4B4), Querformat, Logo „TRADE REPUBLIC“ mit Zeichen weiß graviert oben links, Chip links, keine Nummer, hinten laut Quellen nur der Name. Nur Vorderseitenfotos. Rückseite: nur Name (Netz, Ablauf, CVV, Nummer, Unterschrift ausgeblendet).",
           "sources": [
-            "https://www.urlaubstracker.de/kreditkarte/trade-republic-karte/",
-            "https://www.finanztip.de/community/forum/thema/37951-mirror-kreditkarte-von-trade-republic/",
-            "https://assets.traderepublic.com/assets/files/240109_TradeRepublic_Pressemitteilung_Karte_DE_DE.pdf"
+            "https://www.urlaubstracker.de/wp-content/uploads/2024/04/TradeRepublic_MetalCard_Horizontal.png",
+            "https://commons.wikimedia.org/wiki/File:20260717_144601_Trade_Republic_card.jpg"
           ]
         }
       ]
