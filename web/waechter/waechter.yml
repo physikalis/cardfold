@@ -1,0 +1,17 @@
+name: Waechter
+on:
+  schedule:
+    - cron: "17 5 * * *"   # täglich, Zeit in UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Online-Dateien mit signierter Liste vergleichen
+        run: python3 pruefen.py

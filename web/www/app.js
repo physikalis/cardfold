@@ -16,6 +16,7 @@ const T = {
     show: "Zeigen", hide: "Verbergen", flip: "Rückseite", front: "Vorderseite", reveal: "Nummer zeigen", changed: "Geändert am",
     readonly: "Nur lesen – Änderungen bitte in Cardfold, KeePassXC oder KeePassDX.", autolock: "Automatisch gesperrt (5 Minuten ohne Eingabe).",
     attachments: "Anhänge", verifyHead: "Echtheit prüfen", lang: "Sprache",
+    iosHint: "iPhone und iPad: in Safari auf „Teilen“ tippen, dann „Zum Home-Bildschirm“. Danach immer über das Symbol starten.",
     fsOn: "Vollbild", fsOff: "Vollbild beenden", install: "Als App installieren",
     update: "Der Server liefert eine neue Fassung.", updateNow: "Neu laden", footerOnline: "Online-Fassung: Du vertraust dabei dem Server.",
     warnOnline: [
@@ -38,6 +39,7 @@ const T = {
     show: "Show", hide: "Hide", flip: "Back", front: "Front", reveal: "Show number", changed: "Changed on",
     readonly: "Read only – please make changes in Cardfold, KeePassXC or KeePassDX.", autolock: "Locked automatically (5 minutes without input).",
     attachments: "Attachments", verifyHead: "Check authenticity", lang: "Language",
+    iosHint: "iPhone and iPad: tap “Share” in Safari, then “Add to Home Screen”. After that, always start from the icon.",
     fsOn: "Full screen", fsOff: "Exit full screen", install: "Install as app",
     update: "The server offers a new version.", updateNow: "Reload", footerOnline: "Online version: you are trusting the server.",
     warnOnline: [
@@ -60,6 +62,7 @@ const T = {
     show: "Mostrar", hide: "Ocultar", flip: "Reverso", front: "Anverso", reveal: "Mostrar número", changed: "Modificado el",
     readonly: "Solo lectura – haz los cambios en Cardfold, KeePassXC o KeePassDX.", autolock: "Bloqueado automáticamente (5 minutos sin actividad).",
     attachments: "Adjuntos", verifyHead: "Comprobar autenticidad", lang: "Idioma",
+    iosHint: "iPhone y iPad: en Safari toca «Compartir» y luego «Añadir a pantalla de inicio». Después, ábrela siempre desde el icono.",
     fsOn: "Pantalla completa", fsOff: "Salir de pantalla completa", install: "Instalar como app",
     update: "El servidor ofrece una versión nueva.", updateNow: "Recargar", footerOnline: "Versión en línea: estás confiando en el servidor.",
     warnOnline: [
@@ -88,7 +91,11 @@ const glyph = (g, cls = "") => el("span", { class: "ic " + cls, "aria-hidden": "
 
 // ---------------------------------------------------------------- Vollbild und App
 const ONLINE = location.protocol === "http:" || location.protocol === "https:";   // vom Server geladen, nicht von der Festplatte
-const PWA = ONLINE && !!$('link[rel="manifest"]');                                 // nur die Server-Fassung (dist/app) hat ein Manifest
+const PWA = ONLINE && !!$('link[rel="manifest"]');                                 // nur die Online-Fassung (dist/github) hat ein Manifest
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const STANDALONE = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+// Das iPhone hat keinen Installieren-Knopf, nur den Weg über „Teilen“.
+const iosHint = () => PWA && IOS && !STANDALONE ? el("p", { class: "note ios" }, L().iosHint) : null;
 const svgIcon = d => {
   const ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path");
   s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.setAttribute("class", "svgic"); p.setAttribute("d", d); s.append(p); return s;
@@ -163,7 +170,7 @@ function brand() {
 function warnView() {
   return el("div", { class: "center" }, el("div", { class: "panel" }, brand(),
     el("div", { class: "warn" }, el("h2", {}, glyph(G("warning_amber_rounded")), " ", L().warnHead), (ONLINE ? L().warnOnline : L().warn).map(p => el("p", {}, p)),
-      ONLINE ? el("p", {}, ext("https://keepassxc.org", "KeePassXC (PC)"), " · ", ext("https://www.keepassdx.com", "KeePassDX (Android)")) : null),
+      ONLINE ? el("p", {}, ext("https://keepassium.com", "KeePassium (iPhone)"), " · ", ext("https://www.keepassdx.com", "KeePassDX (Android)"), " · ", ext("https://keepassxc.org", "KeePassXC (PC)")) : null), iosHint(),
     el("div", { class: "row end" }, el("button", { class: "btn", onclick: () => { sessionStorage.setItem("cf.warned", "1"); render(); } }, L().understood))));
 }
 
@@ -171,7 +178,7 @@ const ext = (href, name) => el("a", { href, target: "_blank", rel: "noopener nor
 
 function startView() {
   const fileLabel = el("span", { class: "fname" }, fileName || L().drop);
-  const input = el("input", { type: "file", accept: ".kdbx", hidden: true, onchange: e => takeFile(e.target.files[0]) });
+  const input = el("input", { type: "file", id: "vault", accept: IOS ? false : ".kdbx", hidden: true, onchange: e => takeFile(e.target.files[0]) });
   const kin = el("input", { type: "file", hidden: true, onchange: async e => { const f = e.target.files[0]; keyBytes = f ? new Uint8Array(await f.arrayBuffer()) : null; $("#kname").textContent = f ? f.name : ""; } });
   async function takeFile(f) { if (!f) return; fileBytes = new Uint8Array(await f.arrayBuffer()); fileName = f.name; fileLabel.textContent = f.name; $("#pw").focus(); }
   const drop = el("div", { class: "drop", ondragover: e => { e.preventDefault(); drop.classList.add("over"); }, ondragleave: () => drop.classList.remove("over"),
@@ -183,7 +190,7 @@ function startView() {
     el("label", { for: "pw" }, L().pw), el("input", { id: "pw", type: "password", autocomplete: "off", spellcheck: "false" }),
     el("label", {}, L().keyfile), el("div", { class: "row" }, el("button", { type: "button", class: "btn text", onclick: () => kin.click() }, glyph(G("vpn_key_outlined")), " …"), el("span", { id: "kname", class: "fname" }), kin),
     msg, el("div", { class: "row end" }, el("button", { class: "btn", id: "go", type: "submit" }, glyph(G("lock_open_outlined")), " ", L().open)));
-  return el("div", { class: "center" }, el("div", { class: "panel" }, brand(), el("p", { class: "note" }, glyph(G("info_outline")), " ", L().readonly), form, verifyBox(), PWA ? el("div", { class: "row end" }, installButton()) : null));
+  return el("div", { class: "center" }, el("div", { class: "panel" }, brand(), el("p", { class: "note" }, glyph(G("info_outline")), " ", L().readonly), iosHint(), form, verifyBox(), PWA ? el("div", { class: "row end" }, installButton()) : null));
 }
 
 function verifyBox() {
@@ -342,6 +349,7 @@ function toast(t) {
 }
 
 addEventListener("keydown", e => { if (e.key === "Escape" && data && sel) { sel = null; render(); } });
+if (ONLINE && window.top !== window.self) { document.body.textContent = "Cardfold Leser läuft nicht eingebettet in einer anderen Seite."; return; }
 startWorker();
 boot().catch(e => { document.body.textContent = "Cardfold Leser konnte nicht starten: " + e; });
 })();

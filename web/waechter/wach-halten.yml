@@ -1,0 +1,32 @@
+# GitHub schaltet Zeitpläne in öffentlichen Repositorys nach 60 Tagen ohne Aktivität ab. Dieser zweite Zeitplan
+# hinterlässt zweimal im Monat ein Lebenszeichen (ein Commit) und schaltet beide Zeitpläne ausdrücklich wieder ein.
+# GitHub sagt nicht verbindlich, was zählt; deshalb meldet netcup zusätzlich, falls der Wächter doch stillsteht.
+# Es braucht keinen eigenen Zugangsschlüssel, nur den, den GitHub dem Lauf selbst gibt.
+name: Wach halten
+on:
+  schedule:
+    - cron: "43 4 1,15 * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+jobs:
+  lebenszeichen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lebenszeichen eintragen
+        run: |
+          date -u +"Letztes Lebenszeichen: %Y-%m-%d %H:%M UTC" > Lebenszeichen.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Lebenszeichen.txt
+          git commit -m "Lebenszeichen"
+          git push
+      - name: Zeitpläne eingeschaltet halten
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/waechter.yml/enable"
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/wach-halten.yml/enable"

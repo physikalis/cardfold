@@ -1,5 +1,6 @@
 """Baut den Cardfold Leser als eine einzige, offline nutzbare HTML-Datei.
-Dazu in <dist>/app/ die Server-Fassung (dieselben Skripte) als installierbare App mit Offline-Speicher.
+Dazu in dist/github/ die Online-Fassung (dieselben Skripte) als installierbare App für GitHub Pages samt Wächter,
+und in dist/netcup/ der zweite Wächter. Anleitung: „Anleitung Veröffentlichung.md“.
 
 Ablauf: cargo (wasm32) → wasm-bindgen (no-modules) → alles inline in dist/Cardfold Leser.html,
 dazu SHA256SUMS.txt. Signieren macht signieren.sh (GPG, Schlüssel github@physikalis.de).
@@ -149,34 +150,45 @@ if not MIT_LOGOS:
 (DIST / "LIZENZEN.txt").write_text("\n".join(lizenz) + "\n", encoding="utf-8", newline="\n")
 summen = "".join(f"{hashlib.sha256((DIST / n).read_bytes()).hexdigest()}  {n}\n" for n in (NAME, "LIZENZEN.txt"))
 (DIST / "SHA256SUMS.txt").write_text(summen, encoding="utf-8", newline="\n")
-# ---- Server-Fassung (installierbare App)
-app_dir = DIST / "app"
-app_dir.mkdir(exist_ok=True)
-manifest = {"name": "Cardfold Leser", "short_name": "Cardfold", "description": "Cardfold-Tresore (.kdbx) im Browser ansehen – nur lesen.",
-            "lang": "de", "id": "./", "start_url": "./", "scope": "./", "display": "standalone",
-            "background_color": "#f4fbfa", "theme_color": "#006a6a",
-            "icons": [{"src": url(SYMBOLE[0]), "sizes": "192x192", "type": "image/png"},
-                      {"src": url(SYMBOLE[1]), "sizes": "512x512", "type": "image/png"},
-                      {"src": url(SYMBOLE[2]), "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
-(app_dir / "index.html").write_bytes(seite(True).encode("utf-8"))
-(app_dir / "manifest.webmanifest").write_bytes((json.dumps(manifest, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
-for n in SYMBOLE:
-    (app_dir / n).write_bytes((HIER / "www" / n).read_bytes())
-(app_dir / "LIZENZEN.txt").write_bytes((DIST / "LIZENZEN.txt").read_bytes())
-inhalt = ["index.html", "manifest.webmanifest", *SYMBOLE]
-sri = [[url(n), "sha256-" + base64.b64encode(hashlib.sha256((app_dir / n).read_bytes()).digest()).decode()] for n in inhalt]
-sw = (HIER / "www" / "sw.js").read_text(encoding="utf-8")
-sw = sw.replace("__VERSION__", hashlib.sha256(json.dumps(sri).encode()).hexdigest()[:16]).replace("__DATEIEN__", json.dumps(sri))
-(app_dir / "sw.js").write_bytes(sw.encode("utf-8"))
-# Für Apache-Webspace; bei anderem Server dieselben Kopfzeilen dort setzen.
-(app_dir / ".htaccess").write_bytes(("\n".join([
-    "AddType application/manifest+json .webmanifest",
-    "<IfModule mod_headers.c>",
-    '  Header always set Content-Security-Policy "frame-ancestors \'none\'"',
-    '  Header always set X-Content-Type-Options "nosniff"',
-    '  Header always set Referrer-Policy "no-referrer"',
-    '  Header always set Cache-Control "no-cache"',
-    "</IfModule>"]) + "\n").encode("utf-8"))
-(app_dir / "SHA256SUMS.txt").write_bytes("".join(f"{hashlib.sha256((app_dir / n).read_bytes()).hexdigest()}  {n}\n" for n in [*inhalt, "sw.js"]).encode("utf-8"))
+# ---- Online-Fassung (installierbare App) für GitHub Pages, mit Wächtern
+# Nie mit Marken-Logos: die bleiben lokal und dürfen nicht veröffentlicht werden.
+if not MIT_LOGOS:
+    seiten = DIST / "github"
+    (seiten / ".github" / "workflows").mkdir(parents=True, exist_ok=True)
+    (seiten / "SHA256SUMS.txt.asc").unlink(missing_ok=True)   # alte Signatur passt nach dem Neubau nicht mehr
+    def schreibe(ziel_datei, inhalt):
+        ziel_datei.write_bytes(inhalt if isinstance(inhalt, bytes) else inhalt.encode("utf-8"))
+    manifest = {"name": "Cardfold Leser", "short_name": "Cardfold", "description": "Cardfold-Tresore (.kdbx) im Browser ansehen – nur lesen.",
+                "lang": "de", "id": "./", "start_url": "./", "scope": "./", "display": "standalone",
+                "background_color": "#f4fbfa", "theme_color": "#006a6a",
+                "icons": [{"src": url(SYMBOLE[0]), "sizes": "192x192", "type": "image/png"},
+                          {"src": url(SYMBOLE[1]), "sizes": "512x512", "type": "image/png"},
+                          {"src": url(SYMBOLE[2]), "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
+    schreibe(seiten / "index.html", seite(True))
+    schreibe(seiten / "manifest.webmanifest", json.dumps(manifest, ensure_ascii=False, indent=1) + "\n")
+    for n in SYMBOLE:
+        schreibe(seiten / n, (HIER / "www" / n).read_bytes())
+    schreibe(seiten / "LIZENZEN.txt", (DIST / "LIZENZEN.txt").read_bytes())
+    inhalt = ["index.html", "manifest.webmanifest", *SYMBOLE]
+    sri = [[url(n), "sha256-" + base64.b64encode(hashlib.sha256((seiten / n).read_bytes()).digest()).decode()] for n in inhalt]
+    sw = (HIER / "www" / "sw.js").read_text(encoding="utf-8")
+    sw = sw.replace("__VERSION__", hashlib.sha256(json.dumps(sri).encode()).hexdigest()[:16]).replace("__DATEIEN__", json.dumps(sri))
+    schreibe(seiten / "sw.js", sw)
+    summen = {n: hashlib.sha256((seiten / n).read_bytes()).hexdigest() for n in [*inhalt, "sw.js", "LIZENZEN.txt"]}
+    schreibe(seiten / "SHA256SUMS.txt", "".join(f"{h}  {n}\n" for n, h in summen.items()))
+    w = HIER / "waechter"
+    text = lambda n: (w / n).read_text(encoding="utf-8")
+    schreibe(seiten / ".nojekyll", "")
+    schreibe(seiten / ".gitattributes", "* -text\n")   # Git darf keine Zeilenenden ändern, sonst passen die Prüfsummen nicht
+    schreibe(seiten / "README.md", text("Liesmich.md"))
+    schreibe(seiten / "pruefen.py", text("pruefen.py"))
+    schreibe(seiten / "Signaturschlüssel.asc", text("Signaturschlüssel.asc"))
+    for n in ("waechter.yml", "wach-halten.yml"):
+        schreibe(seiten / ".github" / "workflows" / n, text(n))
+    (DIST / "netcup").mkdir(exist_ok=True)
+    feld = "[" + "".join(f"\n    '{n}' => '{h}'," for n, h in summen.items()) + "\n]"
+    php = text("waechter.php")
+    assert "/*SUMMEN*/[]" in php
+    schreibe(DIST / "netcup" / "waechter.php", php.replace("/*SUMMEN*/[]", feld))
 
 print(f"fertig: {ziel} ({ziel.stat().st_size // 1024} KB)\nSHA-256 {summe}")

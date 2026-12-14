@@ -1,6 +1,13 @@
 # Konzept: Cardfold Leser ohne Herunterladen starten
 
-Stand 13.12.2026 · Entscheidung offen · nichts veröffentlicht
+Stand 13.12.2026 · **entschieden** · nichts veröffentlicht
+
+## Entscheidung
+Online-Fassung auf **GitHub Pages** in eigener Organisation, als Übergangslösung für iPhone-Nutzer und Leute, die
+nichts selbst prüfen, bis eine App im Store ist. Warnung mit Verweis auf KeePassium, KeePassDX und KeePassXC;
+zwei Wächter (GitHub und netcup). Anleitung: „Anleitung Veröffentlichung.md“. Die netcup-Subdomain und die
+Firefox-Erweiterung werden nicht verfolgt (Erweiterungen laufen nicht auf dem iPhone).
+Der Rest dieses Papiers ist die Abwägung, die dazu geführt hat.
 
 ## Wunsch
 Direkt auf physikalis.de starten. Der Code wird erst per Signatur geprüft und dann ausgeführt. Dazu Warnung,
@@ -49,9 +56,6 @@ Gilt für Firefox, nicht für Edge, Chrome oder iPhone. Das Konto müsstest du s
 Zu **D**: Technisch sauber, weil die Starterdatei nie vom Server kommt. Gegenüber A spart sie aber nur das erneute
 Herunterladen bei neuen Fassungen. Nicht empfohlen.
 
-**Empfehlung:** C, wenn du Komfort ohne Vertrauen in den Webserver willst. B nur, wenn du das Restrisiko bewusst
-annimmst. Der geprüfte Download bleibt in jedem Fall der sichere Weg.
-
 ## Restrisiken bei B
 - Gehackter Server oder gestohlene Zugangsdaten zum Webspace: Hauptpasswort und ganzer Tresor lesbar, ohne dass
   man es merkt.
@@ -61,7 +65,8 @@ annimmst. Der geprüfte Download bleibt in jedem Fall der sichere Weg.
   Vorsatz lässt sich nicht ausschließen.
 - Unabhängig vom Weg: Browser-Erweiterungen mit Zugriff auf alle Seiten können mitlesen.
 
-## Was für B schon fertig ist
-`python bauen.py` erzeugt zusätzlich `dist/app/`: `index.html`, `sw.js`, `manifest.webmanifest`, Symbole,
-`.htaccess` (Apache) und eine eigene `SHA256SUMS.txt`. Die Warnung für die Online-Fassung mit Haftungshinweis
-und Verweis auf KeePassXC/KeePassDX ist eingebaut (DE/EN/ES). Die Dateien müssen zusammen hochgeladen werden.
+## Verworfen außerdem
+- **Prüfskript auf der WordPress-Seite, das netcup und GitHub vergleicht und weiterleitet:** Der Prüfer sitzt an der
+  schwächsten Stelle, und ein Server kann dem Prüfabruf andere Dateien liefern als dem Seitenaufruf.
+- **Let's Encrypt / TLS-Zertifikate:** bestätigen die Domain, nicht den Inhalt.
+- **Lokale Datei auf dem iPhone:** Die Dateien-App führt kein JavaScript aus.
