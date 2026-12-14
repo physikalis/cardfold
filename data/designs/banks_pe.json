@@ -3191,33 +3191,56 @@
             "name": "Diners Club",
             "base": {
               "colors": [
-                "#B9C0C8",
-                "#E6EAEE",
-                "#9EA6B0"
+                "#8C8C8C",
+                "#C0C0C0",
+                "#D4D4D4"
               ],
-              "angle": 135
+              "angle": 90
             },
-            "shapes": [
-              {
-                "kind": "circle",
-                "fill": {
-                  "colors": [
-                    "#0F3D7A"
-                  ],
-                  "angle": 0
-                },
-                "position": 0.2,
-                "size": 0.18,
-                "mirror": false,
-                "opacity": 0.15
-              }
-            ],
-            "finish": "metallic",
+            "shapes": [],
+            "finish": "matte",
             "textStyle": "embossed",
-            "textColor": "#0F2C5A",
-            "chip": "gold",
+            "textColor": "#555555",
+            "chip": "silver",
             "contactless": true,
-            "numberPlacement": "front"
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "layout": "classic",
+            "bankLogoRef": "asset:logos/diners-pe.svg",
+            "place": {
+              "front": {
+                "logo": [
+                  3.0,
+                  3.4,
+                  41,
+                  11
+                ],
+                "chip": [
+                  10.2,
+                  19.05,
+                  11,
+                  9
+                ],
+                "contactless": [
+                  79.8,
+                  21.1,
+                  9.0
+                ],
+                "holder": [
+                  8.7,
+                  43.9
+                ],
+                "holderSize": 5.0,
+                "holderFont": "mono",
+                "hide": [
+                  "number",
+                  "expiry",
+                  "network",
+                  "issuer"
+                ]
+              }
+            },
+            "motif": "asset:logos/diners-pe motiv globus.svg"
           },
           "notes": "Klassisches Silber-Blau der Diners-Karten, Diners-Logo oben links.",
           "sources": [
@@ -3240,18 +3263,56 @@
             "name": "Diners Club Miles",
             "base": {
               "colors": [
-                "#0F3D7A",
-                "#2A68B0"
+                "#8C8C8C",
+                "#C0C0C0",
+                "#D4D4D4"
               ],
-              "angle": 135
+              "angle": 90
             },
             "shapes": [],
-            "finish": "gloss",
+            "finish": "matte",
             "textStyle": "embossed",
-            "textColor": "#FFFFFF",
-            "chip": "gold",
+            "textColor": "#555555",
+            "chip": "silver",
             "contactless": true,
-            "numberPlacement": "front"
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "layout": "classic",
+            "bankLogoRef": "asset:logos/diners-pe.svg",
+            "place": {
+              "front": {
+                "logo": [
+                  3.0,
+                  3.4,
+                  41,
+                  11
+                ],
+                "chip": [
+                  10.2,
+                  19.05,
+                  11,
+                  9
+                ],
+                "contactless": [
+                  79.8,
+                  21.1,
+                  9.0
+                ],
+                "holder": [
+                  8.7,
+                  43.9
+                ],
+                "holderSize": 5.0,
+                "holderFont": "mono",
+                "hide": [
+                  "number",
+                  "expiry",
+                  "network",
+                  "issuer"
+                ]
+              }
+            },
+            "motif": "asset:logos/diners-pe motiv globus clubmiles.svg"
           },
           "notes": "Blauer Verlauf.",
           "sources": [
@@ -3274,18 +3335,56 @@
             "name": "Diners Club Miles Special Edition",
             "base": {
               "colors": [
-                "#0E0F12",
-                "#24262B"
+                "#0B0910",
+                "#464A50",
+                "#575B61"
               ],
-              "angle": 135
+              "angle": 90
             },
             "shapes": [],
             "finish": "matte",
-            "textStyle": "printed",
-            "textColor": "#D8D8D8",
+            "textStyle": "embossed",
+            "textColor": "#C9CBCE",
             "chip": "silver",
             "contactless": true,
-            "numberPlacement": "front"
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "layout": "classic",
+            "bankLogoRef": "asset:logos/diners-pe weiss.svg",
+            "place": {
+              "front": {
+                "logo": [
+                  3.0,
+                  3.4,
+                  41,
+                  11
+                ],
+                "chip": [
+                  10.2,
+                  19.05,
+                  11,
+                  9
+                ],
+                "contactless": [
+                  79.8,
+                  21.1,
+                  9.0
+                ],
+                "holder": [
+                  8.7,
+                  43.9
+                ],
+                "holderSize": 5.0,
+                "holderFont": "mono",
+                "hide": [
+                  "number",
+                  "expiry",
+                  "network",
+                  "issuer"
+                ]
+              }
+            },
+            "motif": "asset:logos/diners-pe motiv globus clubmiles dunkel.svg"
           },
           "notes": "Schwarze Premium-Variante.",
           "sources": [
@@ -3308,18 +3407,56 @@
             "name": "Diners Club Free",
             "base": {
               "colors": [
-                "#E9ECEF",
-                "#C9CED4"
+                "#8C8C8C",
+                "#C0C0C0",
+                "#D4D4D4"
               ],
-              "angle": 135
+              "angle": 90
             },
             "shapes": [],
-            "finish": "gloss",
-            "textStyle": "printed",
-            "textColor": "#0F2C5A",
+            "finish": "matte",
+            "textStyle": "embossed",
+            "textColor": "#555555",
             "chip": "silver",
             "contactless": true,
-            "numberPlacement": "front"
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "layout": "classic",
+            "bankLogoRef": "asset:logos/diners-pe.svg",
+            "place": {
+              "front": {
+                "logo": [
+                  3.0,
+                  3.4,
+                  41,
+                  11
+                ],
+                "chip": [
+                  10.2,
+                  19.05,
+                  11,
+                  9
+                ],
+                "contactless": [
+                  79.8,
+                  21.1,
+                  9.0
+                ],
+                "holder": [
+                  8.7,
+                  43.9
+                ],
+                "holderSize": 5.0,
+                "holderFont": "mono",
+                "hide": [
+                  "number",
+                  "expiry",
+                  "network",
+                  "issuer"
+                ]
+              }
+            },
+            "motif": "asset:logos/diners-pe motiv globus free.svg"
           },
           "notes": "Hellgraue/weiße Einsteigerkarte ohne Jahresgebühr.",
           "sources": [
