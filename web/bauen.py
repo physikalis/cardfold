@@ -93,6 +93,7 @@ csp = ("default-src 'none'; script-src " + hashes + " 'wasm-unsafe-eval'; style-
 style = f"""@font-face {{ font-family: Manrope; src: url(data:font/ttf;base64,{b64(fonts / 'Manrope-Variable.ttf')}) format('truetype'); font-weight: 200 800; }}
 @font-face {{ font-family: Kredit; src: url(data:font/otf;base64,{b64(fonts / 'Kredit.otf')}) format('opentype'); }}
 @font-face {{ font-family: 'Kredit Front'; src: url(data:font/otf;base64,{b64(fonts / 'Kredit Front.otf')}) format('opentype'); }}
+@font-face {{ font-family: 'DejaVu Sans Mono'; src: url(data:font/ttf;base64,{b64(fonts / 'DejaVu Sans Mono.ttf')}) format('truetype'); }}
 @font-face {{ font-family: MaterialIcons-Cardfold; src: url(data:font/otf;base64,{b64(fonts / 'MaterialIcons-Cardfold.otf')}) format('opentype'); }}
 """ + (HIER / "www" / "style.css").read_text(encoding="utf-8")
 
@@ -130,6 +131,7 @@ lizenz = ["Cardfold Leser – Lizenzen", "=========================", "",
           "Schriften (in der HTML-Datei eingebettet):",
           "  Manrope – Copyright 2019 The Manrope Project Authors, SIL Open Font License 1.1 (https://openfontlicense.org)",
           "  Kredit – Ray Larabie, CC0 1.0 (gemeinfrei)",
+          "  DejaVu Sans Mono – Bitstream Vera Fonts License, DejaVu-Änderungen gemeinfrei",
           "  Material Icons (Auszug) – Google, Apache License 2.0", "",
           "Rust-Bibliotheken (Name Version – Lizenz):"] + ["  " + z.replace("\t", " – ") for z in zeilen]
 if not MIT_LOGOS:

@@ -74,7 +74,7 @@ pub struct Layout {
     /// Farbe des Kontaktlos-Zeichens (sonst Textfarbe), z. B. bei heller Prägung auf Gold.
     pub cl_color: Option<u32>,
     /// Beschriftung des Ablaufdatums (zwei Zeilen; leer = keine), Standard VALID / THRU.
-    pub expiry_label: Option<(&'static str, &'static str)>, pub expiry_size: Option<f64>,
+    pub expiry_label: Option<(&'static str, &'static str)>, pub expiry_size: Option<f64>, pub expiry_mono: bool, pub mono_ls: f64,
     /// Beschriftung von „gültig ab“ (zwei Zeilen; leer = keine), Standard VALID / FROM.
     pub from_label: Option<(&'static str, &'static str)>,
     /// CVV ohne weißes Feld und ohne eigene Beschriftung, in Textfarbe (z. B. Deutsche Bank Card).
@@ -114,7 +114,7 @@ pub static LANDSCAPE: Layout = Layout {
     back_text_x: 8.0, back_text_max_width: 42.0,
     back_number_baseline: 35.2, back_holder_baseline: 42.6, back_expiry_baseline: 42.6,
     back_expiry_label_x: 52.0, back_expiry_date_x: 56.6, back_footer_baseline: 49.8,
-    logo: None, motif: None, holder_at: None, number_at: None, label_at: None, holder_size: None, holder_weight: None, holder_mono: false, holder_mixed: false, chip_color: None, cl_color: None, expiry_label: None, expiry_size: None, from_label: None, cvv_plain: false, hide: 0,
+    logo: None, motif: None, holder_at: None, number_at: None, label_at: None, holder_size: None, holder_weight: None, holder_mono: false, holder_mixed: false, chip_color: None, cl_color: None, expiry_label: None, expiry_size: None, expiry_mono: false, mono_ls: 0.0, from_label: None, cvv_plain: false, hide: 0,
 };
 
 pub static PORTRAIT: Layout = Layout {
@@ -135,7 +135,7 @@ pub static PORTRAIT: Layout = Layout {
     back_text_x: 19.5, back_text_max_width: 29.0,
     back_number_baseline: 39.0, back_holder_baseline: 53.5, back_expiry_baseline: 61.0,
     back_expiry_label_x: 19.5, back_expiry_date_x: 24.1, back_footer_baseline: 80.0,
-    logo: None, motif: None, holder_at: None, number_at: None, label_at: None, holder_size: None, holder_weight: None, holder_mono: false, holder_mixed: false, chip_color: None, cl_color: None, expiry_label: None, expiry_size: None, from_label: None, cvv_plain: false, hide: 0,
+    logo: None, motif: None, holder_at: None, number_at: None, label_at: None, holder_size: None, holder_weight: None, holder_mono: false, holder_mixed: false, chip_color: None, cl_color: None, expiry_label: None, expiry_size: None, expiry_mono: false, mono_ls: 0.0, from_label: None, cvv_plain: false, hide: 0,
 };
 
 impl Layout {
@@ -154,7 +154,7 @@ impl Layout {
     /// expiry [Grundlinie, x Beschriftung, x Datum], label [x rechts, Grundlinie, Größe] (Zusatz wie „Debit“).
     /// Rückseite: stripe/signature/cvv [x,y,w,h], text [x], number/holder [x, Grundlinie], expiry wie vorn, footer [Grundlinie].
     /// chipColor "#RRGGBB" (Chip in eigener Farbe). texts[] zusätzlich: rotate (Grad), box (Farbe der Pille), boxPad, boxRadius, font "mono".
-    /// iban [x, Grundlinie, Größe] (ibanMono: true für Schreibmaschinenschrift), holderFont "mono", holderCase "mixed" (Schreibung wie eingegeben).
+    /// iban [x, Grundlinie, Größe] (ibanMono: true für Schreibmaschinenschrift, expiryMono: Datum ebenso, monoSpacing: Sperrung dieser Monotexte in em), holderFont "mono", holderCase "mixed" (Schreibung wie eingegeben).
     /// numberSize, numberWidth, holderSize: Schriftgröße bzw. Breite in mm; holderWeight: Schriftgewicht des Namens (400–800).
     /// texts: zusätzliche Schriftzüge [{"t": "Benefit", "x", "y" (Grundlinie), "size", "weight", "color", "align": left|center|right, "ls", "opacity"}].
     /// expiryLabel: valid (VALID THRU) | gueltig (GÜLTIG BIS) | gueltig1 (eine Zeile „Gültig bis“) | vence | vencefin | valido | valida | expires | none.
@@ -189,6 +189,8 @@ impl Layout {
         if let Some(n) = p.get("numberLines").and_then(|n| n.as_f64()) { self.number_two_lines = n >= 2.0; if n >= 2.0 && self.number_line_gap == 0.0 { self.number_line_gap = 6.4; } }
         if let Some(n) = p.get("numberGap").and_then(|n| n.as_f64()) { self.number_line_gap = n; }
         if let Some(n) = p.get("expirySize").and_then(|n| n.as_f64()) { self.expiry_size = Some(n); }
+        if p.get("expiryMono").and_then(|v| v.as_bool()) == Some(true) { self.expiry_mono = true; }
+        if let Some(n) = p.get("monoSpacing").and_then(|n| n.as_f64()) { self.mono_ls = n; }
         let label = |k: &str| match k { "gueltig" => ("GÜLTIG", "BIS"), "gueltig1" => ("", "Gültig bis"), "vence" => ("", "VENCE"), "good" => ("GOOD", "THRU"), "valido" => ("VÁLIDO", "HASTA"), "valida" => ("VÁLIDA", "HASTA"),
                 "expires" => ("", "EXPIRES"), "vencefin" => ("VENCE", "FIN DE:"), "afiliado" => ("AFILIADO", "DESDE:"), "none" => ("", ""), _ => ("VALID", "THRU") };
         if let Some(k) = p.get("expiryLabel").and_then(|v| v.as_str()) { self.expiry_label = Some(label(k)); }
@@ -837,7 +839,7 @@ impl Planner<'_> {
         let mono = p.get("ibanMono").and_then(|v| v.as_bool()).unwrap_or(false);
         for (n, line) in groups.chunks(per).enumerate() {
             let mut r = Run::new(line.join(" "), a[0], a[1] + n as f64 * gap, size).w(weight).ls(0.1).k("IBAN");
-            if mono { r.mono = true; r.ls = 0.0; }
+            if mono { r.mono = true; r.ls = self.l.mono_ls * size; }
             self.runs.push(r);
         }
     }
@@ -848,7 +850,7 @@ impl Planner<'_> {
         let h = if self.l.holder_mixed { raw.clone() } else { raw.to_uppercase() };
         if let Some(size) = self.l.holder_size {
             let mut r = Run::new(h, x, baseline, size).w(self.l.holder_weight.unwrap_or(if self.embossed { 600 } else { 500 })).ls(size * 0.06).max(max_width).k("Cardholder");
-            if self.embossed { r = r.mono().emb(); } else if self.l.holder_mono { r.mono = true; r.ls = 0.0; }
+            if self.embossed { r = r.mono().emb(); } else if self.l.holder_mono { r.mono = true; r.ls = self.l.mono_ls * r.size; }
             self.runs.push(r);
             return;
         }
@@ -883,7 +885,9 @@ impl Planner<'_> {
         if self.embossed {
             self.runs.push(Run::new(date, date_x, baseline, 3.4 * f).mono().w(600).ls(0.1).emb().k(key));
         } else {
-            self.runs.push(Run::new(date, date_x, baseline, 3.0 * f).w(500).ls(0.2).k(key));
+            let mut r = Run::new(date, date_x, baseline, 3.0 * f).w(500).ls(0.2).k(key);
+            if self.l.expiry_mono { r.mono = true; r.weight = 400; r.ls = self.l.mono_ls * r.size; }
+            self.runs.push(r);
         }
     }
 
@@ -1068,7 +1072,8 @@ impl Svg<'_> {
 
     fn text_inner(&mut self, r: &Run) {
         let glyphs = r.text.chars().count();
-        let fam = if r.mono { "Kredit" } else { "Manrope" };
+        // Monotext: geprägt in „Kredit“, gedruckt in „DejaVu Sans Mono“ (schlichte Schreibmaschinenschrift wie auf echten Karten).
+        let fam = if r.mono { if r.emboss { "Kredit" } else { "DejaVu Sans Mono" } } else { "Manrope" };
         let mut b = format!("<text x=\"{}\" y=\"{}\" font-family=\"{fam}\" font-size=\"{}\"", n2(r.x), n2(r.baseline), n2(r.size));
         if r.weight != 400 { let _ = write!(b, " font-weight=\"{}\"", r.weight); }
         // Manrope hat keinen Kursivschnitt; Flutter neigt synthetisch, also hier per Scherung um den Ankerpunkt.
@@ -1696,7 +1701,7 @@ mod raster {
         OPT.get_or_init(|| {
             let mut o = usvg::Options::default();
             let db = o.fontdb_mut();
-            for data in [&include_bytes!("../ui/fonts/Kredit.otf")[..], &include_bytes!("../ui/fonts/Kredit Front.otf")[..], &include_bytes!("../ui/fonts/Manrope-Variable.ttf")[..]] {
+            for data in [&include_bytes!("../ui/fonts/Kredit.otf")[..], &include_bytes!("../ui/fonts/Kredit Front.otf")[..], &include_bytes!("../ui/fonts/Manrope-Variable.ttf")[..], &include_bytes!("../ui/fonts/DejaVu Sans Mono.ttf")[..]] {
                 db.load_font_data(data.to_vec());
             }
             // Ausweichschrift für Zeichen, die Kredit/Manrope nicht haben (z. B. •).

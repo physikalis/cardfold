@@ -2279,7 +2279,7 @@
             "id": "bank.dkb.visa-kreditkarte",
             "name": "DKB Visa Kreditkarte",
             "shapes": [],
-            "finish": "gloss",
+            "finish": "matte",
             "textStyle": "printed",
             "chip": "silver",
             "contactless": false,
@@ -2288,11 +2288,11 @@
             "bankLogoPosition": "center",
             "base": {
               "colors": [
-                "#2FB4DE",
-                "#148DEA",
-                "#0A5CB8"
+                "#0088CC",
+                "#036AA8",
+                "#012C5B"
               ],
-              "angle": 160.0
+              "angle": 222
             },
             "pattern": {
               "kind": "none",
@@ -2317,6 +2317,129 @@
             "https://www.dkb.de/privatkunden/karten",
             "https://www.bing.com/images/search?q=DKB+Visa+Debitkarte+neues+Design",
             "https://www.dkb.de/kreditkarte"
+          ]
+        },
+        {
+          "product": "DKB Girokarte (V PAY)",
+          "network": "vpay",
+          "kind": "debit",
+          "basedOn": "base.gradient-diagonal",
+          "generation": "previous",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.dkb.girokarte",
+            "name": "DKB Girokarte (V PAY)",
+            "base": {
+              "colors": [
+                "#E4E3E1",
+                "#DFDEDC",
+                "#CAC9C7"
+              ],
+              "angle": 180
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#4A4846",
+            "chip": "gold",
+            "contactless": false,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "bankLogoPosition": "center",
+            "layout": "classic",
+            "bankLogoRef": "asset:logos/dkb kurz.svg",
+            "motif": "asset:logos/dkb motiv girokarte bogen.svg",
+            "networkLabel": "Debit",
+            "pattern": {
+              "kind": "lines",
+              "color": "#FFFFFF",
+              "opacity": 0.22,
+              "scale": 0.3
+            },
+            "place": {
+              "front": {
+                "chip": [
+                  9.0,
+                  18.4,
+                  13.0,
+                  11.2
+                ],
+                "logo": [
+                  32.6,
+                  15.4,
+                  20.2,
+                  7.6
+                ],
+                "network": [
+                  70.2,
+                  4.3,
+                  12.0,
+                  12.5
+                ],
+                "label": [
+                  82.2,
+                  18.9,
+                  2.2
+                ],
+                "holder": [
+                  3.6,
+                  36.3
+                ],
+                "holderSize": 3.2,
+                "hide": [
+                  "number",
+                  "issuer"
+                ],
+                "iban": [
+                  3.6,
+                  47.6,
+                  3.0
+                ],
+                "ibanMono": true,
+                "expiryLabel": "none",
+                "expiry": [
+                  47.6,
+                  72.0,
+                  72.0
+                ],
+                "texts": [
+                  {
+                    "t": "IBAN",
+                    "x": 3.6,
+                    "y": 43.6,
+                    "size": 1.9,
+                    "weight": 500,
+                    "color": "#1B9BF0"
+                  },
+                  {
+                    "t": "Gültig bis",
+                    "x": 72.1,
+                    "y": 43.6,
+                    "size": 1.9,
+                    "weight": 500,
+                    "color": "#1B9BF0"
+                  },
+                  {
+                    "t": "Das kann Bank",
+                    "x": 32.6,
+                    "y": 26.4,
+                    "size": 2.55,
+                    "weight": 700,
+                    "color": "#008DF8"
+                  }
+                ],
+                "holderWeight": 400,
+                "holderFont": "mono",
+                "ibanWeight": 400,
+                "expiryMono": true,
+                "expirySize": 3.0,
+                "monoSpacing": 0.16
+              }
+            }
+          },
+          "notes": "Querformat, Silber mit feiner Linienstruktur, Gold-Chip links, DKB-Logo mit „Das kann Bank“ in der Mitte, V PAY mit „Debit“ oben rechts, blaues Kontaktlos-Symbol (im Motiv-SVG), Name, IBAN und Gültig bis vorn. V PAY gilt als Auslaufmodell. Rückseite ohne Foto. V PAY wurde 2023 eingestellt, die Karte wird nicht mehr neu ausgegeben (generation previous).",
+          "sources": [
+            "https://www.dkb.de/privatkunden/karten (Girokarte_1290x860.png)"
           ]
         }
       ]
