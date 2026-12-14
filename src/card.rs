@@ -1774,9 +1774,47 @@ mod raster {
     }
 
 
+    /// Seitenlänge der quadratischen Drehbilder im Verhältnis zur langen Kartenseite (etwas Luft für die Schräglage).
+    pub const FLIP_STAGE: f32 = 1.08;
+
+    /// Zwischenbilder für Karten, die vorn hoch und hinten quer sind (oder umgekehrt).
+    /// Die Karte klappt um ihre eigene Längsachse und dreht sich dabei in der Ebene um 90°: Die Achse wandert
+    /// von senkrecht über die Diagonale nach waagerecht, die Karte bleibt in jedem Bild ein Rechteck ohne Scherung.
+    /// Lange Kartenseite = `long` Pixel; jedes Bild ist ein Quadrat mit Seite FLIP_STAGE · long.
+    pub fn flip_frames(front: &slint::Image, back: &slint::Image, long: u32, n: usize) -> Vec<slint::Image> {
+        let (Some(fb), Some(bb)) = (front.to_rgba8_premultiplied(), back.to_rgba8_premultiplied()) else { return vec![] };
+        let pm = |b: &slint::SharedPixelBuffer<slint::Rgba8Pixel>| tiny_skia::PixmapRef::from_bytes(b.as_bytes(), b.width(), b.height()).map(|p| p.to_owned());
+        let (Some(fp), Some(bp)) = (pm(&fb), pm(&bb)) else { return vec![] };
+        let side = (long as f32 * FLIP_STAGE).round() as u32;
+        let l = long as f32;
+        // T(θ) = Drehung(−90° · θ/180°) · Stauchung(cos θ) quer zur Längsachse; Rückseite: T(θ) · T(180°)⁻¹.
+        let t = |th: f32| { let a = -std::f32::consts::FRAC_PI_2 * th / std::f32::consts::PI; let (s, c) = a.sin_cos(); let k = th.cos();
+            [c * k, s * k, -s, c] }; // Spalten: (m00, m10, m01, m11)
+        let mul = |a: [f32; 4], b: [f32; 4]| [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3]];
+        let inv = |m: [f32; 4]| { let d = m[0] * m[3] - m[2] * m[1]; [m[3] / d, -m[1] / d, -m[2] / d, m[0] / d] };
+        let t180i = inv(t(std::f32::consts::PI));
+        (0..n).map(|i| {
+            let th = std::f32::consts::PI * i as f32 / (n - 1).max(1) as f32;
+            let mut out = tiny_skia::Pixmap::new(side.max(1), side.max(1)).unwrap();
+            if th.cos().abs() > 0.02 {
+                let (src, m) = if th < std::f32::consts::FRAC_PI_2 { (&fp, t(th)) } else { (&bp, mul(t(th), t180i)) };
+                let k = l / src.width().max(src.height()) as f32;
+                let tr = tiny_skia::Transform::from_translate(-(src.width() as f32) / 2.0, -(src.height() as f32) / 2.0)
+                    .post_scale(k, k)
+                    .post_concat(tiny_skia::Transform::from_row(m[0], m[1], m[2], m[3], 0.0, 0.0))
+                    .post_translate(side as f32 / 2.0, side as f32 / 2.0);
+                let paint = tiny_skia::PixmapPaint { quality: tiny_skia::FilterQuality::Bicubic, ..Default::default() };
+                out.draw_pixmap(0, 0, src.as_ref(), &paint, tr, None);
+            }
+            let mut buf = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::new(side.max(1), side.max(1));
+            buf.make_mut_bytes().copy_from_slice(out.data());
+            slint::Image::from_rgba8_premultiplied(buf)
+        }).collect()
+    }
+
     // ---- Ordnersymbole (auch als KDBX-Gruppensymbol für KeePassXC) ----------------------------
 
-    fn svg_png(svg: &str, size: u32) -> Option<Vec<u8>> {
+    pub fn svg_png(svg: &str, size: u32) -> Option<Vec<u8>> {
         let tree = usvg::Tree::from_str(svg, options()).ok()?;
         let mut pix = tiny_skia::Pixmap::new(size, size)?;
         let sz = tree.size();

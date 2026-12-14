@@ -14,7 +14,7 @@ export global L {
 
 export struct Recent { path: string, name: string, missing: bool }
 export struct NavItem { kind: string, vault: int, id: string, label: string, icon: string, count: string, dirty: bool, selected: bool, closable: bool }
-export struct Tile { key: string, title: string, sub: string, img: image, back: image, show-back: bool, portrait: bool, icon: string, favorite: bool, warn: string, warn-error: bool, selected: bool, logo: image, depth: int, folder: bool, expanded: bool, count: string }
+export struct Tile { key: string, title: string, sub: string, img: image, back: image, show-back: bool, portrait: bool, portrait-back: bool, frames: [image], icon: string, favorite: bool, warn: string, warn-error: bool, selected: bool, logo: image, depth: int, folder: bool, expanded: bool, count: string }
 export struct DField { header: string, key: string, label: string, value: string, secret: bool, revealed: bool, kind: string, warn: string }
 export struct EField { key: string, label: string, kind: string, value: string, options: [string], idx: int, secret: bool, revealed: bool, header: string, error: string, hint: string, custom: bool, generator: bool }
 export struct Tpl { id: string, name: string, img: image, selected: bool, header: string }
@@ -40,13 +40,21 @@ component CardTile inherits VerticalLayout {
     property <float> t: tile.show-back ? 1 : 0;
     animate t { duration: 400ms; easing: ease-in-out; }
     property <length> ch: card-w / 1.5858;
-    property <length> cw: tile.portrait ? ch / 1.5858 : card-w;
+    // Jede Seite in ihrem Format (z. B. vorn hoch, hinten quer); der Wechsel fällt in die Mitte der Drehung.
+    property <length> cw: (t < 0.5 ? tile.portrait : tile.portrait-back) ? ch / 1.5858 : card-w;
     Rectangle {
         height: ch + 10px;
         border-radius: card-w * 3.18 / 85.6 + 3px;
         border-width: 2px;
         border-color: tile.selected ? Th.primary : transparent;
-        Rectangle {
+        // Vorn hoch, hinten quer: vorberechnete Zwischenbilder (Achse wandert von senkrecht nach waagerecht).
+        if tile.frames.length > 0: Image {
+            width: ch * 1.08; height: self.width;
+            x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+            source: tile.frames[max(0, min(tile.frames.length - 1, round(t * (tile.frames.length - 1))))];
+            image-fit: fill;
+        }
+        if tile.frames.length == 0: Rectangle {
             width: cw * abs(1 - 2 * t);
             height: ch;
             border-radius: cw * 3.18 / 85.6;
@@ -153,6 +161,8 @@ component Detail inherits VerticalLayout {
     in property <image> card;
     in property <image> card-back-img;
     in property <bool> card-portrait;
+    in property <bool> card-portrait-back;
+    in property <[image]> card-frames;
     in property <bool> back;
     // Umdrehen wie in der Flutter-Fassung: 400 ms, ease-in-out, um die senkrechte Achse; ab 90° die andere Seite.
     property <angle> turn: back ? 180deg : 0deg;
@@ -189,8 +199,16 @@ component Detail inherits VerticalLayout {
         Rectangle {
             width: min(440px, root.width - 32px);
             height: self.width / 1.5858;
-            Rectangle {
-                property <length> full: card-portrait ? parent.height / 1.5858 : parent.width;
+            if card-frames.length > 0: Image {
+                width: parent.height * 1.08; height: self.width;
+                x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+                source: card-frames[max(0, min(card-frames.length - 1, round(root.turn / 180deg * (card-frames.length - 1))))];
+                image-fit: fill;
+                TouchArea { mouse-cursor: pointer; clicked => { root.card-tap(-1, -1); } }
+            }
+            if card-frames.length == 0: Rectangle {
+                // Jede Seite in ihrem eigenen Format; umgeschaltet wird bei 90°, wenn die Karte schmal wie ein Strich ist.
+                property <length> full: (root.turn < 90deg ? card-portrait : card-portrait-back) ? parent.height / 1.5858 : parent.width;
                 width: self.full * max(0.002, abs(cos(root.turn)));
                 // Leichte Perspektive: in der Mitte der Drehung kommt die Karte etwas näher.
                 height: parent.height * (1 + 0.05 * sin(root.turn));
@@ -427,6 +445,8 @@ export component AppWindow inherits Window {
     in property <image> d-card;
     in property <image> d-card-back;
     in property <bool> d-portrait;
+    in property <bool> d-portrait-back;
+    in property <[image]> d-frames;
     in property <bool> d-back;
     in property <[DField]> d-card-fields;
     in property <int> d-card-field-count;
@@ -598,6 +618,9 @@ export component AppWindow inherits Window {
     in property <[string]> st-idle-items;
     in property <[string]> st-bg-items;
     in property <[string]> st-clip-items;
+    // Ablaufhinweise: Vorwarnzeit je Art (Bankkarten, Reisepässe, Ausweise, Sonstiges)
+    in property <[string]> st-warn-items;
+    in property <[int]> st-warn;
     in property <string> version;
     callback st-changed(string, int);
     callback st-choose-backup();
@@ -974,7 +997,7 @@ export component AppWindow inherits Window {
                             Text { text: L.t("selectEntryHint"); horizontal-alignment: center; color: Th.on-surface-variant; }
                         }
                         if has-detail: Detail {
-                            show-card: d-show-card; card: d-card; card-back-img: d-card-back; card-portrait: d-portrait;
+                            show-card: d-show-card; card: d-card; card-back-img: d-card-back; card-portrait: d-portrait; card-portrait-back: d-portrait-back; card-frames: d-frames;
                             back: d-back; card-fields: d-card-fields; card-field-count: d-card-field-count; compact: root.detail-compact;
                             card-tap(x, y) => { esc.focus(); root.d-card-tap(x, y); }
                             title: d-title; subtitle: d-subtitle; modified: d-modified; favorite: d-favorite; can-autotype: d-can-autotype; fields: d-fields; attachments: d-attachments;
@@ -1122,6 +1145,12 @@ export component AppWindow inherits Window {
                         Labeled { alignment: start; label: L.t("appearanceDetails"); Seg { items: [L.t("detailsCompact"), L.t("detailsTable")]; current: detail-compact ? 0 : 1; changed(i) => { root.st-changed("detail", i); } } }
                         SectionHeader { text: L.t("settingsCardText"); }
                         HorizontalLayout { alignment: start; Seg { items: [L.t("cardTextPerCard"), L.t("cardTextAllEmbossed"), L.t("cardTextAllPrinted")]; current: st-text; changed(i) => { root.st-changed("text", i); } } }
+                        SectionHeader { text: L.t("settingsExpiry"); }
+                        Text { text: L.t("settingsExpiryHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                        Labeled { label: L.t("warnBank"); ComboBox { model: st-warn-items; current-index: st-warn[0]; selected => { root.st-changed("warn0", self.current-index); } } }
+                        Labeled { label: L.t("warnPassport"); ComboBox { model: st-warn-items; current-index: st-warn[1]; selected => { root.st-changed("warn1", self.current-index); } } }
+                        Labeled { label: L.t("warnId"); ComboBox { model: st-warn-items; current-index: st-warn[2]; selected => { root.st-changed("warn2", self.current-index); } } }
+                        Labeled { label: L.t("warnOther"); ComboBox { model: st-warn-items; current-index: st-warn[3]; selected => { root.st-changed("warn3", self.current-index); } } }
                         SectionHeader { text: L.t("settingsLock"); }
                         Labeled { label: L.t("lockIdle"); ComboBox { model: st-idle-items; current-index: st-idle; selected => { root.st-changed("idle", self.current-index); } } }
                         Labeled { label: L.t("lockMinimized"); ComboBox { model: st-bg-items; current-index: st-bg; selected => { root.st-changed("bg", self.current-index); } } }
@@ -1201,7 +1230,7 @@ export component AppWindow inherits Window {
             HorizontalLayout { padding: 8px; alignment: start; IconBtn { icon: Ic.arrow-back; tip: L.t("back"); clicked => { root.detail-page = false; } } }
             Detail {
                 vertical-stretch: 1;
-                show-card: d-show-card; card: d-card; card-back-img: d-card-back; card-portrait: d-portrait;
+                show-card: d-show-card; card: d-card; card-back-img: d-card-back; card-portrait: d-portrait; card-portrait-back: d-portrait-back; card-frames: d-frames;
                 back: d-back; card-fields: d-card-fields; card-field-count: d-card-field-count; compact: root.detail-compact;
                 card-tap(x, y) => { root.d-card-tap(x, y); }
                 title: d-title; subtitle: d-subtitle; modified: d-modified; favorite: d-favorite; can-autotype: d-can-autotype; fields: d-fields; attachments: d-attachments;

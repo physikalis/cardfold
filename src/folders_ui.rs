@@ -99,17 +99,22 @@ impl App {
         let key = format!("{vi}::{uuid}");
         let title = if e.title.is_empty() { self.t("untitled") } else { e.title.clone() };
         let large = self.st.icons_large;
-        let mut tile = Tile { key: ss(key), title: ss(title), sub: ss(""), img: Image::default(), back: Image::default(), show_back: false, portrait: false,
+        let mut tile = Tile { key: ss(key), title: ss(title), sub: ss(""), img: Image::default(), back: Image::default(), show_back: false, portrait: false, portrait_back: false, frames: model(vec![]),
             icon: ss(type_icon(&t.icon)), favorite: e.favorite, warn: ss(""), warn_error: false, selected: sel, logo: Image::default(),
             depth, folder: false, expanded: false, count: ss("") };
         if t.show_as_card {
+            if !crate::doks::is_special(&t.id) {
+                let d = self.design_for(&e, &t);
+                tile.portrait = d.orientation == Orientation::Portrait;
+                tile.portrait_back = d.side_orientation(true) == Orientation::Portrait;
+            }
             // Diskrete Liste: Miniatur des Designs ohne Kartendaten, oder kleines graues Logo.
             if self.st.list_icons && self.st.list_thumbs {
                 tile.img = self.card_image(vi, &e, false, false, if large { 74.0 } else { 46.0 });
             } else {
                 tile.logo = self.logo_image(&e, &t);
             }
-            let (warn, err) = self.expiry_badge(e.get("Expiry"));
+            let (warn, err) = self.entry_badge(vi, &e, &self.archive_set(vi));
             tile.warn = ss(warn);
             tile.warn_error = err;
             if let Some(s) = sub_extra { tile.sub = ss(s); }
@@ -154,17 +159,22 @@ impl App {
         let here: HashMap<String, usize> = by_folder.iter().map(|(k, v)| (k.clone(), v.len())).collect();
         let closed: HashSet<String> = self.st.folders_closed.iter().cloned().collect();
         // Abgelaufene Einträge je Ordner: der Ordner zeigt dann ein Ausrufezeichen.
+        // Ordner zeigen das schlimmste Zeichen ihres Inhalts: rot = abgelaufen, gelb = läuft bald ab (Archiv meldet nichts).
         let mut expired: HashMap<String, usize> = HashMap::new();
+        let mut soon: HashMap<String, usize> = HashMap::new();
         {
-            use chrono::Datelike;
-            let d = today();
+            let arch = self.archive_set(vi);
             for e in &self.vaults[vi].live {
-                if e.get("Expiry").is_some_and(|x| crate::templates::expiry_state(x, (d.year(), d.month())).0) { *expired.entry(e.folder.clone()).or_default() += 1; }
+                match self.expiry_status(vi, e, &arch) {
+                    Some((true, _)) => *expired.entry(e.folder.clone()).or_default() += 1,
+                    Some((false, _)) => *soon.entry(e.folder.clone()).or_default() += 1,
+                    None => {}
+                }
             }
         }
 
         struct Ctx<'a> { folders: &'a [Folder], children: &'a HashMap<String, Vec<usize>>, here: &'a HashMap<String, usize>, any: &'a HashMap<String, usize>,
-                         by_folder: &'a HashMap<String, Vec<String>>, closed: &'a HashSet<String>, expired: &'a HashMap<String, usize> }
+                         by_folder: &'a HashMap<String, Vec<String>>, closed: &'a HashSet<String>, expired: &'a HashMap<String, usize>, soon: &'a HashMap<String, usize> }
         fn emit(a: &mut App, c: &Ctx, vi: usize, parent: &str, depth: i32, side: bool, rows: &mut Vec<Tile>) {
             if let Some(kids) = c.children.get(parent) {
                 for &i in kids {
@@ -174,8 +184,9 @@ impl App {
                     let open = !c.closed.contains(&f.uuid);
                     let (img, logo, glyph) = a.folder_visual(f);
                     let has_expired = total(&f.uuid, c.expired, c.folders, c.children) > 0;
+                    let has_soon = !has_expired && total(&f.uuid, c.soon, c.folders, c.children) > 0;
                     rows.push(Tile { key: ss(format!("{FOLDER_PREFIX}{vi}::{}", f.uuid)), title: ss(&f.name), sub: ss(""), img, back: Image::default(), show_back: false,
-                        portrait: false, icon: ss(glyph), favorite: false, warn: ss(if has_expired { a.t("folderHasExpired") } else { String::new() }), warn_error: has_expired, selected: false, logo,
+                        portrait: false, portrait_back: false, frames: model(vec![]), icon: ss(glyph), favorite: false, warn: ss(if has_expired { a.t("folderHasExpired") } else if has_soon { a.t("folderExpiresSoon") } else { String::new() }), warn_error: has_expired, selected: false, logo,
                         depth, folder: true, expanded: open, count: ss(if n > 0 { n.to_string() } else if c.children.get(&f.uuid).is_some_and(|k| !k.is_empty()) { String::new() } else { a.t("folderEmpty") }) });
                     if open {
                         emit(a, c, vi, &f.uuid, depth + 1, side, rows);
@@ -186,7 +197,7 @@ impl App {
                 }
             }
         }
-        let c = Ctx { folders: &folders, children: &children, here: &here, any: &any, by_folder: &by_folder, closed: &closed, expired: &expired };
+        let c = Ctx { folders: &folders, children: &children, here: &here, any: &any, by_folder: &by_folder, closed: &closed, expired: &expired, soon: &soon };
         emit(self, &c, vi, "", 0, side, &mut rows);
         for u in by_folder.get("").cloned().unwrap_or_default() {
             if let Some(t) = self.entry_tile(vi, &u, 0, None, side) { rows.push(t); }

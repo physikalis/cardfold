@@ -42,6 +42,8 @@ pub struct Settings {
     pub keyfiles: std::collections::BTreeMap<String, String>,
     /// Browser-Anschluss (Erweiterung KeePassXC-Browser) eingeschaltet.
     pub browser: bool,
+    /// Vorwarnzeit für Ablaufhinweise in Tagen: Bankkarten, Reisepässe, Ausweise, alles andere.
+    pub warn_days: [i64; 4],
 }
 
 pub const REMINDER_DAYS: [i64; 4] = [1, 3, 7, 14];
@@ -79,6 +81,7 @@ impl Settings {
             keyfiles: j.get("vaults.keyfiles").and_then(Value::as_object).map(|o| o.iter().filter_map(|(k, v)| v.as_str().map(|s| (k.clone(), s.to_string()))).collect()).unwrap_or_default(),
             folders_closed: j.get("ui.foldersClosed").and_then(Value::as_array).map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect()).unwrap_or_default(),
             browser: j.get("browser.enabled").and_then(Value::as_bool).unwrap_or(false),
+            warn_days: { let d = |k: &str, v: i64| j.get(k).and_then(Value::as_i64).unwrap_or(v); [d("expiry.bankDays", 56), d("expiry.passportDays", 274), d("expiry.idDays", 91), d("expiry.otherDays", 28)] },
         }
     }
 
@@ -117,6 +120,10 @@ impl Settings {
             "ui.foldersClosed": self.folders_closed,
             "vaults.keyfiles": self.keyfiles,
             "browser.enabled": self.browser,
+            "expiry.bankDays": self.warn_days[0],
+            "expiry.passportDays": self.warn_days[1],
+            "expiry.idDays": self.warn_days[2],
+            "expiry.otherDays": self.warn_days[3],
         });
         let o = j.as_object_mut().unwrap();
         if let Some(e) = self.global_embossed { o.insert("design.globalTextStyle".into(), json!(if e { "embossed" } else { "printed" })); }

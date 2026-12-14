@@ -6,6 +6,7 @@ mod aufraeumen;
 mod card;
 mod datenort;
 mod design;
+mod doks;
 mod i18n;
 mod browser;
 mod browser_ui;
@@ -53,6 +54,11 @@ use vault::{Entry, Vault, VaultError};
 slint::include_modules!();
 
 const CARDS: &str = "_cards";
+const ALL: &str = "_all";
+/// Wählbare Vorwarnzeiten in Tagen (2, 4, 6, 8 Wochen; 2, 3, 6, 9, 12 Monate).
+const WARN_DAYS: [i64; 9] = [14, 28, 42, 56, 61, 91, 183, 274, 365];
+const FAVS: &str = "_favorites";
+const EXPIRING: &str = "_expiring";
 const ALWAYS_SHOWN: [&str; 3] = [CARDS, "login", "secure_note"];
 const MIN_PW: usize = 8;
 /// „Nie“ (Sperre) bzw. „nur auf Vergessen“ (Zwischenablage). Jeder entscheidet selbst; die Hilfe nennt Vor- und Nachteile.
@@ -380,6 +386,8 @@ impl App {
                 "none" => self.t("barcode_none"), "code128" => "Code 128".into(), "ean13" => "EAN-13".into(), "qr" => "QR".into(),
                 "pdf417" => "PDF417".into(), "aztec" => "Aztec".into(), "datamatrix" => "Data Matrix".into(), _ => v.into(),
             },
+            "Provider" => doks::provider(v).map(|p| p.1.to_string()).unwrap_or_else(|| self.t_or(&format!("provider_{v}"), v)),
+            "Sex" => self.t_or(&format!("sex_{v}"), v),
             _ => v.to_string(),
         }
     }
@@ -444,14 +452,64 @@ impl App {
         let key = format!("{}|{}|{}|{}|{}|{}|{:?}", self.vaults[vi].v.path.display(), e.uuid, e.modified, back, open, px, self.st.global_embossed);
         if let Some(i) = self.cache.get(&key) { return i.clone(); }
         let t = self.vaults[vi].type_of(&e.type_id);
-        let d = self.design_for(e, &t);
-        let face = Self::face_of(e, &t, !back && !open);
-        let logos = self.logos_for(&d, face.network.as_deref());
-        let bg = self.background_of(vi, &e.uuid, &d, &[]);
-        let img = card::render(&d, &face, back, self.style(), &logos, bg.as_deref(), px as f64);
+        let img = match self.special_image(vi, e, &t, back, !back && !open, px as f64, &[]) {
+            Some(i) => i,
+            None => {
+                let d = self.design_for(e, &t);
+                let face = Self::face_of(e, &t, !back && !open);
+                let logos = self.logos_for(&d, face.network.as_deref());
+                let bg = self.background_of(vi, &e.uuid, &d, &[]);
+                card::render(&d, &face, back, self.style(), &logos, bg.as_deref(), px as f64)
+            }
+        };
         if self.cache.len() > 400 { self.cache.clear(); }
         self.cache.insert(key, img.clone());
         img
+    }
+
+    /// Ausweise, Pässe, WLAN, Allzweckkarte und Bezahldienste zeichnet doks.rs (None = normale Bankkarte).
+    fn special_image(&self, vi: usize, e: &Entry, t: &CardType, back: bool, masked: bool, px: f64, pending: &[(String, Vec<u8>)]) -> Option<Image> {
+        if !doks::is_special(&t.id) { return None; }
+        let get = |k: &str| e.get(k).map(String::from);
+        let v = doks::Values { get: &get };
+        let labels = |k: &str| t.field(k).map(|f| self.field_label(f)).unwrap_or_else(|| self.t_or(k, k));
+        let look = || {
+            let (base, text) = match (e.design.as_ref(), t.id.as_str()) {
+                (Some(d), _) => (d.base.colors.clone(), d.text_color),
+                (None, "wifi") => (vec![0xFF0F5E63, 0xFF0A3F43], 0xFFFFFFFF),
+                (None, "payment_service") => (vec![], 0xFFFFFFFF),
+                _ => (vec![0xFF37474F, 0xFF263238], 0xFFFFFFFF),
+            };
+            let logo = e.design.as_ref().and_then(|d| self.logos_for(d, None).bank);
+            doks::Look { base, text, logo }
+        };
+        let photo = || -> Option<String> {
+            let is_img = |n: &str| { let l = n.to_lowercase(); (l.starts_with("foto") || l.starts_with("photo") || l.starts_with("bild")) && (l.ends_with(".jpg") || l.ends_with(".jpeg") || l.ends_with(".png")) };
+            if let Some((n, b)) = pending.iter().find(|(n, _)| is_img(n)) { return Some(data_uri(n, b)); }
+            let n = e.attachments.iter().find(|n| is_img(n))?;
+            self.vaults.get(vi)?.v.attachment(&e.uuid, n).map(|b| data_uri(n, &b))
+        };
+        let photo_s;
+        let special = match t.id.as_str() {
+            "wifi" => doks::Special::Wifi { look: look() },
+            "payment_service" => doks::Special::Payment { look: look() },
+            "general_card" => {
+                let rows = all_fields(e, t).into_iter()
+                    .filter(|f| !INTERNAL_KEYS.contains(&f.key.as_str()) && !matches!(f.key.as_str(), "Notes" | "Barcode Value"))
+                    .filter_map(|f| { let v = e.get(&f.key)?.trim().to_string(); (!v.is_empty()).then(|| (self.field_label(&f), if f.protected { "••••••".into() } else { v })) })
+                    .collect();
+                let title = if e.title.trim().is_empty() { self.type_name(t) } else { e.title.clone() };
+                doks::Special::General { title, rows, qr: e.get("Barcode Value").map(String::from), look: look() }
+            }
+            _ => {
+                let kind = doks::doc_kind(&t.id, e.get("Document Type"))?;
+                photo_s = photo();
+                doks::Special::Doc { kind, photo: photo_s.as_deref() }
+            }
+        };
+        let svg = doks::special_svg(&special, &v, &labels, back, masked);
+        let h = (px / 1.5858).round();
+        card::rasterize(&svg, px.round() as u32, h as u32).map(slint::Image::from_rgba8_premultiplied)
     }
 
     /// Kleines einfarbiges Logo (Bank, sonst Netz) für die Liste: weiß mit Deckkraft, Slint färbt es im Farbschema ein.
@@ -702,9 +760,14 @@ impl App {
         let count = |ids: &[String]| o.live.iter().filter(|e| ids.contains(&e.type_id)).count();
         let pay: Vec<String> = o.types.iter().filter(|t| t.is_payment_card).map(|t| t.id.clone()).collect();
         let def = if pay.iter().any(|t| t == "credit_card") { "credit_card".to_string() } else { pay.first().cloned().unwrap_or_else(|| o.types[0].id.clone()) };
-        let mut out = vec![Section { id: CARDS.into(), label: self.t("sectionCards"), icon: icons::icon("credit_card"), count: count(&pay), type_ids: pay, default_type: def }];
-        for t in o.types.iter().filter(|t| !t.is_payment_card) {
-            let ids = vec![t.id.clone()];
+        let all_ids: Vec<String> = o.types.iter().map(|t| t.id.clone()).collect();
+        let mut out = vec![Section { id: ALL.into(), label: self.t("sectionAll"), icon: icons::icon("apps"), count: o.live.len(), type_ids: all_ids, default_type: def.clone() }];
+        let favs = o.live.iter().filter(|e| e.favorite).count();
+        if favs > 0 { out.push(Section { id: FAVS.into(), label: self.t("sectionFavorites"), icon: icons::icon("star"), count: favs, type_ids: vec![], default_type: def.clone() }); }
+        out.push(Section { id: CARDS.into(), label: self.t("sectionCards"), icon: icons::icon("credit_card"), count: count(&pay), type_ids: pay, default_type: def });
+        for t in o.types.iter().filter(|t| !t.is_payment_card && t.id != "passport") {
+            // Ausweise und Reisepässe stehen gemeinsam unter „Ausweise“.
+            let ids = if t.id == "identity_card" { vec![t.id.clone(), "passport".into()] } else { vec![t.id.clone()] };
             let n = count(&ids);
             if n == 0 && !ALWAYS_SHOWN.contains(&t.id.as_str()) { continue; }
             out.push(Section { id: t.id.clone(), label: self.section_name(t), icon: type_icon(&t.icon), type_ids: ids, count: n, default_type: t.id.clone() });
@@ -718,7 +781,52 @@ impl App {
             let ids = vec![id.to_string()];
             out.push(Section { id: id.into(), label: self.type_name(&t), icon: type_icon(&t.icon), count: count(&ids), type_ids: ids, default_type: id.into() });
         }
+        let arch = self.archive_set(vi);
+        let soon = o.live.iter().filter(|e| self.expiry_status(vi, e, &arch).is_some()).count();
+        if soon > 0 { out.push(Section { id: EXPIRING.into(), label: self.t("sectionExpiring"), icon: icons::icon("schedule"), count: soon, type_ids: vec![], default_type: "credit_card".into() }); }
         out
+    }
+
+    /// Ordner, die als Archiv gelten (Name „Archiv“/„Archive“/„Archivo“) samt Unterordnern: dort keine Ablaufhinweise.
+    fn archive_set(&self, vi: usize) -> HashSet<String> {
+        let folders = self.vaults[vi].v.folders();
+        let is_arch = |n: &str| matches!(n.trim().to_lowercase().as_str(), "archiv" | "archive" | "archivo" | "alte karten" | "old cards");
+        let mut out: HashSet<String> = folders.iter().filter(|f| is_arch(&f.name)).map(|f| f.uuid.clone()).collect();
+        loop {
+            let before = out.len();
+            for f in &folders { if out.contains(&f.parent) { out.insert(f.uuid.clone()); } }
+            if out.len() == before { break; }
+        }
+        out
+    }
+
+    /// Ablaufzustand eines Eintrags: Some((abgelaufen, Tage bis Ablauf)), wenn abgelaufen oder innerhalb der Vorwarnzeit.
+    /// Die Vorwarnzeit hängt von der Art ab (Einstellungen): Bankkarten 8 Wochen, Reisepässe 9 Monate, Ausweise 3 Monate, sonst 4 Wochen.
+    fn expiry_status(&self, vi: usize, e: &Entry, archive: &HashSet<String>) -> Option<(bool, i64)> {
+        if archive.contains(&e.folder) { return None; }
+        let days = if let Some(x) = e.get("Expiry").filter(|x| !x.trim().is_empty()) { days_left(x)? }
+            else {
+                let raw = ["Expiry Date", "Valid Until"].iter().find_map(|k| e.get(k).filter(|v| !v.trim().is_empty()))?;
+                let n = normalize_date(raw, "Expiry Date").unwrap_or_else(|| raw.to_string());
+                let d = chrono::NaiveDate::parse_from_str(&n, "%d.%m.%Y").ok()?;
+                (d - today()).num_days()
+            };
+        let t = self.vaults[vi].type_of(&e.type_id);
+        let w = &self.st.warn_days;
+        let window = if t.is_payment_card { w[0] }
+            else if t.id == "passport" || (t.id == "identity_card" && e.get("Document Type") == Some("passport")) { w[1] }
+            else if t.id == "identity_card" { w[2] } else { w[3] };
+        if days < 0 { Some((true, days)) } else if days <= window { Some((false, days)) } else { None }
+    }
+
+    /// Hinweistext zum Ablauf (rot = abgelaufen).
+    fn entry_badge(&self, vi: usize, e: &Entry, archive: &HashSet<String>) -> (String, bool) {
+        match self.expiry_status(vi, e, archive) {
+            Some((true, _)) => (self.t("expired"), true),
+            Some((false, d)) if d > 60 => (self.tf("expiresInMonths", &[("months", &(d / 30).to_string())]), false),
+            Some((false, d)) => (self.tf("expiresInDays", &[("days", &d.to_string())]), false),
+            None => (String::new(), false),
+        }
     }
 
     fn effective_target(&mut self) -> Target {
@@ -822,7 +930,13 @@ impl App {
         let secs = self.sections(vi);
         let s = secs.iter().find(|s| &s.id == sid).unwrap_or(&secs[0]);
         let o = &self.vaults[vi];
-        let v = o.live.iter().filter(|e| s.type_ids.contains(&e.type_id)).map(|e| (vi, e.uuid.clone())).collect();
+        let arch = if s.id == EXPIRING { self.archive_set(vi) } else { HashSet::new() };
+        let v = o.live.iter().filter(|e| match s.id.as_str() {
+            ALL => true,
+            FAVS => e.favorite,
+            EXPIRING => self.expiry_status(vi, e, &arch).is_some(),
+            _ => s.type_ids.contains(&e.type_id),
+        }).map(|e| (vi, e.uuid.clone())).collect();
         let title = if self.vaults.len() > 1 { format!("{} · {}", s.label, o.v.name()) } else { s.label.clone() };
         (v, title, true, self.t("noEntries"))
     }
@@ -912,6 +1026,10 @@ impl App {
                 let e = self.entry_at(vi, &uuid).unwrap().clone();
                 t.back = self.card_image(vi, &e, true, false, self.tile_w);
             }
+            if show_back && t.portrait != t.portrait_back && t.frames.row_count() == 0 && t.img.size().width > 0 {
+                let long = (self.tile_w / 1.5858 * self.scale()).round() as u32;
+                t.frames = model(card::flip_frames(&t.img, &t.back, long, 13));
+            }
             if t.selected != sel || t.show_back != show_back { t.selected = sel; t.show_back = show_back; self.tiles.set_row_data(i, t); }
             else if show_back { self.tiles.set_row_data(i, t); }
         }
@@ -971,7 +1089,7 @@ impl App {
             for f in fields.iter().filter(|f| f.group == g && !INTERNAL_KEYS.contains(&f.key.as_str())) {
                 let Some(raw) = e.get(&f.key).filter(|v| !v.trim().is_empty()) else { continue };
                 // Was auf der Karte steht, zeigt die offene Karte; die Tabelle enthält nur die übrigen Daten.
-                if t.show_as_card && f.show_on_card {
+                if t.show_as_card && f.show_on_card && !doks::is_special(&t.id) {
                     let label = self.field_label(f);
                     let cv = if f.kind == "pan" || f.kind == "iban" { raw.replace(' ', "") } else { raw.to_string() };
                     on_card.push(DField { header: ss(""), key: ss(&f.key), label: ss(&label), value: ss(""), secret: false, revealed: false, kind: ss(&f.kind), warn: ss("") });
@@ -989,7 +1107,7 @@ impl App {
                         _ => raw.to_string(),
                     }
                 };
-                let warn = if f.kind == "expiry" && f.key == "Expiry" { self.expiry_badge(Some(raw)).0 } else { String::new() };
+                let warn = if matches!(f.key.as_str(), "Expiry" | "Expiry Date" | "Valid Until") { self.entry_badge(vi, &e, &self.archive_set(vi)).0 } else { String::new() };
                 rows.push(DField { header: ss(if first { self.t(&format!("group_{g}")) } else { String::new() }), key: ss(&f.key), label: ss(&label),
                     value: ss(display), secret, revealed, kind: ss(&f.kind), warn: ss(warn) });
                 let cv = if f.kind == "pan" || f.kind == "iban" { raw.replace(' ', "") } else { raw.to_string() };
@@ -1014,10 +1132,14 @@ impl App {
         w.set_d_show_card(t.show_as_card);
         if t.show_as_card {
             let d = self.design_for(&e, &t);
-            w.set_d_portrait(d.orientation == Orientation::Portrait);
+            w.set_d_portrait(d.orientation == Orientation::Portrait && !doks::is_special(&t.id));
+            w.set_d_portrait_back(d.side_orientation(true) == Orientation::Portrait && !doks::is_special(&t.id));
             // Beide Seiten bereitstellen; die Oberfläche dreht animiert zwischen ihnen.
             let front = self.card_image(vi, &e, false, true, CARD_DETAIL_W);
             let back = self.card_image(vi, &e, true, true, CARD_DETAIL_W);
+            let mixed = !doks::is_special(&t.id) && d.orientation != d.side_orientation(true);
+            let frames = if mixed { card::flip_frames(&front, &back, (CARD_DETAIL_W / 1.5858 * self.scale()).round() as u32, 19) } else { vec![] };
+            w.set_d_frames(model(frames));
             w.set_d_card(front);
             w.set_d_card_back(back);
             w.set_d_back(self.detail_back);
@@ -1031,6 +1153,7 @@ impl App {
     fn d_card_tap(&mut self, fx: f32, fy: f32) {
         let Some((vi, e)) = self.selected_entry() else { return };
         let t = self.vaults[vi].type_of(&e.type_id);
+        if doks::is_special(&t.id) { self.d_flip(); return; }
         let d = self.design_for(&e, &t);
         let face = Self::face_of(&e, &t, false);
         let hit = card::field_at(&d, &face, self.detail_back, self.style(), fx as f64, fy as f64)
@@ -1175,7 +1298,7 @@ impl App {
             let t = self.vaults[vi].type_of(&e.type_id);
             let title = if e.title.is_empty() { self.t("untitled") } else { e.title.clone() };
             Tile { key: ss(&e.uuid), title: ss(title), sub: ss(format!("{} · {}", self.type_name(&t), self.tf("modifiedOn", &[("date", &self.fmt_date(e.modified))]))),
-                   img: Image::default(), back: Image::default(), show_back: false, portrait: false, icon: ss(type_icon(&t.icon)), favorite: false,
+                   img: Image::default(), back: Image::default(), show_back: false, portrait: false, portrait_back: false, frames: model(vec![]), icon: ss(type_icon(&t.icon)), favorite: false,
                    warn: ss(""), warn_error: false, selected: false, logo: Image::default() , depth: 0, folder: false, expanded: false, count: ss("") }
         }).collect();
         self.w().set_trash_items(model(items));
@@ -1494,6 +1617,13 @@ impl App {
     fn ed_preview(&mut self) {
         let Some(ed) = self.ed.as_ref() else { return };
         if !self.ed_type().show_as_card { return; }
+        let px = (ed.preview_w * self.scale()).round() as f64;
+        if let Some(img) = self.special_image(ed.vi, &ed.work, &self.ed_type(), ed.back, false, px.max(64.0), &ed.pending) {
+            let w = self.w();
+            w.set_ed_portrait(false);
+            w.set_ed_preview(img);
+            return;
+        }
         let d = self.ed_design();
         let face = self.ed_face(false);
         let logos = self.logos_for(&d, face.network.as_deref());
@@ -1501,7 +1631,7 @@ impl App {
         let px = (ed.preview_w * self.scale()).round() as f64;
         let img = card::render(&d, &face, ed.back, self.style(), &logos, bg.as_deref(), px.max(64.0));
         let w = self.w();
-        w.set_ed_portrait(d.orientation == Orientation::Portrait);
+        w.set_ed_portrait(d.side_orientation(ed.back) == Orientation::Portrait);
         w.set_ed_preview(img);
     }
 
@@ -2177,6 +2307,8 @@ impl App {
         w.set_st_backup(ss(self.st.second_backup.clone().unwrap_or_default()));
         w.set_st_idle_items(smodel(IDLE_SECS.iter().map(|s| self.duration_label(*s)).collect()));
         w.set_st_bg_items(smodel(BG_SECS.iter().map(|s| self.duration_label(*s)).collect()));
+        w.set_st_warn_items(smodel(WARN_DAYS.iter().map(|d| match *d { d if d > 56 => self.tf("warnMonths", &[("n", &((d + 15) / 30).to_string())]), d => self.tf("warnWeeks", &[("n", &(d / 7).to_string())]) }).collect()));
+        w.set_st_warn(model(self.st.warn_days.iter().map(|d| WARN_DAYS.iter().position(|x| x == d).unwrap_or(4) as i32).collect()));
         w.set_st_clip_items(smodel(CLIP_SECS.iter().map(|s| if *s == NEVER { self.t("clipForgetOnly") } else { self.duration_label(*s) }).collect()));
         w.set_vault_names(smodel(self.vaults.iter().map(|o| o.v.name()).collect()));
         w.set_hello_available(self.hello_available);
@@ -2195,6 +2327,7 @@ impl App {
             "idle" => self.st.idle_secs = IDLE_SECS[i.min(IDLE_SECS.len() - 1)],
             "bg" => self.st.background_secs = BG_SECS[i.min(BG_SECS.len() - 1)],
             "clip" => self.st.clipboard_secs = CLIP_SECS[i.min(CLIP_SECS.len() - 1)],
+            w if w.starts_with("warn") => { let k: usize = w[4..].parse().unwrap_or(3); self.st.warn_days[k.min(3)] = WARN_DAYS[i.min(WARN_DAYS.len() - 1)]; }
             "theme" => self.st.theme = i.min(2),
             "icons" => { self.st.list_icons = i < 2; self.st.list_thumbs = i == 0; }
             "iconsize" => { self.st.icons_large = i == 1; }
@@ -2205,7 +2338,7 @@ impl App {
             _ => {}
         }
         self.st.save();
-        if what == "lang" || what == "text" || what == "iconsize" { self.refresh_all(); } else { self.refresh_settings(); }
+        if what == "lang" || what == "text" || what == "iconsize" || what.starts_with("warn") { self.refresh_all(); } else { self.refresh_settings(); }
     }
 
     fn st_choose_backup(&mut self) {
@@ -2674,5 +2807,33 @@ mod datum_tests {
         assert_eq!(super::normalize_date("1.3.2030", "x").as_deref(), Some("01.03.2030"));
         assert_eq!(super::normalize_date("31022020", "x"), None);
         assert_eq!(super::normalize_date("März 2030", "x"), None);
+    }
+}
+
+/// Vorder- und Rückseite einer Bankvorlage als PNG (nur von Hand: CARDFOLD_DREH_PNG=<Ordner> cargo test -- --ignored dreh).
+#[cfg(test)]
+mod dreh_vorschau {
+    #[test]
+    #[ignore]
+    fn dreh() {
+        let Ok(dir) = std::env::var("CARDFOLD_DREH_PNG") else { return };
+        let tpl = super::Templates::load();
+        let d = tpl.design_by_id("bank.bank-norwegian.visa").expect("Vorlage").clone();
+        let logos = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/logos");
+        let l = super::card::logos_with(&d, Some("visa"), |n: &str| { let p = logos.join(format!("{n}.svg")); p.exists().then(|| p.to_string_lossy().replace('\\', "/")) });
+        let face = super::Face { issuer: Some("Bank Norwegian".into()), number: Some("4111111111111111".into()), holder: Some("ERIKA MUSTERFRAU".into()),
+            expiry: Some("08/29".into()), cvv: Some("123".into()), network: Some("visa".into()), ..Default::default() };
+        for (n, back) in [("vorn", false), ("hinten", true)] {
+            let svg = super::card::design_to_svg(&d, &face, back, None, &l, None);
+            std::fs::write(format!("{dir}/norwegian {n}.png"), super::card::svg_png(&svg, 1000).unwrap()).unwrap();
+        }
+        // Echte Zwischenbilder der Drehung, wie sie die Oberfläche zeigt (lange Seite 600 px).
+        let f = super::card::render(&d, &face, false, None, &l, None, 951.0);
+        let b = super::card::render(&d, &face, true, None, &l, None, 951.0);
+        for (i, im) in super::card::flip_frames(&f, &b, 600, 19).iter().enumerate() {
+            let buf = im.to_rgba8_premultiplied().unwrap();
+            let pm = resvg::tiny_skia::PixmapRef::from_bytes(buf.as_bytes(), buf.width(), buf.height()).unwrap();
+            pm.save_png(format!("{dir}/bild {i:02}.png")).unwrap();
+        }
     }
 }
