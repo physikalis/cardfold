@@ -195,7 +195,7 @@ pub struct Bankdaten {
 }
 
 /// Zum Vergleichen von Namen: klein, ohne Akzente und Satzzeichen.
-fn vereinfacht(s: &str) -> String {
+pub fn vereinfacht(s: &str) -> String {
     s.to_lowercase().chars().map(|c| match c {
         'á' | 'à' | 'â' | 'ã' | 'å' | 'ä' => 'a', 'é' | 'è' | 'ê' | 'ë' => 'e', 'í' | 'ì' | 'î' | 'ï' => 'i',
         'ó' | 'ò' | 'ô' | 'õ' | 'ö' | 'ø' => 'o', 'ú' | 'ù' | 'û' | 'ü' => 'u', 'ñ' => 'n', 'ç' => 'c', c => c,
@@ -373,6 +373,8 @@ pub struct Eingabe<'a> {
     pub nummer: &'a str,
     /// in der Liste gewählte Bank (Kennung); geht der Erkennung vor
     pub bank: Option<&'a str>,
+    /// der Benutzer hat keine oder eine unbekannte Bank angegeben: keine aus der Nummer nehmen
+    pub ohne_bank: bool,
     /// gewähltes Produkt (Bezeichnung)
     pub produkt: Option<&'a str>,
     /// Land des Benutzers (Kürzel), für Herausgeber mit mehreren Märkten
@@ -386,7 +388,8 @@ impl Bankdaten {
         let leer = HashMap::new();
         let treffer = self.aus_nummer(&pan, e.gelernt.unwrap_or(&leer));
         let bank = e.bank.and_then(|id| self.bank(id))
-            .or_else(|| treffer.as_ref().and_then(|t| if t.gelernt { t.bank } else { t.bank.map(|b| self.im_land(b, e.land)) }));
+            .or_else(|| treffer.as_ref().and_then(|t| if t.gelernt { t.bank } else { t.bank.map(|b| self.im_land(b, e.land)) }))
+            .filter(|_| !e.ohne_bank);
         let mut netz = treffer.as_ref().and_then(|t| t.netz.clone()).or_else(|| netz_aus_bereich(&pan).map(String::from));
         let mut art = treffer.as_ref().and_then(|t| t.art.clone());
 

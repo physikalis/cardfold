@@ -1775,7 +1775,7 @@ mod raster {
 
 
     /// Seitenlänge der quadratischen Drehbilder im Verhältnis zur langen Kartenseite (etwas Luft für die Schräglage).
-    pub const FLIP_STAGE: f32 = 1.08;
+    pub const FLIP_STAGE: f32 = 1.2;
 
     /// Zwischenbilder für Karten, die vorn hoch und hinten quer sind (oder umgekehrt).
     /// Die Karte klappt um ihre eigene Längsachse und dreht sich dabei in der Ebene um 90°: Die Achse wandert

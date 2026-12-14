@@ -3,6 +3,11 @@
 
 #[cfg(windows)]
 mod aufraeumen;
+mod bankdaten;
+mod bankdaten_ui;
+mod vorbelegung;
+#[cfg(test)]
+mod oberflaeche_test;
 mod card;
 mod datenort;
 mod design;
@@ -261,7 +266,7 @@ enum NavAct { None, Go(Target), Another, Lock }
 
 struct Section { id: String, label: String, icon: &'static str, type_ids: Vec<String>, count: usize, default_type: String }
 
-enum EdRow { Field(FieldDef, bool), Bank, Design, Add }
+enum EdRow { Field(FieldDef, bool), Title, Design, Add }
 
 struct Ed {
     vi: usize,
@@ -272,7 +277,7 @@ struct Ed {
     pending: Vec<(String, Vec<u8>)>,
     bank: Option<String>,
     bank_manual: bool,
-    network_manual: bool,
+    bm: bankdaten_ui::BankStand,
     dirty: bool,
     back: bool,
     more: bool,
@@ -290,10 +295,15 @@ struct Te { vi: usize, id: Option<String>, readonly: bool, name: String, icon: S
 
 enum ConfirmAct { Browser(browser_ui::BrAsk), WipeExport, DeleteFolder(usize, String, String), Discard, DeleteForever(usize, String), DeleteType(usize, String), RemoveDevice(usize, String) }
 enum InputAct { EditorField, TypeField, RenameField(usize), RenameDevice(usize) }
-enum ListAct { Bank(Vec<Option<String>>), FolderBank(Vec<Option<String>>), Move(usize, String, Vec<String>), AutoType(isize, Vec<(usize, String, Option<String>)>), Keyfile(usize, Vec<String>) }
+enum ListAct { FolderBank(Vec<Option<String>>), Move(usize, String, Vec<String>), AutoType(isize, Vec<(usize, String, Option<String>)>), Keyfile(usize, Vec<String>) }
 enum SnackAct { Undo(PathBuf, String) }
 
 struct App {
+    /// Banken und Kartenherausgeber; `daten_bisher` nur nach dem Nachladen (für den Vergleich).
+    daten: bankdaten::Bankdaten,
+    daten_bisher: Option<bankdaten::Bankdaten>,
+    wahl: Option<bankdaten_ui::WahlAkt>,
+    laedt: bool,
     w: slint::Weak<AppWindow>,
     st: Settings,
     lang: usize,
@@ -1128,6 +1138,7 @@ impl App {
         w.set_d_favorite(e.favorite);
         w.set_d_can_autotype(cfg!(windows) && e.get("Password").is_some());
         w.set_d_fields(model(rows));
+        w.set_d_neuigkeit(!self.abweichungen(&e, &t).is_empty());
         w.set_d_attachments(smodel(e.attachments.clone()));
         w.set_d_show_card(t.show_as_card);
         if t.show_as_card {
@@ -1458,11 +1469,9 @@ impl App {
 
     fn open_editor(&mut self, vi: usize, work: Entry, is_new: bool) {
         let custom = parse_extra_fields(work.values.get(EXTRA_FIELDS_KEY).map(String::as_str));
-        let network_manual = !is_new && work.get("Network").is_some();
-        let mut ed = Ed { vi, is_new, title: work.title.clone(), work, custom, pending: vec![], bank: None, bank_manual: false, network_manual, dirty: false,
-                          back: false, more: false, revealed: HashSet::new(), rows: vec![], preview_w: 388.0, tpl: vec![] };
-        let pan = templates::digits(ed.work.get("Card Number").unwrap_or(""));
-        if pan.len() >= 6 { ed.bank = self.tpl.lookup_bin(&pan, &self.vaults[vi].v.learned_bins()).map(|m| m.bank_id); }
+        let bm = self.bm_neu(&work, &self.vaults[vi].type_of(&work.type_id), is_new);
+        let ed = Ed { vi, is_new, title: work.title.clone(), work, custom, pending: vec![], bank: None, bank_manual: false, bm, dirty: false,
+                      back: false, more: false, revealed: HashSet::new(), rows: vec![], preview_w: 388.0, tpl: vec![] };
         self.ed = Some(ed);
         self.ed_folders_init();
         let w = self.w();
@@ -1470,6 +1479,7 @@ impl App {
         w.set_ed_error(ss(""));
         w.set_ed_saving(false);
         w.set_ed_entry_title(ss(&self.ed.as_ref().unwrap().title));
+        self.ed_vorbelegen(false, None);
         self.ed_rebuild(true);
         self.ed_templates();
         w.set_ed_open(true);
@@ -1484,8 +1494,8 @@ impl App {
 
     fn auto_title(&self) -> String {
         let ed = self.ed.as_ref().unwrap();
-        let parts: Vec<&str> = [ed.work.get("Issuer"), ed.work.get("Product")].into_iter().flatten().filter(|s| !s.trim().is_empty()).collect();
-        if !parts.is_empty() { return parts.join(" "); }
+        let name = vorbelegung::kartenname(ed.work.get("Issuer").unwrap_or(""), ed.work.get("Product").unwrap_or(""));
+        if !name.is_empty() { return name; }
         let t = self.ed_type();
         let pan = templates::digits(ed.work.get("Card Number").unwrap_or(""));
         if pan.len() >= 4 { return format!("{} {}", self.type_name(&t), card::mask_pan(&pan)); }
@@ -1493,13 +1503,27 @@ impl App {
     }
 
     /// Feldliste des Editors; [full] baut das Modell neu, sonst werden nur geänderte Zeilen ersetzt.
-    fn ed_rebuild(&mut self, full: bool) {
+    fn ed_rebuild(&mut self, full: bool) { self.ed_rebuild_mit(full, &HashSet::new()); }
+
+    /// `neu`: von Cardfold gefüllte Felder, deren Wert auch ins Eingabefeld gehört.
+    fn ed_rebuild_mit(&mut self, full: bool, neu: &HashSet<String>) {
         let t = self.ed_type();
         let w = self.w();
         let mut rows: Vec<EdRow> = vec![];
         for g in FIELD_GROUPS {
             for f in t.fields.iter().filter(|f| f.group == g && !INTERNAL_KEYS.contains(&f.key.as_str())) { rows.push(EdRow::Field(f.clone(), false)); }
-            if g == "card" && t.is_payment_card && t.fields.iter().any(|f| f.group == "card") { rows.push(EdRow::Bank); }
+        }
+        // Zahlkarten: Nummer, Bank, Produkt, Kartenname, dann Netz und Art. Sonst der Titel zuerst.
+        if t.is_payment_card {
+            let mut vorne = vec![];
+            for key in ["Card Number", "Issuer", "Product", "", "Network", "Card Kind"] {
+                if key.is_empty() { vorne.push(EdRow::Title); }
+                else if let Some(i) = rows.iter().position(|r| matches!(r, EdRow::Field(f, _) if f.key == key)) { vorne.push(rows.remove(i)); }
+            }
+            vorne.append(&mut rows);
+            rows = vorne;
+        } else {
+            rows.insert(0, EdRow::Title);
         }
         if t.show_as_card { rows.push(EdRow::Design); }
         let ed = self.ed.as_ref().unwrap();
@@ -1514,12 +1538,14 @@ impl App {
         let mut out = vec![];
         let mut last_group = String::new();
         let mut custom_header = false;
+        let fokus = self.ed.as_ref().unwrap().bm.fokus;
         for r in &rows {
             let mut header = String::new();
             let mut ef = EField { key: ss(""), label: ss(""), kind: ss(""), value: ss(""), options: smodel(vec![]), idx: 0, secret: false, revealed: false,
-                                  header: ss(""), error: ss(""), hint: ss(""), custom: false, generator: false };
+                                  header: ss(""), error: ss(""), hint: ss(""), custom: false, generator: false,
+                                  note: ss(""), warn: false, choose: ss(""), list: 0, focus: false };
             match r {
-                EdRow::Bank => ef.kind = ss("_bank"),
+                EdRow::Title => { ef.kind = ss("_title"); ef.label = ss(self.t(if t.is_payment_card { "cardName" } else { "field_title" })); }
                 EdRow::Design => { ef.kind = ss("_design"); header = self.t("design"); }
                 EdRow::Add => { ef.kind = ss("_add"); if !custom_header { header = self.t("customFields"); } }
                 EdRow::Field(f, custom) => {
@@ -1546,14 +1572,13 @@ impl App {
                         }
                         "pan" => {
                             ef.value = ss(if v.is_empty() { String::new() } else { card::format_pan(&v) });
+                            ef.focus = fokus && f.key == "Card Number";
                             let d = templates::digits(&v);
-                            let net = ed.work.get("Network").unwrap_or("");
-                            if d.len() >= 12 {
-                                if templates::luhn_valid(&d) {
-                                    ef.hint = ss(if net.is_empty() { self.t("luhnValid") } else { format!("{} · {}", self.t("luhnValid"), self.tf("networkDetected", &[("network", &self.network_label(net))])) });
-                                } else { ef.error = ss(self.t("luhnInvalid")); }
-                            } else if !net.is_empty() && !d.is_empty() {
-                                ef.hint = ss(self.tf("networkDetected", &[("network", &self.network_label(net))]));
+                            let erkannt = self.daten.netz(&d).map(|n| self.tf("networkDetected", &[("network", &self.network_label(&n))]));
+                            match bankdaten::pruefziffer(&d) {
+                                Some(false) => ef.error = ss(self.t("luhnInvalid")),
+                                Some(true) => ef.hint = ss([Some(self.t("luhnValid")), erkannt].into_iter().flatten().collect::<Vec<_>>().join(" · ")),
+                                None => ef.hint = ss(erkannt.filter(|_| !d.is_empty()).unwrap_or_default()),
                             }
                         }
                         "expiry" => {
@@ -1562,6 +1587,15 @@ impl App {
                         }
                         _ => ef.value = ss(&v),
                     }
+                    let z = self.ed_zusatz(&f.key);
+                    if t.is_payment_card && f.key == "Issuer" {
+                        ef.label = ss(self.t("bankOrIssuer"));
+                        ef.hint = ss(self.ed_erkannt());
+                    }
+                    ef.note = ss(z.note);
+                    ef.warn = z.warn;
+                    ef.choose = ss(z.choose);
+                    ef.list = z.list;
                 }
             }
             ef.header = ss(header);
@@ -1569,6 +1603,8 @@ impl App {
         }
         let ed = self.ed.as_mut().unwrap();
         ed.rows = rows;
+        ed.bm.fokus = false;
+        let ed = self.ed.as_ref().unwrap();
         if full {
             w.set_ed_fields(model(out));
         } else {
@@ -1577,11 +1613,13 @@ impl App {
             else {
                 for (i, r) in out.into_iter().enumerate() {
                     let old = m.row_data(i).unwrap();
+                    let gefuellt = matches!(&ed.rows[i], EdRow::Field(f, _) if neu.contains(&f.key));
                     // Den gerade getippten Text nicht überschreiben: nur Zusatzangaben vergleichen.
                     if old.error != r.error || old.hint != r.hint || old.idx != r.idx || old.revealed != r.revealed || old.label != r.label || old.kind != r.kind
+                        || old.note != r.note || old.warn != r.warn || old.choose != r.choose || old.list != r.list || gefuellt
                         || (old.kind == "select" && old.value != r.value) {
                         let mut n = r;
-                        if n.kind != "select" && n.kind != "boolean" { n.value = old.value.clone(); }
+                        if n.kind != "select" && n.kind != "boolean" && !gefuellt { n.value = old.value.clone(); }
                         m.set_row_data(i, n);
                     }
                 }
@@ -1596,12 +1634,6 @@ impl App {
         w.set_ed_title_hint(ss(self.auto_title()));
         w.set_ed_type_line(ss(format!("{} · {}", self.type_name(&t), self.vaults[self.ed.as_ref().unwrap().vi].v.name())));
         let ed = self.ed.as_ref().unwrap();
-        let bank_name = ed.bank.as_deref().and_then(|b| self.tpl.bank(b)).map(|b| b.name.clone());
-        w.set_ed_bank_text(ss(match bank_name {
-            None => format!("{}: {}", self.t("bank"), self.t("noBank")),
-            Some(n) if ed.bank_manual => format!("{}: {n}", self.t("bank")),
-            Some(n) => self.tf("bankDetected", &[("bank", &n)]),
-        }));
         let d = self.ed_design();
         w.set_ed_style_index(if d.text_style == TextStyleKind::Embossed { 0 } else { 1 });
         w.set_ed_style_note(ss(match self.style() {
@@ -1696,33 +1728,27 @@ impl App {
 
     fn ed_field_edited(&mut self, i: usize, text: String) {
         let Some(f) = self.ed_field_def(i) else { return };
-        let vi = self.ed.as_ref().unwrap().vi;
-        let t = self.ed_type();
-        let learned = self.vaults[vi].v.learned_bins();
         let ed = self.ed.as_mut().unwrap();
         ed.dirty = true;
-        let mut templates_changed = false;
         if f.kind == "pan" {
-            let d = templates::digits(&text);
-            ed.work.set(&f.key, &d);
-            if f.key == "Card Number" {
-                let m = if d.len() >= 6 { self.tpl.lookup_bin(&d, &learned) } else { None };
-                if t.is_payment_card && !ed.network_manual {
-                    let net = m.as_ref().and_then(|m| m.network.clone()).or_else(|| templates::detect_network(&d).map(String::from));
-                    ed.work.set("Network", net.as_deref().unwrap_or(""));
-                    if let Some(k) = m.as_ref().and_then(|m| m.kind.clone()) { if ed.work.get("Card Kind").is_none() { ed.work.set("Card Kind", &k); } }
-                }
-                if !ed.bank_manual {
-                    let nb = m.map(|m| m.bank_id);
-                    if nb != ed.bank { ed.bank = nb; templates_changed = true; }
-                }
-            }
+            ed.work.set(&f.key, &templates::digits(&text));
         } else {
-            let v = match f.kind.as_str() { "expiry" | "date" => text.trim().to_string(), _ => text };
+            let v = match f.kind.as_str() { "expiry" | "date" => text.trim().to_string(), _ => text.clone() };
             ed.work.set(&f.key, &v);
         }
-        self.ed_rebuild(false);
-        if templates_changed { self.ed_templates(); }
+        self.ed_von_hand(&f.key, &text);
+        // Das Modell muss zeigen, was im Feld steht. Sonst bliebe das Feld leer, wenn Cardfold
+        // später denselben Wert wie vor dem Löschen wieder einträgt (keine Änderung im Modell).
+        if vorbelegung::VERWALTET.contains(&f.key.as_str()) {
+            let m = self.w().get_ed_fields();
+            if let Some(mut r) = m.row_data(i) { r.value = ss(&text); m.set_row_data(i, r); }
+        }
+        let (gefuellt, bank_neu) = match f.key.as_str() {
+            "Card Number" | "Issuer" | "Product" => self.ed_vorbelegen(true, Some(&f.key)),
+            _ => Default::default(),
+        };
+        self.ed_rebuild_mit(false, &gefuellt);
+        if bank_neu { self.ed_templates(); }
     }
 
     fn ed_field_index(&mut self, i: usize, idx: i32) {
@@ -1732,9 +1758,9 @@ impl App {
         let cur = ed.work.get(&f.key).unwrap_or("").to_string();
         if !cur.is_empty() && !opts.contains(&cur) { opts.push(cur); }
         let v = if idx <= 0 { String::new() } else { opts.get(idx as usize - 1).cloned().unwrap_or_default() };
-        if f.key == "Network" { ed.network_manual = true; }
         ed.work.set(&f.key, &v);
         ed.dirty = true;
+        self.ed_von_hand(&f.key, &v);
         self.ed_rebuild(false);
     }
 
@@ -1752,55 +1778,29 @@ impl App {
         if t.id == ed.work.type_id { return; }
         ed.work.type_id = t.id.clone();
         for f in &t.fields {
-            if let Some(dv) = f.default_value.as_deref().filter(|d| !d.is_empty()) { if ed.work.get(&f.key).is_none() { ed.work.set(&f.key, dv); } }
+            if let Some(dv) = f.default_value.as_deref().filter(|d| !d.is_empty()) {
+                // Vorgaben, die von Cardfold stammen, folgen dem neuen Typ.
+                if ed.work.get(&f.key).is_none() || ed.bm.herkunft.ist_eigen(&ed.work, &f.key) { ed.bm.herkunft.schreiben(&mut ed.work, &f.key, dv); }
+            }
         }
         ed.dirty = true;
+        self.ed_vorbelegen(true, None);
         self.ed_rebuild(true);
         self.ed_templates();
-    }
-
-    fn ed_choose_bank(&mut self) {
-        let mut banks: Vec<&templates::BankProfile> = self.tpl.banks.iter().collect();
-        banks.sort_by_key(|b| b.name.to_lowercase());
-        let cur = self.ed.as_ref().unwrap().bank.clone();
-        let mut ids = vec![None];
-        let mut names = vec![self.t("noBank")];
-        let mut sel = 0;
-        for b in banks {
-            if Some(&b.id) == cur.as_ref() { sel = ids.len() as i32; }
-            ids.push(Some(b.id.clone()));
-            names.push(b.name.clone());
-        }
-        let w = self.w();
-        w.set_pick_title(ss(self.t("chooseBank")));
-        w.set_pick_items(smodel(names));
-        w.set_pick_selected(sel);
-        w.set_pick_open(true);
-        self.list = Some(ListAct::Bank(ids));
     }
 
     fn list_result(&mut self, i: usize) {
         self.w().set_pick_open(false);
-        let ids = match self.list.take() {
-            Some(ListAct::Bank(ids)) => ids,
-            Some(ListAct::FolderBank(ids)) => { self.fo_bank_chosen(ids, i); return; }
-            Some(ListAct::Move(vi, uuid, ids)) => { self.move_chosen(vi, uuid, ids, i); return; }
-            Some(ListAct::Keyfile(vi, acts)) => { self.keyfile_chosen(vi, acts, i); return; }
+        match self.list.take() {
+            Some(ListAct::FolderBank(ids)) => self.fo_bank_chosen(ids, i),
+            Some(ListAct::Move(vi, uuid, ids)) => self.move_chosen(vi, uuid, ids, i),
+            Some(ListAct::Keyfile(vi, acts)) => self.keyfile_chosen(vi, acts, i),
             #[cfg(windows)]
-            Some(ListAct::AutoType(h, list)) => { self.autotype_chosen(h, list, i); return; }
+            Some(ListAct::AutoType(h, list)) => self.autotype_chosen(h, list, i),
             #[cfg(not(windows))]
-            Some(ListAct::AutoType(..)) => return,
-            None => return,
-        };
-        let Some(id) = ids.get(i).cloned() else { return };
-        let name = id.as_deref().and_then(|b| self.tpl.bank(b)).map(|b| b.name.clone());
-        let ed = self.ed.as_mut().unwrap();
-        ed.bank_manual = true;
-        ed.bank = id;
-        ed.dirty = true;
-        if let Some(n) = name { if ed.work.get("Issuer").is_none() { ed.work.set("Issuer", &n); } }
-        self.ed_rebuild(true);
-        self.ed_templates();
+            Some(ListAct::AutoType(..)) => {}
+            None => {}
+        }
     }
 
     fn ed_set_design(&mut self, d: CardDesign) {
@@ -1972,11 +1972,14 @@ impl App {
         }
         let pan = templates::digits(work.get("Card Number").unwrap_or(""));
         let mut learned = None;
+        // Gemerkt wird nur, was die Liste nicht schon selbst erkennt.
+        let land = self.land();
+        let erkannt = self.daten.aus_nummer(&pan, &HashMap::new()).and_then(|t| t.bank).map(|b| self.daten.im_land(b, land.as_deref()).id.clone());
         if let (true, Some(b)) = (manual, bank) {
-            if pan.len() >= 6 {
+            if pan.len() >= 6 && erkannt.as_deref() != Some(&b) {
                 let prefix = pan[..6].to_string();
                 if self.vaults[vi].v.learned_bins().get(&prefix) != Some(&b) && self.vaults[vi].v.learn_bin(&prefix, &b).is_ok() {
-                    learned = Some(self.tf("bankLearned", &[("prefix", &prefix), ("bank", &self.tpl.bank(&b).map(|x| x.name.clone()).unwrap_or(b.clone()))]));
+                    learned = Some(self.tf("bankLearned", &[("prefix", &prefix), ("bank", &self.daten.bank(&b).map(|x| x.kurz().to_string()).unwrap_or(b.clone()))]));
                 }
             }
         }
@@ -2313,6 +2316,7 @@ impl App {
         w.set_vault_names(smodel(self.vaults.iter().map(|o| o.v.name()).collect()));
         w.set_hello_available(self.hello_available);
         w.set_st_hello(model(self.vaults.iter().map(|o| hello_enabled(&o.v.path)).collect()));
+        self.refresh_bankdaten_settings();
     }
 
     fn st_changed(&mut self, what: &str, i: i32) {
@@ -2333,6 +2337,7 @@ impl App {
             "iconsize" => { self.st.icons_large = i == 1; }
             "detail" => self.st.detail_compact = i == 0,
             "cliponce" => self.st.clipboard_once = i == 1,
+            "land" => self.land_gewaehlt(i),
             "browser" => { self.br_toggle(i == 1); return; }
             "reminder" => { self.st.reminder_enabled = i == 1; if i == 1 && self.st.reminder_next_ms.is_none() { self.reset_reminder(); } }
             _ => {}
@@ -2556,7 +2561,9 @@ fn main() {
     w.set_icons_large(st.icons_large);
     w.set_tiles(ModelRc::from(tiles.clone()));
     w.set_rows(ModelRc::from(rows.clone()));
+    let (daten, daten_bisher) = bankdaten_ui::starten();
     let app = App {
+        daten, daten_bisher, wahl: None, laedt: false,
         w: w.as_weak(), st, lang, tpl: Templates::load(), logo_dir: logo_dir(), vaults: vec![], target: Target::Settings, nav_acts: vec![], query: String::new(),
         items: vec![], selected: None, back: false, detail_back: false, revealed: HashSet::new(), detail_copy: vec![], tile_w: 312.0, cache: HashMap::new(),
         tiles, rows, unlock_path: None, hello_available: false, nv_folder: None, ed: None, de: None, color_target: String::new(), te: None, types_vault: 0, confirm: None,
@@ -2625,7 +2632,13 @@ fn main() {
     on!(on_ed_field_generate, |i| |a: &mut App| a.ed_generate(i as usize));
     on!(on_ed_field_remove, |i| |a: &mut App| a.ed_remove_field(i as usize));
     on!(on_ed_add_field, | | |a: &mut App| a.ed_add_field());
-    on!(on_ed_choose_bank, | | |a: &mut App| a.ed_choose_bank());
+    on!(on_ed_field_choose, |i| |a: &mut App| a.ed_waehlen(i as usize));
+    on!(on_wahl_gesucht, |t| |a: &mut App| a.wahl_gesucht(&t));
+    on!(on_wahl_bestaetigt, | | |a: &mut App| a.wahl_bestaetigt());
+    on!(on_wahl_gewaehlt, |i| |a: &mut App| a.wahl_gewaehlt(i as usize));
+    on!(on_neu_zeigen, | | |a: &mut App| a.neu_zeigen());
+    on!(on_neu_ergebnis, |b| |a: &mut App| a.neu_ergebnis(b));
+    on!(on_st_bankdaten_laden, | | |a: &mut App| a.bankdaten_laden());
     on!(on_ed_style, |i| |a: &mut App| a.ed_style(i));
     on!(on_ed_template, |id| |a: &mut App| a.ed_template(&id));
     on!(on_ed_toggle_more, | | |a: &mut App| { if let Some(ed) = a.ed.as_mut() { ed.more = !ed.more; } a.w().set_ed_more(a.ed.as_ref().is_some_and(|e| e.more)); a.ed_templates(); });

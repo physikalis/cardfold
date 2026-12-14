@@ -1,71 +1,42 @@
-# Einbindung in die Oberfläche (Skizze)
+# Einbindung in die Oberfläche
 
-Das Modul `src/bankdaten.rs` ist fertig, aber noch nicht eingehängt. Betroffen sind `src/main.rs`,
-`ui/app.slint` und für Android `android/rust/src/lib.rs` / `edit.rs`.
+Die Bankdaten sind am PC eingebaut. Android (`android/rust/src/edit.rs`, `ui/android.slint`) fehlt noch.
 
-## 1. Reihenfolge im Editor
+| Datei | Inhalt |
+|---|---|
+| `src/bankdaten.rs` | Liste, Erkennung, Vorschläge, Vergleich, Nachladen |
+| `src/vorbelegung.rs` | welche Felder Cardfold füllen darf, Kartenname |
+| `src/bankdaten_ui.rs` | Editor, Auswahldialog, Hinweis, Einstellungen |
+| `src/oberflaeche_test.rs` | bedient die Oberfläche unsichtbar im Speicher |
 
-1. **Kartennummer** (erstes Feld, Schreibmarke steht hier bei neuen Einträgen)
-2. **Bank / Herausgeber** (Auswahl, nach Ländern gegliedert, mit Suchfeld)
-3. **Kartenprodukt** (Auswahl aus `Vorbelegung::produkte`, freie Eingabe möglich)
-4. Netz, Kartenart, dann die übrigen Felder wie bisher
+## Editor (Zahlkarten)
 
-Heute steht die Bankauswahl als eigene Zeile (`EdRow::Bank`) am Ende der Kartengruppe und Netz und
-Produkt vor der Nummer. Für die neue Reihenfolge reicht es, die Zeilen in `ed_rebuild` anders zu
-sortieren; `data/builtin_types.json` muss dafür nicht geändert werden.
+Reihenfolge: Kartennummer (Schreibmarke bei neuen Einträgen), Bank / Herausgeber, Produkt, Kartenname,
+Netz, Kartenart, dann die übrigen Felder.
 
-## 2. Vorausfüllen
+- Cardfold schreibt nur in leere Felder und in solche, die es seit dem Öffnen selbst gefüllt hat.
+  Bei bestehenden Einträgen also nur in leere.
+- Aus einer Liste Gewähltes (Produkt, Nummer) bleibt, solange die Bank dieselbe ist.
+- Sperrnotruf 116 116: Die Banknummer ersetzt ihn. Gibt es je Kartenart eigene Nummern, bleibt er stehen
+  und die Banknummern stehen zur Wahl. Bei nichtdeutschen Banken und bei easybank wird er entfernt.
+- Frei getippte Banknamen übernehmen keine Angaben anderer Banken.
 
-Nach jeder Änderung an Nummer, Bank oder Produkt:
+## „Aktualisierte Daten verfügbar“
 
-```rust
-let v = daten.vorbelegen(&bankdaten::Eingabe { nummer, bank, produkt, land: Some("DE"), gelernt: Some(&learned) });
-```
+Erscheint an der geöffneten Karte. „Nicht mehr anzeigen“ speichert das Merkmal im ausgeblendeten
+Eintragsfeld `Cardfold Bankdaten`; ein anderer Vorschlag erscheint wieder.
 
-- `v.felder`: nur in **leere** Felder schreiben oder in Felder, die Cardfold selbst gefüllt hat
-  (wie heute bei `network_manual` / `bank_manual`). Von Hand Getipptes nie überschreiben.
-- `v.felder[i].unsicher`: Feld mit „bitte prüfen“ kennzeichnen.
-- `v.auswahl`: Felder mit mehreren Nummern. Am Feld eine Liste mit Nummer und Anmerkung anbieten;
-  bei `noetig` ist das Feld leer und sollte „bitte wählen“ zeigen.
-- `v.kartenname`: Titelvorschlag, z. B. „BCP Visa Debit“.
-- `v.bank`: in der Auswahl vorwählen; dessen Design wie bisher über die Kennung.
-- `v.hinweise`: unter der Bankauswahl anzeigen.
-- `land`: Land des Benutzers (Einstellung, Vorgabe aus Sprache/Region). Herausgeber wie Bank Norwegian
-  oder Revolut haben je Markt eigene Nummern; die Kartennummer verrät nur das Ausgabeland.
-- `v.pruefziffer == Some(false)`: Warnzeichen „Prüfziffer stimmt nicht“.
-- `daten.netz_konflikt(netz, nummer)`: Warnzeichen „Nummer gehört zu …“.
+## Nachladen (noch ausgeschaltet)
 
-Auswahlliste: `daten.banken_nach_laendern(&["DE", "PE"])` – die beiden Länder stehen oben, sinnvoll
-ist die Reihenfolge nach den Ländern der vorhandenen Einträge.
+Solange `PRUEFSCHLUESSEL` leer ist, ruft Cardfold nichts ab und der Knopf bleibt grau. Nötig ist:
 
-## 3. „Aktualisierte Daten verfügbar“
+1. **Schlüssel:** selbst erzeugen (`minisign -G`), der geheime Teil bleibt bei dir. Die zweite Zeile der
+   `.pub`-Datei kommt in `PRUEFSCHLUESSEL`.
+2. **Veröffentlichen:** Länderdateien, `bins.csv` und `paket_bauen.py` in das öffentliche Repository
+   `physikalis/cardfold-bankdaten` kopieren, dort das Paket bauen, signieren und pushen (siehe `README.md`).
 
-```rust
-let feld = |k: &str| eintrag.get(k).map(String::from);
-let abweichungen = daten.vergleichen(&feld, None, Some("DE"));
-```
-
-Nicht leer → Hinweis am Eintrag, Dialog mit je einer Zeile „Feld: vorher → nachher“ und den Knöpfen
-„Übernehmen“ und „Nicht mehr anzeigen“. Beim Ablehnen `bankdaten::merkmal(&abweichungen)` in einem
-ausgeblendeten Eintragsfeld speichern und denselben Hinweis nicht erneut zeigen. Beim Übernehmen wie
-beim normalen Bearbeiten speichern (Verlauf bleibt erhalten).
-
-## 4. Einstellung „Bankdaten aktualisieren“
-
-- Start: `bankdaten::laden(Some(&ordner))` statt `Bankdaten::eingebaut()`.
-- Knopf: `bankdaten::nachladen(&holen, &ordner, &daten)` im Hintergrund; Meldung mit neuem Stand oder
-  Fehlertext (`Fehler` ist auf Deutsch).
-- Nichts wird ohne Knopfdruck abgerufen.
-
-### Vor dem ersten Einsatz nötig
-
-1. **Ablageort:** das öffentliche Repository `physikalis/cardfold-bankdaten` (nur Daten). Die
-   Stammdaten bleiben hier in `data/banken/`; zum Veröffentlichen werden die Länderdateien, `bins.csv`
-   und `paket_bauen.py` dorthin kopiert, dort `python paket_bauen.py` ausgeführt und gepusht.
-2. **Schlüssel:** Du erzeugst ihn selbst (`minisign -G`), der geheime Teil bleibt bei dir. Die zweite
-   Zeile der `.pub`-Datei kommt in `PRUEFSCHLUESSEL`. Solange sie fehlt, lädt Cardfold nichts nach.
-3. **Abruf:** Es gibt noch keine HTTPS-Bibliothek im Projekt. Vorschlag: `ureq` (mit rustls), eine
-   Funktion für PC und Android.
+Abgerufen wird mit `ureq` (nur HTTPS), ausschließlich auf Knopfdruck. Gespeichert wird im
+Einstellungsordner; die Deinstallation räumt die Dateien mit weg.
 
 ### Warum mit Signatur
 

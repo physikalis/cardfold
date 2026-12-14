@@ -1,0 +1,277 @@
+//! Bedient die echte Oberfläche unsichtbar im Speicher (kein Fenster, keine echten Daten)
+//! und legt Bilder ab. Nur offizielle Testkartennummern und erfundene Namen.
+//!
+//! PowerShell: `$env:CARDFOLD_PROBE = "<leerer Ordner>"; cargo test -j 2 --bins -- --ignored oberflaeche`
+
+use super::*;
+use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
+use slint::platform::{EventLoopProxy, Platform, PointerEventButton, WindowAdapter, WindowEvent};
+use std::sync::{Arc, Mutex};
+
+const BREIT: u32 = 1280;
+const HOCH: u32 = 3300;
+
+type Auftraege = Arc<Mutex<Vec<Box<dyn FnOnce() + Send>>>>;
+
+struct Briefkasten(Auftraege);
+
+impl EventLoopProxy for Briefkasten {
+    fn quit_event_loop(&self) -> Result<(), slint::EventLoopError> { Ok(()) }
+    fn invoke_from_event_loop(&self, e: Box<dyn FnOnce() + Send>) -> Result<(), slint::EventLoopError> {
+        self.0.lock().unwrap().push(e);
+        Ok(())
+    }
+}
+
+struct Buehne { fenster: Rc<MinimalSoftwareWindow>, post: Auftraege, start: Instant, bilder: PathBuf }
+
+impl Platform for Buehne {
+    fn create_window_adapter(&self) -> Result<Rc<dyn WindowAdapter>, slint::PlatformError> { Ok(self.fenster.clone()) }
+    fn duration_since_start(&self) -> Duration { self.start.elapsed() }
+    fn new_event_loop_proxy(&self) -> Option<Box<dyn EventLoopProxy>> { Some(Box::new(Briefkasten(self.post.clone()))) }
+    fn run_event_loop(&self) -> Result<(), slint::PlatformError> {
+        drehbuch(self);
+        Ok(())
+    }
+}
+
+impl Buehne {
+    /// Liegengebliebene Aufträge, Zeitgeber und Animationen abarbeiten.
+    fn warten(&self) {
+        for _ in 0..4 {
+            std::thread::sleep(Duration::from_millis(120));
+            let a: Vec<_> = self.post.lock().unwrap().drain(..).collect();
+            for f in a { f(); }
+            slint::platform::update_timers_and_animations();
+            self.zeichnen();
+        }
+    }
+
+    fn zeichnen(&self) -> Vec<slint::Rgb8Pixel> {
+        let mut p = vec![slint::Rgb8Pixel::default(); (BREIT * HOCH) as usize];
+        self.fenster.request_redraw();
+        self.fenster.draw_if_needed(|r| { r.render(&mut p, BREIT as usize); });
+        p
+    }
+
+    fn bild(&self, name: &str) {
+        self.warten();
+        let p = self.zeichnen();
+        let mut aus = format!("P6\n{BREIT} {HOCH}\n255\n").into_bytes();
+        for x in p { aus.extend([x.r, x.g, x.b]); }
+        std::fs::write(self.bilder.join(format!("{name}.ppm")), aus).unwrap();
+    }
+
+    fn taste(&self, text: SharedString) {
+        self.fenster.dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+        self.fenster.dispatch_event(WindowEvent::KeyReleased { text });
+    }
+
+    fn tippen(&self, s: &str) {
+        for c in s.chars() {
+            self.taste(SharedString::from(c.to_string()));
+            slint::platform::update_timers_and_animations();
+        }
+        self.warten();
+    }
+
+    fn klick(&self, x: f32, y: f32) {
+        let position = slint::LogicalPosition::new(x, y);
+        self.fenster.dispatch_event(WindowEvent::PointerMoved { position });
+        self.fenster.dispatch_event(WindowEvent::PointerPressed { position, button: PointerEventButton::Left });
+        self.fenster.dispatch_event(WindowEvent::PointerReleased { position, button: PointerEventButton::Left });
+        self.warten();
+    }
+}
+
+/// Wie `with_app`, aber sofort und mit Rückgabewert.
+fn app<R>(f: impl FnOnce(&mut App) -> R) -> R {
+    let s = APP.with(|a| a.borrow().as_ref().and_then(Weak::upgrade)).expect("App läuft");
+    let mut a = s.borrow_mut();
+    f(&mut a)
+}
+
+fn fenster() -> AppWindow { app(|a| a.w()) }
+
+fn zeile(key: &str) -> i32 {
+    app(|a| a.ed.as_ref().unwrap().rows.iter().position(|r| matches!(r, EdRow::Field(f, _) if f.key == key)).expect(key)) as i32
+}
+
+fn wert(key: &str) -> String { app(|a| a.ed.as_ref().unwrap().work.get(key).unwrap_or("").to_string()) }
+
+/// Wert, den das Eingabefeld aus dem Modell bezieht.
+fn im_feld(key: &str) -> String { fenster().get_ed_fields().row_data(zeile(key) as usize).unwrap().value.to_string() }
+
+fn titel() -> String { fenster().get_ed_entry_title().to_string() }
+
+/// Schlüssel der Editorzeilen in ihrer Reihenfolge; „“ = Titel.
+fn reihenfolge() -> Vec<String> {
+    app(|a| a.ed.as_ref().unwrap().rows.iter().filter_map(|r| match r {
+        EdRow::Field(f, _) => Some(f.key.clone()), EdRow::Title => Some(String::new()), _ => None }).collect())
+}
+
+fn netz_waehlen(netz: &str) {
+    let i = zeile("Network");
+    let k = templates::NETWORKS.iter().position(|n| *n == netz).unwrap() as i32 + 1;
+    fenster().invoke_ed_field_index(i, k);
+}
+
+fn drehbuch(b: &Buehne) {
+    b.warten();
+    for _ in 0..100 {
+        if app(|a| !a.vaults.is_empty()) { break; }
+        b.warten();
+    }
+    assert!(app(|a| !a.vaults.is_empty()), "Tresor nicht geöffnet");
+
+    // 1. Neue Karte: Reihenfolge und Schreibmarke
+    fenster().invoke_new_entry();
+    b.warten();
+    assert_eq!(reihenfolge()[..6], ["Card Number", "Issuer", "Product", "", "Network", "Card Kind"]);
+    b.bild("01_neu");
+
+    // 2. Nummer tippen: die Tasten müssen ohne Klick im Nummernfeld landen
+    b.tippen("4000056655665556");
+    assert_eq!(wert("Card Number"), "4000056655665556", "Schreibmarke nicht im Nummernfeld");
+    assert_eq!(wert("Network"), "visa");
+    assert_eq!(wert("Block Hotline Domestic"), "116 116");
+    b.bild("02_nummer");
+
+    // 3. Bankauswahl: suchen und mit der Eingabetaste wählen
+    fenster().invoke_ed_field_choose(zeile("Issuer"));
+    b.bild("03_bankliste");
+    b.tippen("banco de crédito");
+    b.bild("04_suche");
+    b.taste("\n".into());
+    b.warten();
+    assert!(!fenster().get_wahl_open(), "Auswahl noch offen");
+    assert_eq!(wert("Issuer"), "BCP");
+    assert_eq!(wert("Product"), "Visa");
+    assert_eq!(wert("Block Hotline Domestic"), "(01) 311-9898");
+    assert_eq!(titel(), "BCP Visa");
+    b.bild("05_bcp");
+
+    // Von Hand Gewähltes bleibt, auch wenn sich Nummer oder Bank ändern
+    netz_waehlen("maestro");
+    assert_eq!(wert("Network"), "maestro");
+    b.bild("06_netz_warnung");
+    netz_waehlen("visa");
+    fenster().invoke_ed_save();
+    b.warten();
+    b.bild("07_gespeichert");
+
+    // 4. Deutsche Bank: je Kartenart eigene Nummern
+    fenster().invoke_new_entry();
+    b.warten();
+    b.tippen("4242424242424241");
+    fenster().invoke_ed_field_choose(zeile("Issuer"));
+    b.warten();
+    b.tippen("deutsche bank");
+    b.taste("\n".into());
+    b.warten();
+    assert_eq!(wert("Issuer"), "Deutsche Bank");
+    assert_eq!(wert("Block Hotline Domestic"), "116 116");
+    b.bild("08_deutsche");
+    fenster().invoke_ed_field_choose(zeile("Block Hotline Domestic"));
+    b.bild("09_nummernwahl");
+    fenster().invoke_wahl_gewaehlt(1);
+    b.warten();
+    assert_eq!(wert("Block Hotline Domestic"), "069 910-10035");
+    // Gewählte Nummer übersteht weitere Änderungen an der Kartennummer …
+    let ziffern = app(|a| a.ed.as_ref().unwrap().work.get("Card Number").unwrap().to_string());
+    fenster().invoke_ed_field_edited(zeile("Card Number"), ziffern.into());
+    assert_eq!(wert("Block Hotline Domestic"), "069 910-10035");
+    // … gehört aber zur Bank: beim Wechsel geht sie mit.
+    fenster().invoke_ed_field_edited(zeile("Issuer"), "BCP".into());
+    b.warten();
+    assert_eq!(wert("Block Hotline Domestic"), "(01) 311-9898");
+    assert_eq!(titel(), "BCP Visa");
+
+    // 5. Freie Bezeichnung: nichts von anderen Banken übernehmen
+    fenster().invoke_ed_field_edited(zeile("Issuer"), "Erikas Bank".into());
+    b.warten();
+    assert_eq!(wert("Issuer"), "Erikas Bank");
+    assert_eq!(wert("Block Hotline Domestic"), "116 116");
+    assert_eq!(wert("URL"), "");
+    assert_eq!(im_feld("Block Hotline Domestic"), "116 116");
+    b.bild("10_freie_bank");
+
+    // Geleertes Feld, danach derselbe Vorschlag: er muss wieder im Eingabefeld ankommen.
+    fenster().invoke_ed_field_edited(zeile("Issuer"), "BCP".into());
+    b.warten();
+    fenster().invoke_ed_field_edited(zeile("Block Hotline Domestic"), "".into());
+    b.warten();
+    assert_eq!(im_feld("Block Hotline Domestic"), "");
+    fenster().invoke_ed_field_edited(zeile("Card Number"), "4000056655665556".into());
+    b.warten();
+    assert_eq!(wert("Block Hotline Domestic"), "(01) 311-9898");
+    assert_eq!(im_feld("Block Hotline Domestic"), "(01) 311-9898");
+    b.bild("10b_wieder_gefuellt");
+    app(|a| a.close_editor());
+
+    // 6. Älterer Eintrag mit früherem Banknamen: Hinweis, ansehen, übernehmen
+    app(|a| {
+        let mut e = a.vaults[0].v.new_entry("credit_card");
+        e.title = "Barclays Visa".into();
+        e.set("Issuer", "Barclays");
+        e.set("Cardholder", "ERIKA MUSTERFRAU");
+        e.set("Card Number", "4242424242424242");
+        e.set("Network", "visa");
+        a.vaults[0].v.upsert(&e).unwrap();
+        a.selected = Some((a.vaults[0].v.path.clone(), e.uuid.clone()));
+        a.after_change(0, Ok(()));
+        a.refresh_detail();
+    });
+    b.warten();
+    assert!(fenster().get_d_neuigkeit(), "kein Hinweis");
+    b.bild("11_hinweis");
+    fenster().invoke_neu_zeigen();
+    b.bild("12_vorher_nachher");
+    fenster().invoke_neu_ergebnis(true);
+    b.warten();
+    assert!(!fenster().get_d_neuigkeit(), "Hinweis bleibt nach dem Übernehmen");
+    assert_eq!(app(|a| a.selected_entry().unwrap().1.get("Issuer").unwrap().to_string()), "easybank");
+
+    // Ablehnen: derselbe Hinweis kommt nicht wieder.
+    app(|a| {
+        let (vi, mut e) = a.selected_entry().unwrap();
+        e.set("Issuer", "Barclays");
+        a.vaults[vi].v.upsert(&e).unwrap();
+        a.after_change(vi, Ok(()));
+        a.refresh_detail();
+    });
+    b.warten();
+    assert!(fenster().get_d_neuigkeit());
+    fenster().invoke_neu_ergebnis(false);
+    b.warten();
+    assert!(!fenster().get_d_neuigkeit());
+
+    // 7. Einstellungen
+    app(|a| a.go(Target::Settings));
+    b.bild("13_einstellungen");
+    let w = fenster();
+    assert!(!w.get_st_bankdaten_bereit(), "ohne Prüfschlüssel darf nichts abrufbar sein");
+}
+
+#[test]
+#[ignore]
+fn oberflaeche_im_speicher() {
+    let ordner = PathBuf::from(std::env::var_os("CARDFOLD_PROBE").expect("CARDFOLD_PROBE: leerer Ordner"));
+    // Frischer Unterordner je Lauf: keine gemerkte Fensterlage, nichts wird gelöscht.
+    let lauf = ordner.join(format!("lauf-{}", std::process::id()));
+    std::fs::create_dir_all(&lauf).unwrap();
+    let tresor = lauf.join("Probe.kdbx");
+    Vault::create(&tresor, "nur-zum-testen-1", "Probe").unwrap();
+    // Einstellungen, Zwischenspeicher und Temp-Dateien nur in den Probeordner.
+    // SAFETY: der Test läuft allein, bevor weitere Threads die Umgebung lesen.
+    unsafe {
+        for k in ["APPDATA", "LOCALAPPDATA", "TEMP", "TMP"] { std::env::set_var(k, &lauf); }
+        std::env::set_var("CARDFOLD_OPEN", &tresor);
+        std::env::set_var("CARDFOLD_PW", "nur-zum-testen-1");
+    }
+    let fenster = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
+    fenster.set_size(slint::PhysicalSize::new(BREIT, HOCH));
+    let buehne = Buehne { fenster, post: Arc::default(), start: Instant::now(), bilder: ordner };
+    slint::platform::set_platform(Box::new(buehne)).expect("Plattform");
+    super::main();
+}

@@ -10,7 +10,9 @@ use crate::datenort;
 use std::fs;
 use std::path::Path;
 
-const DATEIEN: [&str; 5] = ["einstellungen.json", "hello.json", "browser.json", "cardfold-browser-chrome.json", "cardfold-browser-firefox.json"];
+const DATEIEN: [&str; 9] = ["einstellungen.json", "hello.json", "browser.json", "cardfold-browser-chrome.json", "cardfold-browser-firefox.json",
+    // nachgeladene Bankdaten samt Zwischendateien
+    "bankdaten.paket", "bankdaten.paket.minisig", "bankdaten.neu", "bankdaten.paket.neu"];
 
 pub fn run() {
     let data = datenort::config_dir();

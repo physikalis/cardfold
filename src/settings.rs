@@ -44,6 +44,8 @@ pub struct Settings {
     pub browser: bool,
     /// Vorwarnzeit für Ablaufhinweise in Tagen: Bankkarten, Reisepässe, Ausweise, alles andere.
     pub warn_days: [i64; 4],
+    /// Land für Bankdaten (Kürzel); None = aus der Spracheinstellung des Systems.
+    pub land: Option<String>,
 }
 
 pub const REMINDER_DAYS: [i64; 4] = [1, 3, 7, 14];
@@ -82,6 +84,7 @@ impl Settings {
             folders_closed: j.get("ui.foldersClosed").and_then(Value::as_array).map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect()).unwrap_or_default(),
             browser: j.get("browser.enabled").and_then(Value::as_bool).unwrap_or(false),
             warn_days: { let d = |k: &str, v: i64| j.get(k).and_then(Value::as_i64).unwrap_or(v); [d("expiry.bankDays", 56), d("expiry.passportDays", 274), d("expiry.idDays", 91), d("expiry.otherDays", 28)] },
+            land: j.get("bank.land").and_then(Value::as_str).map(String::from),
         }
     }
 
@@ -133,6 +136,7 @@ impl Settings {
         if !self.install_id.is_empty() { o.insert("sync.installId".into(), json!(self.install_id)); }
         if let Some(d) = &self.device_name { o.insert("sync.deviceName".into(), json!(d)); }
         if let Some(w) = self.window { o.insert("ui.window".into(), json!(w)); }
+        if let Some(l) = &self.land { o.insert("bank.land".into(), json!(l)); }
         let f = file();
         let _ = std::fs::create_dir_all(f.parent().unwrap());
         let _ = std::fs::write(f, serde_json::to_string_pretty(&j).unwrap());
