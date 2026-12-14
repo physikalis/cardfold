@@ -1,11 +1,12 @@
 """Baut den Cardfold Leser als eine einzige, offline nutzbare HTML-Datei.
+Dazu in <dist>/app/ die Server-Fassung (dieselben Skripte) als installierbare App mit Offline-Speicher.
 
 Ablauf: cargo (wasm32) → wasm-bindgen (no-modules) → alles inline in dist/Cardfold Leser.html,
 dazu SHA256SUMS.txt. Signieren macht signieren.sh (GPG, Schlüssel github@physikalis.de).
 Aufruf: python bauen.py            öffentliche Fassung ohne Marken-Logos → dist/
         python bauen.py --mit-logos  nur für mich, mit Bank-/Kartennetz-Logos → dist-privat/
 """
-import base64, hashlib, os, subprocess, sys
+import base64, hashlib, json, os, subprocess, sys, urllib.parse
 from pathlib import Path
 
 HIER = Path(__file__).resolve().parent
@@ -83,27 +84,39 @@ verify = {
    Esta página se prohíbe cualquier conexión de red, pero solo mientras nadie la haya modificado."""}
 
 glue = (pkg / "cardfold_web.js").read_text(encoding="utf-8")
-daten = "window.CF_WASM=" + repr(b64(pkg / "cardfold_web_bg.wasm")).replace("'", '"') + ";window.CF_VERIFY=" + __import__("json").dumps(verify) + ";"
+daten = "window.CF_WASM=" + repr(b64(pkg / "cardfold_web_bg.wasm")).replace("'", '"') + ";window.CF_VERIFY=" + json.dumps(verify) + ";"
 app = (HIER / "www" / "app.js").read_text(encoding="utf-8")
 skripte = [glue, daten, app]
 hashes = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(s.encode("utf-8")).digest()).decode() + "'" for s in skripte)
 
-csp = ("default-src 'none'; script-src " + hashes + " 'wasm-unsafe-eval'; style-src 'unsafe-inline'; "
-       "font-src data:; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'")
+def csp(server):
+    return ("default-src 'none'; script-src " + hashes + " 'wasm-unsafe-eval'; style-src 'unsafe-inline'; font-src data:; "
+            + ("img-src data: 'self'; manifest-src 'self'; worker-src 'self'; " if server else "img-src data:; ")
+            + "connect-src 'none'; form-action 'none'; base-uri 'none'")
+
+SYMBOLE = ["Cardfold Symbol 192.png", "Cardfold Symbol 512.png", "Cardfold Symbol maskierbar 512.png", "Cardfold Symbol Apple 180.png"]
+url = lambda n: urllib.parse.quote(n)
+kopf_app = f"""
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="{url(SYMBOLE[0])}">
+<link rel="apple-touch-icon" href="{url(SYMBOLE[3])}">
+<meta name="theme-color" content="#f4fbfa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1514" media="(prefers-color-scheme: dark)">"""
 style = f"""@font-face {{ font-family: Manrope; src: url(data:font/ttf;base64,{b64(fonts / 'Manrope-Variable.ttf')}) format('truetype'); font-weight: 200 800; }}
 @font-face {{ font-family: Kredit; src: url(data:font/otf;base64,{b64(fonts / 'Kredit.otf')}) format('opentype'); }}
 @font-face {{ font-family: MaterialIcons-Cardfold; src: url(data:font/otf;base64,{b64(fonts / 'MaterialIcons-Cardfold.otf')}) format('opentype'); }}
 """ + (HIER / "www" / "style.css").read_text(encoding="utf-8")
 
-html = f"""<!DOCTYPE html>
+def seite(server):
+    return f"""<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="{csp}">
+<meta http-equiv="Content-Security-Policy" content="{csp(server)}">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="Cardfold {version}">
-<title>Cardfold Leser</title>
+<title>Cardfold Leser</title>{kopf_app if server else ""}
 <style>{style}</style>
 </head>
 <body>
@@ -117,7 +130,7 @@ html = f"""<!DOCTYPE html>
 """
 DIST.mkdir(exist_ok=True)
 ziel = DIST / NAME
-ziel.write_bytes(html.encode("utf-8"))
+ziel.write_bytes(seite(False).encode("utf-8"))
 summe = hashlib.sha256(ziel.read_bytes()).hexdigest()
 (DIST / "SHA256SUMS.txt").write_text(f"{summe}  {NAME}\n", encoding="utf-8", newline="\n")
 # Lizenzen: Bibliotheken laut cargo tree, dazu Schriften
@@ -136,4 +149,34 @@ if not MIT_LOGOS:
 (DIST / "LIZENZEN.txt").write_text("\n".join(lizenz) + "\n", encoding="utf-8", newline="\n")
 summen = "".join(f"{hashlib.sha256((DIST / n).read_bytes()).hexdigest()}  {n}\n" for n in (NAME, "LIZENZEN.txt"))
 (DIST / "SHA256SUMS.txt").write_text(summen, encoding="utf-8", newline="\n")
+# ---- Server-Fassung (installierbare App)
+app_dir = DIST / "app"
+app_dir.mkdir(exist_ok=True)
+manifest = {"name": "Cardfold Leser", "short_name": "Cardfold", "description": "Cardfold-Tresore (.kdbx) im Browser ansehen – nur lesen.",
+            "lang": "de", "id": "./", "start_url": "./", "scope": "./", "display": "standalone",
+            "background_color": "#f4fbfa", "theme_color": "#006a6a",
+            "icons": [{"src": url(SYMBOLE[0]), "sizes": "192x192", "type": "image/png"},
+                      {"src": url(SYMBOLE[1]), "sizes": "512x512", "type": "image/png"},
+                      {"src": url(SYMBOLE[2]), "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
+(app_dir / "index.html").write_bytes(seite(True).encode("utf-8"))
+(app_dir / "manifest.webmanifest").write_bytes((json.dumps(manifest, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
+for n in SYMBOLE:
+    (app_dir / n).write_bytes((HIER / "www" / n).read_bytes())
+(app_dir / "LIZENZEN.txt").write_bytes((DIST / "LIZENZEN.txt").read_bytes())
+inhalt = ["index.html", "manifest.webmanifest", *SYMBOLE]
+sri = [[url(n), "sha256-" + base64.b64encode(hashlib.sha256((app_dir / n).read_bytes()).digest()).decode()] for n in inhalt]
+sw = (HIER / "www" / "sw.js").read_text(encoding="utf-8")
+sw = sw.replace("__VERSION__", hashlib.sha256(json.dumps(sri).encode()).hexdigest()[:16]).replace("__DATEIEN__", json.dumps(sri))
+(app_dir / "sw.js").write_bytes(sw.encode("utf-8"))
+# Für Apache-Webspace; bei anderem Server dieselben Kopfzeilen dort setzen.
+(app_dir / ".htaccess").write_bytes(("\n".join([
+    "AddType application/manifest+json .webmanifest",
+    "<IfModule mod_headers.c>",
+    '  Header always set Content-Security-Policy "frame-ancestors \'none\'"',
+    '  Header always set X-Content-Type-Options "nosniff"',
+    '  Header always set Referrer-Policy "no-referrer"',
+    '  Header always set Cache-Control "no-cache"',
+    "</IfModule>"]) + "\n").encode("utf-8"))
+(app_dir / "SHA256SUMS.txt").write_bytes("".join(f"{hashlib.sha256((app_dir / n).read_bytes()).hexdigest()}  {n}\n" for n in [*inhalt, "sw.js"]).encode("utf-8"))
+
 print(f"fertig: {ziel} ({ziel.stat().st_size // 1024} KB)\nSHA-256 {summe}")

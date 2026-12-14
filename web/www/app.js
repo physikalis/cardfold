@@ -15,7 +15,15 @@ const T = {
     pick: "Wähle links einen Eintrag.", copy: "Kopieren", copied: "Kopiert – wird nach 30 s aus der Zwischenablage gelöscht.",
     show: "Zeigen", hide: "Verbergen", flip: "Rückseite", front: "Vorderseite", reveal: "Nummer zeigen", changed: "Geändert am",
     readonly: "Nur lesen – Änderungen bitte in Cardfold, KeePassXC oder KeePassDX.", autolock: "Automatisch gesperrt (5 Minuten ohne Eingabe).",
-    attachments: "Anhänge", verifyHead: "Echtheit prüfen", lang: "Sprache" },
+    attachments: "Anhänge", verifyHead: "Echtheit prüfen", lang: "Sprache",
+    fsOn: "Vollbild", fsOff: "Vollbild beenden", install: "Als App installieren",
+    update: "Der Server liefert eine neue Fassung.", updateNow: "Neu laden", footerOnline: "Online-Fassung: Du vertraust dabei dem Server.",
+    warnOnline: [
+      "Diese Fassung kommt von einem Server. Dein Tresor wird nur in diesem Browser entschlüsselt und nirgends hochgeladen.",
+      "Du vertraust dabei dem Server, auch bei jeder späteren Aktualisierung, ebenso wenn die Seite als App installiert ist. Wurde er manipuliert, kann eine veränderte Fassung dein Hauptpasswort und den ganzen Tresor mitlesen. Weder die Seite noch du kannst das beim Benutzen erkennen.",
+      "Nutzung auf eigene Gefahr: ohne Gewähr und, soweit gesetzlich zulässig, ohne Haftung. Nur auf eigenen, vertrauenswürdigen Geräten verwenden.",
+      "Für wichtige Zugangsdaten nimm besser geprüfte Programme, die fest auf deinem Gerät installiert sind:"],
+    verifyOnline: "Diese Online-Fassung kannst du nicht selbst zuverlässig prüfen.\n\nWenn du prüfen willst, lade „Cardfold Leser.html“ samt SHA256SUMS.txt und Signatur herunter, prüfe sie mit GnuPG und öffne die Datei von der eigenen Festplatte." },
   en: { title: "Cardfold Reader", sub: "Read only · everything stays in this browser window",
     warnHead: "Please read first", warn: [
       "This page decrypts your vault only inside this browser window. It sends nothing anywhere: the page forbids itself any network connection (Content Security Policy).",
@@ -29,7 +37,15 @@ const T = {
     pick: "Choose an entry on the left.", copy: "Copy", copied: "Copied – cleared from the clipboard after 30 s.",
     show: "Show", hide: "Hide", flip: "Back", front: "Front", reveal: "Show number", changed: "Changed on",
     readonly: "Read only – please make changes in Cardfold, KeePassXC or KeePassDX.", autolock: "Locked automatically (5 minutes without input).",
-    attachments: "Attachments", verifyHead: "Check authenticity", lang: "Language" },
+    attachments: "Attachments", verifyHead: "Check authenticity", lang: "Language",
+    fsOn: "Full screen", fsOff: "Exit full screen", install: "Install as app",
+    update: "The server offers a new version.", updateNow: "Reload", footerOnline: "Online version: you are trusting the server.",
+    warnOnline: [
+      "This version comes from a server. Your vault is decrypted only in this browser and is not uploaded anywhere.",
+      "You are trusting the server, also with every later update, even if the page is installed as an app. If it has been tampered with, a modified version can read your master password and the whole vault. Neither the page nor you can notice this while using it.",
+      "Use at your own risk: no warranty and, as far as permitted by law, no liability. Use only on your own trusted devices.",
+      "For important credentials, better use audited programs that are installed on your device:"],
+    verifyOnline: "You cannot reliably verify this online version yourself.\n\nTo verify, download “Cardfold Leser.html” with SHA256SUMS.txt and signature, check them with GnuPG and open the file from your own disk." },
   es: { title: "Cardfold Lector", sub: "Solo lectura · todo se queda en esta ventana",
     warnHead: "Lee esto primero", warn: [
       "Esta página descifra tu caja fuerte solo dentro de esta ventana del navegador. No envía nada: la página se prohíbe a sí misma cualquier conexión de red (Content Security Policy).",
@@ -43,7 +59,15 @@ const T = {
     pick: "Elige una entrada a la izquierda.", copy: "Copiar", copied: "Copiado – se borra del portapapeles en 30 s.",
     show: "Mostrar", hide: "Ocultar", flip: "Reverso", front: "Anverso", reveal: "Mostrar número", changed: "Modificado el",
     readonly: "Solo lectura – haz los cambios en Cardfold, KeePassXC o KeePassDX.", autolock: "Bloqueado automáticamente (5 minutos sin actividad).",
-    attachments: "Adjuntos", verifyHead: "Comprobar autenticidad", lang: "Idioma" },
+    attachments: "Adjuntos", verifyHead: "Comprobar autenticidad", lang: "Idioma",
+    fsOn: "Pantalla completa", fsOff: "Salir de pantalla completa", install: "Instalar como app",
+    update: "El servidor ofrece una versión nueva.", updateNow: "Recargar", footerOnline: "Versión en línea: estás confiando en el servidor.",
+    warnOnline: [
+      "Esta versión viene de un servidor. Tu caja fuerte se descifra solo en este navegador y no se sube a ningún sitio.",
+      "Confías en el servidor, también en cada actualización posterior, aunque la página esté instalada como app. Si ha sido manipulado, una versión alterada puede leer tu contraseña maestra y toda la caja fuerte. Ni la página ni tú podéis notarlo durante el uso.",
+      "Uso bajo tu propia responsabilidad: sin garantía y, en la medida en que la ley lo permita, sin responsabilidad. Úsala solo en tus propios dispositivos de confianza.",
+      "Para datos de acceso importantes, usa mejor programas auditados instalados en tu dispositivo:"],
+    verifyOnline: "No puedes comprobar de forma fiable esta versión en línea.\n\nPara comprobarla, descarga «Cardfold Leser.html» con SHA256SUMS.txt y la firma, verifícalos con GnuPG y abre el archivo desde tu propio disco." },
 };
 const LANGS = ["de", "en", "es"];
 let lang = LANGS.indexOf((localStorage.getItem("cf.lang") || navigator.language || "de").slice(0, 2));
@@ -61,6 +85,49 @@ const el = (tag, attrs = {}, ...kids) => {
 };
 const G = n => W.glyph(n);
 const glyph = (g, cls = "") => el("span", { class: "ic " + cls, "aria-hidden": "true" }, g);
+
+// ---------------------------------------------------------------- Vollbild und App
+const ONLINE = location.protocol === "http:" || location.protocol === "https:";   // vom Server geladen, nicht von der Festplatte
+const PWA = ONLINE && !!$('link[rel="manifest"]');                                 // nur die Server-Fassung (dist/app) hat ein Manifest
+const svgIcon = d => {
+  const ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path");
+  s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.setAttribute("class", "svgic"); p.setAttribute("d", d); s.append(p); return s;
+};
+const fsIcon = () => svgIcon(document.fullscreenElement ? "M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z" : "M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z");
+const fsTitle = () => document.fullscreenElement ? L().fsOff : L().fsOn;
+function fsButton() {
+  if (!document.fullscreenEnabled) return null;   // z. B. iPhone-Safari kann das nicht
+  return el("button", { type: "button", class: "icon fs", title: fsTitle(), "aria-label": fsTitle(),
+    onclick: () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); } }, fsIcon());
+}
+addEventListener("fullscreenchange", () => document.querySelectorAll(".fs").forEach(b => { b.title = fsTitle(); b.setAttribute("aria-label", fsTitle()); b.replaceChildren(fsIcon()); }));
+
+let installEvent = null;
+function installButton() {
+  return el("button", { type: "button", class: "btn text install", hidden: !installEvent, onclick: async () => {
+    const ev = installEvent; if (!ev) return;
+    installEvent = null; document.querySelectorAll(".install").forEach(b => b.hidden = true);
+    await ev.prompt();
+  } }, L().install);
+}
+addEventListener("beforeinstallprompt", e => { if (!PWA) return; e.preventDefault(); installEvent = e; document.querySelectorAll(".install").forEach(b => b.hidden = false); });
+
+// Offline: Der Service Worker hält die Programmdateien lokal vor. Er ist eine Bequemlichkeit, kein Schutz –
+// der Server kann ihn jederzeit austauschen.
+function startWorker() {
+  if (!PWA || !("serviceWorker" in navigator)) return;
+  let reload = false;
+  const offer = w => {
+    if (!navigator.serviceWorker.controller || $("#update")) return;   // erste Installation: nichts zu melden
+    document.body.append(el("div", { class: "update", id: "update" }, el("span", {}, L().update),
+      el("button", { class: "btn", onclick: () => { reload = true; w.postMessage("skipWaiting"); } }, L().updateNow)));
+  };
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (reload) location.reload(); });
+  navigator.serviceWorker.register("sw.js").then(reg => {
+    if (reg.waiting) offer(reg.waiting);
+    reg.addEventListener("updatefound", () => { const w = reg.installing; w.addEventListener("statechange", () => { if (w.state === "installed") offer(w); }); });
+  }).catch(e => console.warn("Offline-Speicher nicht verfügbar:", e));
+}
 
 let W = null;          // wasm_bindgen-Exporte
 let data = null;       // {name, folders, entries}
@@ -90,14 +157,17 @@ function langSwitch() {
 }
 
 function brand() {
-  return el("div", { class: "brand" }, el("span", { class: "logo" }, glyph(G("credit_card"))), el("div", {}, el("h1", {}, L().title), el("p", {}, L().sub)), langSwitch());
+  return el("div", { class: "brand" }, el("span", { class: "logo" }, glyph(G("credit_card"))), el("div", {}, el("h1", {}, L().title), el("p", {}, L().sub)), el("div", { class: "tools" }, fsButton(), langSwitch()));
 }
 
 function warnView() {
   return el("div", { class: "center" }, el("div", { class: "panel" }, brand(),
-    el("div", { class: "warn" }, el("h2", {}, glyph(G("warning_amber_rounded")), " ", L().warnHead), L().warn.map(p => el("p", {}, p))),
+    el("div", { class: "warn" }, el("h2", {}, glyph(G("warning_amber_rounded")), " ", L().warnHead), (ONLINE ? L().warnOnline : L().warn).map(p => el("p", {}, p)),
+      ONLINE ? el("p", {}, ext("https://keepassxc.org", "KeePassXC (PC)"), " · ", ext("https://www.keepassdx.com", "KeePassDX (Android)")) : null),
     el("div", { class: "row end" }, el("button", { class: "btn", onclick: () => { sessionStorage.setItem("cf.warned", "1"); render(); } }, L().understood))));
 }
+
+const ext = (href, name) => el("a", { href, target: "_blank", rel: "noopener noreferrer" }, name);
 
 function startView() {
   const fileLabel = el("span", { class: "fname" }, fileName || L().drop);
@@ -113,11 +183,11 @@ function startView() {
     el("label", { for: "pw" }, L().pw), el("input", { id: "pw", type: "password", autocomplete: "off", spellcheck: "false" }),
     el("label", {}, L().keyfile), el("div", { class: "row" }, el("button", { type: "button", class: "btn text", onclick: () => kin.click() }, glyph(G("vpn_key_outlined")), " …"), el("span", { id: "kname", class: "fname" }), kin),
     msg, el("div", { class: "row end" }, el("button", { class: "btn", id: "go", type: "submit" }, glyph(G("lock_open_outlined")), " ", L().open)));
-  return el("div", { class: "center" }, el("div", { class: "panel" }, brand(), el("p", { class: "note" }, glyph(G("info_outline")), " ", L().readonly), form, verifyBox()));
+  return el("div", { class: "center" }, el("div", { class: "panel" }, brand(), el("p", { class: "note" }, glyph(G("info_outline")), " ", L().readonly), form, verifyBox(), PWA ? el("div", { class: "row end" }, installButton()) : null));
 }
 
 function verifyBox() {
-  return el("details", { class: "verify" }, el("summary", {}, L().verifyHead), el("pre", {}, (window.CF_VERIFY || {})[LANGS[lang]] || ""));
+  return el("details", { class: "verify" }, el("summary", {}, L().verifyHead), el("pre", {}, ONLINE ? L().verifyOnline : (window.CF_VERIFY || {})[LANGS[lang]] || ""));
 }
 
 async function doOpen() {
@@ -159,12 +229,12 @@ function matches(e) {
 function mainView() {
   const search = el("input", { type: "search", placeholder: L().search, value: query, oninput: e => { query = e.target.value; $("#list").replaceChildren(...listRows()); } });
   const top = el("header", { class: "top" }, el("span", { class: "logo" }, glyph(G("credit_card"))), el("strong", {}, data.name),
-    el("div", { class: "search" }, glyph(G("search")), search), langSwitch(), el("button", { class: "btn text", onclick: () => lock() }, glyph(G("lock_outline")), " ", L().lock));
+    el("div", { class: "search" }, glyph(G("search")), search), fsButton(), langSwitch(), el("button", { class: "btn text", onclick: () => lock() }, glyph(G("lock_outline")), " ", L().lock));
   const tabs = el("nav", { class: "tabs" }, [["all", L().all], ["cards", L().cards], ["logins", L().logins], ["notes", L().notes]].map(([k, n]) =>
     el("button", { class: section === k ? "on" : "", onclick: () => { section = k; render(); } }, n)));
   return el("div", { class: "main" }, top, el("div", { class: "cols" },
     el("aside", {}, tabs, el("div", { id: "list" }, listRows())),
-    el("section", { id: "detail" }, detail())), el("footer", {}, glyph(G("info_outline")), " ", L().readonly));
+    el("section", { id: "detail" }, detail())), el("footer", {}, glyph(G("info_outline")), " ", L().readonly, ONLINE ? " " + L().footerOnline : ""));
 }
 
 function thumb(e) {
@@ -208,17 +278,39 @@ function inlineSvg(svg) {
   return svg.replace(/id="([^"]+)"/g, `id="${p}$1"`).replace(/url\(#([^)]+)\)/g, `url(#${p}$1)`).replace(/href="#([^"]+)"/g, `href="#${p}$1"`);
 }
 
+// Umdrehen wie am PC: 400 ms, ease-in-out, um die senkrechte Achse. Beim Drehen wird nicht neu aufgebaut,
+// sonst gäbe es keine Animation. Die Rückseite (mit Prüfnummer) entsteht erst beim ersten Umdrehen.
+function cardView(e) {
+  const face = (cls, isBack) => { const d = el("div", { class: "face " + cls }); if (!isBack || back) d.innerHTML = inlineSvg(W.card_svg(e.uuid, isBack, !revealed) || ""); return d; };
+  const front = face("front", false), rear = face("rear", true);
+  const flipper = el("div", { class: "flipper" + (back ? " turned" : "") }, front, rear);
+  const holder = el("div", { class: "bigcard" + (e.portrait ? " portrait" : ""), role: "button", tabindex: "0", onclick: () => turn(),
+    onkeydown: ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); turn(); } } }, flipper);
+  const flipBtn = el("button", { class: "btn text", onclick: () => turn() });
+  const eyeBtn = el("button", { class: "btn text", onclick: () => { revealed = !revealed; render(); } },
+    glyph(revealed ? G("visibility_off_outlined") : G("visibility_outlined")), " ", revealed ? L().hide : L().reveal);
+  function update() {
+    const label = back ? L().front : L().flip;
+    holder.title = label; holder.setAttribute("aria-label", label);
+    flipBtn.replaceChildren(glyph(G("flip")), " ", label);
+    eyeBtn.hidden = back;
+    front.setAttribute("aria-hidden", String(back)); rear.setAttribute("aria-hidden", String(!back));
+  }
+  function turn() {
+    back = !back;
+    if (back && !rear.firstChild) rear.innerHTML = inlineSvg(W.card_svg(e.uuid, true, !revealed) || "");
+    flipper.classList.toggle("turned", back);
+    update();
+  }
+  update();
+  return [holder, el("div", { class: "row" }, flipBtn, eyeBtn)];
+}
+
 function detail() {
   const e = data.entries.find(x => x.uuid === sel);
   if (!e) return el("div", { class: "pick muted" }, glyph(G("touch_app_outlined"), "big"), el("p", {}, L().pick));
   const out = [el("div", { class: "dhead" }, el("div", {}, el("h2", {}, e.title || "—"), el("p", { class: "muted" }, e.typeName)))];
-  if (e.isCard) {
-    const holder = el("div", { class: "bigcard" + (e.portrait ? " portrait" : ""), title: L().flip, onclick: () => { back = !back; render(); } });
-    holder.innerHTML = inlineSvg(W.card_svg(e.uuid, back, !revealed) || "");
-    out.push(holder, el("div", { class: "row" },
-      el("button", { class: "btn text", onclick: () => { back = !back; render(); } }, glyph(G("flip")), " ", back ? L().front : L().flip),
-      back ? null : el("button", { class: "btn text", onclick: () => { revealed = !revealed; render(); } }, glyph(revealed ? G("visibility_off_outlined") : G("visibility_outlined")), " ", revealed ? L().hide : L().reveal)));
-  }
+  if (e.isCard) out.push(...cardView(e));
   let group = null;
   const box = el("div", { class: "fields" });
   for (const f of e.fields) {
@@ -250,5 +342,6 @@ function toast(t) {
 }
 
 addEventListener("keydown", e => { if (e.key === "Escape" && data && sel) { sel = null; render(); } });
+startWorker();
 boot().catch(e => { document.body.textContent = "Cardfold Leser konnte nicht starten: " + e; });
 })();
