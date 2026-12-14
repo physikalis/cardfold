@@ -1,4 +1,13 @@
 fn main() {
+    // Build-Kennung: kurzer Commit (+ bei ungespeicherten Änderungen) und Bauzeit (Unix-Sekunden, Anzeige in Ortszeit).
+    let git = |a: &[&str]| std::process::Command::new("git").args(a).output().ok().filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string());
+    let hash = git(&["rev-parse", "--short", "HEAD"]).unwrap_or_default();
+    let dirty = git(&["status", "--porcelain", "--untracked-files=no"]).is_some_and(|s| !s.is_empty());
+    let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    println!("cargo:rustc-env=CARDFOLD_COMMIT={hash}{}", if dirty { "+" } else { "" });
+    println!("cargo:rustc-env=CARDFOLD_BUILT={secs}");
+    for p in ["src", "ui", "data/l10n", "data/builtin_types.json", ".git/HEAD", ".git/refs/heads", ".git/index"] { println!("cargo:rerun-if-changed={p}"); }
     let cfg = slint_build::CompilerConfiguration::new().with_style("material".into());
     slint_build::compile_with_config("ui/app.slint", cfg).expect("Slint-Oberfläche lässt sich nicht übersetzen");
     // Programmsymbol und Versionsangaben in die exe.
