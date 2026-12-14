@@ -533,8 +533,8 @@ impl Bankdaten {
 // ---- Nachladen ohne Programm-Update ----------------------------------------------------
 
 /// Ein Paket aus allen Länderdateien (`data/banken/paket_bauen.py`), daneben `.minisig`.
-/// Das Repository ist derzeit nicht öffentlich; die Adresse muss vor der Einbindung stimmen.
-pub const PAKET_ADRESSE: &str = "https://raw.githubusercontent.com/physikalis/cardfold-rs/main/data/banken/bankdaten.paket";
+/// Eigenes öffentliches Repository nur für die Daten; der Programmcode bleibt privat.
+pub const PAKET_ADRESSE: &str = "https://raw.githubusercontent.com/physikalis/cardfold-bankdaten/main/bankdaten.paket";
 
 /// Öffentlicher minisign-Schlüssel (Zeile 2 der `.pub`-Datei). Ohne Schlüssel wird nichts nachgeladen.
 pub const PRUEFSCHLUESSEL: Option<&str> = None;

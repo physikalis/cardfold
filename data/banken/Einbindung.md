@@ -59,9 +59,9 @@ beim normalen Bearbeiten speichern (Verlauf bleibt erhalten).
 
 ### Vor dem ersten Einsatz nötig
 
-1. **Ablageort:** Das Repository `physikalis/cardfold-rs` ist nicht öffentlich erreichbar. Entweder
-   wird es öffentlich, oder das Paket kommt in ein eigenes öffentliches Repository bzw. auf einen
-   eigenen Server (`PAKET_ADRESSE`).
+1. **Ablageort:** das öffentliche Repository `physikalis/cardfold-bankdaten` (nur Daten). Die
+   Stammdaten bleiben hier in `data/banken/`; zum Veröffentlichen werden die Länderdateien, `bins.csv`
+   und `paket_bauen.py` dorthin kopiert, dort `python paket_bauen.py` ausgeführt und gepusht.
 2. **Schlüssel:** Du erzeugst ihn selbst (`minisign -G`), der geheime Teil bleibt bei dir. Die zweite
    Zeile der `.pub`-Datei kommt in `PRUEFSCHLUESSEL`. Solange sie fehlt, lädt Cardfold nichts nach.
 3. **Abruf:** Es gibt noch keine HTTPS-Bibliothek im Projekt. Vorschlag: `ureq` (mit rustls), eine
