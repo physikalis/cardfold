@@ -690,5 +690,16 @@
   "browserSaved": "Login “{title}” saved from the browser.",
   "browserUpdateTitle": "Update login?",
   "browserUpdateText": "The browser wants to change the password of “{title}” ({user}). The previous version stays in the history.",
-  "browserUpdateOk": "Update"
+  "browserUpdateOk": "Update",
+  "backupSecondWaiting": "The backup at the second location is still being written … Cardfold will close by itself afterwards.",
+  "folderHasExpired": "contains expired items",
+  "field_manufacturer": "Manufacturer",
+  "typeReset": "Reset to default",
+  "typeResetConfirm": "Discard your changes to the type “{name}” and restore the default? Entries and their data are kept.",
+  "design_sectionLogo": "Bank logo",
+  "design_logo": "Logo",
+  "design_logoNone": "None",
+  "design_logoTakeBank": "Use the bank's logo",
+  "design_logoMono": "Single colour",
+  "design_logoColor": "Logo colour"
 }

@@ -137,7 +137,52 @@ fn data_uri(name: &str, bytes: &[u8]) -> String {
 
 fn now_ms() -> i64 { chrono::Utc::now().timestamp_millis() }
 
+/// Banklogo, das zu einem Bank-Design gehört (Kennung `bank.<bank>.<produkt>`), als Logoname.
+fn bank_logo_of_design_id(id: &str) -> Option<String> {
+    let p: Vec<&str> = id.split('.').collect();
+    if p.len() >= 3 && p[0] == "bank" { Some(bank_logo_name(p[1])) } else { None }
+}
+
+/// Logoname (Dateiname ohne .svg) zu einer Bankkennung.
+fn bank_logo_name(bank_id: &str) -> String {
+    match bank_id { "easybank-de" => "easybank", "amex-de" => "amex", "diners-pe" => "diners", x => x }.to_string()
+}
+
+/// Name des Banklogos, das ein Design tatsächlich zeigt (None = keins).
+fn design_logo_name(d: &CardDesign) -> Option<String> {
+    match d.bank_logo_ref.as_deref() {
+        Some(r) => r.strip_prefix("asset:logos/").map(|n| n.trim_end_matches(".svg").to_string()),
+        None => bank_logo_of_design_id(&d.id),
+    }
+}
+
 fn today() -> chrono::NaiveDate { chrono::Local::now().date_naive() }
+
+/// Datumseingaben vereinheitlichen: `ddmmyyyy`, `ddmmyy`, `d.m.yy`, `d/m/yyyy`, `d-m-yyyy` → `dd.mm.yyyy`.
+/// Zweistellige Jahre: bei Geburtsdaten das letzte passende Jahrhundert, sonst 20xx. Unklares bleibt unverändert.
+fn normalize_date(v: &str, key: &str) -> Option<String> {
+    use chrono::Datelike;
+    let v = v.trim();
+    if v.is_empty() { return None; }
+    let parts: Vec<&str> = if v.chars().all(|c| c.is_ascii_digit()) {
+        match v.len() { 8 => vec![&v[0..2], &v[2..4], &v[4..8]], 6 => vec![&v[0..2], &v[2..4], &v[4..6]], _ => return None }
+    } else {
+        let p: Vec<&str> = v.split(['.', '/', '-', ' ']).filter(|s| !s.is_empty()).collect();
+        if p.len() != 3 || !p.iter().all(|s| s.chars().all(|c| c.is_ascii_digit())) { return None; }
+        p
+    };
+    let (d, m): (u32, u32) = (parts[0].parse().ok()?, parts[1].parse().ok()?);
+    let mut y: i32 = parts[2].parse().ok()?;
+    if parts[2].len() == 2 {
+        let now = today().year();
+        let k = key.to_lowercase();
+        let birth = k.contains("birth") || k.contains("geburt") || k.contains("nacimiento");
+        y += 2000;
+        if birth && y > now { y -= 100; }
+    } else if parts[2].len() != 4 { return None; }
+    chrono::NaiveDate::from_ymd_opt(y, m, d)?;
+    Some(format!("{d:02}.{m:02}.{y:04}"))
+}
 
 /// Tage bis zum Monatsende des Ablaufs.
 fn days_left(expiry: &str) -> Option<i64> {
@@ -220,7 +265,9 @@ struct Ed {
     tpl: Vec<(String, String, String, Image)>,
 }
 
-struct De { design: CardDesign, shape: usize, preview_w: f32, face: Face, background: Option<String>, logos: Logos }
+struct De { design: CardDesign, shape: usize, preview_w: f32, face: Face, background: Option<String>, logos: Logos,
+            /// Verfügbare Logos (Dateinamen ohne .svg), Logo der erkannten Bank
+            logo_names: Vec<String>, bank_logo: Option<String> }
 
 struct Te { vi: usize, id: Option<String>, readonly: bool, name: String, icon: String, show_card: bool, payment: bool, default_design: Option<String>, fields: Vec<FieldDef> }
 
@@ -350,14 +397,17 @@ impl App {
 
     // ---- Logos, Design, Kartenbilder ------------------------------------------------------
 
+    /// Anzeigename eines Logos: Name der Bank, falls bekannt, sonst der Dateiname.
+    fn logo_label(&self, n: &str) -> String {
+        self.tpl.banks.iter().find(|b| bank_logo_name(&b.id) == n).map(|b| b.name.clone()).unwrap_or_else(|| n.replace(['-', '_'], " "))
+    }
+
     fn logos_for(&self, d: &CardDesign, network: Option<&str>) -> Logos {
         let Some(dir) = &self.logo_dir else { return Logos::default() };
         let f = |n: &str| { let p = dir.join(format!("{n}.svg")); p.exists().then(|| p.to_string_lossy().replace('\\', "/")) };
         let from_ref = |r: &Option<String>| r.as_deref().and_then(|r| r.strip_prefix("asset:logos/")).and_then(|n| f(n.trim_end_matches(".svg")));
-        let bank = from_ref(&d.bank_logo_ref).or_else(|| {
-            let p: Vec<&str> = d.id.split('.').collect();
-            if p.len() >= 3 && p[0] == "bank" { f(match p[1] { "easybank-de" => "easybank", "amex-de" => "amex", "diners-pe" => "diners", x => x }) } else { None }
-        });
+        // Fest eingetragenes Logo (auch „none“ = bewusst keins) geht vor; sonst das Logo des Bank-Designs.
+        let bank = match &d.bank_logo_ref { Some(_) => from_ref(&d.bank_logo_ref), None => bank_logo_of_design_id(&d.id).and_then(|n| f(&n)) };
         let network = from_ref(&d.network_logo_ref).or_else(|| network.and_then(f));
         Logos { bank, network }
     }
@@ -1219,7 +1269,12 @@ impl App {
         let name: String = o.v.name().chars().map(|c| if c.is_alphanumeric() || c == ' ' || c == '-' { c } else { '_' }).collect();
         let p = std::env::temp_dir().join(format!("Cardfold Notfallblatt {name}.html"));
         match std::fs::write(&p, html) {
-            Ok(()) => { let _ = std::process::Command::new("explorer").arg(&p).spawn(); self.snack(self.t("emergencyOpened"), None); }
+            Ok(()) => {
+                let _ = std::process::Command::new("explorer").arg(&p).spawn();
+                self.snack(self.t("emergencyOpened"), None);
+                // Der Browser hat die Seite nach kurzer Zeit geladen; danach die Datei nicht im Temp-Ordner liegen lassen.
+                Timer::single_shot(Duration::from_secs(120), move || { let _ = import::wipe_file(&p); });
+            }
             Err(e) => self.snack(self.tf("saveFailed", &[("error", &e.to_string())]), None),
         }
     }
@@ -1626,7 +1681,13 @@ impl App {
     }
 
     fn ed_template(&mut self, id: &str) {
-        let Some(d) = self.tpl.design_by_id(id).cloned() else { return };
+        let Some(mut d) = self.tpl.design_by_id(id).cloned() else { return };
+        // Wechsel auf ein allgemeines Muster: das Banklogo der bisherigen Karte mitnehmen.
+        if d.bank_logo_ref.is_none() && bank_logo_of_design_id(&d.id).is_none() {
+            let old = self.ed_design();
+            d.bank_logo_ref = old.bank_logo_ref.clone().or_else(|| bank_logo_of_design_id(&old.id).map(|n| format!("asset:logos/{n}.svg")));
+            if d.bank_logo_ref.is_some() { d.bank_logo_position = old.bank_logo_position; d.bank_logo_tint = old.bank_logo_tint; }
+        }
         self.ed_set_design(d);
     }
 
@@ -1751,6 +1812,9 @@ impl App {
                     match templates::normalize_expiry(&v) { Some(n) => ed.work.set(&f.key, &n), None => { w.set_ed_error(ss(self.t_or("invalidExpiry", "MM/JJ"))); return; } }
                 }
             }
+            if f.kind == "date" {
+                if let Some(n) = ed.work.get(&f.key).and_then(|v| normalize_date(v, &f.key)) { ed.work.set(&f.key, &n); }
+            }
         }
         let extra = if ed.custom.is_empty() { String::new() } else { serde_json::Value::Array(ed.custom.iter().map(FieldDef::to_json).collect()).to_string() };
         ed.work.set(EXTRA_FIELDS_KEY, &extra);
@@ -1807,8 +1871,17 @@ impl App {
         let face = self.ed_face(false);
         let logos = self.logos_for(&d, face.network.as_deref());
         let bg = self.background_of(ed.vi, &ed.work.uuid, &d, &ed.pending);
-        self.de = Some(De { design: d, shape: 0, preview_w: 420.0, face, background: bg, logos });
+        let logo_names: Vec<String> = self.logo_dir.as_ref().and_then(|dir| std::fs::read_dir(dir).ok()).map(|rd| {
+            let mut v: Vec<String> = rd.flatten().filter_map(|e| e.file_name().to_string_lossy().strip_suffix(".svg").map(String::from)).collect();
+            v.sort_by_key(|n| n.to_lowercase());
+            v
+        }).unwrap_or_default();
+        // Logo der Bank: aus der Kartennummer/Bankwahl im Editor, sonst aus dem bisherigen Bank-Design.
+        let bank_logo = ed.bank.as_deref().map(bank_logo_name).or_else(|| bank_logo_of_design_id(&d.id)).filter(|n| logo_names.contains(n));
+        let names: Vec<String> = std::iter::once(self.t("design_logoNone")).chain(logo_names.iter().map(|n| self.logo_label(n))).collect();
+        self.de = Some(De { design: d, shape: 0, preview_w: 420.0, face, background: bg, logos, logo_names, bank_logo });
         let w = self.w();
+        w.set_de_logos(smodel(names));
         w.set_shape_kinds(smodel(["design_shape_none", "design_shape_curve", "design_shape_diagonal", "design_shape_wave", "design_shape_band", "design_shape_arc", "design_shape_circle", "design_shape_split"].map(|k| self.t(k)).to_vec()));
         w.set_pattern_kinds(smodel(["design_pattern_none", "design_pattern_guilloche", "design_pattern_carbon", "design_pattern_dots", "design_pattern_lines", "design_pattern_waves", "design_pattern_grid", "design_pattern_brushed"].map(|k| self.t(k)).to_vec()));
         w.set_finish_kinds(smodel(["design_finish_matte", "design_finish_gloss", "design_finish_metallic", "design_finish_holographic"].map(|k| self.t(k)).to_vec()));
@@ -1837,6 +1910,9 @@ impl App {
             p_opacity: d.pattern.as_ref().map(|p| p.opacity).unwrap_or(0.08) as f32, p_scale: d.pattern.as_ref().map(|p| p.scale).unwrap_or(1.0) as f32,
             finish: d.finish.index(), text_style: d.text_style.index(), text_color: col(d.text_color), chip: d.chip.index(), contactless: d.contactless,
             number: d.number_placement.index(), orientation: d.orientation.index(), logo_pos: d.bank_logo_position.index(),
+            logo_index: design_logo_name(d).and_then(|n| de.logo_names.iter().position(|x| *x == n)).map(|i| i as i32 + 1).unwrap_or(0),
+            logo_tint: d.bank_logo_tint.is_some(), logo_color: col(d.bank_logo_tint.unwrap_or(0xFFFFFFFF)),
+            logo_bank: ss(de.bank_logo.as_deref().filter(|n| design_logo_name(d).as_deref() != Some(*n)).map(|n| self.logo_label(n)).unwrap_or_default()),
         };
         let px = (de.preview_w * self.scale()).round() as f64;
         if let Some(p) = std::env::var_os("CARDFOLD_DEBUG_SVG") {
@@ -1890,7 +1966,16 @@ impl App {
             "number" => d.number_placement = NumberPlacement::from_index(i),
             "orientation" => d.orientation = Orientation::from_index(i),
             "logo-pos" => d.bank_logo_position = LogoPosition::from_index(i),
+            "logo" => d.bank_logo_ref = Some(match i { 0 => "none".into(), _ => de.logo_names.get(i as usize - 1).map(|n| format!("asset:logos/{n}.svg")).unwrap_or_else(|| "none".into()) }),
+            "logo-bank" => if let Some(n) = &de.bank_logo { d.bank_logo_ref = Some(format!("asset:logos/{n}.svg")); },
+            "logo-tint" => d.bank_logo_tint = if v > 0.5 { Some(d.bank_logo_tint.unwrap_or(0xFFFFFFFF)) } else { None },
             _ => {}
+        }
+        if what.starts_with("logo") && what != "logo-pos" {
+            let network = de.face.network.clone();
+            let d = de.design.clone();
+            let logos = self.logos_for(&d, network.as_deref());
+            if let Some(de) = self.de.as_mut() { de.logos = logos; }
         }
         self.de_refresh();
     }
@@ -1901,7 +1986,7 @@ impl App {
         let c = match target {
             "c1" => d.base.colors[0], "c2" => *d.base.colors.last().unwrap(),
             "s" => d.shapes.get(de.shape).map(|l| l.fill.colors[0]).unwrap_or(0xFF808080),
-            "p" => d.pattern.as_ref().map(|p| p.color).unwrap_or(0xFFFFFFFF), _ => d.text_color,
+            "p" => d.pattern.as_ref().map(|p| p.color).unwrap_or(0xFFFFFFFF), "l" => d.bank_logo_tint.unwrap_or(0xFFFFFFFF), _ => d.text_color,
         };
         self.color_target = target.into();
         let w = self.w();
@@ -1918,6 +2003,7 @@ impl App {
             "c2" => { if de.design.base.colors.len() < 2 { de.design.base.colors.push(c) } else { *de.design.base.colors.last_mut().unwrap() = c } }
             "s" => Self::de_layer(de).fill = Gradient::solid(c),
             "p" => if let Some(p) = de.design.pattern.as_mut() { p.color = c },
+            "l" => de.design.bank_logo_tint = Some(c),
             _ => de.design.text_color = c,
         }
         self.de_refresh();
@@ -1935,7 +2021,11 @@ impl App {
         let Some(mut de) = self.de.take() else { return };
         de.design.shapes.retain(|l| l.kind != ShapeKind::None);
         self.w().set_de_open(false);
-        if de.design.id.is_empty() || !de.design.id.starts_with("custom") { de.design.id = "custom".into(); }
+        if de.design.id.is_empty() || !de.design.id.starts_with("custom") {
+            // Wird aus einem Bank-Design ein eigenes, bleibt das Banklogo fest eingetragen (sonst stünde nur der Bankname als Text da).
+            if de.design.bank_logo_ref.is_none() { de.design.bank_logo_ref = bank_logo_of_design_id(&de.design.id).map(|n| format!("asset:logos/{n}.svg")); }
+            de.design.id = "custom".into();
+        }
         self.ed_set_design(de.design);
     }
 
@@ -1960,7 +2050,8 @@ impl App {
             Te { vi, id: None, readonly: false, name: self.tf("copyOf", &[("name", &self.type_name(&t))]), icon: t.icon.clone(), show_card: t.show_as_card,
                  payment: t.is_payment_card, default_design: t.default_design_id.clone(), fields: t.fields.clone() }
         } else {
-            Te { vi, id: Some(t.id.clone()), readonly: t.built_in, name: self.type_name(&t), icon: t.icon.clone(), show_card: t.show_as_card,
+            // Auch eingebaute Typen sind bearbeitbar: gespeichert wird eine überlagernde Fassung im Tresor.
+            Te { vi, id: Some(t.id.clone()), readonly: false, name: self.type_name(&t), icon: t.icon.clone(), show_card: t.show_as_card,
                  payment: t.is_payment_card, default_design: t.default_design_id.clone(), fields: t.fields.clone() }
         };
         let title = if te.readonly { self.type_name(&t) } else if te.id.is_some() { self.t("editType") } else { self.t("newType") };
@@ -1997,7 +2088,10 @@ impl App {
         w.set_te_icon(TYPE_ICONS.iter().position(|n| *n == te.icon).map(|i| i as i32).unwrap_or(-1));
         w.set_te_icon_glyph(ss(type_icon(&te.icon)));
         w.set_te_show_card(te.show_card);
-        w.set_te_can_delete(te.id.is_some() && !te.readonly);
+        let builtin = te.id.as_deref().is_some_and(|id| types::builtin_type(id).is_some());
+        let overridden = builtin && te.id.as_deref().is_some_and(|id| self.vaults[te.vi].v.has_type_override(id));
+        w.set_te_can_delete(te.id.is_some() && !te.readonly && (!builtin || overridden));
+        w.set_te_delete_label(ss(if builtin { self.t("typeReset") } else { self.t("deleteType") }));
         let rows: Vec<TField> = te.fields.iter().map(|f| TField { label: ss(self.field_label(f)),
             sub: ss(format!("{} · {}{}", self.t(&format!("fieldKind_{}", f.kind)), self.t(&format!("group_{}", f.group)), if f.protected { " · 🔒" } else { "" })) }).collect();
         w.set_te_fields(model(rows));
@@ -2021,7 +2115,13 @@ impl App {
         let name = if name.is_empty() { te.name.trim().to_string() } else { name };
         if name.is_empty() { self.w().set_te_error(ss(self.t("fieldRequired"))); return; }
         let id = te.id.clone().unwrap_or_else(|| { let mut b = [0u8; 16]; let _ = getrandom::fill(&mut b); format!("custom.{}", b.iter().map(|x| format!("{x:02x}")).collect::<String>()) });
-        let t = CardType { id, name_key: None, custom_name: Some(name), icon: te.icon.clone(), built_in: false, is_payment_card: te.payment, show_as_card: te.show_card,
+        // Eingebauter Typ: Kennung bleibt, unveränderter Name bleibt übersetzbar.
+        let orig = types::builtin_type(&id);
+        let (name_key, custom_name) = match orig {
+            Some(b) if self.type_name(b) == name => (b.name_key.clone(), None),
+            _ => (None, Some(name)),
+        };
+        let t = CardType { id, name_key, custom_name, icon: te.icon.clone(), built_in: orig.is_some(), is_payment_card: te.payment, show_as_card: te.show_card,
                            default_design_id: te.default_design.clone(), fields: te.fields.clone() };
         let vi = te.vi;
         let r = self.vaults[vi].v.save_type(t);
@@ -2034,6 +2134,11 @@ impl App {
         let Some(te) = self.te.as_ref() else { return };
         let Some(id) = te.id.clone() else { return };
         let vi = te.vi;
+        if types::builtin_type(&id).is_some() {
+            let name = self.type_name(&self.vaults[vi].type_of(&id));
+            self.ask(self.t("typeReset"), self.tf("typeResetConfirm", &[("name", &name)]), self.t("typeReset"), true, ConfirmAct::DeleteType(vi, id));
+            return;
+        }
         let o = &self.vaults[vi];
         let used = o.live.iter().chain(&o.trash).filter(|e| e.type_id == id).count();
         if used > 0 { self.w().set_te_error(ss(self.tf("typeInUse", &[("count", &used.to_string())]))); return; }
@@ -2184,6 +2289,7 @@ impl App {
 
     fn tick(&mut self) {
         self.sync_tick();
+        if let Some(issue) = vault::take_second_issue() { self.snack(issue, None); }
         if self.fx_export.as_ref().is_some_and(|(_, t)| t.elapsed() >= import_ui::FX_EXPORT_LIFETIME) { self.fx_wipe(true); }
         // Kopie „bis zum ersten Einfügen“ wurde eingefügt (oder ersetzt): Hinweis weg.
         #[cfg(windows)]
@@ -2268,8 +2374,30 @@ fn logo_dir() -> Option<PathBuf> {
 
 mod embedded_logos { include!(concat!(env!("OUT_DIR"), "/logos.rs")); }
 
+/// Liegt das Fensterrechteck zu einem nennenswerten Teil auf dem sichtbaren Desktop (alle Bildschirme)?
+fn window_visible(x: i64, y: i64, w: i64, h: i64) -> bool {
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN};
+        let (vx, vy, vw, vh) = unsafe { (GetSystemMetrics(SM_XVIRTUALSCREEN) as i64, GetSystemMetrics(SM_YVIRTUALSCREEN) as i64, GetSystemMetrics(SM_CXVIRTUALSCREEN) as i64, GetSystemMetrics(SM_CYVIRTUALSCREEN) as i64) };
+        let ix = (x + w).min(vx + vw) - x.max(vx);
+        let iy = (y + h).min(vy + vh) - y.max(vy);
+        // Titelleiste muss erreichbar sein: oben innerhalb, mindestens 200 × 100 Pixel sichtbar.
+        ix >= 200 && iy >= 100 && y >= vy && y < vy + vh - 50
+    }
+    #[cfg(not(windows))]
+    { let _ = (x, y, w, h); true }
+}
+
 fn main() {
     let t0 = Instant::now();
+    // Reste eines früheren Notfallblatts (z. B. nach Absturz) aus dem Temp-Ordner entfernen.
+    if let Ok(rd) = std::fs::read_dir(std::env::temp_dir()) {
+        for e in rd.flatten() {
+            let n = e.file_name().to_string_lossy().to_string();
+            if n.starts_with("Cardfold Notfallblatt ") && n.ends_with(".html") { let _ = import::wipe_file(&e.path()); }
+        }
+    }
     let st = Settings::load();
     *vault::secondary_backup_dir().lock().unwrap() = st.second_backup.clone();
     let w = AppWindow::new().expect("Fenster");
@@ -2461,7 +2589,48 @@ fn main() {
         }));
     });
     with_app(|a| a.br_startup());
+    // Fensterlage vom letzten Mal wiederherstellen, wenn sie noch auf einem Bildschirm liegt.
+    let geo = Rc::new(std::cell::Cell::new(None::<[i64; 5]>));
+    if let Some([x, y, ww, hh, max]) = s.borrow().st.window {
+        if ww >= 400 && hh >= 300 && window_visible(x, y, ww, hh) {
+            w.window().set_position(slint::PhysicalPosition::new(x as i32, y as i32));
+            w.window().set_size(slint::PhysicalSize::new(ww as u32, hh as u32));
+            if max == 1 { w.window().set_maximized(true); }
+            geo.set(Some([x, y, ww, hh, max]));
+        }
+    }
+    // Lage laufend merken (nur im normalen Zustand; minimiert liefert Windows -32000).
+    let geo_timer = Timer::default();
+    {
+        let (ww, geo) = (w.as_weak(), geo.clone());
+        geo_timer.start(slint::TimerMode::Repeated, Duration::from_secs(1), move || {
+            let Some(w) = ww.upgrade() else { return };
+            let win = w.window();
+            if win.is_minimized() || !w.window().is_visible() { return; }
+            let last = geo.get().unwrap_or([0, 0, 0, 0, 0]);
+            if win.is_maximized() { geo.set(Some([last[0], last[1], last[2], last[3], 1])); return; }
+            let (p, sz) = (win.position(), win.size());
+            if sz.width < 200 || sz.height < 150 { return; }
+            geo.set(Some([p.x as i64, p.y as i64, sz.width as i64, sz.height as i64, 0]));
+        });
+    }
+    // Beenden erst, wenn die Sicherung am zweiten Ort (oft Netzlaufwerk) geschrieben ist, höchstens 60 s warten.
+    {
+        let ww = w.as_weak();
+        w.window().on_close_requested(move || {
+            if vault::second_pending() == 0 { return slint::CloseRequestResponse::HideWindow; }
+            if let Some(w) = ww.upgrade() { w.set_snack_action(ss("")); w.set_snack(ss(i18n::tr("backupSecondWaiting", w.global::<L>().get_lang().max(0) as usize))); }
+            let t0 = Instant::now();
+            std::thread::spawn(move || {
+                while vault::second_pending() > 0 && t0.elapsed() < Duration::from_secs(60) { std::thread::sleep(Duration::from_millis(200)); }
+                let _ = slint::invoke_from_event_loop(|| { let _ = slint::quit_event_loop(); });
+            });
+            slint::CloseRequestResponse::KeepWindowShown
+        });
+    }
     w.run().expect("Ereignisschleife");
+    drop(geo_timer);
+    if let (Some(g), Ok(mut a)) = (geo.get(), s.try_borrow_mut()) { if a.st.window != Some(g) { a.st.window = Some(g); a.st.save(); } }
     browser_ui::stop();
     // Eine noch liegende Firefox-Exportdatei beim Beenden nicht zurücklassen.
     if let Ok(mut a) = s.try_borrow_mut() { a.fx_wipe(false); }
@@ -2481,4 +2650,17 @@ fn clear_pw(w: &AppWindow) {
     w.set_pw_a(ss(""));
     w.set_pw_b(ss(""));
     w.set_pw_c(ss(""));
+}
+
+#[cfg(test)]
+mod datum_tests {
+    #[test]
+    fn dates() {
+        assert_eq!(super::normalize_date("24121975", "Birth Date").as_deref(), Some("24.12.1975"));
+        assert_eq!(super::normalize_date("241275", "Geburtsdatum").as_deref(), Some("24.12.1975"));
+        assert_eq!(super::normalize_date("010330", "Expiry Date").as_deref(), Some("01.03.2030"));
+        assert_eq!(super::normalize_date("1.3.2030", "x").as_deref(), Some("01.03.2030"));
+        assert_eq!(super::normalize_date("31022020", "x"), None);
+        assert_eq!(super::normalize_date("März 2030", "x"), None);
+    }
 }

@@ -153,9 +153,18 @@ impl App {
         }
         let here: HashMap<String, usize> = by_folder.iter().map(|(k, v)| (k.clone(), v.len())).collect();
         let closed: HashSet<String> = self.st.folders_closed.iter().cloned().collect();
+        // Abgelaufene Einträge je Ordner: der Ordner zeigt dann ein Ausrufezeichen.
+        let mut expired: HashMap<String, usize> = HashMap::new();
+        {
+            use chrono::Datelike;
+            let d = today();
+            for e in &self.vaults[vi].live {
+                if e.get("Expiry").is_some_and(|x| crate::templates::expiry_state(x, (d.year(), d.month())).0) { *expired.entry(e.folder.clone()).or_default() += 1; }
+            }
+        }
 
         struct Ctx<'a> { folders: &'a [Folder], children: &'a HashMap<String, Vec<usize>>, here: &'a HashMap<String, usize>, any: &'a HashMap<String, usize>,
-                         by_folder: &'a HashMap<String, Vec<String>>, closed: &'a HashSet<String> }
+                         by_folder: &'a HashMap<String, Vec<String>>, closed: &'a HashSet<String>, expired: &'a HashMap<String, usize> }
         fn emit(a: &mut App, c: &Ctx, vi: usize, parent: &str, depth: i32, side: bool, rows: &mut Vec<Tile>) {
             if let Some(kids) = c.children.get(parent) {
                 for &i in kids {
@@ -164,8 +173,9 @@ impl App {
                     if n == 0 && total(&f.uuid, c.any, c.folders, c.children) > 0 { continue; }
                     let open = !c.closed.contains(&f.uuid);
                     let (img, logo, glyph) = a.folder_visual(f);
+                    let has_expired = total(&f.uuid, c.expired, c.folders, c.children) > 0;
                     rows.push(Tile { key: ss(format!("{FOLDER_PREFIX}{vi}::{}", f.uuid)), title: ss(&f.name), sub: ss(""), img, back: Image::default(), show_back: false,
-                        portrait: false, icon: ss(glyph), favorite: false, warn: ss(""), warn_error: false, selected: false, logo,
+                        portrait: false, icon: ss(glyph), favorite: false, warn: ss(if has_expired { a.t("folderHasExpired") } else { String::new() }), warn_error: has_expired, selected: false, logo,
                         depth, folder: true, expanded: open, count: ss(if n > 0 { n.to_string() } else if c.children.get(&f.uuid).is_some_and(|k| !k.is_empty()) { String::new() } else { a.t("folderEmpty") }) });
                     if open {
                         emit(a, c, vi, &f.uuid, depth + 1, side, rows);
@@ -176,7 +186,7 @@ impl App {
                 }
             }
         }
-        let c = Ctx { folders: &folders, children: &children, here: &here, any: &any, by_folder: &by_folder, closed: &closed };
+        let c = Ctx { folders: &folders, children: &children, here: &here, any: &any, by_folder: &by_folder, closed: &closed, expired: &expired };
         emit(self, &c, vi, "", 0, side, &mut rows);
         for u in by_folder.get("").cloned().unwrap_or_default() {
             if let Some(t) = self.entry_tile(vi, &u, 0, None, side) { rows.push(t); }

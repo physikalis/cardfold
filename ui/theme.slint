@@ -45,6 +45,7 @@ export component IconBtn inherits Rectangle {
     in property <bool> enabled: true;
     in property <color> ink: Th.on-surface-variant;
     in property <length> size: 20px;
+    out property <bool> hovered: ta.has-hover;
     callback clicked;
     width: 40px;
     height: 40px;

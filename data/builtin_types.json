@@ -1566,6 +1566,14 @@
     "showOnCard": false
    },
    {
+    "key": "Manufacturer",
+    "kind": "text",
+    "group": "other",
+    "labelKey": "field_manufacturer",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
     "key": "Version",
     "kind": "text",
     "group": "other",
