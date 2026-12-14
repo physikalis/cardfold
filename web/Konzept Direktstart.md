@@ -1,9 +1,9 @@
 # Konzept: Cardfold Leser ohne Herunterladen starten
 
-Stand 13.12.2026 · **entschieden** · nichts veröffentlicht
+Stand 13.12.2026 · **entschieden** · online unter <https://physikalis.github.io/cardfold-lupe/>
 
 ## Entscheidung
-Online-Fassung auf **GitHub Pages** in eigener Organisation, als Übergangslösung für iPhone-Nutzer und Leute, die
+Online-Fassung auf **GitHub Pages** (`physikalis/cardfold-lupe`), als Übergangslösung für iPhone-Nutzer und Leute, die
 nichts selbst prüfen, bis eine App im Store ist. Warnung mit Verweis auf KeePassium, KeePassDX und KeePassXC;
 zwei Wächter (GitHub und netcup). Anleitung: „Anleitung Veröffentlichung.md“. Die netcup-Subdomain und die
 Firefox-Erweiterung werden nicht verfolgt (Erweiterungen laufen nicht auf dem iPhone).

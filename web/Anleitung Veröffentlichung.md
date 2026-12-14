@@ -1,6 +1,8 @@
 # Online-Fassung veröffentlichen: GitHub Pages mit zwei Wächtern
 
-Stand 13.12.2026 · vorbereitet, **noch nichts veröffentlicht**
+Stand 13.12.2026 · **online** unter <https://physikalis.github.io/cardfold-lupe/> · netcup-Wächter noch offen
+
+Repository `physikalis/cardfold-lupe` (öffentlich), lokale Kopie in `D:\icke\softwareprojekte\cardfold-lupe`.
 
 ## Was wo läuft
 
@@ -14,14 +16,11 @@ Stand 13.12.2026 · vorbereitet, **noch nichts veröffentlicht**
 Der Laptop wird nur beim Veröffentlichen gebraucht. Auf netcup liegt **kein** GitHub-Zugangsschlüssel: Ein
 gehacktes WordPress im selben Paket könnte ihn sonst lesen.
 
-## Einmalig
+## Einmalig (erledigt)
 
-1. **GitHub-Konto sichern** (Passkey oder zweiter Faktor).
-2. **Kostenlose Organisation anlegen**, z. B. `cardfold-app`. Der Name wird zur Adresse.
-3. Darin ein **öffentliches** Repository mit dem Namen `<organisation>.github.io`. Nichts anderes in dieser
-   Organisation veröffentlichen, damit keine zweite Seite denselben Speicher im Browser nutzt.
-4. Das Quelltext-Repository, auf das `README.md` verweist, muss öffentlich und auf dem Stand der Fassung sein (GPL).
-5. GitHub-Benachrichtigungen: unter *Settings > Notifications > Actions* Mails für fehlgeschlagene Läufe einschalten.
+Repository angelegt, Pages auf Zweig `main` eingeschaltet, beide Zeitpläne einmal erfolgreich gelaufen. In der
+Organisation `physikalis` keine zweite Seite über GitHub Pages veröffentlichen: Alle teilten sich denselben Speicher
+im Browser. Offen: Der Quelltext ist noch nicht öffentlich (die Lizenz ist GPL).
 
 ## Bei jeder neuen Fassung
 
@@ -45,7 +44,7 @@ Danach `dist/netcup/waechter.php` neu zu netcup hochladen. Bis dahin meldet netc
 
 1. `waechter.php` in einen Ordner **außerhalb** von `httpdocs` legen, z. B. `/waechter/`.
 2. Geplante Aufgabe anlegen: *PHP-Skript ausführen*, täglich, Argumente:
-   `https://<organisation>.github.io/ <organisation>/<organisation>.github.io <deine Mailadresse>`
+   `https://physikalis.github.io/cardfold-lupe/ physikalis/cardfold-lupe <Mailadresse>`
 3. Einmal mit zusätzlichem Argument `test` ausführen: Es muss eine Mail „Cardfold-Wächter läuft“ ankommen.
 
 Am Monatsersten kommt eine Lebenszeichen-Mail. Bleibt sie aus, läuft die Aufgabe nicht mehr.

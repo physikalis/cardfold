@@ -20,4 +20,4 @@ Abweichungen. Das ist ein Alarm, kein Schutz.
 Selbst prüfen: `gpg --verify SHA256SUMS.txt.asc SHA256SUMS.txt`, Fingerabdruck
 `3A88 7E05 9FE0 9E32 06DB  1B23 E02A 8900 8AA8 2FD2`.
 
-Quelltext: <https://github.com/physikalis/cardfold-rs> · Lizenz: GPL-3.0-or-later (siehe `LIZENZEN.txt`)
+Lizenz: GPL-3.0-or-later (siehe `LIZENZEN.txt`)
