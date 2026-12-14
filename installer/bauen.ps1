@@ -3,11 +3,13 @@
 #   powershell -NoProfile -ExecutionPolicy Bypass -File installer\bauen.ps1
 #     -Version 0.2.0   neue Versionsnummer in Cargo.toml und Cargo.lock eintragen, dann bauen
 #     -OhneBau         vorhandene exe-Dateien aus target\release nur neu verpacken
+#     -Leise           nebenher bauen: niedrigste CPU- und Speicherpriorität, nur 2 Übersetzungen gleichzeitig
 # Braucht Rust und Inno Setup 6. ISCC.exe wird gesucht; sonst Pfad in $env:ISCC angeben.
 # Rückgabewert 0 = Setup liegt bereit, alles andere = Fehler.
 param(
     [ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version,
-    [switch]$OhneBau
+    [switch]$OhneBau,
+    [switch]$Leise
 )
 $ErrorActionPreference = 'Stop'
 $wurzel = Split-Path $PSScriptRoot
@@ -23,33 +25,59 @@ $iscc = @($env:ISCC
 ) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
 if (-not $iscc) { throw 'Inno Setup 6 (ISCC.exe) nicht gefunden: https://jrsoftware.org/isdl.php' }
 
-if (-not $OhneBau) {
-    if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
-        $rust = 'C:\Apps\x64\Rust'
-        if (-not (Test-Path "$rust\cargo\bin\cargo.exe")) { throw 'Rust (cargo) nicht gefunden: https://rustup.rs' }
-        $env:RUSTUP_HOME = "$rust\rustup"
-        $env:CARGO_HOME = "$rust\cargo"
-        $env:PATH = "$rust\cargo\bin;$env:PATH"
-    }
-    $laeuft = Get-Process cardfold-rs, cardfold-browser -ErrorAction SilentlyContinue |
-        Where-Object { $_.Path -and $_.Path.StartsWith("$wurzel\target\release\", [StringComparison]::OrdinalIgnoreCase) }
-    if ($laeuft) { throw "Cardfold läuft aus $wurzel\target\release. Bitte erst schließen." }
-    if (-not (Test-Path "$wurzel\data\logos\*")) { Write-Warning 'data\logos fehlt oder ist leer: Das Programm wird ohne diese Logos gebaut.' }
-
-    $ErrorActionPreference = 'Continue'   # cargo meldet seinen Fortschritt auf stderr
-    if ($Version) {
-        $toml = "$wurzel\Cargo.toml"
-        $text = [IO.File]::ReadAllText($toml)
-        $neu = ([regex]'(?m)^version = "[^"]*"').Replace($text, "version = `"$Version`"", 1)
-        [IO.File]::WriteAllText($toml, $neu)   # UTF-8 ohne BOM, Zeilenenden bleiben
-        cargo update --workspace --offline --manifest-path $toml
-        if ($LASTEXITCODE) { exit $LASTEXITCODE }
-    }
-    cargo build --release --locked --manifest-path "$wurzel\Cargo.toml" --bin cardfold-rs --bin cardfold-browser
-    if ($LASTEXITCODE) { exit $LASTEXITCODE }
+$jobs = @()
+if ($Leise) {
+    # cargo, rustc und ISCC erben beide Prioritäten von diesem Prozess.
+    Add-Type -Namespace Cardfold -Name Speicher -MemberDefinition @'
+[DllImport("kernel32.dll")] public static extern System.IntPtr GetCurrentProcess();
+[DllImport("kernel32.dll")] public static extern bool GetProcessInformation(System.IntPtr h, int c, out uint i, uint s);
+[DllImport("kernel32.dll")] public static extern bool SetProcessInformation(System.IntPtr h, int c, ref uint i, uint s);
+'@
+    $ich = Get-Process -Id $PID
+    $cpuVorher = $ich.PriorityClass
+    [uint32]$speicherVorher = 5
+    $null = [Cardfold.Speicher]::GetProcessInformation([Cardfold.Speicher]::GetCurrentProcess(), 0, [ref]$speicherVorher, 4)
+    [uint32]$niedrig = 1
+    $null = [Cardfold.Speicher]::SetProcessInformation([Cardfold.Speicher]::GetCurrentProcess(), 0, [ref]$niedrig, 4)
+    $ich.PriorityClass = 'Idle'
+    $jobs = '-j', '2'
 }
 
-& $iscc /Qp "$PSScriptRoot\cardfold.iss"
-if ($LASTEXITCODE) { exit $LASTEXITCODE }
-$setup = Get-ChildItem "$PSScriptRoot\Ausgabe\*.exe" | Sort-Object LastWriteTime | Select-Object -Last 1
-"Fertig: $($setup.FullName)"
+try {
+    if (-not $OhneBau) {
+        if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
+            $rust = 'C:\Apps\x64\Rust'
+            if (-not (Test-Path "$rust\cargo\bin\cargo.exe")) { throw 'Rust (cargo) nicht gefunden: https://rustup.rs' }
+            $env:RUSTUP_HOME = "$rust\rustup"
+            $env:CARGO_HOME = "$rust\cargo"
+            $env:PATH = "$rust\cargo\bin;$env:PATH"
+        }
+        $laeuft = Get-Process cardfold-rs, cardfold-browser -ErrorAction SilentlyContinue |
+            Where-Object { $_.Path -and $_.Path.StartsWith("$wurzel\target\release\", [StringComparison]::OrdinalIgnoreCase) }
+        if ($laeuft) { throw "Cardfold läuft aus $wurzel\target\release. Bitte erst schließen." }
+        if (-not (Test-Path "$wurzel\data\logos\*")) { Write-Warning 'data\logos fehlt oder ist leer: Das Programm wird ohne diese Logos gebaut.' }
+
+        $ErrorActionPreference = 'Continue'   # cargo meldet seinen Fortschritt auf stderr
+        if ($Version) {
+            $toml = "$wurzel\Cargo.toml"
+            $text = [IO.File]::ReadAllText($toml)
+            $neu = ([regex]'(?m)^version = "[^"]*"').Replace($text, "version = `"$Version`"", 1)
+            [IO.File]::WriteAllText($toml, $neu)   # UTF-8 ohne BOM, Zeilenenden bleiben
+            cargo update --workspace --offline --manifest-path $toml
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+        }
+        cargo build @jobs --release --locked --manifest-path "$wurzel\Cargo.toml" --bin cardfold-rs --bin cardfold-browser
+        if ($LASTEXITCODE) { exit $LASTEXITCODE }
+    }
+
+    & $iscc /Qp "$PSScriptRoot\cardfold.iss"
+    if ($LASTEXITCODE) { exit $LASTEXITCODE }
+    $setup = Get-ChildItem "$PSScriptRoot\Ausgabe\*.exe" | Sort-Object LastWriteTime | Select-Object -Last 1
+    "Fertig: $($setup.FullName)"
+} finally {
+    if ($Leise) {
+        # Wer das Skript in der eigenen Konsole aufruft, bekommt sie so zurück, wie sie war.
+        $ich.PriorityClass = $cpuVorher
+        $null = [Cardfold.Speicher]::SetProcessInformation([Cardfold.Speicher]::GetCurrentProcess(), 0, [ref]$speicherVorher, 4)
+    }
+}
