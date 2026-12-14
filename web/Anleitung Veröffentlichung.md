@@ -1,8 +1,8 @@
 # Online-Fassung veröffentlichen: GitHub Pages mit zwei Wächtern
 
-Stand 13.12.2026 · **online** unter <https://physikalis.github.io/cardfold-lupe/> · netcup-Wächter noch offen
+Stand 13.12.2026 · **online** unter <https://physikalis.github.io/cardfold-reader/> · netcup-Wächter noch offen
 
-Repository `physikalis/cardfold-lupe` (öffentlich), lokale Kopie in `D:\icke\softwareprojekte\cardfold-lupe`.
+Repository `physikalis/cardfold-reader` (öffentlich), lokale Kopie in `D:\icke\softwareprojekte\cardfold-reader`.
 
 ## Was wo läuft
 
@@ -44,7 +44,7 @@ Danach `dist/netcup/waechter.php` neu zu netcup hochladen. Bis dahin meldet netc
 
 1. `waechter.php` in einen Ordner **außerhalb** von `httpdocs` legen, z. B. `/waechter/`.
 2. Geplante Aufgabe anlegen: *PHP-Skript ausführen*, täglich, Argumente:
-   `https://physikalis.github.io/cardfold-lupe/ physikalis/cardfold-lupe <Mailadresse>`
+   `https://physikalis.github.io/cardfold-reader/ physikalis/cardfold-reader <Mailadresse>`
 3. Einmal mit zusätzlichem Argument `test` ausführen: Es muss eine Mail „Cardfold-Wächter läuft“ ankommen.
 
 Am Monatsersten kommt eine Lebenszeichen-Mail. Bleibt sie aus, läuft die Aufgabe nicht mehr.

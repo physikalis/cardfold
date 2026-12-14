@@ -2,7 +2,7 @@
 "use strict";
 (() => {
 const T = {
-  de: { title: "Cardfold Leser", sub: "Nur lesen · alles bleibt in diesem Browserfenster",
+  de: { title: "Cardfold Reader", sub: "Nur lesen · alles bleibt in diesem Browserfenster",
     warnHead: "Bitte zuerst lesen", warn: [
       "Diese Seite entschlüsselt deinen Tresor ausschließlich in diesem Browserfenster. Sie sendet nichts weg: Die Seite verbietet sich selbst jede Netzwerkverbindung (Content-Security-Policy).",
       "Aber: Auch ich als Entwickler kann nicht garantieren, dass niemand diese Datei auf dem Server oder unterwegs verändert und Codezeilen ausgetauscht hat. Eine veränderte Seite könnte dein Hauptpasswort mitlesen.",
@@ -48,7 +48,7 @@ const T = {
       "Use at your own risk: no warranty and, as far as permitted by law, no liability. Use only on your own trusted devices.",
       "For important credentials, better use audited programs that are installed on your device:"],
     verifyOnline: "You cannot reliably verify this online version yourself.\n\nTo verify, download “Cardfold Leser.html” with SHA256SUMS.txt and signature, check them with GnuPG and open the file from your own disk." },
-  es: { title: "Cardfold Lector", sub: "Solo lectura · todo se queda en esta ventana",
+  es: { title: "Cardfold Reader", sub: "Solo lectura · todo se queda en esta ventana",
     warnHead: "Lee esto primero", warn: [
       "Esta página descifra tu caja fuerte solo dentro de esta ventana del navegador. No envía nada: la página se prohíbe a sí misma cualquier conexión de red (Content Security Policy).",
       "Pero: ni siquiera yo, el desarrollador, puedo garantizar que nadie haya modificado este archivo en el servidor o en el camino y cambiado líneas de código. Una página modificada podría leer tu contraseña maestra.",
@@ -73,8 +73,8 @@ const T = {
     verifyOnline: "No puedes comprobar de forma fiable esta versión en línea.\n\nPara comprobarla, descarga «Cardfold Leser.html» con SHA256SUMS.txt y la firma, verifícalos con GnuPG y abre el archivo desde tu propio disco." },
 };
 const LANGS = ["de", "en", "es"];
-let lang = LANGS.indexOf((localStorage.getItem("cf.lang") || navigator.language || "de").slice(0, 2));
-if (lang < 0) lang = 0;
+let lang = LANGS.indexOf((localStorage.getItem("cf.lang") || navigator.language || "en").slice(0, 2));
+if (lang < 0) lang = 1;
 const L = () => T[LANGS[lang]];
 const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, attrs = {}, ...kids) => {
@@ -349,7 +349,7 @@ function toast(t) {
 }
 
 addEventListener("keydown", e => { if (e.key === "Escape" && data && sel) { sel = null; render(); } });
-if (ONLINE && window.top !== window.self) { document.body.textContent = "Cardfold Leser läuft nicht eingebettet in einer anderen Seite."; return; }
+if (ONLINE && window.top !== window.self) { document.body.textContent = "Cardfold Reader does not run embedded in another page."; return; }
 startWorker();
-boot().catch(e => { document.body.textContent = "Cardfold Leser konnte nicht starten: " + e; });
+boot().catch(e => { document.body.textContent = "Cardfold Reader could not start: " + e; });
 })();

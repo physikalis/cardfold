@@ -110,18 +110,18 @@ style = f"""@font-face {{ font-family: Manrope; src: url(data:font/ttf;base64,{b
 
 def seite(server):
     return f"""<!DOCTYPE html>
-<html lang="de">
+<html lang="{"en" if server else "de"}">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="{csp(server)}">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="Cardfold {version}">
-<title>Cardfold Leser</title>{kopf_app if server else ""}
+<title>{"Cardfold Reader" if server else "Cardfold Leser"}</title>{kopf_app if server else ""}
 <style>{style}</style>
 </head>
 <body>
-<noscript>Der Cardfold Leser braucht JavaScript und WebAssembly.</noscript>
+<noscript>{"Cardfold Reader needs JavaScript and WebAssembly." if server else "Der Cardfold Leser braucht JavaScript und WebAssembly."}</noscript>
 <div id="app"></div>
 <script>{glue}</script>
 <script>{daten}</script>
@@ -158,8 +158,8 @@ if not MIT_LOGOS:
     (seiten / "SHA256SUMS.txt.asc").unlink(missing_ok=True)   # alte Signatur passt nach dem Neubau nicht mehr
     def schreibe(ziel_datei, inhalt):
         ziel_datei.write_bytes(inhalt if isinstance(inhalt, bytes) else inhalt.encode("utf-8"))
-    manifest = {"name": "Cardfold Leser", "short_name": "Cardfold", "description": "Cardfold-Tresore (.kdbx) im Browser ansehen – nur lesen.",
-                "lang": "de", "id": "./", "start_url": "./", "scope": "./", "display": "standalone",
+    manifest = {"name": "Cardfold Reader", "short_name": "Cardfold", "description": "View KeePass vaults (.kdbx) in the browser – read only.",
+                "lang": "en", "id": "./", "start_url": "./", "scope": "./", "display": "standalone",
                 "background_color": "#f4fbfa", "theme_color": "#006a6a",
                 "icons": [{"src": url(SYMBOLE[0]), "sizes": "192x192", "type": "image/png"},
                           {"src": url(SYMBOLE[1]), "sizes": "512x512", "type": "image/png"},

@@ -67,7 +67,7 @@ def main():
             if ist != summe:
                 fehler.append(f"{name}{'' if pfad else ' (Startadresse)'}: Inhalt weicht von der signierten Prüfsumme ab.")
     if fehler:
-        print("ALARM – Cardfold Leser unter " + basis)
+        print("ALARM – Cardfold Reader unter " + basis)
         print("\n".join(" - " + f for f in fehler))
         sys.exit(1)
     print(f"In Ordnung: {len(eintraege)} Dateien unter {basis} passen zur signierten Liste.")

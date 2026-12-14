@@ -60,7 +60,7 @@ elseif (time() - strtotime($letzter['created_at']) > 3 * 86400) { $fehler[] = 'D
 // 3. Melden
 $betreff = null;
 if ($fehler) {
-    $betreff = 'ALARM: Cardfold Leser';
+    $betreff = 'ALARM: Cardfold Reader';
     $text = "Bei $basis stimmt etwas nicht:\n\n - " . implode("\n - ", $fehler)
           . "\n\nNach einer neuen Fassung: waechter.php neu hochladen. Sonst die Seite abschalten (GitHub > Settings > Pages) und prüfen.\n";
 } elseif ($test || date('j') === '1') {
