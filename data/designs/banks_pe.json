@@ -2890,7 +2890,15 @@
             "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-infinite",
             "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-platinum"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "santander-consumer-pe",
+      "name": "Santander Consumer Perú (ehemals CrediScotia)",
+      "country": "PE",
+      "bins": [],
+      "products": [
         {
           "product": "CrediScotia Visa Única",
           "network": "visa",
@@ -2900,7 +2908,7 @@
           "confidence": "low",
           "logoPosition": "top-left",
           "design": {
-            "id": "bank.scotiabank-pe.crediscotia-unica",
+            "id": "bank.santander-consumer-pe.crediscotia-unica",
             "name": "CrediScotia Visa Única",
             "base": {
               "colors": [
@@ -2917,7 +2925,7 @@
             "contactless": true,
             "numberPlacement": "front"
           },
-          "notes": "Karte der Tochter CrediScotia Financiera; als rote Karte angenommen.",
+          "notes": "Karte der Tochter CrediScotia Financiera; als rote Karte angenommen. CrediScotia gehört inzwischen zu Santander Consumer Perú, deshalb unter dieser Bank.",
           "sources": [
             "https://comparabien.com.pe/producto/tarjetas-credito/crediscotia-visa-unica"
           ]

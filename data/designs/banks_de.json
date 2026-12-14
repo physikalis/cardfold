@@ -2209,6 +2209,186 @@
             "https://www.mobiflip.de/ing-deutschland-visa-debit-und-girocard-erhalten-neues-design/",
             "https://www.bing.com/images/search?q=ING+Visa+Debitkarte+orange+neues+Design+2026"
           ]
+        },
+        {
+          "product": "ING girocard, orange (2024 bis 2026)",
+          "network": "girocard",
+          "kind": "debit",
+          "basedOn": "base.vertical-minimal",
+          "generation": "previous",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.ing.girocard-orange",
+            "name": "ING girocard, orange (2024 bis 2026)",
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "topLeft",
+            "base": {
+              "colors": [
+                "#FF662B",
+                "#FF7A40",
+                "#FF8E5B"
+              ],
+              "angle": 180
+            },
+            "textColor": "#FFFFFF",
+            "layout": "notch",
+            "networkLabel": "girocard",
+            "backNote": "Fragen? ing.de",
+            "bankLogoRef": "asset:logos/ing weiss.svg",
+            "place": {
+              "front": {
+                "hide": [
+                  "network"
+                ],
+                "chipColor": "#8A8278",
+                "holder": [
+                  4.0,
+                  40.8
+                ],
+                "holderSize": 3.1,
+                "holderCase": "mixed",
+                "holderWeight": 500
+              },
+              "back": {
+                "logo": [
+                  3.8,
+                  6.2,
+                  24.6,
+                  6.6
+                ],
+                "stripe": [
+                  40.0,
+                  0,
+                  8.5,
+                  85.6
+                ],
+                "network": [
+                  27.3,
+                  63.5,
+                  10.1,
+                  10.1
+                ],
+                "iban": [
+                  3.8,
+                  32.6,
+                  3.4
+                ],
+                "ibanSplit": 3,
+                "ibanGap": 4.4,
+                "ibanWeight": 500,
+                "number": [
+                  3.8,
+                  61.3
+                ],
+                "numberSize": 3.0,
+                "expiryLabel": "none",
+                "expiry": [
+                  73.6,
+                  3.8,
+                  3.8
+                ],
+                "hide": [
+                  "cvv",
+                  "phone",
+                  "signature",
+                  "holder",
+                  "issuer"
+                ],
+                "texts": [
+                  {
+                    "t": "Debit",
+                    "x": 3.8,
+                    "y": 20.0,
+                    "size": 3.3,
+                    "weight": 600,
+                    "color": "#FFFFFF",
+                    "align": "left"
+                  },
+                  {
+                    "t": "IBAN",
+                    "x": 3.8,
+                    "y": 28.4,
+                    "size": 1.7,
+                    "weight": 500,
+                    "color": "#FFFFFF",
+                    "align": "left"
+                  },
+                  {
+                    "t": "Eigenhändige Unterschrift",
+                    "x": 3.8,
+                    "y": 43.1,
+                    "size": 1.9,
+                    "weight": 600,
+                    "color": "#FFFFFF",
+                    "align": "left"
+                  },
+                  {
+                    "t": "Kartennummer",
+                    "x": 3.8,
+                    "y": 57.1,
+                    "size": 1.7,
+                    "weight": 500,
+                    "color": "#FFFFFF",
+                    "align": "left"
+                  },
+                  {
+                    "t": "Gültig bis",
+                    "x": 3.8,
+                    "y": 69.5,
+                    "size": 1.7,
+                    "weight": 500,
+                    "color": "#FFFFFF",
+                    "align": "left"
+                  },
+                  {
+                    "t": "CE",
+                    "x": 27.3,
+                    "y": 81.3,
+                    "size": 3.6,
+                    "weight": 700,
+                    "color": "#FFFFFF",
+                    "align": "left"
+                  },
+                  {
+                    "t": "Fragen? ing.de",
+                    "x": 3.8,
+                    "y": 81.7,
+                    "size": 2.9,
+                    "weight": 600,
+                    "color": "#FFFFFF",
+                    "align": "left"
+                  },
+                  {
+                    "t": "Ich bin aus recyceltem Plastik",
+                    "x": 52.2,
+                    "y": 32.8,
+                    "size": 1.7,
+                    "weight": 500,
+                    "color": "#4A2A1A",
+                    "align": "left",
+                    "rotate": -90
+                  }
+                ],
+                "numberLines": 1,
+                "numberWidth": 33,
+                "expirySize": 3.4
+              }
+            },
+            "backLayout": "classic",
+            "signaturePanel": false
+          },
+          "notes": "Design 2024: Hochformat mit Kerbe, Korallorange, weiß umrandete Kachel, „girocard“, Kontaktlos, Chip graphit (#8A8278), kein Netzlogo vorn. Rückseite nach Modellbild nachgebaut (Debit, IBAN zweizeilig, Eigenhändige Unterschrift, Kartennummer, Gültig bis, girocard-Feld, CE, Umwelthinweis quer, Streifen rechts); es fehlen Banklogo oben, großes girocard-Feld, Recycling-Zeichen. Vorder- und Rückseite am Foto, daher medium.",
+          "sources": [
+            "https://i0.wp.com/www.mobiflip.de/wp-content/uploads/2024/04/ing-deutschland_girocard.jpg",
+            "https://www.mobiflip.de/shortnews/ing-bezahlkarten-erhalten-neues-design/",
+            "https://www.ing.de/ueber-uns/presse/pressemitteilungen/bezahlkarten-der-ing-deutschland-erhalten-neues-design/"
+          ]
         }
       ]
     },

@@ -1263,8 +1263,15 @@ pub fn design_to_svg(d: &CardDesign, face: &Face, back: bool, style: Option<Text
             s.logo_tinted(b, l.logo.unwrap_or(l.logo_box(d.bank_logo_position, data_front)), Layout::logo_align(d.bank_logo_position), d.logo_tint);
         }
         if let Some(n) = logos.network.as_ref().filter(|_| !l.hides(HIDE_NETWORK)) { s.logo_tinted(n, l.network_logo_box, Align::Right, d.network_tint); }
-    } else if let Some(n) = logos.network.as_ref().filter(|_| !l.hides(HIDE_NETWORK)) {
-        s.logo_tinted(n, MmRect::new(l.text_right - 12.0, l.back_footer_baseline - 4.6, 12.0, 6.0), Align::Right, d.network_tint);
+    } else {
+        // Rückseite: Bank- und Netzlogo nur, wenn place.back sie setzt bzw. Netz an fester Stelle unten rechts.
+        if let Some(r) = l.logo.filter(|_| !l.hides(HIDE_LOGO)) {
+            if let Some(b) = logos.bank.as_ref() { s.logo_tinted(b, r, Align::Left, d.logo_tint); }
+        }
+        if let Some(n) = logos.network.as_ref().filter(|_| !l.hides(HIDE_NETWORK)) {
+            let r = pl_rect(d, true, "network").unwrap_or(MmRect::new(l.text_right - 12.0, l.back_footer_baseline - 4.6, 12.0, 6.0));
+            s.logo_tinted(n, r, Align::Right, d.network_tint);
+        }
     }
     s.body.push_str("</g>");
 
