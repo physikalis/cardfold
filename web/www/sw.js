@@ -1,4 +1,4 @@
-// Cardfold Leser – Offline-Speicher für die Server-Fassung. bauen.py setzt VERSION und DATEIEN ein.
+// Cardfold Reader – Offline-Speicher für die Server-Fassung. bauen.py setzt VERSION und DATEIEN ein.
 // WICHTIG: Das ist kein Sicherheitsmechanismus. Der Browser holt diese Datei selbst vom Server und ersetzt sie,
 // sobald sie sich ändert; wer den Server beherrscht, tauscht sie mit aus. Die Prüfsummen unten fangen nur
 // halb hochgeladene oder beschädigte Dateien ab.

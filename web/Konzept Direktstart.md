@@ -1,4 +1,4 @@
-# Konzept: Cardfold Leser ohne Herunterladen starten
+# Konzept: Cardfold Reader ohne Herunterladen starten
 
 Stand 13.12.2026 · **entschieden** · online unter <https://physikalis.github.io/cardfold-reader/>
 

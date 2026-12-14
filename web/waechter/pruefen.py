@@ -1,4 +1,4 @@
-"""Wächter auf GitHub: vergleicht die Online-Dateien des Cardfold Lesers mit der signierten Prüfsummenliste.
+"""Wächter auf GitHub: vergleicht die Online-Dateien des Cardfold Readers mit der signierten Prüfsummenliste.
 
 Aufruf: python pruefen.py [Adresse]   (ohne Adresse: die Pages-Seite dieses Repositorys)
 Endet mit Fehler, sobald etwas nicht stimmt; GitHub schickt dann eine Mail über den fehlgeschlagenen Lauf.

@@ -1,4 +1,4 @@
-// Cardfold Leser – Oberfläche. Läuft vollständig lokal; Netzwerkzugriffe verbietet die CSP der Seite.
+// Cardfold Reader – Oberfläche. Läuft vollständig lokal; Netzwerkzugriffe verbietet die CSP der Seite.
 "use strict";
 (() => {
 const T = {
@@ -24,7 +24,7 @@ const T = {
       "Du vertraust dabei dem Server, auch bei jeder späteren Aktualisierung, ebenso wenn die Seite als App installiert ist. Wurde er manipuliert, kann eine veränderte Fassung dein Hauptpasswort und den ganzen Tresor mitlesen. Weder die Seite noch du kannst das beim Benutzen erkennen.",
       "Nutzung auf eigene Gefahr: ohne Gewähr und, soweit gesetzlich zulässig, ohne Haftung. Nur auf eigenen, vertrauenswürdigen Geräten verwenden.",
       "Für wichtige Zugangsdaten nimm besser geprüfte Programme, die fest auf deinem Gerät installiert sind:"],
-    verifyOnline: "Diese Online-Fassung kannst du nicht selbst zuverlässig prüfen.\n\nWenn du prüfen willst, lade „Cardfold Leser.html“ samt SHA256SUMS.txt und Signatur herunter, prüfe sie mit GnuPG und öffne die Datei von der eigenen Festplatte." },
+    verifyOnline: "Diese Online-Fassung kannst du nicht selbst zuverlässig prüfen.\n\nWenn du prüfen willst, lade „Cardfold Reader.html“ samt SHA256SUMS.txt und Signatur herunter, prüfe sie mit GnuPG und öffne die Datei von der eigenen Festplatte." },
   en: { title: "Cardfold Reader", sub: "Read only · everything stays in this browser window",
     warnHead: "Please read first", warn: [
       "This page decrypts your vault only inside this browser window. It sends nothing anywhere: the page forbids itself any network connection (Content Security Policy).",
@@ -47,7 +47,7 @@ const T = {
       "You are trusting the server, also with every later update, even if the page is installed as an app. If it has been tampered with, a modified version can read your master password and the whole vault. Neither the page nor you can notice this while using it.",
       "Use at your own risk: no warranty and, as far as permitted by law, no liability. Use only on your own trusted devices.",
       "For important credentials, better use audited programs that are installed on your device:"],
-    verifyOnline: "You cannot reliably verify this online version yourself.\n\nTo verify, download “Cardfold Leser.html” with SHA256SUMS.txt and signature, check them with GnuPG and open the file from your own disk." },
+    verifyOnline: "You cannot reliably verify this online version yourself.\n\nTo verify, download “Cardfold Reader.html” with SHA256SUMS.txt and signature, check them with GnuPG and open the file from your own disk." },
   es: { title: "Cardfold Reader", sub: "Solo lectura · todo se queda en esta ventana",
     warnHead: "Lee esto primero", warn: [
       "Esta página descifra tu caja fuerte solo dentro de esta ventana del navegador. No envía nada: la página se prohíbe a sí misma cualquier conexión de red (Content Security Policy).",
@@ -70,7 +70,7 @@ const T = {
       "Confías en el servidor, también en cada actualización posterior, aunque la página esté instalada como app. Si ha sido manipulado, una versión alterada puede leer tu contraseña maestra y toda la caja fuerte. Ni la página ni tú podéis notarlo durante el uso.",
       "Uso bajo tu propia responsabilidad: sin garantía y, en la medida en que la ley lo permita, sin responsabilidad. Úsala solo en tus propios dispositivos de confianza.",
       "Para datos de acceso importantes, usa mejor programas auditados instalados en tu dispositivo:"],
-    verifyOnline: "No puedes comprobar de forma fiable esta versión en línea.\n\nPara comprobarla, descarga «Cardfold Leser.html» con SHA256SUMS.txt y la firma, verifícalos con GnuPG y abre el archivo desde tu propio disco." },
+    verifyOnline: "No puedes comprobar de forma fiable esta versión en línea.\n\nPara comprobarla, descarga «Cardfold Reader.html» con SHA256SUMS.txt y la firma, verifícalos con GnuPG y abre el archivo desde tu propio disco." },
 };
 const LANGS = ["de", "en", "es"];
 let lang = LANGS.indexOf((localStorage.getItem("cf.lang") || navigator.language || "en").slice(0, 2));

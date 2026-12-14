@@ -1,8 +1,8 @@
-"""Baut den Cardfold Leser als eine einzige, offline nutzbare HTML-Datei.
+"""Baut den Cardfold Reader als eine einzige, offline nutzbare HTML-Datei.
 Dazu in dist/github/ die Online-Fassung (dieselben Skripte) als installierbare App für GitHub Pages samt Wächter,
 und in dist/netcup/ der zweite Wächter. Anleitung: „Anleitung Veröffentlichung.md“.
 
-Ablauf: cargo (wasm32) → wasm-bindgen (no-modules) → alles inline in dist/Cardfold Leser.html,
+Ablauf: cargo (wasm32) → wasm-bindgen (no-modules) → alles inline in dist/Cardfold Reader.html,
 dazu SHA256SUMS.txt. Signieren macht signieren.sh (GPG, Schlüssel github@physikalis.de).
 Aufruf: python bauen.py            öffentliche Fassung ohne Marken-Logos → dist/
         python bauen.py --mit-logos  nur für mich, mit Bank-/Kartennetz-Logos → dist-privat/
@@ -15,7 +15,7 @@ WURZEL = HIER.parent
 MIT_LOGOS = "--mit-logos" in sys.argv
 DIST = HIER / ("dist-privat" if MIT_LOGOS else "dist")
 FINGERPRINT = "3A88 7E05 9FE0 9E32 06DB  1B23 E02A 8900 8AA8 2FD2"
-NAME = "Cardfold Leser.html"
+NAME = "Cardfold Reader.html"
 
 env = dict(os.environ)
 env["PATH"] = r"C:\Apps\x64\Rust\cargo\bin" + os.pathsep + env["PATH"]
@@ -117,11 +117,11 @@ def seite(server):
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="Cardfold {version}">
-<title>{"Cardfold Reader" if server else "Cardfold Leser"}</title>{kopf_app if server else ""}
+<title>Cardfold Reader</title>{kopf_app if server else ""}
 <style>{style}</style>
 </head>
 <body>
-<noscript>{"Cardfold Reader needs JavaScript and WebAssembly." if server else "Der Cardfold Leser braucht JavaScript und WebAssembly."}</noscript>
+<noscript>{"Cardfold Reader needs JavaScript and WebAssembly." if server else "Der Cardfold Reader braucht JavaScript und WebAssembly."}</noscript>
 <div id="app"></div>
 <script>{glue}</script>
 <script>{daten}</script>
@@ -138,8 +138,8 @@ summe = hashlib.sha256(ziel.read_bytes()).hexdigest()
 baum = subprocess.run([r"C:\Apps\x64\Rust\cargo\bin\cargo.exe", "tree", "--target", "wasm32-unknown-unknown", "-e", "normal",
                        "--prefix", "none", "-f", "{p}\t{l}"], cwd=HIER, env=env, check=True, capture_output=True, text=True).stdout
 zeilen = sorted({z.replace(" (*)", "").strip() for z in baum.splitlines() if z.strip() and not z.startswith("cardfold-web")})
-lizenz = ["Cardfold Leser – Lizenzen", "=========================", "",
-          "Cardfold Leser: GPL-3.0-or-later (Physikalis, github@physikalis.de)", "",
+lizenz = ["Cardfold Reader – Lizenzen", "=========================", "",
+          "Cardfold Reader: GPL-3.0-or-later (Physikalis, github@physikalis.de)", "",
           "Schriften (in der HTML-Datei eingebettet):",
           "  Manrope – Copyright 2019 The Manrope Project Authors, SIL Open Font License 1.1 (https://openfontlicense.org)",
           "  Kredit – Ray Larabie, CC0 1.0 (gemeinfrei)",
