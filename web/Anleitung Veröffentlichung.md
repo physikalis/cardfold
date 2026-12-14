@@ -4,6 +4,10 @@ Stand 13.12.2026 · **online** unter <https://physikalis.github.io/cardfold-read
 
 Repository `physikalis/cardfold-reader` (öffentlich), lokale Kopie in `D:\icke\softwareprojekte\cardfold-reader`.
 
+Eine eigene Download-Datei gibt es seit dem 14.12.2026 nicht mehr. Wer prüfen will, lädt `index.html` mit Liste und
+Signatur aus dem Repository. physikalis.de zeigt noch die alte Download-Seite; der Ersatz liegt in
+„Entwurf physikalis.de Seite.html“ und ist **nicht veröffentlicht**.
+
 ## Was wo läuft
 
 | Wo | Was | Wann |

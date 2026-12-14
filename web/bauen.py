@@ -1,11 +1,10 @@
-"""Baut den Cardfold Reader als eine einzige, offline nutzbare HTML-Datei.
-Dazu in dist/github/ die Online-Fassung (dieselben Skripte) als installierbare App für GitHub Pages samt Wächter,
-und in dist/netcup/ der zweite Wächter. Anleitung: „Anleitung Veröffentlichung.md“.
+"""Baut den Cardfold Reader: in dist/github/ die Online-Fassung (eine HTML-Seite, installierbare App) für GitHub Pages
+samt Wächter und in dist/netcup/ den zweiten Wächter. Anleitung: „Anleitung Veröffentlichung.md“.
 
-Ablauf: cargo (wasm32) → wasm-bindgen (no-modules) → alles inline in dist/Cardfold Reader.html,
-dazu SHA256SUMS.txt. Signieren macht signieren.sh (GPG, Schlüssel github@physikalis.de).
+Ablauf: cargo (wasm32) → wasm-bindgen (no-modules) → alles inline in index.html, dazu SHA256SUMS.txt (mit GPG,
+Schlüssel github@physikalis.de, unterschreiben). Eine eigene Download-Datei wird nicht mehr veröffentlicht.
 Aufruf: python bauen.py            öffentliche Fassung ohne Marken-Logos → dist/
-        python bauen.py --mit-logos  nur für mich, mit Bank-/Kartennetz-Logos → dist-privat/
+        python bauen.py --mit-logos  nur für mich: eine Datei mit Bank-/Kartennetz-Logos → dist-privat/
 """
 import base64, hashlib, json, os, subprocess, sys, urllib.parse
 from pathlib import Path
@@ -15,7 +14,7 @@ WURZEL = HIER.parent
 MIT_LOGOS = "--mit-logos" in sys.argv
 DIST = HIER / ("dist-privat" if MIT_LOGOS else "dist")
 FINGERPRINT = "3A88 7E05 9FE0 9E32 06DB  1B23 E02A 8900 8AA8 2FD2"
-NAME = "Cardfold Reader.html"
+NAME = "Cardfold Reader.html" if MIT_LOGOS else "index.html"   # worauf sich „Echtheit prüfen“ bezieht
 
 env = dict(os.environ)
 env["PATH"] = r"C:\Apps\x64\Rust\cargo\bin" + os.pathsep + env["PATH"]
@@ -130,10 +129,6 @@ def seite(server):
 </html>
 """
 DIST.mkdir(exist_ok=True)
-ziel = DIST / NAME
-ziel.write_bytes(seite(False).encode("utf-8"))
-summe = hashlib.sha256(ziel.read_bytes()).hexdigest()
-(DIST / "SHA256SUMS.txt").write_text(f"{summe}  {NAME}\n", encoding="utf-8", newline="\n")
 # Lizenzen: Bibliotheken laut cargo tree, dazu Schriften
 baum = subprocess.run([r"C:\Apps\x64\Rust\cargo\bin\cargo.exe", "tree", "--target", "wasm32-unknown-unknown", "-e", "normal",
                        "--prefix", "none", "-f", "{p}\t{l}"], cwd=HIER, env=env, check=True, capture_output=True, text=True).stdout
@@ -147,9 +142,13 @@ lizenz = ["Cardfold Reader – Lizenzen", "=========================", "",
           "Rust-Bibliotheken (Name Version – Lizenz):"] + ["  " + z.replace("\t", " – ") for z in zeilen]
 if not MIT_LOGOS:
     lizenz += ["", "Marken-Logos von Banken und Kartennetzen sind in dieser Fassung nicht enthalten."]
-(DIST / "LIZENZEN.txt").write_text("\n".join(lizenz) + "\n", encoding="utf-8", newline="\n")
-summen = "".join(f"{hashlib.sha256((DIST / n).read_bytes()).hexdigest()}  {n}\n" for n in (NAME, "LIZENZEN.txt"))
-(DIST / "SHA256SUMS.txt").write_text(summen, encoding="utf-8", newline="\n")
+lizenztext = ("\n".join(lizenz) + "\n").encode("utf-8")
+if MIT_LOGOS:
+    ziel = DIST / NAME
+    ziel.write_bytes(seite(False).encode("utf-8"))
+    (DIST / "LIZENZEN.txt").write_bytes(lizenztext)
+    (DIST / "SHA256SUMS.txt").write_text("".join(f"{hashlib.sha256((DIST / n).read_bytes()).hexdigest()}  {n}\n"
+                                                 for n in (NAME, "LIZENZEN.txt")), encoding="utf-8", newline="\n")
 # ---- Online-Fassung (installierbare App) für GitHub Pages, mit Wächtern
 # Nie mit Marken-Logos: die bleiben lokal und dürfen nicht veröffentlicht werden.
 if not MIT_LOGOS:
@@ -168,7 +167,7 @@ if not MIT_LOGOS:
     schreibe(seiten / "manifest.webmanifest", json.dumps(manifest, ensure_ascii=False, indent=1) + "\n")
     for n in SYMBOLE:
         schreibe(seiten / n, (HIER / "www" / n).read_bytes())
-    schreibe(seiten / "LIZENZEN.txt", (DIST / "LIZENZEN.txt").read_bytes())
+    schreibe(seiten / "LIZENZEN.txt", lizenztext)
     inhalt = ["index.html", "manifest.webmanifest", *SYMBOLE]
     sri = [[url(n), "sha256-" + base64.b64encode(hashlib.sha256((seiten / n).read_bytes()).digest()).decode()] for n in inhalt]
     sw = (HIER / "www" / "sw.js").read_text(encoding="utf-8")
@@ -191,4 +190,6 @@ if not MIT_LOGOS:
     assert "/*SUMMEN*/[]" in php
     schreibe(DIST / "netcup" / "waechter.php", php.replace("/*SUMMEN*/[]", feld))
 
-print(f"fertig: {ziel} ({ziel.stat().st_size // 1024} KB)\nSHA-256 {summe}")
+    ziel = seiten / "index.html"
+
+print(f"fertig: {ziel} ({ziel.stat().st_size // 1024} KB)\nSHA-256 {hashlib.sha256(ziel.read_bytes()).hexdigest()}")

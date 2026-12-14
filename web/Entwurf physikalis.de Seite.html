@@ -1,0 +1,27 @@
+<!-- Entwurf für physikalis.de/werkzeuge/cardfold-reader/ (ersetzt „cardfold-leser“ samt Download). Noch nicht veröffentlicht. -->
+<p>Deinen Cardfold- oder KeePass-Tresor (.kdbx) im Browser ansehen: nur lesen, ohne Installation, nach dem ersten Laden auch ohne Netz.<br>
+<em>View your KeePass vault in the browser, read only. The app speaks English, German and Spanish.</em></p>
+
+<p><a href="https://physikalis.github.io/cardfold-reader/" rel="noopener" style="display:inline-block;background:#006a6a;color:#fff;padding:14px 28px;border-radius:28px;text-decoration:none;font-weight:700">Cardfold Reader starten</a></p>
+<p>Adresse: <code>physikalis.github.io/cardfold-reader</code>. Sieh in der Adresszeile nach, dass du genau dort gelandet bist.</p>
+
+<h2>Auf iPhone und iPad</h2>
+<ol>
+<li>Den Knopf oben in <strong>Safari</strong> öffnen.</li>
+<li>Auf <strong>„Teilen“</strong> tippen, dann <strong>„Zum Home-Bildschirm“</strong>.</li>
+<li>Ab jetzt über das Symbol starten und die Tresordatei wählen.</li>
+</ol>
+
+<h2>Bitte zuerst lesen</h2>
+<p>Dein Tresor wird nur in deinem Browser entschlüsselt und nirgends hochgeladen. Die Seite selbst kommt aber von einem Server (GitHub). Wer diesen Server oder mein Konto dort übernimmt, kann eine veränderte Fassung ausliefern, die dein Hauptpasswort mitliest. Du würdest es beim Benutzen nicht merken. Dasselbe gilt für den Knopf auf dieser Seite: Er könnte ausgetauscht werden.</p>
+<p>Eine tägliche Prüfung vergleicht die Dateien mit meiner signierten Liste. Sie schlägt Alarm, sie verhindert nichts. Nutzung auf eigene Gefahr, ohne Gewähr und, soweit gesetzlich zulässig, ohne Haftung.</p>
+<p><strong>Sicherer sind fest installierte Programme:</strong> <a href="https://keepassium.com">KeePassium</a> (iPhone), <a href="https://www.keepassdx.com">KeePassDX</a> (Android), <a href="https://keepassxc.org">KeePassXC</a> (PC) oder die Cardfold-App.</p>
+
+<h2>Selbst prüfen</h2>
+<p>Lade <code>index.html</code>, <code>SHA256SUMS.txt</code> und <code>SHA256SUMS.txt.asc</code> aus <a href="https://github.com/physikalis/cardfold-reader">github.com/physikalis/cardfold-reader</a> in einen Ordner. Die geprüfte <code>index.html</code> läuft auch direkt von deiner Festplatte.</p>
+<pre>gpg --locate-keys github@physikalis.de
+gpg --verify SHA256SUMS.txt.asc SHA256SUMS.txt
+sha256sum --ignore-missing -c SHA256SUMS.txt</pre>
+<p>Der Schlüssel muss diesen Fingerabdruck haben:<br><code>3A88 7E05 9FE0 9E32 06DB&nbsp; 1B23 E02A 8900 8AA8 2FD2</code></p>
+
+<p>Lizenz: GPL-3.0-or-later.</p>

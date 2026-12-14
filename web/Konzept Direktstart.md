@@ -70,3 +70,7 @@ Herunterladen bei neuen Fassungen. Nicht empfohlen.
   schwächsten Stelle, und ein Server kann dem Prüfabruf andere Dateien liefern als dem Seitenaufruf.
 - **Let's Encrypt / TLS-Zertifikate:** bestätigen die Domain, nicht den Inhalt.
 - **Lokale Datei auf dem iPhone:** Die Dateien-App führt kein JavaScript aus.
+
+## Nachtrag 14.12.2026
+
+Die Download-Datei (Variante A) ist gestrichen: Auf dem iPhone läuft sie nicht, am PC und auf Android gibt es Programme.

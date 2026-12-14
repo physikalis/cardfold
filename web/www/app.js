@@ -12,7 +12,7 @@ const T = {
     pw: "Hauptpasswort", keyfile: "Schlüsseldatei (falls genutzt)", open: "Öffnen", opening: "Entschlüssele …",
     wrong: "Hauptpasswort oder Schlüsseldatei passt nicht.", failed: "Öffnen fehlgeschlagen: ", noFile: "Bitte zuerst eine Tresordatei wählen.",
     search: "Suchen", lock: "Sperren", all: "Alle", cards: "Karten", logins: "Logins", notes: "Notizen", empty: "Nichts gefunden.",
-    pick: "Wähle links einen Eintrag.", copy: "Kopieren", copied: "Kopiert – wird nach 30 s aus der Zwischenablage gelöscht.",
+    pick: "Wähle einen Eintrag.", copy: "Kopieren", copied: "Kopiert – wird nach 30 s aus der Zwischenablage gelöscht.",
     show: "Zeigen", hide: "Verbergen", flip: "Rückseite", front: "Vorderseite", reveal: "Nummer zeigen", changed: "Geändert am",
     readonly: "Nur lesen – Änderungen bitte in Cardfold, KeePassXC oder KeePassDX.", autolock: "Automatisch gesperrt (5 Minuten ohne Eingabe).",
     attachments: "Anhänge", verifyHead: "Echtheit prüfen", lang: "Sprache",
@@ -24,7 +24,7 @@ const T = {
       "Du vertraust dabei dem Server, auch bei jeder späteren Aktualisierung, ebenso wenn die Seite als App installiert ist. Wurde er manipuliert, kann eine veränderte Fassung dein Hauptpasswort und den ganzen Tresor mitlesen. Weder die Seite noch du kannst das beim Benutzen erkennen.",
       "Nutzung auf eigene Gefahr: ohne Gewähr und, soweit gesetzlich zulässig, ohne Haftung. Nur auf eigenen, vertrauenswürdigen Geräten verwenden.",
       "Für wichtige Zugangsdaten nimm besser geprüfte Programme, die fest auf deinem Gerät installiert sind:"],
-    verifyOnline: "Diese Online-Fassung kannst du nicht selbst zuverlässig prüfen.\n\nWenn du prüfen willst, lade „Cardfold Reader.html“ samt SHA256SUMS.txt und Signatur herunter, prüfe sie mit GnuPG und öffne die Datei von der eigenen Festplatte." },
+    verifyOnline: "Diese Online-Fassung kannst du nicht selbst zuverlässig prüfen.\n\nWenn du prüfen willst, lade index.html, SHA256SUMS.txt und SHA256SUMS.txt.asc von github.com/physikalis/cardfold-reader herunter, prüfe sie mit GnuPG und öffne index.html von der eigenen Festplatte." },
   en: { title: "Cardfold Reader", sub: "Read only · everything stays in this browser window",
     warnHead: "Please read first", warn: [
       "This page decrypts your vault only inside this browser window. It sends nothing anywhere: the page forbids itself any network connection (Content Security Policy).",
@@ -35,7 +35,7 @@ const T = {
     pw: "Master password", keyfile: "Key file (if used)", open: "Open", opening: "Decrypting …",
     wrong: "Master password or key file does not match.", failed: "Opening failed: ", noFile: "Please choose a vault file first.",
     search: "Search", lock: "Lock", all: "All", cards: "Cards", logins: "Logins", notes: "Notes", empty: "Nothing found.",
-    pick: "Choose an entry on the left.", copy: "Copy", copied: "Copied – cleared from the clipboard after 30 s.",
+    pick: "Choose an entry.", copy: "Copy", copied: "Copied – cleared from the clipboard after 30 s.",
     show: "Show", hide: "Hide", flip: "Back", front: "Front", reveal: "Show number", changed: "Changed on",
     readonly: "Read only – please make changes in Cardfold, KeePassXC or KeePassDX.", autolock: "Locked automatically (5 minutes without input).",
     attachments: "Attachments", verifyHead: "Check authenticity", lang: "Language",
@@ -47,7 +47,7 @@ const T = {
       "You are trusting the server, also with every later update, even if the page is installed as an app. If it has been tampered with, a modified version can read your master password and the whole vault. Neither the page nor you can notice this while using it.",
       "Use at your own risk: no warranty and, as far as permitted by law, no liability. Use only on your own trusted devices.",
       "For important credentials, better use audited programs that are installed on your device:"],
-    verifyOnline: "You cannot reliably verify this online version yourself.\n\nTo verify, download “Cardfold Reader.html” with SHA256SUMS.txt and signature, check them with GnuPG and open the file from your own disk." },
+    verifyOnline: "You cannot reliably verify this online version yourself.\n\nTo verify, download index.html, SHA256SUMS.txt and SHA256SUMS.txt.asc from github.com/physikalis/cardfold-reader, check them with GnuPG and open index.html from your own disk." },
   es: { title: "Cardfold Reader", sub: "Solo lectura · todo se queda en esta ventana",
     warnHead: "Lee esto primero", warn: [
       "Esta página descifra tu caja fuerte solo dentro de esta ventana del navegador. No envía nada: la página se prohíbe a sí misma cualquier conexión de red (Content Security Policy).",
@@ -58,7 +58,7 @@ const T = {
     pw: "Contraseña maestra", keyfile: "Archivo de clave (si lo usas)", open: "Abrir", opening: "Descifrando …",
     wrong: "La contraseña maestra o el archivo de clave no coinciden.", failed: "No se pudo abrir: ", noFile: "Elige primero un archivo.",
     search: "Buscar", lock: "Bloquear", all: "Todo", cards: "Tarjetas", logins: "Accesos", notes: "Notas", empty: "No hay resultados.",
-    pick: "Elige una entrada a la izquierda.", copy: "Copiar", copied: "Copiado – se borra del portapapeles en 30 s.",
+    pick: "Elige una entrada.", copy: "Copiar", copied: "Copiado – se borra del portapapeles en 30 s.",
     show: "Mostrar", hide: "Ocultar", flip: "Reverso", front: "Anverso", reveal: "Mostrar número", changed: "Modificado el",
     readonly: "Solo lectura – haz los cambios en Cardfold, KeePassXC o KeePassDX.", autolock: "Bloqueado automáticamente (5 minutos sin actividad).",
     attachments: "Adjuntos", verifyHead: "Comprobar autenticidad", lang: "Idioma",
@@ -70,7 +70,7 @@ const T = {
       "Confías en el servidor, también en cada actualización posterior, aunque la página esté instalada como app. Si ha sido manipulado, una versión alterada puede leer tu contraseña maestra y toda la caja fuerte. Ni la página ni tú podéis notarlo durante el uso.",
       "Uso bajo tu propia responsabilidad: sin garantía y, en la medida en que la ley lo permita, sin responsabilidad. Úsala solo en tus propios dispositivos de confianza.",
       "Para datos de acceso importantes, usa mejor programas auditados instalados en tu dispositivo:"],
-    verifyOnline: "No puedes comprobar de forma fiable esta versión en línea.\n\nPara comprobarla, descarga «Cardfold Reader.html» con SHA256SUMS.txt y la firma, verifícalos con GnuPG y abre el archivo desde tu propio disco." },
+    verifyOnline: "No puedes comprobar de forma fiable esta versión en línea.\n\nPara comprobarla, descarga index.html, SHA256SUMS.txt y SHA256SUMS.txt.asc de github.com/physikalis/cardfold-reader, verifícalos con GnuPG y abre index.html desde tu propio disco." },
 };
 const LANGS = ["de", "en", "es"];
 let lang = LANGS.indexOf((localStorage.getItem("cf.lang") || navigator.language || "en").slice(0, 2));
@@ -153,8 +153,9 @@ async function boot() {
 function render() {
   document.documentElement.lang = LANGS[lang];
   document.title = L().title;
-  const root = $("#app");
+  const root = $("#app"), oben = $("#list")?.scrollTop;
   root.replaceChildren(data ? mainView() : (sessionStorage.getItem("cf.warned") ? startView() : warnView()));
+  if (oben && $("#list")) $("#list").scrollTop = oben;
   const pw = $("#pw"); if (pw) pw.focus();
 }
 
@@ -227,7 +228,7 @@ function armAutolock() { clearTimeout(lockTimer); if (data) lockTimer = setTimeo
 function matches(e) {
   if (section === "cards" && !e.isCard) return false;
   if (section === "logins" && !(e.type === "login")) return false;
-  if (section === "notes" && !(e.type === "secureNote" || e.type === "note")) return false;
+  if (section === "notes" && e.type !== "secure_note") return false;
   if (!query) return true;
   const q = query.toLowerCase();
   return e.title.toLowerCase().includes(q) || e.typeName.toLowerCase().includes(q) || e.fields.some(f => !f.secret && f.value.toLowerCase().includes(q));
@@ -251,7 +252,7 @@ function thumb(e) {
 }
 
 function entryRow(e, depth) {
-  return el("button", { class: "row-e" + (sel === e.uuid ? " sel" : ""), style: `padding-left:${12 + depth * 22}px`, onclick: () => { sel = e.uuid; back = false; revealed = false; render(); } },
+  return el("button", { class: "row-e" + (sel === e.uuid ? " sel" : ""), style: `padding-left:${12 + depth * 22}px`, onclick: () => { sel = e.uuid; back = false; revealed = false; render(); if (matchMedia("(max-width: 760px)").matches) $("#detail").scrollIntoView(); } },
     thumb(e), el("span", { class: "t" }, el("span", {}, e.favorite ? glyph(G("star"), "fav") : null, e.title || "—"), el("small", {}, e.typeName)));
 }
 

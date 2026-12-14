@@ -14,6 +14,7 @@ warranty and, as far as permitted by law, without liability.
 A daily check compares the delivered files with the signed list `SHA256SUMS.txt`. It raises an alarm, it does not
 protect. Check yourself: `gpg --verify SHA256SUMS.txt.asc SHA256SUMS.txt`, fingerprint
 `3A88 7E05 9FE0 9E32 06DB  1B23 E02A 8900 8AA8 2FD2`.
+The verified `index.html` also runs from your own disk.
 
 ---
 
