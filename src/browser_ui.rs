@@ -150,18 +150,33 @@ mod reg {
         Command::new("reg").args(args).creation_flags(NO_WINDOW).output().map(|o| o.status.success()).unwrap_or(false)
     }
     pub fn exists(key: &str) -> bool { reg(&["query", key]) }
+    /// Weder Werte noch Unterschlüssel.
+    pub fn is_empty(key: &str) -> bool {
+        Command::new("reg").args(["query", key]).creation_flags(NO_WINDOW).output()
+            .is_ok_and(|o| o.status.success() && o.stdout.iter().all(u8::is_ascii_whitespace))
+    }
     pub fn export(key: &str, file: &Path) -> bool { reg(&["export", key, &file.display().to_string(), "/y"]) }
     pub fn import(file: &Path) -> bool { reg(&["import", &file.display().to_string()]) }
     pub fn set_default(key: &str, value: &str) -> bool { reg(&["add", key, "/ve", "/t", "REG_SZ", "/d", value, "/f"]) }
     pub fn delete(key: &str) -> bool { reg(&["delete", key, "/f"]) }
+    /// Standardwert direkt aus der Registry: die Ausgabe von `reg query` verfälscht Umlaute in Pfaden.
     pub fn query_default(key: &str) -> Option<String> {
-        let o = Command::new("reg").args(["query", key, "/ve"]).creation_flags(NO_WINDOW).output().ok()?;
-        let t = String::from_utf8_lossy(&o.stdout).to_string();
-        t.lines().find_map(|l| l.split_once("REG_SZ").map(|(_, v)| v.trim().to_string()))
+        use windows_sys::Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_SZ};
+        let sub: Vec<u16> = key.strip_prefix("HKCU\\")?.encode_utf16().chain([0]).collect();
+        let mut buf = [0u16; 1024];
+        let mut len = std::mem::size_of_val(&buf) as u32;
+        let r = unsafe { RegGetValueW(HKEY_CURRENT_USER, sub.as_ptr(), std::ptr::null(), RRF_RT_REG_SZ, std::ptr::null_mut(), buf.as_mut_ptr().cast(), &mut len) };
+        (r == 0).then(|| String::from_utf16_lossy(&buf[..(len as usize / 2).saturating_sub(1)]))
     }
 }
 
 fn backup_dir() -> PathBuf { config_dir().join("browser-vorher") }
+
+/// Übergeordnete Schlüssel unterhalb von `HKCU\Software`, der nächste zuerst.
+#[cfg(windows)]
+fn parents(key: &str) -> impl Iterator<Item = &str> {
+    std::iter::successors(Some(key), |k| k.rsplit_once('\\').map(|(p, _)| p)).skip(1).take_while(|k| k.matches('\\').count() >= 2)
+}
 
 /// Cardfold als Native-Messaging-Programm eintragen; vorherige Einträge (z. B. von KeePassXC) werden gesichert.
 #[cfg(windows)]
@@ -187,7 +202,11 @@ pub fn register() -> Result<(), String> {
         if !bak.exists() && !absent.exists() {
             if reg::exists(key) {
                 if reg::query_default(key).as_deref() != Some(&manifest) && !reg::export(key, &bak) { return Err(format!("Sicherung von {key} fehlgeschlagen")); }
-            } else { std::fs::write(&absent, "").map_err(|e| e.to_string())?; }
+            } else {
+                // Merken, welche Elternschlüssel erst durch uns entstehen (z. B. ohne installiertes Chromium).
+                let new: Vec<&str> = parents(key).filter(|k| !reg::exists(k)).collect();
+                std::fs::write(&absent, new.join("\n")).map_err(|e| e.to_string())?;
+            }
         }
         if !reg::set_default(key, &manifest) { return Err(format!("{key} nicht schreibbar")); }
     }
@@ -197,20 +216,30 @@ pub fn register() -> Result<(), String> {
 /// Eigene Einträge entfernen und die gesicherten wiederherstellen.
 #[cfg(windows)]
 pub fn unregister() -> Result<(), String> {
-    for (i, (key, _)) in reg::KEYS.iter().enumerate() {
+    for (i, (key, kind)) in reg::KEYS.iter().enumerate() {
         let bak = backup_dir().join(format!("{i}.reg"));
         let absent = backup_dir().join(format!("{i}.fehlte"));
-        if bak.exists() {
+        let manifest = config_dir().join(format!("cardfold-browser-{kind}.json")).display().to_string();
+        let current = reg::query_default(key);
+        let ours = current.as_deref() == Some(manifest.as_str());
+        // Inzwischen von jemand anderem eingetragen (anderes Cardfold, KeePassXC): stehen lassen.
+        if current.is_some() && !ours {
+            let _ = std::fs::remove_file(&bak);
+            let _ = std::fs::remove_file(&absent);
+        } else if bak.exists() {
             let _ = reg::delete(key);
             if !reg::import(&bak) { return Err(format!("{key} nicht wiederhergestellt")); }
             let _ = std::fs::remove_file(&bak);
-        } else if absent.exists() {
-            let _ = reg::delete(key);
+        } else {
+            if ours { let _ = reg::delete(key); }
+            let new = std::fs::read_to_string(&absent).unwrap_or_default();
+            for parent in parents(key).filter(|p| new.lines().any(|l| l == *p)) {
+                if reg::is_empty(parent) { let _ = reg::delete(parent); }
+            }
             let _ = std::fs::remove_file(&absent);
-        } else if reg::query_default(key).is_some_and(|v| v.contains("cardfold-browser")) {
-            let _ = reg::delete(key);
         }
     }
+    let _ = std::fs::remove_dir(backup_dir());
     for kind in ["firefox", "chrome"] { let _ = std::fs::remove_file(config_dir().join(format!("cardfold-browser-{kind}.json"))); }
     Ok(())
 }
@@ -403,5 +432,14 @@ impl App {
         }
         self.w().set_st_browser(self.st.browser);
         self.w().set_browser_status(ss(self.br_status()));
+    }
+}
+
+#[cfg(all(test, windows))]
+mod tests {
+    #[test]
+    fn elternschluessel_bis_unter_software() {
+        let p: Vec<&str> = super::parents(r"HKCU\Software\Chromium\NativeMessagingHosts\org.keepassxc.keepassxc_browser").collect();
+        assert_eq!(p, [r"HKCU\Software\Chromium\NativeMessagingHosts", r"HKCU\Software\Chromium"]);
     }
 }

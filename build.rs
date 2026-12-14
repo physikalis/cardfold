@@ -1,6 +1,13 @@
 fn main() {
     let cfg = slint_build::CompilerConfiguration::new().with_style("material".into());
     slint_build::compile_with_config("ui/app.slint", cfg).expect("Slint-Oberfläche lässt sich nicht übersetzen");
+    // Programmsymbol und Versionsangaben in die exe.
+    println!("cargo:rerun-if-changed=ui/cardfold.ico");
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+        let mut res = winresource::WindowsResource::new();
+        res.set_icon("ui/cardfold.ico").set("ProductName", "Cardfold").set("FileDescription", "Cardfold");
+        res.compile().expect("Programmsymbol lässt sich nicht einbauen");
+    }
     // Banklogos fest einbauen, damit die exe ohne Logo-Ordner auskommt.
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/logos");
     println!("cargo:rerun-if-changed={}", dir.display());

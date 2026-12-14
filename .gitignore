@@ -21,3 +21,6 @@ web/dist-privat/
 # Marken-Logos von Banken und Kartennetzen bleiben lokal (nicht veröffentlichen)
 data/logos/
 web/dist-alt/
+
+# Gebauter Installer
+installer/Ausgabe/

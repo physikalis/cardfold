@@ -24,13 +24,10 @@ fn write_frame(w: &mut impl Write, data: &[u8]) -> std::io::Result<()> {
     w.flush()
 }
 
-fn port_file() -> PathBuf {
-    let base = std::env::var_os("APPDATA").map(PathBuf::from)
-        .or_else(|| std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from))
-        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))
-        .unwrap_or_else(|| PathBuf::from("."));
-    base.join("Cardfold").join("browser.json")
-}
+#[path = "../datenort.rs"]
+mod datenort;
+
+fn port_file() -> PathBuf { datenort::config_dir().join("browser.json") }
 
 /// Welcher Browser? Firefox übergibt den Pfad der Beschreibungsdatei, Chrome-artige die Herkunft der Erweiterung.
 fn browser_name() -> String {

@@ -44,16 +44,10 @@ pub struct Settings {
 
 pub const REMINDER_DAYS: [i64; 4] = [1, 3, 7, 14];
 
-/// Ordner der Einstellungen (%APPDATA%\Cardfold).
-pub fn config_dir() -> PathBuf { file().parent().unwrap().to_path_buf() }
+/// Ordner der Einstellungen (%APPDATA%\Cardfold, portabel: `Daten` neben der exe).
+pub fn config_dir() -> PathBuf { crate::datenort::config_dir() }
 
-fn file() -> PathBuf {
-    let base = std::env::var_os("APPDATA").map(PathBuf::from)
-        .or_else(|| std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from))
-        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))
-        .unwrap_or_else(|| PathBuf::from("."));
-    base.join("Cardfold").join("einstellungen.json")
-}
+fn file() -> PathBuf { config_dir().join("einstellungen.json") }
 
 impl Settings {
     pub fn load() -> Settings {

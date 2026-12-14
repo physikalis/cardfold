@@ -19,9 +19,11 @@ use windows::Security::Cryptography::CryptographicBuffer;
 const NAME: &str = "Cardfold";
 const B64: base64::engine::GeneralPurpose = base64::engine::general_purpose::STANDARD;
 
-fn file() -> PathBuf {
-    let base = std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."));
-    base.join("Cardfold").join("hello.json")
+fn file() -> PathBuf { crate::datenort::config_dir().join("hello.json") }
+
+/// Schlüsselpaar aus Windows entfernen (nur beim Deinstallieren).
+pub fn delete_key() -> bool {
+    KeyCredentialManager::DeleteAsync(&HSTRING::from(NAME)).and_then(|op| op.join()).is_ok()
 }
 
 fn key_of(p: &Path) -> String { p.to_string_lossy().to_lowercase() }

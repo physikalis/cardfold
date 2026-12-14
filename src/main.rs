@@ -1,7 +1,10 @@
 //! Cardfold in Rust/Slint: derselbe Funktionsumfang wie die Flutter-Fassung 0.1.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+#[cfg(windows)]
+mod aufraeumen;
 mod card;
+mod datenort;
 mod design;
 mod i18n;
 mod browser;
@@ -2256,8 +2259,7 @@ fn logo_dir() -> Option<PathBuf> {
     let dir = exe.parent()?;
     if let Some(p) = [dir.join("logos"), dir.join("../../../cardfold/assets/brand/logos")].into_iter().find(|p| p.is_dir()) { return Some(p); }
     // Sonst die eingebauten Logos einmalig in den lokalen Programmordner auspacken.
-    let base = std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
-    let out = base.join("Cardfold").join(format!("logos-{}", env!("CARGO_PKG_VERSION")));
+    let out = datenort::cache_dir().join(format!("logos-{}", env!("CARGO_PKG_VERSION")));
     std::fs::create_dir_all(&out).ok()?;
     for (name, bytes) in embedded_logos::LOGOS {
         let p = out.join(name);
@@ -2269,6 +2271,9 @@ fn logo_dir() -> Option<PathBuf> {
 mod embedded_logos { include!(concat!(env!("OUT_DIR"), "/logos.rs")); }
 
 fn main() {
+    // Aufruf durch die Deinstallation: Spuren entfernen, kein Fenster.
+    #[cfg(windows)]
+    if std::env::args_os().nth(1).is_some_and(|a| a == "--aufraeumen") { aufraeumen::run(); return; }
     let t0 = Instant::now();
     let st = Settings::load();
     *vault::secondary_backup_dir().lock().unwrap() = st.second_backup.clone();
@@ -2438,6 +2443,8 @@ fn main() {
     let ticker = Timer::default();
     ticker.start(TimerMode::Repeated, Duration::from_secs(1), || with_app(|a| a.tick()));
 
+    // „Öffnen mit“: Tresorpfad als Startargument.
+    if let Some(p) = std::env::args_os().nth(1).map(PathBuf::from).filter(|p| p.is_file()) { with_app(move |a| a.show_unlock(p)); }
     // Messhilfe: Tresor direkt öffnen (CARDFOLD_OPEN + CARDFOLD_PW).
     if let (Some(p), Some(pw)) = (std::env::var_os("CARDFOLD_OPEN"), std::env::var("CARDFOLD_PW").ok()) {
         let p = PathBuf::from(p);
