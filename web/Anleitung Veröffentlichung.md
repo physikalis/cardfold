@@ -1,6 +1,6 @@
 # Online-Fassung veröffentlichen: GitHub Pages mit zwei Wächtern
 
-Stand 13.12.2026 · **online** unter <https://physikalis.github.io/cardfold-reader/> · netcup-Wächter noch offen
+Stand 13.12.2026 · **online** unter <https://physikalis.github.io/cardfold-reader/> · netcup-Wächter eingerichtet
 
 Repository `physikalis/cardfold-reader` (öffentlich), lokale Kopie in `D:\icke\softwareprojekte\cardfold-reader`.
 
@@ -38,16 +38,21 @@ Den **Inhalt** von `dist/github/` (auch `.github`, `.nojekyll`, `.gitattributes`
 Vorher dort `git pull` (wegen der Lebenszeichen-Commits), dann committen und hochladen. Die neue Seite ist nach
 etwa zehn Minuten überall sichtbar.
 
-Danach `dist/netcup/waechter.php` neu zu netcup hochladen. Bis dahin meldet netcup zu Recht eine Abweichung.
+Danach `dist/netcup/waechter.php` neu zu netcup hochladen (Plesk, *Dateien > waechter*, vorhandene Datei ersetzen).
+Bis dahin meldet netcup zu Recht eine Abweichung.
 
-## netcup einrichten (einmalig)
+## netcup (eingerichtet am 14.12.2026)
 
-1. `waechter.php` in einen Ordner **außerhalb** von `httpdocs` legen, z. B. `/waechter/`.
-2. Geplante Aufgabe anlegen: *PHP-Skript ausführen*, täglich, Argumente:
-   `https://physikalis.github.io/cardfold-reader/ physikalis/cardfold-reader <Mailadresse>`
-3. Einmal mit zusätzlichem Argument `test` ausführen: Es muss eine Mail „Cardfold-Wächter läuft“ ankommen.
+Plesk (CCP > Produkte > Webhosting > *Auto-Login WEB*):
 
-Am Monatsersten kommt eine Lebenszeichen-Mail. Bleibt sie aus, läuft die Aufgabe nicht mehr.
+- Datei `/waechter/waechter.php`, außerhalb von `httpdocs`.
+- Geplante Aufgabe „Cardfold Reader: Wächter (täglich)“: *PHP-Skript ausführen*, PHP 8.5, täglich 08:30, Argumente
+  `https://physikalis.github.io/cardfold-reader/ physikalis/cardfold-reader github@physikalis.de`.
+  Scheitert PHP selbst, meldet Plesk das an dieselbe Adresse.
+- Testmail: bei der Aufgabe `test` an die Argumente anhängen, *Jetzt ausführen*, `test` wieder entfernen.
+
+Der Testlauf am 14.12.2026 war in Ordnung (8 Dateien). Am Monatsersten kommt eine Lebenszeichen-Mail. Bleibt sie
+aus, läuft die Aufgabe nicht mehr.
 
 ## Wenn ein Alarm kommt
 
