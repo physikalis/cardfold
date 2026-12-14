@@ -539,21 +539,15 @@ impl St {
 }
 
 fn logos_for(dir: &Path, d: &design::CardDesign, network: Option<&str>) -> card::Logos {
-    let f = |n: &str| { let p = dir.join(format!("{n}.svg")); p.exists().then(|| p.to_string_lossy().into_owned()) };
-    let from_ref = |r: &Option<String>| r.as_deref().and_then(|r| r.strip_prefix("asset:logos/")).and_then(|n| f(n.trim_end_matches(".svg")));
-    let bank = from_ref(&d.bank_logo_ref).or_else(|| {
-        let p: Vec<&str> = d.id.split('.').collect();
-        if p.len() >= 3 && p[0] == "bank" { f(match p[1] { "easybank-de" => "easybank", "amex-de" => "amex", "diners-pe" => "diners", x => x }) } else { None }
-    });
-    let network = from_ref(&d.network_logo_ref).or_else(|| network.and_then(f));
-    card::Logos { bank, network }
+    card::logos_with(d, network, |n: &str| { let p = dir.join(format!("{n}.svg")); p.exists().then(|| p.to_string_lossy().into_owned()) })
 }
 
 fn face_of(e: &vault::Entry, t: &types::CardType, masked: bool) -> card::Face {
     let plain = |k: &str| e.get(k).map(str::trim).filter(|v| !v.is_empty()).map(String::from);
     let on_card = |k: &str| plain(k).filter(|_| t.field(k).is_none_or(|f| f.show_on_card));
     card::Face { issuer: plain("Issuer"), product: plain("Product"), number: on_card("Card Number"), holder: on_card("Cardholder"),
-                 expiry: on_card("Expiry"), valid_from: on_card("Valid From"), cvv: on_card("CVV"), network: plain("Network"), masked }
+                 expiry: on_card("Expiry"), valid_from: on_card("Valid From"), cvv: on_card("CVV"), network: plain("Network"), masked,
+                 iban: on_card("IBAN"), phone: plain("Service Phone") }
 }
 
 /// Vorderseite für die Miniatur in der Liste: ohne Kartendaten (nur Bank, Produkt, Netz; Nummer ganz verdeckt).

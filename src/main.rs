@@ -415,12 +415,7 @@ impl App {
 
     fn logos_for(&self, d: &CardDesign, network: Option<&str>) -> Logos {
         let Some(dir) = &self.logo_dir else { return Logos::default() };
-        let f = |n: &str| { let p = dir.join(format!("{n}.svg")); p.exists().then(|| p.to_string_lossy().replace('\\', "/")) };
-        let from_ref = |r: &Option<String>| r.as_deref().and_then(|r| r.strip_prefix("asset:logos/")).and_then(|n| f(n.trim_end_matches(".svg")));
-        // Fest eingetragenes Logo (auch „none“ = bewusst keins) geht vor; sonst das Logo des Bank-Designs.
-        let bank = match &d.bank_logo_ref { Some(_) => from_ref(&d.bank_logo_ref), None => bank_logo_of_design_id(&d.id).and_then(|n| f(&n)) };
-        let network = from_ref(&d.network_logo_ref).or_else(|| network.and_then(f));
-        Logos { bank, network }
+        card::logos_with(d, network, |n: &str| { let p = dir.join(format!("{n}.svg")); p.exists().then(|| p.to_string_lossy().replace('\\', "/")) })
     }
 
     fn design_for(&self, e: &Entry, t: &CardType) -> CardDesign {
@@ -432,7 +427,8 @@ impl App {
         let plain = |k: &str| e.get(k).map(str::trim).filter(|v| !v.is_empty()).map(String::from);
         let on_card = |k: &str| plain(k).filter(|_| t.field(k).is_none_or(|f| f.show_on_card));
         Face { issuer: plain("Issuer"), product: plain("Product"), number: on_card("Card Number"), holder: on_card("Cardholder"),
-               expiry: on_card("Expiry"), valid_from: on_card("Valid From"), cvv: on_card("CVV"), network: plain("Network"), masked }
+               expiry: on_card("Expiry"), valid_from: on_card("Valid From"), cvv: on_card("CVV"), network: plain("Network"), masked,
+               iban: on_card("IBAN"), phone: plain("Service Phone") }
     }
 
     fn background_of(&self, vi: usize, uuid: &str, d: &CardDesign, pending: &[(String, Vec<u8>)]) -> Option<String> {
@@ -464,7 +460,7 @@ impl App {
         let d = self.design_for(e, t);
         let network = e.get("Network").map(str::trim).filter(|v| !v.is_empty()).map(String::from);
         let logos = self.logos_for(&d, network.as_deref());
-        let Some(src) = logos.bank.or(logos.network) else { return Image::default() };
+        let Some(src) = logos.short.or(logos.bank).or(logos.network) else { return Image::default() };
         let k = if self.st.icons_large { 1.6 } else { 1.0 };
         let (bw, bh) = ((LOGO_W * k * self.scale()).round() as u32, (LOGO_H * k * self.scale()).round() as u32);
         let key = format!("logo|{src}|{bw}");
@@ -1697,7 +1693,7 @@ impl App {
         if d.bank_logo_ref.is_none() && bank_logo_of_design_id(&d.id).is_none() {
             let old = self.ed_design();
             d.bank_logo_ref = old.bank_logo_ref.clone().or_else(|| bank_logo_of_design_id(&old.id).map(|n| format!("asset:logos/{n}.svg")));
-            if d.bank_logo_ref.is_some() { d.bank_logo_position = old.bank_logo_position; d.bank_logo_tint = old.bank_logo_tint; }
+            if d.bank_logo_ref.is_some() { d.bank_logo_position = old.bank_logo_position; d.logo_tint = old.logo_tint; }
         }
         self.ed_set_design(d);
     }
@@ -1922,7 +1918,7 @@ impl App {
             finish: d.finish.index(), text_style: d.text_style.index(), text_color: col(d.text_color), chip: d.chip.index(), contactless: d.contactless,
             number: d.number_placement.index(), orientation: d.orientation.index(), logo_pos: d.bank_logo_position.index(),
             logo_index: design_logo_name(d).and_then(|n| de.logo_names.iter().position(|x| *x == n)).map(|i| i as i32 + 1).unwrap_or(0),
-            logo_tint: d.bank_logo_tint.is_some(), logo_color: col(d.bank_logo_tint.unwrap_or(0xFFFFFFFF)),
+            logo_tint: d.logo_tint.is_some(), logo_color: col(d.logo_tint.unwrap_or(0xFFFFFFFF)),
             logo_bank: ss(de.bank_logo.as_deref().filter(|n| design_logo_name(d).as_deref() != Some(*n)).map(|n| self.logo_label(n)).unwrap_or_default()),
         };
         let px = (de.preview_w * self.scale()).round() as f64;
@@ -1979,7 +1975,7 @@ impl App {
             "logo-pos" => d.bank_logo_position = LogoPosition::from_index(i),
             "logo" => d.bank_logo_ref = Some(match i { 0 => "none".into(), _ => de.logo_names.get(i as usize - 1).map(|n| format!("asset:logos/{n}.svg")).unwrap_or_else(|| "none".into()) }),
             "logo-bank" => if let Some(n) = &de.bank_logo { d.bank_logo_ref = Some(format!("asset:logos/{n}.svg")); },
-            "logo-tint" => d.bank_logo_tint = if v > 0.5 { Some(d.bank_logo_tint.unwrap_or(0xFFFFFFFF)) } else { None },
+            "logo-tint" => d.logo_tint = if v > 0.5 { Some(d.logo_tint.unwrap_or(0xFFFFFFFF)) } else { None },
             _ => {}
         }
         if what.starts_with("logo") && what != "logo-pos" {
@@ -1997,7 +1993,7 @@ impl App {
         let c = match target {
             "c1" => d.base.colors[0], "c2" => *d.base.colors.last().unwrap(),
             "s" => d.shapes.get(de.shape).map(|l| l.fill.colors[0]).unwrap_or(0xFF808080),
-            "p" => d.pattern.as_ref().map(|p| p.color).unwrap_or(0xFFFFFFFF), "l" => d.bank_logo_tint.unwrap_or(0xFFFFFFFF), _ => d.text_color,
+            "p" => d.pattern.as_ref().map(|p| p.color).unwrap_or(0xFFFFFFFF), "l" => d.logo_tint.unwrap_or(0xFFFFFFFF), _ => d.text_color,
         };
         self.color_target = target.into();
         let w = self.w();
@@ -2014,7 +2010,7 @@ impl App {
             "c2" => { if de.design.base.colors.len() < 2 { de.design.base.colors.push(c) } else { *de.design.base.colors.last_mut().unwrap() = c } }
             "s" => Self::de_layer(de).fill = Gradient::solid(c),
             "p" => if let Some(p) = de.design.pattern.as_mut() { p.color = c },
-            "l" => de.design.bank_logo_tint = Some(c),
+            "l" => de.design.logo_tint = Some(c),
             _ => de.design.text_color = c,
         }
         self.de_refresh();

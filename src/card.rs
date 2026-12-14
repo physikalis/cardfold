@@ -45,6 +45,7 @@ pub enum Align { Left, Center, Right }
 
 pub struct Anchor { pub x: f64, pub baseline: f64, pub align: Align, pub max_width: f64 }
 
+#[derive(Clone, Copy)]
 pub struct Layout {
     pub portrait: bool,
     pub width: f64,
@@ -54,6 +55,8 @@ pub struct Layout {
     pub text_left: f64, pub text_right: f64,
     pub number_baseline: f64, pub number_two_lines: bool, pub number_line_gap: f64,
     pub number_emb_size: f64, pub number_print_size: f64, pub number_emb_width: f64, pub number_max_width: f64,
+    /// numberWidth ausdrücklich gesetzt: auch gedruckte Nummern genau so breit (nicht nur höchstens).
+    pub number_exact: bool,
     pub expiry_baseline: f64, pub expiry_label_x: f64, pub expiry_date_x: f64,
     pub valid_from_label_x: f64, pub valid_from_date_x: f64,
     pub holder_baseline: f64, pub holder_max_width: f64,
@@ -63,7 +66,35 @@ pub struct Layout {
     pub back_text_x: f64, pub back_text_max_width: f64,
     pub back_number_baseline: f64, pub back_holder_baseline: f64, pub back_expiry_baseline: f64,
     pub back_expiry_label_x: f64, pub back_expiry_date_x: f64, pub back_footer_baseline: f64,
+    /// Aus „place“: Banklogo-Feld, Motivfeld, Lage von Name und Nummer, ausgeblendete Elemente (HIDE_…).
+    pub logo: Option<MmRect>, pub motif: Option<MmRect>,
+    pub holder_at: Option<(f64, f64)>, pub number_at: Option<(f64, f64)>, pub label_at: Option<(f64, f64, f64)>,
+    pub holder_size: Option<f64>, pub holder_weight: Option<u32>, pub holder_mono: bool, pub holder_mixed: bool,
+    pub chip_color: Option<u32>,
+    /// Farbe des Kontaktlos-Zeichens (sonst Textfarbe), z. B. bei heller Prägung auf Gold.
+    pub cl_color: Option<u32>,
+    /// Beschriftung des Ablaufdatums (zwei Zeilen; leer = keine), Standard VALID / THRU.
+    pub expiry_label: Option<(&'static str, &'static str)>, pub expiry_size: Option<f64>, pub expiry_mono: bool, pub mono_ls: f64,
+    /// Beschriftung von „gültig ab“ (zwei Zeilen; leer = keine), Standard VALID / FROM.
+    pub from_label: Option<(&'static str, &'static str)>,
+    /// CVV ohne weißes Feld und ohne eigene Beschriftung, in Textfarbe (z. B. Deutsche Bank Card).
+    pub cvv_plain: bool,
+    pub hide: u16,
 }
+
+pub const HIDE_HOLDER: u16 = 1;
+pub const HIDE_NUMBER: u16 = 2;
+pub const HIDE_EXPIRY: u16 = 4;
+pub const HIDE_CONTACTLESS: u16 = 8;
+pub const HIDE_NETWORK: u16 = 16;
+pub const HIDE_LOGO: u16 = 32;
+pub const HIDE_CHIP: u16 = 64;
+pub const HIDE_SIGNATURE: u16 = 128;
+pub const HIDE_STRIPE: u16 = 256;
+pub const HIDE_ISSUER: u16 = 512;
+pub const HIDE_CVV: u16 = 1024;
+pub const HIDE_PHONE: u16 = 2048;
+pub const HIDE_CHEVRON: u16 = 4096;
 
 pub static LANDSCAPE: Layout = Layout {
     portrait: false, width: WIDTH_MM, height: HEIGHT_MM,
@@ -71,7 +102,7 @@ pub static LANDSCAPE: Layout = Layout {
     cl_cx: 9.8 + 11.0 + 4.6, cl_cy: 18.0 + 4.5, cl_h: 7.0,
     text_left: 8.0, text_right: WIDTH_MM - 6.5,
     number_baseline: 33.4, number_two_lines: false, number_line_gap: 0.0,
-    number_emb_size: 5.4, number_print_size: 4.1, number_emb_width: 66.0, number_max_width: 66.0,
+    number_emb_size: 5.4, number_print_size: 4.1, number_emb_width: 66.0, number_max_width: 66.0, number_exact: false,
     expiry_baseline: 39.8, expiry_label_x: 34.0, expiry_date_x: 38.6,
     valid_from_label_x: 12.0, valid_from_date_x: 16.6,
     holder_baseline: 47.8, holder_max_width: 50.0,
@@ -83,6 +114,7 @@ pub static LANDSCAPE: Layout = Layout {
     back_text_x: 8.0, back_text_max_width: 42.0,
     back_number_baseline: 35.2, back_holder_baseline: 42.6, back_expiry_baseline: 42.6,
     back_expiry_label_x: 52.0, back_expiry_date_x: 56.6, back_footer_baseline: 49.8,
+    logo: None, motif: None, holder_at: None, number_at: None, label_at: None, holder_size: None, holder_weight: None, holder_mono: false, holder_mixed: false, chip_color: None, cl_color: None, expiry_label: None, expiry_size: None, expiry_mono: false, mono_ls: 0.0, from_label: None, cvv_plain: false, hide: 0,
 };
 
 pub static PORTRAIT: Layout = Layout {
@@ -91,7 +123,7 @@ pub static PORTRAIT: Layout = Layout {
     cl_cx: HEIGHT_MM - 18.0 + 5.6, cl_cy: 9.8 + 5.5, cl_h: 6.4,
     text_left: 6.5, text_right: HEIGHT_MM - 6.0,
     number_baseline: 52.0, number_two_lines: true, number_line_gap: 6.4,
-    number_emb_size: 5.0, number_print_size: 4.0, number_emb_width: 30.0, number_max_width: 40.0,
+    number_emb_size: 5.0, number_print_size: 4.0, number_emb_width: 30.0, number_max_width: 40.0, number_exact: false,
     expiry_baseline: 67.0, expiry_label_x: 27.0, expiry_date_x: 31.6,
     valid_from_label_x: 6.5, valid_from_date_x: 11.1,
     holder_baseline: 74.0, holder_max_width: 40.0,
@@ -103,12 +135,83 @@ pub static PORTRAIT: Layout = Layout {
     back_text_x: 19.5, back_text_max_width: 29.0,
     back_number_baseline: 39.0, back_holder_baseline: 53.5, back_expiry_baseline: 61.0,
     back_expiry_label_x: 19.5, back_expiry_date_x: 24.1, back_footer_baseline: 80.0,
+    logo: None, motif: None, holder_at: None, number_at: None, label_at: None, holder_size: None, holder_weight: None, holder_mono: false, holder_mixed: false, chip_color: None, cl_color: None, expiry_label: None, expiry_size: None, expiry_mono: false, mono_ls: 0.0, from_label: None, cvv_plain: false, hide: 0,
 };
 
 impl Layout {
-    pub fn of(d: &CardDesign) -> &'static Layout {
-        if d.orientation == Orientation::Portrait { &PORTRAIT } else { &LANDSCAPE }
+    pub fn of(d: &CardDesign) -> Layout {
+        Layout::side(d, false)
     }
+    /// Geometrie einer Seite (die Rückseite kann ein anderes Format haben).
+    pub fn side(d: &CardDesign, back: bool) -> Layout {
+        let mut l = if d.side_orientation(back) == Orientation::Portrait { PORTRAIT } else { LANDSCAPE };
+        if let Some(p) = d.place.as_ref().and_then(|p| p.get(if back { "back" } else { "front" })) { l.apply_place(p); }
+        l
+    }
+
+    /// Freie Platzierung (mm, Ursprung oben links der jeweiligen Seite). Vorderseite: chip [x,y(,w,h)],
+    /// contactless [Mitte x, Mitte y, Höhe], logo/network/motif [x,y,w,h], holder/number [x, Grundlinie],
+    /// expiry [Grundlinie, x Beschriftung, x Datum], label [x rechts, Grundlinie, Größe] (Zusatz wie „Debit“).
+    /// Rückseite: stripe/signature/cvv [x,y,w,h], text [x], number/holder [x, Grundlinie], expiry wie vorn, footer [Grundlinie].
+    /// chipColor "#RRGGBB" (Chip in eigener Farbe). texts[] zusätzlich: rotate (Grad), box (Farbe der Pille), boxPad, boxRadius, font "mono".
+    /// iban [x, Grundlinie, Größe] (ibanMono: true für Schreibmaschinenschrift, expiryMono: Datum ebenso, monoSpacing: Sperrung dieser Monotexte in em), holderFont "mono", holderCase "mixed" (Schreibung wie eingegeben).
+    /// numberSize, numberWidth, holderSize: Schriftgröße bzw. Breite in mm; holderWeight: Schriftgewicht des Namens (400–800).
+    /// texts: zusätzliche Schriftzüge [{"t": "Benefit", "x", "y" (Grundlinie), "size", "weight", "color", "align": left|center|right, "ls", "opacity"}].
+    /// expiryLabel: valid (VALID THRU) | gueltig (GÜLTIG BIS) | gueltig1 (eine Zeile „Gültig bis“) | vence | vencefin | valido | valida | expires | none.
+    /// fromLabel (Beschriftung von „gültig ab“, gleiche Werte und afiliado), from [x Beschriftung, x Datum] auf der Grundlinie des Ablaufdatums.
+    /// numberLines 1|2, numberGap (Zeilenabstand). hide: Liste aus holder, number, expiry, contactless, network, logo, chip, signature, stripe, issuer, cvv, phone, chevron.
+    /// contactlessColor: Farbe des Kontaktlos-Zeichens. expirySize: Schriftgröße des Ablaufdatums in mm. chevron [x, y, Breite]: Lage des Tastwinkels (Hochformat mit Kerbe).
+    /// notchAt ["top"|"bottom"|"left"|"right", Position in mm]: Randkerbe an beliebiger Kante (ohne Angabe hinten: die vordere gespiegelt).
+    pub fn apply_place(&mut self, p: &serde_json::Value) {
+        let v = |k: &str| -> Vec<f64> { p.get(k).and_then(|a| a.as_array()).map(|a| a.iter().filter_map(|x| x.as_f64()).collect()).unwrap_or_default() };
+        let rect = |a: &[f64]| (a.len() >= 4).then(|| MmRect::new(a[0], a[1], a[2], a[3]));
+        let c = v("chip");
+        if c.len() >= 2 { self.chip = MmRect::new(c[0], c[1], *c.get(2).unwrap_or(&self.chip.width), *c.get(3).unwrap_or(&self.chip.height)); }
+        let c = v("contactless");
+        if c.len() >= 2 { self.cl_cx = c[0]; self.cl_cy = c[1]; if let Some(h) = c.get(2) { self.cl_h = *h; } }
+        if let Some(r) = rect(&v("logo")) { self.logo = Some(r); }
+        if let Some(r) = rect(&v("network")) { self.network_logo_box = r; }
+        if let Some(r) = rect(&v("motif")) { self.motif = Some(r); }
+        let a = v("holder"); if a.len() >= 2 { self.holder_at = Some((a[0], a[1])); }
+        let a = v("number"); if a.len() >= 2 { self.number_at = Some((a[0], a[1])); }
+        let a = v("label"); if a.len() >= 2 { self.label_at = Some((a[0], a[1], *a.get(2).unwrap_or(&2.4))); }
+        let a = v("expiry");
+        if a.len() >= 3 { self.expiry_baseline = a[0]; self.expiry_label_x = a[1]; self.expiry_date_x = a[2];
+                          self.back_expiry_baseline = a[0]; self.back_expiry_label_x = a[1]; self.back_expiry_date_x = a[2]; }
+        if let Some(r) = rect(&v("stripe")) { self.stripe = r; }
+        if let Some(r) = rect(&v("signature")) { self.signature_panel = r; }
+        if let Some(r) = rect(&v("cvv")) { self.cvv_box = r; }
+        let a = v("text"); if let Some(x) = a.first() { self.back_text_x = *x; self.back_expiry_label_x = *x; self.back_expiry_date_x = *x + 4.6; }
+        let a = v("footer"); if let Some(y) = a.first() { self.back_footer_baseline = *y; }
+        if let Some(n) = p.get("numberSize").and_then(|n| n.as_f64()) { self.number_print_size = n; self.number_emb_size = n; self.number_max_width = 80.0; }
+        if let Some(n) = p.get("numberWidth").and_then(|n| n.as_f64()) { self.number_emb_width = n; self.number_max_width = n; self.number_exact = true; }
+        if let Some(n) = p.get("holderSize").and_then(|n| n.as_f64()) { self.holder_size = Some(n); }
+        if let Some(n) = p.get("numberLines").and_then(|n| n.as_f64()) { self.number_two_lines = n >= 2.0; if n >= 2.0 && self.number_line_gap == 0.0 { self.number_line_gap = 6.4; } }
+        if let Some(n) = p.get("numberGap").and_then(|n| n.as_f64()) { self.number_line_gap = n; }
+        if let Some(n) = p.get("expirySize").and_then(|n| n.as_f64()) { self.expiry_size = Some(n); }
+        if p.get("expiryMono").and_then(|v| v.as_bool()) == Some(true) { self.expiry_mono = true; }
+        if let Some(n) = p.get("monoSpacing").and_then(|n| n.as_f64()) { self.mono_ls = n; }
+        let label = |k: &str| match k { "gueltig" => ("GÜLTIG", "BIS"), "gueltig1" => ("", "Gültig bis"), "vence" => ("", "VENCE"), "good" => ("GOOD", "THRU"), "valido" => ("VÁLIDO", "HASTA"), "valida" => ("VÁLIDA", "HASTA"),
+                "expires" => ("", "EXPIRES"), "vencefin" => ("VENCE", "FIN DE:"), "afiliado" => ("AFILIADO", "DESDE:"), "none" => ("", ""), _ => ("VALID", "THRU") };
+        if let Some(k) = p.get("expiryLabel").and_then(|v| v.as_str()) { self.expiry_label = Some(label(k)); }
+        if let Some(k) = p.get("fromLabel").and_then(|v| v.as_str()) { self.from_label = Some(label(k)); }
+        let a = v("from"); if a.len() >= 2 { self.valid_from_label_x = a[0]; self.valid_from_date_x = a[1]; }
+        if p.get("cvvStyle").and_then(|v| v.as_str()) == Some("plain") { self.cvv_plain = true; }
+        if let Some(c) = p.get("chipColor").and_then(parse_color) { self.chip_color = Some(c); }
+        if let Some(c) = p.get("contactlessColor").and_then(parse_color) { self.cl_color = Some(c); }
+        if p.get("holderFont").and_then(|v| v.as_str()) == Some("mono") { self.holder_mono = true; }
+        if p.get("holderCase").and_then(|v| v.as_str()) == Some("mixed") { self.holder_mixed = true; }
+        if (self.holder_mono || self.holder_mixed) && self.holder_size.is_none() { self.holder_size = Some(if self.portrait { 2.8 } else { 3.1 }); }
+        if let Some(n) = p.get("holderWeight").and_then(|n| n.as_f64()) { self.holder_weight = Some(n as u32); if self.holder_size.is_none() { self.holder_size = Some(if self.portrait { 2.8 } else { 3.1 }); } }
+        if let Some(h) = p.get("hide").and_then(|h| h.as_array()) {
+            for k in h.iter().filter_map(|k| k.as_str()) {
+                self.hide |= match k { "holder" => HIDE_HOLDER, "number" => HIDE_NUMBER, "expiry" => HIDE_EXPIRY, "contactless" => HIDE_CONTACTLESS,
+                    "network" => HIDE_NETWORK, "logo" => HIDE_LOGO, "chip" => HIDE_CHIP, "signature" => HIDE_SIGNATURE, "stripe" => HIDE_STRIPE,
+                    "issuer" => HIDE_ISSUER, "cvv" => HIDE_CVV, "phone" => HIDE_PHONE, "chevron" => HIDE_CHEVRON, _ => 0 };
+            }
+        }
+    }
+    pub fn hides(&self, h: u16) -> bool { self.hide & h != 0 }
     fn holder_baseline_for(&self, pos: LogoPosition) -> f64 {
         if !self.portrait && pos == LogoPosition::BottomLeft { 44.8 } else { self.holder_baseline }
     }
@@ -570,6 +673,9 @@ pub struct Face {
     pub cvv: Option<String>,
     pub network: Option<String>,
     pub masked: bool,
+    pub iban: Option<String>,
+    /// Service- oder Sperrnummer der Bank, klein unten auf der Rückseite.
+    pub phone: Option<String>,
 }
 
 fn has(v: &Option<String>) -> bool { v.as_deref().is_some_and(|s| !s.trim().is_empty()) }
@@ -589,6 +695,8 @@ struct Run {
     text: String, x: f64, baseline: f64, size: f64, mono: bool, weight: u32, italic: bool,
     ls: f64, align: Align, max_width: Option<f64>, exact_width: Option<f64>, emboss: bool,
     color: Option<u32>, opacity: f64,
+    /// Drehung in Grad um den Ankerpunkt; Hintergrundfeld (Farbe, Innenabstand, Rundung), z. B. Pille hinter „Debit“.
+    rot: f64, boxc: Option<(u32, f64, f64)>, box_stroke: Option<(u32, f64)>,
     /// Welches Eintragsfeld dieser Text zeigt (für Antippen = Kopieren).
     key: Option<&'static str>,
 }
@@ -596,7 +704,7 @@ struct Run {
 impl Run {
     fn new(text: impl Into<String>, x: f64, baseline: f64, size: f64) -> Run {
         Run { text: text.into(), x, baseline, size, mono: false, weight: 400, italic: false, ls: 0.0, align: Align::Left,
-              max_width: None, exact_width: None, emboss: false, color: None, opacity: 1.0, key: None }
+              max_width: None, exact_width: None, emboss: false, color: None, opacity: 1.0, rot: 0.0, boxc: None, box_stroke: None, key: None }
     }
     fn k(mut self, key: &'static str) -> Run { self.key = Some(key); self }
     fn w(mut self, v: u32) -> Run { self.weight = v; self }
@@ -608,7 +716,7 @@ impl Run {
     fn emb(mut self) -> Run { self.emboss = true; self }
 }
 
-struct Planner<'a> { d: &'a CardDesign, f: &'a Face, embossed: bool, l: &'static Layout, runs: Vec<Run> }
+struct Planner<'a> { d: &'a CardDesign, f: &'a Face, embossed: bool, l: Layout, runs: Vec<Run> }
 
 impl Planner<'_> {
     fn front(&mut self, with_issuer: bool, with_network: bool) {
@@ -616,7 +724,7 @@ impl Planner<'_> {
         let np = d.number_placement;
         let data_front = l.shows_holder_on_front(np);
         let pos = d.bank_logo_position;
-        if with_issuer && has(&f.issuer) {
+        if with_issuer && has(&f.issuer) && !l.hides(HIDE_ISSUER) {
             let a = l.issuer_anchor(pos, data_front);
             self.runs.push(Run::new(f.issuer.clone().unwrap(), a.x, a.baseline, 3.6).w(700).al(a.align).max(a.max_width).op(0.95));
         }
@@ -625,34 +733,48 @@ impl Planner<'_> {
             self.runs.push(Run::new(f.product.as_ref().unwrap().to_uppercase(), a.x, a.baseline, 2.3).w(600).ls(0.14).al(a.align).max(a.max_width).op(0.85));
         }
         if np == NumberPlacement::Front {
-            self.number(l.text_left, l.number_baseline);
-            self.expiry_blocks(l.expiry_baseline, l.expiry_label_x, l.expiry_date_x, true);
+            if !l.hides(HIDE_NUMBER) { let (x, y) = l.number_at.unwrap_or((l.text_left, l.number_baseline)); self.number(x, y); }
+            if !l.hides(HIDE_EXPIRY) { self.expiry_blocks(l.expiry_baseline, l.expiry_label_x, l.expiry_date_x, true); }
         }
-        if data_front { self.holder(l.text_left, l.holder_baseline_for(pos), l.holder_max_width); }
-        if with_network { self.wordmark(l.network_baseline, 1.0, l.network_max_width); }
+        if (data_front || l.holder_at.is_some()) && !l.hides(HIDE_HOLDER) {
+            let (x, y) = l.holder_at.unwrap_or((l.text_left, l.holder_baseline_for(pos)));
+            self.holder(x, y, l.holder_max_width);
+        }
+        if let (Some((x, y, size)), Some(t)) = (l.label_at, d.network_label.as_deref().filter(|t| !t.trim().is_empty())) {
+            let mut r = Run::new(t, x, y, size).w(600).al(Align::Right);
+            r.color = d.network_tint;
+            self.runs.push(r);
+        }
+        if with_network && !l.hides(HIDE_NETWORK) { self.wordmark(l.network_baseline, 1.0, l.network_max_width); }
     }
 
     fn back(&mut self, with_network: bool) {
         let (d, f, l) = (self.d, self.f, self.l);
         let (sp, cbx) = (l.signature_panel, l.cvv_box);
-        self.runs.push(Run::new("AUTHORIZED SIGNATURE", sp.left, sp.bottom() + 1.7, 1.3).w(600).ls(0.12).op(0.75));
-        self.runs.push(Run::new("CVV", cbx.left, cbx.top - 0.7, 1.5).w(700).op(0.75).k("CVV"));
-        if let Some(cvv) = f.display_cvv() {
+        if !l.hides(HIDE_SIGNATURE) { self.runs.push(Run::new("AUTHORIZED SIGNATURE", sp.left, sp.bottom() + 1.7, 1.3).w(600).ls(0.12).op(0.75)); }
+        if !l.hides(HIDE_CVV) && !l.cvv_plain { self.runs.push(Run::new("CVV", cbx.left, cbx.top - 0.7, 1.5).w(700).op(0.75).k("CVV")); }
+        if let Some(cvv) = f.display_cvv().filter(|_| !l.hides(HIDE_CVV) && l.cvv_plain) {
+            // ohne Feld: Grundlinie unten im CVV-Rechteck, Höhe des Rechtecks = Schriftgröße
+            self.runs.push(Run::new(cvv, cbx.left, cbx.bottom(), cbx.height).w(500).ls(0.1).k("CVV"));
+        } else if let Some(cvv) = f.display_cvv().filter(|_| !l.hides(HIDE_CVV)) {
             let mut r = Run::new(cvv, cbx.left + 2.0, cbx.top + cbx.height / 2.0 + 1.2, 3.4).w(600).ls(0.25).max(cbx.width - 3.0).k("CVV");
             r.italic = true;
             r.color = Some(0xFF1A1A1A);
             self.runs.push(r);
         }
-        if d.number_placement != NumberPlacement::Front {
-            if d.number_placement == NumberPlacement::Back { self.number(l.back_text_x, l.back_number_baseline); }
-            self.holder(l.back_text_x, l.back_holder_baseline, l.back_text_max_width);
-            self.expiry_blocks(l.back_expiry_baseline, l.back_expiry_label_x, l.back_expiry_date_x, false);
+        if d.number_placement != NumberPlacement::Front || l.holder_at.is_some() {
+            if d.number_placement == NumberPlacement::Back && !l.hides(HIDE_NUMBER) { let (x, y) = l.number_at.unwrap_or((l.back_text_x, l.back_number_baseline)); self.number(x, y); }
+            if !l.hides(HIDE_HOLDER) { let (x, y) = l.holder_at.unwrap_or((l.back_text_x, l.back_holder_baseline)); self.holder(x, y, l.back_text_max_width); }
+            if !l.hides(HIDE_EXPIRY) && d.number_placement != NumberPlacement::Front { self.expiry_blocks(l.back_expiry_baseline, l.back_expiry_label_x, l.back_expiry_date_x, false); }
         }
-        if has(&f.issuer) {
+        if has(&f.issuer) && !l.hides(HIDE_ISSUER) {
             let mw = if l.portrait { l.back_text_max_width - 12.0 } else { l.back_text_max_width };
             self.runs.push(Run::new(f.issuer.clone().unwrap(), l.back_text_x, l.back_footer_baseline, 2.1).w(600).max(mw).op(0.75));
         }
-        if with_network { self.wordmark(l.back_footer_baseline, 0.6, l.network_max_width); }
+        if with_network && !l.hides(HIDE_NETWORK) { self.wordmark(l.back_footer_baseline, 0.6, l.network_max_width); }
+        if let Some(t) = phone_text(f).filter(|_| !l.hides(HIDE_PHONE)) {
+            self.runs.push(Run::new(t, l.back_text_x, l.height - 1.7, 1.5).w(600).max(l.back_text_max_width).op(0.75).k("Service Phone"));
+        }
     }
 
     fn number(&mut self, x: f64, baseline: f64) {
@@ -673,14 +795,65 @@ impl Planner<'_> {
                 if ref_len > 1 { r.exact_width = Some(l.number_emb_width * (len - 1) as f64 / (ref_len - 1) as f64); }
                 self.runs.push(r);
             } else {
-                self.runs.push(Run::new(line.clone(), x, y, l.number_print_size).w(500).ls(0.35).max(l.number_max_width).k("Card Number"));
+                let mut r = Run::new(line.clone(), x, y, l.number_print_size).w(500).ls(0.35).max(l.number_max_width).k("Card Number");
+                let len = line.chars().count();
+                if l.number_exact && ref_len > 1 { r.exact_width = Some(l.number_max_width * (len - 1) as f64 / (ref_len - 1) as f64); }
+                self.runs.push(r);
             }
+        }
+    }
+
+    /// Zusätzliche Schriftzüge aus place.front/back.texts (z. B. „Benefit“, „Platinum“).
+    fn extra_texts(&mut self, back: bool) {
+        let Some(list) = self.d.place.as_ref().and_then(|p| p.get(if back { "back" } else { "front" })).and_then(|p| p.get("texts")).and_then(|t| t.as_array()) else { return };
+        for t in list {
+            let num = |k: &str, def: f64| t.get(k).and_then(|v| v.as_f64()).unwrap_or(def);
+            let Some(text) = t.get("t").and_then(|v| v.as_str()).filter(|s| !s.is_empty()) else { continue };
+            let mut r = Run::new(text, num("x", 0.0), num("y", 0.0), num("size", 2.4)).w(num("weight", 600.0) as u32).ls(num("ls", 0.0)).op(num("opacity", 1.0));
+            r.align = match t.get("align").and_then(|v| v.as_str()) { Some("right") => Align::Right, Some("center") => Align::Center, _ => Align::Left };
+            r.color = t.get("color").and_then(parse_color);
+            r.italic = t.get("italic").and_then(|v| v.as_bool()).unwrap_or(false);
+            r.rot = num("rotate", 0.0);
+            if let Some(c) = t.get("box").and_then(parse_color) { r.boxc = Some((c, num("boxPad", 0.6), num("boxRadius", 1.2))); }
+            if let Some(c) = t.get("boxStroke").and_then(parse_color) {
+                r.box_stroke = Some((c, num("boxStrokeWidth", 0.25)));
+                if r.boxc.is_none() { r.boxc = Some((0x00000000, num("boxPad", 0.6), num("boxRadius", 1.2))); }
+            }
+            if t.get("font").and_then(|v| v.as_str()) == Some("mono") { r.mono = true; }
+            self.runs.push(r);
+        }
+    }
+
+    /// IBAN an frei gesetzter Stelle (place.front/back.iban: [x, Grundlinie, Größe]; ibanMono: Schreibmaschinenschrift).
+    fn place_iban(&mut self, back: bool) {
+        let Some(p) = self.d.place.as_ref().and_then(|p| p.get(if back { "back" } else { "front" })) else { return };
+        let a: Vec<f64> = p.get("iban").and_then(|a| a.as_array()).map(|a| a.iter().filter_map(|x| x.as_f64()).collect()).unwrap_or_default();
+        let Some(i) = self.f.iban.as_deref().filter(|i| !i.trim().is_empty()) else { return };
+        if a.len() < 2 { return; }
+        // ibanSplit: Vierergruppen je Zeile (z. B. 3 → „DE12 1234 1234 / 1234 1234 12“), ibanGap: Zeilenabstand, ibanWeight
+        let size = *a.get(2).unwrap_or(&2.6);
+        let groups: Vec<String> = group4(i).split(' ').map(str::to_string).collect();
+        let per = p.get("ibanSplit").and_then(|v| v.as_f64()).map(|n| n.max(1.0) as usize).unwrap_or(groups.len().max(1));
+        let gap = p.get("ibanGap").and_then(|v| v.as_f64()).unwrap_or(size * 1.25);
+        let weight = p.get("ibanWeight").and_then(|v| v.as_f64()).map(|w| w as u32).unwrap_or(500);
+        let mono = p.get("ibanMono").and_then(|v| v.as_bool()).unwrap_or(false);
+        for (n, line) in groups.chunks(per).enumerate() {
+            let mut r = Run::new(line.join(" "), a[0], a[1] + n as f64 * gap, size).w(weight).ls(0.1).k("IBAN");
+            if mono { r.mono = true; r.ls = self.l.mono_ls * size; }
+            self.runs.push(r);
         }
     }
 
     fn holder(&mut self, x: f64, baseline: f64, max_width: f64) {
         if !has(&self.f.holder) { return; }
-        let h = self.f.holder.as_ref().unwrap().to_uppercase();
+        let raw = self.f.holder.as_ref().unwrap();
+        let h = if self.l.holder_mixed { raw.clone() } else { raw.to_uppercase() };
+        if let Some(size) = self.l.holder_size {
+            let mut r = Run::new(h, x, baseline, size).w(self.l.holder_weight.unwrap_or(if self.embossed { 600 } else { 500 })).ls(size * 0.06).max(max_width).k("Cardholder");
+            if self.embossed { r = r.mono().emb(); } else if self.l.holder_mono { r.mono = true; r.ls = self.l.mono_ls * r.size; }
+            self.runs.push(r);
+            return;
+        }
         if self.embossed {
             let size = if self.l.portrait { 3.7 * 0.9 } else { 3.7 };
             self.runs.push(Run::new(h, x, baseline, size).mono().w(600).ls(0.12).max(max_width).emb().k("Cardholder"));
@@ -702,13 +875,19 @@ impl Planner<'_> {
 
     fn expiry(&mut self, date: &str, word: &str, baseline: f64, label_x: f64, date_x: f64) {
         let key = if word == "FROM" { "Valid From" } else { "Expiry" };
-        for (i, w) in ["VALID", word].iter().enumerate() {
-            self.runs.push(Run::new(*w, label_x, baseline - if i == 0 { 1.5 } else { 0.0 }, 1.35).w(700).ls(0.05).op(0.8).k(key));
+        let (l1, l2) = match if word == "THRU" { self.l.expiry_label } else { self.l.from_label } { Some(p) => p, None => ("VALID", word) };
+        // expirySize: Schriftgröße des Datums in mm, die Beschriftung wächst mit
+        let f = self.l.expiry_size.map(|n| n / if self.embossed { 3.4 } else { 3.0 }).unwrap_or(1.0);
+        for (i, w) in [l1, l2].iter().enumerate() {
+            if w.is_empty() { continue; }
+            self.runs.push(Run::new(*w, label_x, baseline - if i == 0 { 1.5 * f } else { 0.0 }, 1.35 * f).w(700).ls(0.05).op(0.8).k(key));
         }
         if self.embossed {
-            self.runs.push(Run::new(date, date_x, baseline, 3.4).mono().w(600).ls(0.1).emb().k(key));
+            self.runs.push(Run::new(date, date_x, baseline, 3.4 * f).mono().w(600).ls(0.1).emb().k(key));
         } else {
-            self.runs.push(Run::new(date, date_x, baseline, 3.0).w(500).ls(0.2).k(key));
+            let mut r = Run::new(date, date_x, baseline, 3.0 * f).w(500).ls(0.2).k(key);
+            if self.l.expiry_mono { r.mono = true; r.weight = 400; r.ls = self.l.mono_ls * r.size; }
+            self.runs.push(r);
         }
     }
 
@@ -728,15 +907,44 @@ impl Planner<'_> {
 // ---- SVG ------------------------------------------------------------------------------
 
 /// Logos als Dateipfade (SVG), die in die Karte eingesetzt werden.
+/// `short`: Kurzform für kleine Flächen (z. B. Löwenkopf, „c“), `motif`: großes Kartenmotiv,
+/// `dove`: Visa-Taube der Rückseite („visa taube.svg“, sonst einfache Ersatzform).
 #[derive(Clone, Default)]
-pub struct Logos { pub bank: Option<String>, pub network: Option<String> }
+pub struct Logos { pub bank: Option<String>, pub network: Option<String>, pub short: Option<String>, pub motif: Option<String>, pub dove: Option<String> }
+
+/// Sucht die Logos eines Designs. `f` liefert zu einem Logonamen (ohne .svg) die Quelle, falls vorhanden.
+/// Kurzform: „<Name> kurz.svg“.
+pub fn logos_with(d: &CardDesign, network: Option<&str>, f: impl Fn(&str) -> Option<String>) -> Logos {
+    let name_of = |r: &Option<String>| r.as_deref().and_then(|r| r.strip_prefix("asset:logos/")).map(|n| n.trim_end_matches(".svg").to_string());
+    let bank_name = bank_logo_name(d);
+    let bank = bank_name.as_deref().and_then(&f);
+    let short = bank_name.as_deref().and_then(|n| f(&format!("{} kurz", n.trim_end_matches(" kurz"))));
+    let motif = name_of(&d.motif).and_then(|n| f(&n));
+    let dove = network.filter(|n| n.to_lowercase().contains("visa")).and_then(|_| f("visa taube"));
+    let network = name_of(&d.network_logo_ref).and_then(|n| f(&n)).or_else(|| network.and_then(&f));
+    Logos { bank, network, short, motif, dove }
+}
+
+/// Name des Banklogos eines Designs: aus „bankLogoRef“ oder aus der Vorlagen-ID „bank.<bank>.…“.
+pub fn bank_logo_name(d: &CardDesign) -> Option<String> {
+    if let Some(n) = d.bank_logo_ref.as_deref().and_then(|r| r.strip_prefix("asset:logos/")) { return Some(n.trim_end_matches(".svg").to_string()); }
+    let p: Vec<&str> = d.id.split('.').collect();
+    if p.len() >= 3 && p[0] == "bank" {
+        return Some(match p[1] { "easybank-de" => "easybank", "amex-de" => "amex", "diners-pe" => "diners", x => x }.to_string());
+    }
+    None
+}
+
+fn phone_text(f: &Face) -> Option<String> {
+    f.phone.as_deref().map(str::trim).filter(|p| !p.is_empty()).map(|p| format!("Tel. {p}"))
+}
 
 fn esc(s: &str) -> String {
     s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").replace('\'', "&apos;")
 }
 
 struct Svg<'a> {
-    d: &'a CardDesign, face: &'a Face, back: bool, embossed: bool, l: &'static Layout,
+    d: &'a CardDesign, face: &'a Face, back: bool, embossed: bool, l: Layout,
     defs: String, body: String, n: usize, emboss_defs: bool,
 }
 
@@ -802,9 +1010,14 @@ impl Svg<'_> {
         }
     }
 
-    fn chip(&mut self) {
-        let ch = self.l.chip;
-        let (colors, line) = chip_colors(self.d.chip);
+    fn chip(&mut self) { let (ch, r) = (self.l.chip, self.l.portrait); self.chip_at(ch, r); }
+
+    fn chip_at(&mut self, ch: MmRect, rotated: bool) {
+        let (colors, line) = match self.l.chip_color {
+            // freie Chipfarbe (z. B. graphit, mattes Goldbraun): Verlauf um den Grundton
+            Some(c) => ([mix(c, 0xFFFFFFFF, 0.35), c, mix(c, 0xFFFFFFFF, 0.25), mix(c, 0xFF000000, 0.2)], (mix(c, 0xFF000000, 0.45) & 0x00FFFFFF) | 0xB3000000),
+            None => chip_colors(self.d.chip),
+        };
         let geo = format!("width=\"{}\" height=\"{}\" rx=\"{}\"", n2(ch.width), n2(ch.height), n2(CHIP_RADIUS));
         let _ = write!(self.body, "<rect x=\"{}\" y=\"{}\" {geo} fill=\"#000\" fill-opacity=\".22\"/>", n2(ch.left + 0.08), n2(ch.top + 0.12));
         let stops: Vec<(f64, u32)> = CHIP_STOPS.iter().copied().zip(colors).collect();
@@ -812,7 +1025,7 @@ impl Svg<'_> {
         let at = format!("x=\"{}\" y=\"{}\" {geo}", n2(ch.left), n2(ch.top));
         let _ = write!(self.body, "<rect {at} fill=\"url(#{gid})\"/>");
         let _ = write!(self.body, "<path d=\"{}\" fill=\"none\" stroke=\"{}\"{} stroke-width=\".16\"/>",
-            chip_contact_lines(ch, self.l.portrait).to_svg(), rgb_hex(line), Self::attr("stroke-opacity", opacity(line)));
+            chip_contact_lines(ch, rotated).to_svg(), rgb_hex(line), Self::attr("stroke-opacity", opacity(line)));
         let _ = write!(self.body, "<rect {at} fill=\"none\" stroke=\"{}\"{} stroke-width=\".12\"/>", rgb_hex(line), Self::attr("stroke-opacity", opacity(line) * 0.55));
     }
 
@@ -826,8 +1039,9 @@ impl Svg<'_> {
         let st = l.stripe;
         let g = if l.portrait { GLine { x1: st.left, y1: 0.0, x2: st.right(), y2: 0.0 } } else { GLine { x1: 0.0, y1: st.top, x2: 0.0, y2: st.bottom() } };
         let sg = self.linear(g, &[(0.0, STRIPE[0]), (0.55, STRIPE[1]), (1.0, STRIPE[2])]);
-        let _ = write!(self.body, "<rect {} fill=\"url(#{sg})\"/>", Self::bx(st, 0.0));
+        if !l.hides(HIDE_STRIPE) { let _ = write!(self.body, "<rect {} fill=\"url(#{sg})\"/>", Self::bx(st, 0.0)); }
         let (sp, cbx) = (l.signature_panel, l.cvv_box);
+        if l.hides(HIDE_SIGNATURE) { if !l.hides(HIDE_CVV) && !l.cvv_plain { let _ = write!(self.body, "<rect {} fill=\"#fff\"/>", Self::bx(cbx, 0.4)); } return; }
         let _ = write!(self.body, "<rect {} fill=\"{}\"/>", Self::bx(sp, 0.4), rgb_hex(SIGNATURE_PANEL));
         let hatch = self.id();
         // Quadratische Kachel mit 45°-Diagonale „/“ und den Eckstücken der Nachbarlinien: ergibt durchgehende Schraffur.
@@ -835,13 +1049,31 @@ impl Svg<'_> {
         let _ = write!(self.defs, "<pattern id=\"{hatch}\" patternUnits=\"userSpaceOnUse\" width=\"{0}\" height=\"{0}\" x=\"{1}\" y=\"{2}\"><path d=\"M0 {0}L{0} 0M-{3} {3}L{3} -{3}M{4} {5}L{5} {4}\" stroke=\"{6}\" stroke-width=\".32\"/></pattern>",
             n2(s), n2(sp.left), n2(sp.top), n2(e), n2(s - e), n2(s + e), rgb_hex(SIGNATURE_HATCH));
         let _ = write!(self.body, "<rect {} fill=\"url(#{hatch})\"/>", Self::bx(sp, 0.4));
-        let _ = write!(self.body, "<rect {} fill=\"#fff\"/>", Self::bx(cbx, 0.4));
+        if !l.hides(HIDE_CVV) && !l.cvv_plain { let _ = write!(self.body, "<rect {} fill=\"#fff\"/>", Self::bx(cbx, 0.4)); }
     }
 
     fn text(&mut self, r: &Run) {
         if r.text.is_empty() { return; }
+        if r.rot != 0.0 { let _ = write!(self.body, "<g transform=\"rotate({} {} {})\">", n2(r.rot), n2(r.x), n2(r.baseline)); }
+        if let Some((c, pad, rx)) = r.boxc {
+            let n = r.text.chars().count() as f64;
+            let w = n * 0.6 * r.size + (n - 1.0).max(0.0) * r.ls;
+            let left = match r.align { Align::Left => r.x, Align::Right => r.x - w, Align::Center => r.x - w / 2.0 };
+            let _ = write!(self.body, "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"{}\" fill=\"{}\"{}/>",
+                n2(left - pad), n2(r.baseline - r.size * 0.78 - pad), n2(w + 2.0 * pad), n2(r.size * 0.98 + 2.0 * pad), n2(rx), rgb_hex(c), Self::attr("fill-opacity", opacity(c)));
+            if let Some((sc, sw)) = r.box_stroke {
+                let _ = write!(self.body, "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"{}\" fill=\"none\" stroke=\"{}\" stroke-width=\"{}\"/>",
+                    n2(left - pad), n2(r.baseline - r.size * 0.78 - pad), n2(w + 2.0 * pad), n2(r.size * 0.98 + 2.0 * pad), n2(rx), rgb_hex(sc), n3(sw));
+            }
+        }
+        self.text_inner(r);
+        if r.rot != 0.0 { self.body.push_str("</g>"); }
+    }
+
+    fn text_inner(&mut self, r: &Run) {
         let glyphs = r.text.chars().count();
-        let fam = if r.mono { "Kredit" } else { "Manrope" };
+        // Monotext: geprägt in „Kredit“, gedruckt in „DejaVu Sans Mono“ (schlichte Schreibmaschinenschrift wie auf echten Karten).
+        let fam = if r.mono { if r.emboss { "Kredit" } else { "DejaVu Sans Mono" } } else { "Manrope" };
         let mut b = format!("<text x=\"{}\" y=\"{}\" font-family=\"{fam}\" font-size=\"{}\"", n2(r.x), n2(r.baseline), n2(r.size));
         if r.weight != 400 { let _ = write!(b, " font-weight=\"{}\"", r.weight); }
         // Manrope hat keinen Kursivschnitt; Flutter neigt synthetisch, also hier per Scherung um den Ankerpunkt.
@@ -860,8 +1092,22 @@ impl Svg<'_> {
         let c = r.color.unwrap_or(self.d.text_color);
         let a = opacity(c) * r.opacity;
         if r.emboss {
+            // Prägung nach Fotos echter Karten: schlanke Striche (mit Kanten etwa 1/7 der Ziffernhöhe) mit runden Enden wie
+            // beim Prägestempel, darauf Glanzfolie, ein schmaler, harter Schatten unten rechts und eine feine
+            // Lichtkante oben links. Grundlage ist die Mittellinie aus „Kredit Front“, mit fester Strichbreite nachgezogen.
             self.ensure_emboss_defs();
-            let _ = write!(b, " fill=\"url(#t)\" filter=\"url(#e)\"{}", Self::attr("fill-opacity", a));
+            let f = self.emboss_filter(r.size);
+            b = b.replace("font-family=\"Kredit\"", "font-family=\"Kredit Front, Kredit\"");
+            let sw = 0.045 * r.size;
+            let ridge = b.clone();
+            let _ = write!(b, " fill=\"url(#t)\" stroke=\"url(#t)\" stroke-width=\"{}\" stroke-linecap=\"round\" stroke-linejoin=\"round\" filter=\"url(#{f})\"{}>{}</text>",
+                n3(sw), Self::attr("opacity", a), esc(&r.text));
+            // Glanzgrat auf der Wölbung
+            let hi = tipping_colors(c)[0];
+            let _ = write!(b, "{ridge} transform=\"translate({} {})\" fill=\"{}\"{}>{}</text>",
+                n3(-0.008 * r.size), n3(-0.01 * r.size), rgb_hex(mix(hi, 0xFFFFFFFF, 0.6)), Self::attr("fill-opacity", a * 0.5), esc(&r.text));
+            self.body.push_str(&b);
+            return;
         } else {
             let _ = write!(b, " fill=\"{}\"{}", rgb_hex(c), Self::attr("fill-opacity", a));
         }
@@ -874,29 +1120,57 @@ impl Svg<'_> {
         self.emboss_defs = true;
         let tip = tipping_colors(self.d.text_color);
         self.defs.push_str("<linearGradient id=\"t\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">");
-        for (i, c) in tip.iter().enumerate() {
-            let _ = write!(self.defs, "<stop offset=\"{}\" stop-color=\"{}\"/>", n2([0.0, 0.5, 1.0][i]), rgb_hex(*c));
+        // Folie glänzend: hell oben, Glanzkante, dunkler Mittelteil, Rückstrahlung unten
+        let stops = [(0.0, mix(tip[0], 0xFFFFFFFF, 0.5)), (0.34, tip[1]), (0.5, tip[2]), (0.62, tip[0]), (1.0, tip[1])];
+        for (o, c) in stops {
+            let _ = write!(self.defs, "<stop offset=\"{}\" stop-color=\"{}\"/>", n2(o), rgb_hex(c));
         }
         self.defs.push_str("</linearGradient>");
-        let _ = write!(self.defs, "<filter id=\"e\" x=\"-.05\" y=\"-.3\" width=\"1.1\" height=\"1.6\"><feOffset in=\"SourceAlpha\" dx=\"{}\" dy=\"{}\"/><feGaussianBlur stdDeviation=\"{}\"/><feColorMatrix values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 {} 0\" result=\"s\"/><feOffset in=\"SourceAlpha\" dx=\"{}\" dy=\"{}\"/><feColorMatrix values=\"0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 {} 0\" result=\"l\"/><feMerge><feMergeNode in=\"s\"/><feMergeNode in=\"l\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter>",
-            n3(0.11), n3(0.13), n3(0.05), n3(0.55), n3(-0.07), n3(-0.07), n3(0.45));
+    }
+
+    /// Schatten und Lichtkante der Prägung, passend zur Schriftgröße (scharf, nicht verwischt).
+    fn emboss_filter(&mut self, size: f64) -> String {
+        let id = format!("e{}", (size * 100.0).round() as i64);
+        if !self.defs.contains(&format!("id=\"{id}\"")) {
+            let _ = write!(self.defs, "<filter id=\"{id}\" x=\"-.05\" y=\"-.3\" width=\"1.1\" height=\"1.6\"><feOffset in=\"SourceAlpha\" dx=\"{}\" dy=\"{}\"/><feGaussianBlur stdDeviation=\"{}\"/><feColorMatrix values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .75 0\" result=\"s\"/><feOffset in=\"SourceAlpha\" dx=\"{}\" dy=\"{}\"/><feColorMatrix values=\"0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0\" result=\"l\"/><feMerge><feMergeNode in=\"s\"/><feMergeNode in=\"l\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter>",
+                n3(0.035 * size), n3(0.042 * size), n3(0.006 * size), n3(-0.018 * size), n3(-0.022 * size));
+        }
+        id
     }
 
     fn logo(&mut self, path: &str, b: MmRect, align: Align) { self.logo_tinted(path, b, align, None); }
 
-    /// Logo, auf Wunsch einfarbig: Jede deckende Fläche bekommt die Farbe `tint` (Form bleibt, Farben verschwinden).
+    /// Logo, auf Wunsch einfarbig (Farbe auf die Deckkraft des Logos gelegt, mit leichtem Prägeschatten).
     fn logo_tinted(&mut self, path: &str, b: MmRect, align: Align, tint: Option<u32>) {
+        self.logo_paint(path, b, align, tint, self.d.metallic_logos);
+    }
+
+    /// Wie `logo_tinted`, Metallglanz ausdrücklich an oder aus.
+    fn logo_paint(&mut self, path: &str, b: MmRect, align: Align, tint: Option<u32>, metal: bool) {
         let par = match align { Align::Left => "xMinYMid", Align::Center => "xMidYMid", Align::Right => "xMaxYMid" };
+        let href = esc(&path.replace('\\', "/"));
+        if tint.is_some() && metal {
+            // Silbrig-metallisch: Logo als Maske, darunter ein Metallverlauf mit Glanzstreifen und leichtem Schatten.
+            let stops = [(0.0, 0xFFFFFFFF), (0.28, 0xFFEEF1F4), (0.46, 0xFF9AA5B0), (0.54, 0xFFD3D9DF), (0.68, 0xFFFFFFFF), (0.86, 0xFFC9D0D7), (1.0, 0xFFA3ADB7)];
+            let g = self.linear(gradient_line(115.0, b.left, b.top, b.width, b.height), &stops);
+            let (m, w, f) = (self.id(), self.id(), self.id());
+            let _ = write!(self.defs, "<filter id=\"{w}\" color-interpolation-filters=\"sRGB\"><feColorMatrix values=\"0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0\"/></filter><mask id=\"{m}\" maskUnits=\"userSpaceOnUse\" x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\"><image x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" preserveAspectRatio=\"{par} meet\" href=\"{href}\" filter=\"url(#{w})\"/></mask><filter id=\"{f}\" x=\"-.05\" y=\"-.1\" width=\"1.1\" height=\"1.3\"><feOffset in=\"SourceAlpha\" dx=\".1\" dy=\".12\"/><feColorMatrix values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .3 0\" result=\"s\"/><feMerge><feMergeNode in=\"s\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter>",
+                n2(b.left - 1.0), n2(b.top - 1.0), n2(b.width + 2.0), n2(b.height + 2.0), n2(b.left), n2(b.top), n2(b.width), n2(b.height));
+            let _ = write!(self.body, "<g filter=\"url(#{f})\"><rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" fill=\"url(#{g})\" mask=\"url(#{m})\"/></g>",
+                n2(b.left), n2(b.top), n2(b.width), n2(b.height));
+            return;
+        }
         let filter = match tint {
             Some(c) => {
-                let _ = write!(self.body, "<filter id=\"logotint\" x=\"0\" y=\"0\" width=\"1\" height=\"1\" color-interpolation-filters=\"sRGB\"><feFlood flood-color=\"#{:06X}\" flood-opacity=\"{}\"/><feComposite in2=\"SourceAlpha\" operator=\"in\"/></filter>",
-                    c & 0xFFFFFF, n2(((c >> 24) & 0xFF) as f64 / 255.0));
-                " filter=\"url(#logotint)\""
+                let id = self.id();
+                let _ = write!(self.defs, "<filter id=\"{id}\" x=\"-.05\" y=\"-.1\" width=\"1.1\" height=\"1.3\" color-interpolation-filters=\"sRGB\"><feFlood flood-color=\"{}\"{}/><feComposite in2=\"SourceAlpha\" operator=\"in\" result=\"t\"/><feOffset in=\"SourceAlpha\" dx=\".1\" dy=\".12\"/><feColorMatrix values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .3 0\" result=\"s\"/><feMerge><feMergeNode in=\"s\"/><feMergeNode in=\"t\"/></feMerge></filter>",
+                    rgb_hex(c), Self::attr("flood-opacity", opacity(c)));
+                format!(" filter=\"url(#{id})\"")
             }
-            None => "",
+            None => String::new(),
         };
-        let _ = write!(self.body, "<image x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" preserveAspectRatio=\"{par} meet\"{filter} href=\"{}\"/>",
-            n2(b.left), n2(b.top), n2(b.width), n2(b.height), esc(&path.replace('\\', "/")));
+        let _ = write!(self.body, "<image x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" preserveAspectRatio=\"{par} meet\" href=\"{href}\"{filter}/>",
+            n2(b.left), n2(b.top), n2(b.width), n2(b.height));
     }
 }
 
@@ -904,10 +1178,11 @@ impl Svg<'_> {
 /// Welches Feld liegt an der angetippten Stelle? fx, fy: Anteil der Kartenbreite/-höhe (0…1).
 /// Liefert den Eintragsschlüssel („Card Number“, „Cardholder“, „Expiry“, „Valid From“, „CVV“) oder None (= umdrehen).
 pub fn field_at(d: &CardDesign, face: &Face, back: bool, style: Option<TextStyleKind>, fx: f64, fy: f64) -> Option<&'static str> {
-    let l = Layout::of(d);
+    let l = Layout::side(d, back);
     let embossed = style.unwrap_or(d.text_style) == TextStyleKind::Embossed;
     let mut p = Planner { d, f: face, embossed, l, runs: vec![] };
-    if back { p.back(false); } else { p.front(false, false); }
+    if is_special(d, back) { special_runs(&mut p, back, true); }
+    else if back { p.back(false); } else { p.front(false, false); }
     let (x, y) = (fx * l.width, fy * l.height);
     const PAD: f64 = 1.6;
     let mut zones: Vec<(&'static str, MmRect)> = p.runs.iter().filter_map(|r| {
@@ -919,7 +1194,7 @@ pub fn field_at(d: &CardDesign, face: &Face, back: bool, style: Option<TextStyle
         let left = match r.align { Align::Left => r.x, Align::Right => r.x - w, Align::Center => r.x - w / 2.0 };
         Some((key, MmRect::new(left - PAD, r.baseline - r.size * 0.8 - PAD, w + 2.0 * PAD, r.size * 1.05 + 2.0 * PAD)))
     }).collect();
-    if back && has(&face.cvv) { let c = l.cvv_box; zones.push(("CVV", MmRect::new(c.left - PAD, c.top - 2.5, c.width + 2.0 * PAD, c.height + 2.5 + PAD))); }
+    if back && has(&face.cvv) && !is_special(d, back) { let c = l.cvv_box; zones.push(("CVV", MmRect::new(c.left - PAD, c.top - 2.5, c.width + 2.0 * PAD, c.height + 2.5 + PAD))); }
     zones.iter().filter(|(_, r)| x >= r.left && x <= r.right() && y >= r.top && y <= r.bottom())
         .min_by(|a, b| {
             let d = |r: &MmRect| (r.cx() - x).powi(2) + (r.cy() - y).powi(2);
@@ -928,9 +1203,10 @@ pub fn field_at(d: &CardDesign, face: &Face, back: bool, style: Option<TextStyle
 }
 
 pub fn design_to_svg(d: &CardDesign, face: &Face, back: bool, style: Option<TextStyleKind>, logos: &Logos, background: Option<&str>) -> String {
-    let l = Layout::of(d);
+    let l = Layout::side(d, back);
     let embossed = style.unwrap_or(d.text_style) == TextStyleKind::Embossed;
     let mut s = Svg { d, face, back, embossed, l, defs: String::new(), body: String::new(), n: 0, emboss_defs: false };
+    let special = is_special(d, back);
     s.body.push_str("<g clip-path=\"url(#c)\">");
     if let Some(bg) = background {
         let _ = write!(s.body, "<image {} preserveAspectRatio=\"xMidYMid slice\" href=\"{}\"/>", s.full(), esc(bg));
@@ -948,36 +1224,465 @@ pub fn design_to_svg(d: &CardDesign, face: &Face, back: bool, style: Option<Text
         s.rect(&format!("fill=\"url(#{id})\""), p.opacity * opacity(p.color));
     }
     s.finish();
-    if back {
+    if special {
+        special_graphics(&mut s, back, logos);
+    } else if back {
         s.back_furniture();
     } else {
-        if d.chip != ChipKind::None { s.chip(); }
-        if d.contactless {
+        if let Some(m) = &logos.motif {
+            // Hausmotiv (z. B. großes „C“ oder „S“), als SVG über die ganze Seite oder in das place-Feld „motif“
+            let b = l.motif.unwrap_or(MmRect::new(0.0, 0.0, l.width, l.height));
+            s.logo(m, b, Align::Center);
+        }
+        if d.chip != ChipKind::None && !l.hides(HIDE_CHIP) { s.chip(); }
+        if d.contactless && !l.hides(HIDE_CONTACTLESS) {
             let _ = write!(s.body, "<path d=\"{}\" fill=\"none\" stroke=\"{}\"{} stroke-width=\"{}\" stroke-linecap=\"round\"/>",
-                contactless_arcs(l.cl_cx, l.cl_cy, l.cl_h).to_svg(), rgb_hex(d.text_color), Svg::attr("stroke-opacity", opacity(d.text_color) * 0.9), n2(CONTACTLESS_STROKE));
+                contactless_arcs(l.cl_cx, l.cl_cy, l.cl_h).to_svg(), rgb_hex(l.cl_color.unwrap_or(d.text_color)), Svg::attr("stroke-opacity", opacity(l.cl_color.unwrap_or(d.text_color)) * 0.9), n2(CONTACTLESS_STROKE));
         }
     }
-    let inset = EDGE_WIDTH / 2.0;
-    let _ = write!(s.body, "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"{}\" fill=\"none\" stroke=\"#fff\"{} stroke-width=\"{}\"/>",
-        n2(inset), n2(inset), n2(l.width - 2.0 * inset), n2(l.height - 2.0 * inset), n2(CORNER_MM - inset), Svg::attr("stroke-opacity", opacity(EDGE_HIGHLIGHT)), n2(EDGE_WIDTH));
+    let outline = card_outline(d, back, &l);
+    if let Some(a) = d.accent.filter(|_| kind(d, back) == LayoutKind::Stacked) {
+        // Farbiger Kartenkern, an der Kante sichtbar (z. B. rot bei der Hanseatic Bank).
+        let _ = write!(s.body, "<path d=\"{outline}\" fill=\"none\" stroke=\"{}\" stroke-opacity=\".85\" stroke-width=\".4\"/>", rgb_hex(a));
+    }
+    let _ = write!(s.body, "<path d=\"{outline}\" fill=\"none\" stroke=\"#fff\"{} stroke-width=\"{}\"/>",
+        Svg::attr("stroke-opacity", opacity(EDGE_HIGHLIGHT)), n2(EDGE_WIDTH * 2.0));
 
     let mut p = Planner { d, f: face, embossed, l, runs: vec![] };
-    if back { p.back(logos.network.is_none()); } else { p.front(logos.bank.is_none(), logos.network.is_none()); }
+    if special { special_runs(&mut p, back, logos.network.is_none()); }
+    else if back { p.back(logos.network.is_none()); } else { p.front(logos.bank.is_none(), logos.network.is_none()); }
+    p.extra_texts(back);
+    p.place_iban(back);
     for r in &p.runs { s.text(r); }
 
     let data_front = l.shows_holder_on_front(d.number_placement);
-    if !back {
-        if let Some(b) = &logos.bank { s.logo_tinted(b, l.logo_box(d.bank_logo_position, data_front), Layout::logo_align(d.bank_logo_position), d.bank_logo_tint); }
-        if let Some(n) = &logos.network { s.logo(n, l.network_logo_box, Align::Right); }
-    } else if let Some(n) = &logos.network {
-        s.logo(n, MmRect::new(l.text_right - 12.0, l.back_footer_baseline - 4.6, 12.0, 6.0), Align::Right);
+    if special {
+        special_logos(&mut s, back, logos);
+    } else if !back {
+        if let Some(b) = logos.bank.as_ref().filter(|_| !l.hides(HIDE_LOGO)) {
+            s.logo_tinted(b, l.logo.unwrap_or(l.logo_box(d.bank_logo_position, data_front)), Layout::logo_align(d.bank_logo_position), d.logo_tint);
+        }
+        if let Some(n) = logos.network.as_ref().filter(|_| !l.hides(HIDE_NETWORK)) { s.logo_tinted(n, l.network_logo_box, Align::Right, d.network_tint); }
+    } else {
+        // Rückseite: Bank- und Netzlogo nur, wenn place.back sie setzt bzw. Netz an fester Stelle unten rechts.
+        if let Some(r) = l.logo.filter(|_| !l.hides(HIDE_LOGO)) {
+            if let Some(b) = logos.bank.as_ref() { s.logo_tinted(b, r, Align::Left, d.logo_tint); }
+        }
+        if let Some(n) = logos.network.as_ref().filter(|_| !l.hides(HIDE_NETWORK)) {
+            let r = pl_rect(d, true, "network").unwrap_or(MmRect::new(l.text_right - 12.0, l.back_footer_baseline - 4.6, 12.0, 6.0));
+            s.logo_tinted(n, r, Align::Right, d.network_tint);
+        }
     }
     s.body.push_str("</g>");
 
     let _ = s.back;
     let _ = s.face;
-    format!("<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"{w}\" height=\"{h}\" viewBox=\"0 0 {w} {h}\"><defs><clipPath id=\"c\"><rect width=\"{w}\" height=\"{h}\" rx=\"{}\"/></clipPath>{}</defs>{}</svg>",
-        n2(CORNER_MM), s.defs, s.body, w = n2(l.width), h = n2(l.height))
+    format!("<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"{w}\" height=\"{h}\" viewBox=\"0 0 {w} {h}\"><defs><clipPath id=\"c\"><path d=\"{outline}\"/></clipPath>{}</defs>{}</svg>",
+        s.defs, s.body, w = n2(l.width), h = n2(l.height))
+}
+
+
+// ---- Mustertypen (Hochformat mit Kerbe, Chip unten, Nummernblöcke, großes Logo) -----------------
+
+/// Zeichnen die Mustertypen diese Seite selbst? (großes Logo: nur vorn, hinten klassisch quer)
+/// Mustertyp der Seite (die Rückseite kann einen eigenen haben).
+fn kind(d: &CardDesign, back: bool) -> LayoutKind { if back { d.back_layout.unwrap_or(d.layout) } else { d.layout } }
+
+fn is_special(d: &CardDesign, back: bool) -> bool {
+    match kind(d, back) {
+        LayoutKind::Classic => false,
+        LayoutKind::BigLogo => !back,
+        _ => true,
+    }
+}
+
+/// Lage der Randkerbe: Kante (t, r, b, l) und Mitte in mm entlang der Kante (oben/unten von links, seitlich von oben).
+/// place.<seite>.notchAt ["top"|"bottom"|"left"|"right", Position] oder "none"; fehlt sie hinten, gilt die vordere gespiegelt;
+/// ohne Angabe beim Mustertyp „Kerbe“ oben bei 39,6 mm.
+fn notch_spec(d: &CardDesign, back: bool, l: &Layout) -> Option<(char, f64)> {
+    // eigene Angabe der Seite geht vor; sonst die der Vorderseite, hinten gespiegelt
+    let own = d.place.as_ref().and_then(|p| p.get(if back { "back" } else { "front" })).and_then(|f| f.get("notchAt"));
+    let mirror = back && own.is_none();
+    let v = own.or_else(|| d.place.as_ref().and_then(|p| p.get("front")).and_then(|f| f.get("notchAt")));
+    let (e, pos) = match v {
+        Some(serde_json::Value::Array(a)) => {
+            let e = match a.first().and_then(|x| x.as_str())? { "top" => 't', "bottom" => 'b', "left" => 'l', "right" => 'r', _ => return None };
+            (e, a.get(1).and_then(|x| x.as_f64())?)
+        }
+        Some(_) => return None,
+        None if d.layout == LayoutKind::Notch && l.portrait => ('t', 39.6),
+        None => return None,
+    };
+    // Rückseite: waagerecht gespiegelt
+    Some(if !mirror { (e, pos) } else { match e { 't' | 'b' => (e, l.width - pos), 'l' => ('r', pos), _ => ('l', pos) } })
+}
+
+/// Kartenumriss mit abgerundeten Ecken, auf Wunsch mit Aussparung an einer Kante (siehe notch_spec).
+/// Maße nach der ING-Karte: 14,6 mm breit, 2,6 mm tief.
+fn card_outline(d: &CardDesign, back: bool, l: &Layout) -> String {
+    let (w, h, r) = (l.width, l.height, CORNER_MM);
+    let (hw, dp) = (7.3, 2.6);
+    let nt = notch_spec(d, back, l);
+    let at = |e: char| nt.filter(|n| n.0 == e).map(|n| n.1);
+    let k = r * 0.4477;
+    let mut p = format!("M{} 0", n2(r));
+    if let Some(c) = at('t') {
+        let _ = write!(p, "H{}C{} 0 {} {} {} {}C{} {} {} 0 {} 0", n2(c - hw), n2(c - hw + 2.8), n2(c - 4.0), n2(dp), n2(c), n2(dp),
+            n2(c + 4.0), n2(dp), n2(c + hw - 2.8), n2(c + hw));
+    }
+    let _ = write!(p, "H{}C{} 0 {w} {} {w} {r}", n2(w - r), n2(w - k), n2(k), w = n2(w), r = n2(r));
+    if let Some(c) = at('r') {
+        let _ = write!(p, "V{}C{w} {} {} {} {} {}C{} {} {w} {} {w} {}", n2(c - hw), n2(c - hw + 2.8), n2(w - dp), n2(c - 4.0), n2(w - dp), n2(c),
+            n2(w - dp), n2(c + 4.0), n2(c + hw - 2.8), n2(c + hw), w = n2(w));
+    }
+    let _ = write!(p, "V{}C{w} {} {} {h} {} {h}", n2(h - r), n2(h - k), n2(w - k), n2(w - r), w = n2(w), h = n2(h));
+    if let Some(c) = at('b') {
+        let _ = write!(p, "H{}C{} {h} {} {} {} {}C{} {} {} {h} {} {h}", n2(c + hw), n2(c + hw - 2.8), n2(c + 4.0), n2(h - dp), n2(c), n2(h - dp),
+            n2(c - 4.0), n2(h - dp), n2(c - hw + 2.8), n2(c - hw), h = n2(h));
+    }
+    let _ = write!(p, "H{r}C{} {h} 0 {} 0 {}", n2(k), n2(h - k), n2(h - r), h = n2(h), r = n2(r));
+    if let Some(c) = at('l') {
+        let _ = write!(p, "V{}C0 {} {} {} {} {}C{} {} 0 {} 0 {}", n2(c + hw), n2(c + hw - 2.8), n2(dp), n2(c + 4.0), n2(dp), n2(c),
+            n2(dp), n2(c - 4.0), n2(c - hw + 2.8), n2(c - hw));
+    }
+    let _ = write!(p, "V{r}C0 {} {} 0 {r} 0Z", n2(k), n2(k), r = n2(r));
+    p
+}
+
+fn holo_patch(s: &mut Svg, b: MmRect, logos: &Logos) {
+    if let Some(dv) = &logos.dove { s.logo(dv, b, Align::Center); return; }
+    let stops = [(0.0, 0xFFE9E4F5), (0.3, 0xFFC9E7F2), (0.55, 0xFFF4F1D8), (0.8, 0xFFD9D2EE), (1.0, 0xFFBFC6CF)];
+    let id = s.linear(gradient_line(125.0, b.left, b.top, b.width, b.height), &stops);
+    // Hologramm-Taube (Visa): Umriss im Feld 10 × 10, eingepasst in b, schillernd gefüllt.
+    let k = b.width.min(b.height) / 10.0;
+    let _ = write!(s.body, "<path transform=\"translate({} {}) scale({})\" d=\"M1.2 6.4C2.6 5.2 4.2 5 5.4 5.6C5.2 3.4 6.4 1.2 9.2 0C8.4 1.8 8.2 3.6 8.6 5.4C9.4 5.8 10 6.6 10 7.2C8.8 6.9 7.9 7.2 7.2 8C6 9.4 4 9.8 2.4 9.2C3.4 8.8 4.2 8.2 4.6 7.4C3.4 7.2 2.2 6.9 1.2 6.4Z\" fill=\"url(#{id})\" stroke=\"#fff\" stroke-opacity=\".7\" stroke-width=\"{}\"/>",
+        n2(b.left), n2(b.top), n3(k), n3(0.12 / k));
+}
+
+fn magstripe_v(s: &mut Svg, x: f64) {
+    let h = s.l.height;
+    let sg = s.linear(GLine { x1: x, y1: 0.0, x2: x + 10.28, y2: 0.0 }, &[(0.0, STRIPE[0]), (0.55, STRIPE[1]), (1.0, STRIPE[2])]);
+    let _ = write!(s.body, "<rect x=\"{}\" y=\"0\" width=\"10.28\" height=\"{}\" fill=\"url(#{sg})\"/>", n2(x), n2(h));
+}
+
+fn signature_panel_at(s: &mut Svg, b: MmRect) {
+    let _ = write!(s.body, "<rect {} fill=\"{}\"/>", Svg::bx(b, 0.4), rgb_hex(SIGNATURE_PANEL));
+}
+
+/// Hanseatic-Globus (nach den Kartenfotos): Ring als fast gleich breites Band (oben etwas schmaler), Längsellipse als Sichel
+/// (links dick, rechts dünn), Mittelstrich und drei
+/// Breitenlinien, nach rechts geneigt. Auf dunklen Karten Glanzschicht in Kartenfarbe, sonst eingeprägt.
+fn globe(s: &mut Svg, cx: f64, cy: f64, r: f64) {
+    let base = average_color(&s.d.base);
+    let dark = luminance(base) < 0.3;
+    let circle = |x: f64, y: f64, rr: f64| format!("M{} {}a{rr} {rr} 0 1 0 {} 0a{rr} {rr} 0 1 0 -{} 0Z", n2(x - rr), n2(y), n2(2.0 * rr), n2(2.0 * rr), rr = n2(rr));
+    let crescent = format!("{}{}", circle(cx, cy, r), circle(cx - 0.005 * r, cy - 0.012 * r, 0.915 * r));
+    let ellipse = |x: f64, rx: f64, ry: f64| format!("M{} {}a{rx} {ry} 0 1 0 {} 0a{rx} {ry} 0 1 0 -{} 0Z", n2(x - rx), n2(cy), n2(2.0 * rx), n2(2.0 * rx), rx = n2(rx), ry = n2(ry));
+    let meridian = format!("{}{}", ellipse(cx, 0.44 * r, 0.93 * r), ellipse(cx + 0.02 * r, 0.385 * r, 0.89 * r));
+    let lat = |y: f64, a: f64, b: f64| format!("M{} {}H{}", n2(cx + a * r), n2(cy + y * r), n2(cx + b * r));
+    let lines = format!("M{} {}V{}{}{}{}", n2(cx), n2(cy - 0.8 * r), n2(cy + 0.8 * r), lat(-0.52, -0.63, 0.72), lat(0.0, -0.82, 0.87), lat(0.53, -0.67, 0.68));
+    let geom = |dx: f64, dy: f64, paint: &str, sw: f64, op: f64| format!(
+        "<g transform=\"translate({} {})\" opacity=\"{}\"><path d=\"{crescent}\" fill=\"{paint}\" fill-rule=\"evenodd\"/><g transform=\"rotate(21 {} {})\"><path d=\"{meridian}\" fill=\"{paint}\" fill-rule=\"evenodd\"/><path d=\"{lines}\" fill=\"none\" stroke=\"{paint}\" stroke-width=\"{}\"/></g></g>",
+        n3(dx), n3(dy), n2(op), n2(cx), n2(cy), n3(sw));
+    let draw = |s: &mut Svg, dx: f64, dy: f64, paint: &str, sw: f64, op: f64| s.body.push_str(&geom(dx, dy, paint, sw, op));
+    if dark {
+        // Glanzschicht: dieselbe Farbe, glänzend aufgehellt, mit weichem Schatten
+        let g = s.linear(gradient_line(125.0, cx - r, cy - r, 2.0 * r, 2.0 * r),
+            &[(0.0, lighten(base, 0.30)), (0.40, lighten(base, 0.12)), (0.75, lighten(base, 0.03)), (1.0, lighten(base, 0.10))]);
+        draw(s, 0.12, 0.14, &rgb_hex(darken(base, 0.5)), 0.055 * r, 0.6);
+        draw(s, 0.0, 0.0, &format!("url(#{g})"), 0.055 * r, 1.0);
+    } else {
+        // eingeprägte Rillen (wie auf der GoldCard): nur die Kanten sind zu sehen, innen bleibt die Kartenfarbe.
+        // Oben links liegt die Rillenwand im Schatten, unten rechts im Licht.
+        let (w, h) = (s.l.width, s.l.height);
+        for (dx, dy, c, op) in [(0.16, 0.18, darken(base, 0.35), 0.85), (-0.14, -0.16, lighten(base, 0.55), 0.95)] {
+            let m = s.id();
+            let _ = write!(s.defs, "<mask id=\"{m}\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"{}\" height=\"{}\"><rect width=\"{}\" height=\"{}\" fill=\"#fff\"/>{}</mask>",
+                n2(w), n2(h), n2(w), n2(h), geom(dx, dy, "#000", 0.06 * r, 1.0));
+            let _ = write!(s.body, "<g mask=\"url(#{m})\">{}</g>", geom(0.0, 0.0, &rgb_hex(c), 0.06 * r, op));
+        }
+    }
+}
+
+/// Feine, leicht geneigte Querlinien über die ganze Karte (DKB). Ausgespart bleiben das Logofeld, ein Rand um das
+/// Netzlogo, das Feld um „Debit“ und das kleine Logo unten links.
+fn stripes(s: &mut Svg, logos: &Logos) {
+    let (w, h) = (s.l.width, s.l.height);
+    let mut d = String::new();
+    let mut y = -3.0;
+    while y < h + 3.0 { let _ = write!(d, "M-1 {}L{} {}", n2(y), n2(w + 1.0), n2(y - 1.6)); y += 0.8; }
+    let (m, f) = (s.id(), s.id());
+    let _ = write!(s.defs, "<filter id=\"{f}\" x=\"-.1\" y=\"-.3\" width=\"1.2\" height=\"1.6\"><feColorMatrix values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9 0\"/><feMorphology operator=\"dilate\" radius=\".55\"/></filter><mask id=\"{m}\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"{}\" height=\"{}\"><rect width=\"{}\" height=\"{}\" fill=\"#fff\"/>",
+        n2(w), n2(h), n2(w), n2(h));
+    if s.d.bank_logo_position == LogoPosition::Center {
+        s.defs.push_str("<rect x=\"14\" y=\"29.3\" width=\"25.98\" height=\"16.8\" rx=\"1.6\"/><rect x=\"1.5\" y=\"75.4\" width=\"4.2\" height=\"8.4\" rx=\"1.2\"/><rect x=\"43.4\" y=\"80.0\" width=\"8.8\" height=\"3.9\" rx=\"1.1\"/>");
+        if let Some(n) = &logos.network {
+            let _ = write!(s.defs, "<image x=\"31.6\" y=\"72.4\" width=\"19.4\" height=\"6.8\" preserveAspectRatio=\"xMaxYMid meet\" href=\"{}\" filter=\"url(#{f})\"/>", esc(&n.replace('\\', "/")));
+        }
+    }
+    s.defs.push_str("</mask>");
+    let _ = write!(s.body, "<g mask=\"url(#{m})\"><path d=\"{d}\" fill=\"none\" stroke=\"#003a6e\" stroke-opacity=\".2\" stroke-width=\".32\"/><path d=\"{d}\" transform=\"translate(0 .4)\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".09\" stroke-width=\".2\"/></g>");
+}
+
+/// Feld kleiner Ringe, nach oben ausblendend (BanBif).
+fn rings(s: &mut Svg) {
+    let (w, h) = (s.l.width, s.l.height);
+    let c = s.d.text_color;
+    let pid = s.id();
+    let _ = write!(s.defs, "<pattern id=\"{pid}\" patternUnits=\"userSpaceOnUse\" width=\"2.7\" height=\"2.7\"><circle cx=\"1.35\" cy=\"1.35\" r=\".72\" fill=\"none\" stroke=\"{}\" stroke-width=\".28\"/></pattern>", rgb_hex(c));
+    let gid = s.linear(GLine { x1: 0.0, y1: h * 0.3, x2: 0.0, y2: h }, &[(0.0, 0x00FFFFFF), (0.6, 0x99FFFFFF), (1.0, 0x55FFFFFF)]);
+    let mid = s.id();
+    let _ = write!(s.defs, "<mask id=\"{mid}\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"{}\" height=\"{}\"><rect width=\"{}\" height=\"{}\" fill=\"url(#{gid})\"/></mask>", n2(w), n2(h), n2(w), n2(h));
+    let _ = write!(s.body, "<rect width=\"{}\" height=\"{}\" fill=\"url(#{pid})\" mask=\"url(#{mid})\" opacity=\".35\"/>", n2(w), n2(h));
+}
+
+fn contactless_at(s: &mut Svg, cx: f64, cy: f64, h: f64) {
+    let c = s.d.text_color;
+    let _ = write!(s.body, "<path d=\"{}\" fill=\"none\" stroke=\"{}\"{} stroke-width=\"{}\" stroke-linecap=\"round\"/>",
+        contactless_arcs(cx, cy, h).to_svg(), rgb_hex(c), Svg::attr("stroke-opacity", opacity(c) * 0.9), n2(CONTACTLESS_STROKE * h / 7.0 * 1.25));
+}
+
+/// Wert aus place.<seite>.<key> als Zahlenliste (für die Mustertypen mit fester Lage).
+fn pl(d: &CardDesign, back: bool, key: &str) -> Option<Vec<f64>> {
+    let v: Vec<f64> = d.place.as_ref()?.get(if back { "back" } else { "front" })?.get(key)?.as_array()?.iter().filter_map(|x| x.as_f64()).collect();
+    (!v.is_empty()).then_some(v)
+}
+fn pl_rect(d: &CardDesign, back: bool, key: &str) -> Option<MmRect> {
+    pl(d, back, key).filter(|v| v.len() >= 4).map(|v| MmRect::new(v[0], v[1], v[2], v[3]))
+}
+
+/// Flächen, Chip, Streifen und Motive der Mustertypen.
+fn special_graphics(s: &mut Svg, back: bool, logos: &Logos) {
+    let d = s.d;
+    let w = s.l.width;
+    match (kind(d, back), back) {
+        (LayoutKind::Notch | LayoutKind::PortraitBottom, false) => {
+            if d.motif.as_deref() == Some("rings") { rings(s); }
+            if d.motif.as_deref() == Some("corner") || d.motif.as_deref() == Some("rings") {
+                // silberne Ecke unten links mit Tastdreieck (Ausrichtung beim Einstecken)
+                let id = s.linear(gradient_line(45.0, 0.0, 74.0, 10.0, 11.6), &[(0.0, 0xFFF4F6F8), (1.0, 0xFFB7BEC6)]);
+                let _ = write!(s.body, "<path d=\"M0 75.6C1.6 80.4 4.6 84 9.6 85.6H0Z\" fill=\"url(#{id})\"/><path d=\"M1.6 82.2h1.9l-.95 1.3z\" fill=\"{}\"/>", rgb_hex(darken(d.base.colors[0], 0.2)));
+            }
+            if kind(d, back) == LayoutKind::Notch {
+                if d.chip != ChipKind::None && !s.l.hides(HIDE_CHIP) {
+                    let r = pl_rect(d, back, "chip").unwrap_or(MmRect::new(18.3, 65.0, 8.7, 11.2));
+                    s.chip_at(r, r.height > r.width);
+                }
+                if d.contactless && !s.l.hides(HIDE_CONTACTLESS) {
+                    let c = pl(d, back, "contactless").filter(|v| v.len() >= 3).unwrap_or(vec![48.6, 10.9, 4.0]);
+                    contactless_at(s, c[0], c[1], c[2]);
+                }
+                if !s.l.hides(HIDE_CHEVRON) {
+                    // Tastwinkel unter dem Chip; place.chevron [x links, y oben, Breite] verschiebt und skaliert sie
+                    let n = pl(d, back, "chevron").filter(|v| v.len() >= 2).unwrap_or(vec![20.5, 78.6, 4.3]);
+                    let k = n.get(2).copied().unwrap_or(4.3) / 4.3;
+                    let _ = write!(s.body, "<path d=\"M{:.2} {:.2}L{:.2} {:.2}L{:.2} {:.2}\" fill=\"none\" stroke=\"{}\" stroke-width=\"{:.2}\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+                        n[0], n[1], n[0] + 2.15 * k, n[1] + 1.7 * k, n[0] + 4.3 * k, n[1], rgb_hex(d.text_color), 0.45 * k);
+                }
+            } else {
+                if d.chip != ChipKind::None { s.chip_at(MmRect::new(16.5, 63.0, 8.7, 11.2), true); }
+                if d.contactless { contactless_at(s, 47.6, 6.9, 5.0); }
+            }
+        }
+        (LayoutKind::Notch | LayoutKind::PortraitBottom, true) => {
+            magstripe_v(s, w - 5.54 - 10.28);
+            if s.face.network.as_deref().is_some_and(|n| n.to_lowercase().contains("visa")) { holo_patch(s, MmRect::new(4.3, 64.6, 7.6, 9.6), logos); }
+        }
+        (LayoutKind::Stacked, false) => {
+            if d.motif.as_deref() == Some("stripes") { stripes(s, logos); }
+            if d.chip != ChipKind::None { s.chip_at(MmRect::new(26.3, 9.6, 8.7, 11.1), true); }
+            if d.bank_logo_position == LogoPosition::Center {
+                // helles Feld hinter dem Banklogo
+                let _ = write!(s.body, "<rect x=\"14\" y=\"29.3\" width=\"25.98\" height=\"16.8\" rx=\"1.6\" fill=\"#fff\" fill-opacity=\".07\"/>");
+            } else if d.contactless { contactless_at(s, 39.9, 15.2, 5.0); }
+            if d.motif.as_deref() == Some("globe") { globe(s, 28.4, 47.4, 19.8); }
+            if d.bank_logo_position == LogoPosition::Center && d.contactless { contactless_at(s, 47.5, 15.2, 4.4); }
+        }
+        (LayoutKind::Stacked, true) => {
+            magstripe_v(s, 5.54);
+            if d.number_boxes && has(&s.face.number) {
+                let groups = s.face.display_number().map(|n| n.split(' ').count()).unwrap_or(4);
+                // Lesepfad (wie Hanseatic, easybank, Barclays, comdirect), nach dem Kartenfoto: rechts hinter dem Block
+                // von Oberkante bis knapp unter die Grundlinie, schräg nach links unten, links senkrecht bis zur
+                // Grundlinie der nächsten Reihe. Nach der letzten Reihe nichts mehr.
+                let (x0, x1, cap) = (19.1, 33.7, 3.4);
+                let mut path = String::new();
+                for i in 0..groups.saturating_sub(1) {
+                    let b = 21.0 + i as f64 * 6.6;
+                    let _ = write!(path, "M{} {}V{}L{} {}V{}", n2(x1), n2(b - cap), n2(b + 0.7), n2(x0), n2(b + 1.8), n2(b + 6.6));
+                }
+                let _ = write!(s.body, "<path d=\"{path}\" fill=\"none\" stroke=\"{}\" stroke-opacity=\".85\" stroke-width=\".15\" stroke-linejoin=\"round\"/>", rgb_hex(d.text_color));
+            }
+            if d.signature_panel { signature_panel_at(s, MmRect::new(19.5, 55.6, 29.5, 5.6)); }
+            if s.face.network.as_deref().is_some_and(|n| n.to_lowercase().contains("visa")) { holo_patch(s, MmRect::new(42.2, 70.6, 7.6, 9.0), logos); }
+        }
+        (LayoutKind::BigLogo, false) => {
+            if let Some(m) = &logos.motif { s.logo(m, MmRect::new(5.6, 22.5, 42.6, 35.2), Align::Center); }
+            else if let Some(b) = &logos.bank { s.logo_tinted(b, MmRect::new(6.0, 32.0, 42.0, 18.0), Align::Center, d.logo_tint); }
+            if d.chip != ChipKind::None { s.chip_at(MmRect::new(18.1, 64.2, 8.5, 11.3), true); }
+            if d.contactless { contactless_at(s, 36.4, 69.8, 4.6); }
+        }
+        _ => {}
+    }
+}
+
+/// Logos der Mustertypen (über dem Text).
+fn special_logos(s: &mut Svg, back: bool, logos: &Logos) {
+    let d = s.d;
+    let (bt, nt) = (d.logo_tint, d.network_tint);
+    match (kind(d, back), back) {
+        (LayoutKind::Notch, false) => {
+            let lr = pl_rect(d, back, "logo");
+            if s.l.hides(HIDE_LOGO) {}
+            else if let Some(k) = logos.short.as_ref() { s.logo_tinted(k, lr.unwrap_or(MmRect::new(4.2, 4.0, 15.0, 15.0)), Align::Left, bt); }
+            else if let Some(b) = logos.bank.as_ref() { s.logo_tinted(b, lr.unwrap_or(MmRect::new(4.2, 6.0, 30.0, 8.0)), Align::Left, bt); }
+            if let Some(n) = logos.network.as_ref().filter(|_| !s.l.hides(HIDE_NETWORK)) { s.logo_tinted(n, pl_rect(d, back, "network").unwrap_or(MmRect::new(30.4, 75.3, 19.4, 6.9)), Align::Right, nt); }
+        }
+        (LayoutKind::PortraitBottom, false) => {
+            if let Some(b) = logos.bank.as_ref() { s.logo_tinted(b, MmRect::new(4.0, 5.2, 27.2, 9.6), Align::Left, bt); }
+            if let Some(n) = logos.network.as_ref() { s.logo_tinted(n, MmRect::new(30.2, 72.0, 20.0, 6.6), Align::Right, nt); }
+        }
+        (LayoutKind::Notch | LayoutKind::PortraitBottom, true) => {
+            if let Some(b) = logos.bank.as_ref() { s.logo_tinted(b, MmRect::new(4.0, 6.4, 20.5, 5.8), Align::Left, bt); }
+        }
+        (LayoutKind::Stacked, false) => {
+            if d.bank_logo_position == LogoPosition::Center {
+                let src = logos.short.as_ref().or(logos.bank.as_ref());
+                if let Some(b) = src { s.logo_tinted(b, MmRect::new(16.6, 31.0, 20.8, 8.6), Align::Center, bt); }
+                if let Some(b) = src {
+                    // kleines Logo senkrecht am unteren linken Rand
+                    let mut body = std::mem::take(&mut s.body);
+                    body.push_str("<g transform=\"translate(2.0 82.4) rotate(-90)\">");
+                    s.body = String::new();
+                    s.logo_paint(b, MmRect::new(0.0, 0.0, 7.6, 2.4), Align::Left, bt, false);
+                    body.push_str(&s.body);
+                    body.push_str("</g>");
+                    s.body = body;
+                }
+                if let Some(n) = logos.network.as_ref() { s.logo_tinted(n, MmRect::new(31.6, 72.4, 19.4, 6.8), Align::Right, nt); }
+            } else {
+                if let Some(n) = logos.network.as_ref() { s.logo_tinted(n, MmRect::new(3.9, 3.6, 17.6, 5.2), Align::Left, nt); }
+                if let Some(b) = logos.bank.as_ref() { s.logo_tinted(b, MmRect::new(3.0, 72.6, 31.0, 10.0), Align::Left, bt); }
+            }
+        }
+        (LayoutKind::BigLogo, false) => {
+            if let Some(n) = logos.network.as_ref() { s.logo_tinted(n, MmRect::new(32.0, 3.6, 18.6, 6.0), Align::Right, nt); }
+        }
+        _ => {}
+    }
+}
+
+fn group4(raw: &str) -> String {
+    let t: String = raw.chars().filter(|c| !c.is_whitespace()).collect();
+    t.chars().collect::<Vec<_>>().chunks(4).map(|c| c.iter().collect::<String>()).collect::<Vec<_>>().join(" ")
+}
+
+/// Texte der Mustertypen.
+fn special_runs(p: &mut Planner, back: bool, with_network: bool) {
+    let (d, f) = (p.d, p.f);
+    let c = d.text_color;
+    let label = d.network_label.clone().filter(|s| !s.trim().is_empty());
+    match (kind(d, back), back) {
+        (LayoutKind::Notch, false) => {
+            if let Some(t) = label { let (x, y) = p.l.label_at.map(|l| (l.0, l.1)).unwrap_or((22.6, 11.7)); p.runs.push(Run::new(t, x, y, 3.0).w(600)); }
+            if let Some(h) = f.holder.clone().filter(|h| !h.trim().is_empty() && !p.l.hides(HIDE_HOLDER)) {
+                let (x, y) = p.l.holder_at.unwrap_or((4.2, 44.9));
+                p.runs.push(Run::new(h, x, y, p.l.holder_size.unwrap_or(3.1)).w(p.l.holder_weight.unwrap_or(600)).max(45.0).k("Cardholder"));
+            }
+            if with_network && !p.l.hides(HIDE_NETWORK) { p.wordmark(81.2, 1.0, 20.0); }
+        }
+        (LayoutKind::PortraitBottom, false) => {
+            if let Some(h) = f.holder.clone().filter(|h| !h.trim().is_empty()) {
+                p.runs.push(Run::new(h.to_uppercase(), 4.0, 56.9, 2.9).w(600).ls(0.25).max(45.0).k("Cardholder"));
+            }
+            if let Some(t) = label { p.runs.push(Run::new(t, 50.0, 81.9, 2.5).w(500).al(Align::Right)); }
+            if with_network { p.wordmark(78.0, 1.0, 20.0); }
+        }
+        (LayoutKind::Notch | LayoutKind::PortraitBottom, true) => {
+            let de = kind(d, back) == LayoutKind::Notch;
+            if let Some(n) = f.display_number() { p.runs.push(Run::new(n, 4.3, 40.9, 2.95).w(600).ls(0.05).max(31.8).k("Card Number")); }
+            if has(&f.expiry) {
+                p.runs.push(Run::new(if de { "Gültig bis" } else { "VALID THRU" }, 4.3, 49.1, 1.75).w(600).op(0.9).k("Expiry"));
+                p.runs.push(Run::new(f.expiry.clone().unwrap(), 4.3, 53.0, 3.0).w(600).ls(0.1).k("Expiry"));
+            }
+            if let Some(v) = f.display_cvv() {
+                p.runs.push(Run::new("CVV", 27.2, 49.1, 1.75).w(600).op(0.9).k("CVV"));
+                p.runs.push(Run::new(v, 27.2, 53.0, 3.0).w(600).ls(0.1).k("CVV"));
+            }
+            if let Some(i) = f.iban.as_deref().filter(|i| !i.trim().is_empty()) {
+                p.runs.push(Run::new("IBAN", 4.3, 58.0, 1.75).w(600).op(0.9).k("IBAN"));
+                p.runs.push(Run::new(group4(i), 4.3, 61.6, 2.4).w(600).max(33.0).k("IBAN"));
+            }
+            if !de { if let Some(h) = f.holder.clone().filter(|h| !h.trim().is_empty()) { p.runs.push(Run::new(h.to_uppercase(), 4.3, 33.0, 2.6).w(600).ls(0.15).max(33.0).k("Cardholder")); } }
+            let note = d.back_note.clone().filter(|s| !s.trim().is_empty());
+            let phone = phone_text(f);
+            if let Some(n) = &note { p.runs.push(Run::new(n.clone(), 4.3, if phone.is_some() { 79.6 } else { 81.3 }, 2.5).w(600)); }
+            if let Some(t) = phone { p.runs.push(Run::new(t, 4.3, if note.is_some() { 82.9 } else { 81.3 }, 1.8).w(600).op(0.85).max(33.0).k("Service Phone")); }
+        }
+        (LayoutKind::Stacked, false) => {
+            if let Some(t) = d.tagline.clone().filter(|_| d.bank_logo_position == LogoPosition::Center) {
+                let mut r = Run::new(t, 27.0, 43.5, 2.9).w(700).al(Align::Center);
+                r.color = d.logo_tint;
+                p.runs.push(r);
+            }
+            if let Some(t) = label.filter(|_| d.bank_logo_position == LogoPosition::Center) {
+                let mut r = Run::new(t, 51.0, 82.8, 2.4).w(600).al(Align::Right);
+                r.color = d.network_tint;
+                p.runs.push(r);
+            }
+            if with_network {
+                if d.bank_logo_position == LogoPosition::Center { p.wordmark(79.0, 1.0, 20.0); }
+                else if let Some(wm) = wordmark(f.network.as_deref()) {
+                    let mut r = Run::new(wm.text, 3.9, 8.4, wm.size).w(wm.weight).ls(wm.ls_em * wm.size).max(20.0);
+                    r.italic = wm.italic;
+                    r.color = d.network_tint;
+                    p.runs.push(r);
+                }
+            }
+        }
+        (LayoutKind::Stacked, true) => {
+            let x = 19.5;
+            if let Some(n) = f.display_number() {
+                for (i, g) in n.split(' ').enumerate() {
+                    let y = 21.0 + i as f64 * 6.6;
+                    if d.number_boxes {
+                        p.runs.push(Run::new(g, x + 0.9, y, 4.8).w(600).ls(0.35).k("Card Number"));
+                    } else {
+                        p.runs.push(Run::new(g, x, y, 4.4).w(600).ls(0.55).k("Card Number"));
+                    }
+                }
+            }
+            let mut y = 21.0 + 3.0 * 6.6 + 6.2;
+            if has(&f.expiry) {
+                p.runs.push(Run::new("VALID", x, y - 1.5, 1.2).w(700).op(0.8).k("Expiry"));
+                p.runs.push(Run::new("THRU", x, y, 1.2).w(700).op(0.8).k("Expiry"));
+                p.runs.push(Run::new(f.expiry.clone().unwrap(), x + 6.6, y, 2.8).w(600).ls(0.15).k("Expiry"));
+            }
+            if let Some(v) = f.display_cvv() {
+                p.runs.push(Run::new("CVV", x + 21.0, y, 1.3).w(700).op(0.8).k("CVV"));
+                p.runs.push(Run::new(v, x + 25.4, y, 2.8).w(600).ls(0.15).k("CVV"));
+            }
+            y = if d.signature_panel { 64.8 } else { y + 6.6 };
+            if let Some(h) = f.holder.clone().filter(|h| !h.trim().is_empty()) {
+                p.runs.push(Run::new(h.to_uppercase(), x, y, 2.7).w(600).ls(0.15).max(31.5).k("Cardholder"));
+                y += 5.4;
+            }
+            if let Some(i) = f.iban.as_deref().filter(|i| !i.trim().is_empty()) {
+                p.runs.push(Run::new("IBAN", x, y - 3.3, 1.3).w(700).op(0.8).k("IBAN"));
+                p.runs.push(Run::new(group4(i), x, y, 2.2).w(600).max(31.5).k("IBAN"));
+            }
+            if let Some(t) = label { p.runs.push(Run::new(t, 41.0, 78.6, 2.6).w(500).al(Align::Right)); }
+            let note = d.back_note.clone().filter(|s| !s.trim().is_empty());
+            let phone = phone_text(f);
+            if let Some(n) = &note { p.runs.push(Run::new(n.clone(), x, 79.6, 2.0).w(600).max(22.0)); }
+            if let Some(t) = phone { p.runs.push(Run::new(t, x, 83.0, 1.7).w(600).op(0.85).max(31.5).k("Service Phone")); }
+        }
+        (LayoutKind::BigLogo, false) => {
+            if with_network { p.wordmark(9.0, 1.0, 20.0); }
+        }
+        _ => {}
+    }
+    let _ = c;
 }
 
 /// Breite × Höhe in Pixeln einer Karte im Raster mit Querformatbreite [w].
@@ -1003,7 +1708,7 @@ mod raster {
         OPT.get_or_init(|| {
             let mut o = usvg::Options::default();
             let db = o.fontdb_mut();
-            for data in [&include_bytes!("../ui/fonts/Kredit.otf")[..], &include_bytes!("../ui/fonts/Manrope-Variable.ttf")[..]] {
+            for data in [&include_bytes!("../ui/fonts/Kredit.otf")[..], &include_bytes!("../ui/fonts/Kredit Front.otf")[..], &include_bytes!("../ui/fonts/Manrope-Variable.ttf")[..], &include_bytes!("../ui/fonts/DejaVu Sans Mono.ttf")[..]] {
                 db.load_font_data(data.to_vec());
             }
             // Ausweichschrift für Zeichen, die Kredit/Manrope nicht haben (z. B. •).
@@ -1027,8 +1732,10 @@ mod raster {
         let ink = |p: &slint::Rgba8Pixel| -> u8 {
             if p.a == 0 { return 0; }
             let un = |c: u8| (c as u32 * 255 / p.a as u32).min(255) as f32;
-            let lum = 0.299 * un(p.r) + 0.587 * un(p.g) + 0.114 * un(p.b);
-            (p.a as f32 * ((255.0 - lum) * 1.8).min(255.0) / 255.0).round() as u8
+            // Abstand zu Weiß über den dunkelsten Kanal: Weiß bleibt frei, kräftige helle Farben
+            // (z. B. das Gelb von comdirect) werden wie dunkle voll eingefärbt.
+            let min = un(p.r).min(un(p.g)).min(un(p.b));
+            (p.a as f32 * ((255.0 - min) * 1.8).min(255.0) / 255.0).round() as u8
         };
         let big = rasterize(&svg((0.0, 0.0, 448.0, 160.0), 448, 160), 448, 160)?;
         let (mut x0, mut y0, mut x1, mut y1) = (448u32, 160u32, 0u32, 0u32);
@@ -1059,7 +1766,7 @@ mod raster {
     /// Kartenbild für die Oberfläche.
     pub fn render(d: &CardDesign, face: &Face, back: bool, style: Option<TextStyleKind>, logos: &Logos, background: Option<&str>, landscape_w: f64) -> slint::Image {
         let svg = design_to_svg(d, face, back, style, logos, background);
-        let (w, h) = card_size_px(landscape_w, d.orientation);
+        let (w, h) = card_size_px(landscape_w, d.side_orientation(back));
         match rasterize(&svg, w.round() as u32, h.round() as u32) {
             Some(buf) => slint::Image::from_rgba8_premultiplied(buf),
             None => slint::Image::default(),
