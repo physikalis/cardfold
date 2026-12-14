@@ -1,0 +1,4 @@
+# C-Laufzeit fest in die Windows-exe einbauen: Sie startet damit ohne „Visual C++ Redistributable“
+# (VCRUNTIME140.dll), etwa als portabler Ordner auf einem fremden PC ohne Installationsrechte.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]
