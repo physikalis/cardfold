@@ -646,20 +646,208 @@
             "name": "Deutsche Bank Card (Debitkarte, Design 2025)",
             "base": {
               "colors": [
-                "#0018A8",
-                "#00105E"
+                "#2E3583",
+                "#1F2D7B",
+                "#1E2C79"
               ],
-              "angle": 160.0
+              "angle": 150
             },
             "shapes": [],
             "finish": "matte",
             "textStyle": "printed",
             "textColor": "#FFFFFF",
-            "chip": "gold",
+            "chip": "silver",
             "contactless": true,
             "numberPlacement": "back",
             "orientation": "portrait",
-            "bankLogoPosition": "topLeft"
+            "backOrientation": "landscape",
+            "bankLogoPosition": "topLeft",
+            "layout": "classic",
+            "networkLabel": "debit",
+            "signaturePanel": false,
+            "bankLogoRef": "asset:logos/deutsche-bank.svg",
+            "place": {
+              "front": {
+                "logo": [
+                  1,
+                  1,
+                  1,
+                  1
+                ],
+                "hide": [
+                  "logo",
+                  "holder",
+                  "number",
+                  "expiry",
+                  "contactless",
+                  "network"
+                ],
+                "chip": [
+                  27.0,
+                  9.3,
+                  8.7,
+                  11.4
+                ],
+                "network": [
+                  3.9,
+                  68.4,
+                  12.8,
+                  11.2
+                ],
+                "holderCase": "mixed",
+                "notchAt": [
+                  "bottom",
+                  14.8
+                ]
+              },
+              "back": {
+                "stripe": [
+                  0,
+                  4.15,
+                  85.6,
+                  12.7
+                ],
+                "number": [
+                  4.9,
+                  33.4
+                ],
+                "numberSize": 2.95,
+                "holder": [
+                  4.9,
+                  22.3
+                ],
+                "holderSize": 3.0,
+                "expiry": [
+                  33.4,
+                  -100,
+                  52.9
+                ],
+                "cvv": [
+                  42.8,
+                  30.0,
+                  8,
+                  3.4
+                ],
+                "hide": [
+                  "signature",
+                  "issuer",
+                  "footer",
+                  "network",
+                  "phone"
+                ],
+                "texts": [
+                  {
+                    "t": "Deutsche Bank, 60262 Frankfurt/Main, Germany",
+                    "x": 3.4,
+                    "y": 2.9,
+                    "size": 1.5,
+                    "color": "#FFFFFF",
+                    "align": "left",
+                    "weight": 400,
+                    "opacity": 0.9
+                  },
+                  {
+                    "t": "Made from XXX % recycled plastic",
+                    "x": 39.3,
+                    "y": 2.9,
+                    "size": 1.5,
+                    "color": "#FFFFFF",
+                    "align": "left",
+                    "weight": 400,
+                    "opacity": 0.9
+                  },
+                  {
+                    "t": "Kartenservice +49 69 910-10035",
+                    "x": 3.6,
+                    "y": 11.5,
+                    "size": 3.15,
+                    "color": "#FFFFFF",
+                    "align": "left",
+                    "weight": 400
+                  },
+                  {
+                    "t": "CE",
+                    "x": 77.4,
+                    "y": 10.6,
+                    "size": 2.8,
+                    "color": "#FFFFFF",
+                    "align": "left",
+                    "weight": 700
+                  },
+                  {
+                    "t": "Mastercard-Nr.",
+                    "x": 4.9,
+                    "y": 30.0,
+                    "size": 2.0,
+                    "color": "#FFFFFF",
+                    "align": "left",
+                    "weight": 400,
+                    "opacity": 0.9
+                  },
+                  {
+                    "t": "CVC",
+                    "x": 42.8,
+                    "y": 30.0,
+                    "size": 2.0,
+                    "color": "#FFFFFF",
+                    "align": "left",
+                    "weight": 400,
+                    "opacity": 0.9
+                  },
+                  {
+                    "t": "IBAN",
+                    "x": 4.9,
+                    "y": 36.9,
+                    "size": 2.0,
+                    "color": "#FFFFFF",
+                    "align": "left",
+                    "weight": 400,
+                    "opacity": 0.9
+                  },
+                  {
+                    "t": "debit",
+                    "x": 82.1,
+                    "y": 47.1,
+                    "size": 3.6,
+                    "color": "#FFFFFF",
+                    "align": "right",
+                    "weight": 700
+                  },
+                  {
+                    "t": "Gültig bis",
+                    "x": 52.9,
+                    "y": 30.0,
+                    "size": 2.0,
+                    "weight": 400,
+                    "color": "#FFFFFF",
+                    "align": "left",
+                    "opacity": 0.9
+                  }
+                ],
+                "footer": [
+                  200
+                ],
+                "contactless": [
+                  80.1,
+                  21.4,
+                  4.9
+                ],
+                "holderCase": "mixed",
+                "iban": [
+                  4.9,
+                  40.2,
+                  3.4
+                ],
+                "ibanMono": false,
+                "expiryLabel": "none",
+                "cvvStyle": "plain",
+                "notchAt": [
+                  "left",
+                  39.4
+                ]
+              }
+            },
+            "motif": "asset:logos/deutsche-bank motiv card.svg"
           },
           "notes": "Überarbeitetes Design 2025 (Dateiname DB_Cards_2025, Co-Badge girocard + Debit Mastercard): ohne Unterschriftsfeld, mit Kerbe; Abbildungen zeigen eine dunkelblaue Karte mit Logo oben. Hochformat und Nummer hinten nicht sicher belegt.",
           "sources": [
@@ -1765,32 +1953,75 @@
           "kind": "debit",
           "basedOn": "base.vertical-minimal",
           "generation": "current",
-          "confidence": "medium",
+          "confidence": "high",
           "design": {
             "id": "bank.ing.visa-debit",
             "name": "ING Visa Debitkarte",
-            "base": {
-              "colors": [
-                "#FF6200",
-                "#F25700"
-              ],
-              "angle": 160.0
-            },
             "shapes": [],
             "finish": "matte",
             "textStyle": "printed",
-            "textColor": "#FFFFFF",
             "chip": "silver",
             "contactless": true,
             "numberPlacement": "back",
             "orientation": "portrait",
-            "bankLogoPosition": "topLeft"
+            "bankLogoPosition": "topLeft",
+            "base": {
+              "colors": [
+                "#FF7A2E",
+                "#FF6200"
+              ],
+              "angle": 150
+            },
+            "textColor": "#FFFFFF",
+            "layout": "notch",
+            "networkLabel": "Debit",
+            "backNote": "Fragen? ing.de",
+            "bankLogoRef": "asset:logos/ing.svg",
+            "networkTint": "#FFFFFF"
           },
-          "notes": "Neues Design: Hochformat, flächiges ING-Orange, Logo oben links, Visa unten rechts, Kerbe am Rand; Daten auf der Rückseite.",
+          "notes": "Seit 11/2026: Hochformat mit Kerbe oben, flächiges ING-Orange, Löwenkopf-Kachel oben links, „Debit“, Kontaktlos oben rechts, Name mittig, Chip unten mit Winkel, VISA unten rechts. Rückseite: ING + Löwe oben, Nummer, Gültig bis/CVV, IBAN, Magnetstreifen senkrecht rechts, Visa-Taube, „Fragen? ing.de“.",
           "sources": [
             "https://www.ing.de/hilfe/zahlungsverkehr/karten/farbwechsel/",
             "https://www.mobiflip.de/ing-deutschland-visa-debit-und-girocard-erhalten-neues-design/",
             "https://www.bing.com/images/search?q=ING+Visa+Debitkarte+orange+neues+Design+2026"
+          ]
+        },
+        {
+          "product": "ING Visa Debitkarte, weiß (2024 bis 2026)",
+          "network": "visa_debit",
+          "kind": "debit",
+          "basedOn": "base.vertical-minimal",
+          "generation": "previous",
+          "confidence": "high",
+          "design": {
+            "id": "bank.ing.visa-debit-weiss",
+            "name": "ING Visa Debitkarte, weiß (2024 bis 2026)",
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "topLeft",
+            "base": {
+              "colors": [
+                "#F5F5F4",
+                "#E5E6E7",
+                "#F2F2F1"
+              ],
+              "angle": 120
+            },
+            "textColor": "#FF6200",
+            "layout": "notch",
+            "networkLabel": "Debit",
+            "backNote": "Fragen? ing.de",
+            "bankLogoRef": "asset:logos/ing.svg"
+          },
+          "notes": "Design 2024: weiß-silbern, Hochformat mit Kerbe oben, orange Schrift, orange Löwenkopf-Kachel oben links, Kontaktlos oben rechts, Chip unten, VISA unten rechts. Rückseite wie die orange Karte.",
+          "sources": [
+            "https://www.mobiflip.de/ing-deutschland-visa-debit-und-girocard-erhalten-neues-design/",
+            "https://www.ing.de/hilfe/zahlungsverkehr/karten/farbwechsel/"
           ]
         },
         {
@@ -1803,22 +2034,91 @@
           "design": {
             "id": "bank.ing.girocard",
             "name": "ING girocard",
-            "base": {
-              "colors": [
-                "#A9D8F2",
-                "#8CC8EB"
-              ],
-              "angle": 160.0
-            },
-            "shapes": [],
+            "shapes": [
+              {
+                "kind": "split",
+                "fill": {
+                  "colors": [
+                    "#A6E2FF",
+                    "#96DBFF",
+                    "#86D6FF"
+                  ],
+                  "angle": 172
+                },
+                "position": 0.052,
+                "size": 1.0,
+                "mirror": false,
+                "opacity": 1.0
+              }
+            ],
             "finish": "matte",
             "textStyle": "printed",
-            "textColor": "#0A2A4A",
             "chip": "silver",
-            "contactless": true,
+            "contactless": false,
             "numberPlacement": "back",
             "orientation": "portrait",
-            "bankLogoPosition": "topLeft"
+            "bankLogoPosition": "topLeft",
+            "base": {
+              "colors": [
+                "#FF6A0A",
+                "#FB6F14"
+              ],
+              "angle": 90
+            },
+            "textColor": "#00172B",
+            "layout": "notch",
+            "backNote": "Fragen? ing.de",
+            "bankLogoRef": "asset:logos/ing.svg",
+            "place": {
+              "front": {
+                "holderCase": "mixed",
+                "holderWeight": 600,
+                "holderSize": 3.3,
+                "holder": [
+                  4.3,
+                  49.9
+                ],
+                "chip": [
+                  18.4,
+                  63.6,
+                  8.7,
+                  11.1
+                ],
+                "hide": [
+                  "network",
+                  "contactless",
+                  "issuer",
+                  "chevron"
+                ],
+                "texts": [
+                  {
+                    "t": "ING",
+                    "x": 49.7,
+                    "y": 11.3,
+                    "size": 3.4,
+                    "weight": 600,
+                    "color": "#00172B",
+                    "align": "right"
+                  },
+                  {
+                    "t": "girocard",
+                    "x": 49.7,
+                    "y": 14.8,
+                    "size": 3.0,
+                    "weight": 500,
+                    "color": "#0B334B",
+                    "align": "right"
+                  }
+                ],
+                "chipColor": "#C4C2C3",
+                "logo": [
+                  4.2,
+                  7.9,
+                  14.8,
+                  14.8
+                ]
+              }
+            }
           },
           "notes": "Neues Design: Hellblau zur Unterscheidung von der orangen Visa Debit, sonst gleicher Aufbau.",
           "sources": [
@@ -1871,22 +2171,37 @@
           "design": {
             "id": "bank.ing.visa-card",
             "name": "ING Visa Card (Kreditkarte)",
-            "base": {
-              "colors": [
-                "#FF6200",
-                "#E85600"
-              ],
-              "angle": 160.0
-            },
             "shapes": [],
             "finish": "matte",
             "textStyle": "printed",
-            "textColor": "#FFFFFF",
             "chip": "silver",
             "contactless": true,
             "numberPlacement": "back",
             "orientation": "portrait",
-            "bankLogoPosition": "topLeft"
+            "bankLogoPosition": "topLeft",
+            "base": {
+              "colors": [
+                "#EEECEA",
+                "#E6E4E2",
+                "#CDCDCD"
+              ],
+              "angle": 170
+            },
+            "textColor": "#FF6A13",
+            "layout": "notch",
+            "networkLabel": "Credit",
+            "backNote": "Fragen? ing.de",
+            "bankLogoRef": "asset:logos/ing.svg",
+            "networkTint": "#FFFFFF",
+            "place": {
+              "front": {
+                "holderCase": "mixed",
+                "holderWeight": 500,
+                "hide": [
+                  "chevron"
+                ]
+              }
+            }
           },
           "notes": "Gestaltung der Kreditkarte nicht gesondert belegt; orange wie die Debitkarte angenommen.",
           "sources": [
@@ -1909,29 +2224,44 @@
           "kind": "debit",
           "basedOn": "base.vertical-gradient",
           "generation": "current",
-          "confidence": "medium",
+          "confidence": "high",
           "design": {
             "id": "bank.dkb.visa-debit",
             "name": "DKB Visa Debitkarte",
-            "base": {
-              "colors": [
-                "#3EC6E0",
-                "#1A9CE6",
-                "#0B6FCB"
-              ],
-              "angle": 160.0
-            },
             "shapes": [],
             "finish": "gloss",
             "textStyle": "printed",
-            "textColor": "#FFFFFF",
             "chip": "silver",
-            "contactless": true,
+            "contactless": false,
             "numberPlacement": "back",
             "orientation": "portrait",
-            "bankLogoPosition": "topLeft"
+            "bankLogoPosition": "center",
+            "base": {
+              "colors": [
+                "#38D9CB",
+                "#2BC0E4",
+                "#2EA0EC"
+              ],
+              "angle": 225
+            },
+            "pattern": {
+              "kind": "none",
+              "color": "#FFFFFF",
+              "opacity": 0.0,
+              "scale": 1.0
+            },
+            "textColor": "#FFFFFF",
+            "layout": "stacked",
+            "logoTint": "#EEF2F5",
+            "networkTint": "#EEF2F5",
+            "tagline": "Das kann Bank",
+            "networkLabel": "Debit",
+            "signaturePanel": false,
+            "bankLogoRef": "asset:logos/dkb.svg",
+            "motif": "stripes",
+            "metallicLogos": true
           },
-          "notes": "Hochformat, Verlauf von Türkis oben links zu kräftigem Blau unten rechts, DKB-Logo oben, Visa unten rechts, Daten hinten.",
+          "notes": "Hochformat, Verlauf Türkis zu Blau mit feinen Querlinien (ausgespart um Logos und „Debit“), Chip oben, DKB-Logo mittig im hellen Feld mit „Das kann Bank“, silbrig-metallische Logos, kleines DKB senkrecht unten links, VISA Debit unten rechts. Rückseite: Nummer in vier Blöcken untereinander, Gültig bis/CVV, Name, IBAN, Magnetstreifen links.",
           "sources": [
             "https://www.dkb.de/privatkunden/karten/debitkarte",
             "https://www.dkb.de/privatkunden/karten",
@@ -1948,6 +2278,14 @@
           "design": {
             "id": "bank.dkb.visa-kreditkarte",
             "name": "DKB Visa Kreditkarte",
+            "shapes": [],
+            "finish": "gloss",
+            "textStyle": "printed",
+            "chip": "silver",
+            "contactless": false,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "center",
             "base": {
               "colors": [
                 "#2FB4DE",
@@ -1956,15 +2294,22 @@
               ],
               "angle": 160.0
             },
-            "shapes": [],
-            "finish": "gloss",
-            "textStyle": "printed",
+            "pattern": {
+              "kind": "none",
+              "color": "#FFFFFF",
+              "opacity": 0.0,
+              "scale": 1.0
+            },
             "textColor": "#FFFFFF",
-            "chip": "silver",
-            "contactless": true,
-            "numberPlacement": "back",
-            "orientation": "portrait",
-            "bankLogoPosition": "topLeft"
+            "layout": "stacked",
+            "logoTint": "#EEF2F5",
+            "networkTint": "#EEF2F5",
+            "tagline": "Das kann Bank",
+            "networkLabel": "Credit",
+            "signaturePanel": false,
+            "bankLogoRef": "asset:logos/dkb.svg",
+            "motif": "stripes",
+            "metallicLogos": true
           },
           "notes": "Gleiches Hochformat-Design wie die Debitkarte mit Aufdruck Credit; Farbunterschied nicht belegt.",
           "sources": [
@@ -2142,20 +2487,64 @@
             "name": "Consorsbank Visa Debitkarte",
             "base": {
               "colors": [
-                "#1A4A5A",
-                "#0F3440"
+                "#0B2530",
+                "#163F4F",
+                "#215E72"
               ],
-              "angle": 135.0
+              "angle": 80
             },
             "shapes": [],
             "finish": "matte",
             "textStyle": "printed",
             "textColor": "#FFFFFF",
-            "chip": "gold",
+            "chip": "silver",
             "contactless": true,
             "numberPlacement": "back",
             "orientation": "landscape",
-            "bankLogoPosition": "bottomRight"
+            "bankLogoPosition": "bottomRight",
+            "layout": "classic",
+            "bankLogoRef": "asset:logos/consorsbank.svg",
+            "logoTint": "#FFFFFF",
+            "networkLabel": "Debit",
+            "networkTint": "#FFFFFF",
+            "signaturePanel": true,
+            "place": {
+              "front": {
+                "logo": [
+                  64.8,
+                  32.2,
+                  14.4,
+                  14.8
+                ],
+                "chip": [
+                  8.7,
+                  17.8,
+                  10.9,
+                  8.0
+                ],
+                "network": [
+                  4.5,
+                  5.4,
+                  14.2,
+                  4.6
+                ],
+                "label": [
+                  18.5,
+                  12.4,
+                  2.3
+                ],
+                "hide": [
+                  "holder",
+                  "number",
+                  "expiry",
+                  "contactless"
+                ],
+                "notchAt": [
+                  "right",
+                  37.8
+                ]
+              }
+            }
           },
           "notes": "Dunkles Petrol mit sanftem Lichtverlauf, Visa oben links, Sprechblasen-Logo unten rechts in einer Randkerbe.",
           "sources": [
@@ -2208,21 +2597,64 @@
             "name": "Consorsbank Visa Card Gold",
             "base": {
               "colors": [
-                "#C8A866",
-                "#E6D29E",
-                "#B8964F"
+                "#684B28",
+                "#B8955A",
+                "#EED99F"
               ],
-              "angle": 120.0
+              "angle": 80
             },
             "shapes": [],
-            "finish": "metallic",
+            "finish": "matte",
             "textStyle": "printed",
-            "textColor": "#3A2E12",
+            "textColor": "#2B2112",
             "chip": "gold",
             "contactless": true,
             "numberPlacement": "back",
             "orientation": "landscape",
-            "bankLogoPosition": "bottomRight"
+            "bankLogoPosition": "bottomRight",
+            "layout": "classic",
+            "bankLogoRef": "asset:logos/consorsbank kontur.svg",
+            "logoTint": "#1A1A1A",
+            "networkLabel": "Credit",
+            "networkTint": "#1A1A1A",
+            "signaturePanel": true,
+            "place": {
+              "front": {
+                "logo": [
+                  64.8,
+                  32.2,
+                  14.4,
+                  14.8
+                ],
+                "chip": [
+                  8.7,
+                  17.8,
+                  10.9,
+                  8.0
+                ],
+                "network": [
+                  4.5,
+                  5.4,
+                  14.2,
+                  4.6
+                ],
+                "label": [
+                  18.5,
+                  12.4,
+                  2.3
+                ],
+                "hide": [
+                  "holder",
+                  "number",
+                  "expiry",
+                  "contactless"
+                ],
+                "notchAt": [
+                  "right",
+                  37.8
+                ]
+              }
+            }
           },
           "notes": "Gold metallisch, Visa oben links, Logo unten rechts mit Randkerbe, Vorderseite ohne Nummer.",
           "sources": [
@@ -3076,26 +3508,56 @@
             "name": "American Express Green Card",
             "base": {
               "colors": [
-                "#A8D5B0",
-                "#8FC79C"
+                "#A6CFAD",
+                "#C2DEC4",
+                "#A2CAA8"
               ],
               "angle": 135.0
             },
             "shapes": [],
-            "pattern": {
-              "kind": "guilloche",
-              "color": "#FFFFFF",
-              "opacity": 0.15,
-              "scale": 1.0
-            },
-            "finish": "gloss",
-            "textStyle": "embossed",
-            "textColor": "#1F3B28",
-            "chip": "gold",
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#1F3B24",
+            "chip": "silver",
             "contactless": true,
-            "numberPlacement": "front",
+            "numberPlacement": "back",
             "orientation": "landscape",
-            "bankLogoPosition": "topLeft"
+            "layout": "classic",
+            "bankLogoPosition": "topLeft",
+            "motif": "asset:logos/amex-de motiv green.svg",
+            "place": {
+              "front": {
+                "hide": [
+                  "number",
+                  "network",
+                  "logo",
+                  "issuer"
+                ],
+                "chip": [
+                  8.6,
+                  17.0,
+                  13.4,
+                  9.8
+                ],
+                "contactless": [
+                  67.6,
+                  28.7,
+                  4.6
+                ],
+                "holder": [
+                  8.7,
+                  49.5
+                ],
+                "holderSize": 3.5,
+                "holderWeight": 600
+              },
+              "back": {
+                "hide": [
+                  "issuer",
+                  "cvv"
+                ]
+              }
+            }
           },
           "notes": "Helles Mintgrün mit feiner Guilloche, Centurion-Porträt mittig (nicht nachgezeichnet), Amex-Schriftzug oben, Nummer vorn.",
           "sources": [
@@ -3114,21 +3576,56 @@
             "name": "American Express Gold Card",
             "base": {
               "colors": [
-                "#B8944E",
-                "#E0C584",
-                "#A9853F"
+                "#CABA74",
+                "#E1CF8B",
+                "#C8B873"
               ],
-              "angle": 120.0
+              "angle": 135.0
             },
             "shapes": [],
-            "finish": "metallic",
+            "finish": "matte",
             "textStyle": "printed",
-            "textColor": "#3A2E12",
+            "textColor": "#31290D",
             "chip": "gold",
             "contactless": true,
-            "numberPlacement": "front",
+            "numberPlacement": "back",
             "orientation": "landscape",
-            "bankLogoPosition": "topLeft"
+            "layout": "classic",
+            "bankLogoPosition": "topLeft",
+            "motif": "asset:logos/amex-de motiv gold.svg",
+            "place": {
+              "front": {
+                "hide": [
+                  "number",
+                  "network",
+                  "logo",
+                  "issuer"
+                ],
+                "chip": [
+                  8.6,
+                  17.0,
+                  13.4,
+                  9.8
+                ],
+                "contactless": [
+                  67.6,
+                  28.7,
+                  4.6
+                ],
+                "holder": [
+                  8.7,
+                  49.5
+                ],
+                "holderSize": 3.5,
+                "holderWeight": 600
+              },
+              "back": {
+                "hide": [
+                  "issuer",
+                  "cvv"
+                ]
+              }
+            }
           },
           "notes": "Metallkarte, warmes Gold, Centurion mittig, Nummer vorn gelasert.",
           "sources": [
@@ -3147,27 +3644,56 @@
             "name": "American Express Platinum Card",
             "base": {
               "colors": [
-                "#A3A8AD",
-                "#DCDFE2",
-                "#9EA3A8"
+                "#A7ABAE",
+                "#D8DADD",
+                "#B3B7BA"
               ],
-              "angle": 110.0
+              "angle": 135.0
             },
             "shapes": [],
-            "pattern": {
-              "kind": "brushed",
-              "color": "#FFFFFF",
-              "opacity": 0.16,
-              "scale": 1.0
-            },
-            "finish": "metallic",
+            "finish": "matte",
             "textStyle": "printed",
-            "textColor": "#1F2327",
+            "textColor": "#1F1F21",
             "chip": "silver",
             "contactless": true,
-            "numberPlacement": "front",
+            "numberPlacement": "back",
             "orientation": "landscape",
-            "bankLogoPosition": "topLeft"
+            "layout": "classic",
+            "bankLogoPosition": "topLeft",
+            "motif": "asset:logos/amex-de motiv platinum.svg",
+            "place": {
+              "front": {
+                "hide": [
+                  "number",
+                  "network",
+                  "logo",
+                  "issuer"
+                ],
+                "chip": [
+                  8.6,
+                  17.0,
+                  13.4,
+                  9.8
+                ],
+                "contactless": [
+                  67.6,
+                  28.7,
+                  4.6
+                ],
+                "holder": [
+                  8.7,
+                  49.5
+                ],
+                "holderSize": 3.5,
+                "holderWeight": 600
+              },
+              "back": {
+                "hide": [
+                  "issuer",
+                  "cvv"
+                ]
+              }
+            }
           },
           "notes": "Metallkarte, hellsilbern gebürstet, Centurion mittig, Nummer vorn gelasert.",
           "sources": [
@@ -3252,6 +3778,75 @@
           "sources": [
             "https://www.bing.com/images/search?q=American+Express+Deutschland+Green+Gold+Platinum+Card+2025"
           ]
+        },
+        {
+          "product": "American Express Gold Card Rosé",
+          "network": "amex",
+          "kind": "charge",
+          "basedOn": "base.metal-gold",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.amex-de.gold-rose",
+            "name": "American Express Gold Card Rosé",
+            "base": {
+              "colors": [
+                "#D5AC9D",
+                "#E7C4B8",
+                "#D6AEA2"
+              ],
+              "angle": 135.0
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#30191A",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "layout": "classic",
+            "bankLogoPosition": "topLeft",
+            "motif": "asset:logos/amex-de motiv gold-rose.svg",
+            "place": {
+              "front": {
+                "hide": [
+                  "number",
+                  "network",
+                  "logo",
+                  "issuer"
+                ],
+                "chip": [
+                  8.6,
+                  17.0,
+                  13.4,
+                  9.8
+                ],
+                "contactless": [
+                  67.6,
+                  28.7,
+                  4.6
+                ],
+                "holder": [
+                  8.7,
+                  49.5
+                ],
+                "holderSize": 3.5,
+                "holderWeight": 600
+              },
+              "back": {
+                "hide": [
+                  "issuer",
+                  "cvv"
+                ]
+              }
+            }
+          },
+          "notes": "Neues Produkt: Rosé-Metallkarte, sonst wie Gold Card. Centurion-Kopf als vereinfachter Relief-Kopf im Motiv. Rückseite ohne Foto.",
+          "sources": [
+            "https://www.americanexpress.com/de-de/amexcited/assets/amex/img/card-rose.jpg",
+            "https://www.americanexpress.com/de-de/amexcited/amexplained/kreditkartenfarben-14107"
+          ]
         }
       ]
     },
@@ -3273,10 +3868,11 @@
             "name": "Amazon Visa",
             "base": {
               "colors": [
-                "#151515",
-                "#232323"
+                "#000000",
+                "#1C1C1E",
+                "#242426"
               ],
-              "angle": 160.0
+              "angle": 100.0
             },
             "shapes": [],
             "finish": "matte",
@@ -3286,7 +3882,53 @@
             "contactless": true,
             "numberPlacement": "back",
             "orientation": "portrait",
-            "bankLogoPosition": "topLeft"
+            "layout": "classic",
+            "bankLogoPosition": "topLeft",
+            "networkLabel": "Credit",
+            "networkTint": "#F2F2F4",
+            "motif": "asset:logos/zinia motiv amazon-visa.svg",
+            "place": {
+              "front": {
+                "hide": [
+                  "logo",
+                  "holder",
+                  "number",
+                  "expiry",
+                  "issuer"
+                ],
+                "chip": [
+                  27.1,
+                  9.6,
+                  9,
+                  11
+                ],
+                "contactless": [
+                  7.5,
+                  77.2,
+                  6.5
+                ],
+                "network": [
+                  30.3,
+                  73.5,
+                  18.9,
+                  6.6
+                ],
+                "label": [
+                  49.2,
+                  83.0,
+                  2.6
+                ],
+                "notchAt": [
+                  "bottom",
+                  14.2
+                ]
+              },
+              "back": {
+                "hide": [
+                  "issuer"
+                ]
+              }
+            }
           },
           "notes": "Seit 2024 von Zinia/Openbank (vorher LBB). Hochformat, Schwarz, Amazon-Schriftzug mit Lächeln oben (nicht nachgezeichnet), Visa unten rechts, Daten hinten; mindestens 90 % recyceltes PVC.",
           "sources": [
@@ -3315,20 +3957,73 @@
             "name": "ADAC Kreditkarte (Visa)",
             "base": {
               "colors": [
-                "#1E1E20",
-                "#2F3033"
+                "#2B2B28",
+                "#383834",
+                "#5E5C53"
               ],
-              "angle": 135.0
+              "angle": 100.0
             },
             "shapes": [],
             "finish": "matte",
             "textStyle": "printed",
             "textColor": "#FFFFFF",
-            "chip": "gold",
-            "contactless": true,
+            "chip": "silver",
+            "contactless": false,
             "numberPlacement": "front",
             "orientation": "landscape",
-            "bankLogoPosition": "topRight"
+            "layout": "classic",
+            "bankLogoPosition": "topRight",
+            "bankLogoRef": "asset:logos/adac.svg",
+            "networkLabel": "Credit",
+            "networkTint": "#FFFFFF",
+            "place": {
+              "front": {
+                "hide": [
+                  "expiry",
+                  "issuer"
+                ],
+                "logo": [
+                  64.4,
+                  7.1,
+                  19.0,
+                  6.7
+                ],
+                "chip": [
+                  9.1,
+                  18.6,
+                  11,
+                  9
+                ],
+                "number": [
+                  10.2,
+                  34.3
+                ],
+                "numberSize": 4.9,
+                "numberWidth": 66.3,
+                "network": [
+                  64.6,
+                  42.4,
+                  18.8,
+                  6.2
+                ],
+                "label": [
+                  83.4,
+                  52.0,
+                  3.0
+                ],
+                "holder": [
+                  10.2,
+                  46.1
+                ],
+                "holderSize": 3.1,
+                "holderWeight": 400
+              },
+              "back": {
+                "hide": [
+                  "issuer"
+                ]
+              }
+            }
           },
           "notes": "Seit 09/2024 mit Solaris SE. Schwarz/Anthrazit, gelbes ADAC-Logo oben rechts, Visa unten rechts, Nummer vorn.",
           "sources": [
@@ -3349,21 +4044,73 @@
             "name": "ADAC Kreditkarte Gold (LBB, bisherig)",
             "base": {
               "colors": [
-                "#B8963E",
-                "#E3CB86",
-                "#A9873A"
+                "#D5C26F",
+                "#CDB762",
+                "#AE9A50"
               ],
-              "angle": 120.0
+              "angle": 170.0
             },
             "shapes": [],
-            "finish": "metallic",
-            "textStyle": "embossed",
-            "textColor": "#2E230C",
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#161608",
             "chip": "gold",
-            "contactless": true,
+            "contactless": false,
             "numberPlacement": "front",
             "orientation": "landscape",
-            "bankLogoPosition": "topLeft"
+            "layout": "classic",
+            "bankLogoPosition": "topRight",
+            "bankLogoRef": "asset:logos/adac gold.svg",
+            "networkLabel": "Credit",
+            "networkTint": "#161608",
+            "place": {
+              "front": {
+                "hide": [
+                  "expiry",
+                  "issuer"
+                ],
+                "logo": [
+                  63.8,
+                  7.1,
+                  18.8,
+                  6.4
+                ],
+                "chip": [
+                  9.25,
+                  18.6,
+                  11,
+                  9
+                ],
+                "number": [
+                  10.5,
+                  34.6
+                ],
+                "numberSize": 4.7,
+                "numberWidth": 66.0,
+                "network": [
+                  64.0,
+                  41.7,
+                  18.6,
+                  6.0
+                ],
+                "label": [
+                  82.6,
+                  51.2,
+                  3.0
+                ],
+                "holder": [
+                  10.5,
+                  45.3
+                ],
+                "holderSize": 3.1,
+                "holderWeight": 400
+              },
+              "back": {
+                "hide": [
+                  "issuer"
+                ]
+              }
+            }
           },
           "notes": "Frühere Goldkarte der Landesbank Berlin mit gelbem Logofeld; noch im Umlauf, Netz je nach Ausgabe.",
           "sources": [
@@ -3557,6 +4304,54 @@
           "notes": "Metallkarte in Violett-Tönen; Farbton geschätzt.",
           "sources": [
             "https://www.bing.com/images/search?q=Vivid+Money+Karte+Visa+Prime+Design"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bank-norwegian",
+      "name": "Bank Norwegian",
+      "country": "DE",
+      "bins": [],
+      "products": [
+        {
+          "product": "Bank Norwegian Visa Kreditkarte",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.metal-gold",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.bank-norwegian.visa",
+            "name": "Bank Norwegian Visa Kreditkarte",
+            "shapes": [],
+            "finish": "metallic",
+            "textStyle": "printed",
+            "chip": "gold",
+            "contactless": false,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "topLeft",
+            "base": {
+              "colors": [
+                "#A69960",
+                "#C0B378",
+                "#D6CB96",
+                "#EFE8AB"
+              ],
+              "angle": 30
+            },
+            "textColor": "#3B3418",
+            "layout": "bigLogo",
+            "backOrientation": "landscape",
+            "networkTint": "#857640",
+            "motif": "asset:logos/bank-norwegian motiv.svg",
+            "bankLogoRef": "asset:logos/bank-norwegian.svg"
+          },
+          "notes": "Vorn Hochformat: Gold mit großem Elch, VISA oben rechts, Chip unten. Hinten Querformat mit allen Kartendaten. Mustertyp „großes Logo“.",
+          "sources": [
+            "https://www.banknorwegian.de/kreditkarte/",
+            "https://www.kreditkarten.com/bank-norwegian/"
           ]
         }
       ]

@@ -46,7 +46,7 @@ fn main() {
                 let p: Vec<&str> = d.id.split('.').collect();
                 if p.len() >= 3 && p[0] == "bank" { f(match p[1] { "easybank-de" => "easybank", "amex-de" => "amex", "diners-pe" => "diners", x => x }) } else { None }
             });
-            let logos = card::Logos { bank: bank.clone(), network: from_ref(&d.network_logo_ref).or_else(|| network.as_deref().and_then(f)) };
+            let logos = card::Logos { bank: bank.clone(), network: from_ref(&d.network_logo_ref).or_else(|| network.as_deref().and_then(f)), ..Default::default() };
             let neutral = card::Face { issuer: plain("Issuer"), product: plain("Product"), network: network.clone(), masked: true, ..Default::default() };
             let open = card::Face { issuer: plain("Issuer"), product: plain("Product"), number: plain("Card Number"), holder: plain("Cardholder"),
                                     expiry: plain("Expiry"), valid_from: plain("Valid From"), cvv: plain("CVV"), network, masked: false, ..Default::default() };

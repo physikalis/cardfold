@@ -27,6 +27,8 @@ named_enum!(TextStyleKind { Embossed = "embossed", Printed = "printed" });
 named_enum!(ChipKind { Gold = "gold", Silver = "silver", None = "none" });
 named_enum!(NumberPlacement { Front = "front", Back = "back", None = "none" });
 named_enum!(Orientation { Landscape = "landscape", Portrait = "portrait" });
+// Mustertyp: Grundaufbau der Karte (wo Chip, Logo, Daten sitzen).
+named_enum!(LayoutKind { Classic = "classic", Notch = "notch", PortraitBottom = "portraitBottom", Stacked = "stacked", BigLogo = "bigLogo" });
 named_enum!(LogoPosition { TopLeft = "topLeft", TopRight = "topRight", BottomLeft = "bottomLeft", BottomRight = "bottomRight", Center = "center" });
 
 #[derive(Clone, Debug, PartialEq)]
@@ -117,6 +119,35 @@ pub struct CardDesign {
     pub background_image_ref: Option<String>,
     pub bank_logo_ref: Option<String>,
     pub network_logo_ref: Option<String>,
+    /// Mustertyp (Standard: klassisch).
+    pub layout: LayoutKind,
+    /// Mustertyp der Rückseite, falls anders als vorn (z. B. vorn frei gesetzt, hinten Lesepfad wie „stacked“).
+    pub back_layout: Option<LayoutKind>,
+    /// Rückseite in anderem Format als die Vorderseite (z. B. vorn hoch, hinten quer).
+    pub back_orientation: Option<Orientation>,
+    /// Banklogo einfarbig in dieser Farbe (z. B. silbern).
+    pub logo_tint: Option<u32>,
+    /// Netzlogo einfarbig in dieser Farbe (z. B. gold).
+    pub network_tint: Option<u32>,
+    /// Akzentfarbe (Kartenkante, Motivlinien).
+    pub accent: Option<u32>,
+    /// Kurzer Zusatz zum Netz, z. B. „Debit“, „Débito“, „Credit“.
+    pub network_label: Option<String>,
+    /// Werbespruch unter dem Logo, z. B. „Das kann Bank“.
+    pub tagline: Option<String>,
+    /// Hinweis unten auf der Rückseite, z. B. „Fragen? ing.de“.
+    pub back_note: Option<String>,
+    /// Motiv: „globe“, „rings“, „stripes“, „corner“ oder „asset:logos/…svg“.
+    pub motif: Option<String>,
+    /// Nummernblöcke hinten mit Rahmen.
+    pub number_boxes: bool,
+    /// Getönte Logos silbrig-metallisch (Verlauf statt Flächenfarbe), z. B. DKB.
+    pub metallic_logos: bool,
+    /// Unterschriftsfeld auf der Rückseite (Standard: ja).
+    pub signature_panel: bool,
+    /// Freie Platzierung je Seite in mm, z. B. {"front": {"chip": [x, y], "network": [x, y, w, h],
+    /// "hide": ["holder"]}, "back": {…}} (Schlüssel siehe card::Layout::apply_place).
+    pub place: Option<Value>,
 }
 
 impl CardDesign {
@@ -139,7 +170,26 @@ impl CardDesign {
             background_image_ref: None,
             bank_logo_ref: None,
             network_logo_ref: None,
+            layout: LayoutKind::Classic,
+            back_layout: None,
+            back_orientation: None,
+            logo_tint: None,
+            network_tint: None,
+            accent: None,
+            network_label: None,
+            tagline: None,
+            back_note: None,
+            motif: None,
+            number_boxes: false,
+            metallic_logos: false,
+            signature_panel: true,
+            place: None,
         }
+    }
+
+    /// Format der Vorder- oder Rückseite.
+    pub fn side_orientation(&self, back: bool) -> Orientation {
+        if back { self.back_orientation.unwrap_or(self.orientation) } else { self.orientation }
     }
 
     pub fn from_json(j: &Value) -> Option<Self> {
@@ -163,6 +213,20 @@ impl CardDesign {
             background_image_ref: s("backgroundImageRef").map(Into::into),
             bank_logo_ref: s("bankLogoRef").map(Into::into),
             network_logo_ref: s("networkLogoRef").map(Into::into),
+            layout: LayoutKind::parse(s("layout"), LayoutKind::Classic),
+            back_layout: s("backLayout").map(|v| LayoutKind::parse(Some(v), LayoutKind::Classic)),
+            back_orientation: s("backOrientation").map(|v| Orientation::parse(Some(v), Orientation::Landscape)),
+            logo_tint: o.get("logoTint").and_then(parse_color),
+            network_tint: o.get("networkTint").and_then(parse_color),
+            accent: o.get("accentColor").and_then(parse_color),
+            network_label: s("networkLabel").map(Into::into),
+            tagline: s("tagline").map(Into::into),
+            back_note: s("backNote").map(Into::into),
+            motif: s("motif").map(Into::into),
+            number_boxes: o.get("numberBoxes").and_then(Value::as_bool).unwrap_or(false),
+            metallic_logos: o.get("metallicLogos").and_then(Value::as_bool).unwrap_or(false),
+            signature_panel: o.get("signaturePanel").and_then(Value::as_bool).unwrap_or(true),
+            place: o.get("place").filter(|v| v.is_object()).cloned(),
         })
     }
 
@@ -188,6 +252,19 @@ impl CardDesign {
         if let Some(v) = &self.background_image_ref { m.insert("backgroundImageRef".into(), json!(v)); }
         if let Some(v) = &self.bank_logo_ref { m.insert("bankLogoRef".into(), json!(v)); }
         if let Some(v) = &self.network_logo_ref { m.insert("networkLogoRef".into(), json!(v)); }
+        if self.layout != LayoutKind::Classic { m.insert("layout".into(), json!(self.layout.name())); }
+        if let Some(b) = self.back_layout { m.insert("backLayout".into(), json!(b.name())); }
+        if let Some(v) = self.back_orientation { m.insert("backOrientation".into(), json!(v.name())); }
+        if let Some(v) = self.logo_tint { m.insert("logoTint".into(), json!(hex(v))); }
+        if let Some(v) = self.network_tint { m.insert("networkTint".into(), json!(hex(v))); }
+        if let Some(v) = self.accent { m.insert("accentColor".into(), json!(hex(v))); }
+        for (k, v) in [("networkLabel", &self.network_label), ("tagline", &self.tagline), ("backNote", &self.back_note), ("motif", &self.motif)] {
+            if let Some(v) = v { m.insert(k.into(), json!(v)); }
+        }
+        if self.number_boxes { m.insert("numberBoxes".into(), json!(true)); }
+        if self.metallic_logos { m.insert("metallicLogos".into(), json!(true)); }
+        if !self.signature_panel { m.insert("signaturePanel".into(), json!(false)); }
+        if let Some(p) = &self.place { m.insert("place".into(), p.clone()); }
         Value::Object(m)
     }
 

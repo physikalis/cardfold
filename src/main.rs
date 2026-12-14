@@ -352,14 +352,7 @@ impl App {
 
     fn logos_for(&self, d: &CardDesign, network: Option<&str>) -> Logos {
         let Some(dir) = &self.logo_dir else { return Logos::default() };
-        let f = |n: &str| { let p = dir.join(format!("{n}.svg")); p.exists().then(|| p.to_string_lossy().replace('\\', "/")) };
-        let from_ref = |r: &Option<String>| r.as_deref().and_then(|r| r.strip_prefix("asset:logos/")).and_then(|n| f(n.trim_end_matches(".svg")));
-        let bank = from_ref(&d.bank_logo_ref).or_else(|| {
-            let p: Vec<&str> = d.id.split('.').collect();
-            if p.len() >= 3 && p[0] == "bank" { f(match p[1] { "easybank-de" => "easybank", "amex-de" => "amex", "diners-pe" => "diners", x => x }) } else { None }
-        });
-        let network = from_ref(&d.network_logo_ref).or_else(|| network.and_then(f));
-        Logos { bank, network }
+        card::logos_with(d, network, |n: &str| { let p = dir.join(format!("{n}.svg")); p.exists().then(|| p.to_string_lossy().replace('\\', "/")) })
     }
 
     fn design_for(&self, e: &Entry, t: &CardType) -> CardDesign {
@@ -371,7 +364,8 @@ impl App {
         let plain = |k: &str| e.get(k).map(str::trim).filter(|v| !v.is_empty()).map(String::from);
         let on_card = |k: &str| plain(k).filter(|_| t.field(k).is_none_or(|f| f.show_on_card));
         Face { issuer: plain("Issuer"), product: plain("Product"), number: on_card("Card Number"), holder: on_card("Cardholder"),
-               expiry: on_card("Expiry"), valid_from: on_card("Valid From"), cvv: on_card("CVV"), network: plain("Network"), masked }
+               expiry: on_card("Expiry"), valid_from: on_card("Valid From"), cvv: on_card("CVV"), network: plain("Network"), masked,
+               iban: on_card("IBAN"), phone: plain("Service Phone") }
     }
 
     fn background_of(&self, vi: usize, uuid: &str, d: &CardDesign, pending: &[(String, Vec<u8>)]) -> Option<String> {
@@ -403,7 +397,7 @@ impl App {
         let d = self.design_for(e, t);
         let network = e.get("Network").map(str::trim).filter(|v| !v.is_empty()).map(String::from);
         let logos = self.logos_for(&d, network.as_deref());
-        let Some(src) = logos.bank.or(logos.network) else { return Image::default() };
+        let Some(src) = logos.short.or(logos.bank).or(logos.network) else { return Image::default() };
         let k = if self.st.icons_large { 1.6 } else { 1.0 };
         let (bw, bh) = ((LOGO_W * k * self.scale()).round() as u32, (LOGO_H * k * self.scale()).round() as u32);
         let key = format!("logo|{src}|{bw}");

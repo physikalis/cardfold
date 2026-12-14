@@ -297,31 +297,42 @@
           "kind": "credit",
           "basedOn": "base.matte-black",
           "generation": "current",
-          "confidence": "medium",
+          "confidence": "high",
           "logoPosition": "top-left",
           "design": {
             "id": "bank.hanseatic.genialcard",
             "name": "GenialCard",
-            "base": {
-              "colors": [
-                "#151515",
-                "#262626"
-              ],
-              "angle": 160
-            },
             "shapes": [],
             "finish": "matte",
             "textStyle": "printed",
-            "textColor": "#FFFFFF",
             "chip": "silver",
             "contactless": true,
-            "numberPlacement": "back"
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "bottomLeft",
+            "base": {
+              "colors": [
+                "#1A1A1A",
+                "#0E0E0E"
+              ],
+              "angle": 135
+            },
+            "textColor": "#ECECEC",
+            "layout": "stacked",
+            "accentColor": "#D8232A",
+            "networkTint": "#FFFFFF",
+            "motif": "globe",
+            "numberBoxes": true,
+            "networkLabel": "Credit",
+            "bankLogoRef": "asset:logos/hanseatic.svg"
           },
-          "notes": "Hochformat, mattschwarz, vorn nur Globus-Logo, Hanseatic-Bank-Schriftzug und Visa; alle Kartendaten hochkant auf der Rückseite gedruckt (mit QR-Code).",
+          "notes": "Hochformat, schwarz mit rotem Kartenkern, VISA oben links, Chip und Kontaktlos oben, Globus als Glanzschicht, Hanseatic-Bank-Schriftzug rot unten links. Rückseite: Nummer in vier Blöcken mit Lesepfad (rechts herunter, schräg nach links, links hinunter), Daten, Unterschriftsfeld, Visa-Taube.",
           "sources": [
             "https://www.hanseaticbank.de/kreditkarte/genialcard",
             "https://www.hanseaticbank.de/kreditkarte/kreditkarten-im-vergleich",
-            "https://www.reiseuhu.de/specials/genialcard-im-neuen-design"
+            "https://www.reiseuhu.de/specials/genialcard-im-neuen-design",
+            "https://www.hanseaticbank.de/kreditkarten/genialcard",
+            "https://www.hanseaticbank.de/kreditkarten/goldcard"
           ]
         },
         {
@@ -363,31 +374,42 @@
           "kind": "credit",
           "basedOn": "base.metal-gold",
           "generation": "current",
-          "confidence": "low",
+          "confidence": "high",
           "logoPosition": "top-left",
           "design": {
             "id": "bank.hanseatic.goldcard",
             "name": "GoldCard",
-            "base": {
-              "colors": [
-                "#A8823A",
-                "#D9BC78",
-                "#9A7430"
-              ],
-              "angle": 160
-            },
             "shapes": [],
-            "finish": "metallic",
+            "finish": "gloss",
             "textStyle": "printed",
-            "textColor": "#1C1C1C",
             "chip": "gold",
             "contactless": true,
-            "numberPlacement": "back"
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "bottomLeft",
+            "base": {
+              "colors": [
+                "#CDBF95",
+                "#B49F72",
+                "#8F7A50"
+              ],
+              "angle": 155
+            },
+            "textColor": "#2E2612",
+            "layout": "stacked",
+            "accentColor": "#D8232A",
+            "networkTint": "#FFFFFF",
+            "motif": "globe",
+            "numberBoxes": true,
+            "networkLabel": "Credit",
+            "bankLogoRef": "asset:logos/hanseatic.svg"
           },
-          "notes": "Goldene Reisekreditkarte; vermutlich im selben Hochformat-Layout wie die neue GenialCard mit Daten auf der Rückseite.",
+          "notes": "Wie die GenialCard, Gold (Farbton nach Foto), Globus als eingeprägte Rillen.",
           "sources": [
             "https://www.hanseaticbank.de/kreditkarte/goldcard",
-            "https://www.hanseaticbank.de/kreditkarte/kreditkarten-im-vergleich"
+            "https://www.hanseaticbank.de/kreditkarte/kreditkarten-im-vergleich",
+            "https://www.hanseaticbank.de/kreditkarten/genialcard",
+            "https://www.hanseaticbank.de/kreditkarten/goldcard"
           ]
         },
         {
@@ -455,7 +477,9 @@
             "textColor": "#FFFFFF",
             "chip": "silver",
             "contactless": true,
-            "numberPlacement": "back"
+            "numberPlacement": "back",
+            "logoTint": "#FFFFFF",
+            "networkTint": "#FFFFFF"
           },
           "notes": "Schwarze Kunststoffkarte (5 € einmalig), minimalistisch; keine Kartennummer auf der Karte, Daten nur in der App.",
           "sources": [

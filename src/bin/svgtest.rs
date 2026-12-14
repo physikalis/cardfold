@@ -22,7 +22,7 @@ fn main() {
     let dir = std::env::var("CARDFOLD_LOGOS").unwrap_or(r"D:\icke\softwareprojekte\cardfold\assets\brand\logos".into());
     let bank = id.split('.').nth(1).unwrap_or("");
     let f = |n: &str| { let p = format!("{dir}/{n}.svg"); std::path::Path::new(&p).exists().then_some(p) };
-    let logos = card::Logos { bank: f(bank), network: f("visa") };
+    let logos = card::Logos { bank: f(bank), network: f("visa"), ..Default::default() };
     let t0 = std::time::Instant::now();
     let imgs: Vec<slint::Image> = [false, true].iter().map(|b| card::render(&d, &face, *b, None, &logos, None, 820.0)).collect();
     eprintln!("Rendern beider Seiten: {:?}", t0.elapsed());

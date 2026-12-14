@@ -92,6 +92,7 @@ csp = ("default-src 'none'; script-src " + hashes + " 'wasm-unsafe-eval'; style-
        "font-src data:; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'")
 style = f"""@font-face {{ font-family: Manrope; src: url(data:font/ttf;base64,{b64(fonts / 'Manrope-Variable.ttf')}) format('truetype'); font-weight: 200 800; }}
 @font-face {{ font-family: Kredit; src: url(data:font/otf;base64,{b64(fonts / 'Kredit.otf')}) format('opentype'); }}
+@font-face {{ font-family: 'Kredit Front'; src: url(data:font/otf;base64,{b64(fonts / 'Kredit Front.otf')}) format('opentype'); }}
 @font-face {{ font-family: MaterialIcons-Cardfold; src: url(data:font/otf;base64,{b64(fonts / 'MaterialIcons-Cardfold.otf')}) format('opentype'); }}
 """ + (HIER / "www" / "style.css").read_text(encoding="utf-8")
 
