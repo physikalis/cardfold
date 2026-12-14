@@ -1,11 +1,12 @@
-"""Baut den Cardfold Leser als eine einzige, offline nutzbare HTML-Datei.
+"""Baut den Cardfold Reader: in dist/github/ die Online-Fassung (eine HTML-Seite, installierbare App) für GitHub Pages
+samt Wächter und in dist/netcup/ den zweiten Wächter. Anleitung: „Anleitung Veröffentlichung.md“.
 
-Ablauf: cargo (wasm32) → wasm-bindgen (no-modules) → alles inline in dist/Cardfold Leser.html,
-dazu SHA256SUMS.txt. Signieren macht signieren.sh (GPG, Schlüssel github@physikalis.de).
+Ablauf: cargo (wasm32) → wasm-bindgen (no-modules) → alles inline in index.html, dazu SHA256SUMS.txt (mit GPG,
+Schlüssel github@physikalis.de, unterschreiben). Eine eigene Download-Datei wird nicht mehr veröffentlicht.
 Aufruf: python bauen.py            öffentliche Fassung ohne Marken-Logos → dist/
-        python bauen.py --mit-logos  nur für mich, mit Bank-/Kartennetz-Logos → dist-privat/
+        python bauen.py --mit-logos  nur für mich: eine Datei mit Bank-/Kartennetz-Logos → dist-privat/
 """
-import base64, hashlib, os, subprocess, sys
+import base64, hashlib, json, os, subprocess, sys, urllib.parse
 from pathlib import Path
 
 HIER = Path(__file__).resolve().parent
@@ -13,7 +14,7 @@ WURZEL = HIER.parent
 MIT_LOGOS = "--mit-logos" in sys.argv
 DIST = HIER / ("dist-privat" if MIT_LOGOS else "dist")
 FINGERPRINT = "3A88 7E05 9FE0 9E32 06DB  1B23 E02A 8900 8AA8 2FD2"
-NAME = "Cardfold Leser.html"
+NAME = "Cardfold Reader.html" if MIT_LOGOS else "index.html"   # worauf sich „Echtheit prüfen“ bezieht
 
 env = dict(os.environ)
 env["PATH"] = r"C:\Apps\x64\Rust\cargo\bin" + os.pathsep + env["PATH"]
@@ -83,13 +84,24 @@ verify = {
    Esta página se prohíbe cualquier conexión de red, pero solo mientras nadie la haya modificado."""}
 
 glue = (pkg / "cardfold_web.js").read_text(encoding="utf-8")
-daten = "window.CF_WASM=" + repr(b64(pkg / "cardfold_web_bg.wasm")).replace("'", '"') + ";window.CF_VERIFY=" + __import__("json").dumps(verify) + ";"
+daten = "window.CF_WASM=" + repr(b64(pkg / "cardfold_web_bg.wasm")).replace("'", '"') + ";window.CF_VERIFY=" + json.dumps(verify) + ";"
 app = (HIER / "www" / "app.js").read_text(encoding="utf-8")
 skripte = [glue, daten, app]
 hashes = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(s.encode("utf-8")).digest()).decode() + "'" for s in skripte)
 
-csp = ("default-src 'none'; script-src " + hashes + " 'wasm-unsafe-eval'; style-src 'unsafe-inline'; "
-       "font-src data:; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'")
+def csp(server):
+    return ("default-src 'none'; script-src " + hashes + " 'wasm-unsafe-eval'; style-src 'unsafe-inline'; font-src data:; "
+            + ("img-src data: 'self'; manifest-src 'self'; worker-src 'self'; " if server else "img-src data:; ")
+            + "connect-src 'none'; form-action 'none'; base-uri 'none'")
+
+SYMBOLE = ["Cardfold Symbol 192.png", "Cardfold Symbol 512.png", "Cardfold Symbol maskierbar 512.png", "Cardfold Symbol Apple 180.png"]
+url = lambda n: urllib.parse.quote(n)
+kopf_app = f"""
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="{url(SYMBOLE[0])}">
+<link rel="apple-touch-icon" href="{url(SYMBOLE[3])}">
+<meta name="theme-color" content="#f4fbfa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1514" media="(prefers-color-scheme: dark)">"""
 style = f"""@font-face {{ font-family: Manrope; src: url(data:font/ttf;base64,{b64(fonts / 'Manrope-Variable.ttf')}) format('truetype'); font-weight: 200 800; }}
 @font-face {{ font-family: Kredit; src: url(data:font/otf;base64,{b64(fonts / 'Kredit.otf')}) format('opentype'); }}
 @font-face {{ font-family: 'Kredit Front'; src: url(data:font/otf;base64,{b64(fonts / 'Kredit Front.otf')}) format('opentype'); }}
@@ -97,19 +109,20 @@ style = f"""@font-face {{ font-family: Manrope; src: url(data:font/ttf;base64,{b
 @font-face {{ font-family: MaterialIcons-Cardfold; src: url(data:font/otf;base64,{b64(fonts / 'MaterialIcons-Cardfold.otf')}) format('opentype'); }}
 """ + (HIER / "www" / "style.css").read_text(encoding="utf-8")
 
-html = f"""<!DOCTYPE html>
-<html lang="de">
+def seite(server):
+    return f"""<!DOCTYPE html>
+<html lang="{"en" if server else "de"}">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="{csp}">
+<meta http-equiv="Content-Security-Policy" content="{csp(server)}">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="Cardfold {version}">
-<title>Cardfold Leser</title>
+<title>Cardfold Reader</title>{kopf_app if server else ""}
 <style>{style}</style>
 </head>
 <body>
-<noscript>Der Cardfold Leser braucht JavaScript und WebAssembly.</noscript>
+<noscript>{"Cardfold Reader needs JavaScript and WebAssembly." if server else "Der Cardfold Reader braucht JavaScript und WebAssembly."}</noscript>
 <div id="app"></div>
 <script>{glue}</script>
 <script>{daten}</script>
@@ -118,16 +131,12 @@ html = f"""<!DOCTYPE html>
 </html>
 """
 DIST.mkdir(exist_ok=True)
-ziel = DIST / NAME
-ziel.write_bytes(html.encode("utf-8"))
-summe = hashlib.sha256(ziel.read_bytes()).hexdigest()
-(DIST / "SHA256SUMS.txt").write_text(f"{summe}  {NAME}\n", encoding="utf-8", newline="\n")
 # Lizenzen: Bibliotheken laut cargo tree, dazu Schriften
 baum = subprocess.run([r"C:\Apps\x64\Rust\cargo\bin\cargo.exe", "tree", "--target", "wasm32-unknown-unknown", "-e", "normal",
                        "--prefix", "none", "-f", "{p}\t{l}"], cwd=HIER, env=env, check=True, capture_output=True, text=True).stdout
 zeilen = sorted({z.replace(" (*)", "").strip() for z in baum.splitlines() if z.strip() and not z.startswith("cardfold-web")})
-lizenz = ["Cardfold Leser – Lizenzen", "=========================", "",
-          "Cardfold Leser: GPL-3.0-or-later (Physikalis, github@physikalis.de)", "",
+lizenz = ["Cardfold Reader – Lizenzen", "=========================", "",
+          "Cardfold Reader: GPL-3.0-or-later (Physikalis, github@physikalis.de)", "",
           "Schriften (in der HTML-Datei eingebettet):",
           "  Manrope – Copyright 2019 The Manrope Project Authors, SIL Open Font License 1.1 (https://openfontlicense.org)",
           "  Kredit – Ray Larabie, CC0 1.0 (gemeinfrei)",
@@ -136,7 +145,54 @@ lizenz = ["Cardfold Leser – Lizenzen", "=========================", "",
           "Rust-Bibliotheken (Name Version – Lizenz):"] + ["  " + z.replace("\t", " – ") for z in zeilen]
 if not MIT_LOGOS:
     lizenz += ["", "Marken-Logos von Banken und Kartennetzen sind in dieser Fassung nicht enthalten."]
-(DIST / "LIZENZEN.txt").write_text("\n".join(lizenz) + "\n", encoding="utf-8", newline="\n")
-summen = "".join(f"{hashlib.sha256((DIST / n).read_bytes()).hexdigest()}  {n}\n" for n in (NAME, "LIZENZEN.txt"))
-(DIST / "SHA256SUMS.txt").write_text(summen, encoding="utf-8", newline="\n")
-print(f"fertig: {ziel} ({ziel.stat().st_size // 1024} KB)\nSHA-256 {summe}")
+lizenztext = ("\n".join(lizenz) + "\n").encode("utf-8")
+if MIT_LOGOS:
+    ziel = DIST / NAME
+    ziel.write_bytes(seite(False).encode("utf-8"))
+    (DIST / "LIZENZEN.txt").write_bytes(lizenztext)
+    (DIST / "SHA256SUMS.txt").write_text("".join(f"{hashlib.sha256((DIST / n).read_bytes()).hexdigest()}  {n}\n"
+                                                 for n in (NAME, "LIZENZEN.txt")), encoding="utf-8", newline="\n")
+# ---- Online-Fassung (installierbare App) für GitHub Pages, mit Wächtern
+# Nie mit Marken-Logos: die bleiben lokal und dürfen nicht veröffentlicht werden.
+if not MIT_LOGOS:
+    seiten = DIST / "github"
+    (seiten / ".github" / "workflows").mkdir(parents=True, exist_ok=True)
+    (seiten / "SHA256SUMS.txt.asc").unlink(missing_ok=True)   # alte Signatur passt nach dem Neubau nicht mehr
+    def schreibe(ziel_datei, inhalt):
+        ziel_datei.write_bytes(inhalt if isinstance(inhalt, bytes) else inhalt.encode("utf-8"))
+    manifest = {"name": "Cardfold Reader", "short_name": "Cardfold", "description": "View KeePass vaults (.kdbx) in the browser – read only.",
+                "lang": "en", "id": "./", "start_url": "./", "scope": "./", "display": "standalone",
+                "background_color": "#f4fbfa", "theme_color": "#006a6a",
+                "icons": [{"src": url(SYMBOLE[0]), "sizes": "192x192", "type": "image/png"},
+                          {"src": url(SYMBOLE[1]), "sizes": "512x512", "type": "image/png"},
+                          {"src": url(SYMBOLE[2]), "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
+    schreibe(seiten / "index.html", seite(True))
+    schreibe(seiten / "manifest.webmanifest", json.dumps(manifest, ensure_ascii=False, indent=1) + "\n")
+    for n in SYMBOLE:
+        schreibe(seiten / n, (HIER / "www" / n).read_bytes())
+    schreibe(seiten / "LIZENZEN.txt", lizenztext)
+    inhalt = ["index.html", "manifest.webmanifest", *SYMBOLE]
+    sri = [[url(n), "sha256-" + base64.b64encode(hashlib.sha256((seiten / n).read_bytes()).digest()).decode()] for n in inhalt]
+    sw = (HIER / "www" / "sw.js").read_text(encoding="utf-8")
+    sw = sw.replace("__VERSION__", hashlib.sha256(json.dumps(sri).encode()).hexdigest()[:16]).replace("__DATEIEN__", json.dumps(sri))
+    schreibe(seiten / "sw.js", sw)
+    summen = {n: hashlib.sha256((seiten / n).read_bytes()).hexdigest() for n in [*inhalt, "sw.js", "LIZENZEN.txt"]}
+    schreibe(seiten / "SHA256SUMS.txt", "".join(f"{h}  {n}\n" for n, h in summen.items()))
+    w = HIER / "waechter"
+    text = lambda n: (w / n).read_text(encoding="utf-8")
+    schreibe(seiten / ".nojekyll", "")
+    schreibe(seiten / ".gitattributes", "* -text\n")   # Git darf keine Zeilenenden ändern, sonst passen die Prüfsummen nicht
+    schreibe(seiten / "README.md", text("Liesmich.md"))
+    schreibe(seiten / "pruefen.py", text("pruefen.py"))
+    schreibe(seiten / "Signaturschlüssel.asc", text("Signaturschlüssel.asc"))
+    for n in ("waechter.yml", "wach-halten.yml"):
+        schreibe(seiten / ".github" / "workflows" / n, text(n))
+    (DIST / "netcup").mkdir(exist_ok=True)
+    feld = "[" + "".join(f"\n    '{n}' => '{h}'," for n, h in summen.items()) + "\n]"
+    php = text("waechter.php")
+    assert "/*SUMMEN*/[]" in php
+    schreibe(DIST / "netcup" / "waechter.php", php.replace("/*SUMMEN*/[]", feld))
+
+    ziel = seiten / "index.html"
+
+print(f"fertig: {ziel} ({ziel.stat().st_size // 1024} KB)\nSHA-256 {hashlib.sha256(ziel.read_bytes()).hexdigest()}")

@@ -104,6 +104,34 @@ fn err(e: VaultError) -> JsValue {
 }
 
 /// Tresor öffnen (nur lesen). Rückgabe: JSON mit Ordnern und Einträgen (ohne Papierkorb).
+/// Typen nennen Symbole wie „login“, die es in der Schrift nicht gibt. Gleiche Übersetzung wie `type_icon` in src/main.rs.
+fn type_icon(name: &str) -> &'static str {
+    let n = match name {
+        "badge" | "id_card" => "badge_outlined",
+        "health_and_safety" => "health_and_safety_outlined",
+        "sticky_note_2" | "note" => "sticky_note_2_outlined",
+        "shopping_bag" => "shopping_bag_outlined",
+        "directions_car" => "directions_car_outlined",
+        "home" => "home_outlined",
+        "school" => "school_outlined",
+        "work" => "work_outline",
+        "local_library" => "local_library_outlined",
+        "login" | "password" => "key",
+        "vpn_key" => "vpn_key_outlined",
+        "person" => "person_outline",
+        "description" => "description_outlined",
+        "loyalty" => "loyalty_outlined",
+        "medical_services" => "medical_services_outlined",
+        "local_hospital" => "local_hospital_outlined",
+        "lock" => "lock_outline",
+        "payments" => "payments_outlined",
+        "account_balance_wallet" => "account_balance_wallet_outlined",
+        "router" => "router_outlined",
+        x => x,
+    };
+    icons::icon(n)
+}
+
 #[wasm_bindgen]
 pub fn open(name: &str, bytes: &[u8], password: &str, keyfile: Option<Vec<u8>>, lang: usize) -> Result<String, JsValue> {
     close();
@@ -159,7 +187,7 @@ fn describe(o: &Open) -> String {
             fields.push(json!({"key": k, "label": label, "value": v, "secret": secret, "kind": if k == "Notes" { "multiline" } else { "text" }, "group": "other", "groupLabel": t("group_other", lang)}));
         }
         let d = if ty.show_as_card { Some(design_for(e, &ty)) } else { None };
-        json!({"uuid": e.uuid, "title": e.title, "type": e.type_id, "typeName": type_name(&ty, lang), "glyph": icons::icon(&ty.icon),
+        json!({"uuid": e.uuid, "title": e.title, "type": e.type_id, "typeName": type_name(&ty, lang), "glyph": type_icon(&ty.icon),
                "isCard": ty.show_as_card, "portrait": d.as_ref().is_some_and(|d| d.orientation == design::Orientation::Portrait),
                "folder": e.folder, "favorite": e.favorite, "modified": e.modified.format("%d.%m.%Y").to_string(), "tags": e.tags,
                "attachments": e.attachments, "fields": fields})
