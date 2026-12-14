@@ -156,6 +156,14 @@ fn design_logo_name(d: &CardDesign) -> Option<String> {
     }
 }
 
+/// „abc1234+ · 14.12.2026 00:35“ – Commit des Builds und Bauzeit in Ortszeit.
+fn build_info() -> String {
+    let when = env!("CARDFOLD_BUILT").parse::<i64>().ok().and_then(|s| chrono::DateTime::from_timestamp(s, 0))
+        .map(|t| t.with_timezone(&chrono::Local).format("%d.%m.%Y %H:%M").to_string()).unwrap_or_default();
+    let commit = env!("CARDFOLD_COMMIT");
+    if commit.is_empty() { when } else { format!("{commit} · {when}") }
+}
+
 fn today() -> chrono::NaiveDate { chrono::Local::now().date_naive() }
 
 /// Datumseingaben vereinheitlichen: `ddmmyyyy`, `ddmmyy`, `d.m.yy`, `d/m/yyyy`, `d-m-yyyy` → `dd.mm.yyyy`.
@@ -2401,6 +2409,7 @@ fn main() {
     let st = Settings::load();
     *vault::secondary_backup_dir().lock().unwrap() = st.second_backup.clone();
     let w = AppWindow::new().expect("Fenster");
+    w.set_build_info(build_info().into());
     let lang = st.lang_index();
     w.global::<L>().on_tr(|k, l| ss(i18n::tr(&k, l.max(0) as usize)));
     w.global::<L>().set_lang(lang as i32);

@@ -335,7 +335,9 @@ component TplStrip inherits Flickable {
 // ---- Hauptfenster -----------------------------------------------------------------------
 
 export component AppWindow inherits Window {
-    title: "Cardfold";
+    /// Kennung des laufenden Builds (Commit, Bauzeit), damit man Fenster auseinanderhält.
+    in property <string> build-info;
+    title: build-info == "" ? "Cardfold" : "Cardfold · " + build-info;
     icon: @image-url("cardfold_icon.png");
     preferred-width: 1280px;
     preferred-height: 820px;
@@ -724,6 +726,7 @@ export component AppWindow inherits Window {
                         Text { text: L.t("appTitle"); font-size: 32px; color: Th.on-surface; vertical-alignment: center; }
                     }
                     Text { text: L.t("offlineNotice"); wrap: word-wrap; horizontal-alignment: center; color: Th.on-surface-variant; font-size: 13px; }
+                    if build-info != "": Text { text: "Build " + build-info; horizontal-alignment: center; color: Th.outline; font-size: 12px; }
                     if locked-note: Text { text: L.t("startLocked"); wrap: word-wrap; horizontal-alignment: center; color: Th.primary; }
 
                     if start-mode == "list": VerticalLayout {
