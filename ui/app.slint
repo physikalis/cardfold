@@ -1,5 +1,5 @@
 // Cardfold in Rust/Slint – Oberfläche mit demselben Aufbau wie die Flutter-Fassung 0.1.
-import { LineEdit, TextEdit, ComboBox, Slider, ScrollView, CheckBox, Spinner, Palette } from "std-widgets.slint";
+import { LineEdit, TextEdit, ComboBox, Slider, ScrollView, ListView, CheckBox, Spinner, Palette } from "std-widgets.slint";
 import { Th, Icon, IconBtn, Btn, Toggle, SectionHeader, NavRow, Seg, Chip, DialogFrame, Divider, VDivider } from "theme.slint";
 import { Ic } from "icons.slint";
 import "fonts/MaterialIcons-Cardfold.otf";
@@ -16,7 +16,10 @@ export struct Recent { path: string, name: string, missing: bool }
 export struct NavItem { kind: string, vault: int, id: string, label: string, icon: string, count: string, dirty: bool, selected: bool, closable: bool }
 export struct Tile { key: string, title: string, sub: string, img: image, back: image, show-back: bool, portrait: bool, icon: string, favorite: bool, warn: string, warn-error: bool, selected: bool, logo: image, depth: int, folder: bool, expanded: bool, count: string }
 export struct DField { header: string, key: string, label: string, value: string, secret: bool, revealed: bool, kind: string, warn: string }
-export struct EField { key: string, label: string, kind: string, value: string, options: [string], idx: int, secret: bool, revealed: bool, header: string, error: string, hint: string, custom: bool, generator: bool }
+export struct EField { key: string, label: string, kind: string, value: string, options: [string], idx: int, secret: bool, revealed: bool, header: string, error: string, hint: string, custom: bool, generator: bool, note: string, warn: bool, choose: string, list: int, focus: bool }
+// Zeile im Auswahldialog: Überschrift (kopf) oder Eintrag (titel, unter)
+export struct Wahl { titel: string, unter: string, kopf: string, an: bool }
+export struct Aenderung { feld: string, vorher: string, nachher: string, pruefen: bool }
 export struct Tpl { id: string, name: string, img: image, selected: bool, header: string }
 export struct TypeRow { id: string, name: string, icon: string, sub: string, custom: bool }
 export struct TField { label: string, sub: string }
@@ -160,6 +163,8 @@ component Detail inherits VerticalLayout {
     in property <[DField]> card-fields;
     in property <int> card-field-count;
     in property <bool> compact: true;
+    in property <bool> neuigkeit;
+    callback neuigkeit-zeigen;
     callback card-tap(float, float);
     callback toggle-favorite;
     callback edit;
@@ -183,6 +188,14 @@ component Detail inherits VerticalLayout {
         if can-autotype: IconBtn { icon: Ic.keyboard; tip: L.t("autotypeTip"); clicked => { root.autotype(); } }
         IconBtn { icon: Ic.drive-file-move; tip: L.t("moveTo"); clicked => { root.move(); } }
         IconBtn { icon: Ic.delete-outline; tip: L.t("moveToTrash"); clicked => { root.trash(); } }
+    }
+    if neuigkeit: Rectangle {
+        border-radius: 8px; border-width: 1px; border-color: Th.outline-variant; background: Th.container-low;
+        HorizontalLayout { padding-left: 12px; padding-right: 4px; spacing: 8px;
+            Icon { icon: Ic.info-outline; width: 20px; }
+            Text { text: L.t("bankDataAvailable"); vertical-alignment: center; horizontal-stretch: 1; color: Th.on-surface; font-size: 13px; wrap: word-wrap; }
+            Btn { text: L.t("bankDataShow"); kind: "text"; clicked => { root.neuigkeit-zeigen(); } }
+        }
     }
     if show-card: HorizontalLayout {
         alignment: start;
@@ -454,14 +467,13 @@ export component AppWindow inherits Window {
     in property <[string]> ed-folders;
     in property <int> ed-folder-index;
     callback ed-folder-changed(int);
-    in property <string> ed-entry-title;
+    in-out property <string> ed-entry-title;
     in property <string> ed-title-hint;
     in property <[EField]> ed-fields;
     in property <bool> ed-show-card;
     in property <image> ed-preview;
     in property <bool> ed-portrait;
     in property <string> ed-type-line;
-    in property <string> ed-bank-text;
     in property <int> ed-style-index;
     in property <string> ed-style-note;
     in property <[Tpl]> ed-templates;
@@ -476,7 +488,26 @@ export component AppWindow inherits Window {
     callback ed-field-generate(int);
     callback ed-field-remove(int);
     callback ed-add-field();
-    callback ed-choose-bank();
+    callback ed-field-choose(int);
+    // ---- Auswahl (Bank, Produkt, Nummern) und „Aktualisierte Daten“ ----
+    in-out property <bool> wahl-open;
+    in property <string> wahl-titel;
+    in property <[Wahl]> wahl-zeilen;
+    in property <bool> wahl-suche;
+    in-out property <string> wahl-text;
+    callback wahl-gesucht(string);
+    callback wahl-bestaetigt();
+    callback wahl-gewaehlt(int);
+    in property <bool> d-neuigkeit;
+    callback neu-zeigen();
+    in-out property <bool> neu-open;
+    in property <[Aenderung]> neu-zeilen;
+    callback neu-ergebnis(bool);
+    in property <int> st-land;
+    in property <[string]> st-land-items;
+    in property <string> st-bankdaten;
+    in property <bool> st-bankdaten-bereit;
+    callback st-bankdaten-laden();
     callback ed-style(int);
     callback ed-template(string);
     callback ed-toggle-more();
@@ -975,7 +1006,7 @@ export component AppWindow inherits Window {
                         }
                         if has-detail: Detail {
                             show-card: d-show-card; card: d-card; card-back-img: d-card-back; card-portrait: d-portrait;
-                            back: d-back; card-fields: d-card-fields; card-field-count: d-card-field-count; compact: root.detail-compact;
+                            back: d-back; card-fields: d-card-fields; card-field-count: d-card-field-count; compact: root.detail-compact; neuigkeit: d-neuigkeit; neuigkeit-zeigen => { root.neu-zeigen(); }
                             card-tap(x, y) => { esc.focus(); root.d-card-tap(x, y); }
                             title: d-title; subtitle: d-subtitle; modified: d-modified; favorite: d-favorite; can-autotype: d-can-autotype; fields: d-fields; attachments: d-attachments;
                             toggle-favorite => { root.d-favorite-toggle(); }
@@ -1120,6 +1151,17 @@ export component AppWindow inherits Window {
                         Labeled { alignment: start; label: L.t("appearanceList"); Seg { items: [L.t("listThumbs"), L.t("listLogos"), L.t("listWithoutIcons")]; current: !list-icons ? 2 : list-thumbs ? 0 : 1; changed(i) => { root.st-changed("icons", i); } } }
                         if list-icons: Labeled { alignment: start; label: L.t("appearanceIconSize"); Seg { items: [L.t("iconsSmall"), L.t("iconsLarge")]; current: icons-large ? 1 : 0; changed(i) => { root.st-changed("iconsize", i); } } }
                         Labeled { alignment: start; label: L.t("appearanceDetails"); Seg { items: [L.t("detailsCompact"), L.t("detailsTable")]; current: detail-compact ? 0 : 1; changed(i) => { root.st-changed("detail", i); } } }
+                        SectionHeader { text: L.t("settingsBankData"); }
+                        Labeled { label: L.t("bankCountry"); ComboBox { model: st-land-items; current-index: st-land; selected => { root.st-changed("land", self.current-index); } } }
+                        HorizontalLayout { spacing: 12px;
+                            VerticalLayout { horizontal-stretch: 1; alignment: center;
+                                Text { text: L.t("bankDataUpdate"); color: Th.on-surface; }
+                                Text { text: st-bankdaten; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                            }
+                            VerticalLayout { alignment: center;
+                                Btn { text: L.t("bankDataButton"); icon: Ic.download; kind: "outlined"; enabled: st-bankdaten-bereit; clicked => { root.st-bankdaten-laden(); } }
+                            }
+                        }
                         SectionHeader { text: L.t("settingsCardText"); }
                         HorizontalLayout { alignment: start; Seg { items: [L.t("cardTextPerCard"), L.t("cardTextAllEmbossed"), L.t("cardTextAllPrinted")]; current: st-text; changed(i) => { root.st-changed("text", i); } } }
                         SectionHeader { text: L.t("settingsLock"); }
@@ -1202,7 +1244,7 @@ export component AppWindow inherits Window {
             Detail {
                 vertical-stretch: 1;
                 show-card: d-show-card; card: d-card; card-back-img: d-card-back; card-portrait: d-portrait;
-                back: d-back; card-fields: d-card-fields; card-field-count: d-card-field-count; compact: root.detail-compact;
+                back: d-back; card-fields: d-card-fields; card-field-count: d-card-field-count; compact: root.detail-compact; neuigkeit: d-neuigkeit; neuigkeit-zeigen => { root.neu-zeigen(); }
                 card-tap(x, y) => { root.d-card-tap(x, y); }
                 title: d-title; subtitle: d-subtitle; modified: d-modified; favorite: d-favorite; can-autotype: d-can-autotype; fields: d-fields; attachments: d-attachments;
                 toggle-favorite => { root.d-favorite-toggle(); }
@@ -1274,15 +1316,12 @@ export component AppWindow inherits Window {
                             ComboBox { model: ed-types; current-index: ed-type-index; selected => { root.ed-type-changed(self.current-index); } }
                             Text { text: L.t("folderField"); font-size: 12px; color: Th.on-surface-variant; }
                             ComboBox { model: ed-folders; current-index: ed-folder-index; selected => { root.ed-folder-changed(self.current-index); } }
-                            Text { text: L.t("field_title"); font-size: 12px; color: Th.on-surface-variant; }
-                            LineEdit { text: ed-entry-title; placeholder-text: ed-title-hint; edited(t) => { root.ed-title-edited(t); } }
                             for f[i] in ed-fields: VerticalLayout {
                                 spacing: 4px;
                                 if f.header != "": VerticalLayout { padding-top: 14px; SectionHeader { text: f.header; } }
-                                if f.kind == "_bank": HorizontalLayout { spacing: 8px;
-                                    Icon { icon: Ic.account-balance-outlined; width: 24px; }
-                                    Text { text: ed-bank-text; vertical-alignment: center; horizontal-stretch: 1; color: Th.on-surface; wrap: word-wrap; }
-                                    Btn { text: L.t("chooseBank"); kind: "text"; clicked => { root.ed-choose-bank(); } }
+                                if f.kind == "_title": VerticalLayout { spacing: 2px;
+                                    Text { text: f.label; font-size: 12px; color: Th.on-surface-variant; }
+                                    LineEdit { text <=> root.ed-entry-title; placeholder-text: ed-title-hint; edited(t) => { root.ed-title-edited(t); } }
                                 }
                                 if f.kind == "_design": VerticalLayout { spacing: 10px;
                                     HorizontalLayout { spacing: 12px; alignment: start;
@@ -1301,27 +1340,42 @@ export component AppWindow inherits Window {
                                 if f.kind == "_add": HorizontalLayout { alignment: start;
                                     Btn { text: L.t("addCustomField"); icon: Ic.add; kind: "outlined"; clicked => { root.ed-add-field(); } }
                                 }
-                                if f.kind != "_bank" && f.kind != "_design" && f.kind != "_add": HorizontalLayout {
+                                if f.kind != "_title" && f.kind != "_design" && f.kind != "_add": HorizontalLayout {
                                     spacing: 4px;
                                     VerticalLayout {
                                         horizontal-stretch: 1; spacing: 2px;
                                         Text { text: f.label; font-size: 12px; color: Th.on-surface-variant; }
-                                        if f.kind == "select": ComboBox { model: f.options; current-index: f.idx; selected => { root.ed-field-index(i, self.current-index); } }
+                                        // „changed“: von Cardfold gefüllte Werte auch nach einer Bedienung des Felds anzeigen.
+                                        if f.kind == "select": ComboBox { model: f.options; current-index: f.idx; property <int> soll: f.idx; changed soll => { self.current-index = self.soll; } selected => { root.ed-field-index(i, self.current-index); } }
                                         if f.kind == "boolean": HorizontalLayout { alignment: start; Toggle { checked: f.value == "true"; toggled => { root.ed-field-edited(i, self.checked ? "true" : ""); } } }
                                         if f.kind == "multiline" && (!f.secret || f.revealed): TextEdit { text: f.value; height: 96px; wrap: word-wrap; edited(t) => { root.ed-field-edited(i, t); } }
                                         if f.kind == "multiline" && f.secret && !f.revealed: Rectangle {
                                             height: 96px; border-radius: 4px; border-width: 1px; border-color: Th.outline;
                                             Text { x: 16px; y: 12px; text: f.value == "" ? "" : "••••••••"; color: Th.on-surface; }
                                         }
-                                        if f.kind != "select" && f.kind != "boolean" && f.kind != "multiline": LineEdit {
-                                            text: f.value;
-                                            // Einzeilige Geheimfelder: Slint-Passwortfeld mit eigenem Auge zum Aufdecken.
-                                            input-type: f.secret ? InputType.password : InputType.text;
-                                            placeholder-text: f.kind == "expiry" ? "MM/JJ" : f.kind == "date" ? "TT.MM.JJJJ" : "";
-                                            edited(t) => { root.ed-field-edited(i, t); }
+                                        if f.kind != "select" && f.kind != "boolean" && f.kind != "multiline": HorizontalLayout { spacing: 4px;
+                                            LineEdit {
+                                                horizontal-stretch: 1;
+                                                text: f.value;
+                                                property <string> soll: f.value;
+                                                changed soll => { self.text = self.soll; }
+                                                init => { if f.focus { self.focus(); } }
+                                                // Einzeilige Geheimfelder: Slint-Passwortfeld mit eigenem Auge zum Aufdecken.
+                                                input-type: f.secret ? InputType.password : InputType.text;
+                                                placeholder-text: f.kind == "expiry" ? "MM/JJ" : f.kind == "date" ? "TT.MM.JJJJ" : "";
+                                                edited(t) => { root.ed-field-edited(i, t); }
+                                            }
+                                            if f.list > 0: VerticalLayout { alignment: center; IconBtn { icon: f.list == 1 ? Ic.account-balance-outlined : Ic.expand-more; tip: L.t(f.list == 1 ? "chooseBank" : "chooseProduct"); clicked => { root.ed-field-choose(i); } } }
                                         }
                                         if f.error != "": Text { text: f.error; font-size: 12px; color: Th.error; wrap: word-wrap; }
                                         if f.hint != "" && f.error == "": Text { text: f.hint; font-size: 12px; color: Th.primary; wrap: word-wrap; }
+                                        if f.note != "": HorizontalLayout { spacing: 4px;
+                                            if f.warn: Icon { icon: Ic.warning-amber-rounded; width: 14px; font-size: 14px; }
+                                            Text { text: f.note; font-size: 12px; color: f.warn ? Th.tertiary : Th.on-surface-variant; wrap: word-wrap; horizontal-stretch: 1; }
+                                        }
+                                        if f.choose != "": HorizontalLayout { alignment: start;
+                                            Btn { text: f.choose; icon: Ic.expand-more; kind: f.warn ? "outlined" : "text"; clicked => { root.ed-field-choose(i); } }
+                                        }
                                     }
                                     if f.secret && f.kind == "multiline": VerticalLayout { padding-top: 16px; alignment: start; IconBtn { icon: f.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: f.revealed ? L.t("hidePassword") : L.t("showPassword"); clicked => { root.ed-field-reveal(i); } } }
                                     if f.generator: VerticalLayout { padding-top: 16px; alignment: start; IconBtn { icon: Ic.auto-awesome-outlined; tip: L.t("generatePassword"); clicked => { root.ed-field-generate(i); } } }
@@ -1675,6 +1729,62 @@ export component AppWindow inherits Window {
             }
         }
         HorizontalLayout { alignment: end; Btn { text: L.t("cancel"); kind: "text"; clicked => { root.pick-open = false; } } }
+    }
+
+    if wahl-open: DialogFrame {
+        width: 100%; height: 100%;
+        title: wahl-titel;
+        dismissed => { root.wahl-open = false; }
+        if wahl-suche: LineEdit {
+            placeholder-text: L.t("bankSearch");
+            text <=> root.wahl-text;
+            init => { self.focus(); }
+            edited(t) => { root.wahl-gesucht(t); }
+            accepted => { root.wahl-bestaetigt(); }
+        }
+        ListView {
+            // + 16px: Platz, den die Liste selbst für ihren Rand braucht
+            height: wahl-suche ? max(120px, min(440px, root.height - 280px)) : max(64px, min(wahl-zeilen.length * 48px + 16px, root.height - 240px));
+            for z[i] in wahl-zeilen: Rectangle {
+                height: z.kopf != "" ? 34px : z.unter != "" ? 48px : 36px;
+                border-radius: 8px;
+                background: z.kopf != "" ? transparent : z.an ? Th.on-surface.with-alpha(0.10) : wta.has-hover ? Th.on-surface.with-alpha(0.05) : transparent;
+                wta := TouchArea { enabled: z.kopf == ""; mouse-cursor: z.kopf == "" ? MouseCursor.pointer : MouseCursor.default; clicked => { root.wahl-gewaehlt(i); } }
+                if z.kopf != "": Text { x: 8px; y: parent.height - self.height - 4px; text: z.kopf; font-size: 13px; font-weight: 600; color: Th.primary; }
+                if z.kopf == "": VerticalLayout {
+                    alignment: center; padding-left: 12px; padding-right: 8px;
+                    Text { text: z.titel; font-size: 14px; color: Th.on-surface; overflow: elide; }
+                    if z.unter != "": Text { text: z.unter; font-size: 11px; color: Th.on-surface-variant; overflow: elide; }
+                }
+            }
+        }
+        HorizontalLayout { alignment: end; Btn { text: L.t("cancel"); kind: "text"; clicked => { root.wahl-open = false; } } }
+    }
+
+    if neu-open: DialogFrame {
+        width: 100%; height: 100%;
+        title: L.t("bankDataAvailable");
+        dialog-width: 520px;
+        dismissed => { root.neu-open = false; }
+        nsv := ScrollView {
+            height: max(48px, min(neu-zeilen.length * 66px, root.height - 260px));
+            content-width: self.visible-width;
+            VerticalLayout {
+                width: nsv.visible-width;
+                alignment: start; spacing: 10px;
+                for a in neu-zeilen: VerticalLayout { spacing: 2px;
+                    Text { text: a.feld; font-size: 12px; color: Th.on-surface-variant; }
+                    Text { text: a.vorher + "  →  " + a.nachher; color: Th.on-surface; wrap: word-wrap; }
+                    if a.pruefen: Text { text: L.t("pleaseCheck"); font-size: 11px; color: Th.tertiary; }
+                }
+            }
+        }
+        HorizontalLayout { spacing: 8px;
+            Btn { text: L.t("bankDataIgnore"); kind: "text"; clicked => { root.neu-ergebnis(false); } }
+            Rectangle { horizontal-stretch: 1; }
+            Btn { text: L.t("bankDataLater"); kind: "text"; clicked => { root.neu-open = false; } }
+            Btn { text: L.t("bankDataApply"); clicked => { root.neu-ergebnis(true); } }
+        }
     }
 
     if pw-mode != "": DialogFrame {

@@ -42,6 +42,8 @@ pub struct Settings {
     pub keyfiles: std::collections::BTreeMap<String, String>,
     /// Browser-Anschluss (Erweiterung KeePassXC-Browser) eingeschaltet.
     pub browser: bool,
+    /// Land für Bankdaten (Kürzel); None = aus der Spracheinstellung des Systems.
+    pub land: Option<String>,
 }
 
 pub const REMINDER_DAYS: [i64; 4] = [1, 3, 7, 14];
@@ -79,6 +81,7 @@ impl Settings {
             keyfiles: j.get("vaults.keyfiles").and_then(Value::as_object).map(|o| o.iter().filter_map(|(k, v)| v.as_str().map(|s| (k.clone(), s.to_string()))).collect()).unwrap_or_default(),
             folders_closed: j.get("ui.foldersClosed").and_then(Value::as_array).map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect()).unwrap_or_default(),
             browser: j.get("browser.enabled").and_then(Value::as_bool).unwrap_or(false),
+            land: j.get("bank.land").and_then(Value::as_str).map(String::from),
         }
     }
 
@@ -126,6 +129,7 @@ impl Settings {
         if !self.install_id.is_empty() { o.insert("sync.installId".into(), json!(self.install_id)); }
         if let Some(d) = &self.device_name { o.insert("sync.deviceName".into(), json!(d)); }
         if let Some(w) = self.window { o.insert("ui.window".into(), json!(w)); }
+        if let Some(l) = &self.land { o.insert("bank.land".into(), json!(l)); }
         let f = file();
         let _ = std::fs::create_dir_all(f.parent().unwrap());
         let _ = std::fs::write(f, serde_json::to_string_pretty(&j).unwrap());

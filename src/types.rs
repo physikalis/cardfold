@@ -116,7 +116,9 @@ pub fn builtin_type(id: &str) -> Option<&'static CardType> { builtin_types().ite
 pub const EXTRA_FIELDS_KEY: &str = "Cardfold Fields";
 pub const F_TYPE: &str = "Cardfold Type";
 pub const F_DESIGN: &str = "Cardfold Design";
-pub const INTERNAL_KEYS: [&str; 3] = [F_TYPE, F_DESIGN, EXTRA_FIELDS_KEY];
+/// Merkmal eines abgelehnten Hinweises „Aktualisierte Daten verfügbar“.
+pub const F_BANKDATEN: &str = "Cardfold Bankdaten";
+pub const INTERNAL_KEYS: [&str; 4] = [F_TYPE, F_DESIGN, EXTRA_FIELDS_KEY, F_BANKDATEN];
 
 pub fn parse_extra_fields(json: Option<&str>) -> Vec<FieldDef> {
     let Some(s) = json.filter(|s| !s.trim().is_empty()) else { return vec![] };
