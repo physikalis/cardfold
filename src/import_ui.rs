@@ -220,10 +220,8 @@ impl App {
     pub(crate) fn fx_export(&mut self, vi: usize) {
         if vi >= self.vaults.len() { return; }
         self.fx_wipe(false);
-        eprintln!("Firefox-Export: Dialog");
         let dlg = rfd::FileDialog::new().set_title(self.t("fxExportPick")).add_filter("CSV", &["csv"]).set_file_name("Cardfold für Firefox.csv");
         let picked = dlg.save_file();
-        eprintln!("Firefox-Export: gewählt {picked:?}");
         let Some(p) = picked else { return };
         if in_cloud(&p) { self.snack(self.t("fxExportCloud"), None); return; }
         let (csv, n) = import::firefox_csv(&self.vaults[vi].live);

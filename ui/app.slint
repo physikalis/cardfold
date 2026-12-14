@@ -27,6 +27,7 @@ export struct DesignUi {
     shape-index: int, s-kind: int, s-color: color, s-position: float, s-size: float, s-mirror: bool, s-opacity: float,
     p-kind: int, p-color: color, p-opacity: float, p-scale: float,
     finish: int, text-style: int, text-color: color, chip: int, contactless: bool, number: int, orientation: int, logo-pos: int,
+    logo-index: int, logo-tint: bool, logo-color: color, logo-bank: string,
 }
 
 // ---- Kartenkachel mit Umdrehen (Breite schrumpft auf 0 und wächst mit der anderen Seite) ----
@@ -126,7 +127,13 @@ component RowTile inherits Rectangle {
             }
             if tile.sub != "": Text { text: tile.sub; font-size: 12px; color: Th.on-surface-variant; overflow: elide; }
         }
-        if tile.folder && rta.has-hover: IconBtn { icon: Ic.edit-outlined; tip: L.t("editFolder"); width: 36px; height: 36px; y: 10px; clicked => { root.edit-folder(); } }
+        // Immer vorhanden, nur unsichtbar: entstünde der Knopf erst beim Überfahren, verlöre die Zeile beim Weg auf ihn das Hover, er verschwände und der Klick träfe die Zeile.
+        if tile.folder: pen := IconBtn { icon: Ic.edit-outlined; tip: L.t("editFolder"); width: 36px; height: 36px; y: 10px; opacity: rta.has-hover || pen.hovered ? 1 : 0; clicked => { root.edit-folder(); } }
+        // Ablaufhinweis mit Ausrufezeichen (Eintrag: „Abgelaufen“/„noch n Tage“, Ordner: enthält Abgelaufenes)
+        if tile.warn != "": HorizontalLayout { spacing: 4px; alignment: end;
+            Icon { icon: tile.warn-error ? Ic.error-outline : Ic.warning-amber-rounded; font-size: 16px; width: 18px; color: tile.warn-error ? Th.error : Th.tertiary; }
+            Text { text: tile.warn; font-size: 12px; color: tile.warn-error ? Th.error : Th.tertiary; vertical-alignment: center; }
+        }
         if tile.folder: Text { text: tile.count; font-size: 12px; color: Th.on-surface-variant; vertical-alignment: center; }
         if !tile.folder: Icon { icon: Ic.chevron-right; width: 24px; }
     }
@@ -217,17 +224,19 @@ component Detail inherits VerticalLayout {
                     padding: 8px; spacing: 0px;
                     for f[i] in fields: Rectangle {
                         min-height: 22px;
-                        cta := TouchArea { }
+                        // Klick in die Zeile deckt verdeckte Werte auf bzw. wieder zu.
+                        cta := TouchArea { mouse-cursor: f.secret ? MouseCursor.pointer : MouseCursor.default; clicked => { if f.secret { root.reveal(i); } } }
                         HorizontalLayout {
                             spacing: 6px;
                             Text { text: f.label + ":"; font-size: 13px; color: Th.primary; width: 150px; horizontal-alignment: right; vertical-alignment: center; overflow: elide; }
-                            Text { text: f.value; font-size: 13px; color: Th.on-surface; wrap: word-wrap; vertical-alignment: center; horizontal-stretch: 1; }
+                            Text { text: f.value; font-size: 13px; color: Th.on-surface; wrap: word-wrap; vertical-alignment: center; horizontal-stretch: 0; }
+                            // Knöpfe direkt hinter dem Wert, immer vorhanden, sichtbar beim Überfahren der Zeile oder des Knopfs.
+                            if f.secret: eye := IconBtn { width: 22px; height: 22px; size: 14px; opacity: cta.has-hover || f.revealed || eye.hovered || cp.hovered ? 1 : 0;
+                                icon: f.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: f.revealed ? L.t("hide") : L.t("show"); clicked => { root.reveal(i); } }
+                            cp := IconBtn { width: 22px; height: 22px; size: 14px; visible: f.kind != "boolean"; opacity: cta.has-hover || cp.hovered ? 1 : 0;
+                                icon: Ic.copy-outlined; tip: L.t("copy"); clicked => { root.copy(i + card-field-count); } }
                             if f.warn != "": Text { text: f.warn; font-size: 11px; color: Th.error; vertical-alignment: center; }
-                            HorizontalLayout {
-                                width: 44px; alignment: end;
-                                if f.secret && (cta.has-hover || f.revealed): IconBtn { width: 22px; height: 22px; size: 14px; icon: f.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: f.revealed ? L.t("hide") : L.t("show"); clicked => { root.reveal(i); } }
-                                if cta.has-hover && f.kind != "boolean": IconBtn { width: 22px; height: 22px; size: 14px; icon: Ic.copy-outlined; tip: L.t("copy"); clicked => { root.copy(i + card-field-count); } }
-                            }
+                            Rectangle { horizontal-stretch: 1; }
                         }
                     }
                 }
@@ -238,18 +247,19 @@ component Detail inherits VerticalLayout {
                 Rectangle {
                     background: fta.has-hover ? Th.on-surface.with-alpha(0.04) : transparent;
                     min-height: 28px;
-                    fta := TouchArea { }
+                    fta := TouchArea { mouse-cursor: f.secret ? MouseCursor.pointer : MouseCursor.default; clicked => { if f.secret { root.reveal(i); } } }
                     HorizontalLayout {
                         padding-left: 4px; padding-right: 0px; spacing: 8px;
                         Text { text: f.label; font-size: 13px; color: Th.on-surface-variant; width: 150px; vertical-alignment: center; overflow: elide; }
                         VerticalLayout {
-                            horizontal-stretch: 1; alignment: center; padding-top: 4px; padding-bottom: 4px;
+                            horizontal-stretch: 0; alignment: center; padding-top: 4px; padding-bottom: 4px;
                             Text { text: f.value; font-size: 13px; color: Th.on-surface; wrap: word-wrap; }
                             if f.warn != "": Text { text: f.warn; font-size: 11px; color: Th.error; }
                         }
                         if f.secret: IconBtn { width: 28px; height: 28px; size: 16px; icon: f.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: f.revealed ? L.t("hide") : L.t("show"); clicked => { root.reveal(i); } }
                         if f.kind == "url": IconBtn { width: 28px; height: 28px; size: 16px; icon: Ic.link; tip: L.t("copyAddress"); clicked => { root.copy(i + card-field-count); } }
                         if f.kind != "boolean": IconBtn { width: 28px; height: 28px; size: 16px; icon: Ic.copy-outlined; tip: L.t("copy"); clicked => { root.copy(i + card-field-count); } }
+                        Rectangle { horizontal-stretch: 1; }
                     }
                     Rectangle { y: parent.height - 1px; height: 1px; background: Th.outline-variant.with-alpha(0.6); }
                 }
@@ -395,7 +405,10 @@ export component AppWindow inherits Window {
     property <string> nav-tip;
     property <length> nav-tip-y;
     callback nav-collapse-toggle(bool);
-    out property <bool> side: (root.width - (root.width >= 840px ? (nav-collapsed ? 73px : 281px) : 0)) >= 760px;
+    // Seitenleiste: ab 840 px wie eingestellt, darunter nur Symbole, erst unter 480 px ganz ausgeblendet.
+    property <bool> nav-shown: root.width >= 480px;
+    property <bool> nav-rail: nav-collapsed || root.width < 840px;
+    out property <bool> side: (root.width - (nav-shown ? (nav-rail ? 73px : 281px) : 0)) >= 760px;
     in-out property <bool> detail-page;
     in property <string> d-title;
     in property <string> d-subtitle;
@@ -485,6 +498,7 @@ export component AppWindow inherits Window {
     in property <[string]> number-kinds;
     in property <[string]> orientation-kinds;
     in property <[string]> logo-kinds;
+    in property <[string]> de-logos;
     in property <[Tpl]> de-templates;
     callback de-set(string, float);
     callback de-pick(string);
@@ -524,6 +538,7 @@ export component AppWindow inherits Window {
     in property <[TField]> te-fields;
     in property <string> te-error;
     in property <bool> te-can-delete;
+    in property <string> te-delete-label;
     callback te-name-edited(string);
     callback te-icon-changed(int);
     callback te-show-card-changed(bool);
@@ -840,8 +855,8 @@ export component AppWindow inherits Window {
         }
         HorizontalLayout {
             vertical-stretch: 1;
-            if root.width >= 840px: Rectangle {
-                width: nav-collapsed ? 72px : 280px;
+            if root.nav-shown: Rectangle {
+                width: nav-rail ? 72px : 280px;
                 animate width { duration: 150ms; easing: ease-in-out; }
                 background: Th.container-low;
                 ScrollView {
@@ -850,17 +865,17 @@ export component AppWindow inherits Window {
                         padding-top: 4px; padding-bottom: 8px;
                         HorizontalLayout {
                             padding-left: 8px; padding-right: 8px; height: 44px;
-                            alignment: nav-collapsed ? LayoutAlignment.center : LayoutAlignment.end;
-                            IconBtn { icon: nav-collapsed ? Ic.chevron-right : Ic.chevron-left; tip: nav-collapsed ? "" : L.t("navCollapse");
+                            alignment: nav-rail ? LayoutAlignment.center : LayoutAlignment.end;
+                            IconBtn { visible: root.width >= 840px; icon: nav-rail ? Ic.chevron-right : Ic.chevron-left; tip: nav-rail ? "" : L.t("navCollapse");
                                 clicked => { root.nav-collapsed = !root.nav-collapsed; root.nav-tip = ""; root.nav-collapse-toggle(root.nav-collapsed); }
                             }
                         }
                         for n[i] in nav: HorizontalLayout {
                             padding-left: 8px; padding-right: 8px;
-                            if n.kind == "vault" && nav-collapsed: VerticalLayout { padding-top: 10px; padding-bottom: 6px; padding-left: 14px; padding-right: 14px;
+                            if n.kind == "vault" && nav-rail: VerticalLayout { padding-top: 10px; padding-bottom: 6px; padding-left: 14px; padding-right: 14px;
                                 Rectangle { height: 3px; border-radius: 1.5px; background: n.dirty ? Th.tertiary : Th.primary.with-alpha(0.5); }
                             }
-                            if n.kind == "vault" && !nav-collapsed: HorizontalLayout {
+                            if n.kind == "vault" && !nav-rail: HorizontalLayout {
                                 padding-left: 12px; padding-top: 12px; padding-bottom: 4px; height: 48px;
                                 Text { text: n.label; color: Th.primary; font-size: 14px; font-weight: 600; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
                                 if n.dirty: Rectangle { width: 16px; Rectangle { width: 8px; height: 8px; border-radius: 4px; background: Th.tertiary; } }
@@ -868,10 +883,10 @@ export component AppWindow inherits Window {
                             }
                             if n.kind == "divider": VerticalLayout { padding-top: 8px; padding-bottom: 8px; padding-left: 12px; padding-right: 12px; Divider { } }
                             if n.kind != "vault" && n.kind != "divider": NavRow {
-                                icon: n.icon; text: n.label; trailing: n.count; selected: n.selected; compact: root.nav-collapsed;
+                                icon: n.icon; text: n.label; trailing: n.count; selected: n.selected; compact: root.nav-rail;
                                 clicked => { root.nav-tip = ""; root.nav-clicked(i); }
                                 changed hovered => {
-                                    if self.hovered && root.nav-collapsed { root.nav-tip = n.label; root.nav-tip-y = self.absolute-position.y; }
+                                    if self.hovered && root.nav-rail { root.nav-tip = n.label; root.nav-tip-y = self.absolute-position.y; }
                                     else if root.nav-tip == n.label { root.nav-tip = ""; }
                                 }
                             }
@@ -879,7 +894,7 @@ export component AppWindow inherits Window {
                     }
                 }
             }
-            if root.width >= 840px: VDivider { }
+            if root.nav-shown: VDivider { }
             content-area := Rectangle {
                 horizontal-stretch: 1;
                 changed width => { if root.side { root.detail-page = false; } }
@@ -898,7 +913,7 @@ export component AppWindow inherits Window {
                             padding-left: 20px; padding-right: 16px; padding-top: 16px; padding-bottom: 8px; spacing: 8px;
                             Text { text: list-title; font-size: 22px; color: Th.on-surface; vertical-alignment: center; overflow: elide; }
                             Text { text: list-count; font-size: 16px; color: Th.outline; vertical-alignment: center; horizontal-stretch: 1; }
-                            if can-new: IconBtn { icon: Ic.create-new-folder; tip: L.t("newFolder"); y: 2px; clicked => { root.new-folder(); } }
+                            if can-new: VerticalLayout { alignment: center; IconBtn { icon: Ic.create-new-folder; tip: L.t("newFolder"); clicked => { root.new-folder(); } } }
                             if can-new: Btn { text: L.t("newEntry"); icon: Ic.add; clicked => { root.new-entry(); } }
                         }
                         if tiles.length == 0 && rows.length == 0: VerticalLayout {
@@ -1392,7 +1407,17 @@ export component AppWindow inherits Window {
                         CheckBox { text: L.t("design_contactless"); checked: de.contactless; toggled => { root.de-set("contactless", self.checked ? 1 : 0); } }
                         Labeled { label: L.t("design_number"); HorizontalLayout { alignment: start; Seg { items: number-kinds; current: de.number; changed(i) => { root.de-set("number", i); } } } }
                         Labeled { label: L.t("design_orientation"); HorizontalLayout { alignment: start; Seg { items: orientation-kinds; current: de.orientation; changed(i) => { root.de-set("orientation", i); } } } }
-                        Labeled { label: L.t("design_logoPosition"); ComboBox { model: logo-kinds; current-index: de.logo-pos; selected => { root.de-set("logo-pos", self.current-index); } } }
+
+                        SectionHeader { text: L.t("design_sectionLogo"); }
+                        if de.logo-bank != "": HorizontalLayout { alignment: start;
+                            Btn { text: L.t("design_logoTakeBank") + " (" + de.logo-bank + ")"; icon: Ic.account-balance; kind: "tonal"; clicked => { root.de-set("logo-bank", 1); } }
+                        }
+                        Labeled { label: L.t("design_logo"); ComboBox { model: de-logos; current-index: de.logo-index; selected => { root.de-set("logo", self.current-index); } } }
+                        if de.logo-index > 0: VerticalLayout { spacing: 10px;
+                            Labeled { label: L.t("design_logoPosition"); ComboBox { model: logo-kinds; current-index: de.logo-pos; selected => { root.de-set("logo-pos", self.current-index); } } }
+                            CheckBox { text: L.t("design_logoMono"); checked: de.logo-tint; toggled => { root.de-set("logo-tint", self.checked ? 1 : 0); } }
+                            if de.logo-tint: ColorField { label: L.t("design_logoColor"); value: de.logo-color; pick => { root.de-pick("l"); } }
+                        }
 
                         SectionHeader { text: L.t("design_sectionTemplates"); }
                         TplStrip { items: de-templates; chosen(id) => { root.de-template(id); } }
@@ -1453,7 +1478,7 @@ export component AppWindow inherits Window {
         if !te-readonly: HorizontalLayout { alignment: start; Btn { text: L.t("addCustomField"); icon: Ic.add; kind: "outlined"; clicked => { root.te-add(); } } }
         if te-error != "": Text { text: te-error; color: Th.error; wrap: word-wrap; }
         HorizontalLayout { spacing: 8px;
-            if te-can-delete: Btn { text: L.t("deleteType"); icon: Ic.delete-outline; kind: "text"; clicked => { root.te-delete(); } }
+            if te-can-delete: Btn { text: te-delete-label; icon: Ic.delete-outline; kind: "text"; clicked => { root.te-delete(); } }
             Rectangle { horizontal-stretch: 1; }
             Btn { text: te-readonly ? L.t("close") : L.t("cancel"); kind: "text"; clicked => { root.te-close(); } }
             if !te-readonly: Btn { text: L.t("save"); icon: Ic.check; clicked => { root.te-save(); } }
@@ -1529,7 +1554,7 @@ export component AppWindow inherits Window {
     }
 
     // Hinweis zur eingeklappten Leiste (Name des Symbols)
-    if nav-tip != "" && nav-collapsed: Rectangle {
+    if nav-tip != "" && nav-rail: Rectangle {
         x: 76px; y: nav-tip-y + 8px;
         width: ntt.preferred-width + 16px; height: 26px;
         background: Th.inverse-surface.with-alpha(0.92);

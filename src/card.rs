@@ -882,9 +882,20 @@ impl Svg<'_> {
             n3(0.11), n3(0.13), n3(0.05), n3(0.55), n3(-0.07), n3(-0.07), n3(0.45));
     }
 
-    fn logo(&mut self, path: &str, b: MmRect, align: Align) {
+    fn logo(&mut self, path: &str, b: MmRect, align: Align) { self.logo_tinted(path, b, align, None); }
+
+    /// Logo, auf Wunsch einfarbig: Jede deckende Fläche bekommt die Farbe `tint` (Form bleibt, Farben verschwinden).
+    fn logo_tinted(&mut self, path: &str, b: MmRect, align: Align, tint: Option<u32>) {
         let par = match align { Align::Left => "xMinYMid", Align::Center => "xMidYMid", Align::Right => "xMaxYMid" };
-        let _ = write!(self.body, "<image x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" preserveAspectRatio=\"{par} meet\" href=\"{}\"/>",
+        let filter = match tint {
+            Some(c) => {
+                let _ = write!(self.body, "<filter id=\"logotint\" x=\"0\" y=\"0\" width=\"1\" height=\"1\" color-interpolation-filters=\"sRGB\"><feFlood flood-color=\"#{:06X}\" flood-opacity=\"{}\"/><feComposite in2=\"SourceAlpha\" operator=\"in\"/></filter>",
+                    c & 0xFFFFFF, n2(((c >> 24) & 0xFF) as f64 / 255.0));
+                " filter=\"url(#logotint)\""
+            }
+            None => "",
+        };
+        let _ = write!(self.body, "<image x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" preserveAspectRatio=\"{par} meet\"{filter} href=\"{}\"/>",
             n2(b.left), n2(b.top), n2(b.width), n2(b.height), esc(&path.replace('\\', "/")));
     }
 }
@@ -956,7 +967,7 @@ pub fn design_to_svg(d: &CardDesign, face: &Face, back: bool, style: Option<Text
 
     let data_front = l.shows_holder_on_front(d.number_placement);
     if !back {
-        if let Some(b) = &logos.bank { s.logo(b, l.logo_box(d.bank_logo_position, data_front), Layout::logo_align(d.bank_logo_position)); }
+        if let Some(b) = &logos.bank { s.logo_tinted(b, l.logo_box(d.bank_logo_position, data_front), Layout::logo_align(d.bank_logo_position), d.bank_logo_tint); }
         if let Some(n) = &logos.network { s.logo(n, l.network_logo_box, Align::Right); }
     } else if let Some(n) = &logos.network {
         s.logo(n, MmRect::new(l.text_right - 12.0, l.back_footer_baseline - 4.6, 12.0, 6.0), Align::Right);

@@ -116,6 +116,8 @@ pub struct CardDesign {
     pub bank_logo_position: LogoPosition,
     pub background_image_ref: Option<String>,
     pub bank_logo_ref: Option<String>,
+    /// Banklogo einfarbig in dieser Farbe (ARGB) statt in Originalfarben.
+    pub bank_logo_tint: Option<u32>,
     pub network_logo_ref: Option<String>,
 }
 
@@ -138,6 +140,7 @@ impl CardDesign {
             bank_logo_position: LogoPosition::TopLeft,
             background_image_ref: None,
             bank_logo_ref: None,
+            bank_logo_tint: None,
             network_logo_ref: None,
         }
     }
@@ -162,6 +165,7 @@ impl CardDesign {
             bank_logo_position: LogoPosition::parse(s("bankLogoPosition").or(s("logoPosition")), LogoPosition::TopLeft),
             background_image_ref: s("backgroundImageRef").map(Into::into),
             bank_logo_ref: s("bankLogoRef").map(Into::into),
+            bank_logo_tint: o.get("bankLogoTint").and_then(parse_color),
             network_logo_ref: s("networkLogoRef").map(Into::into),
         })
     }
@@ -187,6 +191,7 @@ impl CardDesign {
         m.insert("bankLogoPosition".into(), json!(self.bank_logo_position.name()));
         if let Some(v) = &self.background_image_ref { m.insert("backgroundImageRef".into(), json!(v)); }
         if let Some(v) = &self.bank_logo_ref { m.insert("bankLogoRef".into(), json!(v)); }
+        if let Some(c) = self.bank_logo_tint { m.insert("bankLogoTint".into(), json!(hex(c))); }
         if let Some(v) = &self.network_logo_ref { m.insert("networkLogoRef".into(), json!(v)); }
         Value::Object(m)
     }

@@ -680,6 +680,9 @@ impl Vault {
         self.write_types(&list)
     }
 
+    /// Gibt es für diesen (eingebauten) Typ eine eigene, überlagernde Fassung?
+    pub fn has_type_override(&self, id: &str) -> bool { self.custom_types().iter().any(|t| t.id == id) }
+
     pub fn delete_type(&mut self, id: &str) -> Result<(), VaultError> {
         let mut list = self.custom_types();
         if !list.iter().any(|t| t.id == id) { return Ok(()); }
@@ -979,7 +982,8 @@ fn prune(dir: &Path) {
     }
 }
 
-/// Kopie der bisherigen Datei vor dem Überschreiben; Rückgabe: Problem am zweiten Ort.
+/// Kopie der bisherigen Datei vor dem Überschreiben; Rückgabe: Problem mit der lokalen Sicherung.
+/// Der zweite Sicherungsort (oft ein Netzlaufwerk) wird im Hintergrund beschrieben, damit Speichern nie hängt.
 fn backup_before_save(vault: &Path) -> Option<String> {
     if !vault.exists() { return None; }
     let st = stamp();
@@ -988,14 +992,60 @@ fn backup_before_save(vault: &Path) -> Option<String> {
     if let Err(e) = copy_into(vault, &d, &st) { issue = Some(format!("Sicherung fehlgeschlagen: {e}")); } else { prune(&d); }
     let second = secondary_backup_dir().lock().unwrap().clone();
     if let Some(s) = second.filter(|s| !s.trim().is_empty()) {
-        if !Path::new(&s).is_dir() { issue = Some(format!("Zweiter Sicherungsort ist nicht erreichbar: {s}")); }
-        else {
-            let d2 = backup_dir_for(vault, Some(Path::new(&s)));
-            if let Err(e) = copy_into(vault, &d2, &st) { issue = Some(format!("Sicherung am zweiten Ort fehlgeschlagen: {e}")); } else { prune(&d2); }
+        // Den alten Stand jetzt lesen (lokal, schnell); geschrieben wird er im Hintergrund.
+        match std::fs::read(vault) {
+            Ok(bytes) => second_queue(SecondJob { vault: vault.to_path_buf(), base: PathBuf::from(s), stamp: st, bytes }),
+            Err(e) => issue = Some(format!("Sicherung am zweiten Ort fehlgeschlagen: {e}")),
         }
     }
     issue
 }
+
+struct SecondJob { vault: PathBuf, base: PathBuf, stamp: String, bytes: Vec<u8> }
+
+static SECOND_PENDING: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+static SECOND_ISSUE: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+
+fn second_queue(job: SecondJob) {
+    use std::sync::{mpsc, OnceLock, Mutex};
+    static TX: OnceLock<Mutex<mpsc::Sender<SecondJob>>> = OnceLock::new();
+    let tx = TX.get_or_init(|| {
+        let (tx, rx) = mpsc::channel::<SecondJob>();
+        std::thread::Builder::new().name("zweite-sicherung".into()).spawn(move || {
+            for j in rx {
+                let r = second_write(&j);
+                *SECOND_ISSUE.lock().unwrap() = r.err();
+                SECOND_PENDING.fetch_sub(1, std::sync::atomic::Ordering::SeqCst);
+            }
+        }).expect("Sicherungs-Thread");
+        Mutex::new(tx)
+    });
+    SECOND_PENDING.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    if tx.lock().unwrap().send(job).is_err() { SECOND_PENDING.fetch_sub(1, std::sync::atomic::Ordering::SeqCst); }
+}
+
+fn second_write(j: &SecondJob) -> Result<(), String> {
+    if !j.base.is_dir() { return Err(format!("Zweiter Sicherungsort ist nicht erreichbar: {}", j.base.display())); }
+    let dir = backup_dir_for(&j.vault, Some(&j.base));
+    let res = (|| -> std::io::Result<()> {
+        std::fs::create_dir_all(&dir)?;
+        let mut target = dir.join(format!("{}.kdbx", j.stamp));
+        let mut n = 1;
+        while target.exists() { target = dir.join(format!("{}-{n}.kdbx", j.stamp)); n += 1; }
+        let tmp = target.with_extension("kdbx.tmp");
+        std::fs::write(&tmp, &j.bytes)?;
+        std::fs::rename(&tmp, &target)
+    })();
+    res.map_err(|e| format!("Sicherung am zweiten Ort fehlgeschlagen: {e}"))?;
+    prune(&dir);
+    Ok(())
+}
+
+/// Wie viele Sicherungen am zweiten Ort noch geschrieben werden.
+pub fn second_pending() -> usize { SECOND_PENDING.load(std::sync::atomic::Ordering::SeqCst) }
+
+/// Letztes Problem am zweiten Sicherungsort (einmalig abholen).
+pub fn take_second_issue() -> Option<String> { SECOND_ISSUE.lock().unwrap().take() }
 
 #[cfg(test)]
 mod hist_tests {

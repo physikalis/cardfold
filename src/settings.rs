@@ -34,6 +34,8 @@ pub struct Settings {
     pub list_thumbs: bool,
     /// Linke Leiste eingeklappt (nur Symbole)
     pub nav_collapsed: bool,
+    /// Fensterlage beim letzten Beenden: x, y, Breite, Höhe (physische Pixel), maximiert (0/1).
+    pub window: Option<[i64; 5]>,
     /// Zugeklappte Ordner (Kennungen)
     pub folders_closed: Vec<String>,
     /// Schlüsseldatei je Tresor (Tresorpfad → Pfad der Schlüsseldatei)
@@ -73,6 +75,7 @@ impl Settings {
             detail_compact: j.get("ui.detailCompact").and_then(Value::as_bool).unwrap_or(true),
             list_thumbs: j.get("ui.listThumbs").and_then(Value::as_bool).unwrap_or(true),
             nav_collapsed: j.get("ui.navCollapsed").and_then(Value::as_bool).unwrap_or(false),
+            window: j.get("ui.window").and_then(Value::as_array).filter(|a| a.len() == 5).map(|a| { let v = |i: usize| a[i].as_i64().unwrap_or(0); [v(0), v(1), v(2), v(3), v(4)] }),
             keyfiles: j.get("vaults.keyfiles").and_then(Value::as_object).map(|o| o.iter().filter_map(|(k, v)| v.as_str().map(|s| (k.clone(), s.to_string()))).collect()).unwrap_or_default(),
             folders_closed: j.get("ui.foldersClosed").and_then(Value::as_array).map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect()).unwrap_or_default(),
             browser: j.get("browser.enabled").and_then(Value::as_bool).unwrap_or(false),
@@ -122,6 +125,7 @@ impl Settings {
         if let Some(n) = self.reminder_next_ms { o.insert("reminder.nextMillis".into(), json!(n)); }
         if !self.install_id.is_empty() { o.insert("sync.installId".into(), json!(self.install_id)); }
         if let Some(d) = &self.device_name { o.insert("sync.deviceName".into(), json!(d)); }
+        if let Some(w) = self.window { o.insert("ui.window".into(), json!(w)); }
         let f = file();
         let _ = std::fs::create_dir_all(f.parent().unwrap());
         let _ = std::fs::write(f, serde_json::to_string_pretty(&j).unwrap());

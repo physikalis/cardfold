@@ -690,5 +690,16 @@
   "browserSaved": "Inicio de sesión «{title}» guardado desde el navegador.",
   "browserUpdateTitle": "¿Actualizar inicio de sesión?",
   "browserUpdateText": "El navegador quiere cambiar la contraseña de «{title}» ({user}). La versión anterior queda en el historial.",
-  "browserUpdateOk": "Actualizar"
+  "browserUpdateOk": "Actualizar",
+  "backupSecondWaiting": "La copia de seguridad en la segunda ubicación aún se está escribiendo … Cardfold se cerrará solo después.",
+  "folderHasExpired": "contiene caducados",
+  "field_manufacturer": "Fabricante",
+  "typeReset": "Restablecer predeterminado",
+  "typeResetConfirm": "¿Descartar tus cambios en el tipo «{name}» y restablecer el predeterminado? Las entradas y sus datos se conservan.",
+  "design_sectionLogo": "Logotipo del banco",
+  "design_logo": "Logotipo",
+  "design_logoNone": "Ninguno",
+  "design_logoTakeBank": "Usar el logotipo del banco",
+  "design_logoMono": "Monocromo",
+  "design_logoColor": "Color del logotipo"
 }

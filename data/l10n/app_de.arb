@@ -879,5 +879,16 @@
   "browserSaved": "Anmeldung „{title}“ aus dem Browser gespeichert.",
   "browserUpdateTitle": "Anmeldung aktualisieren?",
   "browserUpdateText": "Der Browser möchte das Passwort von „{title}“ ({user}) ändern. Der bisherige Stand bleibt im Verlauf.",
-  "browserUpdateOk": "Aktualisieren"
+  "browserUpdateOk": "Aktualisieren",
+  "backupSecondWaiting": "Die Sicherung am zweiten Ort wird noch geschrieben … Cardfold schließt danach von selbst.",
+  "folderHasExpired": "enthält Abgelaufenes",
+  "field_manufacturer": "Hersteller",
+  "typeReset": "Auf Vorgabe zurücksetzen",
+  "typeResetConfirm": "Eigene Änderungen am Typ „{name}“ verwerfen und die Vorgabe wiederherstellen? Einträge und ihre Daten bleiben erhalten.",
+  "design_sectionLogo": "Banklogo",
+  "design_logo": "Logo",
+  "design_logoNone": "Keins",
+  "design_logoTakeBank": "Logo der Bank übernehmen",
+  "design_logoMono": "Einfarbig",
+  "design_logoColor": "Logofarbe"
 }
