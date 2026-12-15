@@ -220,6 +220,7 @@ impl Vault {
             v.dirty = true;
         }
         if v.stamp_locations() { v.dirty = true; }
+        if v.merge_debit_cards() { v.dirty = true; }
         if tidy_db(&mut v.db) { v.dirty = true; }
         if v.purge_trash() || v.dirty { let _ = v.save(); }
         Ok(v)
@@ -310,10 +311,16 @@ impl Vault {
         let parent = e.parent().id();
         let folder = if in_trash || parent == self.db.root().id() { String::new() } else { gid_b64(parent) };
         let e = self.db.entry(id).unwrap();
+        let mut type_id = type_id.filter(|t| !t.is_empty()).unwrap_or("login".into());
+        // Frühere Debitkarte: als Bankkarte zeigen, Kartenart „debit“ (auch nur lesend, z. B. im Leser).
+        if type_id == OLD_DEBIT_TYPE {
+            type_id = "credit_card".into();
+            values.entry("Card Kind".to_string()).or_insert_with(|| "debit".into());
+        }
         Entry {
             folder,
             uuid,
-            type_id: type_id.filter(|t| !t.is_empty()).unwrap_or("login".into()),
+            type_id,
             title,
             values,
             design,
@@ -655,8 +662,51 @@ impl Vault {
     pub fn types(&self) -> Vec<CardType> {
         let custom = self.custom_types();
         let mut out: Vec<CardType> = builtin_types().iter().map(|b| custom.iter().find(|t| t.id == b.id).cloned().unwrap_or_else(|| b.clone())).collect();
-        out.extend(custom.into_iter().filter(|t| builtin_type(&t.id).is_none()));
+        out.extend(custom.into_iter().filter(|t| builtin_type(&t.id).is_none() && t.id != OLD_DEBIT_TYPE));
         out
+    }
+
+    /// Debitkarten gehen in der Bankkarte auf (ein Typ, Kartenart als Feld): Typ umstellen, Kartenart „debit“
+    /// setzen, wo keine steht. Felder einer eigenen Fassung des Debittyps, die die Bankkarte nicht kennt, werden
+    /// Zusatzfelder des Eintrags; die eigene Fassung des Debittyps entfällt danach. Verlustfrei, ohne Verlaufseintrag.
+    pub(crate) fn merge_debit_cards(&mut self) -> bool {
+        let mut list = self.custom_types();
+        let own_debit = list.iter().find(|t| t.id == OLD_DEBIT_TYPE).cloned();
+        let card = self.type_by_id("credit_card");
+        let ids: Vec<EntryId> = self.db.iter_all_entries()
+            .filter(|e| e.fields.get(F_TYPE).is_some_and(|v| { let s: &str = v.get(); s == OLD_DEBIT_TYPE })).map(|e| e.id()).collect();
+        for id in &ids {
+            let mut e = self.db.entry_mut(*id).unwrap();
+            e.fields.insert(F_TYPE.into(), Value::unprotected("credit_card".to_string()));
+            if e.fields.get("Card Kind").is_none_or(|v| { let s: &str = v.get(); s.trim().is_empty() }) {
+                e.fields.insert("Card Kind".into(), Value::unprotected("debit".to_string()));
+            }
+            if let Some(d) = &own_debit {
+                let mut extra = parse_extra_fields(e.fields.get(EXTRA_FIELDS_KEY).map(|v| { let s: &str = v.get(); s.to_string() }).as_deref());
+                let before = extra.len();
+                let known: Vec<String> = extra.iter().map(|x| x.key.clone()).collect();
+                for f in d.fields.iter().filter(|f| card.field(&f.key).is_none() && !known.contains(&f.key)) {
+                    let has_value = e.fields.get(&f.key).is_some_and(|v| { let s: &str = v.get(); !s.is_empty() });
+                    if !has_value { continue; }
+                    let mut x = f.clone();
+                    if x.custom_label.is_none() && x.label_key.is_none() { x.custom_label = Some(x.key.clone()); }
+                    x.group = "other".into();
+                    extra.push(x);
+                }
+                if extra.len() != before {
+                    let s = serde_json::Value::Array(extra.iter().map(FieldDef::to_json).collect()).to_string();
+                    e.fields.insert(EXTRA_FIELDS_KEY.into(), Value::unprotected(s));
+                }
+            }
+            e.times.last_modification = Some(Times::now());
+        }
+        let had_own = own_debit.is_some();
+        if had_own {
+            list.retain(|t| t.id != OLD_DEBIT_TYPE);
+            let s = serde_json::Value::Array(list.iter().map(CardType::to_json).collect()).to_string();
+            self.db.meta.custom_data.insert(KEY_TYPES.into(), CustomDataItem { value: Some(CustomDataValue::String(s)), last_modification_time: Some(Times::now()) });
+        }
+        !ids.is_empty() || had_own
     }
 
     pub fn type_by_id(&self, id: &str) -> CardType {
@@ -1238,5 +1288,77 @@ mod hist_diag2 {
             let rd = Database::open(&mut std::fs::File::open(&rp).unwrap(), DatabaseKey::new().with_password("test1234")).unwrap();
             println!("Runde {runde}: Redmi-Datei {} doppelte, Speicher {}, Wiko {}", dups(&rd), dups(&rv.db), dups(&wv.db));
         }
+    }
+}
+
+#[cfg(test)]
+mod debit_tests {
+    use super::*;
+
+    /// Debitkarten (alter Typ „debit_card“) gehen beim Öffnen verlustfrei in der Bankkarte auf.
+    #[test]
+    fn debit_merges_into_bank_card() {
+        let dir = std::env::temp_dir().join(format!("cf-debit-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let p = dir.join("t.kdbx");
+        let mut v = Vault::create(&p, "pw", "T").unwrap();
+        // Eigene Fassung des Debittyps mit einem Feld, das die Bankkarte nicht kennt
+        let mut own = builtin_type("credit_card").unwrap().clone();
+        own.id = OLD_DEBIT_TYPE.into();
+        own.fields.push(FieldDef { custom_label: Some("Filiale".into()), ..FieldDef::custom("Branch", "text") });
+        v.save_type(own).unwrap();
+        // Drei alte Einträge direkt in der Datei, wie ältere Fassungen sie schrieben
+        let root = v.db.root().id();
+        let add = |v: &mut Vault, title: &str, kind: Option<&str>, extra: &[(&str, &str, bool)]| {
+            let mut g = v.db.group_mut(root).unwrap();
+            let mut e = g.add_entry();
+            e.fields.insert("Title".into(), Value::unprotected(title.to_string()));
+            e.fields.insert(F_TYPE.into(), Value::unprotected(OLD_DEBIT_TYPE.to_string()));
+            e.fields.insert("Card Number".into(), Value::unprotected("4000056655665556".to_string()));
+            e.fields.insert("Cardholder".into(), Value::unprotected("ERIKA MUSTERFRAU".to_string()));
+            if let Some(k) = kind { e.fields.insert("Card Kind".into(), Value::unprotected(k.to_string())); }
+            for (k, val, prot) in extra {
+                e.fields.insert(k.to_string(), if *prot { Value::protected(val.to_string()) } else { Value::unprotected(val.to_string()) });
+            }
+        };
+        add(&mut v, "Giro", None, &[("PIN", "1234", true), ("Initial PIN", "9999", true), ("Branch", "Mitte", false)]);
+        add(&mut v, "Prepaid", Some("prepaid"), &[]);
+        add(&mut v, "Leer", Some(""), &[]);
+        v.save().unwrap();
+        // Lesen ohne Umstellung (wie im Leser): schon als Bankkarte mit Kartenart
+        {
+            let bytes = std::fs::read(&p).unwrap();
+            let mut ro = Vault::open_bytes_readonly("t", &bytes, "pw", None).unwrap();
+            let (live, _) = ro.entries();
+            assert!(live.iter().all(|e| e.type_id == "credit_card"));
+            assert_eq!(live.iter().find(|e| e.title == "Giro").unwrap().get("Card Kind"), Some("debit"));
+            assert!(ro.types().iter().all(|t| t.id != OLD_DEBIT_TYPE), "Debittyp noch in der Typenliste");
+        }
+        drop(v);
+        // Öffnen stellt um und speichert
+        let mut v = Vault::open(&p, "pw").unwrap();
+        fn titled(e: &keepass::db::Entry, t: &str) -> bool { e.fields.get("Title").is_some_and(|x| { let s: &str = x.get(); s == t }) }
+        let raw = |v: &Vault, title: &str, k: &str| v.db.iter_all_entries().find(|e| titled(e, title))
+            .and_then(|e| e.fields.get(k).map(|x| { let s: &str = x.get(); s.to_string() }));
+        assert_eq!(raw(&v, "Giro", F_TYPE).as_deref(), Some("credit_card"));
+        assert_eq!(raw(&v, "Giro", "Card Kind").as_deref(), Some("debit"));
+        assert_eq!(raw(&v, "Prepaid", "Card Kind").as_deref(), Some("prepaid"), "eingetragene Kartenart bleibt");
+        assert_eq!(raw(&v, "Leer", "Card Kind").as_deref(), Some("debit"));
+        // Nichts geht verloren, Geheimes bleibt geschützt
+        assert_eq!(raw(&v, "Giro", "PIN").as_deref(), Some("1234"));
+        assert_eq!(raw(&v, "Giro", "Initial PIN").as_deref(), Some("9999"));
+        assert_eq!(raw(&v, "Giro", "Branch").as_deref(), Some("Mitte"));
+        assert!(v.db.iter_all_entries().find(|e| titled(e, "Giro")).unwrap().fields.get("Initial PIN").unwrap().is_protected());
+        let (live, _) = v.entries();
+        let giro = live.iter().find(|e| e.title == "Giro").unwrap();
+        let extra = parse_extra_fields(giro.values.get(EXTRA_FIELDS_KEY).map(String::as_str));
+        assert_eq!(extra.iter().map(|f| f.key.as_str()).collect::<Vec<_>>(), ["Branch"], "Feld der eigenen Debitfassung wird Zusatzfeld");
+        assert_eq!(extra[0].custom_label.as_deref(), Some("Filiale"));
+        // Frühere Felder erscheinen mit Bezeichnung und verdeckt
+        let f = orphan_field("Initial PIN");
+        assert!(f.protected && f.label_key.as_deref() == Some("field_initialPin"));
+        assert!(!v.has_type_override(OLD_DEBIT_TYPE), "eigene Debitfassung entfällt");
+        assert!(!v.merge_debit_cards(), "zweites Öffnen ändert nichts mehr");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

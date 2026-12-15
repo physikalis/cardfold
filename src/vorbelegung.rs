@@ -145,7 +145,8 @@ mod tests {
         assert_eq!(e.get("Network"), Some("visa"));
         assert_eq!(e.get("Product"), Some("Visa"));
         assert_eq!(e.get("Block Hotline Domestic"), Some("(01) 311-9898"));
-        assert_eq!(e.get("Block Hotline Abroad"), Some("+51 1 311-9898"));
+        // Die Bankkarte hat nur noch eine Sperrnummer (Entscheidung E); ins Ausland-Feld schreibt Cardfold nichts.
+        assert_eq!(e.get("Block Hotline Abroad"), None);
         assert_eq!(kartenname(e.get("Issuer").unwrap(), e.get("Product").unwrap()), "BCP Visa");
     }
 
@@ -197,7 +198,7 @@ mod tests {
         waehlen(&d, &mut e, t, &mut h, "", None);
         assert_eq!(e.get("Issuer"), None);
         assert_eq!(e.get("URL"), None);
-        assert_eq!(e.get("Block Hotline Abroad"), Some("+49 116 116"));
+        assert_eq!(e.get("Block Hotline Domestic"), Some("116 116"));
     }
 
     #[test]
