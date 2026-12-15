@@ -242,8 +242,90 @@ impl App {
             self.emit_tree(&c, "", 0, &target, searching, &mut items, &mut acts);
             if c.big_folder.as_deref() == Some("") { self.emit_entries(&c, "", 0, &mut items, &mut acts); }
         }
+        self.rebuild_nav_sub(&items, &acts, &target, searching);
         self.nav_acts = acts;
         self.w().set_nav(model(items));
+    }
+
+    /// Baumliste (252 px) neben der schmalen Symbolleiste: im Ordner dessen oberster Ordner mit Unterordnern und den
+    /// Einträgen des offenen Ordners, in einer Kategorie oder Suche deren Einträge.
+    fn rebuild_nav_sub(&mut self, items: &[NavItem], acts: &[NavAct], target: &Target, searching: bool) {
+        let blank = self.nav_blank();
+        let mut sub: Vec<NavItem> = vec![];
+        let mut sub_acts: Vec<NavAct> = vec![];
+        let mut head = blank.clone();
+        let sel = self.selected_entry();
+        let folder_of = |vi: usize, u: &str| -> Option<String> {
+            // oberster Ordner über `u` („“ = oberste Ebene)
+            let folders = self.vaults[vi].v.folders();
+            let mut cur = u.to_string();
+            loop {
+                let Some(f) = folders.iter().find(|f| f.uuid == cur) else { return Some(cur) };
+                if f.parent.is_empty() { return Some(f.uuid.clone()); }
+                cur = f.parent.clone();
+            }
+        };
+        let in_folder = match target {
+            Target::Section(p, sid) if !searching => self.vault_index(p).and_then(|vi| sid.strip_prefix(FOLDER_SEC).map(|u| (vi, u.to_string()))),
+            _ => None,
+        };
+        if let Some((vi, u)) = in_folder {
+            // Offene Karte: deren Ordner zählt (Ordner klappt auf), sonst der gewählte Ordner.
+            let base = match &sel { Some((svi, e)) if *svi == vi => e.folder.clone(), _ => u };
+            let top = folder_of(vi, &base).unwrap_or_default();
+            let mut cur: Option<String> = None;
+            let mut cur_vi = -1;
+            for (i, n) in items.iter().enumerate() {
+                if n.kind == "folder" && n.depth == 0 { cur = Some(n.id.to_string()); cur_vi = n.vault; }
+                else if n.kind == "entry" && n.depth == 0 { cur = Some(String::new()); cur_vi = n.vault; }
+                else if n.kind != "folder" && n.kind != "entry" { cur = None; }
+                if cur_vi != vi as i32 || cur.as_deref() != Some(top.as_str()) { continue; }
+                if n.kind == "folder" && n.depth == 0 {
+                    head = NavItem { kind: ss("head"), label: ss(n.label.to_uppercase()), ..n.clone() };
+                    continue;
+                }
+                let depth = if top.is_empty() { n.depth } else { n.depth - 1 };
+                sub.push(NavItem { depth, ..n.clone() });
+                sub_acts.push(acts[i].clone());
+            }
+            if top.is_empty() { head = NavItem { kind: ss("head"), label: ss(self.t("folderTop").to_uppercase()), icon: ss(icons::icon("folder_outlined")), ..blank.clone() }; }
+        } else if matches!(target, Target::Section(..)) {
+            let (list, title, _, _) = self.current_items();
+            let icon = match target {
+                Target::Section(p, sid) if !searching => self.vault_index(p)
+                    .and_then(|vi| self.categories(vi).into_iter().find(|c| c.id == *sid)).map(|c| icons::icon(&c.icon).to_string()).unwrap_or_default(),
+                _ => icons::icon("search").to_string(),
+            };
+            head = NavItem { kind: ss("head"), label: ss(title.to_uppercase()), icon: ss(icon), ..blank.clone() };
+            let thumbs = list.len() <= 80;
+            let mut rows: Vec<(usize, Entry)> = list.iter().filter_map(|(vi, u)| self.entry_at(*vi, u).cloned().map(|e| (*vi, e))).collect();
+            rows.sort_by(|a, b| b.1.favorite.cmp(&a.1.favorite).then_with(|| a.1.title.to_lowercase().cmp(&b.1.title.to_lowercase())));
+            for (vi, e) in rows {
+                let t = self.vaults[vi].type_of(&e.type_id);
+                let img = if thumbs && t.show_as_card { self.card_image(vi, &e, false, false, 26.0) } else { Image::default() };
+                let arch = self.archive_folders(vi);
+                let title = if e.title.is_empty() { self.t("untitled") } else { e.title.clone() };
+                sub.push(NavItem { kind: ss("entry"), vault: vi as i32, id: ss(&e.uuid), label: ss(title), icon: ss(type_icon(&t.icon)), img,
+                    warn: level(self.expiry_status(vi, &e, &arch)), selected: self.is_selected(vi, &e.uuid), ..blank.clone() });
+                sub_acts.push(NavAct::Entry(vi, e.uuid.clone()));
+            }
+        }
+        self.nav_sub_acts = sub_acts;
+        let w = self.w();
+        w.set_nav_sub_head(head);
+        w.set_nav_sub(model(sub));
+    }
+
+    pub(crate) fn nav_sub_clicked(&mut self, i: usize) {
+        if let Some(a) = self.nav_sub_acts.get(i).cloned() { self.nav_run(a); }
+    }
+
+    /// Pfeil in der Baumliste: wie im Baum auf- oder zuklappen.
+    pub(crate) fn nav_sub_toggle(&mut self, i: usize) {
+        let Some(NavAct::Folder(_, u)) = self.nav_sub_acts.get(i).cloned() else { return };
+        if let Some(k) = self.st.folders_closed.iter().position(|x| *x == u) { self.st.folders_closed.remove(k); } else { self.st.folders_closed.push(u); }
+        self.st.save();
+        self.rebuild_nav();
     }
 
     fn emit_tree(&mut self, c: &TreeCtx, parent: &str, depth: i32, target: &Target, searching: bool, items: &mut Vec<NavItem>, acts: &mut Vec<NavAct>) {
@@ -284,7 +366,11 @@ impl App {
     }
 
     pub(crate) fn nav_clicked(&mut self, i: usize) {
-        match self.nav_acts.get(i).cloned() {
+        if let Some(a) = self.nav_acts.get(i).cloned() { self.nav_run(a); }
+    }
+
+    fn nav_run(&mut self, a: NavAct) {
+        match Some(a) {
             Some(NavAct::Go(t)) => self.go(t),
             Some(NavAct::Folder(vi, u)) => {
                 self.st.folders_closed.retain(|x| *x != u);
@@ -436,7 +522,7 @@ impl App {
                 portrait: false, portrait_back: false, frames: model(vec![]), icon: ss(type_icon(&t.icon)), favorite: e.favorite, warn: ss(warn), warn_error: err,
                 selected: false, logo: Image::default(), depth: 0, folder: false, expanded: false, count: ss("") };
             if t.show_as_card {
-                if !doks::is_special(&t.id) {
+                if !crate::sonderkarte(&t.id) {
                     let d = self.design_for(&e, &t);
                     tile.portrait = d.orientation == Orientation::Portrait;
                 }
@@ -475,7 +561,7 @@ impl App {
         let w = self.w();
         let front = self.card_image(vi, &e, false, true, 1100.0);
         let back = self.card_image(vi, &e, true, true, 1100.0);
-        let portrait = |b: bool| if doks::is_special(&t.id) { false } else { self.design_for(&e, &t).side_orientation(b) == Orientation::Portrait };
+        let portrait = |b: bool| if crate::sonderkarte(&t.id) { false } else { self.design_for(&e, &t).side_orientation(b) == Orientation::Portrait };
         w.set_zoom_front(front);
         w.set_zoom_back(back);
         w.set_zoom_portrait(portrait(false));
@@ -589,6 +675,19 @@ impl App {
             "delete" if i >= 0 && i < n && cats[i as usize].auto.is_empty() => { cats.remove(i as usize); w.set_cats_edit(-1); }
             _ => return,
         }
+        self.save_categories(vi, &cats);
+        self.cats_refresh();
+    }
+
+    /// Kategorie am Griff von Zeile `from` nach Zeile `to` gezogen.
+    pub(crate) fn cats_move(&mut self, from: i32, to: i32) {
+        let vi = self.cats_vi;
+        if vi >= self.vaults.len() { return; }
+        let mut cats = self.categories(vi);
+        let n = cats.len() as i32;
+        if from < 0 || from >= n || from == to { return; }
+        let c = cats.remove(from as usize);
+        cats.insert(to.clamp(0, n - 1) as usize, c);
         self.save_categories(vi, &cats);
         self.cats_refresh();
     }

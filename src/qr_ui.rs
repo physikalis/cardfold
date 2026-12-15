@@ -29,6 +29,30 @@ pub fn qr_svg(data: &str, px: u32) -> Option<String> {
 
 fn esc(s: &str) -> String { s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;") }
 
+/// IBAN in Vierergruppen („DE02 1203 …“).
+fn iban_groups(iban: &str) -> String {
+    let c: Vec<char> = iban.chars().filter(|c| !c.is_whitespace()).collect();
+    c.chunks(4).map(|g| g.iter().collect::<String>()).collect::<Vec<_>>().join(" ")
+}
+
+/// QR-Code als SVG-Pfad in ein Kartenbild (mm), weißes Feld mit runden Ecken.
+fn qr_into(d: &mut doks::Doc, x: f64, y: f64, size: f64, data: &str) -> bool {
+    let Ok(code) = qrcode::QrCode::with_error_correction_level(data.as_bytes(), qrcode::EcLevel::M) else { return false };
+    let n = code.width();
+    let quiet = 2.0;
+    let m = size / (n as f64 + 2.0 * quiet);
+    d.rect(x, y, size, size, "#ffffff", "rx=\"1.6\"");
+    let mut p = String::new();
+    for (i, c) in code.to_colors().iter().enumerate() {
+        if *c == qrcode::Color::Dark {
+            let (cx, cy) = (x + (quiet + (i % n) as f64) * m, y + (quiet + (i / n) as f64) * m);
+            let _ = write!(p, "M{cx:.3} {cy:.3}h{m:.3}v{m:.3}h-{m:.3}z");
+        }
+    }
+    let _ = write!(d.body, "<path d=\"{p}\" fill=\"#111111\" shape-rendering=\"crispEdges\"/>");
+    true
+}
+
 impl App {
     /// Welcher QR-Code zu einem Eintrag gehört (Titel für den Dialog, Inhalt). `None` = kein QR-Code sinnvoll.
     pub(crate) fn qr_of(&self, e: &Entry, t: &CardType) -> Option<(String, String)> {
@@ -44,6 +68,67 @@ impl App {
             "general_card" | "membership" if !g("Barcode Value").is_empty() && matches!(g("Barcode Format").as_str(), "" | "qr") => Some((self.t("qrCode"), g("Barcode Value"))),
             _ => None,
         }
+    }
+
+    /// Bankkonto als Karte (wie Entwurf Paket 2): Bank oben, links Kontoinhaber, IBAN und BIC, rechts der GiroCode
+    /// (EPC-QR) zum Überweisen. Diskret: Werte verdeckt, kein QR. Rückseite: Notizen.
+    pub(crate) fn giro_svg(&self, e: &Entry, look: &doks::Look, back: bool, masked: bool) -> String {
+        use doks::{CARD_H, CARD_W};
+        let mut d = doks::Doc::new(CARD_W, CARD_H);
+        let cols: Vec<u32> = look.base.iter().map(|c| c & 0xFFFFFF).collect();
+        let fill = if cols.len() > 1 { d.gradient(&cols, 135.0) } else { doks::hex(*cols.first().unwrap_or(&0x37474f)) };
+        d.rect(0.0, 0.0, CARD_W, CARD_H, &fill, "");
+        let ink = doks::hex(look.text);
+        let g = |k: &str| e.get(k).unwrap_or("").trim().to_string();
+        if back {
+            d.text(5.0, 10.0, 2.4, 700, &ink, &self.t("field_notes"), "opacity=\"0.8\"");
+            for (i, l) in g("Notes").lines().take(9).enumerate() { d.text(5.0, 15.0 + i as f64 * 4.0, 2.4, 500, &ink, l, ""); }
+            return d.finish();
+        }
+        // Kopf: Banklogo, sonst Bankname, sonst Titel
+        let bank = if g("Issuer").is_empty() { e.title.trim().to_string() } else { g("Issuer") };
+        match &look.logo {
+            Some(src) => { let _ = write!(d.body, "<image x=\"5\" y=\"3.6\" width=\"26\" height=\"8\" preserveAspectRatio=\"xMinYMid meet\" xlink:href=\"{}\"/>", esc(src)); }
+            None => d.text(5.0, 9.0, 4.0, 800, &ink, &bank, ""),
+        }
+        let holder = [g("Account Holder"), e.title.trim().to_string()].into_iter().find(|s| !s.is_empty()).unwrap_or_default();
+        let iban = g("IBAN");
+        let code = girocode(&holder, &iban, &g("BIC"));
+        let hide = |s: &str| -> String {
+            if !masked || s.is_empty() { return s.to_string(); }
+            let c: Vec<char> = s.chars().filter(|c| !c.is_whitespace()).collect();
+            if c.len() <= 4 { "••••".into() } else { format!("•••• •••• {}", c[c.len() - 4..].iter().collect::<String>()) }
+        };
+        let label = |k: &str| crate::types::builtin_type("bank_account").and_then(|t| t.field(k)).map(|f| self.field_label(f)).unwrap_or_else(|| k.to_string());
+        let mut rows: Vec<(String, String, bool)> = vec![];
+        if !holder.is_empty() { rows.push((label("Account Holder"), if masked { "••••••".into() } else { holder.clone() }, false)); }
+        if !iban.is_empty() { rows.push((label("IBAN"), hide(&iban_groups(&iban)), true)); }
+        for k in ["BIC", "Account Number", "CCI"] {
+            let v = g(k);
+            if !v.is_empty() && rows.len() < 4 { rows.push((label(k), hide(&v), k != "BIC")); }
+        }
+        // Mit QR-Code bleibt rechts Platz für Code und Unterschrift (28,9 mm wie im Entwurf).
+        let qr = 28.9;
+        let has_code = code.is_some();
+        let max_w = if has_code { CARD_W - qr - 12.0 } else { CARD_W - 10.0 };
+        let mut y = 16.5;
+        for (l, v, mono) in &rows {
+            d.text(5.0, y, 1.7, 500, &ink, l, "opacity=\"0.78\"");
+            let size = if *mono { (max_w / (v.chars().count().max(1) as f64 * 0.62)).clamp(1.9, 2.8) } else { 2.6 };
+            d.text(5.0, y + 3.5, size, 700, &ink, v, if *mono { "font-family=\"DejaVu Sans Mono\"" } else { "" });
+            y += 8.4;
+        }
+        if let Some(c) = code {
+            let (x, top) = (CARD_W - 4.5 - qr, 12.9);
+            if masked {
+                d.rect(x, top, qr, qr, "#ffffff", "opacity=\"0.18\" rx=\"1.6\"");
+                d.text(x + qr / 2.0, top + qr / 2.0 + 1.0, 2.6, 700, &ink, "QR", "text-anchor=\"middle\" opacity=\"0.7\"");
+            } else {
+                qr_into(&mut d, x, top, qr, &c);
+            }
+            d.text(x + qr / 2.0, top + qr + 3.6, 1.85, 500, &ink, &self.t("giroCaption"), "text-anchor=\"middle\" opacity=\"0.85\"");
+        }
+        d.finish()
     }
 
     /// QR-Code im Dialog groß zeigen (zum Scannen mit einem anderen Gerät).
@@ -98,6 +183,24 @@ impl App {
         }
     }
 
+    /// Verknüpfungen über die IBAN: an der Bankkarte die Konto-Karte mit GiroCode, an der Konto-Karte die Bankkarten
+    /// (Bezeichnung, Eintrag, Titel).
+    pub(crate) fn giro_links(&self, vi: usize, e: &Entry, t: &CardType) -> Vec<(String, String, String)> {
+        let norm = |s: &str| s.chars().filter(|c| !c.is_whitespace()).collect::<String>().to_uppercase();
+        let iban = norm(e.get("IBAN").unwrap_or(""));
+        if iban.len() < 15 || !(t.is_payment_card || t.id == "bank_account") { return vec![]; }
+        let o = &self.vaults[vi];
+        let mut out = vec![];
+        for x in o.live.iter().filter(|x| !x.in_trash && x.uuid != e.uuid && norm(x.get("IBAN").unwrap_or("")) == iban) {
+            let xt = o.type_of(&x.type_id);
+            let label = if t.is_payment_card && x.type_id == "bank_account" { self.t("giroLinkAccount") }
+                else if t.id == "bank_account" && xt.is_payment_card { self.t("giroLinkCard") } else { continue };
+            let title = if x.title.trim().is_empty() { self.type_name(&xt) } else { x.title.clone() };
+            out.push((label, x.uuid.clone(), title));
+        }
+        out
+    }
+
     /// Bei einer Bankkarte mit IBAN: verknüpfte Konto-Karte mit GiroCode anlegen (Daten aus der Bankkarte).
     pub(crate) fn giro_card(&mut self) {
         let Some((vi, e)) = self.selected_entry() else { return };
@@ -109,10 +212,7 @@ impl App {
         let norm = |s: &str| s.chars().filter(|c| !c.is_whitespace()).collect::<String>().to_uppercase();
         if let Some(have) = o.live.iter().find(|x| !x.in_trash && x.type_id == "bank_account" && norm(x.get("IBAN").unwrap_or("")) == norm(&iban)) {
             let u = have.uuid.clone();
-            self.selected = Some((o.v.path.clone(), u));
-            self.detail_back = false;
-            self.update_selection();
-            self.refresh_detail();
+            self.show_entry(vi, &u);
             self.snack(self.t("giroExists"), None);
             return;
         }
@@ -129,9 +229,18 @@ impl App {
         let uuid = k.uuid.clone();
         let r = o.v.upsert(&k);
         let ok = r.is_ok();
-        if ok { self.selected = Some((o.v.path.clone(), uuid)); self.detail_back = false; }
         self.after_change(vi, r);
-        if ok { self.snack(self.t("giroCreated"), None); }
+        if ok { self.show_entry(vi, &uuid); self.snack(self.t("giroCreated"), None); }
+    }
+
+    /// Eintrag öffnen; steht er nicht in der aktuellen Liste (z. B. Konto-Karte in „Bankkarten“), vorher in seinen Ordner wechseln.
+    pub(crate) fn show_entry(&mut self, vi: usize, uuid: &str) {
+        let Some(e) = self.entry_at(vi, uuid).cloned() else { return };
+        if !self.current_items().0.iter().any(|(v, u)| *v == vi && u == uuid) {
+            let p = self.vaults[vi].v.path.clone();
+            self.go(Target::Section(p, format!("{}{}", baum_ui::FOLDER_SEC, e.folder)));
+        }
+        self.tile_clicked(&format!("{vi}::{uuid}"));
     }
 }
 

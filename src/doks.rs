@@ -897,12 +897,12 @@ fn wifi(v: &Values, look: &Look, labels: &dyn Fn(&str) -> String, masked: bool, 
     d.finish()
 }
 
-/// Allzweckkarte: alle Felder mit „Auf Karte“ untereinander (ab 5 Feldern zweispaltig); optional QR-Code.
+/// Allzweckkarte: alle Felder mit „Auf Karte“ untereinander (ab 5 Feldern zweispaltig); optional Strichcode oder QR-Code unten.
 fn general(title: &str, rows: &[(String, String)], code: Option<&(String, String)>, look: &Look, back: bool, cols: u8) -> String {
     let mut d = Doc::new(CARD_W, CARD_H);
     base(&mut d, look);
     let ink = hex(look.text);
-    // Strichcode (Code 128, EAN-13) als Streifen unten auf der Vorderseite, QR-Code rechts.
+    // Strichcode (Code 128, EAN-13) als Streifen unten auf der Vorderseite, QR-Code unten rechts in der Ecke.
     let code = code.filter(|(_, v)| !v.trim().is_empty());
     let fmt = code.map(|(f, _)| if f.is_empty() { "qr" } else { f.as_str() }).unwrap_or("none");
     let strip = if !back && matches!(fmt, "code128" | "ean13") { code.and_then(|(_, v)| crate::strichcode::svg(5.0, CARD_H - 15.0, CARD_W - 10.0, 12.0, fmt, v)) } else { None };
@@ -926,7 +926,7 @@ fn general(title: &str, rows: &[(String, String)], code: Option<&(String, String
         d.text(x, y, vs * 0.55, 500, &ink, l, "opacity=\"0.75\"");
         d.text(x, y + vs * 1.05, vs, 700, &ink, v, "");
     }
-    if let Some(q) = qr_data.filter(|_| has_qr) { qr(&mut d, CARD_W - 31.0, 16.0, 27.0, q); }
+    if let Some(q) = qr_data.filter(|_| has_qr) { qr(&mut d, CARD_W - 29.0, CARD_H - 29.0, 25.0, q); }
     if let Some(g) = strip { d.body.push_str(&g); }
     d.finish()
 }
