@@ -1,5 +1,7 @@
 //! Cardfold im Browser – nur lesen. Der Tresor wird ausschließlich im Speicher dieses Tabs
 //! entschlüsselt; es gibt keinen Netzwerkcode und kein Speichern.
+//! Anzeige wie am PC (src/main.rs) und auf dem Handy (android/rust/src/lib.rs, sonder.rs, ablauf.rs):
+//! Sonderkarten über `doks`/`vorlagen`, Kategorien, Ablaufmarken, MRZ, eingetragene Visa.
 
 #[path = "../../src/design.rs"] #[allow(dead_code)] mod design;
 #[path = "../../src/card.rs"] #[allow(dead_code)] mod card;
@@ -9,19 +11,26 @@
 #[path = "../../src/vault.rs"] #[allow(dead_code)] mod vault;
 #[path = "../../src/i18n.rs"] #[allow(dead_code)] mod i18n;
 #[path = "../../src/icons.rs"] #[allow(dead_code)] mod icons;
+#[path = "../../src/doks.rs"] #[allow(dead_code)] mod doks;
+#[path = "../../src/vorlagen.rs"] #[allow(dead_code)] mod vorlagen;
 #[path = "sync_stub.rs"] mod sync;
+mod datenort;
+mod ablauf;
 
 mod logos { include!(concat!(env!("OUT_DIR"), "/logos.rs")); }
 
 use base64::Engine as _;
+use chrono::TimeZone as _;
 use design::CardDesign;
 use serde_json::{json, Value};
 use std::cell::RefCell;
-use types::{CardType, FieldDef};
-use vault::{Entry, Vault, VaultError};
+use std::collections::{HashMap, HashSet};
+use std::fmt::Write as _;
+use types::{CardType, FieldDef, INTERNAL_KEYS};
+use vault::{Entry, Folder, Vault, VaultError};
 use wasm_bindgen::prelude::*;
 
-struct Open { v: Vault, live: Vec<Entry>, types: Vec<CardType>, lang: usize }
+struct Open { v: Vault, live: Vec<Entry>, types: Vec<CardType>, folders: Vec<Folder>, archive: HashSet<String>, lang: usize }
 
 thread_local! {
     static OPEN: RefCell<Option<Open>> = const { RefCell::new(None) };
@@ -40,11 +49,19 @@ fn mime_of(name: &str) -> &'static str {
     else if l.ends_with(".webp") { "image/webp" } else if l.ends_with(".gif") { "image/gif" } else if l.ends_with(".svg") { "image/svg+xml" } else { "application/octet-stream" }
 }
 
+fn data_uri(name: &str, bytes: &[u8]) -> String { format!("data:{};base64,{}", mime_of(name), b64(bytes)) }
+
 fn t(key: &str, lang: usize) -> String { i18n::tr(key, lang) }
+fn tf(key: &str, lang: usize, a: &[(&str, &str)]) -> String { i18n::trf(key, lang, a) }
+fn t_or(k: &str, fallback: &str, lang: usize) -> String { if i18n::has(k) { t(k, lang) } else { fallback.to_string() } }
 
 fn field_label(f: &FieldDef, lang: usize) -> String {
     if let Some(k) = f.label_key.as_deref().filter(|k| i18n::has(k)) { return t(k, lang); }
-    if let Some(c) = f.custom_label.as_deref().filter(|c| !c.trim().is_empty()) { return c.to_string(); }
+    if let Some(c) = f.custom_label.as_deref().filter(|c| !c.trim().is_empty()) {
+        // Felder ohne Definition (z. B. aus KeePassXC) tragen ihren Schlüssel als Namen
+        let k = match c { "UserName" => "field_userName", "Password" => "field_password", "URL" => "field_url", "Notes" => "field_notes", _ => "" };
+        return if k.is_empty() { c.to_string() } else { t(k, lang) };
+    }
     f.key.clone()
 }
 
@@ -54,25 +71,36 @@ fn type_name(ty: &CardType, lang: usize) -> String {
     ty.id.clone()
 }
 
-fn t_or(k: &str, fallback: &str, lang: usize) -> String { if i18n::has(k) { t(k, lang) } else { fallback.to_string() } }
+/// Auswahlwerte übersetzt (wie `option_label` am Handy).
+fn option_label(f: &FieldDef, v: &str, lang: usize) -> String {
+    let t_or = |k: String| if i18n::has(&k) { t(&k, lang) } else { v.to_string() };
+    match f.key.as_str() {
+        "Network" | "Network 2" => t_or(format!("network_{v}")),
+        "Card Kind" => t_or(format!("cardKind_{v}")),
+        "Document Type" => t_or(format!("docType_{v}")),
+        "Account Type" => t_or(format!("accountType_{v}")),
+        "WiFi Security" => if v == "none" { t("wifiSecurity_none", lang) } else { v.to_uppercase() },
+        "Barcode Format" => match v {
+            "none" => t("barcode_none", lang), "code128" => "Code 128".into(), "ean13" => "EAN-13".into(), "qr" => "QR".into(),
+            "pdf417" => "PDF417".into(), "aztec" => "Aztec".into(), "datamatrix" => "Data Matrix".into(), _ => v.into(),
+        },
+        "Provider" => doks::provider(v).map(|p| p.1.to_string()).unwrap_or_else(|| t_or(format!("provider_{v}"))),
+        "Sex" => t_or(format!("sex_{v}")),
+        "Entries" => t_or(format!("entries_{v}")),
+        "Billing Cycle" => t_or(format!("billing_{v}")),
+        "Notice Period" => t_or(format!("notice_{v}")),
+        _ => v.to_string(),
+    }
+}
 
-/// Anzeige wie am PC (Auswahlwerte übersetzt, Nummer gruppiert, Ja/Nein).
+/// Anzeige wie am PC: Auswahlwerte übersetzt, Nummer gruppiert, Ja/Nein, Datum TT.MM.JJJJ.
 fn display(f: &FieldDef, v: &str, lang: usize) -> String {
     match f.kind.as_str() {
         "pan" => card::format_pan(v),
         "boolean" => t(if v == "true" { "yes" } else { "no" }, lang),
-        "select" => match f.key.as_str() {
-            "Network" | "Network 2" => t_or(&format!("network_{v}"), v, lang),
-            "Card Kind" => t_or(&format!("cardKind_{v}"), v, lang),
-            "Document Type" => t_or(&format!("docType_{v}"), v, lang),
-            "Account Type" => t_or(&format!("accountType_{v}"), v, lang),
-            "WiFi Security" => if v == "none" { t("wifiSecurity_none", lang) } else { v.to_uppercase() },
-            "Barcode Format" => match v {
-                "none" => t("barcode_none", lang), "code128" => "Code 128".into(), "ean13" => "EAN-13".into(), "qr" => "QR".into(),
-                "pdf417" => "PDF417".into(), "aztec" => "Aztec".into(), "datamatrix" => "Data Matrix".into(), _ => v.into(),
-            },
-            _ => v.to_string(),
-        },
+        "select" | "select_free" => option_label(f, v, lang),
+        // Ältere Einträge: Datum einheitlich TT.MM.JJJJ zeigen (gespeichert bleibt, was da steht)
+        "date" => ablauf::normalize_date(v, &f.key).unwrap_or_else(|| v.to_string()),
         _ => v.to_string(),
     }
 }
@@ -94,6 +122,19 @@ fn face_of(e: &Entry, ty: &CardType, masked: bool) -> card::Face {
                      .filter(|(f, _)| matches!(f.as_str(), "code128" | "ean13")) }
 }
 
+/// Diskrete Kachel: Inhaber und Daten verdecken (wie `mask_face` am PC, Ziffern als Punkte).
+fn mask_face(f: &mut card::Face) {
+    let dots = |s: &str| s.chars().map(|c| if c.is_alphanumeric() { '•' } else { c }).collect::<String>();
+    if let Some(h) = f.holder.as_mut() { *h = dots(h); }
+    let date = |s: &str| s.chars().map(|c| if c.is_ascii_digit() { '•' } else { c }).collect::<String>();
+    if let Some(x) = f.expiry.as_mut() { *x = date(x); }
+    if let Some(x) = f.valid_from.as_mut() { *x = date(x); }
+    if let Some(x) = f.iban.as_mut() {
+        let keep: String = x.chars().rev().filter(|c| c.is_ascii_alphanumeric()).take(4).collect::<Vec<_>>().into_iter().rev().collect();
+        *x = format!("•••• •••• •••• {keep}");
+    }
+}
+
 fn logos_for(d: &CardDesign, network: Option<&str>) -> card::Logos {
     card::logos_with(d, network, logo_uri)
 }
@@ -102,11 +143,120 @@ fn bank_logo(bank: &str) -> Option<String> {
     TPL.with(|tpl| tpl.bank(bank).and_then(|b| b.products.iter().find_map(|p| logos_for(&p.design, None).bank)))
 }
 
+/// Felder des Typs, eigene Zusatzfelder und übrige Werte ohne Definition (wie `all_fields` am PC).
+fn all_fields(e: &Entry, t: &CardType) -> Vec<FieldDef> {
+    let mut out = t.fields.clone();
+    let mut known: HashSet<String> = t.fields.iter().map(|f| f.key.clone()).collect();
+    for f in types::parse_extra_fields(e.values.get(types::EXTRA_FIELDS_KEY).map(String::as_str)) { if known.insert(f.key.clone()) { out.push(f); } }
+    let mut rest: Vec<&String> = e.values.keys()
+        .filter(|k| !INTERNAL_KEYS.contains(&k.as_str()) && !known.contains(*k) && !k.starts_with("cardfold.") && *k != "Title").collect();
+    rest.sort();
+    for k in rest {
+        let mut f = FieldDef::custom(k, if k == "Notes" { "multiline" } else { "text" });
+        let l = k.to_lowercase();
+        f.protected = k == "Password" || l.contains("pin") || l.contains("cvv");
+        out.push(f);
+    }
+    out
+}
+
+/// Pfad eines Ordners („Bank › Visa“).
+fn folder_path(folders: &[Folder], uuid: &str) -> String {
+    let mut parts = vec![];
+    let mut cur = uuid.to_string();
+    for _ in 0..32 {
+        if cur.is_empty() { break; }
+        match folders.iter().find(|f| f.uuid == cur) { Some(f) => { parts.push(f.name.clone()); cur = f.parent.clone(); } None => break }
+    }
+    parts.reverse();
+    parts.join(" › ")
+}
+
+/// Sonderkarten zeichnet doks.rs (None = normale Karte aus card.rs). `masked` = diskrete Kachel.
+fn special_svg(o: &Open, e: &Entry, ty: &CardType, back: bool, masked: bool) -> Option<String> {
+    if !doks::is_special(&ty.id) { return None; }
+    let lang = o.lang;
+    // Daten auf der Karte wie in den Details als TT.MM.JJJJ (gespeichert bleibt, was da steht)
+    let get = |k: &str| e.get(k).map(|v| match ty.field(k) {
+        Some(f) if f.kind == "date" => ablauf::normalize_date(v, k).unwrap_or_else(|| v.to_string()),
+        _ => v.to_string(),
+    });
+    let vals = doks::Values { get: &get };
+    let labels = |k: &str| ty.field(k).map(|f| field_label(f, lang)).unwrap_or_else(|| t_or(k, k, lang));
+    let att = |n: &str| o.v.attachment(&e.uuid, n).map(|b| data_uri(n, &b));
+    let look = || {
+        let (base, text) = match (e.design.as_ref(), ty.id.as_str()) {
+            (Some(d), _) => (d.base.colors.clone(), d.text_color),
+            (None, "wifi") => (vec![0xFF0F5E63, 0xFF0A3F43], 0xFFFFFFFF),
+            (None, "payment_service") => (vec![], 0xFFFFFFFF),
+            _ => (vec![0xFF37474F, 0xFF263238], 0xFFFFFFFF),
+        };
+        let own = e.design.as_ref().and_then(|d| d.bank_logo_ref.as_deref()).and_then(|r| r.strip_prefix("attachment:")).and_then(att);
+        let logo = own.or_else(|| e.design.as_ref().and_then(|d| logos_for(d, None).bank));
+        doks::Look { base, text, logo }
+    };
+    let photo = || -> Option<String> {
+        let is_img = |n: &str| { let l = n.to_lowercase(); (l.starts_with("foto") || l.starts_with("photo") || l.starts_with("bild")) && (l.ends_with(".jpg") || l.ends_with(".jpeg") || l.ends_with(".png")) };
+        att(e.attachments.iter().find(|n| is_img(n))?)
+    };
+    let photo_s;
+    let special = match ty.id.as_str() {
+        "wifi" => doks::Special::Wifi { look: look() },
+        "payment_service" => doks::Special::Payment { look: look() },
+        "general_card" => {
+            let (off, cols) = types::general_layout(e.get(types::F_LAYOUT));
+            let rows = all_fields(e, ty).into_iter()
+                .filter(|f| !INTERNAL_KEYS.contains(&f.key.as_str()) && !matches!(f.key.as_str(), "Notes" | "Barcode Value" | "Barcode Format") && !off.contains(&f.key))
+                .filter_map(|f| { let val = e.get(&f.key)?.trim().to_string(); (!val.is_empty()).then(|| (field_label(&f, lang), if f.protected { "••••••".into() } else { val })) })
+                .collect();
+            let title = if e.title.trim().is_empty() { type_name(ty, lang) } else { e.title.clone() };
+            let code = e.get("Barcode Value").map(|x| (e.get("Barcode Format").unwrap_or("").to_string(), x.to_string())).filter(|(f, _)| f != "none");
+            doks::Special::General { title, rows, code, look: look(), cols }
+        }
+        _ => {
+            let kind = doks::doc_kind(&ty.id, e.get("Document Type"))?;
+            photo_s = photo();
+            doks::Special::Doc { kind, photo: photo_s.as_deref() }
+        }
+    };
+    Some(doks::special_svg(&special, &vals, &labels, back, masked))
+}
+
+/// Welcher QR-Code zu einem Eintrag gehört (Titel, Inhalt); nie für Passwörter (wie `qr_of` am PC).
+fn qr_of(e: &Entry, ty: &CardType, lang: usize) -> Option<(String, String)> {
+    let g = |k: &str| e.get(k).unwrap_or("").trim().to_string();
+    match ty.id.as_str() {
+        "wifi" if !g("SSID").is_empty() => Some((t("qrWifi", lang), doks::wifi_qr(&g("SSID"), &g("Password"), &g("WiFi Security"), g("Hidden Network") == "true"))),
+        "payment_service" if !g("Receive QR").is_empty() => Some((t("qrReceive", lang), g("Receive QR"))),
+        "general_card" | "membership" if !g("Barcode Value").is_empty() && matches!(g("Barcode Format").as_str(), "" | "qr") => Some((t("qrCode", lang), g("Barcode Value"))),
+        _ => None,
+    }
+}
+
+/// MRZ eines Ausweises/Passes aus seinen Feldern (leer bei anderen Typen, beim Führerschein und ohne Nummer).
+fn mrz_of(e: &Entry, ty: &CardType) -> Vec<String> {
+    let Some(kind) = doks::doc_kind(&ty.id, e.get("Document Type")) else { return vec![] };
+    if e.get("Document Number").is_none() { return vec![]; }
+    let get = |k: &str| e.get(k).map(String::from);
+    doks::mrz_lines(kind, &doks::Values { get: &get })
+}
+
+/// Webseite eines Bezahldienstes zum Öffnen (wie src/share.rs).
+fn provider_web(id: &str) -> Option<&'static str> {
+    Some(match id {
+        "yape" => "https://www.yape.com.pe", "plin" => "https://www.plin.pe", "paypal" => "https://www.paypal.com", "wise" => "https://wise.com",
+        "revolut" => "https://www.revolut.com", "bizum" => "https://bizum.es", "mbway" => "https://www.mbway.pt", "twint" => "https://www.twint.ch",
+        "swish" => "https://www.swish.nu", "vipps" => "https://vippsmobilepay.com", "mercadopago" => "https://www.mercadopago.com",
+        "nequi" => "https://www.nequi.com.co", "daviplata" => "https://www.daviplata.com", "zelle" => "https://www.zellepay.com",
+        "venmo" => "https://venmo.com", "cashapp" => "https://cash.app", "alipay" => "https://www.alipay.com",
+        _ => return None,
+    })
+}
+
 fn err(e: VaultError) -> JsValue {
     JsValue::from_str(&match e { VaultError::WrongPassword => "wrong-password".to_string(), VaultError::Io(s) | VaultError::Other(s) => s })
 }
 
-/// Tresor öffnen (nur lesen). Rückgabe: JSON mit Ordnern und Einträgen (ohne Papierkorb).
 /// Typen nennen Symbole wie „login“, die es in der Schrift nicht gibt. Gleiche Übersetzung wie `type_icon` in src/main.rs.
 fn type_icon(name: &str) -> &'static str {
     let n = match name {
@@ -130,18 +280,23 @@ fn type_icon(name: &str) -> &'static str {
         "payments" => "payments_outlined",
         "account_balance_wallet" => "account_balance_wallet_outlined",
         "router" => "router_outlined",
+        "folder" => "folder_outlined",
         x => x,
     };
     icons::icon(n)
 }
 
+/// Tresor öffnen (nur lesen). Rückgabe: JSON mit Kategorien, Ordnern und Einträgen (ohne Papierkorb).
 #[wasm_bindgen]
 pub fn open(name: &str, bytes: &[u8], password: &str, keyfile: Option<Vec<u8>>, lang: usize) -> Result<String, JsValue> {
     close();
     let mut v = Vault::open_bytes_readonly(name, bytes, password, keyfile.filter(|k| !k.is_empty())).map_err(err)?;
-    let (live, _) = v.entries();
+    let (mut live, _) = v.entries();
+    live.sort_by(|a, b| b.favorite.cmp(&a.favorite).then_with(|| a.title.to_lowercase().cmp(&b.title.to_lowercase())));
     let types = v.types();
-    let o = Open { v, live, types, lang: lang.min(2) };
+    let folders = v.folders();
+    let archive = ablauf::archive_folders(&v, &folders);
+    let o = Open { v, live, types, folders, archive, lang: lang.min(2) };
     let out = describe(&o);
     OPEN.with(|c| *c.borrow_mut() = Some(o));
     Ok(out)
@@ -159,66 +314,154 @@ pub fn relabel(lang: usize) -> Option<String> {
 
 fn describe(o: &Open) -> String {
     let lang = o.lang;
-    let folders: Vec<Value> = o.v.folders().iter().map(|f| {
+    let cats: Vec<ablauf::Cat> = ablauf::categories(&o.v).into_iter().filter(|c| !c.hidden).collect();
+    // Ablaufzustand und Kategorien je Eintrag
+    let mut level: HashMap<&str, i32> = HashMap::new();
+    let mut in_cat: HashMap<&str, Vec<String>> = HashMap::new();
+    let entries: Vec<Value> = o.live.iter().map(|e| {
+        let ty = type_of(o, &e.type_id);
+        let st = ablauf::status(&ty, e, &o.archive);
+        level.insert(&e.uuid, ablauf::level(st));
+        let my_cats: Vec<String> = cats.iter().filter(|c| ablauf::cat_matches(c, e, &ty, st)).map(|c| c.id.clone()).collect();
+        in_cat.insert(&e.uuid, my_cats.clone());
+        entry_json(o, e, &ty, st, my_cats)
+    }).collect();
+    // Ordner: schlimmste Marke des Inhalts samt Unterordnern (Archiv meldet nichts)
+    let below = |anc: &str, f: &str| -> bool {
+        let mut cur = f.to_string();
+        for _ in 0..32 {
+            if cur == anc { return true; }
+            match o.folders.iter().find(|x| x.uuid == cur) { Some(x) if !x.parent.is_empty() => cur = x.parent.clone(), _ => return false }
+        }
+        false
+    };
+    let folders: Vec<Value> = o.folders.iter().map(|f| {
         let (kind, val) = match f.icon.split_once(':') {
             Some(("bank", b)) => ("img", bank_logo(b).unwrap_or_default()),
-            Some(("sym", s)) => ("glyph", icons::icon(s).to_string()),
+            Some(("sym", s)) => ("glyph", type_icon(s).to_string()),
             _ if f.icon == "img" => ("img", f.icon_png.as_ref().map(|p| format!("data:image/png;base64,{}", b64(p))).unwrap_or_default()),
             _ => ("glyph", icons::icon("folder_outlined").to_string()),
         };
         let (kind, val) = if val.is_empty() { ("glyph", icons::icon("folder_outlined").to_string()) } else { (kind, val) };
-        json!({"uuid": f.uuid, "name": f.name, "parent": f.parent, "iconKind": kind, "icon": val, "bankMono": f.icon.starts_with("bank:")})
+        let warn = o.live.iter().filter(|e| below(&f.uuid, &e.folder)).map(|e| level.get(e.uuid.as_str()).copied().unwrap_or(0)).max().unwrap_or(0);
+        json!({"uuid": f.uuid, "name": f.name, "parent": f.parent, "iconKind": kind, "icon": val, "bankMono": f.icon.starts_with("bank:"),
+               "warn": warn, "archive": o.archive.contains(&f.uuid)})
     }).collect();
-    let entries: Vec<Value> = o.live.iter().map(|e| {
-        let ty = type_of(o, &e.type_id);
-        let mut fields: Vec<Value> = vec![];
-        let mut seen = std::collections::HashSet::new();
-        for f in &ty.fields {
-            seen.insert(f.key.clone());
-            let Some(val) = e.get(&f.key).filter(|v| !v.trim().is_empty()) else { continue };
-            let copyv = if f.kind == "pan" || f.kind == "iban" { val.replace(' ', "") } else { val.to_string() };
-            fields.push(json!({"key": f.key, "label": field_label(f, lang), "value": copyv, "shown": display(f, val, lang), "secret": f.protected, "kind": f.kind, "group": f.group,
-                               "groupLabel": t(&format!("group_{}", f.group), lang)}));
-        }
-        // Felder, die der Typ nicht kennt (z. B. aus KeePassXC), trotzdem zeigen
-        let mut extra: Vec<(&String, &String)> = e.values.iter().filter(|(k, v)| !seen.contains(*k) && !v.trim().is_empty() && !k.starts_with("cardfold.") && *k != "Title").collect();
-        extra.sort();
-        for (k, v) in extra {
-            let secret = k == "Password" || k.to_lowercase().contains("pin") || k.to_lowercase().contains("cvv");
-            let label = match k.as_str() { "UserName" => t("field_userName", lang), "Password" => t("field_password", lang), "URL" => t("field_url", lang), "Notes" => t("field_notes", lang), _ => k.clone() };
-            let label = if label.starts_with("field_") { k.clone() } else { label };
-            fields.push(json!({"key": k, "label": label, "value": v, "secret": secret, "kind": if k == "Notes" { "multiline" } else { "text" }, "group": "other", "groupLabel": t("group_other", lang)}));
-        }
-        let d = if ty.show_as_card { Some(design_for(e, &ty)) } else { None };
-        json!({"uuid": e.uuid, "title": e.title, "type": e.type_id, "typeName": type_name(&ty, lang), "glyph": type_icon(&ty.icon),
-               "isCard": ty.show_as_card, "portrait": d.as_ref().is_some_and(|d| d.orientation == design::Orientation::Portrait),
-               "folder": e.folder, "favorite": e.favorite, "modified": e.modified.format("%d.%m.%Y").to_string(), "tags": e.tags,
-               "attachments": e.attachments, "fields": fields})
+    let cats: Vec<Value> = cats.iter().map(|c| {
+        let members: Vec<&Entry> = o.live.iter().filter(|e| in_cat.get(e.uuid.as_str()).is_some_and(|v| v.contains(&c.id))).collect();
+        let warn = if c.id == ablauf::EXPIRING { members.iter().map(|e| level.get(e.uuid.as_str()).copied().unwrap_or(0)).max().unwrap_or(0) } else { 0 };
+        json!({"id": c.id, "name": ablauf::cat_name(c, lang), "glyph": type_icon(&c.icon), "count": members.len(), "warn": warn})
     }).collect();
-    json!({"name": o.v.name(), "folders": folders, "entries": entries}).to_string()
+    json!({"name": o.v.name(), "cats": cats, "folders": folders, "entries": entries}).to_string()
 }
 
-/// Kartenbild als SVG-Text. `masked` verdeckt Nummer und Prüfnummer auf der Vorderseite.
+fn entry_json(o: &Open, e: &Entry, ty: &CardType, st: Option<(bool, i64)>, cats: Vec<String>) -> Value {
+    let lang = o.lang;
+    let fields = all_fields(e, ty);
+    let mut rows: Vec<Value> = vec![];
+    let mut notes = String::new();
+    for g in types::group_order(&fields) {
+        for f in fields.iter().filter(|f| f.group == g && !INTERNAL_KEYS.contains(&f.key.as_str())) {
+            let Some(raw) = e.get(&f.key).filter(|v| !v.trim().is_empty()) else { continue };
+            // Notizen stehen in einem eigenen Block neben bzw. unter den Details.
+            if f.key == "Notes" { notes = raw.to_string(); continue; }
+            let mut kind = match f.kind.as_str() { "link" | "url" => "url", "email" => "email", "phone" => "phone", "multiline" => "multiline", _ => "text" }.to_string();
+            if f.key == "URL" { kind = "url".into(); }
+            let copy = if f.kind == "pan" || f.kind == "iban" { raw.replace(' ', "") } else { raw.to_string() };
+            let mut target = String::new();
+            // Verknüpftes Konto/Karte: Sprung zum Eintrag gleichen Titels
+            if f.key == "Linked Account" {
+                if let Some(x) = o.live.iter().find(|x| x.uuid != e.uuid && x.title.trim().eq_ignore_ascii_case(raw.trim())) { kind = "entry".into(); target = x.uuid.clone(); }
+            }
+            rows.push(json!({"key": f.key, "label": field_label(f, lang), "value": copy, "shown": display(f, raw, lang), "secret": f.protected, "kind": kind,
+                             "mono": matches!(f.kind.as_str(), "pan" | "iban" | "bic"), "group": g, "groupLabel": t_or(&format!("group_{g}"), &g, lang),
+                             "warn": ablauf::field_warn(ty, e, &f.key, raw, st, lang), "target": target}));
+        }
+    }
+    // Reisepass: eingetragene Visa (eigene Einträge vom Typ „Visum“ mit derselben Passnummer)
+    let mut visas: Vec<Value> = vec![];
+    if ty.id == "passport" || e.get("Document Type") == Some("passport") {
+        let no = e.get("Document Number").unwrap_or("").replace(' ', "");
+        for x in o.live.iter().filter(|x| x.type_id == "visa" && !no.is_empty() && x.get("Passport Number").map(|p| p.replace(' ', "")) == Some(no.clone())) {
+            let land = x.get("Issuing State").unwrap_or("").to_string();
+            let label = if land.is_empty() { t("type_visa", lang) } else { format!("{} {land}", t("type_visa", lang)) };
+            let until = x.get("Expiry Date").map(|d| tf("visaUntil", lang, &[("date", &ablauf::normalize_date(d, "Expiry Date").unwrap_or_else(|| d.to_string()))])).unwrap_or_default();
+            let value = [x.get("Visa Type").unwrap_or("").to_string(), until].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" · ");
+            let xs = ablauf::status(&type_of(o, &x.type_id), x, &o.archive);
+            visas.push(json!({"uuid": x.uuid, "label": label, "value": value, "warn": ablauf::badge(x, xs, lang), "level": ablauf::level(xs)}));
+        }
+    }
+    // Ausweise und Pässe: MRZ aus den Feldern berechnet, mit Prüfung der Prüfziffern
+    let mrz = mrz_of(e, ty);
+    let (mrz_svg, mrz_text, mrz_bad) = if mrz.is_empty() { (String::new(), String::new(), false) } else {
+        let refs: Vec<&str> = mrz.iter().map(String::as_str).collect();
+        let checks = doks::mrz::verify(&refs).map(|c| (c.iter().filter(|x| **x).count(), c.len()));
+        let text = match checks { Some((ok, n)) if ok == n => tf("mrzChecksOk", lang, &[("n", &n.to_string())]), Some(_) => t("mrzChecksBad", lang), None => String::new() };
+        (doks::mrz_strip_svg(&mrz, "#1f9d55", "currentColor"), text, checks.is_some_and(|(ok, n)| ok != n))
+    };
+    let qr = qr_of(e, ty, lang).map(|(title, _)| title);
+    let app = (ty.id == "payment_service").then(|| e.get("URL").filter(|u| !u.trim().is_empty()).map(String::from)
+        .or_else(|| provider_web(e.get("Provider").unwrap_or("")).map(String::from))).flatten();
+    let is_card = ty.show_as_card || e.design.is_some();
+    let special = doks::is_special(&ty.id);
+    let portrait = is_card && !special && design_for(e, ty).orientation == design::Orientation::Portrait;
+    let (banner, red) = ablauf::banner(ty, e, st, lang);
+    let modified = chrono::Local.from_utc_datetime(&e.modified).format("%d.%m.%Y").to_string();
+    let title = if e.title.trim().is_empty() { t("untitled", lang) } else { e.title.clone() };
+    json!({"uuid": e.uuid, "title": title, "type": e.type_id, "typeName": type_name(ty, lang), "glyph": type_icon(&ty.icon),
+           "isCard": is_card, "special": special, "portrait": portrait,
+           "hasNumber": !special && (e.get("Card Number").is_some() || e.get("CVV").is_some()),
+           "folder": e.folder, "path": folder_path(&o.folders, &e.folder), "favorite": e.favorite, "tags": e.tags,
+           "user": if is_card { "" } else { e.get("UserName").unwrap_or("") },
+           "modified": tf("modifiedOn", lang, &[("date", &modified)]), "attachments": e.attachments, "fields": rows, "notes": notes,
+           "cats": cats, "warn": ablauf::level(st), "badge": ablauf::badge(e, st, lang), "banner": banner, "bannerRed": red,
+           "visas": visas, "mrz": mrz.join("\n"), "mrzSvg": mrz_svg, "mrzText": mrz_text, "mrzBad": mrz_bad, "qr": qr, "app": app})
+}
+
+/// Kartenbild als SVG-Text. `mode`: 0 = alles zeigen, 1 = Nummer und Prüfnummer verdeckt,
+/// 2 = diskrete Kachel (Pass als Umschlag, Inhaber und Daten verdeckt, QR-Codes weg).
 #[wasm_bindgen]
-pub fn card_svg(uuid: &str, back: bool, masked: bool) -> Option<String> {
+pub fn card_svg(uuid: &str, back: bool, mode: u8) -> Option<String> {
     OPEN.with(|c| {
         let b = c.borrow();
         let o = b.as_ref()?;
         let e = o.live.iter().find(|e| e.uuid == uuid)?;
         let ty = type_of(o, &e.type_id);
+        if let Some(svg) = special_svg(o, e, &ty, back, mode == 2) { return Some(svg); }
         let d = design_for(e, &ty);
-        let face = face_of(e, &ty, masked && !back);
+        let mut face = face_of(e, &ty, mode >= 1 && !back);
+        if mode == 2 { mask_face(&mut face); }
         let logos = logos_for(&d, face.network.as_deref());
         let bg = d.background_image_ref.as_deref().and_then(|r| r.strip_prefix("attachment:"))
-            .and_then(|n| o.v.attachment(uuid, n).map(|b| format!("data:{};base64,{}", mime_of(n), b64(&b))));
+            .and_then(|n| o.v.attachment(uuid, n).map(|b| data_uri(n, &b)));
         Some(card::design_to_svg(&d, &face, back, None, &logos, bg.as_deref()))
+    })
+}
+
+/// QR-Code des Eintrags (WLAN, Empfangs-QR, Code der Allzweck- bzw. Mitgliedskarte) als SVG zum Großzeigen.
+#[wasm_bindgen]
+pub fn qr_svg(uuid: &str) -> Option<String> {
+    OPEN.with(|c| {
+        let b = c.borrow();
+        let o = b.as_ref()?;
+        let e = o.live.iter().find(|e| e.uuid == uuid)?;
+        let (_, data) = qr_of(e, &type_of(o, &e.type_id), o.lang)?;
+        let code = qrcode::QrCode::with_error_correction_level(data.as_bytes(), qrcode::EcLevel::M).ok()?;
+        let n = code.width();
+        let q = 4;
+        let total = n + 2 * q;
+        let mut p = String::new();
+        for (i, c) in code.to_colors().iter().enumerate() {
+            if *c == qrcode::Color::Dark { let _ = write!(p, "M{} {}h1v1h-1z", q + i % n, q + i / n); }
+        }
+        Some(format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {total} {total}\" shape-rendering=\"crispEdges\"><rect width=\"{total}\" height=\"{total}\" fill=\"#fff\"/><path d=\"{p}\" fill=\"#000\"/></svg>"))
     })
 }
 
 /// Anhang als data-URI (zum Anzeigen oder Herunterladen).
 #[wasm_bindgen]
 pub fn attachment(uuid: &str, name: &str) -> Option<String> {
-    OPEN.with(|c| c.borrow().as_ref()?.v.attachment(uuid, name).map(|b| format!("data:{};base64,{}", mime_of(name), b64(&b))))
+    OPEN.with(|c| c.borrow().as_ref()?.v.attachment(uuid, name).map(|b| data_uri(name, &b)))
 }
 
 /// Übersetzter Text aus den Cardfold-Sprachdateien.
