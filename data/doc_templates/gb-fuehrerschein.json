@@ -1,0 +1,39 @@
+{
+  "id": "gb-fuehrerschein",
+  "name": "Vereinigtes Königreich · Driving Licence",
+  "land": "GBR",
+  "dokumentart": "driving",
+  "mrz": "keins",
+  "kachel": "karte",
+  "aktiv": true,
+  "format": {"b": 85.6, "h": 53.98},
+  "farben": {"hintergrund": ["#f6e0ea", "#f1e8f1", "#f8e4ec"], "winkel": 135, "schrift": "#3a1d2a", "umschlag": "#1b2340", "umschlag_schrift": "#e2c77a"},
+  "staat": "UNITED KINGDOM OF GREAT BRITAIN AND NORTHERN IRELAND",
+  "titel": "DRIVING LICENCE",
+  "vorderseite": {
+    "muster": [62, 24],
+    "kästen": [
+      {"feld": "Text", "art": "marke", "beschriftung": "UK", "x": 3, "y": 2.6, "b": 7, "h": 6, "schriftgröße": 2.4, "schrift": "Manrope fett", "großschreibung": "immer", "farbe": "#1f3c88", "schriftfarbe": "#ffffff"},
+      {"feld": "Text", "art": "wert", "beschriftung": "DRIVING LICENCE", "x": 13, "y": 3, "b": 50, "h": 3.45, "schriftgröße": 3, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "sperrung": 0.3},
+      {"feld": "Text", "art": "wert", "beschriftung": "UNITED KINGDOM", "x": 13, "y": 6.6, "b": 50, "h": 1.84, "schriftgröße": 1.6, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "sperrung": 0.2},
+      {"feld": "Issuing Region", "art": "wert", "beschriftung": "", "x": 63.6, "y": 5.16, "b": 18, "h": 2.64, "schriftgröße": 2.3, "schrift": "Manrope fett", "großschreibung": "immer", "ausrichtung": "rechts", "sperrung": 0.2},
+      {"feld": "Photo", "art": "foto", "beschriftung": "", "x": 3.5, "y": 12, "b": 21, "h": 27, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Surname", "art": "zeile", "beschriftung": "1.", "x": 28, "y": 13, "b": 54, "h": 2.88, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true, "beschriftungsgröße": 2, "deckkraft": 0.75, "einzug": 5},
+      {"feld": "Given Names", "art": "zeile", "beschriftung": "2.", "x": 28, "y": 17.4, "b": 54, "h": 2.88, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true, "beschriftungsgröße": 2, "deckkraft": 0.75, "einzug": 5},
+      {"feld": "Date and Place of Birth", "art": "zeile", "beschriftung": "3.", "x": 28, "y": 21.8, "b": 54, "h": 2.88, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true, "beschriftungsgröße": 2, "deckkraft": 0.75, "einzug": 5},
+      {"feld": "Issue Date", "art": "zeile", "beschriftung": "4a.", "x": 28, "y": 26.2, "b": 54, "h": 2.88, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "geheim": true, "beschriftungsgröße": 2, "deckkraft": 0.75, "einzug": 5},
+      {"feld": "Expiry Date", "art": "zeile", "beschriftung": "4b.", "x": 28, "y": 30.6, "b": 54, "h": 2.88, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "beschriftungsgröße": 2, "deckkraft": 0.75, "einzug": 5},
+      {"feld": "Issuing Authority", "art": "zeile", "beschriftung": "4c.", "x": 28, "y": 35, "b": 54, "h": 2.88, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer", "beschriftungsgröße": 2, "deckkraft": 0.75, "einzug": 5},
+      {"feld": "Document Number", "art": "zeile", "beschriftung": "5.", "x": 28, "y": 39.4, "b": 54, "h": 2.88, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true, "beschriftungsgröße": 2, "deckkraft": 0.75, "einzug": 5},
+      {"feld": "License Classes", "art": "zeile", "beschriftung": "9.", "x": 28, "y": 43.8, "b": 54, "h": 2.88, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer", "beschriftungsgröße": 2, "deckkraft": 0.75, "einzug": 5},
+      {"feld": "Address", "art": "zeile", "beschriftung": "8.", "x": 28, "y": 48.2, "b": 54, "h": 2.3, "schriftgröße": 2, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true, "beschriftungsgröße": 1.6, "deckkraft": 0.75, "einzug": 5}
+    ]
+  },
+  "rückseite": {
+    "muster": [30, 24],
+    "kästen": [
+      {"feld": "Text", "art": "wert", "beschriftung": "9.", "x": 4, "y": 5.24, "b": 6, "h": 2.53, "schriftgröße": 2.2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "License Classes", "art": "klassen", "beschriftung": "", "x": 4, "y": 8.8, "b": 77, "h": 14, "schriftgröße": 2.8, "schrift": "Manrope fett", "großschreibung": "immer"}
+    ]
+  }
+}

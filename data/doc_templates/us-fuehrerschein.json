@@ -1,0 +1,48 @@
+{
+  "id": "us-fuehrerschein",
+  "name": "USA · Driver License",
+  "land": "USA",
+  "dokumentart": "driving",
+  "mrz": "keins",
+  "kachel": "karte",
+  "aktiv": true,
+  "format": {"b": 85.6, "h": 53.98},
+  "farben": {"hintergrund": ["#e8eef6", "#f4f1e8", "#e3ebf4"], "winkel": 135, "schrift": "#1d2a44", "umschlag": "#1c2a4a", "umschlag_schrift": "#e2c77a"},
+  "staat": "UNITED STATES OF AMERICA",
+  "titel": "DRIVER LICENSE",
+  "vorderseite": {
+    "muster": [64, 30],
+    "kästen": [
+      {"feld": "Text", "art": "marke", "beschriftung": "", "x": 0, "y": 0, "b": 85.6, "h": 9.5, "schriftgröße": 2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "farbe": "#1f3a6b", "schriftfarbe": "#1f3a6b"},
+      {"feld": "Issuing Region", "art": "wert", "beschriftung": "", "x": 4, "y": 2, "b": 50, "h": 5.06, "schriftgröße": 4.4, "schrift": "Manrope extrafett", "großschreibung": "immer", "farbe": "#ffffff", "sperrung": 0.3},
+      {"feld": "Text", "art": "wert", "beschriftung": "USA", "x": 60, "y": 1.6, "b": 21.6, "h": 2.18, "schriftgröße": 1.9, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "ausrichtung": "rechts", "farbe": "#ffffff", "sperrung": 0.3},
+      {"feld": "Title", "art": "wert", "beschriftung": "", "x": 41.6, "y": 5, "b": 40, "h": 2.64, "schriftgröße": 2.3, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "ausrichtung": "rechts", "farbe": "#ffffff", "sperrung": 0.3},
+      {"feld": "Photo", "art": "foto", "beschriftung": "", "x": 3.5, "y": 12, "b": 21, "h": 27, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Text", "art": "wert", "beschriftung": "Signature", "x": 3.5, "y": 41.5, "b": 21, "h": 1.44, "schriftgröße": 1.25, "schrift": "Manrope mittel", "großschreibung": "wie eingegeben", "deckkraft": 0.72},
+      {"feld": "Document Number", "art": "zeile", "beschriftung": "4d DLN", "x": 28, "y": 12.5, "b": 54, "h": 3.22, "schriftgröße": 2.8, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true, "beschriftungsgröße": 1.9, "deckkraft": 0.75, "einzug": 9.5, "farbe": "#a3262a"},
+      {"feld": "Expiry Date", "art": "zeile", "beschriftung": "4b EXP", "x": 28, "y": 17.2, "b": 26, "h": 2.76, "schriftgröße": 2.4, "schrift": "Manrope fett", "großschreibung": "immer", "beschriftungsgröße": 1.63, "deckkraft": 0.75, "einzug": 9.5},
+      {"feld": "Issue Date", "art": "zeile", "beschriftung": "4a ISS", "x": 57, "y": 17.2, "b": 26, "h": 2.76, "schriftgröße": 2.4, "schrift": "Manrope fett", "großschreibung": "immer", "beschriftungsgröße": 1.63, "deckkraft": 0.75, "einzug": 8},
+      {"feld": "Surname", "art": "zeile", "beschriftung": "1", "x": 28, "y": 21.9, "b": 54, "h": 3.1, "schriftgröße": 2.7, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true, "beschriftungsgröße": 1.84, "deckkraft": 0.75, "einzug": 4},
+      {"feld": "Given Names", "art": "zeile", "beschriftung": "2", "x": 28, "y": 26.2, "b": 54, "h": 2.76, "schriftgröße": 2.4, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true, "beschriftungsgröße": 1.63, "deckkraft": 0.75, "einzug": 4},
+      {"feld": "Address", "art": "zeile", "beschriftung": "8", "x": 28, "y": 30.5, "b": 54, "h": 2.3, "schriftgröße": 2, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true, "beschriftungsgröße": 1.36, "deckkraft": 0.75, "einzug": 4},
+      {"feld": "Date of Birth", "art": "zeile", "beschriftung": "3 DOB", "x": 28, "y": 34.8, "b": 26, "h": 2.99, "schriftgröße": 2.6, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "geheim": true, "beschriftungsgröße": 1.77, "deckkraft": 0.75, "einzug": 9.5, "farbe": "#a3262a"},
+      {"feld": "Sex", "art": "zeile", "beschriftung": "15 SEX", "x": 57, "y": 34.8, "b": 26, "h": 2.76, "schriftgröße": 2.4, "schrift": "Manrope fett", "großschreibung": "immer", "beschriftungsgröße": 1.63, "deckkraft": 0.75, "einzug": 9},
+      {"feld": "License Classes", "art": "zeile", "beschriftung": "9 CLASS", "x": 28, "y": 39.3, "b": 26, "h": 2.76, "schriftgröße": 2.4, "schrift": "Manrope fett", "großschreibung": "immer", "beschriftungsgröße": 1.63, "deckkraft": 0.75, "einzug": 9.5},
+      {"feld": "Height", "art": "zeile", "beschriftung": "16 HGT", "x": 57, "y": 39.3, "b": 26, "h": 2.76, "schriftgröße": 2.4, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "beschriftungsgröße": 1.63, "deckkraft": 0.75, "einzug": 9},
+      {"feld": "Eye Color", "art": "zeile", "beschriftung": "18 EYES", "x": 57, "y": 43.8, "b": 26, "h": 2.76, "schriftgröße": 2.4, "schrift": "Manrope fett", "großschreibung": "immer", "beschriftungsgröße": 1.63, "deckkraft": 0.75, "einzug": 9},
+      {"feld": "Text", "art": "marke", "beschriftung": "", "x": 0, "y": 48.5, "b": 85.6, "h": 5.48, "schriftgröße": 2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "farbe": "#d7e1ee", "schriftfarbe": "#d7e1ee"},
+      {"feld": "Issuing Region", "art": "wert", "beschriftung": "", "x": 4, "y": 50.2, "b": 60, "h": 2.07, "schriftgröße": 1.8, "schrift": "Manrope fett", "großschreibung": "immer", "farbe": "#1f3a6b", "sperrung": 0.4}
+    ]
+  },
+  "rückseite": {
+    "muster": [30, 24],
+    "kästen": [
+      {"feld": "Text", "art": "marke", "beschriftung": "", "x": 0, "y": 0, "b": 85.6, "h": 6, "schriftgröße": 2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "farbe": "#1f3a6b", "schriftfarbe": "#1f3a6b"},
+      {"feld": "Text", "art": "wert", "beschriftung": "DRIVER LICENSE · USA", "x": 4, "y": 1.9, "b": 60, "h": 2.18, "schriftgröße": 1.9, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "farbe": "#ffffff", "sperrung": 0.3},
+      {"feld": "Text", "art": "wert", "beschriftung": "9 CLASS", "x": 4, "y": 9.2, "b": 20, "h": 2.53, "schriftgröße": 2.2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "License Classes", "art": "klassen", "beschriftung": "", "x": 4, "y": 12.5, "b": 77, "h": 14, "schriftgröße": 2.8, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Issuing Authority", "art": "feld", "beschriftung": "4c AUTHORITY", "x": 4, "y": 32, "b": 77, "h": 3.89, "schriftgröße": 2.2, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Issuing Region", "art": "feld", "beschriftung": "STATE", "x": 4, "y": 40, "b": 40, "h": 3.89, "schriftgröße": 2.2, "schrift": "Manrope fett", "großschreibung": "immer"}
+    ]
+  }
+}

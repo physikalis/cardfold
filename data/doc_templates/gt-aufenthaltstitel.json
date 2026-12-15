@@ -1,0 +1,42 @@
+{
+  "id": "gt-aufenthaltstitel",
+  "name": "Guatemala · Aufenthaltstitel",
+  "land": "GTM",
+  "dokumentart": "residence",
+  "mrz": "TD1",
+  "kachel": "karte",
+  "aktiv": true,
+  "format": {"b": 85.6, "h": 53.98},
+  "farben": {"hintergrund": ["#e7edf5", "#dfe6f0", "#ecf0f6"], "winkel": 135, "schrift": "#1d2a44", "umschlag": "#1c2a4a", "umschlag_schrift": "#e2c77a"},
+  "staat": "REPÚBLICA DE GUATEMALA",
+  "titel": "PERMISO DE RESIDENCIA",
+  "vorderseite": {
+    "muster": [62, 24],
+    "kästen": [
+      {"feld": "State", "art": "wert", "beschriftung": "", "x": 4, "y": 3.24, "b": 50, "h": 1.95, "schriftgröße": 1.7, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "sperrung": 0.15},
+      {"feld": "Title", "art": "wert", "beschriftung": "", "x": 41.6, "y": 3.24, "b": 40, "h": 1.95, "schriftgröße": 1.7, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "ausrichtung": "rechts", "sperrung": 0.15},
+      {"feld": "Document Number", "art": "wert", "beschriftung": "", "x": 51.6, "y": 6.08, "b": 30, "h": 2.76, "schriftgröße": 2.4, "schrift": "Manrope fett", "großschreibung": "immer", "ausrichtung": "rechts", "geheim": true},
+      {"feld": "Photo", "art": "foto", "beschriftung": "", "x": 4, "y": 9.5, "b": 21, "h": 27, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Surname", "art": "feld", "beschriftung": "Apellidos/Surname", "x": 29, "y": 10.84, "b": 52, "h": 4.94, "schriftgröße": 2.8, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true},
+      {"feld": "Given Names", "art": "feld", "beschriftung": "Nombres/Given names", "x": 29, "y": 18.04, "b": 52, "h": 4.06, "schriftgröße": 2.3, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true},
+      {"feld": "Date of Birth", "art": "feld", "beschriftung": "Fecha de nacimiento/Date of birth", "x": 29, "y": 24.54, "b": 25, "h": 4.06, "schriftgröße": 2.3, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "geheim": true},
+      {"feld": "Nationality", "art": "feld", "beschriftung": "Nacionalidad/Nationality", "x": 56, "y": 24.54, "b": 25, "h": 4.06, "schriftgröße": 2.3, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Place of Birth", "art": "feld", "beschriftung": "Lugar de nacimiento/Place of birth", "x": 29, "y": 31.04, "b": 25, "h": 4.06, "schriftgröße": 2.3, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true},
+      {"feld": "Expiry Date", "art": "feld", "beschriftung": "Fecha de caducidad/Date of expiry", "x": 56, "y": 31.04, "b": 25, "h": 4.06, "schriftgröße": 2.3, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Signature", "art": "beschriftung", "beschriftung": "Firma/Signature", "x": 4, "y": 48, "b": 30, "h": 1.44, "schriftgröße": 1.25, "schrift": "Manrope mittel", "großschreibung": "wie eingegeben"},
+      {"feld": "CAN", "art": "beschriftung", "beschriftung": "CAN", "x": 64.6, "y": 48.88, "b": 8, "h": 1.61, "schriftgröße": 1.4, "schrift": "Manrope mittel", "großschreibung": "wie eingegeben", "ausrichtung": "rechts"},
+      {"feld": "CAN", "art": "wert", "beschriftung": "", "x": 72.6, "y": 48.08, "b": 9, "h": 2.76, "schriftgröße": 2.4, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "ausrichtung": "rechts", "geheim": true}
+    ]
+  },
+  "rückseite": {
+    "muster": [30, 24],
+    "kästen": [
+      {"feld": "Address", "art": "feld", "beschriftung": "Domicilio/Address", "x": 4, "y": 3.64, "b": 44, "h": 7.36, "schriftgröße": 2.2, "schrift": "Manrope fett", "großschreibung": "immer", "abstand": 3, "beschriftungsgröße": 1.2, "zeilen": 2, "zeilenabstand": 2.8},
+      {"feld": "Height", "art": "feld", "beschriftung": "Estatura/Height", "x": 50, "y": 3.68, "b": 31, "h": 3.89, "schriftgröße": 2.2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Eye Color", "art": "feld", "beschriftung": "Color de ojos/Eyes", "x": 4, "y": 12.68, "b": 44, "h": 3.89, "schriftgröße": 2.2, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Issue Date", "art": "feld", "beschriftung": "Emisión/Issued", "x": 50, "y": 12.68, "b": 31, "h": 3.89, "schriftgröße": 2.2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Issuing Authority", "art": "feld", "beschriftung": "Autoridad/Authority", "x": 4, "y": 19.68, "b": 77, "h": 3.89, "schriftgröße": 2.2, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "MRZ", "art": "mrz", "beschriftung": "MRZ (3 × 30)", "x": 0, "y": 29.5, "b": 85.6, "h": 24.48, "schriftgröße": 3.4, "schrift": "Mono", "großschreibung": "immer", "abstand": 7.5, "einzug": 4, "zeilenabstand": 6.4}
+    ]
+  }
+}

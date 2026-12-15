@@ -1,0 +1,35 @@
+{
+  "id": "at-reisepass",
+  "name": "Österreich · Reisepass",
+  "land": "AUT",
+  "dokumentart": "passport",
+  "mrz": "TD3",
+  "kachel": "umschlag",
+  "aktiv": true,
+  "format": {"b": 125, "h": 88},
+  "farben": {"hintergrund": ["#f2e4e4", "#ece9ef", "#f4ecec"], "winkel": 135, "schrift": "#3a2228", "umschlag": "#7b1a26", "umschlag_schrift": "#f0d58a"},
+  "staat": "REPUBLIK ÖSTERREICH",
+  "titel": "REISEPASS · PASSPORT · PASSEPORT",
+  "vorderseite": {
+    "muster": [92, 40],
+    "kästen": [
+      {"feld": "State", "art": "wert", "beschriftung": "", "x": 6, "y": 4.48, "b": 60, "h": 2.18, "schriftgröße": 1.9, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "sperrung": 0.2},
+      {"feld": "Title", "art": "wert", "beschriftung": "", "x": 69, "y": 4.48, "b": 50, "h": 2.18, "schriftgröße": 1.9, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "ausrichtung": "rechts", "sperrung": 0.2},
+      {"feld": "Photo", "art": "foto", "beschriftung": "", "x": 6, "y": 10.5, "b": 29, "h": 37, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Signature", "art": "beschriftung", "beschriftung": "Unterschrift/Signature", "x": 6, "y": 51, "b": 29, "h": 1.44, "schriftgröße": 1.25, "schrift": "Manrope mittel", "großschreibung": "wie eingegeben"},
+      {"feld": "MRZ Type", "art": "feld", "beschriftung": "Typ/Type", "x": 40, "y": 10.46, "b": 22, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "vorgabe": "P"},
+      {"feld": "Code", "art": "feld", "beschriftung": "Kode/Code", "x": 64, "y": 10.46, "b": 24, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Document Number", "art": "feld", "beschriftung": "Pass-Nr./Passport No.", "x": 90, "y": 10.46, "b": 29, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Surname", "art": "feld", "beschriftung": "1. Name/Surname", "x": 40, "y": 18.25, "b": 79, "h": 5.3, "schriftgröße": 3, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Given Names", "art": "feld", "beschriftung": "2. Vornamen/Given names", "x": 40, "y": 26.46, "b": 79, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Date of Birth", "art": "feld", "beschriftung": "3. Geburtstag/Date of birth", "x": 40, "y": 34.46, "b": 22, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Sex", "art": "feld", "beschriftung": "Geschlecht/Sex", "x": 64, "y": 34.46, "b": 24, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "ersetzen": {"F": "W/F"}},
+      {"feld": "Nationality", "art": "feld", "beschriftung": "Staatsangehörigkeit/Nationality", "x": 90, "y": 34.46, "b": 29, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Place of Birth", "art": "feld", "beschriftung": "4. Geburtsort/Place of birth", "x": 40, "y": 42.46, "b": 79, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Issue Date", "art": "feld", "beschriftung": "5. Ausstellungsdatum/Date of issue", "x": 40, "y": 50.46, "b": 22, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Expiry Date", "art": "feld", "beschriftung": "6. Gültig bis/Date of expiry", "x": 64, "y": 50.46, "b": 24, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Issuing Authority", "art": "feld", "beschriftung": "7. Behörde/Authority", "x": 90, "y": 50.46, "b": 29, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "MRZ", "art": "mrz", "beschriftung": "MRZ (2 × 44)", "x": 0, "y": 66, "b": 125, "h": 22, "schriftgröße": 4, "schrift": "Mono", "großschreibung": "immer", "abstand": 9.5, "einzug": 6, "zeilenabstand": 7.5}
+    ]
+  }
+}

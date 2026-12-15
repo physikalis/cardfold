@@ -700,6 +700,14 @@
     "showOnCard": false
    },
    {
+    "key": "Passport Page",
+    "kind": "text",
+    "group": "identity",
+    "labelKey": "field_passportPage",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
     "key": "Issue Date",
     "kind": "date",
     "group": "identity",

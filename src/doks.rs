@@ -205,199 +205,85 @@ pub mod mrz {
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum DocKind { Passport, IdCard, Residence, Driving }
 
-#[derive(Clone, Copy)]
-struct Country {
-    /// Ländercode in der MRZ.
-    code: &'static str,
-    /// Kopfzeile (Staat).
-    state: &'static str,
-    /// Farben der Datenseite (hell), Druckfarbe, Umschlag.
-    bg: [u32; 3],
-    ink: u32,
-    cover: u32,
-    cover_ink: u32,
-    lang: Lang,
+/// Land aus `data/doc_templates/laender.json`: MRZ-Kode, Staat, weitere Schreibweisen (Kürzel, Namen),
+/// Staatsangehörigkeit als Vorgabe und Dokumenttitel je Dokumentart. Farben, Beschriftungen, Feldreihenfolge
+/// und MRZ-Format stehen in den Vorlagen (`vorlagen.rs`).
+pub struct Land {
+    pub code: String,
+    /// Deutscher Name (Vorlagennamen, Auswahl).
+    pub name: String,
+    pub staat: String,
+    namen: Vec<String>,
+    nat: String,
+    /// Titel für Reisepass, Ausweis, Aufenthaltstitel, Führerschein.
+    titel: [String; 4],
 }
 
-#[derive(Clone, Copy, PartialEq)]
-enum Lang { De, Es, En, Fr, It, Pt, Nl, Intl }
+const LAENDER_JSON: &str = include_str!("../data/doc_templates/laender.json");
 
-const COUNTRIES: &[Country] = &[
-    Country { code: "D", state: "BUNDESREPUBLIK DEUTSCHLAND", bg: [0xe9e4ee, 0xdfe9ea, 0xf1e1e8], ink: 0x2b2238, cover: 0x7a1424, cover_ink: 0xf0d58a, lang: Lang::De },
-    Country { code: "PER", state: "REPÚBLICA DEL PERÚ", bg: [0xf3e6e2, 0xe9eef2, 0xf6ecdd], ink: 0x3a1c1c, cover: 0x6e1023, cover_ink: 0xe8c66d, lang: Lang::Es },
-    Country { code: "USA", state: "UNITED STATES OF AMERICA", bg: [0xe3ebf5, 0xeef2f8, 0xe9e2ee], ink: 0x1d2a44, cover: 0x1c2a4a, cover_ink: 0xe2c77a, lang: Lang::En },
-    Country { code: "AUT", state: "REPUBLIK ÖSTERREICH", bg: [0xf2e4e4, 0xece9ef, 0xf4ecec], ink: 0x3a2228, cover: 0x7b1a26, cover_ink: 0xf0d58a, lang: Lang::De },
-    Country { code: "CHE", state: "SCHWEIZERISCHE EIDGENOSSENSCHAFT", bg: [0xf5e3e3, 0xeeeeee, 0xf6e9e9], ink: 0x3a1e1e, cover: 0xb3141d, cover_ink: 0xffffff, lang: Lang::De },
-    Country { code: "ESP", state: "REINO DE ESPAÑA", bg: [0xf5e8e0, 0xeef0e6, 0xf6eedc], ink: 0x3a2618, cover: 0x7a1426, cover_ink: 0xf0d58a, lang: Lang::Es },
-    Country { code: "MEX", state: "ESTADOS UNIDOS MEXICANOS", bg: [0xe4efe8, 0xf1efe6, 0xf2e6e6], ink: 0x1f3326, cover: 0x2a4a2f, cover_ink: 0xe2c77a, lang: Lang::Es },
-    Country { code: "CAN", state: "CANADA", bg: [0xf3e5e5, 0xeef0f3, 0xf3ecec], ink: 0x3a2020, cover: 0x1b2a4a, cover_ink: 0xe2c77a, lang: Lang::En },
-    Country { code: "AUS", state: "AUSTRALIA", bg: [0xe5edf4, 0xeef2ea, 0xf4ece3], ink: 0x1c2b3c, cover: 0x1d2d50, cover_ink: 0xe2c77a, lang: Lang::En },
-    Country { code: "NZL", state: "NEW ZEALAND", bg: [0xe4ecef, 0xeef0ea, 0xeae6ef], ink: 0x1a2630, cover: 0x1b1b1d, cover_ink: 0xd9d9d9, lang: Lang::En },
-    Country { code: "GBR", state: "UNITED KINGDOM OF GREAT BRITAIN AND NORTHERN IRELAND", bg: [0xe6e8f2, 0xf0ece8, 0xece4ee], ink: 0x1f2340, cover: 0x1b2340, cover_ink: 0xe2c77a, lang: Lang::En },
-    Country { code: "IRL", state: "ÉIRE · IRELAND", bg: [0xe4efe6, 0xeef0ea, 0xf0ece4], ink: 0x1d3324, cover: 0x7a1424, cover_ink: 0xf0d58a, lang: Lang::En },
-    Country { code: "FRA", state: "RÉPUBLIQUE FRANÇAISE", bg: [0xe6e6f3, 0xf1ecea, 0xf3e6e9], ink: 0x22264a, cover: 0x7a1424, cover_ink: 0xf0d58a, lang: Lang::Fr },
-    Country { code: "BEL", state: "ROYAUME DE BELGIQUE · KONINKRIJK BELGIË", bg: [0xf2ece0, 0xeeeaf0, 0xf2e6e6], ink: 0x332a1e, cover: 0x7a1424, cover_ink: 0xf0d58a, lang: Lang::Fr },
-    Country { code: "LUX", state: "GRAND-DUCHÉ DE LUXEMBOURG", bg: [0xe4eaf3, 0xf0ecef, 0xf3e6e6], ink: 0x1f2a40, cover: 0x7a1424, cover_ink: 0xf0d58a, lang: Lang::Fr },
-    Country { code: "ITA", state: "REPUBBLICA ITALIANA", bg: [0xe6f0e6, 0xf1efea, 0xf3e6e6], ink: 0x223322, cover: 0x7a1424, cover_ink: 0xf0d58a, lang: Lang::It },
-    Country { code: "NLD", state: "KONINKRIJK DER NEDERLANDEN", bg: [0xf3e9df, 0xe9edf3, 0xf0e6ec], ink: 0x3a2a1e, cover: 0x7a1424, cover_ink: 0xf0d58a, lang: Lang::Nl },
-    Country { code: "PRT", state: "REPÚBLICA PORTUGUESA", bg: [0xe6efe6, 0xf3ece2, 0xf1e6e6], ink: 0x203322, cover: 0x7a1424, cover_ink: 0xf0d58a, lang: Lang::Pt },
-    Country { code: "BRA", state: "REPÚBLICA FEDERATIVA DO BRASIL", bg: [0xe3eef0, 0xeff0e3, 0xe9e6f0], ink: 0x1b2f3a, cover: 0x14284b, cover_ink: 0xe2c77a, lang: Lang::Pt },
-    Country { code: "POL", state: "RZECZPOSPOLITA POLSKA", bg: [0xf3e6e6, 0xeeeef2, 0xf2ecec], ink: 0x3a1e22, cover: 0x7a1424, cover_ink: 0xf0d58a, lang: Lang::Intl },
-    Country { code: "SWE", state: "SVERIGE · SWEDEN", bg: [0xe4ebf4, 0xf3f0e0, 0xece6ef], ink: 0x1c2a40, cover: 0x7a1424, cover_ink: 0xf0d58a, lang: Lang::Intl },
-    Country { code: "NOR", state: "NORGE · NORWAY", bg: [0xf2e6e6, 0xe9edf3, 0xeee9f0], ink: 0x3a1e22, cover: 0x8c1d25, cover_ink: 0xffffff, lang: Lang::Intl },
-    Country { code: "DNK", state: "DANMARK · DENMARK", bg: [0xf3e6e6, 0xeef0f2, 0xf0ecec], ink: 0x3a1e22, cover: 0x7a1424, cover_ink: 0xf0d58a, lang: Lang::Intl },
-    Country { code: "FIN", state: "SUOMI · FINLAND", bg: [0xe4ebf4, 0xeef2f4, 0xeae6ef], ink: 0x1c2a40, cover: 0x7a1424, cover_ink: 0xf0d58a, lang: Lang::Intl },
-    Country { code: "ARG", state: "REPÚBLICA ARGENTINA", bg: [0xe3edf5, 0xf3f0e3, 0xebe6f0], ink: 0x1b2d42, cover: 0x1d2a4f, cover_ink: 0xe2c77a, lang: Lang::Es },
-    Country { code: "CHL", state: "REPÚBLICA DE CHILE", bg: [0xe6e8f3, 0xf2eaea, 0xeeecef], ink: 0x1f2340, cover: 0x1d2d50, cover_ink: 0xe2c77a, lang: Lang::Es },
-    Country { code: "COL", state: "REPÚBLICA DE COLOMBIA", bg: [0xf4efdc, 0xe6ebf3, 0xf3e6e6], ink: 0x3a301a, cover: 0x6e1023, cover_ink: 0xe8c66d, lang: Lang::Es },
-    Country { code: "ECU", state: "REPÚBLICA DEL ECUADOR", bg: [0xf4efdc, 0xe6ebf3, 0xf3e6e6], ink: 0x3a301a, cover: 0x6e1023, cover_ink: 0xe8c66d, lang: Lang::Es },
-    Country { code: "BOL", state: "ESTADO PLURINACIONAL DE BOLIVIA", bg: [0xf3e6e2, 0xf3f0dc, 0xe6efe6], ink: 0x3a2018, cover: 0x6e1023, cover_ink: 0xe8c66d, lang: Lang::Es },
-    Country { code: "URY", state: "REPÚBLICA ORIENTAL DEL URUGUAY", bg: [0xe3edf5, 0xf3f0e3, 0xebe6f0], ink: 0x1b2d42, cover: 0x1d2a4f, cover_ink: 0xe2c77a, lang: Lang::Es },
-];
-
-/// Länder mit eigener Vorlage: (Kode, Staatsbezeichnung) für die Auswahl „Land/Vorlage“.
-pub fn template_countries() -> Vec<(&'static str, &'static str)> { COUNTRIES.iter().map(|c| (c.code, c.state)).collect() }
-
-fn country(code: &str) -> Country {
-    let c = mrz::translit(code);
-    let c = match c.as_str() {
-        "DE" | "DEU" | "DEUTSCHLAND" | "GERMANY" | "DEUTSCH" | "GERMAN" => "D",
-        "PE" | "PERU" | "PERUANA" | "PERUANO" | "PERUVIAN" => "PER",
-        "US" | "UNITED<STATES" | "AMERICAN" => "USA",
-        "AT" | "OESTERREICH" | "AUSTRIA" => "AUT",
-        "CH" | "SCHWEIZ" => "CHE",
-        "ES" | "ESPANA" | "SPAIN" => "ESP",
-        "MX" | "MEXICO" => "MEX",
-        "CA" | "KANADA" => "CAN",
-        "AU" | "AUSTRALIEN" => "AUS",
-        "NZ" | "NEUSEELAND" | "NEW<ZEALAND" => "NZL",
-        "GB" | "UK" | "GROSSBRITANNIEN" | "UNITED<KINGDOM" | "BRITISH<CITIZEN" => "GBR",
-        "IE" | "IRLAND" | "IRELAND" => "IRL",
-        "FR" | "FRANKREICH" | "FRANCE" | "FRANCIA" => "FRA",
-        "BE" | "BELGIEN" | "BELGIUM" | "BELGIQUE" => "BEL",
-        "LU" | "LUXEMBURG" | "LUXEMBOURG" => "LUX",
-        "IT" | "ITALIEN" | "ITALY" | "ITALIA" => "ITA",
-        "NL" | "NIEDERLANDE" | "NETHERLANDS" | "NEDERLAND" => "NLD",
-        "PT" | "PORTUGAL" => "PRT",
-        "BR" | "BRASILIEN" | "BRAZIL" | "BRASIL" => "BRA",
-        "PL" | "POLEN" | "POLAND" | "POLSKA" => "POL",
-        "SE" | "SCHWEDEN" | "SWEDEN" | "SVERIGE" => "SWE",
-        "NO" | "NORWEGEN" | "NORWAY" | "NORGE" => "NOR",
-        "DK" | "DAENEMARK" | "DENMARK" | "DANMARK" => "DNK",
-        "FI" | "FINNLAND" | "FINLAND" | "SUOMI" => "FIN",
-        "AR" | "ARGENTINIEN" | "ARGENTINA" => "ARG",
-        "CL" | "CHILE" => "CHL",
-        "CO" | "KOLUMBIEN" | "COLOMBIA" => "COL",
-        "EC" | "ECUADOR" => "ECU",
-        "BO" | "BOLIVIEN" | "BOLIVIA" => "BOL",
-        "UY" | "URUGUAY" => "URY",
-        x => x,
-    };
-    COUNTRIES.iter().find(|k| k.code == c).copied().unwrap_or(Country {
-        code: "", state: "", bg: [0xe6ebf0, 0xeeeef2, 0xebe6ee], ink: 0x1e2a3a, cover: 0x1f2f4f, cover_ink: 0xe2c77a, lang: Lang::Intl,
+/// Alle Länder mit eingebauten Vorlagen, in der Reihenfolge der Auswahl „Land/Vorlage“.
+pub fn laender() -> &'static [Land] {
+    static L: std::sync::OnceLock<Vec<Land>> = std::sync::OnceLock::new();
+    L.get_or_init(|| {
+        let v: serde_json::Value = serde_json::from_str(LAENDER_JSON).unwrap_or_default();
+        let s = |x: &serde_json::Value, k: &str| x.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+        v.as_array().map(|a| a.iter().map(|x| Land {
+            code: s(x, "code"), name: s(x, "name"), staat: s(x, "staat"),
+            namen: x.get("namen").and_then(|n| n.as_array()).map(|n| n.iter().filter_map(|t| t.as_str().map(String::from)).collect()).unwrap_or_default(),
+            nat: s(x, "staatsangehörigkeit"),
+            titel: ["passport", "id", "residence", "driving"].map(|k| x.get("titel").map(|t| s(t, k)).unwrap_or_default()),
+        }).collect()).unwrap_or_default()
     })
 }
 
+/// Länder mit eigener Vorlage: (Kode, Staatsbezeichnung) für die Auswahl „Land/Vorlage“.
+pub fn template_countries() -> Vec<(&'static str, &'static str)> { laender().iter().map(|c| (c.code.as_str(), c.staat.as_str())).collect() }
 
-fn titles(k: DocKind, c: &Country) -> &'static str {
-    match (k, c.lang, c.code) {
-        (DocKind::Passport, Lang::De, _) => "REISEPASS · PASSPORT · PASSEPORT",
-        (DocKind::Passport, Lang::Es, _) => "PASAPORTE · PASSPORT",
-        (DocKind::Passport, Lang::Fr, _) => "PASSEPORT · PASSPORT",
-        (DocKind::Passport, Lang::It, _) => "PASSAPORTO · PASSPORT",
-        (DocKind::Passport, Lang::Pt, _) => "PASSAPORTE · PASSPORT",
-        (DocKind::Passport, Lang::Nl, _) => "PASPOORT · PASSPORT",
-        (DocKind::Passport, _, _) => "PASSPORT · PASSEPORT",
-        (DocKind::IdCard, Lang::Fr, _) => "CARTE NATIONALE D'IDENTITÉ",
-        (DocKind::IdCard, Lang::It, _) => "CARTA D'IDENTITÀ",
-        (DocKind::IdCard, Lang::Pt, "BRA") => "CARTEIRA DE IDENTIDADE",
-        (DocKind::IdCard, Lang::Pt, _) => "CARTÃO DE CIDADÃO",
-        (DocKind::IdCard, Lang::Nl, _) => "IDENTITEITSKAART",
-        (DocKind::Residence, Lang::Fr, _) => "TITRE DE SÉJOUR",
-        (DocKind::Residence, Lang::It, _) => "PERMESSO DI SOGGIORNO",
-        (DocKind::Residence, Lang::Pt, _) => "AUTORIZAÇÃO DE RESIDÊNCIA",
-        (DocKind::Residence, Lang::Nl, _) => "VERBLIJFSDOCUMENT",
-        (DocKind::Driving, Lang::Fr, _) => "PERMIS DE CONDUIRE",
-        (DocKind::Driving, Lang::It, _) => "PATENTE DI GUIDA",
-        (DocKind::Driving, Lang::Pt, "BRA") => "CARTEIRA NACIONAL DE HABILITAÇÃO",
-        (DocKind::Driving, Lang::Pt, _) => "CARTA DE CONDUÇÃO",
-        (DocKind::Driving, Lang::Nl, _) => "RIJBEWIJS",
-        (DocKind::IdCard, Lang::De, _) => "PERSONALAUSWEIS",
-        (DocKind::IdCard, Lang::Es, "PER") => "DOCUMENTO NACIONAL DE IDENTIDAD",
-        (DocKind::IdCard, Lang::Es, _) => "DOCUMENTO DE IDENTIDAD",
-        (DocKind::IdCard, Lang::En, "USA") => "PASSPORT CARD",
-        (DocKind::IdCard, _, _) => "IDENTITY CARD · CARTE D'IDENTITÉ",
-        (DocKind::Residence, Lang::De, _) => "AUFENTHALTSTITEL",
-        (DocKind::Residence, Lang::Es, "PER") => "CARNÉ DE EXTRANJERÍA",
-        (DocKind::Residence, Lang::Es, _) => "PERMISO DE RESIDENCIA",
-        (DocKind::Residence, _, _) => "RESIDENCE PERMIT",
-        (DocKind::Driving, Lang::De, _) => "FÜHRERSCHEIN",
-        (DocKind::Driving, Lang::Es, _) => "LICENCIA DE CONDUCIR",
-        (DocKind::Driving, _, _) => "DRIVING LICENCE",
+/// Land zu einem Kode, Kürzel oder Namen („D“, „DE“, „Deutschland“, „deutsch“); None = ohne eigene Vorlage.
+pub fn land(s: &str) -> Option<&'static Land> {
+    let t = mrz::translit(s);
+    if t.is_empty() { return None; }
+    laender().iter().find(|l| l.code == t || l.namen.iter().any(|n| *n == t))
+}
+
+/// MRZ-Kode des Landes (leer, wenn unbekannt).
+fn code_of(s: &str) -> &'static str { land(s).map(|l| l.code.as_str()).unwrap_or("") }
+
+fn art_index(k: DocKind) -> usize { match k { DocKind::Passport => 0, DocKind::IdCard => 1, DocKind::Residence => 2, DocKind::Driving => 3 } }
+
+/// Dokumenttitel: aus der Länderliste, sonst international.
+fn title_of(k: DocKind, l: Option<&Land>) -> String {
+    match l.map(|l| l.titel[art_index(k)].as_str()).filter(|t| !t.is_empty()) {
+        Some(t) => t.to_string(),
+        None => match k {
+            DocKind::Passport => "PASSPORT · PASSEPORT", DocKind::IdCard => "IDENTITY CARD · CARTE D'IDENTITÉ",
+            DocKind::Residence => "RESIDENCE PERMIT", DocKind::Driving => "DRIVING LICENCE",
+        }.to_string(),
     }
 }
 
-/// Feldbeschriftung auf dem Dokument (Landessprache / Englisch).
-fn lbl(c: &Country, k: &str) -> &'static str {
-    match c.lang {
-        Lang::De => match k {
-            "type" => "Typ/Type", "code" => "Kode/Code", "no" => "Pass-Nr./Passport No.", "surname" => "Name/Surname",
-            "given" => "Vornamen/Given names", "birth" => "Geburtstag/Date of birth", "sex" => "Geschlecht/Sex",
-            "nat" => "Staatsangehörigkeit/Nationality", "place" => "Geburtsort/Place of birth", "issue" => "Ausstellungsdatum/Date of issue",
-            "expiry" => "Gültig bis/Date of expiry", "auth" => "Behörde/Authority", "sign" => "Unterschrift/Signature",
-            "address" => "Anschrift/Address", "height" => "Größe/Height", "eyes" => "Augenfarbe/Colour of eyes", "issued" => "Ausgestellt am/Date of issue",
-            _ => "",
-        },
-        Lang::Es => match k {
-            "type" => "Tipo/Type", "code" => "Código/Code", "no" => "N.º/Passport No.", "surname" => "Apellidos/Surname",
-            "given" => "Nombres/Given names", "birth" => "Fecha de nacimiento/Date of birth", "sex" => "Sexo/Sex",
-            "nat" => "Nacionalidad/Nationality", "place" => "Lugar de nacimiento/Place of birth", "issue" => "Fecha de emisión/Date of issue",
-            "expiry" => "Fecha de caducidad/Date of expiry", "auth" => "Autoridad/Authority", "sign" => "Firma/Signature",
-            "address" => "Domicilio/Address", "height" => "Estatura/Height", "eyes" => "Color de ojos/Eyes", "issued" => "Emisión/Issued",
-            _ => "",
-        },
-        Lang::Fr => match k {
-            "type" => "Type/Type", "code" => "Code du pays/Code", "no" => "Passeport n°/Passport No.", "surname" => "Nom/Surname",
-            "given" => "Prénoms/Given names", "birth" => "Date de naissance/Date of birth", "sex" => "Sexe/Sex",
-            "nat" => "Nationalité/Nationality", "place" => "Lieu de naissance/Place of birth", "issue" => "Date de délivrance/Date of issue",
-            "expiry" => "Date d'expiration/Date of expiry", "auth" => "Autorité/Authority", "sign" => "Signature du titulaire/Signature",
-            "address" => "Adresse/Address", "height" => "Taille/Height", "eyes" => "Couleur des yeux/Eyes", "issued" => "Délivré le/Issued",
-            _ => "",
-        },
-        Lang::It => match k {
-            "type" => "Tipo/Type", "code" => "Codice/Code", "no" => "Passaporto N./Passport No.", "surname" => "Cognome/Surname",
-            "given" => "Nome/Given names", "birth" => "Data di nascita/Date of birth", "sex" => "Sesso/Sex",
-            "nat" => "Cittadinanza/Nationality", "place" => "Luogo di nascita/Place of birth", "issue" => "Data di rilascio/Date of issue",
-            "expiry" => "Data di scadenza/Date of expiry", "auth" => "Autorità/Authority", "sign" => "Firma del titolare/Signature",
-            "address" => "Indirizzo/Address", "height" => "Statura/Height", "eyes" => "Colore degli occhi/Eyes", "issued" => "Rilasciato/Issued",
-            _ => "",
-        },
-        Lang::Pt => match k {
-            "type" => "Tipo/Type", "code" => "Código/Code", "no" => "Passaporte n.º/Passport No.",
-            "surname" => if c.code == "BRA" { "Sobrenome/Surname" } else { "Apelido(s)/Surname" },
-            "given" => "Nome(s)/Given names", "birth" => "Data de nascimento/Date of birth", "sex" => "Sexo/Sex",
-            "nat" => "Nacionalidade/Nationality", "place" => "Local de nascimento/Place of birth", "issue" => "Data de emissão/Date of issue",
-            "expiry" => "Válido até/Date of expiry", "auth" => "Autoridade/Authority", "sign" => "Assinatura/Signature",
-            "address" => if c.code == "BRA" { "Endereço/Address" } else { "Morada/Address" }, "height" => "Altura/Height", "eyes" => "Cor dos olhos/Eyes", "issued" => "Emissão/Issued",
-            _ => "",
-        },
-        Lang::Nl => match k {
-            "type" => "Soort/Type", "code" => "Code/Code", "no" => "Paspoortnummer/Passport No.", "surname" => "Naam/Surname",
-            "given" => "Voornamen/Given names", "birth" => "Geboortedatum/Date of birth", "sex" => "Geslacht/Sex",
-            "nat" => "Nationaliteit/Nationality", "place" => "Geboorteplaats/Place of birth", "issue" => "Datum van afgifte/Date of issue",
-            "expiry" => "Geldig tot/Date of expiry", "auth" => "Instantie/Authority", "sign" => "Handtekening/Signature",
-            "address" => "Adres/Address", "height" => "Lengte/Height", "eyes" => "Kleur ogen/Eyes", "issued" => "Afgegeven/Issued",
-            _ => "",
-        },
-        _ => match k {
-            "type" => "Type", "code" => "Code", "no" => "Passport No.", "surname" => "Surname", "given" => "Given names",
-            "birth" => "Date of birth", "sex" => "Sex", "nat" => "Nationality", "place" => "Place of birth", "issue" => "Date of issue",
-            "expiry" => "Date of expiry", "auth" => "Authority", "sign" => "Signature", "address" => "Address", "height" => "Height",
-            "eyes" => "Eyes", "issued" => "Issued",
-            _ => "",
-        },
+/// Feldnummern eines Dokuments aus seiner Vorlage („1. Name/Surname“ → Surname = „1“, „4d DLN“ → „4d“).
+/// „Date and Place of Birth“ gilt für Geburtstag und Geburtsort; Dokumente ohne Nummern liefern nichts.
+pub fn field_numbers(kind: DocKind, v: &Values) -> Vec<(String, String)> {
+    let code = code_of(&v.any(&["Issuing State", "Nationality"]));
+    let Some(t) = crate::vorlagen::passend(code, kind) else { return vec![] };
+    let mut out: Vec<(String, String)> = vec![];
+    for k in t.vorn.kaesten.iter().chain(t.hinten.iter().flat_map(|h| h.kaesten.iter())) {
+        if !matches!(k.art.as_str(), "feld" | "zeile") { continue; }
+        let b = k.beschriftung.trim_start();
+        let n: String = b.chars().take_while(|c| c.is_ascii_digit()).collect();
+        if n.is_empty() || n.len() > 2 { continue; }
+        let rest = &b[n.len()..];
+        let buchstabe = rest.chars().next().filter(|c| c.is_ascii_lowercase() && rest.chars().nth(1).is_none_or(|d| d == '.' || d == ' '));
+        let nr = format!("{n}{}", buchstabe.map(String::from).unwrap_or_default());
+        let rest = &rest[buchstabe.map(|c| c.len_utf8()).unwrap_or(0)..];
+        if !(rest.is_empty() || rest.starts_with('.') || rest.starts_with(' ') || rest.starts_with(',')) { continue; }
+        let felder: &[&str] = match k.feld.as_str() { "Date and Place of Birth" => &["Date of Birth", "Place of Birth"], "Full Name" => &["Surname", "Given Names"], f => &[f] };
+        for f in felder { if !out.iter().any(|(x, _)| x == f) { out.push((f.to_string(), nr.clone())); } }
     }
+    out
 }
+
 
 // ---- Eingaben ---------------------------------------------------------------------------------
 
@@ -431,8 +317,7 @@ pub fn doc_kind(type_id: &str, doc_type: Option<&str>) -> Option<DocKind> {
 
 /// MRZ eines Dokuments aus seinen Feldern; das Format (TD1/TD2/TD3/keins) kommt aus der passenden Vorlage.
 pub fn mrz_lines(kind: DocKind, v: &Values) -> Vec<String> {
-    let c = country(&v.any(&["Issuing State", "Nationality"]));
-    match crate::vorlagen::passend(c.code, kind) {
+    match crate::vorlagen::passend(code_of(&v.any(&["Issuing State", "Nationality"])), kind) {
         Some(t) => mrz_lines_fmt(&t.mrz, kind, v),
         None => mrz_lines_fmt(default_mrz(kind), kind, v),
     }
@@ -447,9 +332,9 @@ pub fn default_mrz(kind: DocKind) -> &'static str {
 pub(crate) fn mrz_lines_fmt(fmt: &str, kind: DocKind, v: &Values) -> Vec<String> {
     let (sn, gn) = v.names();
     let state = v.any(&["Issuing State", "Nationality"]);
-    let c = country(&state);
-    let state_code = if c.code.is_empty() { mrz::translit(&state) } else { c.code.to_string() };
-    let nat = { let n = v.s("Nationality"); let k = country(&n); if !k.code.is_empty() { k.code.to_string() } else if n.chars().count() <= 3 { n } else { state_code.clone() } };
+    let c = code_of(&state);
+    let state_code = if c.is_empty() { mrz::translit(&state) } else { c.to_string() };
+    let nat = { let n = v.s("Nationality"); let k = code_of(&n); if !k.is_empty() { k.to_string() } else if n.chars().count() <= 3 { n } else { state_code.clone() } };
     let mtype = v.s("MRZ Type");
     let default = match (kind, state_code.as_str()) { (DocKind::Passport, _) => "P", (DocKind::Residence, _) => "AR", (_, "USA") => "C", (_, "D") => "ID", _ => "I" };
     let kind_s = if mtype.is_empty() { default } else { &mtype };
@@ -570,33 +455,8 @@ impl Doc {
             }
         }
     }
-    /// Beschriftung klein, Wert darunter fett.
-    fn field(&mut self, x: f64, y: f64, label: &str, value: &str, size: f64, ink: &str) {
-        self.text(x, y, size * 0.52, 500, ink, label, "opacity=\"0.72\"");
-        self.text(x, y + size * 1.05, size, 700, ink, value, "");
-    }
 }
 
-fn dots(v: &str, masked: bool) -> String { if masked && !v.is_empty() { "••••••".into() } else { v.to_string() } }
-
-/// Anzeige eines Datums auf dem Dokument (TT.MM.JJJJ wie eingegeben).
-fn date(v: &str) -> String { v.to_string() }
-
-fn sex_label(v: &str, c: &Country) -> String {
-    match (v.trim().to_uppercase().as_str(), c.lang) {
-        ("W" | "F", Lang::De) => "W/F".into(),
-        ("W" | "F", _) => "F".into(),
-        ("M", _) => "M".into(),
-        ("X" | "D", _) => "X".into(),
-        _ => String::new(),
-    }
-}
-
-fn nat_label(v: &Values, c: &Country) -> String {
-    let n = v.s("Nationality");
-    if !n.is_empty() { return n.to_uppercase(); }
-    match c.code { "D" => "DEUTSCH".into(), "PER" => "PERUANA".into(), "USA" => "USA".into(), x => x.into() }
-}
 
 // ---- Reisepass ----------------------------------------------------------------------------------
 
@@ -605,48 +465,6 @@ const PASS_H: f64 = 88.0;
 /// Seitlicher Rand der Passseite im Kartenformat (125 × 88 mm in 139,6 × 88 mm).
 const PASS_PAD: f64 = (PASS_H * 1.5858 - PASS_W) / 2.0;
 
-/// Datenseite des Reisepasses; `cover` zeigt stattdessen den Umschlag (diskrete Ansicht).
-fn passport_alt(v: &Values, photo: Option<&str>, cover: bool) -> String {
-    let c = country(&v.any(&["Issuing State", "Nationality"]));
-    let mut d = Doc::new(PASS_W, PASS_H);
-    if cover {
-        let state = if c.state.is_empty() { v.s("Issuing State").to_uppercase() } else { c.state.to_string() };
-        let title = titles(DocKind::Passport, &c).split(" · ").next().unwrap_or("PASSPORT");
-        cover_page(&mut d, c.cover, c.cover_ink, &state, title);
-        d.pad_x = PASS_PAD;
-        return d.finish();
-    }
-    let bg = d.gradient(&c.bg, 135.0);
-    d.rect(0.0, 0.0, PASS_W, PASS_H, &bg, "");
-    d.guilloche(c.ink, 92.0, 40.0);
-    let ink = hex(c.ink);
-    let state = if c.state.is_empty() { v.s("Issuing State").to_uppercase() } else { c.state.to_string() };
-    d.text(6.0, 6.0, 1.9, 700, &ink, &state, "letter-spacing=\"0.2\"");
-    d.text(PASS_W - 6.0, 6.0, 1.9, 700, &ink, titles(DocKind::Passport, &c), "text-anchor=\"end\" letter-spacing=\"0.2\"");
-    d.photo(6.0, 10.5, 29.0, 37.0, photo);
-    d.text(6.0, 52.0, 1.25, 500, &ink, lbl(&c, "sign"), "opacity=\"0.72\"");
-    let (sn, gn) = v.names();
-    let sz = 2.5;
-    let mtype = { let t = v.s("MRZ Type"); if t.is_empty() { "P".to_string() } else { t } };
-    let code = if c.code.is_empty() { v.s("Issuing State").to_uppercase() } else { c.code.to_string() };
-    d.field(40.0, 11.5, lbl(&c, "type"), &mtype, sz, &ink);
-    d.field(64.0, 11.5, lbl(&c, "code"), &code, sz, &ink);
-    d.field(90.0, 11.5, lbl(&c, "no"), &v.s("Document Number").to_uppercase(), sz, &ink);
-    d.field(40.0, 19.5, &format!("1. {}", lbl(&c, "surname")), &sn.to_uppercase(), 3.0, &ink);
-    d.field(40.0, 27.5, &format!("2. {}", lbl(&c, "given")), &gn.to_uppercase(), sz, &ink);
-    d.field(40.0, 35.5, &format!("3. {}", lbl(&c, "birth")), &date(&v.s("Date of Birth")), sz, &ink);
-    d.field(64.0, 35.5, lbl(&c, "sex"), &sex_label(&v.s("Sex"), &c), sz, &ink);
-    d.field(90.0, 35.5, lbl(&c, "nat"), &nat_label(v, &c), sz, &ink);
-    d.field(40.0, 43.5, &format!("4. {}", lbl(&c, "place")), &v.s("Place of Birth").to_uppercase(), sz, &ink);
-    d.field(40.0, 51.5, &format!("5. {}", lbl(&c, "issue")), &date(&v.s("Issue Date")), sz, &ink);
-    d.field(64.0, 51.5, &format!("6. {}", lbl(&c, "expiry")), &date(&v.s("Expiry Date")), sz, &ink);
-    d.field(90.0, 51.5, &format!("7. {}", lbl(&c, "auth")), &v.s("Issuing Authority").to_uppercase(), sz, &ink);
-    d.rect(0.0, 66.0, PASS_W, PASS_H - 66.0, "#ffffff", "opacity=\"0.82\"");
-    let lines = mrz_lines(DocKind::Passport, v);
-    for (i, l) in lines.iter().enumerate() { d.mono(6.0, 75.5 + i as f64 * 7.5, 4.0, PASS_W - 12.0, "#1a1a1a", l); }
-    d.pad_x = PASS_PAD;
-    d.finish()
-}
 
 /// Passumschlag (diskrete Kachel): Staat oben, Kreis, Titel, Biometrie-Zeichen; Maße für die Seite d.w × d.h.
 pub(crate) fn cover_page(d: &mut Doc, cover: u32, cover_ink: u32, state: &str, title: &str) {
@@ -671,15 +489,13 @@ fn darker(c: u32, f: f64) -> u32 {
 
 // ---- Vorlagen (JSON) -------------------------------------------------------------------------------
 
-/// Datenseite bzw. Karte nach der passenden Vorlage (Land + Dokumentart), sonst wie bisher gezeichnet.
+/// Datenseite bzw. Karte nach der passenden Vorlage (Land + Dokumentart; Länder ohne eigene Vorlage
+/// nutzen die allgemeine im internationalen Format).
 fn document(kind: DocKind, v: &Values, photo: Option<&str>, back: bool, masked: bool) -> String {
-    let c = country(&v.any(&["Issuing State", "Nationality"]));
-    if let Some(t) = crate::vorlagen::passend(c.code, kind) {
-        return template_svg(&t, v, photo, crate::vorlagen::Optionen { hinten: back, diskret: masked, ..Default::default() });
-    }
-    match kind {
-        DocKind::Passport => passport_alt(v, photo, masked || back),
-        _ => id_card_alt(kind, v, photo, back, masked),
+    let code = code_of(&v.any(&["Issuing State", "Nationality"]));
+    match crate::vorlagen::passend(code, kind) {
+        Some(t) => template_svg(&t, v, photo, crate::vorlagen::Optionen { hinten: back, diskret: masked, ..Default::default() }),
+        None => Doc::new(CARD_W, CARD_H).finish(),
     }
 }
 
@@ -693,16 +509,21 @@ pub(crate) fn template_svg(t: &crate::vorlagen::Vorlage, v: &Values, photo: Opti
 /// Wert eines Vorlagenfelds: Feldschlüssel des Kartentyps oder Sonderfeld (State, Title, Code, Badge, Sex normiert,
 /// Nationality mit Vorgabe des Landes, „Date and Place of Birth“).
 pub(crate) fn field_value(kind: DocKind, v: &Values, key: &str) -> String {
-    let c = country(&v.any(&["Issuing State", "Nationality"]));
+    let c = land(&v.any(&["Issuing State", "Nationality"]));
     match key {
         "Surname" => v.names().0,
         "Given Names" => v.names().1,
-        "State" => if c.state.is_empty() { v.s("Issuing State").to_uppercase() } else { c.state.to_string() },
-        "Title" => titles(kind, &c).to_string(),
-        "Code" => if c.code.is_empty() { v.s("Issuing State").to_uppercase() } else { c.code.to_string() },
-        "Badge" => if c.code.is_empty() { mrz::translit(&v.s("Issuing State")) } else { c.code.to_string() },
+        // Name in einer Zeile („ERIKA MUSTERFRAU“), z. B. auf Führerscheinen in Lateinamerika
+        "Full Name" => { let (s, g) = v.names(); format!("{g} {s}").trim().to_string() }
+        "State" => c.map(|c| c.staat.clone()).filter(|s| !s.is_empty()).unwrap_or_else(|| v.s("Issuing State").to_uppercase()),
+        "Title" => title_of(kind, c),
+        "Code" => c.map(|c| c.code.clone()).unwrap_or_else(|| v.s("Issuing State").to_uppercase()),
+        "Badge" => c.map(|c| c.code.clone()).unwrap_or_else(|| mrz::translit(&v.s("Issuing State"))),
         "Sex" => match v.s("Sex").to_uppercase().as_str() { "W" | "F" => "F", "M" => "M", "X" | "D" => "X", _ => "" }.to_string(),
-        "Nationality" => nat_label(v, &c),
+        "Nationality" => {
+            let n = v.s("Nationality");
+            if !n.is_empty() { n.to_uppercase() } else { c.map(|c| if c.nat.is_empty() { c.code.clone() } else { c.nat.clone() }).unwrap_or_default() }
+        }
         "Date and Place of Birth" => format!("{} {}", v.s("Date of Birth"), v.s("Place of Birth").to_uppercase()).trim().to_string(),
         "Photo" | "MRZ" | "Signature" | "Text" => String::new(),
         k => v.s(k),
@@ -712,6 +533,13 @@ pub(crate) fn field_value(kind: DocKind, v: &Values, key: &str) -> String {
 /// Musterdaten (ERIKA MUSTERFRAU, erfundene Nummern) passend zum Land einer Vorlage.
 fn sample(land: &str, k: &str) -> Option<String> {
     let peru = land == "PER";
+    // Bundesstaat bzw. Provinz für die Führerscheine je Land
+    if k == "Issuing Region" {
+        return Some(match land {
+            "USA" => "California", "CAN" => "Ontario", "AUS" => "New South Wales", "MEX" => "Ciudad de México", "BRA" => "SP", "ARG" => "Buenos Aires",
+            "PER" => "Lima", "CHL" => "Santiago", "COL" => "Bogotá D.C.", "CHE" => "ZH", _ => return None,
+        }.to_string());
+    }
     Some(match k {
         "Issuing State" => land, "Document Number" => "C4J9TK2R7", "Surname" => "Musterfrau", "Given Names" => "Erika",
         "Date of Birth" => "12.08.1984", "Sex" => "W", "Place of Birth" => if peru { "Lima" } else { "Berlin" },
@@ -727,84 +555,6 @@ pub(crate) fn sample_svg(t: &crate::vorlagen::Vorlage, o: crate::vorlagen::Optio
     let land = match t.land.as_str() { "EU" => "D".to_string(), "*" | "" => "UTO".to_string(), l => l.to_string() };
     let get = move |k: &str| sample(&land, k);
     template_svg(t, &Values { get: &get }, None, o)
-}
-
-// ---- Ausweiskarten (Personalausweis, Aufenthaltstitel, Führerschein) -----------------------------
-
-fn id_card_alt(kind: DocKind, v: &Values, photo: Option<&str>, back: bool, masked: bool) -> String {
-    let c = country(&v.any(&["Issuing State", "Nationality"]));
-    let mut d = Doc::new(CARD_W, CARD_H);
-    let (bg_cols, ink_c) = match kind {
-        DocKind::Driving => ([0xf6d9e3, 0xf3e6ee, 0xf8dfe8], 0x3a1d2a),
-        DocKind::Residence => ([0xe7edf5, 0xdfe6f0, 0xecf0f6], 0x1d2a44),
-        _ => (c.bg, c.ink),
-    };
-    let bg = d.gradient(&bg_cols, 135.0);
-    d.rect(0.0, 0.0, CARD_W, CARD_H, &bg, "");
-    d.guilloche(ink_c, if back { 30.0 } else { 62.0 }, 24.0);
-    let ink = hex(ink_c);
-    let (sn, gn) = v.names();
-    let m = |s: String| dots(&s, masked);
-    if kind == DocKind::Driving {
-        if !back {
-            let _ = write!(d.body, "<rect x=\"3\" y=\"2.6\" width=\"7\" height=\"6\" rx=\"0.6\" fill=\"#1f3c88\"/><text x=\"6.5\" y=\"7.4\" font-family=\"Manrope\" font-size=\"2.4\" font-weight=\"700\" fill=\"#f5d548\" text-anchor=\"middle\">{}</text>",
-                esc(&if c.code.is_empty() { mrz::translit(&v.s("Issuing State")) } else { c.code.to_string() }));
-            d.text(13.0, 7.0, 3.2, 700, &ink, titles(kind, &c), "letter-spacing=\"0.3\"");
-            let region = v.s("Issuing Region");
-            if !region.is_empty() { d.text(CARD_W - 4.0, 7.0, 2.3, 700, &ink, &region.to_uppercase(), "text-anchor=\"end\" letter-spacing=\"0.2\""); }
-            d.photo(3.5, 12.0, 21.0, 27.0, if masked { None } else { photo });
-            let rows = [("1.", m(sn.to_uppercase())), ("2.", m(gn.to_uppercase())), ("3.", m(format!("{} {}", v.s("Date of Birth"), v.s("Place of Birth").to_uppercase()).trim().to_string())),
-                        ("4a.", m(v.s("Issue Date"))), ("4b.", v.s("Expiry Date")), ("4c.", v.s("Issuing Authority").to_uppercase()), ("5.", m(v.s("Document Number").to_uppercase())),
-                        ("9.", v.s("License Classes").to_uppercase())];
-            for (i, (n, val)) in rows.iter().enumerate() {
-                let y = 15.0 + i as f64 * 4.4;
-                d.text(28.0, y, 2.0, 500, &ink, n, "opacity=\"0.75\"");
-                d.text(33.0, y, 2.5, 700, &ink, val, "");
-            }
-        } else {
-            d.text(4.0, 7.0, 2.2, 700, &ink, "9.", "");
-            let classes = v.s("License Classes");
-            for (i, k) in classes.split([',', ' ', ';']).filter(|s| !s.is_empty()).take(14).enumerate() {
-                let (x, y) = (4.0 + (i % 7) as f64 * 11.0, 13.0 + (i / 7) as f64 * 8.0);
-                d.rect(x, y - 4.2, 9.5, 6.0, "#ffffff", "opacity=\"0.6\" rx=\"0.6\"");
-                d.text(x + 4.75, y, 2.8, 700, &ink, &k.to_uppercase(), "text-anchor=\"middle\"");
-            }
-        }
-        return d.finish();
-    }
-    let state = if c.state.is_empty() { v.s("Issuing State").to_uppercase() } else { c.state.to_string() };
-    if !back {
-        d.text(4.0, 4.6, 1.7, 700, &ink, &state, "letter-spacing=\"0.15\"");
-        d.text(CARD_W - 4.0, 4.6, 1.7, 700, &ink, titles(kind, &c), "text-anchor=\"end\" letter-spacing=\"0.15\"");
-        d.text(CARD_W - 4.0, 8.0, 2.4, 700, &ink, &m(v.s("Document Number").to_uppercase()), "text-anchor=\"end\"");
-        d.photo(4.0, 9.5, 21.0, 27.0, if masked { None } else { photo });
-        let sz = 2.3;
-        d.field(29.0, 12.0, lbl(&c, "surname"), &m(sn.to_uppercase()), 2.8, &ink);
-        d.field(29.0, 19.0, lbl(&c, "given"), &m(gn.to_uppercase()), sz, &ink);
-        d.field(29.0, 25.5, lbl(&c, "birth"), &m(v.s("Date of Birth")), sz, &ink);
-        d.field(56.0, 25.5, lbl(&c, "nat"), &nat_label(v, &c), sz, &ink);
-        d.field(29.0, 32.0, lbl(&c, "place"), &m(v.s("Place of Birth").to_uppercase()), sz, &ink);
-        d.field(56.0, 32.0, lbl(&c, "expiry"), &v.s("Expiry Date"), sz, &ink);
-        d.text(4.0, 49.0, 1.25, 500, &ink, lbl(&c, "sign"), "opacity=\"0.72\"");
-        let can = v.s("CAN");
-        if !can.is_empty() {
-            d.text(CARD_W - 13.0, 50.0, 1.4, 500, &ink, "CAN", "text-anchor=\"end\" opacity=\"0.72\"");
-            d.text(CARD_W - 4.0, 50.0, 2.4, 700, &ink, &m(can), "text-anchor=\"end\"");
-        }
-    } else {
-        let addr = v.s("Address").to_uppercase();
-        let mut parts = addr.splitn(2, ',');
-        d.text(4.0, 4.6, 1.2, 500, &ink, lbl(&c, "address"), "opacity=\"0.72\"");
-        d.text(4.0, 7.6, 2.2, 700, &ink, parts.next().unwrap_or("").trim(), "");
-        d.text(4.0, 10.4, 2.2, 700, &ink, parts.next().unwrap_or("").trim(), "");
-        d.field(50.0, 4.6, lbl(&c, "height"), &v.s("Height"), 2.2, &ink);
-        d.field(4.0, 13.6, lbl(&c, "eyes"), &v.s("Eye Color").to_uppercase(), 2.2, &ink);
-        d.field(50.0, 13.6, lbl(&c, "issued"), &v.s("Issue Date"), 2.2, &ink);
-        d.field(4.0, 20.6, lbl(&c, "auth"), &v.s("Issuing Authority").to_uppercase(), 2.2, &ink);
-        d.rect(0.0, 29.5, CARD_W, CARD_H - 29.5, "#ffffff", "opacity=\"0.82\"");
-        for (i, l) in mrz_lines(kind, v).iter().enumerate() { d.mono(4.0, 37.0 + i as f64 * 6.4, 3.4, CARD_W - 8.0, "#1a1a1a", l); }
-    }
-    d.finish()
 }
 
 // ---- QR-Code ------------------------------------------------------------------------------------
@@ -1085,7 +835,29 @@ mod vorschau {
             std::fs::write(format!("{dir}/{n}.png"), png).unwrap();
         }
     }
+
+    /// Alle eingebauten Vorlagen mit Musterdaten als PNG (Vorderseite, Rückseite bzw. Umschlag), zum Ansehen:
+    /// CARDFOLD_LAENDER_PNG=<Ordner> cargo test -- --ignored laender_uebersicht
+    #[test]
+    #[ignore]
+    fn laender_uebersicht() {
+        let Ok(dir) = std::env::var("CARDFOLD_LAENDER_PNG") else { return };
+        use crate::vorlagen::Optionen;
+        for t in crate::vorlagen::alle() {
+            let mut seiten = vec![("1 vorn", Optionen::default())];
+            if t.hinten.is_some() { seiten.push(("2 hinten", Optionen { hinten: true, ..Default::default() })); }
+            if t.kachel == "umschlag" { seiten.push(("3 umschlag", Optionen { diskret: true, ..Default::default() })); }
+            for (n, o) in seiten {
+                let png = crate::card::svg_png(&sample_svg(&t, o), 700).expect(&t.id);
+                std::fs::write(format!("{dir}/{} {n}.png", t.id), png).unwrap();
+            }
+        }
+    }
 }
+
+#[cfg(test)]
+#[path = "doks_alt.rs"]
+mod alt;
 
 /// Die JSON-Vorlagen zeichnen dieselben Seiten wie der bisherige Code (Vorher/Nachher-Vergleich in Pixeln).
 /// Mit CARDFOLD_DOKS_PNG=<Ordner> werden beide Fassungen zusätzlich als PNG abgelegt.
@@ -1118,6 +890,11 @@ mod vorlagen_gleich {
         (num("width"), num("height"))
     }
 
+    /// Länder, deren Führerschein eine eigene Vorlage hat (14.21) und deshalb anders aussieht als früher.
+    const FUEHRERSCHEIN_NEU: &[&str] = &["USA", "CAN", "AUS", "MEX", "BRA", "ARG", "PER", "CHL", "COL", "GBR", "CHE"];
+    /// Bewusst geänderte Seiten: der lange Staatsname des Vereinigten Königreichs lief in den Titel hinein.
+    const BEWUSST_GEAENDERT: &[&str] = &["GBR ausweis vorn", "GBR ausweis diskret", "GBR aufenthaltstitel vorn"];
+
     #[test]
     fn wie_vorher() {
         let dir = std::env::var("CARDFOLD_DOKS_PNG").ok();
@@ -1126,7 +903,7 @@ mod vorlagen_gleich {
         let fremd = |k: &str| match k { "Issuing State" => Some("Utopia".to_string()), "Nationality" => Some("UTO".into()), _ => muster(k) };
         let (vd, vp, ve, vu) = (Values { get: &muster }, Values { get: &peru }, Values { get: &spanien }, Values { get: &fremd });
         // (Name, Werte, Art, hinten, diskret)
-        let faelle: Vec<(&str, &Values, DocKind, bool, bool)> = vec![
+        let mut faelle: Vec<(String, &Values, DocKind, bool, bool)> = [
             ("D reisepass", &vd, DocKind::Passport, false, false),
             ("D reisepass umschlag", &vd, DocKind::Passport, false, true),
             ("D personalausweis vorn", &vd, DocKind::IdCard, false, false),
@@ -1145,21 +922,103 @@ mod vorlagen_gleich {
             ("allgemein pass", &vu, DocKind::Passport, false, false),
             ("allgemein ausweis vorn", &vu, DocKind::IdCard, false, false),
             ("allgemein ausweis hinten", &vu, DocKind::IdCard, true, false),
-        ];
+            ("allgemein aufenthaltstitel vorn", &vu, DocKind::Residence, false, false),
+            ("allgemein aufenthaltstitel hinten", &vu, DocKind::Residence, true, false),
+            ("allgemein fuehrerschein vorn", &vu, DocKind::Driving, false, false),
+            ("allgemein fuehrerschein hinten", &vu, DocKind::Driving, true, false),
+        ].into_iter().map(|(n, v, k, b, m)| (n.to_string(), v, k, b, m)).collect();
+        // Alle bisherigen Länder in allen Dokumentarten, Staatsangehörigkeit leer (Vorgabe des Landes)
+        let werte: Vec<Box<dyn Fn(&str) -> Option<String>>> = alt::COUNTRIES.iter().map(|c| {
+            let code = c.code.to_string();
+            Box::new(move |k: &str| match k { "Issuing State" => Some(code.clone()), "Nationality" => None, "Issuing Region" => Some("Muster".into()), _ => muster(k) })
+                as Box<dyn Fn(&str) -> Option<String>>
+        }).collect();
+        let values: Vec<Values> = werte.iter().map(|g| Values { get: g.as_ref() }).collect();
+        for (c, v) in alt::COUNTRIES.iter().zip(&values) {
+            let mut arten = vec![("reisepass", DocKind::Passport, false, false), ("umschlag", DocKind::Passport, false, true),
+                                 ("ausweis vorn", DocKind::IdCard, false, false), ("ausweis hinten", DocKind::IdCard, true, false),
+                                 ("ausweis diskret", DocKind::IdCard, false, true),
+                                 ("aufenthaltstitel vorn", DocKind::Residence, false, false), ("aufenthaltstitel hinten", DocKind::Residence, true, false)];
+            if !FUEHRERSCHEIN_NEU.contains(&c.code) {
+                arten.extend([("fuehrerschein vorn", DocKind::Driving, false, false), ("fuehrerschein hinten", DocKind::Driving, true, false)]);
+            }
+            for (n, k, b, m) in arten { faelle.push((format!("{} {n}", c.code), v, k, b, m)); }
+        }
         let mut fehler = vec![];
-        for (n, v, kind, back, masked) in faelle {
-            let c = country(&v.any(&["Issuing State", "Nationality"]));
-            assert!(crate::vorlagen::passend(c.code, kind).is_some(), "{n}: keine Vorlage");
-            let alt = match kind { DocKind::Passport => passport_alt(v, None, masked || back), _ => id_card_alt(kind, v, None, back, masked) };
+        for (n, v, kind, back, masked) in &faelle {
+            if BEWUSST_GEAENDERT.contains(&n.as_str()) { continue; }
+            let (kind, back, masked) = (*kind, *back, *masked);
+            let code = code_of(&v.any(&["Issuing State", "Nationality"]));
+            assert!(crate::vorlagen::passend(code, kind).is_some(), "{n}: keine Vorlage");
+            let alt = match kind { DocKind::Passport => alt::passport_alt(v, None, masked || back), _ => alt::id_card_alt(kind, v, None, back, masked) };
             let neu = document(kind, v, None, back, masked);
             let (mittel, max) = abweichung(&alt, &neu, 900);
-            eprintln!("{n}: mittlere Abweichung {mittel:.4}, größte {max}");
+            if mittel > 0.0 { eprintln!("{n}: mittlere Abweichung {mittel:.4}, größte {max}"); }
             if mittel > 0.05 { fehler.push(format!("{n}: {mittel:.4} / {max}")); }
             if let Some(d) = &dir {
                 std::fs::write(format!("{d}/{n} vorher.png"), crate::card::svg_png(&alt, 900).unwrap()).unwrap();
                 std::fs::write(format!("{d}/{n} nachher.png"), crate::card::svg_png(&neu, 900).unwrap()).unwrap();
             }
         }
+        eprintln!("{} Seiten verglichen", faelle.len());
         assert!(fehler.is_empty(), "Vorlagen weichen ab: {fehler:?}");
+    }
+
+    /// Die Länderliste kennt dieselben Kodes, Namen und Titel wie der bisherige Code.
+    #[test]
+    fn laender_wie_vorher() {
+        for c in alt::COUNTRIES {
+            let l = land(c.code).unwrap_or_else(|| panic!("{} fehlt", c.code));
+            assert_eq!(l.staat, c.state, "{}", c.code);
+            for k in [DocKind::Passport, DocKind::IdCard, DocKind::Residence, DocKind::Driving] {
+                assert_eq!(title_of(k, Some(l)), alt::titles(k, c), "{} {k:?}", c.code);
+            }
+        }
+        for (name, code) in [("Deutschland", "D"), ("deutsch", "D"), ("DE", "D"), ("Peruana", "PER"), ("United States", "USA"), ("Griechenland", "GRC"),
+                             ("Tschechien", "CZE"), ("Costa Rica", "CRI"), ("República Dominicana", "DOM"), ("ISL", "ISL"), ("Utopia", "")] {
+            assert_eq!(code_of(name), code, "{name}");
+        }
+    }
+
+    /// 14.20: EU, EWR, Schweiz, Vereinigtes Königreich, Nordamerika, Australien, Neuseeland und Lateinamerika vollständig,
+    /// je Land Reisepass, Ausweis und Aufenthaltstitel; Führerschein EU-Muster bzw. eigene Vorlage (14.21).
+    #[test]
+    fn laender_vollstaendig() {
+        let eu = ["D", "AUT", "BEL", "BGR", "HRV", "CYP", "CZE", "DNK", "EST", "FIN", "FRA", "GRC", "HUN", "IRL", "ITA", "LVA", "LTU", "LUX", "MLT",
+                  "NLD", "POL", "PRT", "ROU", "SVK", "SVN", "ESP", "SWE"];
+        let ewr = ["ISL", "LIE", "NOR"];
+        let weitere = ["CHE", "GBR", "USA", "CAN", "MEX", "AUS", "NZL"];
+        let latam = ["ARG", "BOL", "BRA", "CHL", "COL", "ECU", "PRY", "PER", "URY", "VEN", "GTM", "HND", "SLV", "NIC", "CRI", "PAN", "CUB", "DOM", "HTI"];
+        for code in eu.iter().chain(&ewr).chain(&weitere).chain(&latam) {
+            assert!(land(code).is_some(), "{code} fehlt in laender.json");
+            for k in [DocKind::Passport, DocKind::IdCard, DocKind::Residence] {
+                let t = crate::vorlagen::passend(code, k).unwrap_or_else(|| panic!("{code} {k:?}"));
+                assert_eq!(t.land, *code, "{code} {k:?}: keine eigene Vorlage");
+            }
+            let fs = crate::vorlagen::passend(code, DocKind::Driving).unwrap();
+            if eu.contains(code) { assert_eq!(fs.id, "eu-fuehrerschein", "{code}"); }
+            if FUEHRERSCHEIN_NEU.contains(code) {
+                assert_eq!(fs.land, *code, "{code}: keine eigene Führerscheinvorlage");
+                assert!(fs.vorn.kaesten.iter().any(|k| k.feld == "Issuing Region"), "{code}: Bundesstaat/Provinz fehlt");
+            }
+        }
+        assert_eq!(laender().len(), eu.len() + ewr.len() + weitere.len() + latam.len());
+    }
+
+    /// Feldnummern im Bearbeiten kommen aus der Vorlage des Dokuments (14.13).
+    #[test]
+    fn feldnummern_aus_vorlage() {
+        let werte = |land: &'static str| move |k: &str| (k == "Issuing State").then(|| land.to_string());
+        let nr = |land: &'static str, k: DocKind| { let g = werte(land); field_numbers(k, &Values { get: &g }) };
+        let pass = nr("D", DocKind::Passport);
+        assert_eq!(pass.iter().map(|(f, n)| format!("{n} {f}")).collect::<Vec<_>>(),
+                   ["1 Surname", "2 Given Names", "3 Date of Birth", "4 Place of Birth", "5 Issue Date", "6 Expiry Date", "7 Issuing Authority"]);
+        let fs = nr("D", DocKind::Driving);
+        let hat = |v: &[(String, String)], f: &str, n: &str| v.iter().any(|(a, b)| a == f && b == n);
+        assert!(hat(&fs, "Date of Birth", "3") && hat(&fs, "Place of Birth", "3") && hat(&fs, "Issue Date", "4a") && hat(&fs, "Document Number", "5")
+                && hat(&fs, "License Classes", "9"), "{fs:?}");
+        let us = nr("USA", DocKind::Driving);
+        assert!(hat(&us, "Document Number", "4d") && hat(&us, "Surname", "1") && hat(&us, "Eye Color", "18"), "{us:?}");
+        assert!(nr("D", DocKind::IdCard).is_empty(), "der Personalausweis hat keine Feldnummern");
     }
 }

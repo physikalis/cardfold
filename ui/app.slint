@@ -17,6 +17,8 @@ export struct DField { header: string, key: string, label: string, value: string
 export struct EField { key: string, label: string, kind: string, value: string, options: [string], idx: int, secret: bool, revealed: bool, header: string, error: string, hint: string, custom: bool, generator: bool, note: string, warn: bool, choose: string, list: int, focus: bool, span: int, badge: string, reset: bool, oncard: int, kindtext: string }
 // Zeile der dichten Bearbeiten-Form: Indizes in ed-fields und ihre Spaltenbreite (1–3)
 export struct EdLine { header: string, cells: [int], spans: [int] }
+// Zeile der Visa-Tabelle eines Reisepasses
+export struct VisaRow { land: string, art: string, gueltig: string, seite: string, foto: bool, einreisen: string, abgelaufen: bool, warn: string }
 // Zeile im Auswahldialog: Überschrift (kopf) oder Eintrag (titel, unter)
 export struct Wahl { titel: string, unter: string, kopf: string, an: bool }
 export struct Aenderung { feld: string, vorher: string, nachher: string, pruefen: bool }
@@ -422,6 +424,86 @@ component DNotes inherits HorizontalLayout {
     }
 }
 
+// ---- Reisepass: eingetragene Visa als Tabelle (Details und Bearbeiten) ----
+component VisaTabelle inherits VerticalLayout {
+    in property <[VisaRow]> rows;
+    // Bearbeiten: Kamerasymbol hängt ein Foto an, sonst zeigt es das gespeicherte
+    in property <bool> editor;
+    callback open(int);
+    callback photo(int);
+    callback add();
+    spacing: 4px;
+    alignment: start;
+    Text { text: L.t("passportVisas"); font-size: 12px; font-weight: 600; color: Th.primary; letter-spacing: 0.6px; }
+    if rows.length == 0: Text { text: L.t("visaNone"); font-size: 13px; color: Th.on-surface-variant; }
+    if rows.length > 0: tab := Rectangle {
+        // feste Spaltenbreiten (Anteile 2 : 2 : 4 : 2 : 2), damit Kopf und Zeilen übereinander stehen
+        property <length> einheit: (self.width - 20px - 4 * 10px) / 12;
+        border-width: 1px; border-color: Th.outline-variant; border-radius: 6px;
+        VerticalLayout {
+            HorizontalLayout { padding-left: 10px; padding-right: 10px; height: 28px; spacing: 10px;
+                Text { width: tab.einheit * 2; text: L.t("visaColCountry"); font-size: 11.5px; font-weight: 600; color: Th.on-surface-variant; vertical-alignment: center; overflow: elide; }
+                Text { width: tab.einheit * 2; text: L.t("visaColType"); font-size: 11.5px; font-weight: 600; color: Th.on-surface-variant; vertical-alignment: center; overflow: elide; }
+                Text { width: tab.einheit * 4; text: L.t("visaColValid"); font-size: 11.5px; font-weight: 600; color: Th.on-surface-variant; vertical-alignment: center; overflow: elide; }
+                Text { width: tab.einheit * 2; text: L.t("visaColPage"); font-size: 11.5px; font-weight: 600; color: Th.on-surface-variant; vertical-alignment: center; overflow: elide; }
+                Text { width: tab.einheit * 2; text: L.t("visaColEntries"); font-size: 11.5px; font-weight: 600; color: Th.on-surface-variant; vertical-alignment: center; overflow: elide; }
+            }
+            for r[i] in rows: Rectangle {
+                min-height: 34px;
+                background: vta.has-hover ? Th.on-surface.with-alpha(0.05) : transparent;
+                Rectangle { y: 0px; height: 1px; background: Th.outline-variant.with-alpha(0.7); }
+                vta := TouchArea { mouse-cursor: pointer; clicked => { root.open(i); } }
+                HorizontalLayout { padding-left: 10px; padding-right: 10px; spacing: 10px;
+                    Text { width: tab.einheit * 2; text: r.land; font-size: 13px; font-weight: 600; vertical-alignment: center; overflow: elide;
+                        color: r.abgelaufen ? Th.on-surface-variant : Th.on-surface; }
+                    Text { width: tab.einheit * 2; text: r.art; font-size: 13px; vertical-alignment: center; overflow: elide;
+                        color: r.abgelaufen ? Th.on-surface-variant : Th.on-surface; }
+                    VerticalLayout { width: tab.einheit * 4; alignment: center; padding-top: 3px; padding-bottom: 3px;
+                        Text { text: r.gueltig; font-size: 13px; wrap: word-wrap; color: r.abgelaufen ? Th.error : r.warn != "" ? #b07800 : Th.on-surface; }
+                        if r.warn != "": Text { text: r.warn; font-size: 11px; color: #b07800; wrap: word-wrap; }
+                    }
+                    HorizontalLayout { width: tab.einheit * 2; spacing: 2px;
+                        Text { text: r.seite; font-size: 13px; vertical-alignment: center; overflow: elide; color: Th.on-surface; }
+                        if r.foto || root.editor: IconBtn { width: 28px; height: 28px; size: 17px; icon: Ic.image-outlined;
+                            ink: r.foto ? Th.primary : Th.on-surface-variant;
+                            tip: r.foto && !root.editor ? L.t("visaPhotoShow") : L.t("visaPhotoAttach"); clicked => { root.photo(i); } }
+                        Rectangle { horizontal-stretch: 1; }
+                    }
+                    Text { width: tab.einheit * 2; text: r.einreisen; font-size: 13px; vertical-alignment: center; overflow: elide; color: Th.on-surface; }
+                }
+            }
+        }
+    }
+    HorizontalLayout { alignment: start; spacing: 10px;
+        Btn { text: L.t("visaAdd"); icon: Ic.add; kind: "outlined"; clicked => { root.add(); } }
+        if root.editor: Text { text: L.t("visaSavesPassport"); font-size: 12px; color: Th.on-surface-variant; vertical-alignment: center; wrap: word-wrap; }
+    }
+}
+
+// ---- Gespeichertes Foto der Datenseite (Ausweis, Pass, Visum); Klick vergrößert ----
+component DSeitenfoto inherits VerticalLayout {
+    in property <image> bild;
+    in property <string> label;
+    callback zoom();
+    spacing: 6px;
+    alignment: start;
+    Text { text: label; font-size: 12px; font-weight: 600; color: Th.primary; letter-spacing: 0.6px; }
+    HorizontalLayout { alignment: start;
+        Rectangle {
+            property <length> h: min(220px, bild.height * 1px);
+            height: self.h;
+            width: bild.height == 0 ? 0px : self.h * bild.width / bild.height;
+            border-radius: 6px; clip: true;
+            border-width: 1px; border-color: Th.outline-variant;
+            Image { source: bild; width: parent.width; height: parent.height; image-fit: contain; }
+            fta := TouchArea { mouse-cursor: pointer; clicked => { root.zoom(); } }
+            if fta.has-hover: Rectangle { x: parent.width - 34px; y: parent.height - 34px; width: 28px; height: 28px; border-radius: 14px; background: #000000a0;
+                Icon { icon: Ic.zoom-in; font-size: 18px; color: #ffffff; } }
+        }
+    }
+    Text { text: L.t("photoEnlarge"); font-size: 11.5px; color: Th.on-surface-variant; }
+}
+
 // ---- Große Kartenansicht: Karte | Titel und Aktionen, darunter Details | Notizen ----
 
 component Detail inherits Rectangle {
@@ -454,6 +536,9 @@ component Detail inherits Rectangle {
     in property <bool> is-passport;
     in property <bool> has-app;
     in property <string> banner-action;
+    in property <[VisaRow]> visas;
+    in property <image> page-photo;
+    in property <string> page-photo-label;
     callback act(string);
     callback neuigkeit-zeigen;
     callback toggle-favorite;
@@ -512,6 +597,9 @@ component Detail inherits Rectangle {
                     Btn { text: L.t("bankDataShow"); kind: "text"; clicked => { root.neuigkeit-zeigen(); } }
                 }
             }
+            if is-passport: VisaTabelle { rows: root.visas; editor: false;
+                open(i) => { root.act("visa-open:" + i); } photo(i) => { root.act("visa-photo:" + i); } add => { root.act("visa"); } }
+            if page-photo-label != "": DSeitenfoto { bild: root.page-photo; label: root.page-photo-label; zoom => { root.act("page-photo"); } }
             if two: HorizontalLayout { spacing: 16px; alignment: stretch;
                 DFields { horizontal-stretch: 3; fields: root.fields; attachments: root.attachments; compact: root.compact; card-field-count: root.card-field-count;
                     copy(i) => { root.copy(i); } reveal(i) => { root.reveal(i); } save-attachment(i) => { root.save-attachment(i); } open-link(i) => { root.act("link:" + i); } }
@@ -786,6 +874,9 @@ export component AppWindow inherits Window {
     in property <string> d-folder-name;
     in property <bool> d-is-passport;
     in property <string> d-banner-action;
+    in property <[VisaRow]> d-visas;
+    in property <image> d-page-photo;
+    in property <string> d-page-photo-label;
     callback d-act(string);
     in property <string> d-back-label;
     in property <bool> d-has-mrz;
@@ -793,6 +884,10 @@ export component AppWindow inherits Window {
     callback d-mrz-copy();
     callback d-open-type();
     callback d-open-folder();
+    // Foto groß zeigen (Datenseite, Visumseite)
+    in-out property <bool> photo-open;
+    in property <image> photo-img;
+    in property <string> photo-title;
     // Vergrößern
     in-out property <bool> zoom-open;
     in-out property <length> zoom-w: 760px;
@@ -902,6 +997,11 @@ export component AppWindow inherits Window {
     callback ed-gen(string, int);
     callback ed-doc-photo(string);
     callback ed-mrz-foto();
+    // Ausweise und Pässe: Form in 4 Spalten; Reisepass: Visa-Tabelle
+    in property <int> ed-cols: 3;
+    in property <bool> ed-visa-show;
+    in property <[VisaRow]> ed-visas;
+    callback ed-visa(string);
     callback ed-save-as-type();
     // Anbieter wählen (Bezahldienste)
     in-out property <bool> pv-open;
@@ -1569,6 +1669,7 @@ export component AppWindow inherits Window {
                             has-qr: d-has-qr; is-wifi: d-is-wifi; can-giro: d-can-giro; has-mrz: d-has-mrz; notes: d-notes; banner: d-banner; banner-error: d-banner-error;
                             type-name: d-type-name; folder-name: d-folder-name;
                             is-passport: d-is-passport; has-app: d-has-app; banner-action: d-banner-action; act(k) => { root.d-act(k); }
+                            visas: d-visas; page-photo: d-page-photo; page-photo-label: d-page-photo-label;
                             neuigkeit-zeigen => { root.neu-zeigen(); }
                             toggle-favorite => { root.d-favorite-toggle(); }
                             edit => { root.d-edit(); }
@@ -2073,10 +2174,12 @@ export component AppWindow inherits Window {
                                         }
                                     }
                                     // Platzhalter, damit eine unvollständige Zeile die Spaltenbreite behält
-                                    property <int> used: line.spans.length == 0 ? 0 : (line.spans[0] + (line.spans.length > 1 ? line.spans[1] : 0) + (line.spans.length > 2 ? line.spans[2] : 0));
-                                    if lrow.used < 3: Rectangle { horizontal-stretch: 3 - lrow.used; }
+                                    property <int> used: line.spans.length == 0 ? 0 : (line.spans[0] + (line.spans.length > 1 ? line.spans[1] : 0) + (line.spans.length > 2 ? line.spans[2] : 0) + (line.spans.length > 3 ? line.spans[3] : 0));
+                                    if lrow.used < root.ed-cols: Rectangle { horizontal-stretch: root.ed-cols - lrow.used; }
                                 }
                             }
+                            if ed-visa-show: VisaTabelle { rows: ed-visas; editor: true;
+                                open(i) => { root.ed-visa("open:" + i); } photo(i) => { root.ed-visa("photo:" + i); } add => { root.ed-visa("add"); } }
                         }
                     }
                 }
@@ -2431,6 +2534,28 @@ export component AppWindow inherits Window {
         background: Th.primary;
         drop-shadow-blur: 6px; drop-shadow-color: #0005;
         dgt := Text { text: drag-title; color: Th.on-primary; font-size: 13px; }
+    }
+
+    // ---- Foto vergrößern (Datenseite, Visumseite) ----
+    if photo-open: Rectangle {
+        width: 100%; height: 100%;
+        background: #0a1012f0;
+        TouchArea { clicked => { root.photo-open = false; } }
+        FocusScope {
+            init => { self.focus(); }
+            key-pressed(e) => {
+                if e.text == Key.Escape || e.text == " " { root.photo-open = false; return accept; }
+                reject
+            }
+        }
+        VerticalLayout {
+            padding: 22px; spacing: 14px;
+            HorizontalLayout { spacing: 10px;
+                Text { horizontal-stretch: 1; text: photo-title; color: #ffffff; font-size: 18px; font-weight: 600; overflow: elide; vertical-alignment: center; }
+                VerticalLayout { alignment: center; Btn { text: L.t("closeEsc"); icon: Ic.close; kind: "tonal"; clicked => { root.photo-open = false; } } }
+            }
+            Image { vertical-stretch: 1; source: photo-img; image-fit: contain; }
+        }
     }
 
     // ---- Karte vergrößern ----
