@@ -52,6 +52,7 @@ mod strichcode;
 mod qr_ui;
 mod vorlagen;
 mod generator_ui;
+mod visa_ui;
 
 use card::{Face, Logos};
 use design::*;
@@ -1142,22 +1143,6 @@ impl App {
                 first = false;
             }
         }
-        // Reisepass: eingetragene Visa (eigene Einträge vom Typ „Visum“ mit derselben Passnummer) als Liste.
-        if t.id == "passport" || e.get("Document Type") == Some("passport") {
-            let no = e.get("Document Number").unwrap_or("").replace(' ', "");
-            let arch = self.archive_set(vi);
-            let mut first = true;
-            for x in self.vaults[vi].live.iter().filter(|x| !x.in_trash && x.type_id == "visa" && !no.is_empty() && x.get("Passport Number").map(|p| p.replace(' ', "")) == Some(no.clone())) {
-                let land = x.get("Issuing State").unwrap_or("").to_string();
-                let label = if land.is_empty() { self.t("type_visa") } else { format!("{} {land}", self.t("type_visa")) };
-                let value = [x.get("Visa Type").unwrap_or(""), x.get("Expiry Date").map(|d| self.tf("visaUntil", &[("date", d)])).as_deref().unwrap_or("")]
-                    .iter().filter(|s| !s.is_empty()).cloned().collect::<Vec<_>>().join(" · ");
-                rows.push(DField { header: ss(if first { self.t("passportVisas") } else { String::new() }), key: ss(format!("visa:{}", x.uuid)), label: ss(&label),
-                    value: ss(&value), secret: false, revealed: false, kind: ss("entry"), warn: ss(self.entry_badge(vi, x, &arch).0) });
-                copy.push((label, format!("{ENTRY_LINK}{vi}::{}", x.uuid)));
-                first = false;
-            }
-        }
         // Ausweise und Pässe: MRZ aus den Feldern berechnet, mit Prüfung der Prüfziffern.
         let mrz = self.mrz_of(&e, &t);
         if !mrz.is_empty() {
@@ -1235,6 +1220,8 @@ impl App {
             w.set_d_card_back(back);
             w.set_d_back(self.detail_back);
         }
+        // Reisepass: Visa als Tabelle; Ausweise, Pässe, Visa: gespeichertes Foto der Datenseite
+        self.d_visa_und_foto(vi, &e, &t);
         w.set_has_detail(true);
     }
 
@@ -1285,6 +1272,7 @@ impl App {
     }
 
     fn d_act(&mut self, what: &str) {
+        if self.d_visa_act(what) { return; }
         let Some((vi, e)) = self.selected_entry() else { return };
         if let Some(n) = what.strip_prefix("link:") {
             let v = n.parse::<usize>().ok().and_then(|i| self.detail_copy.get(i).map(|x| x.1.clone()));
@@ -1724,6 +1712,8 @@ impl App {
         };
         for g in types::group_order(&t.fields) {
             for f in t.fields.iter().filter(|f| f.group == g && !INTERNAL_KEYS.contains(&f.key.as_str()) && passt(f)) {
+                // Reisepass: das frühere Textfeld „Eingetragene Visa“ nur noch, wenn darin etwas steht (sonst Visa-Tabelle)
+                if f.key == "Visas" && self.ed.as_ref().unwrap().work.get("Visas").is_none_or(|v| v.trim().is_empty()) { continue; }
                 let mut f = f.clone();
                 if t.id == "payment_service" && f.key == "Provider" { f.options = self.provider_order(&f.options); }
                 rows.push(EdRow::Field(f, false));
@@ -1755,6 +1745,13 @@ impl App {
 
         let mut out = vec![];
         let (gen_off, gen_cols) = types::general_layout(ed.work.get(types::F_LAYOUT));
+        // Ausweise, Pässe, Visa: Form in 4 Spalten, Feldnummern wie auf dem Dokument (aus dessen Vorlage)
+        let doc = matches!(t.id.as_str(), "identity_card" | "passport" | "visa");
+        let cols: i32 = if doc { 4 } else { 3 };
+        let nummern: Vec<(String, String)> = match doks::doc_kind(&t.id, ed.work.get("Document Type")) {
+            Some(kind) => { let get = |k: &str| ed.work.get(k).map(String::from); doks::field_numbers(kind, &doks::Values { get: &get }) }
+            None => vec![],
+        };
         let mut last_group = String::new();
         let mut custom_header = false;
         let fokus = self.ed.as_ref().unwrap().bm.fokus;
@@ -1765,13 +1762,14 @@ impl App {
                                   note: ss(""), warn: false, choose: ss(""), list: 0, focus: false, span: 1, badge: ss(""), reset: false, oncard: -1, kindtext: ss("") };
             match r {
                 EdRow::Title => { ef.kind = ss("_title"); ef.label = ss(self.t(if t.is_payment_card { "cardName" } else { "field_title" })); ef.span = if t.is_payment_card { 1 } else { 2 }; }
-                EdRow::Tags => { ef.kind = ss("_tags"); ef.label = ss(self.t("categories")); ef.span = 3; }
-                EdRow::Add => { ef.kind = ss("_add"); ef.span = 3; }
+                EdRow::Tags => { ef.kind = ss("_tags"); ef.label = ss(self.t("categories")); ef.span = cols; }
+                EdRow::Add => { ef.kind = ss("_add"); ef.span = cols; }
                 EdRow::Field(f, custom) => {
                     if *custom { if !custom_header { header = self.t("customFields"); custom_header = true; } }
                     else if f.group != last_group { last_group = f.group.clone(); }
                     let v = ed.work.get(&f.key).unwrap_or("").to_string();
-                    ef.span = match f.kind.as_str() { "multiline" => 3, "pan" => 2, _ => 1 };
+                    ef.span = match f.kind.as_str() { "multiline" => cols, "pan" => 2, _ => 1 };
+                    if doc && matches!(f.key.as_str(), "Issuing Authority" | "Address") { ef.span = 2; }
                     // Allzweckkarte: Tabelle Feldname | Feldtyp | Wert | Auf Karte, eine Zeile je Feld
                     if t.id == "general_card" && !matches!(f.key.as_str(), "Notes" | "Barcode Value" | "Barcode Format") {
                         ef.span = 3;
@@ -1784,11 +1782,9 @@ impl App {
                     ef.reset = ed.bm.herkunft.zurueck(&ed.work, &f.key).is_some();
                     ef.key = ss(&f.key);
                     ef.label = ss(self.field_label(f));
-                    // Pass: Nummern wie auf der Datenseite (1. Name … 7. Behörde)
-                    if t.id == "passport" {
-                        let nr = ["Surname", "Given Names", "Date of Birth", "Place of Birth", "Issue Date", "Expiry Date", "Issuing Authority"]
-                            .iter().position(|k| *k == f.key);
-                        if let Some(n) = nr { ef.label = ss(format!("{}. {}", n + 1, self.field_label(f))); }
+                    // Nummern wie auf dem Dokument (Pass: 1. Name … 7. Behörde; Führerschein: 4a, 4b …)
+                    if let Some((_, n)) = nummern.iter().find(|(k, _)| *k == f.key) {
+                        ef.label = ss(format!("{}{} {}", n, if n.ends_with(|c: char| c.is_ascii_digit()) { "." } else { "" }, self.field_label(f)));
                     }
                     ef.custom = *custom;
                     let kind = match f.kind.as_str() { "select" | "boolean" | "multiline" => f.kind.as_str(), "secret" | "password" | "username" | "bic" | "select_free" => "text", "link" => "url", k => k };
@@ -1848,12 +1844,12 @@ impl App {
         ed.rows = rows;
         ed.bm.fokus = false;
         let _ed = ();
-        // Zeilen der dichten Form: bis zu drei Spalten, breite Felder belegen 2 oder 3.
+        // Zeilen der dichten Form: bis zu drei Spalten (Ausweise vier), breite Felder belegen mehrere.
         let mut lines: Vec<EdLine> = vec![];
         let (mut cur, mut used, mut head) = (vec![], 0, String::new());
         for (i, r) in out.iter().enumerate() {
-            let span = r.span.clamp(1, 3);
-            if (used + span > 3 || !r.header.is_empty()) && !cur.is_empty() {
+            let span = r.span.clamp(1, cols);
+            if (used + span > cols || !r.header.is_empty()) && !cur.is_empty() {
                 lines.push(EdLine { header: ss(std::mem::take(&mut head)), cells: model(std::mem::take(&mut cur)), spans: model(vec![]) });
                 used = 0;
             }
@@ -1863,11 +1859,13 @@ impl App {
         }
         if !cur.is_empty() { lines.push(EdLine { header: ss(head), cells: model(cur), spans: model(vec![]) }); }
         for l in &mut lines {
-            let sp: Vec<i32> = l.cells.iter().map(|i| out[i as usize].span.clamp(1, 3)).collect();
+            let sp: Vec<i32> = l.cells.iter().map(|i| out[i as usize].span.clamp(1, cols)).collect();
             l.spans = model(sp);
         }
         let lines_changed = w.get_ed_lines().row_count() != lines.len() || w.get_ed_fields().row_count() != out.len();
+        w.set_ed_cols(cols);
         if full || lines_changed { w.set_ed_lines(model(lines)); }
+        self.ed_visa_zeilen();
         w.set_ed_tags(smodel(self.ed.as_ref().unwrap().work.tags.clone()));
         w.set_ed_type_name(ss(self.type_name(&t)));
         let erkannt = if t.is_payment_card && !self.ed_erkannt().is_empty() {
@@ -3327,6 +3325,7 @@ fn main() {
     on!(on_pv_pick, |id| |a: &mut App| a.pv_pick(id.to_string()));
     on!(on_pv_ok, |qr| |a: &mut App| a.pv_ok(qr));
     on!(on_d_act, |k| |a: &mut App| a.d_act(&k));
+    on!(on_ed_visa, |k| |a: &mut App| a.ed_visa(&k));
     on!(on_ed_save_as_type, | | |a: &mut App| a.ed_save_as_type());
     on!(on_ed_field_reset, |i| |a: &mut App| a.ed_field_reset(i.max(0) as usize));
     on!(on_ed_tag_add, |t| |a: &mut App| { a.ed_tag_add(t.to_string()); let s = a.ed_tag_suggestions(); a.w().set_ed_tag_suggest(smodel(s)); });

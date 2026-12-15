@@ -316,6 +316,102 @@ fn drehbuch(b: &Buehne) {
     b.bild("21_pix_felder");
     app(|a| a.close_editor());
 
+    // 12. Reisepass mit Visa-Tabelle (14.6), gespeichertes Foto der Datenseite (14.17), Form in 4 Spalten mit Feldnummern (14.13)
+    let musterbild = |text: &str, farbe: &str| card::svg_png(&format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"600\" height=\"420\"><rect width=\"600\" height=\"420\" fill=\"{farbe}\"/>\
+         <rect x=\"30\" y=\"60\" width=\"150\" height=\"190\" fill=\"#ffffff80\"/><text x=\"210\" y=\"110\" font-size=\"34\" font-family=\"Manrope\" fill=\"#1a2a3a\">{text}</text>\
+         <text x=\"210\" y=\"160\" font-size=\"24\" font-family=\"Manrope\" fill=\"#1a2a3a\">MUSTERFRAU, ERIKA</text></svg>"), 600)
+        // svg_png zeichnet quadratisch: auf das Seitenformat 600 × 420 zuschneiden
+        .and_then(|png| image::load_from_memory(&png).ok()).map(|b| b.crop_imm(0, 90, 600, 420)).map(|b| {
+            let mut out = std::io::Cursor::new(vec![]);
+            b.write_to(&mut out, image::ImageFormat::Png).unwrap();
+            out.into_inner()
+        }).unwrap();
+    let anhaengen = |key: &str, bytes: Vec<u8>| app(|a| {
+        let u = key.split("::").nth(1).unwrap().to_string();
+        a.vaults[0].v.add_attachment(&u, "datenseite.png", bytes).unwrap();
+        a.after_change(0, Ok(()));
+    });
+    anhaengen(&pass, musterbild("MUSTER · DATENSEITE", "#d9e4ec"));
+    let visum_usa = anlegen("visa", "Visum USA", &[("Issuing State", "USA"), ("Visa Type", "B1/B2"), ("Document Number", "M0012345"),
+        ("Passport Number", "C01X00T47"), ("Passport Page", "12"), ("Valid From", "01.05.2024"), ("Expiry Date", "30.04.2034"), ("Entries", "multiple")]);
+    anhaengen(&visum_usa, musterbild("MUSTER · VISUM", "#e8efe2"));
+    let _visum_alt = anlegen("visa", "Visum Indien", &[("Issuing State", "IND"), ("Visa Type", "e-Tourist"), ("Passport Number", "C01X00T47"),
+        ("Passport Page", "14"), ("Valid From", "01.03.2025"), ("Expiry Date", "01.06.2025"), ("Entries", "double")]);
+    app(|a| a.tile_clicked(&pass));
+    b.bild("24_pass_visa_tabelle");
+    let w = fenster();
+    assert_eq!(w.get_d_visas().row_count(), 2, "Visa-Tabelle unvollständig");
+    let v0 = w.get_d_visas().row_data(0).unwrap();
+    assert_eq!((v0.land.as_str(), v0.art.as_str(), v0.seite.as_str(), v0.foto), ("USA", "B1/B2", "S. 12", true));
+    assert_eq!(v0.gueltig.as_str(), "01.05.2024 – 30.04.2034");
+    assert!(w.get_d_visas().row_data(1).unwrap().abgelaufen, "abgelaufenes Visum nicht markiert");
+    assert_eq!(w.get_d_page_photo_label().as_str(), "Gespeichertes Foto der Datenseite");
+    w.invoke_d_act("page-photo".into());
+    assert!(fenster().get_photo_open(), "Foto der Datenseite lässt sich nicht vergrößern");
+    b.bild("25_datenseite_gross");
+    fenster().set_photo_open(false);
+    fenster().invoke_d_act("visa-photo:0".into());
+    assert!(fenster().get_photo_open(), "Foto der Visumseite fehlt");
+    b.bild("26_visumseite_gross");
+    fenster().set_photo_open(false);
+    fenster().invoke_d_act("visa-open:0".into());
+    b.warten();
+    assert_eq!(app(|a| a.selected_entry().unwrap().1.title), "Visum USA");
+    assert_eq!(fenster().get_d_page_photo_label().as_str(), "Gespeichertes Foto der Visumseite");
+    b.bild("27_visum_details");
+    app(|a| a.tile_clicked(&pass));
+    fenster().invoke_d_edit();
+    b.warten();
+    let w = fenster();
+    assert_eq!(w.get_ed_cols(), 4, "Pass nicht in 4 Spalten");
+    assert!(w.get_ed_visa_show() && w.get_ed_visas().row_count() == 2, "Visa-Tabelle fehlt im Bearbeiten");
+    assert!(w.get_ed_fields().iter().any(|f| f.label.as_str() == "7. Ausstellende Behörde" || f.label.starts_with("7. ")), "Behörde ohne Nummer");
+    b.bild("28_pass_bearbeiten_visa");
+    // Visum eintragen: Pass wird gespeichert, das neue Visum trägt die Passnummer
+    fenster().invoke_ed_visa("add".into());
+    b.warten();
+    assert_eq!(app(|a| a.ed.as_ref().map(|e| e.work.type_id.clone())), Some("visa".to_string()));
+    assert_eq!(wert("Passport Number"), "C01X00T47");
+    b.bild("29_visum_neu_aus_pass");
+    app(|a| a.close_editor());
+    // Führerschein USA (Nummern 4d, 4a …) und EU (4a, 4b …), Personalausweis D ohne Nummern
+    let fs_us = anlegen("identity_card", "Führerschein Kalifornien", &[("Document Type", "driving_licence"), ("Issuing State", "USA"),
+        ("Issuing Region", "California"), ("Document Number", "D1234567"), ("Surname", "Musterfrau"), ("Given Names", "Erika"),
+        ("Date of Birth", "12.08.1983"), ("Expiry Date", "12.08.2029"), ("License Classes", "C")]);
+    app(|a| a.tile_clicked(&fs_us));
+    b.bild("30_fuehrerschein_us");
+    fenster().invoke_d_edit();
+    b.warten();
+    let labels: Vec<String> = fenster().get_ed_fields().iter().map(|f| f.label.to_string()).collect();
+    assert!(labels.iter().any(|l| l.starts_with("4d ")), "US-Führerschein ohne 4d: {labels:?}");
+    assert!(labels.iter().any(|l| l.starts_with("1. ")), "US-Führerschein ohne 1.: {labels:?}");
+    assert_eq!(fenster().get_ed_cols(), 4);
+    b.bild("31_fuehrerschein_us_bearbeiten");
+    app(|a| a.close_editor());
+    let fs_d = anlegen("identity_card", "Führerschein", &[("Document Type", "driving_licence"), ("Issuing State", "D"), ("Document Number", "B072RRE2I55"),
+        ("Surname", "Musterfrau"), ("Given Names", "Erika")]);
+    app(|a| a.tile_clicked(&fs_d));
+    fenster().invoke_d_edit();
+    b.warten();
+    let labels: Vec<String> = fenster().get_ed_fields().iter().map(|f| f.label.to_string()).collect();
+    assert!(labels.iter().any(|l| l.starts_with("4a ")) && labels.iter().any(|l| l.starts_with("5. ")), "EU-Führerschein ohne Nummern: {labels:?}");
+    b.bild("32_fuehrerschein_eu_bearbeiten");
+    app(|a| a.close_editor());
+    let pa = anlegen("identity_card", "Personalausweis", &[("Issuing State", "D"), ("Document Number", "L01X00T47"), ("Surname", "Mustermann"), ("Given Names", "Erika")]);
+    app(|a| a.tile_clicked(&pa));
+    fenster().invoke_d_edit();
+    b.warten();
+    assert!(!fenster().get_ed_fields().iter().any(|f| f.label.starts_with("1. ")), "Personalausweis D hat keine Feldnummern");
+    assert!(!fenster().get_ed_visa_show());
+    b.bild("33_personalausweis_bearbeiten");
+    app(|a| a.close_editor());
+    // Griechischer Reisepass als Beispiel für die neuen Länder
+    let gr = anlegen("passport", "Διαβατήριο", &[("Issuing State", "GRC"), ("Document Number", "AE0000000"), ("Surname", "Musterfrau"), ("Given Names", "Erika"),
+        ("Date of Birth", "12.08.1983"), ("Sex", "W"), ("Expiry Date", "28.02.2030")]);
+    app(|a| a.tile_clicked(&gr));
+    b.bild("34_pass_griechenland");
+
     // 11. Kartentyp-Seite, Kategorien
     app(|a| { a.go(Target::Types); a.type_open("credit_card", false); });
     b.bild("22_kartentyp");
