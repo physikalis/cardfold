@@ -14,31 +14,131 @@
           "kind": "debit",
           "basedOn": "base.matte-black",
           "generation": "current",
-          "confidence": "low",
+          "confidence": "medium",
           "logoPosition": "top-left",
           "design": {
             "id": "bank.easybank.debit-mastercard",
             "name": "easy Debit Mastercard",
             "base": {
               "colors": [
-                "#1C1C1E",
-                "#2A2A2D"
+                "#FFFFFF"
               ],
-              "angle": 135
+              "angle": 0
             },
             "shapes": [],
             "finish": "matte",
             "textStyle": "printed",
-            "textColor": "#FFFFFF",
+            "textColor": "#1A1A1A",
             "chip": "silver",
             "contactless": true,
-            "numberPlacement": "front"
+            "numberPlacement": "front",
+            "orientation": "portrait",
+            "backOrientation": "landscape",
+            "bankLogoPosition": "topLeft",
+            "layout": "classic",
+            "bankLogoRef": "asset:logos/easybank neu.svg",
+            "signaturePanel": false,
+            "place": {
+              "front": {
+                "logo": [
+                  3.5,
+                  5.65,
+                  22.5,
+                  5.03
+                ],
+                "chip": [
+                  18.5,
+                  65.4,
+                  8.3,
+                  11.2
+                ],
+                "network": [
+                  32.8,
+                  65.6,
+                  17.5,
+                  14.4
+                ],
+                "number": [
+                  3.5,
+                  49.3
+                ],
+                "numberSize": 3.3,
+                "numberWidth": 38.6,
+                "expiry": [
+                  54.0,
+                  3.5,
+                  16.5
+                ],
+                "hide": [
+                  "holder",
+                  "contactless"
+                ],
+                "numberLines": 1,
+                "texts": [
+                  {
+                    "t": "debit",
+                    "x": 4.0,
+                    "y": 76.6,
+                    "size": 3.6,
+                    "weight": 700,
+                    "color": "#1A1A1A",
+                    "box": "#FFFFFF",
+                    "boxPad": 1.2,
+                    "boxRadius": 0.3,
+                    "boxStroke": "#84B816",
+                    "boxStrokeWidth": 0.25
+                  }
+                ]
+              },
+              "back": {
+                "stripe": [
+                  0,
+                  5.5,
+                  85.6,
+                  12.3
+                ],
+                "cvv": [
+                  41,
+                  41.5,
+                  6,
+                  5.5
+                ],
+                "hide": [
+                  "signature",
+                  "network",
+                  "issuer"
+                ],
+                "texts": [
+                  {
+                    "t": "BIC: BAWAATWW",
+                    "x": 4.3,
+                    "y": 22.8,
+                    "size": 1.7,
+                    "weight": 500
+                  },
+                  {
+                    "t": "Kartenfolge Nr.: 1",
+                    "x": 26.5,
+                    "y": 22.8,
+                    "size": 1.7,
+                    "weight": 500
+                  },
+                  {
+                    "t": "Service Telefon: +43 (0) 570 05-500",
+                    "x": 47.5,
+                    "y": 22.8,
+                    "size": 1.7,
+                    "weight": 500
+                  }
+                ]
+              }
+            },
+            "motif": "asset:logos/easybank motiv debit.svg"
           },
-          "notes": "Schlichte dunkle Karte ohne zweite Form; Nummer und Ablaufdatum flach gedruckt auf der Vorderseite, Mastercard-Logo unten rechts.",
+          "notes": "Weiß, Hochformat, Logo grün oben links, Nummer und Ablauf vorn (Schaubild der Bank, Vorder- und Rückseite), Chip links, Mastercard rechts, „debit“ links unten. Nummer einzeilig; „debit“ im weißen Kasten mit grünem Rand; grünes Dreieck als Motiv. Rückseite quer (backOrientation landscape) mit Magnetstreifen, ohne Unterschriftsfeld. Schaubild ist schematisch.",
           "sources": [
-            "https://www.easybank.at/",
-            "https://www.easybank.at/easybank/kreditkarten",
-            "https://www.easybank.at/easybank/services/debitkarte"
+            "https://www.easybank.at/easybank/services/debitkarte",
+            "https://www.easybank.at/resource/blob/62580/9f422e166fdf052e7dd65abc388953d6/d-mc-neu-data-data.png"
           ]
         },
         {
@@ -47,35 +147,121 @@
           "kind": "debit",
           "basedOn": "base.matte-black",
           "generation": "current",
-          "confidence": "low",
+          "confidence": "medium",
           "logoPosition": "top-left",
           "design": {
             "id": "bank.easybank.metal",
             "name": "easy metal card (Debit Mastercard)",
             "base": {
               "colors": [
-                "#18181A",
-                "#2E2E31"
+                "#1B1B1B"
               ],
-              "angle": 120
+              "angle": 0
             },
             "shapes": [],
-            "pattern": {
-              "kind": "brushed",
-              "color": "#FFFFFF",
-              "opacity": 0.05,
-              "scale": 1.0
-            },
-            "finish": "metallic",
+            "finish": "matte",
             "textStyle": "printed",
             "textColor": "#E6E6E6",
             "chip": "silver",
             "contactless": true,
-            "numberPlacement": "back"
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "topLeft",
+            "layout": "classic",
+            "bankLogoRef": "asset:logos/easybank neu.svg",
+            "logoTint": "#D8D8D8",
+            "metallicLogos": true,
+            "motif": "asset:logos/easybank motiv metal.svg",
+            "place": {
+              "front": {
+                "logo": [
+                  6.5,
+                  9.0,
+                  40.5,
+                  9.06
+                ],
+                "chip": [
+                  17.8,
+                  64.9,
+                  11.4,
+                  13.5
+                ],
+                "network": [
+                  32.8,
+                  65.8,
+                  17.2,
+                  12.8
+                ],
+                "hide": [
+                  "holder",
+                  "contactless",
+                  "number",
+                  "expiry"
+                ],
+                "chipColor": "#9A9A90"
+              },
+              "back": {
+                "stripe": [
+                  0,
+                  5.5,
+                  85.6,
+                  12.3
+                ],
+                "cvv": [
+                  41,
+                  41.5,
+                  6,
+                  5.5
+                ],
+                "number": [
+                  4.3,
+                  28.3
+                ],
+                "numberSize": 3.4,
+                "numberWidth": 39.6,
+                "holder": [
+                  4.3,
+                  34.5
+                ],
+                "hide": [
+                  "signature",
+                  "issuer"
+                ],
+                "texts": [
+                  {
+                    "t": "BIC: BAWAATWW",
+                    "x": 4.3,
+                    "y": 22.8,
+                    "size": 1.7,
+                    "weight": 500,
+                    "color": "#E6E6E6"
+                  },
+                  {
+                    "t": "Kartenfolge Nr.: 1",
+                    "x": 26.5,
+                    "y": 22.8,
+                    "size": 1.7,
+                    "weight": 500,
+                    "color": "#E6E6E6"
+                  },
+                  {
+                    "t": "Service Telefon: +43 (0) 570 05-500",
+                    "x": 47.5,
+                    "y": 22.8,
+                    "size": 1.7,
+                    "weight": 500,
+                    "color": "#E6E6E6"
+                  }
+                ]
+              }
+            },
+            "backOrientation": "landscape",
+            "signaturePanel": false
           },
-          "notes": "Limitierte Metall-Debitkarte; als dunkle, gebürstete Metalloberfläche mit gelaserter heller Schrift angenommen.",
+          "notes": "Schwarze Metallkarte, Hochformat, Hausmotiv (SVG), Logo silbern, Chip graphit (#9A9A90), Mastercard unten. Rückseite ohne Foto (auf easybank.at nur Vorderseitenbilder, keine Rückseite gefunden): Aufbau der Debit-Rückseite (quer, Magnetstreifen, BIC-Zeile, Name, CVC) dunkel eingefärbt, Nummer hinten, da vorn keine.",
           "sources": [
-            "https://www.easybank.at/easybank/konto/metal"
+            "https://www.easybank.at/easybank/konto/metal",
+            "https://www.easybank.at/resource/blob/104356/d8748e08950718a46b476e6c3811cb7c/sibw25272a-easy-spotify-kampagne-statische-assets-900x900-350715-1330-data.png"
           ]
         },
         {
@@ -84,17 +270,16 @@
           "kind": "credit",
           "basedOn": "base.matte-black",
           "generation": "current",
-          "confidence": "low",
+          "confidence": "medium",
           "logoPosition": "top-left",
           "design": {
             "id": "bank.easybank.easy-kreditkarte",
             "name": "easy kreditkarte",
             "base": {
               "colors": [
-                "#202022",
-                "#35353A"
+                "#76B31A"
               ],
-              "angle": 135
+              "angle": 0
             },
             "shapes": [],
             "finish": "matte",
@@ -102,13 +287,48 @@
             "textColor": "#FFFFFF",
             "chip": "gold",
             "contactless": true,
-            "numberPlacement": "front"
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "topLeft",
+            "layout": "classic",
+            "bankLogoRef": "asset:logos/easybank neu.svg",
+            "logoTint": "#FFFFFF",
+            "signaturePanel": true,
+            "place": {
+              "front": {
+                "logo": [
+                  4.5,
+                  8.4,
+                  42,
+                  9.4
+                ],
+                "chip": [
+                  19,
+                  65.2,
+                  8.2,
+                  10.8
+                ],
+                "network": [
+                  31.5,
+                  64.8,
+                  17.5,
+                  12
+                ],
+                "hide": [
+                  "holder",
+                  "contactless",
+                  "number",
+                  "expiry"
+                ],
+                "chipColor": "#E6D58A"
+              }
+            },
+            "backLayout": "stacked",
+            "numberBoxes": true
           },
-          "notes": "Standard-Kreditkarte im dunklen easybank-Look, ohne Muster; Logo oben links.",
+          "notes": "Einfarbig grün (#76B31A), Logo weiß oben links, Chip unten links, Mastercard rechts daneben, keine Nummer vorn. Rückseite ohne Foto, Nummer in Blöcken nach Auftraggeberhinweis.",
           "sources": [
-            "https://www.easybank.at/",
-            "https://www.easybank.at/easybank/kreditkarten",
-            "https://www.easybank.at/easybank/services/debitkarte"
+            "https://www.easybank.at/easybank/kreditkarten"
           ]
         },
         {
@@ -117,32 +337,65 @@
           "kind": "credit",
           "basedOn": "base.metal-gold",
           "generation": "current",
-          "confidence": "low",
+          "confidence": "medium",
           "logoPosition": "top-left",
           "design": {
             "id": "bank.easybank.easy-kreditkarte-gold",
             "name": "easy kreditkarte gold",
             "base": {
               "colors": [
-                "#B8913A",
-                "#E3C77A",
-                "#A67C2E"
+                "#CFA54B"
               ],
-              "angle": 120
+              "angle": 0
             },
             "shapes": [],
-            "finish": "metallic",
+            "finish": "matte",
             "textStyle": "printed",
-            "textColor": "#1E1E1E",
+            "textColor": "#FFFFFF",
             "chip": "gold",
             "contactless": true,
-            "numberPlacement": "front"
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "topLeft",
+            "layout": "classic",
+            "bankLogoRef": "asset:logos/easybank neu.svg",
+            "logoTint": "#FFFFFF",
+            "signaturePanel": true,
+            "place": {
+              "front": {
+                "logo": [
+                  4.5,
+                  8.4,
+                  42,
+                  9.4
+                ],
+                "chip": [
+                  19,
+                  65.2,
+                  8.2,
+                  10.8
+                ],
+                "network": [
+                  31.5,
+                  64.8,
+                  17.5,
+                  12
+                ],
+                "hide": [
+                  "holder",
+                  "contactless",
+                  "number",
+                  "expiry"
+                ],
+                "chipColor": "#E6D58A"
+              }
+            },
+            "backLayout": "stacked",
+            "numberBoxes": true
           },
-          "notes": "Goldfarbene Karte mit metallischem Verlauf, dunkle Schrift.",
+          "notes": "Einfarbig gold (#CFA54B), sonst wie die grüne Karte.",
           "sources": [
-            "https://www.easybank.at/",
-            "https://www.easybank.at/easybank/kreditkarten",
-            "https://www.easybank.at/easybank/services/debitkarte"
+            "https://www.easybank.at/easybank/kreditkarten"
           ]
         },
         {
@@ -151,17 +404,16 @@
           "kind": "credit",
           "basedOn": "base.matte-black",
           "generation": "current",
-          "confidence": "low",
+          "confidence": "medium",
           "logoPosition": "top-left",
           "design": {
             "id": "bank.easybank.studentenkreditkarte",
             "name": "Studentenkreditkarte",
             "base": {
               "colors": [
-                "#202022",
-                "#35353A"
+                "#CFA54B"
               ],
-              "angle": 135
+              "angle": 0
             },
             "shapes": [],
             "finish": "matte",
@@ -169,13 +421,181 @@
             "textColor": "#FFFFFF",
             "chip": "gold",
             "contactless": true,
-            "numberPlacement": "front"
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "topLeft",
+            "layout": "classic",
+            "bankLogoRef": "asset:logos/easybank neu.svg",
+            "logoTint": "#FFFFFF",
+            "signaturePanel": true,
+            "place": {
+              "front": {
+                "logo": [
+                  4.5,
+                  8.4,
+                  42,
+                  9.4
+                ],
+                "chip": [
+                  19,
+                  65.2,
+                  8.2,
+                  10.8
+                ],
+                "network": [
+                  31.5,
+                  64.8,
+                  17.5,
+                  12
+                ],
+                "hide": [
+                  "holder",
+                  "contactless",
+                  "number",
+                  "expiry"
+                ],
+                "chipColor": "#E6D58A"
+              }
+            },
+            "backLayout": "stacked",
+            "numberBoxes": true
           },
-          "notes": "Vermutlich gleiche Gestaltung wie die easy kreditkarte.",
+          "notes": "Laut easybank ist die Studentenkreditkarte die easy kreditkarte gold; Design daher gleich.",
           "sources": [
-            "https://www.easybank.at/",
-            "https://www.easybank.at/easybank/kreditkarten",
-            "https://www.easybank.at/easybank/services/debitkarte"
+            "https://www.easybank.at/easybank/kreditkarten/studentenkreditkarte",
+            "https://www.easybank.at/easybank/kreditkarten"
+          ]
+        },
+        {
+          "product": "easy kreditkarte (Visa)",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.matte-black",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.easybank.easy-kreditkarte-visa",
+            "name": "easy kreditkarte (Visa)",
+            "base": {
+              "colors": [
+                "#76B31A"
+              ],
+              "angle": 0
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "topLeft",
+            "layout": "classic",
+            "bankLogoRef": "asset:logos/easybank neu.svg",
+            "logoTint": "#FFFFFF",
+            "signaturePanel": true,
+            "place": {
+              "front": {
+                "logo": [
+                  4.5,
+                  8.4,
+                  42,
+                  9.4
+                ],
+                "chip": [
+                  19,
+                  65.2,
+                  8.2,
+                  10.8
+                ],
+                "network": [
+                  31.2,
+                  66.4,
+                  18.6,
+                  7.2
+                ],
+                "hide": [
+                  "holder",
+                  "contactless",
+                  "number",
+                  "expiry"
+                ],
+                "chipColor": "#E6D58A"
+              }
+            },
+            "backLayout": "stacked",
+            "numberBoxes": true
+          },
+          "notes": "Wie easy kreditkarte, mit Visa-Logo statt Mastercard (Produktbild der Bank zeigt beide Netze).",
+          "sources": [
+            "https://www.easybank.at/easybank/kreditkarten"
+          ]
+        },
+        {
+          "product": "easy kreditkarte gold (Visa)",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.metal-gold",
+          "generation": "current",
+          "confidence": "medium",
+          "design": {
+            "id": "bank.easybank.easy-kreditkarte-gold-visa",
+            "name": "easy kreditkarte gold (Visa)",
+            "base": {
+              "colors": [
+                "#CFA54B"
+              ],
+              "angle": 0
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "gold",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "bankLogoPosition": "topLeft",
+            "layout": "classic",
+            "bankLogoRef": "asset:logos/easybank neu.svg",
+            "logoTint": "#FFFFFF",
+            "signaturePanel": true,
+            "place": {
+              "front": {
+                "logo": [
+                  4.5,
+                  8.4,
+                  42,
+                  9.4
+                ],
+                "chip": [
+                  19,
+                  65.2,
+                  8.2,
+                  10.8
+                ],
+                "network": [
+                  31.2,
+                  66.4,
+                  18.6,
+                  7.2
+                ],
+                "hide": [
+                  "holder",
+                  "contactless",
+                  "number",
+                  "expiry"
+                ],
+                "chipColor": "#E6D58A"
+              }
+            },
+            "backLayout": "stacked",
+            "numberBoxes": true
+          },
+          "notes": "Wie easy kreditkarte gold, mit Visa-Logo.",
+          "sources": [
+            "https://www.easybank.at/easybank/kreditkarten"
           ]
         }
       ]
@@ -199,24 +619,63 @@
             "name": "easybank Visa",
             "base": {
               "colors": [
-                "#141414",
-                "#232323"
+                "#1D1D1D"
               ],
-              "angle": 135
+              "angle": 0
             },
             "shapes": [],
             "finish": "matte",
             "textStyle": "printed",
-            "textColor": "#C9CBCE",
+            "textColor": "#FFFFFF",
             "chip": "silver",
             "contactless": true,
-            "numberPlacement": "back"
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "topRight",
+            "layout": "classic",
+            "bankLogoRef": "asset:logos/easybank neu.svg",
+            "logoTint": "#FFFFFF",
+            "networkTint": "#D4D5D8",
+            "signaturePanel": true,
+            "place": {
+              "front": {
+                "logo": [
+                  44.6,
+                  5.3,
+                  34.8,
+                  7.8
+                ],
+                "chip": [
+                  9.0,
+                  17.8,
+                  11.0,
+                  8.0
+                ],
+                "holder": [
+                  9.1,
+                  45.3
+                ],
+                "holderSize": 3.2,
+                "holderWeight": 500,
+                "hide": [
+                  "network",
+                  "contactless",
+                  "number",
+                  "expiry"
+                ],
+                "holderCase": "mixed",
+                "notchAt": [
+                  "right",
+                  39.0
+                ]
+              }
+            }
           },
-          "notes": "Seit 02/2026: schlichte schwarze Karte aus recyceltem Kunststoff, kein Grün; Visa-Logo silbern auf der Rückseite, easybank-Schriftzug dezent vorn.",
+          "notes": "Schwarz (#1D1D1D), Querformat, Logo weiß oben rechts, Chip links, Name unten links; Visa nur hinten (silbern). Offizielles Vorderseitenbild und Forumsfoto stimmen überein; das Marketingbild mit Logo links und Visa vorn weicht ab und ist nicht umgesetzt. Rückseite nur grob (Forumsfoto: Magnetstreifen, silbernes Visa unten rechts).",
           "sources": [
+            "https://www.urlaubstracker.de/wp-content/uploads/2026/06/easybank_visa_deutschland_kreditkarte_vorderseite_official.jpg",
             "https://vielfliegertreff.de/forum/threads/easybank-visa-kreditkarte.165865/post-4501004",
-            "https://kreditkarte.check24.de/karten/easybank-platinum/",
-            "https://www.urlaubstracker.de/kreditkarte/schwarze"
+            "https://www.easybank.de/kreditkarten"
           ]
         },
         {
@@ -225,31 +684,80 @@
           "kind": "credit",
           "basedOn": "base.matte-black",
           "generation": "current",
-          "confidence": "low",
+          "confidence": "medium",
           "logoPosition": "top-left",
           "design": {
             "id": "bank.easybank-de.platinum",
             "name": "easybank Kreditkarte Platinum",
             "base": {
               "colors": [
-                "#1A1A1C",
-                "#3A3B3F"
+                "#434545"
               ],
-              "angle": 135
+              "angle": 0
             },
             "shapes": [],
             "finish": "matte",
             "textStyle": "printed",
-            "textColor": "#D7D8DA",
+            "textColor": "#9A9B9B",
             "chip": "silver",
             "contactless": true,
-            "numberPlacement": "back"
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "topRight",
+            "layout": "classic",
+            "bankLogoRef": "asset:logos/easybank neu.svg",
+            "logoTint": "#D3D3D3",
+            "networkTint": "#D4D5D8",
+            "metallicLogos": true,
+            "signaturePanel": true,
+            "place": {
+              "front": {
+                "logo": [
+                  44.6,
+                  5.3,
+                  34.8,
+                  7.8
+                ],
+                "chip": [
+                  9.0,
+                  17.8,
+                  11.0,
+                  8.0
+                ],
+                "holder": [
+                  9.1,
+                  45.3
+                ],
+                "holderSize": 3.2,
+                "holderWeight": 500,
+                "hide": [
+                  "network",
+                  "contactless",
+                  "number",
+                  "expiry"
+                ],
+                "texts": [
+                  {
+                    "t": "Platinum",
+                    "x": 68.7,
+                    "y": 14.3,
+                    "size": 2.5,
+                    "weight": 400,
+                    "color": "#C9C9C9"
+                  }
+                ],
+                "holderCase": "mixed",
+                "notchAt": [
+                  "right",
+                  39.0
+                ]
+              }
+            }
           },
-          "notes": "Schwarze Premiumkarte (ehem. Barclays Platinum Double, bis 08/2026 als Doppel mit Mastercard); Gestaltung wie easybank Visa angenommen, leicht aufgehellter Verlauf.",
+          "notes": "Anthrazit (#434545), Logo silbern oben rechts mit Zusatz „Platinum“, Chip links, Name unten links grau. Nur Vorderseitenbild.",
           "sources": [
-            "https://vielfliegertreff.de/forum/threads/easybank-visa-kreditkarte.165865/post-4501004",
-            "https://kreditkarte.check24.de/karten/easybank-platinum/",
-            "https://www.urlaubstracker.de/kreditkarte/schwarze"
+            "https://www.urlaubstracker.de/wp-content/uploads/2026/08/easybank_platinum_card_image_2026.png",
+            "https://www.easybank.de/kreditkarten"
           ]
         },
         {
@@ -258,29 +766,68 @@
           "kind": "credit",
           "basedOn": "base.gloss-black",
           "generation": "previous",
-          "confidence": "low",
+          "confidence": "medium",
           "logoPosition": "top-left",
           "design": {
             "id": "bank.easybank-de.barclays-visa-alt",
             "name": "Barclays Visa (vorheriges Design)",
             "base": {
               "colors": [
-                "#0E0E10",
-                "#2B2C30"
+                "#030303"
               ],
-              "angle": 135
+              "angle": 0
             },
             "shapes": [],
-            "finish": "gloss",
+            "finish": "matte",
             "textStyle": "printed",
             "textColor": "#FFFFFF",
-            "chip": "gold",
+            "chip": "silver",
             "contactless": true,
-            "numberPlacement": "front"
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "bankLogoPosition": "topLeft",
+            "layout": "classic",
+            "bankLogoRef": "asset:logos/barclays.svg",
+            "networkTint": "#FFFFFF",
+            "motif": "asset:logos/barclays motiv visa.svg",
+            "signaturePanel": true,
+            "place": {
+              "front": {
+                "logo": [
+                  4.9,
+                  5.2,
+                  35,
+                  5.9
+                ],
+                "chip": [
+                  10.3,
+                  19.1,
+                  10.3,
+                  7.7
+                ],
+                "contactless": [
+                  27.1,
+                  22.9,
+                  8.3
+                ],
+                "network": [
+                  63.7,
+                  5.1,
+                  18.8,
+                  6.0
+                ],
+                "hide": [
+                  "holder",
+                  "number",
+                  "expiry"
+                ]
+              }
+            }
           },
-          "notes": "Vorgänger bis 2026: schwarze Barclays-Karte mit Adler-Logo; noch im Umlauf bis zum Kartentausch.",
+          "notes": "Schwarz, Barclays-Logo blau oben links, Visa weiß oben rechts, Chip mit Kontaktlos-Symbol, großer Adler als dunkelgraues Wasserzeichen rechts unten. Nur Vorderseitenbild.",
           "sources": [
-            "https://www.urlaubstracker.de/kreditkarte/schwarze"
+            "https://www.urlaubstracker.de/wp-content/uploads/2022/10/Barclays-Visa-horizontal.jpg",
+            "https://commons.wikimedia.org/wiki/File:Barclays-Logo.svg"
           ]
         }
       ]

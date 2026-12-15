@@ -1319,44 +1319,77 @@
           "kind": "debit",
           "basedOn": "base.wave-bottom",
           "generation": "current",
-          "confidence": "low",
+          "confidence": "medium",
           "logoPosition": "top-left",
           "design": {
             "id": "bank.interbank.debito",
             "name": "Tarjeta de Débito Interbank",
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#59D586",
+            "chip": "silver",
+            "contactless": false,
+            "numberPlacement": "none",
+            "bankLogoPosition": "topRight",
             "base": {
               "colors": [
-                "#00A94F",
-                "#05BE50"
+                "#00BF39"
               ],
               "angle": 135
             },
-            "shapes": [
-              {
-                "kind": "wave",
-                "fill": {
-                  "colors": [
-                    "#0A2E6E"
-                  ],
-                  "angle": 0
-                },
-                "position": 0.7,
-                "size": 0.3,
-                "mirror": false,
-                "opacity": 1.0
+            "bankLogoRef": "asset:logos/interbank isotipo.svg",
+            "logoTint": "#0036AA",
+            "networkTint": "#FFFFFF",
+            "place": {
+              "front": {
+                "logo": [
+                  70.4,
+                  4.9,
+                  11.9,
+                  12.1
+                ],
+                "chip": [
+                  9.3,
+                  18.5,
+                  11.2,
+                  8.5
+                ],
+                "network": [
+                  64.2,
+                  41.3,
+                  18.5,
+                  6.1
+                ],
+                "label": [
+                  82.6,
+                  51.0,
+                  2.2
+                ],
+                "hide": [
+                  "holder",
+                  "number",
+                  "expiry"
+                ],
+                "texts": [
+                  {
+                    "t": "Benefit",
+                    "x": 9.2,
+                    "y": 10.6,
+                    "size": 3.9,
+                    "weight": 600,
+                    "color": "#FFFFFF",
+                    "align": "left"
+                  }
+                ]
               }
-            ],
-            "finish": "gloss",
-            "textStyle": "printed",
-            "textColor": "#FFFFFF",
-            "chip": "gold",
-            "contactless": true,
-            "numberPlacement": "front"
+            },
+            "networkLabel": "Débito"
           },
-          "notes": "Interbank-Grün mit dunkelblauer Welle unten; Logo oben links.",
+          "notes": "Interbank Benefit Débito: einfarbig grün (#00BF45), blaues Logoquadrat oben rechts, Chip links, keine Nummer vorn, VISA Débito unten rechts. Schriftzug \"Benefit\" oben links nicht abbildbar.",
           "sources": [
             "https://interbank.pe/tarjetas/tarjetas-credito",
-            "https://comparabien.com.pe/producto/tarjetas-credito/interbank-interbank-visa-oro"
+            "https://interbank.pe/tarjetas/tarjeta-debito/visa-debito-benefit"
           ]
         },
         {
@@ -2730,30 +2763,96 @@
           "kind": "credit",
           "basedOn": "base.gradient-diagonal",
           "generation": "current",
-          "confidence": "low",
+          "confidence": "medium",
           "logoPosition": "top-left",
           "design": {
             "id": "bank.bbva-pe.bfree",
             "name": "Visa Bfree BBVA",
             "base": {
               "colors": [
-                "#1973B8",
-                "#5BBEFF"
+                "#C8C8CB",
+                "#BFBFC3"
               ],
               "angle": 150
             },
             "shapes": [],
             "finish": "matte",
             "textStyle": "printed",
-            "textColor": "#FFFFFF",
+            "textColor": "#0B2A6B",
             "chip": "silver",
             "contactless": true,
-            "numberPlacement": "back"
+            "numberPlacement": "none",
+            "orientation": "portrait",
+            "layout": "classic",
+            "bankLogoPosition": "topLeft",
+            "bankLogoRef": "asset:logos/bbva-pe.svg",
+            "motif": "asset:logos/bbva-pe motiv silver.svg",
+            "signaturePanel": false,
+            "place": {
+              "front": {
+                "logo": [
+                  5.4,
+                  4.3,
+                  19.8,
+                  5.8
+                ],
+                "chip": [
+                  18.6,
+                  64.7,
+                  9,
+                  11.2
+                ],
+                "contactless": [
+                  9.1,
+                  71.6,
+                  6.8
+                ],
+                "network": [
+                  31.3,
+                  75.8,
+                  18.9,
+                  6.3
+                ],
+                "hide": [
+                  "holder",
+                  "number",
+                  "expiry"
+                ],
+                "motif": [
+                  0,
+                  0,
+                  53.98,
+                  85.6
+                ],
+                "texts": [
+                  {
+                    "t": "Bfree",
+                    "x": 50.9,
+                    "y": 9.6,
+                    "size": 5.8,
+                    "weight": 400,
+                    "color": "#2E9BC9",
+                    "align": "right"
+                  }
+                ]
+              },
+              "back": {
+                "hide": [
+                  "expiry",
+                  "cvv",
+                  "number",
+                  "holder",
+                  "signature",
+                  "issuer"
+                ]
+              }
+            },
+            "logoTint": "#0B2A6B",
+            "networkTint": "#14196B"
           },
-          "notes": "Hellblauer Verlauf im BBVA-Aqua-Stil, ohne aufgedruckte Nummer.",
+          "notes": "Hochformat, silbern matt, BBVA-Logo dunkelblau, Bfree hellblau oben rechts, Motiv A mit Querlinie hellblau, Chip/Kontaktlos unten links, Visa dunkelblau unten rechts. Keine Daten aufgedruckt. Rückseite ohne Foto.",
           "sources": [
-            "https://www.bbva.com/es/pe/innovacion/bbva-revoluciona-el-mercado-financiero-peruano-con-las-tarjetas-smart/",
-            "https://www.bbva.pe/personas/productos/tarjetas/credito/nueva-tarjeta-de-credito-smart-sin-contacto.html"
+            "https://www.bbva.com/wp-content/uploads/2022/05/Tarjetas-Smart-BBVA.jpeg"
           ]
         },
         {
@@ -2762,47 +2861,15 @@
           "kind": "credit",
           "basedOn": "base.metal-silver",
           "generation": "current",
-          "confidence": "low",
+          "confidence": "medium",
           "logoPosition": "top-left",
           "design": {
             "id": "bank.bbva-pe.platinum",
             "name": "Tarjeta Platinum BBVA",
             "base": {
               "colors": [
-                "#8C929A",
-                "#CDD1D6"
-              ],
-              "angle": 150
-            },
-            "shapes": [],
-            "finish": "metallic",
-            "textStyle": "printed",
-            "textColor": "#072146",
-            "chip": "silver",
-            "contactless": true,
-            "numberPlacement": "back"
-          },
-          "notes": "Silbergrau, Smart-Karte ohne Nummer vorn.",
-          "sources": [
-            "https://www.bbva.com/es/pe/innovacion/bbva-revoluciona-el-mercado-financiero-peruano-con-las-tarjetas-smart/",
-            "https://www.bbva.pe/personas/productos/tarjetas/credito/nueva-tarjeta-de-credito-smart-sin-contacto.html"
-          ]
-        },
-        {
-          "product": "Visa Signature BBVA (Puntos Vida / LifeMiles)",
-          "network": "visa",
-          "kind": "credit",
-          "basedOn": "base.matte-black",
-          "generation": "current",
-          "confidence": "low",
-          "logoPosition": "top-left",
-          "design": {
-            "id": "bank.bbva-pe.visa-signature",
-            "name": "Visa Signature BBVA (Puntos Vida / LifeMiles)",
-            "base": {
-              "colors": [
-                "#111317",
-                "#24282F"
+                "#7E7F82",
+                "#707174"
               ],
               "angle": 150
             },
@@ -2812,12 +2879,175 @@
             "textColor": "#FFFFFF",
             "chip": "silver",
             "contactless": true,
-            "numberPlacement": "back"
+            "numberPlacement": "none",
+            "orientation": "portrait",
+            "layout": "classic",
+            "bankLogoPosition": "topLeft",
+            "bankLogoRef": "asset:logos/bbva-pe.svg",
+            "motif": "asset:logos/bbva-pe motiv plat.svg",
+            "signaturePanel": false,
+            "place": {
+              "front": {
+                "logo": [
+                  5.4,
+                  4.3,
+                  19.8,
+                  5.8
+                ],
+                "chip": [
+                  18.6,
+                  64.7,
+                  9,
+                  11.2
+                ],
+                "contactless": [
+                  9.1,
+                  71.6,
+                  6.8
+                ],
+                "network": [
+                  33.5,
+                  70,
+                  16,
+                  12
+                ],
+                "hide": [
+                  "holder",
+                  "number",
+                  "expiry"
+                ],
+                "motif": [
+                  0,
+                  0,
+                  53.98,
+                  85.6
+                ],
+                "texts": [
+                  {
+                    "t": "platinum",
+                    "x": 50.9,
+                    "y": 8.8,
+                    "size": 3.9,
+                    "weight": 400,
+                    "color": "#E0E0E2",
+                    "align": "right"
+                  }
+                ]
+              },
+              "back": {
+                "hide": [
+                  "expiry",
+                  "cvv",
+                  "number",
+                  "holder",
+                  "signature",
+                  "issuer"
+                ]
+              }
+            },
+            "logoTint": "#E8E8E8"
           },
-          "notes": "Schwarz matt, BBVA-Logo hell; LifeMiles-Variante mit Partnerlogo.",
+          "notes": "Laut Foto Mastercard (nicht Visa), grau, Label platinum. Rückseite ohne Foto.",
           "sources": [
-            "https://www.bbva.com/es/pe/innovacion/bbva-revoluciona-el-mercado-financiero-peruano-con-las-tarjetas-smart/",
-            "https://www.bbva.pe/personas/productos/tarjetas/credito/nueva-tarjeta-de-credito-smart-sin-contacto.html"
+            "https://www.bbva.com/wp-content/uploads/2022/05/Tarjetas-Smart-BBVA.jpeg"
+          ]
+        },
+        {
+          "product": "Visa Signature BBVA (Puntos Vida / LifeMiles)",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.matte-black",
+          "generation": "current",
+          "confidence": "medium",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bbva-pe.visa-signature",
+            "name": "Visa Signature BBVA (Puntos Vida / LifeMiles)",
+            "base": {
+              "colors": [
+                "#2E2E30",
+                "#1E1E20"
+              ],
+              "angle": 150
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "none",
+            "orientation": "portrait",
+            "layout": "classic",
+            "bankLogoPosition": "topLeft",
+            "bankLogoRef": "asset:logos/bbva-pe.svg",
+            "motif": "asset:logos/bbva-pe motiv dark.svg",
+            "signaturePanel": false,
+            "place": {
+              "front": {
+                "logo": [
+                  5.4,
+                  4.3,
+                  19.8,
+                  5.8
+                ],
+                "chip": [
+                  18.6,
+                  64.7,
+                  9,
+                  11.2
+                ],
+                "contactless": [
+                  9.1,
+                  71.6,
+                  6.8
+                ],
+                "network": [
+                  31.3,
+                  75.8,
+                  18.9,
+                  6.3
+                ],
+                "hide": [
+                  "holder",
+                  "number",
+                  "expiry"
+                ],
+                "motif": [
+                  0,
+                  0,
+                  53.98,
+                  85.6
+                ],
+                "texts": [
+                  {
+                    "t": "Signature",
+                    "x": 50.6,
+                    "y": 84.2,
+                    "size": 1.9,
+                    "weight": 400,
+                    "color": "#F2F2F2",
+                    "align": "right"
+                  }
+                ]
+              },
+              "back": {
+                "hide": [
+                  "expiry",
+                  "cvv",
+                  "number",
+                  "holder",
+                  "signature",
+                  "issuer"
+                ]
+              }
+            },
+            "logoTint": "#F2F2F2",
+            "networkTint": "#F2F2F2"
+          },
+          "notes": "Hochformat, anthrazit-schwarz, Logo weiß, A-Motiv grau, Visa mit Zusatz Signature. Rückseite ohne Foto.",
+          "sources": [
+            "https://www.bbva.com/wp-content/uploads/2022/05/Tarjetas-Smart-BBVA.jpeg"
           ]
         },
         {
@@ -2833,26 +3063,87 @@
             "name": "Visa Infinite BBVA",
             "base": {
               "colors": [
-                "#0A0B0D",
-                "#1C1E22"
+                "#141416",
+                "#0A0A0C"
               ],
               "angle": 150
             },
             "shapes": [],
-            "pattern": {
-              "kind": "brushed",
-              "color": "#FFFFFF",
-              "opacity": 0.05,
-              "scale": 1.0
-            },
             "finish": "metallic",
             "textStyle": "printed",
-            "textColor": "#D8D9DB",
+            "textColor": "#FFFFFF",
             "chip": "silver",
             "contactless": true,
-            "numberPlacement": "back"
+            "numberPlacement": "none",
+            "orientation": "portrait",
+            "layout": "classic",
+            "bankLogoPosition": "topLeft",
+            "bankLogoRef": "asset:logos/bbva-pe.svg",
+            "motif": "asset:logos/bbva-pe motiv dark.svg",
+            "signaturePanel": false,
+            "place": {
+              "front": {
+                "logo": [
+                  5.4,
+                  4.3,
+                  19.8,
+                  5.8
+                ],
+                "chip": [
+                  18.6,
+                  64.7,
+                  9,
+                  11.2
+                ],
+                "contactless": [
+                  9.1,
+                  71.6,
+                  6.8
+                ],
+                "network": [
+                  31.3,
+                  75.8,
+                  18.9,
+                  6.3
+                ],
+                "hide": [
+                  "holder",
+                  "number",
+                  "expiry"
+                ],
+                "motif": [
+                  0,
+                  0,
+                  53.98,
+                  85.6
+                ],
+                "texts": [
+                  {
+                    "t": "Infinite",
+                    "x": 50.9,
+                    "y": 9.6,
+                    "size": 5.8,
+                    "weight": 400,
+                    "color": "#F2F2F2",
+                    "align": "right"
+                  }
+                ]
+              },
+              "back": {
+                "hide": [
+                  "expiry",
+                  "cvv",
+                  "number",
+                  "holder",
+                  "signature",
+                  "issuer"
+                ]
+              }
+            },
+            "logoTint": "#F2F2F2",
+            "networkTint": "#E5E5E8"
           },
-          "notes": "Schwarz mit metallischem Schimmer.",
+          "notes": "Kein Foto; Smart-Familienlayout (Hochformat, A-Motiv) übertragen, Farbe schwarz angenommen.",
           "sources": [
             "https://www.bbva.com/es/pe/innovacion/bbva-revoluciona-el-mercado-financiero-peruano-con-las-tarjetas-smart/",
             "https://www.bbva.pe/personas/productos/tarjetas/credito/nueva-tarjeta-de-credito-smart-sin-contacto.html"
@@ -2864,15 +3155,15 @@
           "kind": "credit",
           "basedOn": "base.matte-black",
           "generation": "current",
-          "confidence": "low",
+          "confidence": "medium",
           "logoPosition": "top-left",
           "design": {
             "id": "bank.bbva-pe.mastercard-black",
             "name": "Mastercard Black BBVA",
             "base": {
               "colors": [
-                "#0E0E10",
-                "#202024"
+                "#141414",
+                "#0A0A0A"
               ],
               "angle": 150
             },
@@ -2882,12 +3173,87 @@
             "textColor": "#FFFFFF",
             "chip": "silver",
             "contactless": true,
-            "numberPlacement": "back"
+            "numberPlacement": "none",
+            "orientation": "portrait",
+            "layout": "classic",
+            "bankLogoPosition": "topLeft",
+            "bankLogoRef": "asset:logos/bbva-pe.svg",
+            "motif": "asset:logos/bbva-pe motiv dark.svg",
+            "signaturePanel": false,
+            "place": {
+              "front": {
+                "logo": [
+                  5.4,
+                  4.3,
+                  19.8,
+                  5.8
+                ],
+                "chip": [
+                  18.6,
+                  64.7,
+                  9,
+                  11.2
+                ],
+                "contactless": [
+                  9.1,
+                  71.6,
+                  6.8
+                ],
+                "network": [
+                  31.5,
+                  67.5,
+                  18,
+                  13
+                ],
+                "hide": [
+                  "holder",
+                  "number",
+                  "expiry"
+                ],
+                "motif": [
+                  0,
+                  0,
+                  53.98,
+                  85.6
+                ],
+                "texts": [
+                  {
+                    "t": "black",
+                    "x": 50.9,
+                    "y": 9.1,
+                    "size": 5.4,
+                    "weight": 400,
+                    "color": "#F2F2F2",
+                    "align": "right"
+                  },
+                  {
+                    "t": "mastercard",
+                    "x": 40.5,
+                    "y": 82.6,
+                    "size": 1.7,
+                    "weight": 400,
+                    "color": "#B4B4B6",
+                    "align": "center"
+                  }
+                ]
+              },
+              "back": {
+                "hide": [
+                  "expiry",
+                  "cvv",
+                  "number",
+                  "holder",
+                  "signature",
+                  "issuer"
+                ]
+              }
+            },
+            "logoTint": "#F2F2F2",
+            "networkTint": "#B4B4B6"
           },
-          "notes": "Schwarz matt.",
+          "notes": "Hochformat, schwarz, Label black, Mastercard grau-metallisch (Abbildung zeigt halbtransparente Kreise mit Schriftzug mastercard). Rückseite ohne Foto.",
           "sources": [
-            "https://www.bbva.com/es/pe/innovacion/bbva-revoluciona-el-mercado-financiero-peruano-con-las-tarjetas-smart/",
-            "https://www.bbva.pe/personas/productos/tarjetas/credito/nueva-tarjeta-de-credito-smart-sin-contacto.html"
+            "https://www.bbva.com/wp-content/uploads/2022/05/Tarjetas-Smart-BBVA.jpeg"
           ]
         },
         {
@@ -2958,6 +3324,113 @@
           "sources": [
             "https://www.bbva.pe/content/dam/public-web/peru/documents/personas/avisos-importantes/Avisos-importantes-banco-set-2025-v3.pdf"
           ]
+        },
+        {
+          "product": "Visa Cuota Fija BBVA",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.gradient-diagonal",
+          "generation": "current",
+          "confidence": "medium",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.bbva-pe.visa-cuota-fija",
+            "name": "Visa Cuota Fija BBVA",
+            "base": {
+              "colors": [
+                "#02528A",
+                "#0A5B92"
+              ],
+              "angle": 150
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "none",
+            "orientation": "portrait",
+            "layout": "classic",
+            "bankLogoPosition": "topLeft",
+            "bankLogoRef": "asset:logos/bbva-pe.svg",
+            "motif": "asset:logos/bbva-pe motiv blue.svg",
+            "signaturePanel": false,
+            "place": {
+              "front": {
+                "logo": [
+                  5.4,
+                  4.3,
+                  19.8,
+                  5.8
+                ],
+                "chip": [
+                  18.6,
+                  64.7,
+                  9,
+                  11.2
+                ],
+                "contactless": [
+                  9.1,
+                  71.6,
+                  6.8
+                ],
+                "network": [
+                  31.3,
+                  75.8,
+                  18.9,
+                  6.3
+                ],
+                "hide": [
+                  "holder",
+                  "number",
+                  "expiry"
+                ],
+                "motif": [
+                  0,
+                  0,
+                  53.98,
+                  85.6
+                ],
+                "texts": [
+                  {
+                    "t": "Cuota",
+                    "x": 50.9,
+                    "y": 8.4,
+                    "size": 4.2,
+                    "weight": 400,
+                    "color": "#5FA8E8",
+                    "align": "right"
+                  },
+                  {
+                    "t": "Fija",
+                    "x": 50.9,
+                    "y": 13.4,
+                    "size": 4.2,
+                    "weight": 400,
+                    "color": "#5FA8E8",
+                    "align": "right"
+                  }
+                ]
+              },
+              "back": {
+                "hide": [
+                  "expiry",
+                  "cvv",
+                  "number",
+                  "holder",
+                  "signature",
+                  "issuer"
+                ]
+              }
+            },
+            "logoTint": "#FFFFFF",
+            "networkTint": "#FFFFFF"
+          },
+          "notes": "Blau, Label Cuota Fija, Visa. Rückseite ohne Foto.",
+          "sources": [
+            "https://www.bbva.com/wp-content/uploads/2022/05/Tarjetas-Smart-BBVA.jpeg"
+          ]
         }
       ]
     },
@@ -2973,31 +3446,91 @@
           "kind": "debit",
           "basedOn": "base.solid-color",
           "generation": "current",
-          "confidence": "low",
+          "confidence": "medium",
           "logoPosition": "top-left",
           "design": {
             "id": "bank.scotiabank-pe.debito",
             "name": "Tarjeta de Débito Visa Scotiabank",
             "base": {
               "colors": [
-                "#EC111A",
-                "#C40E16"
+                "#ED2011"
               ],
               "angle": 135
             },
             "shapes": [],
-            "finish": "gloss",
+            "finish": "matte",
             "textStyle": "printed",
             "textColor": "#FFFFFF",
-            "chip": "gold",
-            "contactless": true,
-            "numberPlacement": "front"
+            "chip": "silver",
+            "contactless": false,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "layout": "classic",
+            "bankLogoRef": "asset:logos/scotiabank-pe.svg",
+            "logoTint": "#FFFFFF",
+            "networkTint": "#FFFFFF",
+            "motif": "asset:logos/scotiabank-pe icon weiss.svg",
+            "place": {
+              "front": {
+                "logo": [
+                  4.2,
+                  38.9,
+                  24.5,
+                  3.9
+                ],
+                "chip": [
+                  27.2,
+                  9.7,
+                  9,
+                  11
+                ],
+                "motif": [
+                  42.6,
+                  3.4,
+                  7.2,
+                  8.1
+                ],
+                "network": [
+                  32.1,
+                  76.2,
+                  18.6,
+                  6.4
+                ],
+                "texts": [
+                  {
+                    "t": "Débito",
+                    "x": 4.2,
+                    "y": 79.6,
+                    "size": 2.2,
+                    "weight": 800,
+                    "color": "#FFFFFF",
+                    "align": "left"
+                  },
+                  {
+                    "t": "COMPRAS",
+                    "x": 4.2,
+                    "y": 82.4,
+                    "size": 2.2,
+                    "weight": 800,
+                    "color": "#FFFFFF",
+                    "align": "left"
+                  }
+                ],
+                "hide": [
+                  "holder",
+                  "number",
+                  "expiry",
+                  "contactless",
+                  "issuer"
+                ],
+                "chipColor": "#E4E4E2"
+              }
+            }
           },
-          "notes": "Scotiabank-Rot, schlicht, weißes Logo oben links.",
+          "notes": "Hochformat, flaches Scotiabank-Rot, S oben rechts, Chip oben Mitte, Wortmarke mittig, „Débito COMPRAS“ und Visa unten, keine Nummer vorn. Rückseite ohne Foto.",
           "sources": [
-            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-signature",
-            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-infinite",
-            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-platinum"
+            "https://www.scotiabank.com.pe/Personas/tarjetas/debito",
+            "https://cdn.aglty.io/scotiabank-peru/imagenes/scotiabank/small/tarjetas/debito/visa/visa-debito-cross-v2.jpg"
           ]
         },
         {
@@ -3006,31 +3539,78 @@
           "kind": "credit",
           "basedOn": "base.metal-silver",
           "generation": "current",
-          "confidence": "low",
+          "confidence": "medium",
           "logoPosition": "top-left",
           "design": {
             "id": "bank.scotiabank-pe.visa-platinum",
             "name": "Visa Platinum Scotiabank",
             "base": {
               "colors": [
-                "#5E6369",
-                "#A9AEB4"
+                "#7C7D7D",
+                "#5A5C5C"
               ],
-              "angle": 135
+              "angle": 120
             },
             "shapes": [],
-            "finish": "metallic",
-            "textStyle": "embossed",
+            "finish": "matte",
+            "textStyle": "printed",
             "textColor": "#FFFFFF",
-            "chip": "gold",
-            "contactless": true,
-            "numberPlacement": "front"
+            "chip": "silver",
+            "contactless": false,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "layout": "classic",
+            "bankLogoRef": "asset:logos/scotiabank-pe.svg",
+            "logoTint": "#FFFFFF",
+            "networkTint": "#FFFFFF",
+            "motif": "asset:logos/scotiabank-pe icon weiss.svg",
+            "place": {
+              "front": {
+                "logo": [
+                  4.7,
+                  5.0,
+                  28,
+                  4.6
+                ],
+                "chip": [
+                  9.15,
+                  17.75,
+                  11,
+                  9
+                ],
+                "motif": [
+                  75.1,
+                  3.6,
+                  7.1,
+                  8.3
+                ],
+                "network": [
+                  63.8,
+                  41.0,
+                  18.8,
+                  6.4
+                ],
+                "hide": [
+                  "holder",
+                  "number",
+                  "expiry",
+                  "contactless",
+                  "issuer",
+                  "logo"
+                ],
+                "label": [
+                  82.6,
+                  50.8,
+                  2.4
+                ]
+              }
+            },
+            "networkLabel": "Platinum"
           },
-          "notes": "Grau-silberner Metallic-Verlauf, rotes Logo.",
+          "notes": "Querformat, grauer Verlauf, nur S oben rechts, Visa mit „Platinum“ unten rechts, keine Nummer vorn. Rückseite ohne Foto.",
           "sources": [
-            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-signature",
-            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-infinite",
-            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-platinum"
+            "https://www.scotiabank.com.pe/Personas/tarjetas/credito",
+            "https://cdn.aglty.io/scotiabank-peru/images/products/2026/tc-visa-platinum.png"
           ]
         },
         {
@@ -3134,37 +3714,66 @@
           "kind": "credit",
           "basedOn": "base.matte-black",
           "generation": "current",
-          "confidence": "low",
+          "confidence": "medium",
           "logoPosition": "top-left",
           "design": {
             "id": "bank.scotiabank-pe.singular-infinite",
             "name": "Singular Visa Infinite Scotiabank",
             "base": {
               "colors": [
-                "#0B0B0C",
-                "#1D1D20"
+                "#BDBAB7",
+                "#A09B97",
+                "#8F8984"
               ],
-              "angle": 135
+              "angle": 215
             },
             "shapes": [],
-            "pattern": {
-              "kind": "brushed",
-              "color": "#FFFFFF",
-              "opacity": 0.05,
-              "scale": 1.0
-            },
-            "finish": "metallic",
+            "finish": "matte",
             "textStyle": "printed",
-            "textColor": "#D4D4D4",
+            "textColor": "#FFFFFF",
             "chip": "silver",
-            "contactless": true,
-            "numberPlacement": "back"
+            "contactless": false,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "layout": "classic",
+            "networkTint": "#FFFFFF",
+            "networkLabel": "Infinite",
+            "motif": "asset:logos/scotiabank-pe motiv singular.svg",
+            "place": {
+              "front": {
+                "chip": [
+                  24.3,
+                  8.4,
+                  9,
+                  11
+                ],
+                "network": [
+                  31.8,
+                  72.4,
+                  18.9,
+                  6.7
+                ],
+                "label": [
+                  51.0,
+                  82.9,
+                  2.9
+                ],
+                "hide": [
+                  "holder",
+                  "number",
+                  "expiry",
+                  "contactless",
+                  "issuer",
+                  "logo"
+                ],
+                "chipColor": "#E4E4E2"
+              }
+            }
           },
-          "notes": "Schwarz metallisch, Premium-Linie Singular.",
+          "notes": "Hochformat, Silbergrau, Schriftzug „Singular by Scotiabank“ als Motiv (aus dem Foto nachgezeichnet), Chip weiß. Rückseite ohne Foto.",
           "sources": [
-            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-signature",
-            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-infinite",
-            "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-platinum"
+            "https://www.scotiabank.com.pe/singular-by-scotiabank/tarjetas",
+            "https://cdn.aglty.io/scotiabank-peru/images/products/2025/credit-card-1-v2.png"
           ]
         },
         {
@@ -3356,6 +3965,353 @@
             "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-infinite",
             "https://comparabien.com.pe/producto/tarjetas-credito/scotiabank-visa-platinum"
           ]
+        },
+        {
+          "product": "Tarjeta de Débito Visa Premium Scotiabank",
+          "network": "visa_debit",
+          "kind": "debit",
+          "basedOn": "base.solid-color",
+          "generation": "current",
+          "confidence": "medium",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.scotiabank-pe.debito-premium",
+            "name": "Tarjeta de Débito Visa Premium Scotiabank",
+            "base": {
+              "colors": [
+                "#4A4A41"
+              ],
+              "angle": 135
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": false,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "layout": "classic",
+            "bankLogoRef": "asset:logos/scotiabank-pe.svg",
+            "logoTint": "#FFFFFF",
+            "networkTint": "#FFFFFF",
+            "motif": "asset:logos/scotiabank-pe icon weiss.svg",
+            "place": {
+              "front": {
+                "logo": [
+                  3.9,
+                  38.9,
+                  24.8,
+                  3.9
+                ],
+                "chip": [
+                  27.0,
+                  9.4,
+                  9,
+                  11
+                ],
+                "motif": [
+                  43.4,
+                  3.4,
+                  6.8,
+                  8.1
+                ],
+                "network": [
+                  31.9,
+                  75.8,
+                  19.1,
+                  6.8
+                ],
+                "texts": [
+                  {
+                    "t": "PREMIUM",
+                    "x": 4.2,
+                    "y": 46.7,
+                    "size": 2.0,
+                    "weight": 800,
+                    "color": "#FFFFFF",
+                    "align": "left",
+                    "ls": 0.05
+                  },
+                  {
+                    "t": "Débito",
+                    "x": 3.9,
+                    "y": 79.6,
+                    "size": 2.2,
+                    "weight": 800,
+                    "color": "#FFFFFF",
+                    "align": "left"
+                  },
+                  {
+                    "t": "COMPRAS",
+                    "x": 3.9,
+                    "y": 82.4,
+                    "size": 2.2,
+                    "weight": 800,
+                    "color": "#FFFFFF",
+                    "align": "left"
+                  }
+                ],
+                "hide": [
+                  "holder",
+                  "number",
+                  "expiry",
+                  "contactless",
+                  "issuer"
+                ],
+                "chipColor": "#E4E4E2"
+              }
+            }
+          },
+          "notes": "Wie Débito, aber graphit-oliv mit „PREMIUM“ unter der Wortmarke. Rückseite ohne Foto.",
+          "sources": [
+            "https://www.scotiabank.com.pe/Personas/tarjetas/debito",
+            "https://cdn.aglty.io/scotiabank-peru/imagenes/scotiabank/small/tarjetas/debito/visa/visa-debito-platinum-cross-v2.jpg"
+          ]
+        },
+        {
+          "product": "Visa Infinite Scotiabank",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.solid-color",
+          "generation": "current",
+          "confidence": "medium",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.scotiabank-pe.visa-infinite",
+            "name": "Visa Infinite Scotiabank",
+            "base": {
+              "colors": [
+                "#231F1F",
+                "#110F0F"
+              ],
+              "angle": 120
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#C9CACB",
+            "chip": "silver",
+            "contactless": false,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "layout": "classic",
+            "bankLogoRef": "asset:logos/scotiabank-pe.svg",
+            "logoTint": "#FFFFFF",
+            "networkTint": "#C9CACB",
+            "motif": "asset:logos/scotiabank-pe icon silber.svg",
+            "place": {
+              "front": {
+                "logo": [
+                  4.7,
+                  5.0,
+                  28,
+                  4.6
+                ],
+                "chip": [
+                  9.15,
+                  17.75,
+                  11,
+                  9
+                ],
+                "motif": [
+                  75.1,
+                  3.6,
+                  7.1,
+                  8.3
+                ],
+                "network": [
+                  63.8,
+                  41.0,
+                  18.8,
+                  6.4
+                ],
+                "hide": [
+                  "holder",
+                  "number",
+                  "expiry",
+                  "contactless",
+                  "issuer",
+                  "logo"
+                ],
+                "label": [
+                  82.6,
+                  50.8,
+                  2.4
+                ]
+              }
+            },
+            "networkLabel": "Infinite",
+            "metallicLogos": true
+          },
+          "notes": "Querformat, Schwarz, S und Visa silbrig, „Infinite“. Rückseite ohne Foto.",
+          "sources": [
+            "https://www.scotiabank.com.pe/Personas/tarjetas/credito",
+            "https://cdn.aglty.io/scotiabank-peru/images/products/2026/tc-visa-infinite-shadow.png"
+          ]
+        },
+        {
+          "product": "Visa Oro Scotiabank",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.solid-color",
+          "generation": "current",
+          "confidence": "medium",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.scotiabank-pe.visa-oro",
+            "name": "Visa Oro Scotiabank",
+            "base": {
+              "colors": [
+                "#F0BB66",
+                "#CE9C44"
+              ],
+              "angle": 120
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": false,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "layout": "classic",
+            "bankLogoRef": "asset:logos/scotiabank-pe.svg",
+            "logoTint": "#FFFFFF",
+            "networkTint": "#FFFFFF",
+            "motif": "asset:logos/scotiabank-pe icon weiss.svg",
+            "place": {
+              "front": {
+                "logo": [
+                  4.7,
+                  5.0,
+                  28,
+                  4.6
+                ],
+                "chip": [
+                  9.15,
+                  17.75,
+                  11,
+                  9
+                ],
+                "motif": [
+                  75.1,
+                  3.6,
+                  7.1,
+                  8.3
+                ],
+                "network": [
+                  63.8,
+                  41.0,
+                  18.8,
+                  6.4
+                ],
+                "hide": [
+                  "holder",
+                  "number",
+                  "expiry",
+                  "contactless",
+                  "issuer"
+                ],
+                "label": [
+                  82.6,
+                  50.8,
+                  2.4
+                ]
+              }
+            },
+            "networkLabel": "Gold"
+          },
+          "notes": "Querformat, Gold, weiße Wortmarke und S, „Gold“. Rückseite ohne Foto.",
+          "sources": [
+            "https://www.scotiabank.com.pe/Personas/tarjetas/credito",
+            "https://cdn.aglty.io/scotiabank-peru/images/products/2026/tc-visa-oro.png"
+          ]
+        },
+        {
+          "product": "Visa Smart Scotiabank",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.solid-color",
+          "generation": "current",
+          "confidence": "medium",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.scotiabank-pe.visa-smart",
+            "name": "Visa Smart Scotiabank",
+            "base": {
+              "colors": [
+                "#0088E2",
+                "#006CC8"
+              ],
+              "angle": 120
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": false,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "layout": "classic",
+            "bankLogoRef": "asset:logos/scotiabank-pe.svg",
+            "logoTint": "#FFFFFF",
+            "networkTint": "#FFFFFF",
+            "motif": "asset:logos/scotiabank-pe icon weiss.svg",
+            "place": {
+              "front": {
+                "logo": [
+                  4.7,
+                  5.0,
+                  28,
+                  4.6
+                ],
+                "chip": [
+                  9.15,
+                  17.75,
+                  11,
+                  9
+                ],
+                "motif": [
+                  75.1,
+                  3.6,
+                  7.1,
+                  8.3
+                ],
+                "network": [
+                  63.8,
+                  44.8,
+                  18.8,
+                  6.2
+                ],
+                "hide": [
+                  "holder",
+                  "number",
+                  "expiry",
+                  "contactless",
+                  "issuer"
+                ],
+                "texts": [
+                  {
+                    "t": "smart",
+                    "x": 5.1,
+                    "y": 42.0,
+                    "size": 4.3,
+                    "weight": 400,
+                    "color": "#FFFFFF",
+                    "align": "left"
+                  }
+                ]
+              }
+            }
+          },
+          "notes": "Querformat, Blau, Wortmarke, S, Schrift „smart“. Rückseite ohne Foto.",
+          "sources": [
+            "https://www.scotiabank.com.pe/Personas/tarjetas/credito",
+            "https://cdn.aglty.io/scotiabank-peru/images/products/2026/tc-visa-smart-shadow.png"
+          ]
         }
       ]
     },
@@ -3389,11 +4345,13 @@
             "textColor": "#FFFFFF",
             "chip": "gold",
             "contactless": true,
-            "numberPlacement": "front"
+            "numberPlacement": "front",
+            "logoTint": "#FFFFFF"
           },
-          "notes": "Karte der Tochter CrediScotia Financiera; als rote Karte angenommen. CrediScotia gehört inzwischen zu Santander Consumer Perú, deshalb unter dieser Bank.",
+          "notes": "Karte der Tochter CrediScotia Financiera; als rote Karte angenommen. CrediScotia gehört inzwischen zu Santander Consumer Perú, deshalb unter dieser Bank. Banklogo „santander-consumer-pe.svg“ nach der gemeinfreien Commons-Datei (ohne „BANK“, Santander-Rot), auf der roten Karte weiß getönt.",
           "sources": [
-            "https://comparabien.com.pe/producto/tarjetas-credito/crediscotia-visa-unica"
+            "https://comparabien.com.pe/producto/tarjetas-credito/crediscotia-visa-unica",
+            "https://commons.wikimedia.org/wiki/File:Santander_Consumer_Bank_M%C3%B6nchengladbach_logo.svg"
           ]
         }
       ]
@@ -3954,44 +4912,90 @@
           "kind": "debit",
           "basedOn": "base.wave-bottom",
           "generation": "current",
-          "confidence": "low",
+          "confidence": "medium",
           "logoPosition": "top-left",
           "design": {
             "id": "bank.bn.multired-debito",
             "name": "Tarjeta Multired Global Débito Visa",
             "base": {
               "colors": [
-                "#D71920",
-                "#B5121B"
+                "#FDFDFD",
+                "#FAFAFA"
               ],
               "angle": 135
             },
-            "shapes": [
-              {
-                "kind": "wave",
-                "fill": {
-                  "colors": [
-                    "#FFFFFF"
-                  ],
-                  "angle": 0
-                },
-                "position": 0.78,
-                "size": 0.22,
-                "mirror": false,
-                "opacity": 0.95
-              }
-            ],
-            "finish": "gloss",
-            "textStyle": "embossed",
-            "textColor": "#FFFFFF",
-            "chip": "gold",
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#3C4650",
+            "chip": "silver",
             "contactless": true,
-            "numberPlacement": "front"
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "layout": "classic",
+            "bankLogoPosition": "topRight",
+            "bankLogoRef": "asset:logos/bn.svg",
+            "motif": "asset:logos/bn motiv multired.svg",
+            "place": {
+              "front": {
+                "logo": [
+                  53.3,
+                  4.2,
+                  27.2,
+                  6.5
+                ],
+                "chip": [
+                  9.6,
+                  21,
+                  11,
+                  9
+                ],
+                "contactless": [
+                  27,
+                  25.5,
+                  6
+                ],
+                "network": [
+                  63.8,
+                  38.6,
+                  19.4,
+                  9
+                ],
+                "number": [
+                  14,
+                  34.2
+                ],
+                "numberSize": 5.5,
+                "numberWidth": 68,
+                "hide": [
+                  "holder",
+                  "expiry"
+                ],
+                "motif": [
+                  0,
+                  0,
+                  85.6,
+                  53.98
+                ],
+                "texts": [
+                  {
+                    "t": "Débito",
+                    "x": 83.2,
+                    "y": 48.2,
+                    "size": 2.0,
+                    "weight": 400,
+                    "color": "#6A93C6",
+                    "align": "right"
+                  }
+                ]
+              },
+              "back": {}
+            },
+            "networkTint": "#2A5FA5"
           },
-          "notes": "Rot mit weißer Welle unten, Multired-Schriftzug; Daten geprägt.",
+          "notes": "Querformat, weiß, BN-Logo oben rechts, Nummer vorn mittig, Visa Débito unten rechts, verstreute Punkte und Randbögen. Chip und Kontaktlos von Daumen verdeckt, Lage angenommen. Rückseite ohne Foto. Altes rotes Design mit Welle war nicht belegt.",
           "sources": [
-            "https://www.bn.com.pe/clientes/banca-internet/formatos/guia-usuario-tarjeta-debito.pdf",
-            "https://www.bn.com.pe/"
+            "https://www.bn.com.pe/clientes/banca-internet/formatos/guia-usuario-tarjeta-debito.pdf (Abbildung S. 1)"
           ]
         },
         {
@@ -4040,45 +5044,70 @@
           "kind": "credit",
           "basedOn": "base.curve-two-tone",
           "generation": "current",
-          "confidence": "low",
+          "confidence": "medium",
           "logoPosition": "top-left",
           "design": {
             "id": "bank.falabella-pe.cmr-visa",
             "name": "CMR Visa",
             "base": {
               "colors": [
-                "#5DAA2F",
-                "#2E8B3A"
+                "#3DA42D",
+                "#3DA42D"
               ],
               "angle": 135
             },
-            "shapes": [
-              {
-                "kind": "curve",
-                "fill": {
-                  "colors": [
-                    "#1F6B2C"
-                  ],
-                  "angle": 0
-                },
-                "position": 0.7,
-                "size": 0.3,
-                "mirror": false,
-                "opacity": 0.8
-              }
-            ],
-            "finish": "gloss",
-            "textStyle": "embossed",
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
             "textColor": "#FFFFFF",
-            "chip": "gold",
+            "chip": "silver",
             "contactless": true,
-            "numberPlacement": "front"
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "layout": "classic",
+            "bankLogoPosition": "topLeft",
+            "bankLogoRef": "asset:logos/falabella-pe.svg",
+            "networkTint": "#FFFFFF",
+            "place": {
+              "front": {
+                "logo": [
+                  3.1,
+                  33.0,
+                  20,
+                  10.85
+                ],
+                "chip": [
+                  27.4,
+                  9.6,
+                  8.2,
+                  10.9
+                ],
+                "contactless": [
+                  45.7,
+                  15.2,
+                  7.2
+                ],
+                "network": [
+                  31.4,
+                  75.4,
+                  19.0,
+                  6.2
+                ],
+                "hide": [
+                  "holder",
+                  "number",
+                  "expiry"
+                ]
+              },
+              "back": {}
+            }
           },
-          "notes": "CMR-Grün mit dunklerer Kurve unten, CMR-Logo oben links.",
+          "notes": "Hochformat, einfarbig grün (#45A13B gemessen), CMR-Logo mit „Banco Falabella“ weiß links mittig, Chip und Kontaktlos oben, Visa weiß unten rechts. Entspricht CMR Visa Básica. Vorlage ist ein schräg gedrehtes 3D-Bild (entzerrt), Rückseite ohne Foto.",
           "sources": [
-            "https://comparabien.com.pe/producto/tarjetas-credito/falabella-cmr-visa",
-            "https://comparabien.com.pe/producto/tarjetas-credito/falabella-cmr-visa-platinum",
-            "https://www.global66.com/blog/como-obtener-una-tarjeta-cmr/"
+            "https://www.bancofalabella.pe/tarjeta-cmr-visa-basica",
+            "https://www.bancofalabella.pe/tarjetas-credito-cmr",
+            "https://www.bancofalabella.pe/cambio-de-categoria-tarjeta-cmr",
+            "https://images.ctfassets.net/jsyhqx93uo07/1V9umrcxcsU6ZHUHrKrORu/d9cb2aa3f076953c748697b21de14a45/cmr_visa_tarjeta_de_credito.webp"
           ]
         },
         {
@@ -4087,31 +5116,81 @@
           "kind": "credit",
           "basedOn": "base.metal-silver",
           "generation": "current",
-          "confidence": "low",
+          "confidence": "medium",
           "logoPosition": "top-left",
           "design": {
             "id": "bank.falabella-pe.cmr-visa-platinum",
             "name": "CMR Visa Platinum",
             "base": {
               "colors": [
-                "#4A4F55",
-                "#8C9197"
+                "#9EACAC",
+                "#9EACAC"
               ],
               "angle": 135
             },
             "shapes": [],
-            "finish": "metallic",
-            "textStyle": "embossed",
+            "finish": "matte",
+            "textStyle": "printed",
             "textColor": "#FFFFFF",
-            "chip": "gold",
+            "chip": "silver",
             "contactless": true,
-            "numberPlacement": "front"
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "layout": "classic",
+            "bankLogoPosition": "topLeft",
+            "bankLogoRef": "asset:logos/falabella-pe.svg",
+            "networkTint": "#FFFFFF",
+            "place": {
+              "front": {
+                "logo": [
+                  3.1,
+                  33.0,
+                  20,
+                  10.85
+                ],
+                "chip": [
+                  27.0,
+                  9.55,
+                  9,
+                  11
+                ],
+                "contactless": [
+                  45.7,
+                  15.2,
+                  7.2
+                ],
+                "network": [
+                  31.4,
+                  72.4,
+                  19.0,
+                  6.2
+                ],
+                "hide": [
+                  "holder",
+                  "number",
+                  "expiry"
+                ],
+                "texts": [
+                  {
+                    "t": "Platinum",
+                    "x": 50.6,
+                    "y": 82.0,
+                    "size": 2.9,
+                    "weight": 400,
+                    "color": "#FFFFFF",
+                    "align": "right"
+                  }
+                ]
+              },
+              "back": {}
+            }
           },
-          "notes": "Dunkelgrau-silbern mit grünem CMR-Logo.",
+          "notes": "Hochformat, einfarbig graugrün (#9EACAC gemessen), sonst wie CMR Visa, Zusatz „Platinum“ unter dem Visa-Logo. Rückseite ohne Foto.",
           "sources": [
-            "https://comparabien.com.pe/producto/tarjetas-credito/falabella-cmr-visa",
-            "https://comparabien.com.pe/producto/tarjetas-credito/falabella-cmr-visa-platinum",
-            "https://www.global66.com/blog/como-obtener-una-tarjeta-cmr/"
+            "https://www.bancofalabella.pe/tarjeta-cmr-visa-basica",
+            "https://www.bancofalabella.pe/tarjetas-credito-cmr",
+            "https://www.bancofalabella.pe/cambio-de-categoria-tarjeta-cmr",
+            "https://images.ctfassets.net/jsyhqx93uo07/2lYv0tNLdpmW8Efnqk84eB/d238d1a10808ef4d891d9ce186b523e4/tarjeta_de_credito_platinum.webp"
           ]
         },
         {
@@ -4120,31 +5199,81 @@
           "kind": "credit",
           "basedOn": "base.gloss-black",
           "generation": "current",
-          "confidence": "low",
+          "confidence": "medium",
           "logoPosition": "top-left",
           "design": {
             "id": "bank.falabella-pe.cmr-visa-signature",
             "name": "CMR Visa Signature",
             "base": {
               "colors": [
-                "#121212",
-                "#2A2A2A"
+                "#000000",
+                "#000000"
               ],
               "angle": 135
             },
             "shapes": [],
-            "finish": "gloss",
+            "finish": "matte",
             "textStyle": "printed",
-            "textColor": "#E0E0E0",
+            "textColor": "#FFFFFF",
             "chip": "silver",
             "contactless": true,
-            "numberPlacement": "front"
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "layout": "classic",
+            "bankLogoPosition": "topLeft",
+            "bankLogoRef": "asset:logos/falabella-pe.svg",
+            "networkTint": "#FFFFFF",
+            "place": {
+              "front": {
+                "logo": [
+                  3.1,
+                  33.0,
+                  20,
+                  10.85
+                ],
+                "chip": [
+                  27.0,
+                  9.55,
+                  9,
+                  11
+                ],
+                "contactless": [
+                  45.7,
+                  15.2,
+                  7.2
+                ],
+                "network": [
+                  31.4,
+                  72.4,
+                  19.0,
+                  6.2
+                ],
+                "hide": [
+                  "holder",
+                  "number",
+                  "expiry"
+                ],
+                "texts": [
+                  {
+                    "t": "Signature",
+                    "x": 50.6,
+                    "y": 82.0,
+                    "size": 2.9,
+                    "weight": 400,
+                    "color": "#FFFFFF",
+                    "align": "right"
+                  }
+                ]
+              },
+              "back": {}
+            }
           },
-          "notes": "Schwarz.",
+          "notes": "Hochformat, schwarz (#030303 gemessen), sonst wie CMR Visa, Zusatz „Signature“. Rückseite ohne Foto.",
           "sources": [
-            "https://comparabien.com.pe/producto/tarjetas-credito/falabella-cmr-visa",
-            "https://comparabien.com.pe/producto/tarjetas-credito/falabella-cmr-visa-platinum",
-            "https://www.global66.com/blog/como-obtener-una-tarjeta-cmr/"
+            "https://www.bancofalabella.pe/tarjeta-cmr-visa-basica",
+            "https://www.bancofalabella.pe/tarjetas-credito-cmr",
+            "https://www.bancofalabella.pe/cambio-de-categoria-tarjeta-cmr",
+            "https://images.ctfassets.net/jsyhqx93uo07/1rJADwUw99JG5xqEiUr28F/553baa41d944a71434529b87f8724010/card-informativa-TCredito_Elite.webp"
           ]
         },
         {
@@ -4160,22 +5289,62 @@
             "name": "CMR Mastercard (Premium/Elite, vorheriges Design)",
             "base": {
               "colors": [
-                "#2E8B3A",
-                "#1F2A24"
+                "#7E9A5C",
+                "#68903A",
+                "#46622B"
               ],
               "angle": 135
             },
             "shapes": [],
-            "finish": "gloss",
+            "finish": "matte",
             "textStyle": "embossed",
-            "textColor": "#FFFFFF",
-            "chip": "gold",
-            "contactless": true,
-            "numberPlacement": "front"
+            "textColor": "#E8EFD9",
+            "chip": "silver",
+            "contactless": false,
+            "numberPlacement": "front",
+            "orientation": "landscape",
+            "layout": "classic",
+            "bankLogoPosition": "topLeft",
+            "bankLogoRef": "asset:logos/falabella-pe.svg",
+            "place": {
+              "front": {
+                "logo": [
+                  4.7,
+                  3.4,
+                  25,
+                  13.6
+                ],
+                "chip": [
+                  4.8,
+                  19.8,
+                  10.3,
+                  7.0
+                ],
+                "number": [
+                  2.4,
+                  33.6
+                ],
+                "numberSize": 5.2,
+                "numberWidth": 69,
+                "holder": [
+                  3.8,
+                  47.9
+                ],
+                "holderSize": 2.9,
+                "expiry": [
+                  41.8,
+                  35.5,
+                  42
+                ],
+                "hide": []
+              },
+              "back": {}
+            }
           },
-          "notes": "2019 eingeführte Mastercard-Linie, Status unklar; selten.",
+          "notes": "Mastercard-Linie 2019 (Contactless/Premium/Elite, Querformat mit „f.“). Nur ein winziges Sammelbild, Farbe und Lage vom Vorgängerdesign übernommen. In der aktuellen Peru-Linie gibt es nur Visa.",
           "sources": [
-            "https://infomercado.pe/falabella-ofrecera-tarjetas-de-credito-con-mastercard/"
+            "https://infomercado.pe/falabella-ofrecera-tarjetas-de-credito-con-mastercard/",
+            "https://d31dn7nfpuwjnm.cloudfront.net/images/valoraciones/0040/4984/Que_tarjeta_CMR_Falabella_Per%C3%BA_me_conviene_col.jpg"
           ]
         },
         {
@@ -4267,29 +5436,70 @@
           "kind": "credit",
           "basedOn": "base.gradient-diagonal",
           "generation": "current",
-          "confidence": "low",
+          "confidence": "medium",
           "logoPosition": "top-left",
           "design": {
             "id": "bank.ripley-pe.mastercard",
             "name": "Tarjeta Ripley Mastercard",
             "base": {
               "colors": [
-                "#4B1E78",
-                "#7B3FA6"
+                "#3C3D3D",
+                "#3C3D3D",
+                "#3D3E3E",
+                "#414242",
+                "#525454",
+                "#666969"
               ],
-              "angle": 135
+              "angle": 90
             },
             "shapes": [],
-            "finish": "gloss",
-            "textStyle": "embossed",
+            "finish": "matte",
+            "textStyle": "printed",
             "textColor": "#FFFFFF",
-            "chip": "gold",
-            "contactless": true,
-            "numberPlacement": "front"
+            "chip": "none",
+            "contactless": false,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "layout": "classic",
+            "bankLogoPosition": "topRight",
+            "bankLogoRef": "asset:logos/ripley-pe.svg",
+            "motif": "asset:logos/ripley-pe motiv grau.svg",
+            "place": {
+              "front": {
+                "logo": [
+                  50.4,
+                  6.6,
+                  29.2,
+                  6.65
+                ],
+                "network": [
+                  62.8,
+                  41.0,
+                  15.4,
+                  9.6
+                ],
+                "hide": [
+                  "holder",
+                  "number",
+                  "expiry",
+                  "chip",
+                  "contactless"
+                ],
+                "motif": [
+                  0,
+                  0,
+                  85.6,
+                  53.98
+                ]
+              },
+              "back": {}
+            }
           },
-          "notes": "Ripley-Violett im Diagonalverlauf; Personalisierung möglich.",
+          "notes": "Querformat, graues Verlaufsfeld, großes „R“ links angeschnitten (hellgrau #9FA0A0), Logo „banco ripley“ weiß oben rechts mit Farbstreifen, Mastercard unten rechts, Randstreifen rechts (rot/gelb/violett). Werbebild ohne Chip und ohne Nummer, daher beides ausgeblendet. Gilt für Silver und Basic.",
           "sources": [
-            "https://www.peru-retail.com/banco-ripley-y-mastercard-permitiran-personalizar-las-tarjetas-de-credito/"
+            "https://www.bancoripley.com.pe/tarjetas/tarjetas.html",
+            "https://www.bancoripley.com.pe/tarjetas/tarjeta-de-debito-ripley.html",
+            "https://www.bancoripley.com.pe/img/tarjeta-mastercard.png"
           ]
         },
         {
@@ -4353,6 +5563,147 @@
           "notes": "Schwarz mit leichtem Violettstich.",
           "sources": [
             "https://www.peru-retail.com/banco-ripley-y-mastercard-permitiran-personalizar-las-tarjetas-de-credito/"
+          ]
+        },
+        {
+          "product": "Tarjeta Ripley Premium Mastercard",
+          "network": "mastercard",
+          "kind": "credit",
+          "basedOn": "base.solid-color",
+          "generation": "current",
+          "confidence": "medium",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.ripley-pe.premium-mastercard",
+            "name": "Tarjeta Ripley Premium Mastercard",
+            "base": {
+              "colors": [
+                "#0A0A09",
+                "#0A0A09"
+              ],
+              "angle": 90
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "none",
+            "contactless": false,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "layout": "classic",
+            "bankLogoPosition": "topRight",
+            "bankLogoRef": "asset:logos/ripley-pe.svg",
+            "motif": "asset:logos/ripley-pe motiv premium.svg",
+            "place": {
+              "front": {
+                "logo": [
+                  58.2,
+                  4.4,
+                  25.0,
+                  5.7
+                ],
+                "network": [
+                  65.2,
+                  40.0,
+                  18.7,
+                  11.9
+                ],
+                "hide": [
+                  "holder",
+                  "number",
+                  "expiry",
+                  "chip",
+                  "contactless"
+                ],
+                "motif": [
+                  0,
+                  0,
+                  85.6,
+                  53.98
+                ]
+              },
+              "back": {}
+            },
+            "logoTint": "#FFFFFF"
+          },
+          "notes": "Querformat, schwarz mit goldener R-Schwungform links (aus dem Foto nachgezeichnet, Verlauf), Logo weiß oben rechts, großes Mastercard-Zeichen unten rechts. Werbebild ohne Chip und Nummer.",
+          "sources": [
+            "https://www.bancoripley.com.pe/tarjetas/tarjetas.html",
+            "https://www.bancoripley.com.pe/tarjetas/tarjeta-de-debito-ripley.html",
+            "https://www.bancoripley.com.pe/img/tarjeta/tr-premium.png"
+          ]
+        },
+        {
+          "product": "Tarjeta de Débito Ripley",
+          "network": "mastercard",
+          "kind": "debit",
+          "basedOn": "base.gradient-diagonal",
+          "generation": "current",
+          "confidence": "medium",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.ripley-pe.debito",
+            "name": "Tarjeta de Débito Ripley",
+            "base": {
+              "colors": [
+                "#4B0265",
+                "#4B0265",
+                "#4B0265",
+                "#4E0769",
+                "#5E1A72",
+                "#703484"
+              ],
+              "angle": 90
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "none",
+            "contactless": false,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "layout": "classic",
+            "bankLogoPosition": "topRight",
+            "bankLogoRef": "asset:logos/ripley-pe.svg",
+            "motif": "asset:logos/ripley-pe motiv debito.svg",
+            "place": {
+              "front": {
+                "logo": [
+                  51.6,
+                  6.4,
+                  28.0,
+                  6.6
+                ],
+                "network": [
+                  64.1,
+                  40.9,
+                  15.5,
+                  9.7
+                ],
+                "hide": [
+                  "holder",
+                  "number",
+                  "expiry",
+                  "chip",
+                  "contactless"
+                ],
+                "motif": [
+                  0,
+                  0,
+                  85.6,
+                  53.98
+                ]
+              },
+              "back": {}
+            }
+          },
+          "notes": "Querformat, violetter Verlauf, großes „R“ hell-violett (#A086A8), Logo weiß oben rechts, Mastercard unten rechts, schmaler Randstreifen rechts (Bild dort angeschnitten). Werbebild ohne Chip und Nummer.",
+          "sources": [
+            "https://www.bancoripley.com.pe/tarjetas/tarjetas.html",
+            "https://www.bancoripley.com.pe/tarjetas/tarjeta-de-debito-ripley.html",
+            "https://www.bancoripley.com.pe/img/tr-debito.png"
           ]
         }
       ]
@@ -4494,12 +5845,176 @@
             "textColor": "#FFFFFF",
             "chip": "gold",
             "contactless": true,
-            "numberPlacement": "front"
+            "numberPlacement": "front",
+            "bankLogoRef": "asset:logos/oh-pe alt.svg"
           },
-          "notes": "Variante ohne Membresía; als dunkle Karte mit orangefarbenem Kreis angenommen.",
+          "notes": "Unbelegt: kein Foto einer „Ceroh!“-Karte gefunden; Sip führt heute „Tarjeta Cero“ ohne eigenes Kartenbild. Entwurf unverändert.",
           "sources": [
             "https://comparabien.com.pe/producto/tarjetas-credito/uno-tarjeta-oh",
             "https://comparabien.com.pe/producto/tarjetas-credito/tarjeta-oh-preaprobada"
+          ]
+        },
+        {
+          "product": "Tarjeta Sip Crédito (ehem. Tarjeta Oh!)",
+          "network": "visa",
+          "kind": "credit",
+          "basedOn": "base.solid-color",
+          "generation": "current",
+          "confidence": "medium",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.oh-pe.sip-credito",
+            "name": "Tarjeta Sip Crédito (Visa)",
+            "base": {
+              "colors": [
+                "#000000",
+                "#000000"
+              ],
+              "angle": 90
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": true,
+            "numberPlacement": "back",
+            "orientation": "portrait",
+            "layout": "classic",
+            "bankLogoPosition": "topLeft",
+            "motif": "asset:logos/oh-pe motiv credito.svg",
+            "networkTint": "#FFFFFF",
+            "place": {
+              "front": {
+                "network": [
+                  29.1,
+                  8.4,
+                  17.8,
+                  6.0
+                ],
+                "contactless": [
+                  42.6,
+                  72.0,
+                  11.5
+                ],
+                "texts": [
+                  {
+                    "t": "crédito",
+                    "x": 3.6,
+                    "y": 13.9,
+                    "size": 3.3,
+                    "weight": 700,
+                    "color": "#FFFFFF",
+                    "align": "left"
+                  }
+                ],
+                "hide": [
+                  "logo",
+                  "chip",
+                  "holder",
+                  "number",
+                  "expiry"
+                ],
+                "motif": [
+                  0,
+                  0,
+                  53.98,
+                  85.6
+                ]
+              },
+              "back": {}
+            }
+          },
+          "notes": "Seit 2026 heißt die Tarjeta Oh! „Sip“. Hochformat, schwarz, „sip“-Wortmarke weiß um 90 Grad gedreht mit blauem Punkt, „crédito“ oben links, Visa weiß oben rechts, Kontaktlos-Symbol unten rechts. Chip im Werbebild nicht sichtbar, daher ausgeblendet.",
+          "sources": [
+            "https://sip.pe/productos/tarjeta-de-credito",
+            "https://sip.pe/productos/tarjeta-debito",
+            "https://cms.sip.pe/wp-content/uploads/2026/01/credito-sip.png",
+            "https://cms.sip.pe/wp-content/uploads/2026/02/Group-17724.png",
+            "https://www.global66.com/blog/tarjeta-oh-ahora-es-sip/"
+          ]
+        },
+        {
+          "product": "Tarjeta Sip Débito (ehem. oh!pay)",
+          "network": "visa",
+          "kind": "debit",
+          "basedOn": "base.solid-color",
+          "generation": "current",
+          "confidence": "medium",
+          "logoPosition": "top-left",
+          "design": {
+            "id": "bank.oh-pe.sip-debito",
+            "name": "Tarjeta Sip Débito (Visa)",
+            "base": {
+              "colors": [
+                "#00B1FF",
+                "#00B1FF"
+              ],
+              "angle": 90
+            },
+            "shapes": [],
+            "finish": "matte",
+            "textStyle": "printed",
+            "textColor": "#FFFFFF",
+            "chip": "silver",
+            "contactless": false,
+            "numberPlacement": "back",
+            "orientation": "landscape",
+            "layout": "classic",
+            "bankLogoPosition": "topRight",
+            "bankLogoRef": "asset:logos/oh-pe.svg",
+            "motif": "asset:logos/oh-pe motiv debito.svg",
+            "place": {
+              "front": {
+                "logo": [
+                  32.4,
+                  18.6,
+                  49.3,
+                  32.9
+                ],
+                "chip": [
+                  9.0,
+                  19.3,
+                  10.9,
+                  7.9
+                ],
+                "chipColor": "#B4B4B4",
+                "texts": [
+                  {
+                    "t": "Débito",
+                    "x": 7.5,
+                    "y": 13.9,
+                    "size": 3.2,
+                    "weight": 700,
+                    "color": "#1D1D1B",
+                    "align": "left",
+                    "rotate": -90
+                  }
+                ],
+                "hide": [
+                  "network",
+                  "contactless",
+                  "holder",
+                  "number",
+                  "expiry"
+                ],
+                "motif": [
+                  0,
+                  0,
+                  85.6,
+                  53.98
+                ]
+              },
+              "back": {}
+            }
+          },
+          "notes": "Querformat, hellblau #00B1FF, große weiße „sip“-Wortmarke mit schwarzem Punkt rechts, Visa dunkel gedreht links unten, „Débito“ gedreht oben links, grauer Chip links.",
+          "sources": [
+            "https://sip.pe/productos/tarjeta-de-credito",
+            "https://sip.pe/productos/tarjeta-debito",
+            "https://cms.sip.pe/wp-content/uploads/2026/01/credito-sip.png",
+            "https://cms.sip.pe/wp-content/uploads/2026/02/Group-17724.png",
+            "https://www.global66.com/blog/tarjeta-oh-ahora-es-sip/"
           ]
         }
       ]
