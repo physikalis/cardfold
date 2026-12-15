@@ -111,6 +111,18 @@ pub mod mrz {
         [l1, l2, name_line(d.surname, d.given, 30)]
     }
 
+    /// Ausweis im Format TD2 (2 × 36 Zeichen), z. B. ältere Aufenthaltstitel und Visa.
+    pub fn td2(d: &Td1) -> [String; 2] {
+        let l1 = pad(&ident(if d.kind.is_empty() { "I" } else { d.kind }), 2) + &code(d.state) + &name_line(d.surname, d.given, 31);
+        let nr = pad(&ident(d.number), 9);
+        let (geb, ab) = (yymmdd(d.birth), yymmdd(d.expiry));
+        let opt = pad(&ident(d.opt1), 7);
+        let nat = code(if d.nationality.trim().is_empty() { d.state } else { d.nationality });
+        let comp = format!("{nr}{}{geb}{}{ab}{}{opt}", check(&nr), check(&geb), check(&ab));
+        let l2 = format!("{nr}{}{nat}{geb}{}{}{ab}{}{opt}{}", check(&nr), check(&geb), sex(d.sex), check(&ab), check(&comp));
+        [l1, l2]
+    }
+
     /// Prüft gelesene Zeilen: (Nummer, Geburt, Ablauf, Gesamt) – None, wenn das Format unbekannt ist.
     pub fn verify(lines: &[&str]) -> Option<[bool; 4]> {
         let ok = |s: &str, c: char| check(s) == c;
@@ -120,6 +132,11 @@ pub mod mrz {
             let l = lines[1];
             let comp = sub(l, 0, 10) + &sub(l, 13, 20) + &sub(l, 21, 43);
             return Some([ok(&sub(l, 0, 9), ch(l, 9)), ok(&sub(l, 13, 19), ch(l, 19)), ok(&sub(l, 21, 27), ch(l, 27)), ok(&comp, ch(l, 43))]);
+        }
+        if lines.len() == 2 && lines[1].chars().count() == 36 {
+            let l = lines[1];
+            let comp = sub(l, 0, 10) + &sub(l, 13, 20) + &sub(l, 21, 35);
+            return Some([ok(&sub(l, 0, 9), ch(l, 9)), ok(&sub(l, 13, 19), ch(l, 19)), ok(&sub(l, 21, 27), ch(l, 27)), ok(&comp, ch(l, 35))]);
         }
         if lines.len() == 3 && lines[0].chars().count() == 30 {
             let (a, b) = (lines[0], lines[1]);
@@ -163,6 +180,15 @@ pub mod mrz {
             let r = td1(&Td1 { kind: "ID", state: "D", number: "T22000129", birth: "12081964", sex: "", expiry: "311020",
                                nationality: "D", surname: "Mustermann", given: "Erika", opt1: "", opt2: "" });
             assert_eq!(r, ["IDD<<T220001293<<<<<<<<<<<<<<<", "6408125<2010315D<<<<<<<<<<<<<4", "MUSTERMANN<<ERIKA<<<<<<<<<<<<<"]);
+        }
+
+        #[test]
+        fn td2_pruefziffern() {
+            let r = td2(&Td1 { kind: "I", state: "UTO", number: "D23145890", birth: "12.08.1974", sex: "M", expiry: "15.04.2012",
+                               nationality: "UTO", surname: "Eriksson", given: "Anna Maria", opt1: "", opt2: "" });
+            assert_eq!(r[0], "I<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<");
+            assert_eq!(r[1], "D231458907UTO7408122M1204159<<<<<<<6");
+            assert_eq!(verify(&[&r[0], &r[1]]), Some([true; 4]));
         }
 
         #[test]
@@ -403,25 +429,39 @@ pub fn doc_kind(type_id: &str, doc_type: Option<&str>) -> Option<DocKind> {
     }
 }
 
-/// MRZ eines Dokuments aus seinen Feldern (leer bei Führerschein).
+/// MRZ eines Dokuments aus seinen Feldern; das Format (TD1/TD2/TD3/keins) kommt aus der passenden Vorlage.
 pub fn mrz_lines(kind: DocKind, v: &Values) -> Vec<String> {
+    let c = country(&v.any(&["Issuing State", "Nationality"]));
+    match crate::vorlagen::passend(c.code, kind) {
+        Some(t) => mrz_lines_fmt(&t.mrz, kind, v),
+        None => mrz_lines_fmt(default_mrz(kind), kind, v),
+    }
+}
+
+/// MRZ-Format ohne Vorlage: Pass TD3, Ausweis und Aufenthaltstitel TD1, Führerschein keine.
+pub fn default_mrz(kind: DocKind) -> &'static str {
+    match kind { DocKind::Passport => "TD3", DocKind::IdCard | DocKind::Residence => "TD1", DocKind::Driving => "keins" }
+}
+
+/// MRZ in einem bestimmten Format.
+pub(crate) fn mrz_lines_fmt(fmt: &str, kind: DocKind, v: &Values) -> Vec<String> {
     let (sn, gn) = v.names();
     let state = v.any(&["Issuing State", "Nationality"]);
     let c = country(&state);
     let state_code = if c.code.is_empty() { mrz::translit(&state) } else { c.code.to_string() };
     let nat = { let n = v.s("Nationality"); let k = country(&n); if !k.code.is_empty() { k.code.to_string() } else if n.chars().count() <= 3 { n } else { state_code.clone() } };
     let mtype = v.s("MRZ Type");
-    match kind {
-        DocKind::Passport => mrz::td3(&mrz::Td3 { kind: if mtype.is_empty() { "P" } else { &mtype }, state: &state_code, surname: &sn, given: &gn,
+    let default = match (kind, state_code.as_str()) { (DocKind::Passport, _) => "P", (DocKind::Residence, _) => "AR", (_, "USA") => "C", (_, "D") => "ID", _ => "I" };
+    let kind_s = if mtype.is_empty() { default } else { &mtype };
+    let td1 = mrz::Td1 { kind: kind_s, state: &state_code, number: &v.s("Document Number"), birth: &v.s("Date of Birth"), sex: &v.s("Sex"),
+        expiry: &v.s("Expiry Date"), nationality: &nat, surname: &sn, given: &gn, opt1: &v.s("Personal Number"), opt2: "" };
+    match fmt {
+        "TD3" => mrz::td3(&mrz::Td3 { kind: kind_s, state: &state_code, surname: &sn, given: &gn,
             number: &v.s("Document Number"), nationality: &nat, birth: &v.s("Date of Birth"), sex: &v.s("Sex"), expiry: &v.s("Expiry Date"),
             personal: &v.s("Personal Number") }).to_vec(),
-        DocKind::IdCard | DocKind::Residence => {
-            let default = match (kind, state_code.as_str()) { (DocKind::Residence, _) => "AR", (_, "USA") => "C", (_, "D") => "ID", _ => "I" };
-            mrz::td1(&mrz::Td1 { kind: if mtype.is_empty() { default } else { &mtype }, state: &state_code, number: &v.s("Document Number"),
-                birth: &v.s("Date of Birth"), sex: &v.s("Sex"), expiry: &v.s("Expiry Date"), nationality: &nat, surname: &sn, given: &gn,
-                opt1: &v.s("Personal Number"), opt2: "" }).to_vec()
-        }
-        DocKind::Driving => vec![],
+        "TD1" => mrz::td1(&td1).to_vec(),
+        "TD2" => mrz::td2(&td1).to_vec(),
+        _ => vec![],
     }
 }
 
@@ -463,21 +503,21 @@ pub const CARD_W: f64 = 85.6;
 pub const CARD_H: f64 = 53.98;
 
 fn esc(s: &str) -> String { s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;") }
-fn hex(c: u32) -> String { format!("#{:06x}", c & 0xFFFFFF) }
+pub(crate) fn hex(c: u32) -> String { format!("#{:06x}", c & 0xFFFFFF) }
 
-struct Doc { w: f64, h: f64, defs: String, body: String, n: u32, pad_x: f64 }
+pub(crate) struct Doc { w: f64, h: f64, defs: String, pub(crate) body: String, n: u32, pub(crate) pad_x: f64 }
 
 impl Doc {
-    fn new(w: f64, h: f64) -> Self { Doc { w, h, defs: String::new(), body: String::new(), n: 0, pad_x: 0.0 } }
+    pub(crate) fn new(w: f64, h: f64) -> Self { Doc { w, h, defs: String::new(), body: String::new(), n: 0, pad_x: 0.0 } }
     fn id(&mut self) -> String { self.n += 1; format!("d{}", self.n) }
-    fn finish(self) -> String {
+    pub(crate) fn finish(self) -> String {
         let r = 3.18 * self.w / CARD_W;
         // Passdatenseite 125 × 88 mm: seitlich durchsichtiger Rand, damit das Bild Kartenformat behält.
         let (vx, vw) = (-self.pad_x, self.w + 2.0 * self.pad_x);
         format!("<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"{vw:.2}\" height=\"{h}\" viewBox=\"{vx:.2} 0 {vw:.2} {h}\"><defs><clipPath id=\"c\"><rect width=\"{w}\" height=\"{h}\" rx=\"{r:.2}\"/></clipPath>{}</defs><g clip-path=\"url(#c)\">{}</g></svg>",
             self.defs, self.body, w = self.w, h = self.h)
     }
-    fn gradient(&mut self, colors: &[u32], angle: f64) -> String {
+    pub(crate) fn gradient(&mut self, colors: &[u32], angle: f64) -> String {
         let id = self.id();
         let a = angle.to_radians();
         let (x, y) = (a.cos() * 0.5, a.sin() * 0.5);
@@ -487,20 +527,20 @@ impl Doc {
         self.defs.push_str("</linearGradient>");
         format!("url(#{id})")
     }
-    fn rect(&mut self, x: f64, y: f64, w: f64, h: f64, fill: &str, extra: &str) {
+    pub(crate) fn rect(&mut self, x: f64, y: f64, w: f64, h: f64, fill: &str, extra: &str) {
         let _ = write!(self.body, "<rect x=\"{x:.2}\" y=\"{y:.2}\" width=\"{w:.2}\" height=\"{h:.2}\" fill=\"{fill}\" {extra}/>");
     }
-    fn text(&mut self, x: f64, y: f64, size: f64, weight: u32, color: &str, s: &str, extra: &str) {
+    pub(crate) fn text(&mut self, x: f64, y: f64, size: f64, weight: u32, color: &str, s: &str, extra: &str) {
         if s.is_empty() { return; }
         let fam = if extra.contains("font-family") { "" } else { "font-family=\"Manrope\" " };
         let _ = write!(self.body, "<text x=\"{x:.2}\" y=\"{y:.2}\" {fam}font-size=\"{size:.2}\" font-weight=\"{weight}\" fill=\"{color}\" {extra}>{}</text>", esc(s));
     }
     /// Einfarbige Zeile, auf feste Breite gezogen (für MRZ und lange Werte).
-    fn mono(&mut self, x: f64, y: f64, size: f64, width: f64, color: &str, s: &str) {
+    pub(crate) fn mono(&mut self, x: f64, y: f64, size: f64, width: f64, color: &str, s: &str) {
         let _ = write!(self.body, "<text x=\"{x:.2}\" y=\"{y:.2}\" font-family=\"DejaVu Sans Mono\" font-size=\"{size:.2}\" fill=\"{color}\" textLength=\"{width:.2}\" lengthAdjust=\"spacingAndGlyphs\">{}</text>", esc(s));
     }
     /// Feine Linien und Kreise als Hintergrund (eigene Gestaltung, keine Nachbildung echter Sicherheitsmuster).
-    fn guilloche(&mut self, ink: u32, cx: f64, cy: f64) {
+    pub(crate) fn guilloche(&mut self, ink: u32, cx: f64, cy: f64) {
         let c = hex(ink);
         let _ = write!(self.body, "<g fill=\"none\" stroke=\"{c}\" stroke-width=\"0.09\" opacity=\"0.16\">");
         for i in 1..=18 { let _ = write!(self.body, "<circle cx=\"{cx:.1}\" cy=\"{cy:.1}\" r=\"{:.2}\"/>", i as f64 * 2.6); }
@@ -517,7 +557,7 @@ impl Doc {
         }
         self.body.push_str("</g>");
     }
-    fn photo(&mut self, x: f64, y: f64, w: f64, h: f64, photo: Option<&str>) {
+    pub(crate) fn photo(&mut self, x: f64, y: f64, w: f64, h: f64, photo: Option<&str>) {
         let id = self.id();
         let _ = write!(self.defs, "<clipPath id=\"{id}\"><rect x=\"{x:.2}\" y=\"{y:.2}\" width=\"{w:.2}\" height=\"{h:.2}\" rx=\"0.6\"/></clipPath>");
         match photo {
@@ -566,21 +606,13 @@ const PASS_H: f64 = 88.0;
 const PASS_PAD: f64 = (PASS_H * 1.5858 - PASS_W) / 2.0;
 
 /// Datenseite des Reisepasses; `cover` zeigt stattdessen den Umschlag (diskrete Ansicht).
-fn passport(v: &Values, photo: Option<&str>, cover: bool) -> String {
+fn passport_alt(v: &Values, photo: Option<&str>, cover: bool) -> String {
     let c = country(&v.any(&["Issuing State", "Nationality"]));
     let mut d = Doc::new(PASS_W, PASS_H);
     if cover {
-        let bg = d.gradient(&[c.cover, darker(c.cover, 0.75)], 120.0);
-        d.rect(0.0, 0.0, PASS_W, PASS_H, &bg, "");
-        let ink = hex(c.cover_ink);
         let state = if c.state.is_empty() { v.s("Issuing State").to_uppercase() } else { c.state.to_string() };
-        d.text(PASS_W / 2.0, 16.0, 4.2, 700, &ink, &state, "text-anchor=\"middle\" letter-spacing=\"0.4\"");
-        let _ = write!(d.body, "<circle cx=\"{:.1}\" cy=\"{:.1}\" r=\"13\" fill=\"none\" stroke=\"{ink}\" stroke-width=\"0.8\"/><circle cx=\"{:.1}\" cy=\"{:.1}\" r=\"10.5\" fill=\"none\" stroke=\"{ink}\" stroke-width=\"0.35\"/>",
-            PASS_W / 2.0, 43.0, PASS_W / 2.0, 43.0);
         let title = titles(DocKind::Passport, &c).split(" · ").next().unwrap_or("PASSPORT");
-        d.text(PASS_W / 2.0, 70.0, 5.2, 700, &ink, title, "text-anchor=\"middle\" letter-spacing=\"0.8\"");
-        // Biometrie-Zeichen (Chip im Pass)
-        let _ = write!(d.body, "<g fill=\"none\" stroke=\"{ink}\" stroke-width=\"0.6\" transform=\"translate({:.1} 75)\"><rect x=\"-4\" y=\"0\" width=\"8\" height=\"5\" rx=\"0.4\"/><circle cx=\"0\" cy=\"2.5\" r=\"1.6\"/><line x1=\"-4\" y1=\"2.5\" x2=\"-1.6\" y2=\"2.5\"/><line x1=\"1.6\" y1=\"2.5\" x2=\"4\" y2=\"2.5\"/></g>", PASS_W / 2.0);
+        cover_page(&mut d, c.cover, c.cover_ink, &state, title);
         d.pad_x = PASS_PAD;
         return d.finish();
     }
@@ -616,14 +648,90 @@ fn passport(v: &Values, photo: Option<&str>, cover: bool) -> String {
     d.finish()
 }
 
+/// Passumschlag (diskrete Kachel): Staat oben, Kreis, Titel, Biometrie-Zeichen; Maße für die Seite d.w × d.h.
+pub(crate) fn cover_page(d: &mut Doc, cover: u32, cover_ink: u32, state: &str, title: &str) {
+    let (w, h) = (d.w, d.h);
+    let bg = d.gradient(&[cover, darker(cover, 0.75)], 120.0);
+    d.rect(0.0, 0.0, w, h, &bg, "");
+    let ink = hex(cover_ink);
+    let s = h / PASS_H;
+    let fs = |x: f64| format!("{:.2}", x * s);
+    d.text(w / 2.0, 16.0 * s, 4.2 * s, 700, &ink, state, &format!("text-anchor=\"middle\" letter-spacing=\"{}\"", fs(0.4)));
+    let _ = write!(d.body, "<circle cx=\"{:.1}\" cy=\"{:.1}\" r=\"{}\" fill=\"none\" stroke=\"{ink}\" stroke-width=\"{}\"/><circle cx=\"{:.1}\" cy=\"{:.1}\" r=\"{}\" fill=\"none\" stroke=\"{ink}\" stroke-width=\"{}\"/>",
+        w / 2.0, 43.0 * s, fs(13.0), fs(0.8), w / 2.0, 43.0 * s, fs(10.5), fs(0.35));
+    d.text(w / 2.0, 70.0 * s, 5.2 * s, 700, &ink, title, &format!("text-anchor=\"middle\" letter-spacing=\"{}\"", fs(0.8)));
+    // Biometrie-Zeichen (Chip im Pass)
+    let _ = write!(d.body, "<g fill=\"none\" stroke=\"{ink}\" stroke-width=\"0.6\" transform=\"translate({:.1} {:.1}) scale({:.3})\"><rect x=\"-4\" y=\"0\" width=\"8\" height=\"5\" rx=\"0.4\"/><circle cx=\"0\" cy=\"2.5\" r=\"1.6\"/><line x1=\"-4\" y1=\"2.5\" x2=\"-1.6\" y2=\"2.5\"/><line x1=\"1.6\" y1=\"2.5\" x2=\"4\" y2=\"2.5\"/></g>", w / 2.0, 75.0 * s, s);
+}
+
 fn darker(c: u32, f: f64) -> u32 {
     let ch = |s: u32| (((c >> s) & 0xFF) as f64 * f).round() as u32;
     (ch(16) << 16) | (ch(8) << 8) | ch(0)
 }
 
+// ---- Vorlagen (JSON) -------------------------------------------------------------------------------
+
+/// Datenseite bzw. Karte nach der passenden Vorlage (Land + Dokumentart), sonst wie bisher gezeichnet.
+fn document(kind: DocKind, v: &Values, photo: Option<&str>, back: bool, masked: bool) -> String {
+    let c = country(&v.any(&["Issuing State", "Nationality"]));
+    if let Some(t) = crate::vorlagen::passend(c.code, kind) {
+        return template_svg(&t, v, photo, crate::vorlagen::Optionen { hinten: back, diskret: masked, ..Default::default() });
+    }
+    match kind {
+        DocKind::Passport => passport_alt(v, photo, masked || back),
+        _ => id_card_alt(kind, v, photo, back, masked),
+    }
+}
+
+/// Vorlage mit den Werten eines Eintrags zeichnen.
+pub(crate) fn template_svg(t: &crate::vorlagen::Vorlage, v: &Values, photo: Option<&str>, o: crate::vorlagen::Optionen) -> String {
+    let get = |k: &str| field_value(t.art, v, k);
+    let w = crate::vorlagen::Werte { get: &get, mrz: mrz_lines_fmt(&t.mrz, t.art, v), photo };
+    crate::vorlagen::render(t, &w, o)
+}
+
+/// Wert eines Vorlagenfelds: Feldschlüssel des Kartentyps oder Sonderfeld (State, Title, Code, Badge, Sex normiert,
+/// Nationality mit Vorgabe des Landes, „Date and Place of Birth“).
+pub(crate) fn field_value(kind: DocKind, v: &Values, key: &str) -> String {
+    let c = country(&v.any(&["Issuing State", "Nationality"]));
+    match key {
+        "Surname" => v.names().0,
+        "Given Names" => v.names().1,
+        "State" => if c.state.is_empty() { v.s("Issuing State").to_uppercase() } else { c.state.to_string() },
+        "Title" => titles(kind, &c).to_string(),
+        "Code" => if c.code.is_empty() { v.s("Issuing State").to_uppercase() } else { c.code.to_string() },
+        "Badge" => if c.code.is_empty() { mrz::translit(&v.s("Issuing State")) } else { c.code.to_string() },
+        "Sex" => match v.s("Sex").to_uppercase().as_str() { "W" | "F" => "F", "M" => "M", "X" | "D" => "X", _ => "" }.to_string(),
+        "Nationality" => nat_label(v, &c),
+        "Date and Place of Birth" => format!("{} {}", v.s("Date of Birth"), v.s("Place of Birth").to_uppercase()).trim().to_string(),
+        "Photo" | "MRZ" | "Signature" | "Text" => String::new(),
+        k => v.s(k),
+    }
+}
+
+/// Musterdaten (ERIKA MUSTERFRAU, erfundene Nummern) passend zum Land einer Vorlage.
+fn sample(land: &str, k: &str) -> Option<String> {
+    let peru = land == "PER";
+    Some(match k {
+        "Issuing State" => land, "Document Number" => "C4J9TK2R7", "Surname" => "Musterfrau", "Given Names" => "Erika",
+        "Date of Birth" => "12.08.1984", "Sex" => "W", "Place of Birth" => if peru { "Lima" } else { "Berlin" },
+        "Nationality" => match land { "D" => "DEUTSCH", "PER" => "PERUANA", _ => "" },
+        "Issue Date" => "21.07.2017", "Expiry Date" => "20.07.2027", "Issuing Authority" => if peru { "Lima" } else { "Stadt Musterhausen" },
+        "CAN" => "123456", "Address" => "Musterstraße 12, 10115 Musterstadt", "Height" => "168 cm", "Eye Color" => "grün",
+        "License Classes" => "AM, B, BE", _ => return None,
+    }.to_string())
+}
+
+/// Vorlage mit Musterdaten (Übersicht „Vorlagen“ und Designgenerator).
+pub(crate) fn sample_svg(t: &crate::vorlagen::Vorlage, o: crate::vorlagen::Optionen) -> String {
+    let land = match t.land.as_str() { "EU" => "D".to_string(), "*" | "" => "UTO".to_string(), l => l.to_string() };
+    let get = move |k: &str| sample(&land, k);
+    template_svg(t, &Values { get: &get }, None, o)
+}
+
 // ---- Ausweiskarten (Personalausweis, Aufenthaltstitel, Führerschein) -----------------------------
 
-fn id_card(kind: DocKind, v: &Values, photo: Option<&str>, back: bool, masked: bool) -> String {
+fn id_card_alt(kind: DocKind, v: &Values, photo: Option<&str>, back: bool, masked: bool) -> String {
     let c = country(&v.any(&["Issuing State", "Nationality"]));
     let mut d = Doc::new(CARD_W, CARD_H);
     let (bg_cols, ink_c) = match kind {
@@ -890,8 +998,7 @@ pub fn is_special(type_id: &str) -> bool { matches!(type_id, "passport" | "ident
 /// SVG einer Sonderkarte; `masked` = diskrete Kachel (Pass zeigt den Umschlag, Werte als Punkte, QR aus).
 pub fn special_svg(s: &Special, v: &Values, labels: &dyn Fn(&str) -> String, back: bool, masked: bool) -> String {
     match s {
-        Special::Doc { kind: DocKind::Passport, photo } => passport(v, *photo, masked || back),
-        Special::Doc { kind, photo } => id_card(*kind, v, *photo, back, masked),
+        Special::Doc { kind, photo } => document(*kind, v, *photo, back, masked),
         Special::Wifi { look } => wifi(v, look, labels, masked, back),
         Special::General { title, rows, code, look, cols } => {
             let rows: Vec<(String, String)> = if masked { rows.iter().map(|(l, v)| (l.clone(), if v.is_empty() { String::new() } else { "••••••".into() })).collect() } else { rows.clone() };
@@ -977,5 +1084,82 @@ mod vorschau {
             let png = crate::card::svg_png(&svg, 900).expect(n);
             std::fs::write(format!("{dir}/{n}.png"), png).unwrap();
         }
+    }
+}
+
+/// Die JSON-Vorlagen zeichnen dieselben Seiten wie der bisherige Code (Vorher/Nachher-Vergleich in Pixeln).
+/// Mit CARDFOLD_DOKS_PNG=<Ordner> werden beide Fassungen zusätzlich als PNG abgelegt.
+#[cfg(test)]
+mod vorlagen_gleich {
+    use super::*;
+
+    fn muster(k: &str) -> Option<String> {
+        Some(match k {
+            "Issuing State" => "D", "Document Number" => "C4J9TK2R7", "Surname" => "Musterfrau", "Given Names" => "Erika",
+            "Date of Birth" => "12.08.1984", "Sex" => "W", "Nationality" => "DEUTSCH", "Place of Birth" => "Berlin", "Issue Date" => "21.07.2017",
+            "Expiry Date" => "20.07.2027", "Issuing Authority" => "Stadt Musterhausen", "CAN" => "123456", "Address" => "Musterstraße 12, 10115 Musterstadt",
+            "Height" => "168 cm", "Eye Color" => "grün", "License Classes" => "AM, B, BE", "Issuing Region" => "", _ => return None,
+        }.to_string())
+    }
+
+    /// Mittlere und größte Abweichung je Farbkanal (0–255).
+    fn abweichung(a: &str, b: &str, w: u32) -> (f64, u8) {
+        let (sw, sh) = { let t = svg_size_of(a); (t.0, t.1) };
+        let h = (w as f64 * sh / sw).round() as u32;
+        let pa = crate::card::rasterize(a, w, h).expect("vorher");
+        let pb = crate::card::rasterize(b, w, h).expect("nachher");
+        let (mut sum, mut max) = (0u64, 0u8);
+        for (x, y) in pa.as_bytes().iter().zip(pb.as_bytes()) { let d = x.abs_diff(*y); sum += d as u64; max = max.max(d); }
+        (sum as f64 / pa.as_bytes().len() as f64, max)
+    }
+
+    fn svg_size_of(svg: &str) -> (f64, f64) {
+        let num = |k: &str| svg.split(&format!("{k}=\"")).nth(1).and_then(|r| r.split('"').next()).and_then(|x| x.parse::<f64>().ok()).unwrap_or(1.0);
+        (num("width"), num("height"))
+    }
+
+    #[test]
+    fn wie_vorher() {
+        let dir = std::env::var("CARDFOLD_DOKS_PNG").ok();
+        let peru = |k: &str| match k { "Issuing State" => Some("PER".to_string()), "Nationality" => Some("PERUANA".into()), "Surname" => Some("Pérez Muñoz".into()), _ => muster(k) };
+        let spanien = |k: &str| match k { "Issuing State" => Some("ESP".to_string()), "Nationality" => Some("ESPAÑOLA".into()), "Issuing Region" => Some("Madrid".into()), _ => muster(k) };
+        let fremd = |k: &str| match k { "Issuing State" => Some("Utopia".to_string()), "Nationality" => Some("UTO".into()), _ => muster(k) };
+        let (vd, vp, ve, vu) = (Values { get: &muster }, Values { get: &peru }, Values { get: &spanien }, Values { get: &fremd });
+        // (Name, Werte, Art, hinten, diskret)
+        let faelle: Vec<(&str, &Values, DocKind, bool, bool)> = vec![
+            ("D reisepass", &vd, DocKind::Passport, false, false),
+            ("D reisepass umschlag", &vd, DocKind::Passport, false, true),
+            ("D personalausweis vorn", &vd, DocKind::IdCard, false, false),
+            ("D personalausweis hinten", &vd, DocKind::IdCard, true, false),
+            ("D personalausweis diskret", &vd, DocKind::IdCard, false, true),
+            ("PER pasaporte", &vp, DocKind::Passport, false, false),
+            ("PER pasaporte umschlag", &vp, DocKind::Passport, false, true),
+            ("PER dni vorn", &vp, DocKind::IdCard, false, false),
+            ("PER dni hinten", &vp, DocKind::IdCard, true, false),
+            ("PER carne vorn", &vp, DocKind::Residence, false, false),
+            ("PER carne hinten", &vp, DocKind::Residence, true, false),
+            ("D fuehrerschein vorn", &vd, DocKind::Driving, false, false),
+            ("D fuehrerschein hinten", &vd, DocKind::Driving, true, false),
+            ("ESP fuehrerschein vorn", &ve, DocKind::Driving, false, false),
+            ("D fuehrerschein diskret", &vd, DocKind::Driving, false, true),
+            ("allgemein pass", &vu, DocKind::Passport, false, false),
+            ("allgemein ausweis vorn", &vu, DocKind::IdCard, false, false),
+            ("allgemein ausweis hinten", &vu, DocKind::IdCard, true, false),
+        ];
+        let mut fehler = vec![];
+        for (n, v, kind, back, masked) in faelle {
+            let c = country(&v.any(&["Issuing State", "Nationality"]));
+            assert!(crate::vorlagen::passend(c.code, kind).is_some(), "{n}: keine Vorlage");
+            let alt = match kind { DocKind::Passport => passport_alt(v, None, masked || back), _ => id_card_alt(kind, v, None, back, masked) };
+            let neu = document(kind, v, None, back, masked);
+            let (mittel, max) = abweichung(&alt, &neu, 900);
+            eprintln!("{n}: mittlere Abweichung {mittel:.4}, größte {max}");
+            if mittel > 0.05 { fehler.push(format!("{n}: {mittel:.4} / {max}")); }
+            if let Some(d) = &dir {
+                std::fs::write(format!("{d}/{n} vorher.png"), crate::card::svg_png(&alt, 900).unwrap()).unwrap();
+                std::fs::write(format!("{d}/{n} nachher.png"), crate::card::svg_png(&neu, 900).unwrap()).unwrap();
+            }
+        }
+        assert!(fehler.is_empty(), "Vorlagen weichen ab: {fehler:?}");
     }
 }

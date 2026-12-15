@@ -5,13 +5,10 @@ import { Ic } from "icons.slint";
 import "fonts/MaterialIcons-Cardfold.otf";
 import "fonts/DejaVu Sans Mono.ttf";
 
-export { Ic, Th }
+import { L } from "l10n.slint";
+import { Dg, DgBox, DgTpl, VorlagenSeite, GeneratorSeite } from "generator.slint";
 
-export global L {
-    in property <int> lang;
-    pure callback tr(string, int) -> string;
-    public pure function t(k: string) -> string { return tr(k, lang); }
-}
+export { Ic, Th, L, Dg, DgBox, DgTpl }
 
 export struct Recent { path: string, name: string, missing: bool }
 export struct NavItem { kind: string, vault: int, id: string, label: string, icon: string, count: string, dirty: bool, selected: bool, closable: bool, depth: int, expanded: bool, kids: bool, warn: int, img: image, logo: image }
@@ -1372,11 +1369,12 @@ export component AppWindow inherits Window {
                     }
                 }
                 footmenu := PopupWindow {
-                    x: 272px - 250px; y: parent.height - 44px - 3 * 40px - 12px; width: 250px;
+                    x: 272px - 250px; y: parent.height - 44px - 4 * 40px - 12px; width: 250px;
                     Rectangle { background: Th.container-high; border-radius: 8px; drop-shadow-blur: 8px; drop-shadow-color: #0004; }
                     VerticalLayout { padding-top: 6px; padding-bottom: 6px;
                         for m[k] in [
                             { k: "another", t: L.t("openAnotherVault"), ic: Ic.add-to-photos-outlined },
+                            { k: "templates", t: L.t("tplOverview"), ic: Ic.badge-outlined },
                             { k: "rail", t: L.t("navCollapse"), ic: Ic.chevron-left },
                             { k: "lock", t: L.t("lockNow"), ic: Ic.lock-outline },
                         ]: Rectangle {
@@ -1538,6 +1536,7 @@ export component AppWindow inherits Window {
                         HorizontalLayout { spacing: 12px;
                             Text { text: L.t("typesTitle"); font-size: 22px; color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; }
                             if vault-names.length > 1: ComboBox { model: vault-names; current-index: types-vault; selected => { root.types-vault-changed(self.current-index); } }
+                            Btn { text: L.t("tplOverview"); icon: Ic.badge-outlined; kind: "outlined"; clicked => { root.nav-foot("templates"); } }
                             Btn { text: L.t("newType"); icon: Ic.add; clicked => { root.type-new(); } }
                         }
                         SectionHeader { text: L.t("typesCustom"); }
@@ -1550,6 +1549,8 @@ export component AppWindow inherits Window {
                         }
                     }
                 }
+
+                if content == "templates": VorlagenSeite { }
 
                 if content == "sync": ScrollView {
                     content-width: self.visible-width;
@@ -2242,6 +2243,9 @@ export component AppWindow inherits Window {
     }
 
     // ---- Dialoge ----
+    // ---- Designgenerator für Ausweisvorlagen (eigene Seite, ui/generator.slint) ----
+    if Dg.open: GeneratorSeite { width: 100%; height: 100%; }
+
     if color-open: DialogFrame {
         width: 100%; height: 100%;
         title: L.t("design_pickColor");

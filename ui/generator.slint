@@ -1,0 +1,340 @@
+// Ausweisvorlagen: Übersicht „Vorlagen“ (14.25) und Designgenerator (15.1–15.5).
+// Die Logik steckt in src/generator_ui.rs und src/vorlagen.rs; hier nur Anzeige und Ziehen/Größe ändern.
+import { LineEdit, ComboBox, ScrollView } from "std-widgets.slint";
+import { Th, Icon, IconBtn, Btn, Seg, Chip, Toggle, DialogFrame } from "theme.slint";
+import { Ic } from "icons.slint";
+import { L } from "l10n.slint";
+
+/// Kasten auf der Seite: Lage und Größe in mm.
+export struct DgBox { label: string, x: float, y: float, w: float, h: float }
+/// Kachel der Übersicht.
+export struct DgTpl { name: string, sub: string, img: image, custom: bool }
+
+export global Dg {
+    // ---- Übersicht ----
+    in property <[DgTpl]> templates;
+    callback open-template(int);
+    callback copy-template(int);
+    callback delete-template(int);
+    callback new-template();
+
+    // ---- Designgenerator ----
+    in-out property <bool> open;
+    in property <string> title;
+    in property <string> note;
+    in property <bool> note-error;
+    /// Live-Vorschau mit Musterdaten und Raster 2 mm.
+    in property <image> page;
+    in property <float> page-w: 125;
+    in property <float> page-h: 88;
+    in property <string> format-text;
+    in property <[DgBox]> boxes;
+    in-out property <int> sel: -1;
+    in property <bool> has-back;
+    in property <int> side;
+
+    // gewählter Kasten
+    in property <string> sel-title;
+    in property <[string]> fields;
+    in-out property <int> f-field;
+    in-out property <string> f-label;
+    in-out property <string> f-x;
+    in-out property <string> f-y;
+    in-out property <string> f-w;
+    in-out property <string> f-h;
+    in-out property <string> f-size;
+    in property <[string]> fonts;
+    in-out property <int> f-font;
+    in property <[string]> caps;
+    in-out property <int> f-caps;
+
+    // Vorlage
+    in-out property <string> t-name;
+    in property <[string]> countries;
+    in-out property <int> t-country;
+    in property <[string]> kinds;
+    in-out property <int> t-kind;
+    in property <[string]> mrz-formats;
+    in-out property <int> t-mrz;
+    in property <[string]> tiles;
+    in-out property <int> t-tile;
+    /// „Für dieses Land verwenden“ (Vorrang vor der eingebauten Vorlage).
+    in-out property <bool> t-active;
+    /// Nachfrage beim Schließen mit ungespeicherten Änderungen.
+    in-out property <bool> ask-close;
+
+    callback select(int);
+    /// Neue Lage bzw. Größe in mm (die Rust-Seite rastet auf 2 mm ein).
+    callback move-box(int, float, float);
+    callback resize-box(int, float, float);
+    /// Textfeld geändert: label, x, y, w, h, size, name.
+    callback prop(string, string);
+    /// Auswahl geändert: field, font, caps, country, kind, mrz, tile.
+    callback choose(string, int);
+    callback side-changed(int);
+    callback add-box();
+    callback delete-box();
+    callback save();
+    callback close();
+    /// Antwort auf die Nachfrage: stay, discard, save.
+    callback close-answer(string);
+}
+
+// Beschriftetes Eingabefeld wie im Entwurf (Titel klein darüber).
+component Feld inherits VerticalLayout {
+    in property <string> title;
+    spacing: 2px;
+    Text { text: root.title; font-size: 11.5px; color: Th.on-surface-variant; }
+    @children
+}
+
+component Kopf inherits Text {
+    font-size: 12px; font-weight: 600; color: Th.primary;
+}
+
+// ---- Übersicht ------------------------------------------------------------------------------
+
+export component VorlagenSeite inherits ScrollView {
+    content-width: self.visible-width;
+    property <length> tile: 250px;
+    property <length> gap: 18px;
+    property <int> cols: max(1, floor((self.visible-width - 40px + root.gap) / (root.tile + root.gap)));
+    property <int> count: Dg.templates.length + 1;
+    VerticalLayout {
+        padding: 20px; spacing: 10px;
+        HorizontalLayout { spacing: 12px;
+            Text { text: L.t("tplTitle"); font-size: 22px; color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+            Btn { text: L.t("tplNew"); icon: Ic.add; clicked => { Dg.new-template(); } }
+        }
+        Text { text: L.t("tplHint"); wrap: word-wrap; color: Th.on-surface-variant; font-size: 13px; }
+        Rectangle {
+            height: ceil(root.count / root.cols) * (root.tile + root.gap);
+            for t[i] in Dg.templates: Rectangle {
+                x: mod(i, root.cols) * (root.tile + root.gap);
+                y: floor(i / root.cols) * (root.tile + root.gap);
+                width: root.tile; height: root.tile;
+                border-radius: 12px; border-width: 1px; border-color: Th.outline-variant;
+                background: tta.has-hover ? Th.container : Th.container-low;
+                tta := TouchArea { mouse-cursor: pointer; clicked => { Dg.open-template(i); } }
+                VerticalLayout {
+                    padding: 10px; spacing: 2px;
+                    Rectangle { height: 160px;
+                        Image { source: t.img; width: 100%; height: 100%; image-fit: contain; }
+                    }
+                    Text { text: t.name; font-size: 13.5px; font-weight: 600; color: Th.on-surface; overflow: elide; }
+                    Text { text: t.sub; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; vertical-stretch: 1; }
+                }
+                HorizontalLayout { x: parent.width - self.width - 4px; y: 4px; width: self.preferred-width; height: 36px; spacing: 0;
+                    IconBtn { icon: Ic.copy-all-outlined; tip: L.t("tplCopy"); clicked => { Dg.copy-template(i); } }
+                    if t.custom: IconBtn { icon: Ic.delete-outline; tip: L.t("tplDelete"); ink: Th.error; clicked => { Dg.delete-template(i); } }
+                }
+            }
+            // „Vorlage hinzufügen“ am Ende
+            Rectangle {
+                x: mod(Dg.templates.length, root.cols) * (root.tile + root.gap);
+                y: floor(Dg.templates.length / root.cols) * (root.tile + root.gap);
+                width: root.tile; height: root.tile;
+                border-radius: 12px; border-width: 1px; border-color: Th.primary.with-alpha(0.6);
+                background: nta.has-hover ? Th.primary.with-alpha(0.06) : transparent;
+                nta := TouchArea { mouse-cursor: pointer; clicked => { Dg.new-template(); } }
+                VerticalLayout { alignment: center; padding: 16px; spacing: 4px;
+                    Icon { icon: Ic.add; font-size: 28px; color: Th.primary; horizontal-alignment: center; }
+                    Text { text: L.t("tplNew"); font-size: 13.5px; font-weight: 600; color: Th.primary; horizontal-alignment: center; }
+                    Text { text: L.t("tplNewHint"); font-size: 12px; color: Th.on-surface-variant; horizontal-alignment: center; wrap: word-wrap; }
+                }
+            }
+        }
+    }
+}
+
+// ---- Dokumentfläche: Vorschau, Raster 2 mm, Kästen ziehen und Größe ändern ---------------------
+
+component Flaeche inherits Rectangle {
+    /// Länge eines Millimeters auf dem Bildschirm.
+    property <length> mm: min(self.width / Dg.page-w, self.height / Dg.page-h);
+    property <length> grid: 2 * root.mm;
+    pure function snap(v: length) -> length { return round(v / root.grid) * root.grid; }
+
+    seite := Rectangle {
+        x: 0; y: 0;
+        width: Dg.page-w * root.mm; height: Dg.page-h * root.mm;
+        border-radius: 12px;
+        background: #ffffff;
+        drop-shadow-blur: 8px; drop-shadow-color: #0003; drop-shadow-offset-y: 2px;
+        clip: true;
+        Image { source: Dg.page; width: 100%; height: 100%; image-fit: fill; }
+        TouchArea { clicked => { Dg.sel = -1; Dg.select(-1); } }
+        for b[i] in Dg.boxes: kasten := Rectangle {
+            property <length> dx;
+            property <length> dy;
+            property <length> dw;
+            property <length> dh;
+            property <bool> an: i == Dg.sel;
+            x: b.x * root.mm + kasten.dx;
+            y: b.y * root.mm + kasten.dy;
+            width: max(root.grid, b.w * root.mm + kasten.dw);
+            height: max(root.grid, b.h * root.mm + kasten.dh);
+            border-radius: 3px;
+            border-width: kasten.an ? 2px : 1px;
+            border-color: Th.primary.with-alpha(kasten.an ? 0.95 : 0.65);
+            background: Th.primary.with-alpha(kasten.an ? 0.16 : (zieh.has-hover ? 0.12 : 0.05));
+            Text {
+                x: 4px; y: 2px; width: parent.width - 8px;
+                text: b.label; font-size: 10.5px; font-weight: 600; color: Th.primary; overflow: elide;
+            }
+            zieh := TouchArea {
+                mouse-cursor: move;
+                pointer-event(e) => {
+                    if e.kind == PointerEventKind.down && e.button == PointerEventButton.left {
+                        Dg.sel = i;
+                        Dg.select(i);
+                    }
+                    if e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel {
+                        if kasten.dx != 0 || kasten.dy != 0 {
+                            Dg.move-box(i, (b.x * root.mm + kasten.dx) / root.mm, (b.y * root.mm + kasten.dy) / root.mm);
+                        }
+                        kasten.dx = 0;
+                        kasten.dy = 0;
+                    }
+                }
+                moved => {
+                    if self.pressed {
+                        kasten.dx = root.snap(b.x * root.mm + self.mouse-x - self.pressed-x) - b.x * root.mm;
+                        kasten.dy = root.snap(b.y * root.mm + self.mouse-y - self.pressed-y) - b.y * root.mm;
+                    }
+                }
+            }
+            // Anfasser unten rechts zum Ändern der Größe
+            if kasten.an: Rectangle {
+                x: parent.width - 6px; y: parent.height - 6px; width: 11px; height: 11px;
+                border-radius: 2px; background: Th.primary;
+                griff := TouchArea {
+                    mouse-cursor: nwse-resize;
+                    moved => {
+                        if self.pressed {
+                            kasten.dw = root.snap((b.x + b.w) * root.mm + self.mouse-x - self.pressed-x) - (b.x + b.w) * root.mm;
+                            kasten.dh = root.snap((b.y + b.h) * root.mm + self.mouse-y - self.pressed-y) - (b.y + b.h) * root.mm;
+                        }
+                    }
+                    pointer-event(e) => {
+                        if e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel {
+                            if kasten.dw != 0 || kasten.dh != 0 {
+                                Dg.resize-box(i, (b.w * root.mm + kasten.dw) / root.mm, (b.h * root.mm + kasten.dh) / root.mm);
+                            }
+                            kasten.dw = 0;
+                            kasten.dh = 0;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ---- Designgenerator (eigene Seite) ---------------------------------------------------------
+
+export component GeneratorSeite inherits Rectangle {
+    background: Th.surface;
+    TouchArea { }
+    VerticalLayout {
+        // Kopf: zurück, Titel, Abbrechen, Vorlage speichern
+        HorizontalLayout {
+            height: 56px;
+            padding-left: 8px; padding-right: 12px; padding-top: 10px; padding-bottom: 10px; spacing: 8px;
+            IconBtn { icon: Ic.arrow-back; tip: L.t("cancel"); clicked => { Dg.close(); } }
+            Text { text: Dg.title; font-size: 20px; font-weight: 600; color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+            if Dg.note != "": Text { text: Dg.note; color: Dg.note-error ? Th.error : Th.primary; vertical-alignment: center; overflow: elide; max-width: 420px; }
+            Btn { text: L.t("cancel"); kind: "text"; clicked => { Dg.close(); } }
+            Btn { text: L.t("tplSave"); icon: Ic.check; clicked => { Dg.save(); } }
+        }
+        Rectangle { height: 1px; background: Th.container-high; }
+        HorizontalLayout {
+            padding: 18px; padding-left: 22px; padding-right: 22px; spacing: 20px;
+            vertical-stretch: 1;
+            // links: Dokumentfläche
+            VerticalLayout {
+                horizontal-stretch: 1; spacing: 10px;
+                Text { text: L.t("genHint"); font-size: 12.5px; color: Th.on-surface-variant; wrap: word-wrap; }
+                Flaeche { vertical-stretch: 1; }
+                HorizontalLayout { spacing: 8px; alignment: start; height: 36px;
+                    Chip { text: L.t("genGrid"); selected: true; }
+                    Chip { text: Dg.format-text; }
+                    if Dg.has-back: Seg { items: [L.t("genFront"), L.t("genBack")]; current: Dg.side; changed(k) => { Dg.side-changed(k); } }
+                }
+            }
+            // rechts: Eigenschaften
+            ScrollView {
+                width: 300px;
+                content-width: self.visible-width;
+                VerticalLayout {
+                    spacing: 10px; padding-right: 8px;
+                    Kopf { text: Dg.sel-title; }
+                    if Dg.sel >= 0: VerticalLayout { spacing: 10px;
+                        Feld { title: L.t("genField");
+                            ComboBox { model: Dg.fields; current-index <=> Dg.f-field; selected => { Dg.choose("field", self.current-index); } }
+                        }
+                        Feld { title: L.t("genLabel");
+                            LineEdit { text <=> Dg.f-label; edited(t) => { Dg.prop("label", t); } }
+                        }
+                        HorizontalLayout { spacing: 8px;
+                            Feld { title: L.t("genLeft"); LineEdit { text <=> Dg.f-x; input-type: decimal; edited(t) => { Dg.prop("x", t); } } }
+                            Feld { title: L.t("genTop"); LineEdit { text <=> Dg.f-y; input-type: decimal; edited(t) => { Dg.prop("y", t); } } }
+                        }
+                        HorizontalLayout { spacing: 8px;
+                            Feld { title: L.t("genWidth"); LineEdit { text <=> Dg.f-w; input-type: decimal; edited(t) => { Dg.prop("w", t); } } }
+                            Feld { title: L.t("genHeight"); LineEdit { text <=> Dg.f-h; input-type: decimal; edited(t) => { Dg.prop("h", t); } } }
+                        }
+                        HorizontalLayout { spacing: 8px;
+                            Feld { title: L.t("genFontSize"); LineEdit { text <=> Dg.f-size; input-type: decimal; edited(t) => { Dg.prop("size", t); } } }
+                            Feld { title: L.t("genFont");
+                                ComboBox { model: Dg.fonts; current-index <=> Dg.f-font; selected => { Dg.choose("font", self.current-index); } }
+                            }
+                        }
+                        Feld { title: L.t("genCaps");
+                            ComboBox { model: Dg.caps; current-index <=> Dg.f-caps; selected => { Dg.choose("caps", self.current-index); } }
+                        }
+                    }
+                    HorizontalLayout { spacing: 8px; alignment: start;
+                        Btn { text: L.t("genAddBox"); icon: Ic.add; kind: "outlined"; clicked => { Dg.add-box(); } }
+                        if Dg.sel >= 0: Btn { text: L.t("genDeleteBox"); icon: Ic.delete-outline; kind: "text"; clicked => { Dg.delete-box(); } }
+                    }
+                    Kopf { text: L.t("genTemplate"); }
+                    Feld { title: L.t("genName");
+                        LineEdit { text <=> Dg.t-name; edited(t) => { Dg.prop("name", t); } }
+                    }
+                    HorizontalLayout { spacing: 8px;
+                        Feld { title: L.t("genCountry");
+                            ComboBox { model: Dg.countries; current-index <=> Dg.t-country; selected => { Dg.choose("country", self.current-index); } }
+                        }
+                        Feld { title: L.t("genKind");
+                            ComboBox { model: Dg.kinds; current-index <=> Dg.t-kind; selected => { Dg.choose("kind", self.current-index); } }
+                        }
+                    }
+                    Feld { title: L.t("genMrz");
+                        ComboBox { model: Dg.mrz-formats; current-index <=> Dg.t-mrz; selected => { Dg.choose("mrz", self.current-index); } }
+                    }
+                    Feld { title: L.t("genTile");
+                        ComboBox { model: Dg.tiles; current-index <=> Dg.t-tile; selected => { Dg.choose("tile", self.current-index); } }
+                    }
+                    HorizontalLayout { spacing: 10px;
+                        Text { text: L.t("genActive"); color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
+                        Toggle { checked <=> Dg.t-active; toggled => { Dg.choose("active", self.checked ? 1 : 0); } }
+                    }
+                    Text { text: L.t("genActiveHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                    Text { text: L.t("genJsonHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                }
+            }
+        }
+    }
+    if Dg.ask-close: DialogFrame {
+        width: 100%; height: 100%;
+        title: L.t("genDiscardTitle");
+        dismissed => { Dg.close-answer("stay"); }
+        Text { text: L.t("genDiscardText"); wrap: word-wrap; color: Th.on-surface-variant; }
+        HorizontalLayout { spacing: 8px; alignment: end;
+            Btn { text: L.t("genKeepEditing"); kind: "text"; clicked => { Dg.close-answer("stay"); } }
+            Btn { text: L.t("genDiscard"); kind: "text"; clicked => { Dg.close-answer("discard"); } }
+            Btn { text: L.t("genSaveClose"); icon: Ic.check; clicked => { Dg.close-answer("save"); } }
+        }
+    }
+}

@@ -316,6 +316,7 @@ impl App {
             "trash" => self.go(Target::Trash(p)),
             "sync" => self.go(Target::Sync(p)),
             "types" => self.go(Target::Types),
+            "templates" => self.go(Target::Templates),
             "settings" => self.go(Target::Settings),
             "help" => self.go(Target::Help),
             "another" => {
