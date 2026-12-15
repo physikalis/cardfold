@@ -1,5 +1,6 @@
 //! Cardfold-Android-Probe: derselbe Rust-Kern wie am PC (KDBX, Kartengrafik), Slint-Oberfläche,
 //! Kotlin nur für Fingerabdruck/Keystore, Zwischenablage und den Autofill-Dienst (über JNI).
+#![cfg_attr(not(target_os = "android"), allow(dead_code))]
 #[path = "../../../src/design.rs"] #[allow(dead_code)] mod design;
 #[path = "../../../src/card.rs"] #[allow(dead_code)] mod card;
 #[path = "../../../src/strichcode.rs"] #[allow(dead_code)] mod strichcode;
@@ -11,31 +12,53 @@
 #[path = "../../../src/i18n.rs"] #[allow(dead_code)] mod i18n;
 // Nur lesend eingebunden: Material-Symbolname → Zeichen der Ikonenschrift (gleiche Tabelle wie am PC).
 #[path = "../../../src/icons.rs"] #[allow(dead_code)] mod icons;
+// Sonderkarten (Ausweise, Pass, WLAN, Bezahldienst, Allzweckkarte), Strichcodes, Bankdaten, MRZ – wie am PC.
+#[path = "../../../src/doks.rs"] #[allow(dead_code)] mod doks;
+#[path = "../../../src/vorlagen.rs"] #[allow(dead_code)] mod vorlagen;
+#[path = "../../../src/bankdaten.rs"] #[allow(dead_code)] mod bankdaten;
+#[path = "../../../src/vorbelegung.rs"] #[allow(dead_code)] mod vorbelegung;
+#[path = "../../../src/mrz_lesen.rs"] #[allow(dead_code)] mod mrz_lesen;
+mod datenort;
+mod ablauf;
+mod sonder;
+mod bank;
 mod sync_android;
 mod pwgen;
 mod edit;
 mod autofill;
+#[cfg(test)]
+mod oberflaeche_test;
 
 slint::include_modules!();
 
 use jni::objects::{JClass, JObject, JString, JValue};
 use jni::objects::JByteArray;
 use jni::sys::{jboolean, jint, jstring};
-use jni::{JNIEnv, JavaVM};
+use jni::JNIEnv;
+#[cfg(target_os = "android")]
+use jni::JavaVM;
 use slint::{ComponentHandle, Image, Model, SharedString, VecModel};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+#[cfg(target_os = "android")]
 use std::sync::OnceLock;
 use std::time::Instant;
+use chrono::TimeZone;
 
+#[cfg(target_os = "android")]
 static APP: OnceLock<slint::android::AndroidApp> = OnceLock::new();
 
 fn ss(s: impl AsRef<str>) -> SharedString { SharedString::from(s.as_ref()) }
 
 // ---- JNI: Aufrufe in die Kotlin-Activity -------------------------------------------------------
 
+/// Auf dem PC (Oberflächentest) gibt es keine Activity: alle Aufrufe ergeben `None`.
+#[cfg(not(target_os = "android"))]
+fn with_activity<R>(_f: impl FnOnce(&mut JNIEnv, &JObject) -> jni::errors::Result<R>) -> Option<R> { None }
+
+#[cfg(target_os = "android")]
 fn with_activity<R>(f: impl FnOnce(&mut JNIEnv, &JObject) -> jni::errors::Result<R>) -> Option<R> {
     let app = APP.get()?;
     let vm = unsafe { JavaVM::from_raw(app.vm_as_ptr() as *mut jni::sys::JavaVM) }.ok()?;
@@ -90,10 +113,20 @@ const LOCK_LABELS: [&str; 6] = ["Sofort", "30 s", "2 min", "10 min", "1 h", "Nie
 #[derive(Clone)]
 struct Cfg { theme: usize, list_icons: bool, icons_large: bool, detail_compact: bool, clip_secs: u32, lock_secs: i32, lock_screen_off: bool,
              /// Schrift auf allen Karten: 0 = je Karte, 1 = alle geprägt, 2 = alle gedruckt (wie „design.globalTextStyle“ am PC)
-             text_style: usize }
+             text_style: usize,
+             /// Vorwarnzeiten in Tagen je Art (Bankkarten, Pässe, Ausweise, Übriges, Abos, Dienste, Software) wie am PC
+             warn_days: [i64; 7],
+             /// Diskrete Kacheln: Ziffern als 0 statt •
+             mask_zero: bool,
+             /// Archivordner melden nie
+             archive_silent: bool,
+             /// Benachrichtigung auch bei gesperrtem Tresor; Namen darin zeigen
+             notify_locked: bool,
+             notify_names: bool }
 
 impl Default for Cfg {
-    fn default() -> Self { Cfg { theme: 0, list_icons: true, icons_large: false, detail_compact: true, clip_secs: 30, lock_secs: 120, lock_screen_off: true, text_style: 0 } }
+    fn default() -> Self { Cfg { theme: 0, list_icons: true, icons_large: false, detail_compact: true, clip_secs: 30, lock_secs: 120, lock_screen_off: true, text_style: 0,
+                                 warn_days: ablauf::WARN_DEFAULT, mask_zero: false, archive_silent: true, notify_locked: true, notify_names: false } }
 }
 
 impl Cfg {
@@ -103,16 +136,24 @@ impl Cfg {
         let Ok(j) = serde_json::from_str::<serde_json::Value>(&t) else { return d };
         let b = |k: &str, v: bool| j.get(k).and_then(|x| x.as_bool()).unwrap_or(v);
         let n = |k: &str| j.get(k).and_then(|x| x.as_i64());
+        let mut warn = d.warn_days;
+        if let Some(a) = j.get("warnDays").and_then(|x| x.as_array()) {
+            for (k, v) in a.iter().take(7).enumerate() { if let Some(x) = v.as_i64().filter(|x| ablauf::WARN_DAYS.contains(x)) { warn[k] = x; } }
+        }
         Cfg { theme: n("theme").map_or(d.theme, |x| x.clamp(0, 2) as usize), list_icons: b("listIcons", d.list_icons), icons_large: b("iconsLarge", d.icons_large),
               detail_compact: b("detailCompact", d.detail_compact),
               clip_secs: n("clipSecs").map(|x| x as u32).filter(|x| CLIP_SECS.contains(x)).unwrap_or(d.clip_secs),
               lock_secs: n("lockSecs").map(|x| x as i32).filter(|x| LOCK_SECS.contains(x)).unwrap_or(d.lock_secs),
               lock_screen_off: b("lockScreenOff", d.lock_screen_off),
-              text_style: n("textStyle").map_or(0, |x| x.clamp(0, 2) as usize) }
+              text_style: n("textStyle").map_or(0, |x| x.clamp(0, 2) as usize),
+              warn_days: warn, mask_zero: b("maskZero", d.mask_zero), archive_silent: b("archiveSilent", d.archive_silent),
+              notify_locked: b("notifyLocked", d.notify_locked), notify_names: b("notifyNames", d.notify_names) }
     }
     fn save(&self, dir: &Path) {
         let j = serde_json::json!({ "theme": self.theme, "listIcons": self.list_icons, "iconsLarge": self.icons_large, "detailCompact": self.detail_compact,
-                                    "clipSecs": self.clip_secs, "lockSecs": self.lock_secs, "lockScreenOff": self.lock_screen_off, "textStyle": self.text_style });
+                                    "clipSecs": self.clip_secs, "lockSecs": self.lock_secs, "lockScreenOff": self.lock_screen_off, "textStyle": self.text_style,
+                                    "warnDays": self.warn_days, "maskZero": self.mask_zero, "archiveSilent": self.archive_silent,
+                                    "notifyLocked": self.notify_locked, "notifyNames": self.notify_names });
         let _ = std::fs::write(dir.join("einstellungen.json"), j.to_string());
     }
     fn clip_secs(&self) -> u32 { self.clip_secs }
@@ -216,11 +257,30 @@ struct Row {
     icon: &'static str,
     thumb: Image,
     portrait: bool,
+    /// Ablauf: 0 nichts, 1 läuft bald ab, 2 abgelaufen; dazu der kurze Hinweis
+    level: i32,
+    badge: String,
+    /// Kennungen der Kategorien, zu denen der Eintrag gehört
+    cats: HashSet<String>,
 }
 
-/// Sichtbare Zeile der Liste: Ordner (Index in `folders`) oder Eintrag (Index in `rows`).
-#[derive(Clone, Copy, PartialEq)]
-enum Vis { Folder(usize), Entry(usize) }
+/// Sichtbare Zeile der Liste: Überschrift, Ordner (Index in `folders`) oder Eintrag (Index in `rows`).
+#[derive(Clone, PartialEq)]
+enum Vis { Header(String), Folder(usize), Entry(usize) }
+
+/// Zeile der Detailansicht (wie DField am PC).
+#[derive(Clone, Default)]
+struct DRow {
+    header: String,
+    label: String,
+    value: String,
+    secret: bool,
+    /// text, pan, url, email, phone, entry (Sprung zu einem Eintrag)
+    kind: String,
+    warn: String,
+    /// Kopierwert bzw. Ziel (Adresse, Kennung des Eintrags)
+    copy: String,
+}
 
 /// Geöffneter Eintrag der Detailansicht. Die unmaskierte Karte gibt es nur hier, nie in der Liste.
 #[derive(Default)]
@@ -229,15 +289,13 @@ struct Detail {
     front: Image,
     back: Image,
     back_shown: bool,
-    /// Zeilen des Textblocks: (Bezeichnung, Kopierwert).
-    copy: Vec<(String, String)>,
-    /// Textblock: (Bezeichnung, Anzeige, geheim).
-    lines: Vec<(String, String, bool)>,
+    rows: Vec<DRow>,
     revealed: HashSet<usize>,
-    /// Für Antippen auf der Karte: Gestaltung, Kartendaten, Feld → (Bezeichnung, Kopierwert).
-    design: Option<design::CardDesign>,
-    face: card::Face,
-    on_card: HashMap<String, (String, String)>,
+    /// Bild der Karte für das Vollbild (SVG der Vorder- und Rückseite)
+    svg: Option<(sonder::Bild, sonder::Bild)>,
+    mrz: Vec<String>,
+    qr: Option<(String, String)>,
+    app_url: Option<String>,
 }
 
 struct St {
@@ -258,10 +316,18 @@ struct St {
     folders: Vec<vault::Folder>,
     /// Ordnerbilder (Banklogo oder eigenes Bild) nach Ordnerkennung
     folder_imgs: HashMap<String, Image>,
-    expanded: HashSet<String>,
+    /// Startseite: gewählte Kategorie und geöffneter Ordner („“ = oberste Ebene)
+    cats: Vec<ablauf::Cat>,
+    cat: String,
+    cur_folder: String,
     query: String,
     /// Bildzwischenspeicher (Miniaturen, Vorlagen, Ordnerbilder); wird beim Sperren geleert.
     img_cache: HashMap<String, Image>,
+    /// Bankdaten (beim ersten Bearbeiten geladen) und Land des Geräts
+    daten: Option<Rc<bankdaten::Bankdaten>>,
+    land: Option<String>,
+    /// Vollbild: gezeigte Seite
+    zoom_back: bool,
     // Bearbeiten
     ed: Option<edit::Ed>,
     ed_gen: u64,
@@ -373,6 +439,11 @@ fn create_vault(name: &str, p1: &str, p2: &str) {
     });
 }
 
+fn tr(k: &str) -> String { i18n::tr(k, 0) }
+fn trf(k: &str, a: &[(&str, &str)]) -> String { i18n::trf(k, 0, a) }
+fn t_or(k: &str, fallback: &str) -> String { if i18n::has(k) { tr(k) } else { fallback.to_string() } }
+fn type_name(t: &types::CardType) -> String { edit::type_name(t) }
+
 impl St {
     fn w(&self) -> AppWindow { self.w.upgrade().expect("Fenster") }
 
@@ -385,8 +456,16 @@ impl St {
         w.set_d_lines(Rc::new(VecModel::<DLine>::default()).into());
         w.set_d_title(ss(""));
         w.set_d_sub(ss(""));
-        w.set_d_folder(ss(""));
+        w.set_d_path(ss(""));
+        w.set_d_notes(ss(""));
+        w.set_d_banner(ss(""));
+        w.set_d_mrz(Image::default());
+        w.set_d_mrz_show(false);
         w.set_d_menu(false);
+        w.set_zoom_open(false);
+        w.set_zoom_img(Image::default());
+        w.set_qr_open(false);
+        w.set_qr_img(Image::default());
         if w.get_screen() == "detail" { w.set_screen(ss("list")); }
     }
 
@@ -401,6 +480,11 @@ impl St {
         w.set_st_clip(CLIP_SECS.iter().position(|x| *x == c.clip_secs).unwrap_or(1) as i32);
         w.set_st_lock(LOCK_SECS.iter().position(|x| *x == c.lock_secs).unwrap_or(2) as i32);
         w.set_st_lock_screen_off(c.lock_screen_off);
+        w.set_st_warn(Rc::new(VecModel::from(c.warn_days.iter().map(|d| ablauf::WARN_DAYS.iter().position(|x| x == d).unwrap_or(3) as i32).collect::<Vec<_>>())).into());
+        w.set_st_mask_zero(c.mask_zero);
+        w.set_st_archive_silent(c.archive_silent);
+        w.set_st_notify_locked(c.notify_locked);
+        w.set_st_notify_names(c.notify_names);
         w.set_vault_open(self.vault.is_some());
         w.set_st_vault_name(ss(self.vault.as_ref().map(|v| v.name()).unwrap_or_default()));
     }
@@ -411,20 +495,25 @@ impl St {
         w.set_d_back(d.back_shown);
         w.set_d_card(d.front.clone());
         w.set_d_card_back(d.back.clone());
-        let lines: Vec<DLine> = d.lines.iter().enumerate().map(|(i, (l, v, secret))| {
+        let lines: Vec<DLine> = d.rows.iter().enumerate().map(|(i, r)| {
             let revealed = d.revealed.contains(&i);
-            DLine { label: ss(l), value: ss(if *secret && !revealed { "••••••••" } else { v }), secret: *secret, revealed }
+            DLine { header: ss(&r.header), label: ss(&r.label), value: ss(if r.secret && !revealed { "••••••••" } else { &r.value }), secret: r.secret, revealed,
+                    kind: ss(&r.kind), warn: ss(&r.warn), open: matches!(r.kind.as_str(), "url" | "email" | "phone" | "entry") }
         }).collect();
         w.set_d_lines(Rc::new(VecModel::from(lines)).into());
     }
 
-    /// Listenzeile für einen Eintrag bzw. Ordner.
-    fn item(&self, v: Vis, depth: i32, search: bool) -> Item {
+    /// Listenzeile für einen Eintrag, Ordner oder eine Überschrift. `path` = Ordnerpfad als Untertitel.
+    fn item(&self, v: &Vis, path: bool) -> Item {
+        let empty = Item { title: ss(""), sub: ss(""), is_card: false, has_number: false, has_user: false, has_pw: false, folder: false, count: 0,
+                           icon: ss(""), icon_img: Image::default(), icon_tint: false, thumb: Image::default(), portrait: false, favorite: false,
+                           header: ss(""), warn: 0, badge: ss("") };
         match v {
+            Vis::Header(h) => Item { header: ss(h), ..empty },
             Vis::Entry(i) => {
-                let r = &self.rows[i];
-                // In der Suche: Ordnerpfad anzeigen (bei Zugängen zusätzlich den Benutzer).
-                let sub = if search {
+                let r = &self.rows[*i];
+                // In Suche, Kategorien und Favoriten: Ordnerpfad anzeigen (bei Zugängen zusätzlich den Benutzer).
+                let sub = if path {
                     let p = folder_path(&self.folders, &r.folder);
                     [p, r.sub.clone()].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" · ")
                 } else { r.sub.clone() };
@@ -433,22 +522,21 @@ impl St {
                     has_number: r.values.get("Card Number").is_some_and(|v| !v.is_empty()),
                     has_user: r.values.get("UserName").is_some_and(|v| !v.is_empty()),
                     has_pw: r.values.get("Password").is_some_and(|v| !v.is_empty()),
-                    folder: false, depth, expanded: false, count: 0,
-                    icon: ss(r.icon), icon_img: Image::default(), icon_tint: false,
-                    thumb: r.thumb.clone(), portrait: r.portrait, favorite: r.favorite,
+                    icon: ss(r.icon), thumb: r.thumb.clone(), portrait: r.portrait, favorite: r.favorite,
+                    warn: r.level, badge: ss(&r.badge), ..empty
                 }
             }
             Vis::Folder(k) => {
-                let f = &self.folders[k];
-                let mut count = self.rows.iter().filter(|r| r.folder == f.uuid || self.is_below(&r.folder, &f.uuid)).count() as i64;
+                let f = &self.folders[*k];
+                let below: Vec<&Row> = self.rows.iter().filter(|r| r.folder == f.uuid || self.is_below(&r.folder, &f.uuid)).collect();
+                let mut count = below.len() as i64;
                 // Nur Unterordner, keine Einträge: keine Zahl zeigen (−1), ganz leer: „leer“ (0)
                 if count == 0 && self.folders.iter().any(|g| g.parent == f.uuid) { count = -1; }
                 Item {
-                    title: ss(&f.name), sub: ss(""), is_card: false, has_number: false, has_user: false, has_pw: false,
-                    folder: true, depth, expanded: self.expanded.contains(&f.uuid), count: count as i32,
+                    title: ss(&f.name), folder: true, count: count as i32,
                     icon: ss(folder_glyph(&f.icon)), icon_img: self.folder_imgs.get(&f.uuid).cloned().unwrap_or_default(),
                     icon_tint: f.icon.starts_with("bank:"),
-                    thumb: Image::default(), portrait: false, favorite: false,
+                    warn: below.iter().map(|r| r.level).max().unwrap_or(0), ..empty
                 }
             }
         }
@@ -466,52 +554,89 @@ impl St {
         false
     }
 
+    /// Zeigen die Zeilen den Ordnerpfad? (Suche, Kategorie, Favoriten auf der Startseite)
+    fn path_view(&self) -> bool { !self.query.trim().is_empty() || self.cat != ablauf::ALL }
+
     fn refresh_row(&self, i: usize) {
-        let search = !self.query.trim().is_empty();
-        if let Some(p) = self.visible.iter().position(|(v, _)| *v == Vis::Entry(i)) {
-            self.model.set_row_data(p, self.item(Vis::Entry(i), self.visible[p].1, search));
+        for (p, (v, _)) in self.visible.iter().enumerate() {
+            if *v == Vis::Entry(i) {
+                let path = self.path_view() || self.visible[..p].iter().rev().find_map(|(v, _)| if let Vis::Header(h) = v { Some(h == &tr("sectionFavorites").to_uppercase()) } else { None }).unwrap_or(false);
+                self.model.set_row_data(p, self.item(v, path));
+            }
         }
     }
 
     fn refresh_folder_row(&self, k: usize) {
         if let Some(p) = self.visible.iter().position(|(v, _)| *v == Vis::Folder(k)) {
-            self.model.set_row_data(p, self.item(Vis::Folder(k), self.visible[p].1, false));
+            self.model.set_row_data(p, self.item(&self.visible[p].0, false));
         }
     }
 
-    /// Liste neu aufbauen: ohne Suche als Ordnerbaum (Ordner oben, Einträge ohne Ordner unten), mit Suche flach.
+    /// Startseite neu aufbauen (wie 1.12): Suche flach; Kategorie flach; geöffneter Ordner mit Unterordnern und
+    /// Einträgen; sonst „Ordner“ (oberste Ebene), Einträge ohne Ordner und „Favoriten“.
     fn apply_filter(&mut self, q: &str) {
         self.query = q.to_string();
         let q = q.trim().to_lowercase();
-        let mut vis: Vec<(Vis, i32)> = vec![];
+        if !self.cur_folder.is_empty() && !self.folders.iter().any(|f| f.uuid == self.cur_folder) { self.cur_folder.clear(); }
+        let mut vis: Vec<(Vis, bool)> = vec![];
         if !q.is_empty() {
             for (i, r) in self.rows.iter().enumerate() {
                 let path = folder_path(&self.folders, &r.folder).to_lowercase();
-                if r.title.to_lowercase().contains(&q) || r.sub.to_lowercase().contains(&q) || path.contains(&q) { vis.push((Vis::Entry(i), 0)); }
+                if r.title.to_lowercase().contains(&q) || r.sub.to_lowercase().contains(&q) || path.contains(&q) { vis.push((Vis::Entry(i), true)); }
             }
+        } else if self.cat != ablauf::ALL {
+            for (i, r) in self.rows.iter().enumerate() { if r.cats.contains(&self.cat) { vis.push((Vis::Entry(i), true)); } }
         } else {
             let known: HashSet<&str> = self.folders.iter().map(|f| f.uuid.as_str()).collect();
-            let mut by_folder: HashMap<&str, Vec<usize>> = HashMap::new();
-            for (i, r) in self.rows.iter().enumerate() {
-                let f = if known.contains(r.folder.as_str()) { r.folder.as_str() } else { "" };
-                by_folder.entry(f).or_default().push(i);
+            let cur = self.cur_folder.clone();
+            let mut subs: Vec<usize> = self.folders.iter().enumerate().filter(|(_, f)| f.parent == cur).map(|(k, _)| k).collect();
+            subs.sort_by_key(|&k| self.folders[k].name.to_lowercase());
+            let entries: Vec<usize> = self.rows.iter().enumerate()
+                .filter(|(_, r)| if cur.is_empty() { !known.contains(r.folder.as_str()) } else { r.folder == cur }).map(|(i, _)| i).collect();
+            if cur.is_empty() {
+                if !subs.is_empty() { vis.push((Vis::Header(tr("folders").to_uppercase()), false)); }
+                for k in subs { vis.push((Vis::Folder(k), false)); }
+                if !entries.is_empty() { vis.push((Vis::Header("OHNE ORDNER".into()), false)); }
+                for i in entries { vis.push((Vis::Entry(i), false)); }
+                let favs: Vec<usize> = self.rows.iter().enumerate().filter(|(_, r)| r.favorite).map(|(i, _)| i).collect();
+                if !favs.is_empty() { vis.push((Vis::Header(tr("sectionFavorites").to_uppercase()), false)); }
+                for i in favs { vis.push((Vis::Entry(i), true)); }
+            } else {
+                for k in subs { vis.push((Vis::Folder(k), false)); }
+                for i in entries { vis.push((Vis::Entry(i), false)); }
             }
-            fn walk(s: &St, parent: &str, depth: i32, by: &HashMap<&str, Vec<usize>>, out: &mut Vec<(Vis, i32)>) {
-                for (k, f) in s.folders.iter().enumerate().filter(|(_, f)| f.parent == parent) {
-                    out.push((Vis::Folder(k), depth));
-                    if s.expanded.contains(&f.uuid) {
-                        walk(s, &f.uuid, depth + 1, by, out);
-                        for &i in by.get(f.uuid.as_str()).into_iter().flatten() { out.push((Vis::Entry(i), depth + 1)); }
-                    }
-                }
-            }
-            walk(self, "", 0, &by_folder, &mut vis);
-            for &i in by_folder.get("").into_iter().flatten() { vis.push((Vis::Entry(i), 0)); }
         }
-        let search = !q.is_empty();
-        let items: Vec<Item> = vis.iter().map(|(v, d)| self.item(*v, *d, search)).collect();
-        self.visible = vis;
+        let items: Vec<Item> = vis.iter().map(|(v, p)| self.item(v, *p)).collect();
+        self.visible = vis.into_iter().map(|(v, _)| (v, 0)).collect();
         self.model.set_vec(items);
+        let w = self.w();
+        let f = self.folders.iter().find(|f| f.uuid == self.cur_folder);
+        w.set_l_folder(ss(f.map(|f| f.name.clone()).unwrap_or_default()));
+        w.set_l_folder_path(ss(f.map(|f| {
+            let n = self.rows.iter().filter(|r| r.folder == f.uuid || self.is_below(&r.folder, &f.uuid)).count();
+            let parent = folder_path(&self.folders, &f.parent);
+            let mut p = [parent, trf("nEntries", &[("n", &n.to_string())])].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(" · ");
+            if self.archive().contains(&f.uuid) { p = format!("{p} · {}", tr("archive")); }
+            p
+        }).unwrap_or_default()));
+        w.set_l_empty(ss(if self.model.row_count() > 0 { String::new() }
+            else if !q.is_empty() { "Nichts gefunden.".to_string() } else if self.cat == ablauf::EXPIRING { "Nichts läuft in der Vorwarnzeit ab.".to_string() } else { tr("noEntries") }));
+        self.show_cats();
+    }
+
+    /// Chips der Kategorien (ausgeblendete fehlen); „Läuft ab“ mit Anzahl.
+    fn show_cats(&self) {
+        let w = self.w();
+        let chips: Vec<CatChip> = self.cats.iter().filter(|c| !c.hidden).map(|c| {
+            let n = self.rows.iter().filter(|r| r.cats.contains(&c.id)).count();
+            let name = if c.id == ablauf::EXPIRING && n > 0 { format!("{} ({n})", ablauf::cat_name(c)) } else { ablauf::cat_name(c) };
+            CatChip { name: ss(name), icon: ss(sym(&c.icon)), selected: c.id == self.cat, warn: c.id == ablauf::EXPIRING && n > 0 }
+        }).collect();
+        w.set_cats(Rc::new(VecModel::from(chips)).into());
+    }
+
+    fn archive(&self) -> HashSet<String> {
+        self.vault.as_ref().map(|v| ablauf::archive_folders(v, &self.folders)).unwrap_or_default()
     }
 
     fn lock(&mut self) {
@@ -522,7 +647,9 @@ impl St {
         self.folders.clear();
         self.folder_imgs.clear();
         self.img_cache.clear();
-        self.expanded.clear();
+        self.cats.clear();
+        self.cat = ablauf::ALL.into();
+        self.cur_folder.clear();
         self.query.clear();
         self.trash.clear();
         self.model.set_vec(vec![]);
@@ -534,6 +661,8 @@ impl St {
         w.set_query(ss(""));
         w.set_status(ss(""));
         w.set_vault_open(false);
+        w.set_cats(Rc::new(VecModel::<CatChip>::default()).into());
+        w.set_l_folder(ss(""));
         w.set_screen(ss("unlock"));
         sync_android::on_lock(self);
     }
@@ -551,20 +680,6 @@ fn face_of(e: &vault::Entry, t: &types::CardType, masked: bool) -> card::Face {
                  iban: on_card("IBAN"), phone: plain("Service Phone"),
                  barcode: plain("Barcode Value").map(|v| (e.get("Barcode Format").unwrap_or("code128").to_string(), v))
                      .filter(|(f, _)| matches!(f.as_str(), "code128" | "ean13")) }
-}
-
-/// Vorderseite für die Miniatur in der Liste: ohne Kartendaten (nur Bank, Produkt, Netz; Nummer ganz verdeckt).
-fn thumb_face(e: &vault::Entry, t: &types::CardType) -> card::Face {
-    let f = face_of(e, t, true);
-    let m = card::MASK.to_string().repeat(4);
-    card::Face { number: f.number.as_ref().map(|_| [m.as_str(); 4].join(" ")), holder: None, expiry: None, valid_from: None, cvv: None, masked: false, ..f }
-}
-
-/// Hintergrundbild aus dem Anhang (Design „attachment:<Name>“) als data-URI.
-fn background_of(v: &vault::Vault, uuid: &str, d: &design::CardDesign) -> Option<String> {
-    let name = d.background_image_ref.as_deref()?.strip_prefix("attachment:")?;
-    let bytes = v.attachment(uuid, name)?;
-    Some(data_uri(name, &bytes))
 }
 
 fn data_uri(name: &str, bytes: &[u8]) -> String {
@@ -602,7 +717,7 @@ fn start_unlock(pw: String) {
 
 /// Auftrag für den Zeichen-Faden: Kartenminiatur bzw. Ordnerbild.
 enum Job {
-    Thumb { i: usize, key: String, d: design::CardDesign, face: card::Face, logos: card::Logos, bg: Option<String>, px: f64 },
+    Thumb { i: usize, key: String, bild: sonder::Bild, px: f64 },
     Logo { k: usize, key: String, src: String, w: u32, h: u32 },
     Png { k: usize, key: String, png: Vec<u8>, w: u32, h: u32 },
 }
@@ -620,21 +735,26 @@ fn opened(r: Result<vault::Vault, vault::VaultError>, pw: String, unlock_ms: u12
     live.sort_by(|a, b| b.favorite.cmp(&a.favorite).then_with(|| a.title.to_lowercase().cmp(&b.title.to_lowercase())));
     let (top, bottom) = insets_px();
     let scale = w.window().scale_factor();
-    w.set_top_inset(top as f32 / scale + 4.0);
-    w.set_bottom_inset(bottom as f32 / scale + 4.0);
+    if top > 0 || bottom > 0 {
+        w.set_top_inset(top as f32 / scale + 4.0);
+        w.set_bottom_inset(bottom as f32 / scale + 4.0);
+    }
     let large = with_st(|s| s.cfg.icons_large).unwrap_or(false);
     // Miniaturbreite wie in android.slint (54 bzw. 82 px), Ordnerlogo 40 × 24 bzw. 54 × 32 px.
     let tpx = ((if large { 82.0 } else { 54.0 }) * scale).round() as f64;
     let (lw, lh) = (((if large { 54.0 } else { 40.0 }) * scale).round() as u32, ((if large { 32.0 } else { 24.0 }) * scale).round() as u32);
     let ipx = (28.0 * scale).round() as u32;
     let mut jobs: Vec<Job> = vec![];
-    let generation = with_st(|s| {
+    let (generation, due) = with_st(|s| {
         s.rows.clear();
         let logo_dir = s.data_dir.join("logos");
         let ts = s.cfg.text_style;
         let list_icons = s.cfg.list_icons;
         s.folders = v.folders();
         s.folder_imgs.clear();
+        s.cats = ablauf::categories(&v);
+        if !s.cats.iter().any(|c| c.id == s.cat) { s.cat = ablauf::ALL.into(); }
+        let archive = ablauf::archive_folders(&v, &s.folders);
         for (k, f) in s.folders.iter().enumerate() {
             if let Some(b) = f.icon.strip_prefix("bank:") {
                 let Some(src) = bank_logo(&logo_dir, b) else { continue };
@@ -649,34 +769,37 @@ fn opened(r: Result<vault::Vault, vault::VaultError>, pw: String, unlock_ms: u12
         for e in &live {
             let t = v.type_by_id(&e.type_id);
             let is_card = t.show_as_card || e.design.is_some();
+            let st = ablauf::status(&s.cfg, &t, e, &archive);
             // Diskret: Karten ohne Nummer, nur Name und Miniatur; Zugänge mit Benutzername.
             let sub = if is_card { String::new() } else { e.get("UserName").unwrap_or("").to_string() };
-            let mut row = Row { title: e.title.clone(), sub, is_card, uuid: e.uuid.clone(), values: e.values.clone(), folder: e.folder.clone(),
-                                favorite: e.favorite, icon: sym(&t.icon), thumb: Image::default(), portrait: false };
+            let cats = s.cats.iter().filter(|c| ablauf::cat_matches(c, e, &t, st)).map(|c| c.id.clone()).collect();
+            let mut row = Row { title: if e.title.is_empty() { tr("untitled") } else { e.title.clone() }, sub, is_card, uuid: e.uuid.clone(), values: e.values.clone(),
+                                folder: e.folder.clone(), favorite: e.favorite, icon: sym(&t.icon), thumb: Image::default(), portrait: false,
+                                level: ablauf::level(st), badge: ablauf::badge(e, st), cats };
             if is_card {
                 let d = design_of(s, e, &t);
-                row.portrait = d.orientation == design::Orientation::Portrait;
+                // Diskrete Kachel: Nummern verdeckt, Pass als Umschlag, keine QR-Codes (wie die Kacheln am PC).
+                let bild = sonder::bild(Some(&v), &logo_dir, &d, e, &t, false, true, s.cfg.mask_zero, s.cfg.style(), &[]);
+                row.portrait = bild.portrait;
                 if list_icons {
-                    let key = format!("thumb|{}|{}|{tpx}|{ts}", e.uuid, e.modified);
+                    let key = format!("thumb|{}|{}|{tpx}|{ts}|{}", e.uuid, e.modified, s.cfg.mask_zero);
                     match s.img_cache.get(&key) {
                         Some(i) => row.thumb = i.clone(),
-                        None => {
-                            let face = thumb_face(e, &t);
-                            let logos = logos_for(&logo_dir, &d, face.network.as_deref());
-                            let bg = background_of(&v, &e.uuid, &d);
-                            jobs.push(Job::Thumb { i: s.rows.len(), key, d, face, logos, bg, px: tpx });
-                        }
+                        None => jobs.push(Job::Thumb { i: s.rows.len(), key, bild, px: tpx }),
                     }
                 }
             }
             s.rows.push(row);
         }
+        let types = |id: &str| v.type_by_id(id);
+        let due = ablauf::faellig_json(&s.cfg, &live, &types, &archive);
         s.vault = Some(v);
         s.password = pw;
         let q = s.query.clone();
         s.apply_filter(&q);
-        s.generation
-    }).unwrap_or(0);
+        (s.generation, due)
+    }).unwrap_or_default();
+    write_due(&due);
     let list_ms = t0.elapsed().as_millis();
     refresh_vaults(&w);
     w.set_vault_name(ss(with_st(|s| s.vault.as_ref().map(|v| v.name())).flatten().unwrap_or_default()));
@@ -686,16 +809,13 @@ fn opened(r: Result<vault::Vault, vault::VaultError>, pw: String, unlock_ms: u12
     let scr = w.get_screen();
     if scr == "unlock" || scr == "adopt" { w.set_screen(ss("list")); }
     if unlock_ms > 0 { w.set_info(ss(format!("Entsperren {unlock_ms} ms · Liste {list_ms} ms"))); }
-    let style = with_st(|s| s.cfg.style()).flatten();
     let n = jobs.len();
     std::thread::spawn(move || {
         let t0 = Instant::now();
         for job in jobs {
             match job {
-                Job::Thumb { i, key, d, face, logos, bg, px } => {
-                    let svg = card::design_to_svg(&d, &face, false, style, &logos, bg.as_deref());
-                    let (pw, ph) = card::card_size_px(px, d.orientation);
-                    let Some(buf) = card::rasterize(&svg, pw.round() as u32, ph.round() as u32) else { continue };
+                Job::Thumb { i, key, bild, px } => {
+                    let Some(buf) = bild.raster(px) else { continue };
                     let _ = slint::invoke_from_event_loop(move || {
                         with_st(|s| {
                             let img = Image::from_rgba8_premultiplied(buf);
@@ -724,6 +844,15 @@ fn opened(r: Result<vault::Vault, vault::VaultError>, pw: String, unlock_ms: u12
         if let Some(uuid) = with_st(|s| s.detail.as_ref().map(|d| d.uuid.clone())).flatten() { open_uuid_ex(&uuid, false); }
     }
     if w.get_screen() == "trash" { edit::refresh_trash(); }
+}
+
+/// Fälligkeitsliste für die Benachrichtigung bei gesperrtem Tresor (9.5): unverschlüsselt im App-Speicher,
+/// nur Termine (Namen nur mit „Namen zeigen“). Danach plant Kotlin die tägliche Prüfung.
+fn write_due(json: &str) {
+    let Some(dir) = with_st(|s| s.data_dir.clone()) else { return };
+    let p = dir.join("faellig.json");
+    if std::fs::read_to_string(&p).ok().as_deref() != Some(json) { let _ = std::fs::write(&p, json); }
+    call_void("scheduleDue");
 }
 
 fn folder_img_done(generation: u64, k: usize, key: String, img: Image) {
@@ -758,6 +887,11 @@ fn option_label(f: &types::FieldDef, v: &str) -> String {
             "none" => i18n::tr("barcode_none", 0), "code128" => "Code 128".into(), "ean13" => "EAN-13".into(), "qr" => "QR".into(),
             "pdf417" => "PDF417".into(), "aztec" => "Aztec".into(), "datamatrix" => "Data Matrix".into(), _ => v.into(),
         },
+        "Provider" => doks::provider(v).map(|p| p.1.to_string()).unwrap_or_else(|| t_or(format!("provider_{v}"))),
+        "Sex" => t_or(format!("sex_{v}")),
+        "Entries" => t_or(format!("entries_{v}")),
+        "Billing Cycle" => t_or(format!("billing_{v}")),
+        "Notice Period" => t_or(format!("notice_{v}")),
         _ => v.to_string(),
     }
 }
@@ -777,113 +911,287 @@ fn copy_value(label: &str, value: &str) {
     flash(format!("{label} kopiert – {hint}"));
 }
 
-/// Karte angetippt (fx, fy = Anteil von Breite/Höhe): Feld kopieren, sonst umdrehen.
-fn card_tap(fx: f32, fy: f32) {
-    let hit = with_st(|s| {
-        let d = s.detail.as_ref()?;
-        let key = card::field_at(d.design.as_ref()?, &d.face, d.back_shown, s.cfg.style(), fx as f64, fy as f64)?;
-        d.on_card.get(key).cloned()
-    }).flatten();
-    match hit {
-        Some((label, v)) => copy_value(&label, &v),
-        None => { with_st(|s| { if let Some(d) = s.detail.as_mut() { d.back_shown = !d.back_shown; } s.show_detail(); }); }
-    }
-}
-
-/// Zeile in der Liste angetippt: Ordner auf-/zuklappen, Eintrag öffnen.
+/// Zeile in der Liste angetippt: Ordner öffnen, Eintrag öffnen.
 fn open_entry(p: usize) {
-    let hit = with_st(|s| s.visible.get(p).map(|(v, _)| *v)).flatten();
+    let hit = with_st(|s| s.visible.get(p).map(|(v, _)| v.clone())).flatten();
     match hit {
         Some(Vis::Folder(k)) => {
             with_st(|s| {
-                let id = s.folders[k].uuid.clone();
-                if !s.expanded.remove(&id) { s.expanded.insert(id); }
-                let q = s.query.clone();
-                s.apply_filter(&q);
+                s.cur_folder = s.folders[k].uuid.clone();
+                s.query.clear();
+                s.w().set_query(ss(""));
+                s.apply_filter("");
             });
         }
         Some(Vis::Entry(i)) => {
             if let Some(uuid) = with_st(|s| s.rows.get(i).map(|r| r.uuid.clone())).flatten() { open_uuid(&uuid); }
         }
-        None => {}
+        _ => {}
     }
+}
+
+/// Eine Ebene höher (Zurück im geöffneten Ordner).
+fn folder_up() -> bool {
+    with_st(|s| {
+        if s.cur_folder.is_empty() { return false; }
+        s.cur_folder = s.folders.iter().find(|f| f.uuid == s.cur_folder).map(|f| f.parent.clone()).unwrap_or_default();
+        s.apply_filter("");
+        true
+    }).unwrap_or(false)
+}
+
+/// CatChip angetippt: Kategorie wählen (oberste Ebene der Startseite).
+fn cat_pick(i: usize) {
+    with_st(|s| {
+        let Some(c) = s.cats.iter().filter(|c| !c.hidden).nth(i) else { return };
+        s.cat = c.id.clone();
+        s.cur_folder.clear();
+        let q = s.query.clone();
+        s.apply_filter(&q);
+    });
 }
 
 fn open_uuid(uuid: &str) { open_uuid_ex(uuid, true) }
 
-/// Detailansicht füllen; `show` wechselt auf den Bildschirm „detail“ (sonst nur auffrischen).
+/// Gruppenüberschrift: eingebaute übersetzt, eigene wie eingegeben.
+fn group_label(g: &str) -> String { t_or(&format!("group_{g}"), g) }
+
+/// Detailansicht füllen (wie refresh_detail am PC); `show` wechselt auf den Bildschirm „detail“ (sonst nur auffrischen).
 fn open_uuid_ex(uuid: &str, show: bool) {
     let Some(w) = with_st(|s| s.w()) else { return };
     let job = with_st(|s| {
-        let v = s.vault.as_mut()?;
-        let (live, _) = v.entries();
-        let Some(e) = live.into_iter().find(|e| e.uuid == uuid) else { s.close_detail(); return None };
-        let t = v.type_by_id(&e.type_id);
+        let archive = s.archive();
+        let (live, _) = s.vault.as_mut()?.entries();
+        let Some(e) = live.iter().find(|e| e.uuid == uuid).cloned() else { s.close_detail(); return None };
+        let t = s.vault.as_ref()?.type_by_id(&e.type_id);
         let is_card = t.show_as_card || e.design.is_some();
-        // Felder wie am PC: Typfelder, Zusatzfelder, übrige Werte; was auf der Karte steht, wird Kopierknopf.
-        let mut fields = t.fields.clone();
-        let mut known: HashSet<String> = fields.iter().map(|f| f.key.clone()).collect();
-        for f in types::parse_extra_fields(e.values.get(types::EXTRA_FIELDS_KEY).map(String::as_str)) { if known.insert(f.key.clone()) { fields.push(f); } }
-        let mut rest: Vec<&String> = e.values.keys().filter(|k| !types::INTERNAL_KEYS.contains(&k.as_str()) && !known.contains(*k)).collect();
-        rest.sort();
-        for k in rest { fields.push(types::FieldDef::custom(k, "text")); }
-        let (mut on_card, mut copy, mut lines) = (HashMap::new(), vec![], vec![]);
-        for g in types::FIELD_GROUPS {
+        let st = ablauf::status(&s.cfg, &t, &e, &archive);
+        let fields = sonder::all_fields(&e, &t);
+        let mut rows: Vec<DRow> = vec![];
+        let mut notes = String::new();
+        for g in types::group_order(&fields) {
+            let mut first = true;
             for f in fields.iter().filter(|f| f.group == g && !types::INTERNAL_KEYS.contains(&f.key.as_str())) {
                 let Some(raw) = e.get(&f.key).filter(|v| !v.trim().is_empty()) else { continue };
+                // Notizen stehen in einem eigenen Block unter den Details.
+                if f.key == "Notes" { notes = raw.to_string(); continue; }
                 let label = field_label(f);
-                let cv = if f.kind == "pan" || f.kind == "iban" { raw.replace(' ', "") } else { raw.to_string() };
-                if is_card && f.show_on_card { on_card.insert(f.key.clone(), (label, cv)); continue; }
-                let shown = match f.kind.as_str() {
+                let display = match f.kind.as_str() {
                     "pan" => card::format_pan(raw),
                     "select" => option_label(f, raw),
-                    "boolean" => if raw == "true" { "ja".into() } else { "nein".into() },
+                    "boolean" => if raw == "true" { tr("yes") } else { tr("no") },
+                    // Ältere Einträge: Datum einheitlich TT.MM.JJJJ zeigen (gespeichert bleibt, was da steht).
+                    "date" => ablauf::normalize_date(raw, &f.key).unwrap_or_else(|| raw.to_string()),
                     _ => raw.to_string(),
                 };
-                lines.push((label.clone(), shown, f.protected || f.kind == "secret" || f.kind == "password"));
-                copy.push((label, cv));
+                let mut kind = match f.kind.as_str() { "link" => "url", "url" => "url", "email" => "email", "phone" => "phone", "pan" | "iban" | "bic" => "pan", _ => "text" }.to_string();
+                if f.key == "URL" { kind = "url".into(); }
+                let mut copy = if f.kind == "pan" || f.kind == "iban" { raw.replace(' ', "") } else { raw.to_string() };
+                // Verknüpftes Konto/Karte: Sprung zum Eintrag gleichen Titels
+                if f.key == "Linked Account" {
+                    if let Some(x) = live.iter().find(|x| x.uuid != e.uuid && x.title.trim().eq_ignore_ascii_case(raw.trim())) { kind = "entry".into(); copy = x.uuid.clone(); }
+                }
+                rows.push(DRow { header: if first { group_label(&g).to_uppercase() } else { String::new() }, label, value: display, secret: f.protected,
+                                 kind, warn: ablauf::field_warn(&t, &e, &f.key, raw, st), copy });
+                first = false;
             }
         }
+        // Reisepass: eingetragene Visa (eigene Einträge vom Typ „Visum“ mit derselben Passnummer).
+        if t.id == "passport" || e.get("Document Type") == Some("passport") {
+            let no = e.get("Document Number").unwrap_or("").replace(' ', "");
+            let mut first = true;
+            for x in live.iter().filter(|x| x.type_id == "visa" && !no.is_empty() && x.get("Passport Number").map(|p| p.replace(' ', "")) == Some(no.clone())) {
+                let land = x.get("Issuing State").unwrap_or("").to_string();
+                let label = if land.is_empty() { tr("type_visa") } else { format!("{} {land}", tr("type_visa")) };
+                let value = [x.get("Visa Type").unwrap_or("").to_string(), x.get("Expiry Date").map(|d| trf("visaUntil", &[("date", d)])).unwrap_or_default()]
+                    .into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" · ");
+                let xt = s.vault.as_ref().unwrap().type_by_id(&x.type_id);
+                rows.push(DRow { header: if first { tr("passportVisas").to_uppercase() } else { String::new() }, label, value, secret: false, kind: "entry".into(),
+                                 warn: ablauf::badge(x, ablauf::status(&s.cfg, &xt, x, &archive)), copy: x.uuid.clone() });
+                first = false;
+            }
+        }
+        let mrz = sonder::mrz_of(&e, &t);
         let keep = s.detail.as_ref().filter(|d| d.uuid == uuid);
         let (back_shown, revealed) = keep.map(|d| (d.back_shown, d.revealed.clone())).unwrap_or_default();
-        s.detail = Some(Detail { uuid: uuid.to_string(), front: Image::default(), back: Image::default(), back_shown, copy, lines, revealed,
-                                 design: None, face: card::Face::default(), on_card });
-        w.set_d_title(ss(if e.title.is_empty() { "Ohne Titel".to_string() } else { e.title.clone() }));
+        let qr = sonder::qr_of(&e, &t);
+        let app_url = (t.id == "payment_service").then(|| e.get("URL").filter(|u| !u.trim().is_empty()).map(String::from)
+            .or_else(|| sonder::provider_web(e.get("Provider").unwrap_or("")).map(String::from))).flatten();
+        // Bilder der Karte (unmaskiert); gerastert wird im Hintergrund.
+        let svg = is_card.then(|| {
+            let d = design_of(s, &e, &t);
+            let logo_dir = s.data_dir.join("logos");
+            let v = s.vault.as_ref();
+            (sonder::bild(v, &logo_dir, &d, &e, &t, false, false, false, s.cfg.style(), &[]), sonder::bild(v, &logo_dir, &d, &e, &t, true, false, false, s.cfg.style(), &[]))
+        });
+        let portraits = svg.as_ref().map(|(f, b)| (f.portrait, b.portrait)).unwrap_or_default();
+        let jobs = svg.as_ref().map(|(f, b)| (f.svg.clone(), f.portrait, b.svg.clone(), b.portrait));
+        s.detail = Some(Detail { uuid: uuid.to_string(), front: Image::default(), back: Image::default(), back_shown, rows, revealed, svg, mrz: mrz.clone(), qr: qr.clone(), app_url: app_url.clone() });
+        w.set_d_title(ss(if e.title.is_empty() { tr("untitled") } else { e.title.clone() }));
         w.set_d_sub(ss(if is_card { String::new() } else { e.get("UserName").unwrap_or("").to_string() }));
-        w.set_d_folder(ss(folder_path(&s.folders, &e.folder)));
+        let path = folder_path(&s.folders, &e.folder);
+        w.set_d_path(ss([type_name(&t), path].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(" · ")));
         w.set_d_favorite(e.favorite);
         w.set_d_is_card(is_card);
+        w.set_d_portrait(portraits.0);
+        w.set_d_portrait_back(portraits.1);
+        let (banner, red) = ablauf::banner(&t, &e, st);
+        w.set_d_banner(ss(banner));
+        w.set_d_banner_red(red);
+        // Hotel-WLAN nach der Abreise: Verschieben ins Archiv vorschlagen.
+        w.set_d_banner_action(ss(if t.id == "wifi" && red { tr("moveToArchive") } else { String::new() }));
+        w.set_d_notes(ss(&notes));
+        w.set_d_modified(ss(trf("modifiedOn", &[("date", &chrono::Local.from_utc_datetime(&e.modified).format("%d.%m.%Y").to_string())])));
+        w.set_d_qr(ss(qr.as_ref().map(|q| q.0.clone()).unwrap_or_default()));
+        w.set_d_has_app(app_url.is_some());
+        // Ausweise und Pässe: MRZ aus den Feldern berechnet, mit Prüfung der Prüfziffern.
+        let refs: Vec<&str> = mrz.iter().map(String::as_str).collect();
+        match sonder::mrz_image(&mrz, w.get_dark(), w.window().scale_factor()) {
+            Some((img, ratio)) => {
+                let checks = doks::mrz::verify(&refs).map(|c| (c.iter().filter(|x| **x).count(), c.len()));
+                w.set_d_mrz(img);
+                w.set_d_mrz_ratio(ratio);
+                w.set_d_mrz_text(ss(match checks { Some((ok, n)) if ok == n => trf("mrzChecksOk", &[("n", &n.to_string())]), Some(_) => tr("mrzChecksBad"), None => String::new() }));
+                w.set_d_mrz_bad(checks.is_some_and(|(ok, n)| ok != n));
+                w.set_d_mrz_show(true);
+            }
+            None => w.set_d_mrz_show(false),
+        }
         s.show_detail();
         if show { w.set_screen(ss("detail")); }
-        if !is_card { return None; }
-        let d = design_of(s, &e, &t);
-        w.set_d_portrait(d.orientation == design::Orientation::Portrait);
-        let logos = logos_for(&s.data_dir.join("logos"), &d, e.get("Network").map(str::trim).filter(|v| !v.is_empty()));
-        let face = face_of(&e, &t, false);
-        let bg = s.vault.as_ref().and_then(|v| background_of(v, &e.uuid, &d));
-        if let Some(dt) = s.detail.as_mut() { dt.design = Some(d.clone()); dt.face = face.clone(); }
-        Some((d, face, logos, bg, s.cfg.style()))
+        jobs
     }).flatten();
-    let Some((d, face, logos, bg, style)) = job else { return };
+    let Some((front, fp, back, bp)) = job else { return };
     let scale = w.window().scale_factor();
     let width_px = ((w.window().size().width as f32 - 32.0 * scale).min(440.0 * scale)).max(64.0) as f64;
     let uuid = uuid.to_string();
     std::thread::spawn(move || {
-        for back in [false, true] {
-            let svg = card::design_to_svg(&d, &face, back, style, &logos, bg.as_deref());
-            let (pw, ph) = card::card_size_px(width_px, d.orientation);
-            let Some(buf) = card::rasterize(&svg, pw.round() as u32, ph.round() as u32) else { continue };
+        for (back_side, svg, portrait) in [(false, front, fp), (true, back, bp)] {
+            let b = sonder::Bild { svg, portrait };
+            let Some(buf) = b.raster(width_px) else { continue };
             let uuid = uuid.clone();
             let _ = slint::invoke_from_event_loop(move || {
                 with_st(|s| {
                     let Some(dt) = s.detail.as_mut().filter(|dt| dt.uuid == uuid) else { return };
                     let img = Image::from_rgba8_premultiplied(buf);
-                    if back { dt.back = img } else { dt.front = img }
+                    if back_side { dt.back = img } else { dt.front = img }
                     s.show_detail();
                 });
             });
         }
     });
+}
+
+/// Zeile der Detailansicht angetippt: Geheimes aufdecken, sonst kopieren.
+fn d_tap(i: usize) {
+    let secret = with_st(|s| s.detail.as_ref().and_then(|d| d.rows.get(i).map(|r| r.secret))).flatten();
+    match secret {
+        Some(true) => d_reveal(i),
+        Some(false) => d_copy(i),
+        None => {}
+    }
+}
+
+fn d_reveal(i: usize) {
+    with_st(|s| { if let Some(d) = s.detail.as_mut() { if !d.revealed.remove(&i) { d.revealed.insert(i); } } s.show_detail(); });
+}
+
+fn d_copy(i: usize) {
+    let Some(r) = with_st(|s| s.detail.as_ref().and_then(|d| d.rows.get(i).cloned())).flatten() else { return };
+    // Verknüpfter Eintrag: Titel kopieren, nicht die Kennung
+    let v = if r.kind == "entry" { r.value.clone() } else { r.copy.clone() };
+    copy_value(&r.label, &v);
+}
+
+/// Öffnen-Knopf: Adresse im Browser, E-Mail, Anruf oder Sprung zum verknüpften Eintrag.
+fn d_open(i: usize) {
+    let Some(r) = with_st(|s| s.detail.as_ref().and_then(|d| d.rows.get(i).cloned())).flatten() else { return };
+    match r.kind.as_str() {
+        "entry" => open_uuid(&r.copy),
+        "email" => open_url(&format!("mailto:{}", r.copy.trim())),
+        "phone" => open_url(&format!("tel:{}", r.copy.chars().filter(|c| c.is_ascii_digit() || *c == '+').collect::<String>())),
+        _ => {
+            let u = r.copy.trim();
+            open_url(&if u.contains("://") { u.to_string() } else { format!("https://{u}") });
+        }
+    }
+}
+
+fn open_url(url: &str) {
+    if with_activity(|env, act| { let s = env.new_string(url)?; env.call_method(act, "openUrl", "(Ljava/lang/String;)V", &[JValue::Object(&s)])?; Ok(()) }).is_none() {
+        flash(tr("openFailed"));
+    }
+}
+
+fn d_flip() {
+    with_st(|s| { if let Some(d) = s.detail.as_mut() { d.back_shown = !d.back_shown; } s.show_detail(); });
+}
+
+/// Vollbild quer (4.16): die Karte um 90° gedreht über den ganzen Bildschirm, Tippen dreht sie um.
+fn zoom_open() {
+    let back = with_st(|s| s.detail.as_ref().map(|d| d.back_shown)).flatten().unwrap_or(false);
+    with_st(|s| s.zoom_back = back);
+    zoom_render();
+}
+
+fn zoom_render() {
+    let Some((w, bild, back)) = with_st(|s| {
+        let d = s.detail.as_ref()?;
+        let (f, b) = d.svg.as_ref()?;
+        let side = if s.zoom_back { b } else { f };
+        Some((s.w(), sonder::Bild { svg: side.svg.clone(), portrait: side.portrait }, s.zoom_back))
+    }).flatten() else { return };
+    let size = w.window().size();
+    let (sw, sh) = (size.width as f64, size.height as f64);
+    w.set_zoom_back(back);
+    w.set_zoom_open(true);
+    std::thread::spawn(move || {
+        // Querformat: lange Kartenseite entlang der Bildschirmhöhe, dann um 90° drehen. Hochformat bleibt stehen.
+        let buf = if bild.portrait {
+            let px = (sh * 0.92 / card::ASPECT).min(sw * 0.92 * card::ASPECT);
+            bild.raster(px)
+        } else {
+            let px = (sh * 0.92).min(sw * 0.92 * card::ASPECT);
+            bild.raster(px).map(|b| sonder::drehen(&b))
+        };
+        let Some(buf) = buf else { return };
+        let _ = slint::invoke_from_event_loop(move || { with_st(|s| { if s.detail.is_some() { s.w().set_zoom_img(Image::from_rgba8_premultiplied(buf)); } }); });
+    });
+}
+
+fn zoom_flip() {
+    with_st(|s| s.zoom_back = !s.zoom_back);
+    zoom_render();
+}
+
+fn zoom_close() {
+    with_st(|s| { let w = s.w(); w.set_zoom_open(false); w.set_zoom_img(Image::default()); });
+}
+
+/// „QR-Code groß zeigen“ (12.4): weiß auf ganzer Breite, Bildschirm auf volle Helligkeit.
+fn qr_open() {
+    let Some((w, title, data)) = with_st(|s| { let (t, d) = s.detail.as_ref()?.qr.clone()?; Some((s.w(), t, d)) }).flatten() else { return };
+    let size = w.window().size();
+    let px = (size.width.min(size.height) as f32 * 0.86) as u32;
+    let Some(svg) = sonder::qr_svg(&data, px) else { return };
+    let Some(buf) = card::rasterize(&svg, px, px) else { return };
+    w.set_qr_title(ss(title));
+    w.set_qr_img(Image::from_rgba8_premultiplied(buf));
+    w.set_qr_open(true);
+    with_activity(|env, act| { env.call_method(act, "setBrightness", "(Z)V", &[JValue::Bool(1)])?; Ok(()) });
+}
+
+fn qr_close() {
+    with_st(|s| { let w = s.w(); w.set_qr_open(false); w.set_qr_img(Image::default()); });
+    with_activity(|env, act| { env.call_method(act, "setBrightness", "(Z)V", &[JValue::Bool(0)])?; Ok(()) });
+}
+
+fn d_app() {
+    if let Some(u) = with_st(|s| s.detail.as_ref().and_then(|d| d.app_url.clone())).flatten() { open_url(&u); }
+}
+
+fn d_mrz_copy() {
+    if let Some(m) = with_st(|s| s.detail.as_ref().map(|d| d.mrz.join("\n"))).flatten().filter(|m| !m.is_empty()) { copy_value("MRZ", &m); }
 }
 
 /// Liste nach einem Abgleich oder einer Änderung neu aufbauen (Karten neu zeichnen).
@@ -1016,6 +1324,17 @@ pub extern "C" fn _ZNSt6__ndk113__hash_memoryEPKvm(p: *const u8, len: usize) -> 
     h as usize
 }
 
+/// Gewähltes Bild aus der Android-Auswahl (QR-Code aus Bildschirmfoto, MRZ aus Foto der Datenseite).
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeImagePicked<'l>(mut env: JNIEnv<'l>, _this: JObject<'l>, data: JByteArray<'l>, name: JString<'l>) {
+    let bytes = if data.is_null() { None } else { env.convert_byte_array(&data).ok() };
+    let name = jstr(&mut env, &name).unwrap_or_default();
+    let _ = slint::invoke_from_event_loop(move || match bytes {
+        Some(b) => edit::image_picked(b, name),
+        None => { with_st(|s| { if let Some(ed) = s.ed.as_mut() { ed.bild_fuer = None; } }); }
+    });
+}
+
 // ---- Zurück-Taste ------------------------------------------------------------------------------
 
 /// Zurück-Taste, wenn sie kein Bildschirm selbst behandelt: offene Dialoge schließen, sonst eine Ebene zurück.
@@ -1026,12 +1345,26 @@ fn back() -> bool {
     if w.get_gen_open() { w.set_gen_open(false); return true; }
     if w.get_af_open() { w.set_af_open(false); return true; }
     if w.get_pick_open() { w.set_pick_open(false); with_st(|s| s.pick = None); return true; }
+    if w.get_qr_open() { qr_close(); return true; }
+    if w.get_zoom_open() { zoom_close(); return true; }
     if w.get_l_menu() { w.set_l_menu(false); return true; }
     if w.get_d_menu() { w.set_d_menu(false); return true; }
     if w.get_pair_mode() != "" { sync_android::pair_cancel(); return true; }
     match w.get_screen().as_str() {
         "detail" => { with_st(|s| s.close_detail()); true }
         "editor" => { edit::ed_cancel(); true }
+        "list" => {
+            // Geöffneter Ordner: eine Ebene höher; Kategorie oder Suche: zurück zu „Alle Einträge“.
+            if folder_up() { return true; }
+            with_st(|s| {
+                if s.cat == ablauf::ALL && s.query.is_empty() { return false; }
+                s.cat = ablauf::ALL.into();
+                s.query.clear();
+                s.w().set_query(ss(""));
+                s.apply_filter("");
+                true
+            }).unwrap_or(false)
+        }
         "newtype" | "trash" | "folder" | "sync" => { w.set_screen(ss("list")); true }
         "pwchange" | "help" => { w.set_screen(ss("settings")); true }
         "settings" => { with_st(|s| s.w().set_screen(ss(if s.vault.is_some() { "list" } else { "unlock" }))); true }
@@ -1056,6 +1389,10 @@ fn unpack_logos(data_dir: &Path) {
     if n > 0 { log::info!("cardfold: {n} Logos ausgepackt"); }
 }
 
+/// Bezeichnung einer Vorwarnzeit für die Auswahl in den Einstellungen.
+fn warn_items() -> Vec<SharedString> { ablauf::WARN_DAYS.iter().map(|d| ss(ablauf::warn_label(*d))).collect() }
+
+#[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
 fn android_main(app: slint::android::AndroidApp) {
     android_logger::init_once(android_logger::Config::default().with_max_level(log::LevelFilter::Info).with_tag("cardfold"));
@@ -1065,6 +1402,15 @@ fn android_main(app: slint::android::AndroidApp) {
     let _ = APP.set(app.clone());
     slint::android::init(app).expect("Slint-Android");
     let w = AppWindow::new().expect("Fenster");
+    start(&w, data_dir);
+    w.set_info(ss(format!("Oberfläche bereit nach {} ms (ab Rust-Start)", t0.elapsed().as_millis())));
+    log::info!("Oberfläche bereit: {} ms", t0.elapsed().as_millis());
+    w.run().expect("Ereignisschleife");
+}
+
+/// Zustand anlegen und alle Rückrufe verbinden (auf dem Handy aus `android_main`, am PC aus dem Oberflächentest).
+fn start(w: &AppWindow, data_dir: PathBuf) {
+    datenort::setzen(data_dir.clone());
     let model = Rc::new(VecModel::<Item>::default());
     w.set_items(model.clone().into());
     let tpl_model = Rc::new(VecModel::<Tpl>::default());
@@ -1074,9 +1420,12 @@ fn android_main(app: slint::android::AndroidApp) {
     w.set_vault_name(ss(&name));
     let install_id = sync_android::install_id(&data_dir);
     let cfg = Cfg::load(&data_dir);
+    let land = with_activity(|env, act| { let o = env.call_method(act, "country", "()Ljava/lang/String;", &[])?.l()?; Ok(jstr(env, &JString::from(o))) }).flatten()
+        .map(|c| c.to_uppercase()).filter(|c| c.len() == 2);
     ST.with(|s| *s.borrow_mut() = Some(St { w: w.as_weak(), data_dir, vault: None, password: String::new(), rows: vec![], visible: vec![], model, tpl, generation: 0,
-        install_id, sync: Default::default(), detail: None, cfg, folders: vec![], folder_imgs: HashMap::new(), expanded: HashSet::new(), query: String::new(),
-        img_cache: HashMap::new(), ed: None, ed_gen: 0, tpl_model, confirm: None, pick: None, fe: None, trash: vec![] }));
+        install_id, sync: Default::default(), detail: None, cfg, folders: vec![], folder_imgs: HashMap::new(), cats: vec![], cat: ablauf::ALL.into(),
+        cur_folder: String::new(), query: String::new(), img_cache: HashMap::new(), daten: None, land, zoom_back: false,
+        ed: None, ed_gen: 0, tpl_model, confirm: None, pick: None, fe: None, trash: vec![] }));
 
     w.on_unlock(|pw| { if !pw.is_empty() { start_unlock(pw.to_string()) } });
     w.on_bio_unlock(|| { with_activity(|env, act| { env.call_method(act, "bioUnlock", "()V", &[])?; Ok(()) }); });
@@ -1106,11 +1455,22 @@ fn android_main(app: slint::android::AndroidApp) {
     w.on_adopt_cancel(|| { with_st(|s| { s.sync.adopt = None; s.w().set_screen(ss("unlock")); }); });
     w.on_search(|q| { with_st(|s| s.apply_filter(&q)); });
     w.on_open_entry(|p| open_entry(p as usize));
+    w.on_cat_pick(|i| cat_pick(i.max(0) as usize));
+    w.on_l_up(|| { folder_up(); });
     w.on_d_close(|| { with_st(|s| s.close_detail()); });
-    w.on_d_card_tap(card_tap);
+    w.on_d_card_tap(zoom_open);
+    w.on_d_flip(d_flip);
+    w.on_zoom_flip(zoom_flip);
+    w.on_zoom_close(zoom_close);
+    w.on_qr_show(qr_open);
+    w.on_qr_close(qr_close);
+    w.on_d_app(d_app);
+    w.on_d_mrz_copy(d_mrz_copy);
     w.on_open_settings(|| { with_st(|s| { s.show_cfg(); s.w().set_screen(ss("settings")); }); });
     w.set_st_clip_items(Rc::new(VecModel::from(CLIP_LABELS.iter().map(ss).collect::<Vec<_>>())).into());
     w.set_st_lock_items(Rc::new(VecModel::from(LOCK_LABELS.iter().map(ss).collect::<Vec<_>>())).into());
+    w.set_st_warn_items(Rc::new(VecModel::from(warn_items())).into());
+    w.set_st_warn_labels(Rc::new(VecModel::from(ablauf::WARN_KIND_KEYS.iter().map(|k| ss(tr(k))).collect::<Vec<_>>())).into());
     w.set_help_items(Rc::new(VecModel::from(help_items())).into());
     w.set_old_android((1..29).contains(&sdk_int())); // ANDROID9
     w.on_open_help(|| { with_st(|s| s.w().set_screen(ss("help"))); });
@@ -1129,6 +1489,15 @@ fn android_main(app: slint::android::AndroidApp) {
                 "clip" => { c.clip_secs = CLIP_SECS[i.min(CLIP_SECS.len() - 1)]; false }
                 "lock" => { c.lock_secs = LOCK_SECS[i.min(LOCK_SECS.len() - 1)]; false }
                 "screenoff" => { c.lock_screen_off = i == 0; false }
+                "maskzero" => { c.mask_zero = i == 1; true }
+                "archsilent" => { c.archive_silent = i == 1; true }
+                "notifylocked" => { c.notify_locked = i == 1; true }
+                "notifynames" => { c.notify_names = i == 1; true }
+                w if w.starts_with("warn") => {
+                    let kind: usize = w[4..].parse().unwrap_or(3);
+                    c.warn_days[kind.min(6)] = ablauf::WARN_DAYS[i.min(ablauf::WARN_DAYS.len() - 1)];
+                    true
+                }
                 _ => false,
             };
             s.cfg.save(&s.data_dir);
@@ -1137,12 +1506,13 @@ fn android_main(app: slint::android::AndroidApp) {
             relist
         }).unwrap_or(false);
         if k == "clip" && with_st(|s| s.cfg.clip_secs() == 0 || s.cfg.clip_secs() > 30).unwrap_or(false) { call_void("askNotify"); }
-        if relist { reload_list(); with_st(|s| s.w().set_screen(ss("settings"))); }
+        if k == "notifylocked" && i == 1 { call_void("askNotify"); }
+        if relist && with_st(|s| s.vault.is_some()).unwrap_or(false) { reload_list(); with_st(|s| s.w().set_screen(ss("settings"))); }
     });
-    w.on_d_reveal(|i| { with_st(|s| { if let Some(d) = s.detail.as_mut() { let i = i as usize; if !d.revealed.remove(&i) { d.revealed.insert(i); } } s.show_detail(); }); });
-    w.on_d_copy(|i| {
-        if let Some((label, v)) = with_st(|s| s.detail.as_ref().and_then(|d| d.copy.get(i as usize).cloned())).flatten() { copy_value(&label, &v); }
-    });
+    w.on_d_reveal(|i| d_reveal(i as usize));
+    w.on_d_copy(|i| d_copy(i as usize));
+    w.on_d_tap(|i| d_tap(i as usize));
+    w.on_d_open(|i| d_open(i as usize));
     w.on_copy(|p, key| {
         let r = with_st(|s| match s.visible.get(p as usize) { Some((Vis::Entry(i), _)) => s.rows[*i].values.get(key.as_str()).cloned(), _ => None });
         if let Some(v) = r.flatten() {
@@ -1151,7 +1521,7 @@ fn android_main(app: slint::android::AndroidApp) {
             copy_value(label, &v);
         }
     });
-    edit::connect(&w);
+    edit::connect(w);
     with_st(|s| { s.show_cfg(); s.cfg.apply_lock(); });
     w.set_bio_available(call_bool("bioAvailable"));
     // Übergang: Fingerabdruck aus einer älteren Version gehört zum bisher aktuellen Tresor.
@@ -1164,13 +1534,10 @@ fn android_main(app: slint::android::AndroidApp) {
             }
         }
     }
-    refresh_vaults(&w);
+    refresh_vaults(w);
     w.set_bio_enrolled(bio_ok());
     w.on_bio_arm(arm_bio);
     arm_bio(w.get_screen() == "unlock");
     let (top, bottom) = insets_px();
     if top > 0 { let s = w.window().scale_factor(); w.set_top_inset(top as f32 / s + 4.0); w.set_bottom_inset(bottom as f32 / s + 4.0); }
-    w.set_info(ss(format!("Oberfläche bereit nach {} ms (ab Rust-Start)", t0.elapsed().as_millis())));
-    log::info!("Oberfläche bereit: {} ms", t0.elapsed().as_millis());
-    w.run().expect("Ereignisschleife");
 }

@@ -13,11 +13,9 @@ crate-type = ["cdylib"]
 keepass = { version = "0.18", features = ["save_kdbx4", "_merge"] }
 resvg = { version = "0.49", default-features = false, features = ["text", "raster-images"] }
 serde_json = "1.0.157"
-slint = { version = "1.19", default-features = false, features = ["std", "compat-1-2", "backend-android-activity-06", "renderer-software", "image-default-formats"] }
-android-activity = { version = "0.6", features = ["native-activity"] }
+slint = { version = "1.19", default-features = false, features = ["std", "compat-1-2", "renderer-software", "image-default-formats"] }
 jni = "0.21"
 log = "0.4"
-android_logger = "0.15"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 base64 = "0.22"
 argon2 = { package = "rust-argon2", version = "3" }
@@ -29,9 +27,28 @@ socket2 = "0.5"
 if-addrs = "0.13"
 qrcode = { version = "0.14", default-features = false }
 rqrr = "0.9"
+# Bankdaten-Liste (gemeinsam mit der PC-Fassung, src/bankdaten.rs)
+minisign-verify = "0.3.2"
+# QR-Code bzw. MRZ aus einem gewählten Bild lesen (Bildschirmfoto, Foto der Datenseite)
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+
+# Nur auf dem Handy: Android-Anbindung. Auf dem PC baut die Bibliothek ohne sie, damit der
+# Oberflächentest (src/oberflaeche_test.rs) die Handy-Oberfläche im Speicher bedienen kann.
+[target.'cfg(target_os = "android")'.dependencies]
+slint = { version = "1.19", default-features = false, features = ["backend-android-activity-06"] }
+android-activity = { version = "0.6", features = ["native-activity"] }
+android_logger = "0.15"
+
+# Auf dem PC (nur Oberflächentest): SVG-Bilder der Oberfläche; auf dem Handy bringt das Android-Backend sie mit.
+[target.'cfg(not(target_os = "android"))'.dependencies]
+i-slint-core = { version = "=1.19.1", features = ["svg", "image-decoders"] }
 
 [build-dependencies]
 slint-build = "1.19"
+
+# Abhängigkeiten auch im Testbau optimiert (Schlüsselableitung beim Entsperren, wie in der PC-Fassung)
+[profile.dev.package."*"]
+opt-level = 2
 
 [profile.release]
 lto = true

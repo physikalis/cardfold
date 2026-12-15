@@ -1,6 +1,6 @@
 // Alle Eingabefelder ohne Vorschläge und Autokorrektur: die Tastatur soll sich nichts aus dem Tresor merken.
-// Android-Probe: Entsperren (Passwort / Fingerabdruck), Kartenliste mit Ordnern, Umdrehen, Kopieren,
-// Bearbeiten (Editor wie am PC), Papierkorb, Ordner, Einstellungen.
+// Android-Fassung: Entsperren (Passwort / Fingerabdruck), Startseite mit Kategorien und Ordnern, Detailansicht mit
+// Vollbild, Bearbeiten (Logik wie am PC), Papierkorb, Ordner, Einstellungen mit Ablaufhinweisen.
 import { LineEdit, TextEdit, ListView, Palette, ComboBox, CheckBox, Switch, Slider } from "std-widgets.slint";
 import { Th, Icon, IconBtn, Btn, Seg, SectionHeader, DialogFrame } from "../../../ui/theme.slint";
 import { Ic } from "../../../ui/icons.slint";
@@ -8,7 +8,7 @@ import "../../../ui/fonts/MaterialIcons-Cardfold.otf";
 // Manrope mit zusätzlichem ● (U+25CF) für die Punkte im Passwortfeld; Android hat für Slint keine Ersatzschrift.
 import "fonts/Manrope-Variable.ttf";
 
-// Zeile der Liste: Ordner (aufklappbar) oder Eintrag (eingerückt nach Ordnertiefe).
+// Zeile der Startseite: Überschrift, Ordner (öffnet den Ordner) oder Eintrag (diskrete Kachel).
 export struct Item {
     title: string,
     sub: string,
@@ -18,33 +18,60 @@ export struct Item {
     has-pw: bool,
     // Ordnerzeile statt Eintrag
     folder: bool,
-    depth: int,
-    expanded: bool,
     count: int,
     // Symbol (Zeichen der Ikonenschrift) für Ordner und Einträge ohne Kartenbild
     icon: string,
     // Ordnersymbol als Bild (Banklogo = einfärben, eigenes Bild = unverändert)
     icon-img: image,
     icon-tint: bool,
-    // Miniatur der Kartenvorderseite, maskiert (ohne Kartendaten)
+    // Miniatur der Kartenvorderseite, diskret (Nummern verdeckt, Pass als Umschlag)
     thumb: image,
     portrait: bool,
     favorite: bool,
+    // Überschrift („ORDNER“, „FAVORITEN“) statt Zeile
+    header: string,
+    // Ablaufmarke: 0 keine, 1 gelb (läuft bald ab), 2 rot (abgelaufen); dazu der kurze Hinweis
+    warn: int,
+    badge: string,
 }
 
-// Eine Zeile der Detailansicht („Bezeichnung: Wert“).
-export struct DLine { label: string, value: string, secret: bool, revealed: bool }
+// Chip der Kategorien oben auf der Startseite.
+export struct CatChip { name: string, icon: string, selected: bool, warn: bool }
+
+// Eine Zeile der Detailansicht: Gruppenüberschrift (optional), Bezeichnung, Wert, Knöpfe.
+export struct DLine { header: string, label: string, value: string, secret: bool, revealed: bool, kind: string, warn: string, open: bool }
 
 export struct HelpPara { kind: string, text: string }
 
 export struct SyncDev { name: string, sub: string, this: bool, phone: bool }
 
-// Editor: ein Feld bzw. Sonderzeile (_bank, _design, _add) – wie EField in der PC-Fassung.
-export struct EField { key: string, label: string, kind: string, value: string, options: [string], idx: int, secret: bool, revealed: bool, header: string, error: string, hint: string, custom: bool, generator: bool }
+// Editor: ein Feld bzw. Sonderzeile (_title, _design, _add) – wie EField in der PC-Fassung.
+// list: 0 kein Knopf, 1 Bankliste, 2 Auswahlliste, 3 Anbieter; choose: Textknopf unter dem Feld.
+export struct EField { key: string, label: string, kind: string, value: string, options: [string], idx: int, secret: bool, revealed: bool, header: string, error: string, hint: string, custom: bool, generator: bool,
+                       note: string, warn: bool, choose: string, list: int, badge: string, reset: bool }
 export struct Tpl { id: string, name: string, img: image, selected: bool, header: string }
 // Typauswahl, Papierkorb
 export struct TypeItem { name: string, icon: string }
 export struct TrashItem { title: string, sub: string, icon: string }
+// Auswahlliste: Zeile mit Untertitel, Überschrift (head) oder gewählter Eintrag (on)
+export struct PickRow { title: string, sub: string, head: string, on: bool }
+
+// Ablaufmarke wie WarnDot am PC: rundes „!“, gelb bzw. rot.
+component WarnDot inherits Rectangle {
+    in property <int> level;
+    width: level > 0 ? 20px : 0px; height: 20px; border-radius: 10px;
+    background: level == 2 ? #ba1a1a : #e8a200;
+    visible: level > 0;
+    Text { text: "!"; color: #ffffff; font-size: 13px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+}
+
+// Marke am Feld im Editor („automatisch“, „aus MRZ“, „aus QR“, „Bankliste“).
+component Badge inherits Rectangle {
+    in property <string> text;
+    height: 18px; width: bt.preferred-width + 12px; border-radius: 9px;
+    background: Th.secondary-container;
+    bt := Text { text: root.text; font-size: 10px; color: Th.on-secondary-container; vertical-alignment: center; horizontal-alignment: center; }
+}
 
 // Vorlagenstreifen (waagerecht blätterbar), wie TplStrip am PC, für Fingerbedienung etwas kleiner.
 component TplStrip inherits Flickable {
@@ -108,6 +135,8 @@ export component AppWindow inherits Window {
     in property <bool> adopt-new;
     in property <string> status;
     in property <bool> busy;
+    // Dunkles Erscheinungsbild (für Bilder, die Rust zeichnet, z. B. die MRZ)
+    out property <bool> dark: Th.dark;
     in property <bool> bio-available;
     in property <bool> bio-enrolled;
     // Sensor lauscht still im Startfenster (Finger oder Passwort, wie am Sperrbildschirm).
@@ -124,8 +153,15 @@ export component AppWindow inherits Window {
     callback bio-enroll();
     callback lock();
     callback copy(int, string);
-    // Zeile angetippt: Ordner auf-/zuklappen bzw. Eintrag öffnen
+    // Zeile angetippt: Ordner öffnen bzw. Eintrag öffnen
     callback open-entry(int);
+    // Startseite: Kategorien als Chips; geöffneter Ordner (leer = oberste Ebene) mit Pfad
+    in property <[CatChip]> cats;
+    callback cat-pick(int);
+    in property <string> l-folder;
+    in property <string> l-folder-path;
+    in property <string> l-empty;
+    callback l-up();
     // Zurück-Taste, wenn kein Bildschirm sie selbst behandelt (z. B. nach dem Schließen eines Dialogs).
     callback back() -> bool;
     // Liste: Menü oben rechts, Knopf „+“
@@ -135,10 +171,24 @@ export component AppWindow inherits Window {
     callback folder-edit(int);
     callback open-trash();
 
-    // Detailansicht: offene Karte (vorn unmaskiert, Tippen dreht), Kartenfelder als Kopierknöpfe, Rest als kompakter Textblock
+    // Detailansicht: Karte oben (Antippen = Vollbild quer), Details in Gruppen, Notizen, Ablaufbanner
     in property <string> d-title;
     in property <string> d-sub;
-    in property <string> d-folder;
+    in property <string> d-path;
+    in property <string> d-banner;
+    in property <bool> d-banner-red;
+    in property <string> d-banner-action;
+    in property <string> d-notes;
+    in property <string> d-modified;
+    // Titel des QR-Codes (leer = keiner), „App öffnen“ bei Bezahldiensten
+    in property <string> d-qr;
+    in property <bool> d-has-app;
+    in property <image> d-mrz;
+    in property <float> d-mrz-ratio: 0.2;
+    in property <string> d-mrz-text;
+    in property <bool> d-mrz-bad;
+    in property <bool> d-mrz-show;
+    in property <bool> d-portrait-back;
     in property <bool> d-favorite;
     in property <bool> d-is-card;
     in property <image> d-card;
@@ -151,9 +201,26 @@ export component AppWindow inherits Window {
     in property <[DLine]> d-lines;
     in-out property <bool> d-menu;
     callback d-close();
-    callback d-card-tap(float, float);
+    callback d-card-tap();
+    callback d-flip();
     callback d-copy(int);
     callback d-reveal(int);
+    callback d-tap(int);
+    callback d-open(int);
+    callback d-app();
+    callback d-mrz-copy();
+    callback d-archive();
+    // Vollbild der Karte (gedreht) und großer QR-Code
+    in-out property <bool> zoom-open;
+    in property <image> zoom-img;
+    in property <bool> zoom-back;
+    callback zoom-flip();
+    callback zoom-close();
+    in-out property <bool> qr-open;
+    in property <image> qr-img;
+    in property <string> qr-title;
+    callback qr-show();
+    callback qr-close();
     callback d-favorite-toggle();
     callback d-edit();
     callback d-move();
@@ -173,7 +240,11 @@ export component AppWindow inherits Window {
     in property <bool> ed-show-card;
     in property <image> ed-preview;
     in property <bool> ed-portrait;
-    in property <string> ed-bank-text;
+    in property <string> ed-recognized;
+    in property <bool> ed-is-doc;
+    in property <image> ed-mrz;
+    in property <float> ed-mrz-ratio: 0.2;
+    in property <bool> ed-mrz-show;
     in property <int> ed-style-index;
     in property <string> ed-style-note;
     in property <[Tpl]> ed-templates;
@@ -185,12 +256,15 @@ export component AppWindow inherits Window {
     callback ed-type-changed(int);
     callback ed-folder-changed(int);
     callback ed-field-edited(int, string);
+    callback ed-field-left(int);
+    callback ed-field-reset(int);
+    callback ed-field-choose(int);
+    callback ed-mrz-photo();
     callback ed-field-index(int, int);
     callback ed-field-reveal(int);
     callback ed-field-generate(int);
     callback ed-field-remove(int);
     callback ed-add-field();
-    callback ed-choose-bank();
     callback ed-style(int);
     callback ed-template(string);
     callback ed-toggle-more();
@@ -224,8 +298,7 @@ export component AppWindow inherits Window {
     // Auswahlliste (Bank, Ordner für „Verschieben nach …“), mit Suchfeld
     in-out property <bool> pick-open;
     in property <string> pick-title;
-    in property <[string]> pick-items;
-    in property <int> pick-selected: -1;
+    in property <[PickRow]> pick-items;
     in property <bool> pick-filterable;
     in-out property <string> pick-filter;
     callback pick-filter-changed(string);
@@ -257,6 +330,7 @@ export component AppWindow inherits Window {
     in property <[string]> fe-symbols;
     in property <int> fe-symbol-index: -1;
     in property <string> fe-error;
+    in-out property <bool> fe-archive;
     callback fe-symbol(int);
     callback fe-bank();
     callback fe-save();
@@ -280,6 +354,14 @@ export component AppWindow inherits Window {
     in property <int> st-lock;
     in property <[string]> st-lock-items;
     in property <bool> st-lock-screen-off: true;
+    // Ablaufhinweise: Vorwarnzeit je Art (Index in st-warn-items), Bezeichnungen der Arten
+    in property <[int]> st-warn;
+    in property <[string]> st-warn-items;
+    in property <[string]> st-warn-labels;
+    in property <bool> st-mask-zero;
+    in property <bool> st-archive-silent: true;
+    in property <bool> st-notify-locked: true;
+    in property <bool> st-notify-names;
     in property <[HelpPara]> help-items;
     in-out property <string> st-vault-name;
     callback st-rename(string);
@@ -329,6 +411,8 @@ export component AppWindow inherits Window {
     changed screen => { keys.focus(); root.bio-arm(screen == "unlock"); }
     changed confirm-open => { if !confirm-open { keys.focus(); } }
     changed pick-open => { if !pick-open { keys.focus(); } }
+    changed zoom-open => { if !zoom-open { keys.focus(); } }
+    changed qr-open => { if !qr-open { keys.focus(); } }
     changed gen-open => { if !gen-open { keys.focus(); } }
     changed af-open => { if !af-open { keys.focus(); } }
 
@@ -488,12 +572,13 @@ export component AppWindow inherits Window {
         }
     } }
 
-    // ---- Liste: Ordner (aufklappbar) und Einträge; „+“ unten rechts ----
+    // ---- Startseite (1.12): Kategorien als Chips, darunter Ordner, Einträge ohne Ordner und Favoriten; „+“ unten rechts ----
     if screen == "list": Rectangle {
         VerticalLayout {
             padding-top: root.top-inset;
             padding-bottom: root.bottom-inset;
-            HorizontalLayout {
+            // Oberste Ebene: Tresorname; im geöffneten Ordner: Zurück, Ordnername mit Pfad, Bearbeiten
+            if root.l-folder == "": HorizontalLayout {
                 padding-left: 16px;
                 padding-right: 4px;
                 height: 56px;
@@ -505,53 +590,91 @@ export component AppWindow inherits Window {
                 IconBtn { icon: Ic.lock-outline; tip: "Sperren"; size: 24px; width: 44px; height: 48px; clicked => { root.lock(); } }
                 IconBtn { icon: Ic.more-vert; tip: "Mehr"; size: 24px; width: 44px; height: 48px; clicked => { root.l-menu = true; } }
             }
+            if root.l-folder != "": HorizontalLayout {
+                padding-left: 4px;
+                padding-right: 4px;
+                height: 56px;
+                spacing: 0px;
+                IconBtn { icon: Ic.arrow-back; tip: "Zurück"; size: 24px; width: 48px; height: 48px; clicked => { root.l-up(); } }
+                VerticalLayout { alignment: center; horizontal-stretch: 1;
+                    Text { text: root.l-folder; font-size: 20px; font-weight: 600; color: Th.on-surface; overflow: elide; }
+                    if root.l-folder-path != "": Text { text: root.l-folder-path; font-size: 12px; color: Th.on-surface-variant; overflow: elide; }
+                }
+                IconBtn { icon: Ic.edit-outlined; tip: "Ordner bearbeiten"; size: 24px; width: 44px; height: 48px; clicked => { root.folder-edit(-1); } }
+                IconBtn { icon: Ic.lock-outline; tip: "Sperren"; size: 24px; width: 44px; height: 48px; clicked => { root.lock(); } }
+                IconBtn { icon: Ic.more-vert; tip: "Mehr"; size: 24px; width: 44px; height: 48px; clicked => { root.l-menu = true; } }
+            }
             HorizontalLayout {
                 padding-left: 16px;
                 padding-right: 16px;
-                padding-bottom: 8px;
+                padding-bottom: 6px;
                 LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false };
                     placeholder-text: "Suchen";
                     text <=> root.query;
                     edited(t) => { root.search(t); }
                 }
             }
+            // Kategorien (waagerecht blätterbar), nur auf der obersten Ebene
+            if root.l-folder == "" && root.cats.length > 0: Flickable {
+                height: 46px;
+                content-width: chips.preferred-width;
+                chips := HorizontalLayout {
+                    padding-left: 16px; padding-right: 16px; padding-top: 2px; padding-bottom: 8px; spacing: 8px; alignment: start;
+                    for c[i] in root.cats: Rectangle {
+                        height: 36px; border-radius: 18px;
+                        background: c.selected ? Th.secondary-container : transparent;
+                        border-width: c.selected ? 0px : 1px; border-color: Th.outline-variant;
+                        HorizontalLayout { padding-left: 12px; padding-right: 14px; spacing: 6px;
+                            Icon { icon: c.selected ? Ic.check : c.icon; font-size: 18px; width: 18px;
+                                   color: c.warn ? #b26a00 : c.selected ? Th.on-secondary-container : Th.on-surface-variant; }
+                            Text { text: c.name; font-size: 14px; vertical-alignment: center;
+                                   color: c.selected ? Th.on-secondary-container : c.warn ? (Th.dark ? #f5c56b : #8a5200) : Th.on-surface; }
+                        }
+                        TouchArea { clicked => { root.cat-pick(i); } }
+                    }
+                }
+            }
             if root.status != "": Text { text: root.status; color: Th.primary; horizontal-alignment: center; wrap: word-wrap; }
+            if root.l-empty != "": Text { text: root.l-empty; color: Th.on-surface-variant; horizontal-alignment: center; wrap: word-wrap; height: 64px; vertical-alignment: center; }
             ListView {
                 for it[i] in root.items: VerticalLayout {
-                    // Ordnerzeile: Pfeil, Symbol, Name, Anzahl, Bearbeiten
-                    if it.folder: HorizontalLayout {
-                        padding-left: 8px + it.depth * 20px;
-                        padding-right: 4px;
-                        height: 52px;
-                        spacing: 6px;
-                        Rectangle {
-                            horizontal-stretch: 1;
-                            HorizontalLayout {
-                                spacing: 8px;
-                                Icon { icon: it.expanded ? Ic.expand-more : Ic.chevron-right; width: 24px; font-size: 24px; }
-                                Rectangle {
-                                    width: root.st-icons-large ? 54px : 40px;
-                                    if it.icon-img.width > 0 && it.icon-tint: Image { source: it.icon-img; colorize: Th.on-surface-variant; width: min(parent.width, self.source.width * 1phx); height: min(28px, self.source.height * 1phx); image-fit: contain; }
-                                    if it.icon-img.width > 0 && !it.icon-tint: Image { source: it.icon-img; width: 28px; height: 28px; image-fit: contain; }
-                                    if it.icon-img.width == 0: Icon { icon: it.icon; font-size: 24px; color: Th.primary; }
-                                }
-                                Text { text: it.title; font-size: 16px; font-weight: 600; color: Th.on-surface; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
-                                Text { text: it.count < 0 ? "" : it.count == 0 ? "leer" : it.count; font-size: 13px; color: Th.on-surface-variant; vertical-alignment: center; }
-                            }
-                            TouchArea { clicked => { root.open-entry(i); } }
-                        }
-                        IconBtn { icon: Ic.edit-outlined; tip: "Ordner bearbeiten"; width: 44px; height: 44px; clicked => { root.folder-edit(i); } }
+                    // Überschrift („ORDNER“, „FAVORITEN“)
+                    if it.header != "": HorizontalLayout {
+                        padding-left: 16px; padding-right: 16px; padding-top: 14px; padding-bottom: 4px;
+                        Text { text: it.header; font-size: 12px; font-weight: 700; letter-spacing: 0.8px; color: Th.primary; }
                     }
-                    if !it.folder: HorizontalLayout {
-                        padding-left: 16px + it.depth * 20px;
-                        padding-right: 16px;
+                    // Ordnerzeile: Symbol, Name, Anzahl, Ablaufmarke, Pfeil (öffnet den Ordner)
+                    if it.header == "" && it.folder: Rectangle {
+                        height: 60px;
+                        HorizontalLayout {
+                            padding-left: 16px;
+                            padding-right: 12px;
+                            spacing: 12px;
+                            Rectangle {
+                                width: root.st-icons-large ? 58px : 44px;
+                                if it.icon-img.width > 0 && it.icon-tint: Image { source: it.icon-img; colorize: Th.on-surface-variant; width: min(parent.width, self.source.width * 1phx); height: min(28px, self.source.height * 1phx); image-fit: contain; }
+                                if it.icon-img.width > 0 && !it.icon-tint: Image { source: it.icon-img; width: 28px; height: 28px; image-fit: contain; }
+                                if it.icon-img.width == 0: Icon { icon: it.icon; font-size: 26px; color: Th.primary; }
+                            }
+                            VerticalLayout { alignment: center; horizontal-stretch: 1;
+                                Text { text: it.title; font-size: 16px; font-weight: 600; color: Th.on-surface; overflow: elide; }
+                                Text { text: it.count < 0 ? "Unterordner" : it.count == 0 ? "leer" : it.count == 1 ? "1 Eintrag" : it.count + " Einträge"; font-size: 13px; color: Th.on-surface-variant; overflow: elide; }
+                            }
+                            VerticalLayout { alignment: center; WarnDot { level: it.warn; } }
+                            Icon { icon: Ic.chevron-right; width: 24px; font-size: 24px; color: Th.on-surface-variant; }
+                        }
+                        TouchArea { clicked => { root.open-entry(i); } }
+                    }
+                    // Eintrag: diskrete Kachel (Nummern verdeckt), Name, Ordnerpfad bzw. Benutzer, Ablaufhinweis
+                    if it.header == "" && !it.folder: HorizontalLayout {
+                        padding-left: 16px;
+                        padding-right: 12px;
                         padding-top: 8px;
                         padding-bottom: 8px;
                         spacing: 4px;
                         alignment: stretch;
                         if root.st-list-icons: Rectangle {
                             width: root.st-icons-large ? 86px : 58px;
-                            // Miniatur des eigenen Kartendesigns, ohne Kartendaten
                             if it.thumb.width > 0: Image {
                                 source: it.thumb;
                                 height: (root.st-icons-large ? 82px : 54px) / 1.5858;
@@ -564,27 +687,31 @@ export component AppWindow inherits Window {
                             horizontal-stretch: 1;
                             VerticalLayout {
                                 alignment: center;
+                                spacing: 1px;
                                 HorizontalLayout { spacing: 4px;
                                     if it.favorite: Icon { icon: Ic.star; font-size: 16px; color: Th.primary; width: 18px; }
                                     Text { text: it.title; font-size: 16px; font-weight: 600; color: Th.on-surface; overflow: elide; horizontal-stretch: 1; }
                                 }
                                 if it.sub != "": Text { text: it.sub; font-size: 13px; color: Th.on-surface-variant; overflow: elide; }
+                                if it.badge != "": Text { text: it.badge; font-size: 12px; font-weight: 600; overflow: elide;
+                                                          color: it.warn == 2 ? Th.error : (Th.dark ? #f5c56b : #8a5200); }
                             }
                             TouchArea { clicked => { root.open-entry(i); } }
                         }
+                        if it.warn > 0: VerticalLayout { alignment: center; padding-right: 4px; WarnDot { level: it.warn; } }
                         if it.has-number: IconBtn { icon: Ic.numbers; tip: "Nummer kopieren"; width: 44px; height: 44px; clicked => { root.copy(i, "Card Number"); } }
                         if it.has-user: IconBtn { icon: Ic.person-outline; tip: "Benutzer kopieren"; width: 44px; height: 44px; clicked => { root.copy(i, "UserName"); } }
                         if it.has-pw: IconBtn { icon: Ic.key; tip: "Passwort kopieren"; width: 44px; height: 44px; clicked => { root.copy(i, "Password"); } }
                     }
-                    Rectangle { height: 1px; background: Th.outline-variant; }
+                    if it.header == "": Rectangle { height: 1px; background: Th.outline-variant.with-alpha(0.6); }
                 }
             }
-            Text { text: root.info; color: Th.on-surface-variant; font-size: 11px; horizontal-alignment: center; wrap: word-wrap; }
+            if root.info != "": Text { text: root.info; color: Th.on-surface-variant; font-size: 11px; horizontal-alignment: center; wrap: word-wrap; }
         }
-        // Knopf „+“: neuer Eintrag
+        // Knopf „+“: neuer Eintrag (im geöffneten Ordner landet er dort)
         Rectangle {
             x: parent.width - 76px;
-            y: parent.height - root.bottom-inset - 96px;
+            y: parent.height - root.bottom-inset - 80px;
             width: 60px; height: 60px; border-radius: 18px;
             background: Th.primary-container;
             drop-shadow-blur: 8px; drop-shadow-color: #00000044;
@@ -601,7 +728,7 @@ export component AppWindow inherits Window {
                 background: Th.container-high; border-radius: 8px;
                 drop-shadow-blur: 12px; drop-shadow-color: #00000055;
                 lm := VerticalLayout { padding-top: 6px; padding-bottom: 6px;
-                    MenuRow { icon: Ic.folder-outlined; text: "Neuer Ordner"; clicked => { root.l-menu = false; root.new-folder(); } }
+                    MenuRow { icon: Ic.create-new-folder; text: "Neuer Ordner"; clicked => { root.l-menu = false; root.new-folder(); } }
                     MenuRow { icon: Ic.add; text: "Neuer Eintrag"; clicked => { root.l-menu = false; root.new-entry(); } }
                     MenuRow { icon: Ic.delete-outline; text: "Papierkorb"; clicked => { root.l-menu = false; root.open-trash(); } }
                 }
@@ -623,11 +750,10 @@ export component AppWindow inherits Window {
                     alignment: center;
                     horizontal-stretch: 1;
                     Text { text: root.d-title; font-size: 20px; font-weight: 600; color: Th.on-surface; overflow: elide; }
-                    if root.d-sub != "": Text { text: root.d-sub; font-size: 12px; color: Th.on-surface-variant; overflow: elide; }
+                    if root.d-path != "": Text { text: root.d-path; font-size: 12px; color: Th.on-surface-variant; overflow: elide; }
                 }
                 IconBtn { icon: root.d-favorite ? Ic.star : Ic.star-outline; tip: "Favorit"; ink: root.d-favorite ? Th.primary : Th.on-surface-variant; size: 24px; width: 44px; height: 48px; clicked => { root.d-favorite-toggle(); } }
                 IconBtn { icon: Ic.edit-outlined; tip: "Bearbeiten"; size: 24px; width: 44px; height: 48px; clicked => { root.d-edit(); } }
-                IconBtn { icon: Ic.lock-outline; tip: "Sperren"; size: 24px; width: 44px; height: 48px; clicked => { root.lock(); } }
                 IconBtn { icon: Ic.more-vert; tip: "Mehr"; size: 24px; width: 44px; height: 48px; clicked => { root.d-menu = true; } }
             }
             if root.status != "": Text { text: root.status; color: Th.primary; horizontal-alignment: center; wrap: word-wrap; }
@@ -636,52 +762,78 @@ export component AppWindow inherits Window {
                     padding-left: 16px;
                     padding-right: 16px;
                     padding-top: 4px;
-                    padding-bottom: 16px;
+                    padding-bottom: 24px;
                     spacing: 10px;
                     alignment: start;
-                    if root.d-folder != "": HorizontalLayout { spacing: 6px;
-                        Icon { icon: Ic.folder-outlined; font-size: 16px; width: 18px; }
-                        Text { text: root.d-folder; font-size: 13px; color: Th.on-surface-variant; overflow: elide; vertical-alignment: center; horizontal-stretch: 1; }
+                    if root.d-sub != "": Text { text: root.d-sub; font-size: 14px; color: Th.on-surface-variant; overflow: elide; }
+                    // Ablaufbanner (Wochen bzw. „Abgelaufen seit“, Pass: 6-Monats-Hinweis)
+                    if root.d-banner != "": Rectangle {
+                        border-radius: 12px;
+                        background: root.d-banner-red ? (Th.dark ? #5c1a14 : #ffdad6) : (Th.dark ? #4a3a00 : #fff1c8);
+                        HorizontalLayout { padding: 12px; spacing: 10px;
+                            Icon { icon: root.d-banner-red ? Ic.error-outline : Ic.schedule; font-size: 22px; width: 24px;
+                                   color: root.d-banner-red ? Th.error : (Th.dark ? #f5c56b : #8a5200); }
+                            Text { text: root.d-banner; wrap: word-wrap; horizontal-stretch: 1; vertical-alignment: center;
+                                   color: root.d-banner-red ? (Th.dark ? #ffdad6 : #410002) : (Th.dark ? #ffe08f : #3a2a00); }
+                        }
                     }
-                    // Im Querformat nicht über die ganze Breite: höchstens 440 px, mittig.
+                    if root.d-banner-action != "": HorizontalLayout { alignment: start;
+                        Btn { text: root.d-banner-action; icon: Ic.inventory-2-outlined; kind: "tonal"; clicked => { root.d-archive(); } }
+                    }
+                    // Karte: Antippen zeigt sie im Vollbild quer; Umdrehen über den Knopf darunter.
                     if root.d-is-card: HorizontalLayout {
                         alignment: center;
                         Rectangle {
+                            property <bool> pt: root.d-turn < 90deg ? root.d-portrait : root.d-portrait-back;
                             width: min(440px, root.width - 32px);
-                            height: root.d-portrait ? self.width * 1.5858 : self.width / 1.5858;
+                            height: pt ? min(self.width * 1.5858, 400px) : self.width / 1.5858;
                             Image {
                                 source: root.d-turn < 90deg ? root.d-card : root.d-card-back;
-                                width: parent.width * max(0.002, abs(cos(root.d-turn)));
+                                width: (parent.pt ? parent.height / 1.5858 : parent.width) * max(0.002, abs(cos(root.d-turn)));
                                 height: parent.height * (1 + 0.05 * sin(root.d-turn));
                                 x: (parent.width - self.width) / 2;
                                 y: (parent.height - self.height) / 2;
                                 image-fit: fill;
                             }
-                            // Antippen: Feld auf der Karte kopieren, sonst umdrehen.
-                            cardta := TouchArea { clicked => { root.d-card-tap(cardta.pressed-x / cardta.width, cardta.pressed-y / cardta.height); } }
+                            TouchArea { clicked => { root.d-card-tap(); } }
                         }
                     }
-                    if root.d-is-card: Text { text: (root.d-back ? "Tippen auf CVV oder Feld kopiert · sonst Vorderseite" : "Tippen auf Nummer, Name oder Datum kopiert · sonst Rückseite"); font-size: 12px; color: Th.on-surface-variant; horizontal-alignment: center; wrap: word-wrap; }
+                    if root.d-is-card || root.d-qr != "" || root.d-has-app: HorizontalLayout {
+                        alignment: center; spacing: 4px;
+                        if root.d-is-card: Btn { text: root.d-back ? "Vorderseite" : "Rückseite"; icon: Ic.flip; kind: "text"; clicked => { root.d-flip(); } }
+                        if root.d-is-card: Btn { text: "Vollbild"; icon: Ic.zoom-in; kind: "text"; clicked => { root.d-card-tap(); } }
+                        if root.d-qr != "": Btn { text: "QR-Code"; icon: Ic.qr-code; kind: "text"; clicked => { root.qr-show(); } }
+                        if root.d-has-app: Btn { text: "App öffnen"; icon: Ic.link; kind: "text"; clicked => { root.d-app(); } }
+                    }
+                    // Kompakt: „Bezeichnung: Wert“; Tippen kopiert, Auge deckt auf, Pfeil öffnet.
                     if root.d-lines.length > 0 && root.st-detail-compact: Rectangle {
                         border-width: 1px;
                         border-color: Th.outline-variant;
-                        border-radius: 8px;
+                        border-radius: 12px;
                         VerticalLayout {
                             padding: 10px;
                             spacing: 2px;
-                            for l[i] in root.d-lines: HorizontalLayout {
-                                spacing: 6px;
-                                min-height: 26px;
-                                Rectangle {
-                                    horizontal-stretch: 1;
-                                    HorizontalLayout {
-                                        spacing: 6px;
-                                        Text { text: l.label + ":"; width: 150px; font-size: 13px; color: Th.primary; horizontal-alignment: right; vertical-alignment: center; overflow: elide; }
-                                        Text { text: l.value; font-size: 13px; color: Th.on-surface; vertical-alignment: center; wrap: word-wrap; horizontal-stretch: 1; }
+                            for l[i] in root.d-lines: VerticalLayout {
+                                if l.header != "": Text { text: l.header; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: Th.primary; height: i == 0 ? 18px : 28px; vertical-alignment: bottom; }
+                                HorizontalLayout {
+                                    spacing: 6px;
+                                    min-height: 30px;
+                                    Rectangle {
+                                        horizontal-stretch: 1;
+                                        HorizontalLayout {
+                                            spacing: 8px;
+                                            Text { text: l.label; width: 124px; font-size: 13px; color: Th.on-surface-variant; vertical-alignment: center; overflow: elide; }
+                                            VerticalLayout { alignment: center; horizontal-stretch: 1;
+                                                Text { text: l.value; font-size: 14px; color: Th.on-surface; wrap: word-wrap; }
+                                                if l.warn != "": Text { text: l.warn; font-size: 12px; color: Th.error; wrap: word-wrap; }
+                                            }
+                                        }
+                                        TouchArea { clicked => { root.d-tap(i); } }
                                     }
-                                    TouchArea { clicked => { root.d-copy(i); } }
+                                    if l.secret: IconBtn { icon: l.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: "Zeigen"; size: 20px; width: 36px; height: 30px; clicked => { root.d-reveal(i); } }
+                                    if l.open: IconBtn { icon: l.kind == "entry" ? Ic.chevron-right : l.kind == "phone" ? Ic.call-outlined : l.kind == "email" ? Ic.mail-outline : Ic.link; tip: "Öffnen"; size: 20px; width: 36px; height: 30px; clicked => { root.d-open(i); } }
+                                    IconBtn { icon: Ic.copy-outlined; tip: "Kopieren"; size: 18px; width: 36px; height: 30px; clicked => { root.d-copy(i); } }
                                 }
-                                if l.secret: IconBtn { icon: l.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: "Zeigen"; size: 18px; width: 30px; height: 26px; clicked => { root.d-reveal(i); } }
                             }
                         }
                     }
@@ -689,23 +841,45 @@ export component AppWindow inherits Window {
                     if root.d-lines.length > 0 && !root.st-detail-compact: VerticalLayout {
                         spacing: 0px;
                         for l[i] in root.d-lines: VerticalLayout {
+                            if l.header != "": Text { text: l.header; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: Th.primary; height: 32px; vertical-alignment: bottom; }
                             HorizontalLayout {
-                                padding-top: 10px; padding-bottom: 10px; spacing: 6px;
+                                padding-top: 8px; padding-bottom: 8px; spacing: 2px;
                                 Rectangle {
                                     horizontal-stretch: 1;
                                     VerticalLayout {
                                         spacing: 2px;
-                                        Text { text: l.label; font-size: 12px; color: Th.primary; }
+                                        Text { text: l.label; font-size: 12px; color: Th.on-surface-variant; }
                                         Text { text: l.value; font-size: 16px; color: Th.on-surface; wrap: word-wrap; }
+                                        if l.warn != "": Text { text: l.warn; font-size: 12px; color: Th.error; wrap: word-wrap; }
                                     }
-                                    TouchArea { clicked => { root.d-copy(i); } }
+                                    TouchArea { clicked => { root.d-tap(i); } }
                                 }
                                 if l.secret: IconBtn { icon: l.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: "Zeigen"; size: 22px; width: 44px; height: 44px; clicked => { root.d-reveal(i); } }
+                                if l.open: IconBtn { icon: l.kind == "entry" ? Ic.chevron-right : l.kind == "phone" ? Ic.call-outlined : l.kind == "email" ? Ic.mail-outline : Ic.link; tip: "Öffnen"; size: 22px; width: 44px; height: 44px; clicked => { root.d-open(i); } }
+                                IconBtn { icon: Ic.copy-outlined; tip: "Kopieren"; size: 20px; width: 44px; height: 44px; clicked => { root.d-copy(i); } }
                             }
-                            Rectangle { height: 1px; background: Th.outline-variant; }
+                            Rectangle { height: 1px; background: Th.outline-variant.with-alpha(0.6); }
                         }
                     }
-                    Text { text: "Tippen auf eine Zeile kopiert den Wert · Zurück verbirgt die Daten"; font-size: 11px; color: Th.on-surface-variant; horizontal-alignment: center; wrap: word-wrap; }
+                    // Maschinenlesbare Zone (aus den Feldern berechnet, mit Prüfziffern); Tippen kopiert.
+                    if root.d-mrz-show: VerticalLayout { spacing: 4px;
+                        Text { text: "MASCHINENLESBARE ZONE"; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: Th.primary; height: 28px; vertical-alignment: bottom; }
+                        Rectangle {
+                            border-radius: 8px; background: Th.container-low; border-width: 1px; border-color: Th.outline-variant;
+                            height: (min(440px, root.width - 32px) - 16px) * root.d-mrz-ratio + 16px;
+                            Image { x: 8px; y: 8px; width: parent.width - 16px; height: parent.height - 16px; source: root.d-mrz; image-fit: contain; }
+                            TouchArea { clicked => { root.d-mrz-copy(); } }
+                        }
+                        if root.d-mrz-text != "": Text { text: root.d-mrz-text; font-size: 12px; color: root.d-mrz-bad ? Th.error : Th.primary; wrap: word-wrap; }
+                    }
+                    // Notizen eigener Block, darunter das Änderungsdatum
+                    VerticalLayout { spacing: 4px;
+                        Text { text: "NOTIZEN"; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: Th.primary; height: 28px; vertical-alignment: bottom; }
+                        Text { text: root.d-notes != "" ? root.d-notes : "Keine Notizen"; wrap: word-wrap; font-size: 14px;
+                               color: root.d-notes != "" ? Th.on-surface : Th.on-surface-variant; }
+                        Text { text: root.d-modified; font-size: 12px; color: Th.on-surface-variant; }
+                    }
+                    Text { text: "Zurück verbirgt die Daten"; font-size: 11px; color: Th.on-surface-variant; horizontal-alignment: center; wrap: word-wrap; }
                 }
             }
         }
@@ -719,7 +893,9 @@ export component AppWindow inherits Window {
                 background: Th.container-high; border-radius: 8px;
                 drop-shadow-blur: 12px; drop-shadow-color: #00000055;
                 dm := VerticalLayout { padding-top: 6px; padding-bottom: 6px;
-                    MenuRow { icon: Ic.folder-open-outlined; text: "Verschieben nach …"; clicked => { root.d-menu = false; root.d-move(); } }
+                    MenuRow { icon: Ic.drive-file-move; text: "Verschieben nach …"; clicked => { root.d-menu = false; root.d-move(); } }
+                    MenuRow { icon: Ic.inventory-2-outlined; text: "Ins Archiv verschieben"; clicked => { root.d-menu = false; root.d-archive(); } }
+                    MenuRow { icon: Ic.lock-outline; text: "Sperren"; clicked => { root.d-menu = false; root.lock(); } }
                     MenuRow { icon: Ic.delete-outline; text: "In den Papierkorb"; ink: Th.error; clicked => { root.d-menu = false; root.d-trash(); } }
                 }
             }
@@ -747,7 +923,7 @@ export component AppWindow inherits Window {
         }
     }
 
-    // ---- Editor: Eintrag anlegen/bearbeiten, wie am PC ----
+    // ---- Editor: Eintrag anlegen/bearbeiten, einspaltig, Logik wie am PC ----
     if screen == "editor": VerticalLayout {
         padding-top: root.top-inset;
         padding-bottom: root.bottom-inset;
@@ -757,6 +933,7 @@ export component AppWindow inherits Window {
             }
         }
         if root.ed-error != "": Text { text: root.ed-error; color: Th.error; wrap: word-wrap; horizontal-alignment: center; }
+        if root.status != "": Text { text: root.status; color: Th.primary; horizontal-alignment: center; wrap: word-wrap; }
         Flickable {
             VerticalLayout {
                 padding-left: 16px; padding-right: 16px; padding-top: 4px; padding-bottom: 24px;
@@ -766,25 +943,34 @@ export component AppWindow inherits Window {
                     alignment: center;
                     Rectangle {
                         width: min(400px, root.width - 32px);
-                        height: root.ed-portrait ? self.width * 0.8 : self.width / 1.5858;
+                        height: root.ed-portrait ? min(self.width * 1.5858, 360px) : self.width / 1.5858;
                         Image { source: root.ed-preview; height: parent.height; width: root.ed-portrait ? parent.height / 1.5858 : parent.width; x: (parent.width - self.width) / 2; image-fit: fill; }
                         TouchArea { clicked => { root.ed-flip(); } }
                     }
                 }
                 if root.ed-show-card: Text { text: "Vorschau · Tippen dreht die Karte"; font-size: 12px; color: Th.on-surface-variant; horizontal-alignment: center; }
+                // Ausweise und Pässe: MRZ live aus den Feldern, Prüfziffern farbig; MRZ aus einem Foto der Datenseite lesen
+                if root.ed-mrz-show: Rectangle {
+                    border-radius: 8px; background: Th.container-low; border-width: 1px; border-color: Th.outline-variant;
+                    height: (root.width - 48px) * root.ed-mrz-ratio + 16px;
+                    Image { x: 8px; y: 8px; width: parent.width - 16px; height: parent.height - 16px; source: root.ed-mrz; image-fit: contain; }
+                }
+                if root.ed-is-doc: HorizontalLayout { alignment: start;
+                    Btn { text: "MRZ aus Foto lesen"; icon: Ic.photo-library-outlined; kind: "tonal"; clicked => { root.ed-mrz-photo(); } }
+                }
                 Text { text: "Art"; font-size: 12px; color: Th.on-surface-variant; }
-                ComboBox { model: root.ed-types; current-index: root.ed-type-index; selected => { root.ed-type-changed(self.current-index); } }
+                ComboBox { min-height: 44px; model: root.ed-types; current-index: root.ed-type-index; selected => { root.ed-type-changed(self.current-index); } }
                 Text { text: "Ordner"; font-size: 12px; color: Th.on-surface-variant; }
-                ComboBox { model: root.ed-folders; current-index: root.ed-folder-index; selected => { root.ed-folder-changed(self.current-index); } }
-                Text { text: "Titel"; font-size: 12px; color: Th.on-surface-variant; }
-                LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false };
-                    text <=> root.ed-entry-title; placeholder-text: root.ed-title-hint; }
+                ComboBox { min-height: 44px; model: root.ed-folders; current-index: root.ed-folder-index; selected => { root.ed-folder-changed(self.current-index); } }
                 for f[i] in root.ed-fields: VerticalLayout {
                     spacing: 4px;
                     if f.header != "": Text { text: f.header; font-size: 14px; font-weight: 600; color: Th.primary; height: 32px; vertical-alignment: bottom; }
-                    if f.kind == "_bank": HorizontalLayout { spacing: 8px;
-                        Text { text: root.ed-bank-text; vertical-alignment: center; horizontal-stretch: 1; color: Th.on-surface; wrap: word-wrap; }
-                        Btn { text: "Bank wählen"; icon: Ic.account-balance; kind: "outlined"; clicked => { root.ed-choose-bank(); } }
+                    // Titel bzw. Kartenname (Vorschlag als Platzhalter)
+                    if f.kind == "_title": VerticalLayout { spacing: 2px;
+                        Text { text: f.label; font-size: 12px; color: Th.on-surface-variant; }
+                        LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false };
+                            text <=> root.ed-entry-title; placeholder-text: root.ed-title-hint; }
+                        if root.ed-recognized != "": Text { text: root.ed-recognized; font-size: 12px; color: Th.primary; wrap: word-wrap; }
                     }
                     if f.kind == "_design": VerticalLayout { spacing: 8px;
                         Text { text: "Schrift auf der Karte"; font-size: 12px; color: Th.on-surface-variant; }
@@ -800,34 +986,57 @@ export component AppWindow inherits Window {
                     if f.kind == "_add": HorizontalLayout { alignment: start;
                         Btn { text: "Eigenes Feld hinzufügen"; icon: Ic.add; kind: "outlined"; clicked => { root.ed-add-field(); } }
                     }
-                    if f.kind != "_bank" && f.kind != "_design" && f.kind != "_add": HorizontalLayout {
+                    if f.kind != "_title" && f.kind != "_design" && f.kind != "_add": VerticalLayout {
                         spacing: 2px;
-                        VerticalLayout {
-                            horizontal-stretch: 1; spacing: 2px;
-                            Text { text: f.label; font-size: 12px; color: Th.on-surface-variant; }
-                            if f.kind == "select": ComboBox { model: f.options; current-index: f.idx; selected => { root.ed-field-index(i, self.current-index); } }
-                            if f.kind == "boolean": HorizontalLayout { alignment: start; Switch { checked: f.value == "true"; toggled => { root.ed-field-edited(i, self.checked ? "true" : ""); } } }
-                            if f.kind == "multiline" && (!f.secret || f.revealed): TextEdit {
-                                input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false };
-                                text: f.value; height: 96px; wrap: word-wrap; edited(t) => { root.ed-field-edited(i, t); } }
-                            if f.kind == "multiline" && f.secret && !f.revealed: Rectangle {
-                                height: 96px; border-radius: 4px; border-width: 1px; border-color: Th.outline;
-                                Text { x: 16px; y: 12px; text: f.value == "" ? "" : "••••••••"; color: Th.on-surface; }
-                            }
-                            // Einzeilige Felder; Geheimfelder als Passwortfeld (Auge daneben deckt auf).
-                            if f.kind != "select" && f.kind != "boolean" && f.kind != "multiline": LineEdit {
-                                input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false };
-                                text: f.value;
-                                input-type: f.secret && !f.revealed ? InputType.password : InputType.text;
-                                placeholder-text: f.kind == "expiry" ? "MM/JJ" : f.kind == "date" ? "TT.MM.JJJJ" : "";
-                                edited(t) => { root.ed-field-edited(i, t); }
-                            }
-                            if f.error != "": Text { text: f.error; font-size: 12px; color: Th.error; wrap: word-wrap; }
-                            if f.hint != "" && f.error == "": Text { text: f.hint; font-size: 12px; color: Th.primary; wrap: word-wrap; }
+                        // Bezeichnung mit Marke („automatisch“, „aus MRZ“, „aus QR“, „Bankliste“)
+                        HorizontalLayout { spacing: 6px; height: 20px;
+                            Text { text: f.label; font-size: 12px; color: Th.on-surface-variant; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+                            if f.badge != "": VerticalLayout { alignment: center; Badge { text: f.badge; } }
                         }
-                        if f.secret: VerticalLayout { padding-top: 14px; alignment: start; IconBtn { icon: f.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: f.revealed ? "Verbergen" : "Anzeigen"; width: 40px; height: 44px; clicked => { root.ed-field-reveal(i); } } }
-                        if f.generator: VerticalLayout { padding-top: 14px; alignment: start; IconBtn { icon: Ic.auto-awesome-outlined; tip: "Passwort erzeugen"; width: 40px; height: 44px; clicked => { root.ed-field-generate(i); } } }
-                        if f.custom: VerticalLayout { padding-top: 14px; alignment: start; IconBtn { icon: Ic.remove-circle-outline; tip: "Feld entfernen"; width: 40px; height: 44px; clicked => { root.ed-field-remove(i); } } }
+                        HorizontalLayout {
+                            spacing: 2px;
+                            VerticalLayout { horizontal-stretch: 1; alignment: center;
+                                if f.kind == "select" && f.list != 3: ComboBox { min-height: 44px; model: f.options; current-index: f.idx; selected => { root.ed-field-index(i, self.current-index); } }
+                                // Anbieter der Bezahldienste: eigene Auswahl mit Regionen (Knopf daneben bzw. Antippen)
+                                if f.list == 3: Rectangle {
+                                    height: 44px; border-radius: 4px; border-width: 1px; border-color: Th.outline;
+                                    Text { x: 14px; text: f.idx > 0 ? f.options[f.idx] : "Anbieter wählen …"; vertical-alignment: center; height: parent.height;
+                                           color: f.idx > 0 ? Th.on-surface : Th.on-surface-variant; }
+                                    TouchArea { clicked => { root.ed-field-choose(i); } }
+                                }
+                                if f.kind == "boolean": HorizontalLayout { alignment: start; Switch { checked: f.value == "true"; toggled => { root.ed-field-edited(i, self.checked ? "true" : ""); } } }
+                                if f.kind == "multiline" && (!f.secret || f.revealed): TextEdit {
+                                    input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false };
+                                    text: f.value; height: 96px; wrap: word-wrap; edited(t) => { root.ed-field-edited(i, t); } }
+                                if f.kind == "multiline" && f.secret && !f.revealed: Rectangle {
+                                    height: 96px; border-radius: 4px; border-width: 1px; border-color: Th.outline;
+                                    Text { x: 16px; y: 12px; text: f.value == "" ? "" : "••••••••"; color: Th.on-surface; }
+                                }
+                                // Einzeilige Felder; Geheimfelder als Passwortfeld (Auge daneben deckt auf).
+                                // Beim Verlassen: Datum „12081984“ → „12.08.1984“.
+                                if f.kind != "select" && f.kind != "boolean" && f.kind != "multiline": LineEdit {
+                                    input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false };
+                                    text: f.value;
+                                    input-type: f.secret && !f.revealed ? InputType.password : (f.kind == "date" || f.kind == "pan") ? InputType.number : InputType.text;
+                                    placeholder-text: f.kind == "expiry" ? "MM/JJ" : f.kind == "date" ? "TT.MM.JJJJ" : "";
+                                    edited(t) => { root.ed-field-edited(i, t); }
+                                    changed has-focus => { if !self.has-focus { root.ed-field-left(i); } }
+                                }
+                            }
+                            // Auswahl: Bankliste, Liste mit Freitext, Anbieter
+                            if f.list > 0: IconBtn { icon: f.list == 1 ? Ic.account-balance : f.list == 3 ? Ic.apps : Ic.expand-more;
+                                tip: "Auswählen"; size: 22px; width: 44px; height: 44px; clicked => { root.ed-field-choose(i); } }
+                            if f.reset: IconBtn { icon: Ic.refresh; tip: "Zurücksetzen"; size: 22px; width: 44px; height: 44px; clicked => { root.ed-field-reset(i); } }
+                            if f.secret && f.kind == "multiline": IconBtn { icon: f.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: f.revealed ? "Verbergen" : "Anzeigen"; width: 40px; height: 44px; clicked => { root.ed-field-reveal(i); } }
+                            if f.generator: IconBtn { icon: Ic.auto-awesome-outlined; tip: "Passwort erzeugen"; width: 40px; height: 44px; clicked => { root.ed-field-generate(i); } }
+                            if f.custom: IconBtn { icon: Ic.remove-circle-outline; tip: "Feld entfernen"; width: 40px; height: 44px; clicked => { root.ed-field-remove(i); } }
+                        }
+                        if f.choose != "": HorizontalLayout { alignment: start;
+                            Btn { text: f.choose; icon: f.key == "SSID" || f.key == "Receive QR" ? Ic.qr-code : f.list == 1 ? Ic.account-balance : Ic.expand-more; kind: "text"; height: 36px; clicked => { root.ed-field-choose(i); } }
+                        }
+                        if f.error != "": Text { text: f.error; font-size: 12px; color: Th.error; wrap: word-wrap; }
+                        if f.hint != "" && f.error == "": Text { text: f.hint; font-size: 12px; color: Th.primary; wrap: word-wrap; }
+                        if f.note != "": Text { text: f.note; font-size: 12px; color: f.warn ? (Th.dark ? #f5c56b : #8a5200) : Th.on-surface-variant; wrap: word-wrap; }
                     }
                 }
             }
@@ -905,6 +1114,14 @@ export component AppWindow inherits Window {
                         TouchArea { clicked => { root.fe-symbol(k); } }
                     }
                 }
+                Rectangle { height: 4px; }
+                HorizontalLayout { spacing: 12px;
+                    VerticalLayout { horizontal-stretch: 1; alignment: center;
+                        Text { text: "Archivordner"; color: Th.on-surface; }
+                        Text { text: "Einträge hier melden keinen Ablauf mehr (abgelaufene Karten, alte Hotel-WLANs)."; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                    }
+                    VerticalLayout { alignment: center; Switch { checked <=> root.fe-archive; } }
+                }
                 if !root.fe-new: Rectangle { height: 8px; }
                 if !root.fe-new: HorizontalLayout { alignment: start;
                     Btn { text: "Ordner auflösen"; icon: Ic.delete-outline; kind: "danger"; clicked => { root.fe-dissolve(); } }
@@ -967,6 +1184,31 @@ export component AppWindow inherits Window {
                     HorizontalLayout { alignment: start; Seg { items: ["Kompaktes Textfeld", "Tabelle"]; current: root.st-detail-compact ? 0 : 1; changed(i) => { root.st-changed("detail", i); } } }
                     Text { text: "Schrift auf den Karten"; color: Th.on-surface; }
                     ComboBox { model: ["Wie bei jeder Karte eingestellt", "Alle geprägt", "Alle gedruckt"]; current-index: root.st-text; selected => { root.st-changed("text", self.current-index); } }
+                    Text { text: "Verdeckte Ziffern in der Liste"; color: Th.on-surface; }
+                    HorizontalLayout { alignment: start; Seg { items: ["•••• 5556", "0000 5556"]; current: root.st-mask-zero ? 1 : 0; changed(i) => { root.st-changed("maskzero", i); } } }
+                    Rectangle { height: 8px; }
+                    SectionHeader { text: "Ablaufhinweise"; }
+                    Text { text: "Wie lange vor dem Ablauf eine Karte als „läuft bald ab“ gilt (gelbe Marke, Kategorie „Läuft ab“)."; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                    for lab[k] in root.st-warn-labels: HorizontalLayout { spacing: 8px;
+                        Text { text: lab; color: Th.on-surface; vertical-alignment: center; width: 40%; wrap: word-wrap; }
+                        ComboBox { horizontal-stretch: 1; model: root.st-warn-items; current-index: root.st-warn[k]; selected => { root.st-changed("warn" + k, self.current-index); } }
+                    }
+                    Rectangle { height: 8px; }
+                    SectionHeader { text: "Benachrichtigen"; }
+                    HorizontalLayout { spacing: 12px;
+                        Text { text: "Archivordner melden nie"; color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
+                        Switch { checked: root.st-archive-silent; toggled => { root.st-changed("archsilent", self.checked ? 1 : 0); } }
+                    }
+                    HorizontalLayout { spacing: 12px;
+                        Text { text: "Android-Benachrichtigung, auch wenn der Tresor gesperrt ist"; color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
+                        Switch { checked: root.st-notify-locked; toggled => { root.st-changed("notifylocked", self.checked ? 1 : 0); } }
+                    }
+                    Text { text: "Einmal täglich. Dafür liegen nur die Ablaufdaten unverschlüsselt in der App; Karteninhalte nie."; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                    if root.st-notify-locked: HorizontalLayout { spacing: 12px;
+                        Text { text: "Namen der Karten in der Benachrichtigung zeigen"; color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
+                        Switch { checked: root.st-notify-names; toggled => { root.st-changed("notifynames", self.checked ? 1 : 0); } }
+                    }
+                    if root.st-notify-locked: Text { text: "Aus: „Eine Karte läuft bald ab“ ohne Namen; dann liegt auch kein Name unverschlüsselt auf dem Gerät."; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                     Rectangle { height: 8px; }
                     SectionHeader { text: "Zwischenablage"; }
                     Text { text: "Kopierte Daten löschen nach"; color: Th.on-surface; }
@@ -1016,6 +1258,28 @@ export component AppWindow inherits Window {
                     }
                 }
             }
+        }
+    }
+
+    // ---- Vollbild der Karte (quer gedreht) und großer QR-Code ----
+    if zoom-open: Rectangle {
+        background: #000000;
+        TouchArea { clicked => { root.zoom-flip(); } }
+        Image { width: parent.width; height: parent.height; source: root.zoom-img; image-fit: contain; }
+        IconBtn { x: parent.width - 56px; y: root.top-inset; icon: Ic.close; tip: "Schließen"; ink: #ffffff; size: 26px; width: 48px; height: 48px; clicked => { root.zoom-close(); } }
+        Text { y: parent.height - root.bottom-inset - 28px; width: parent.width; horizontal-alignment: center; font-size: 12px; color: #ffffffaa;
+               text: (root.zoom-back ? "Rückseite" : "Vorderseite") + " · Tippen dreht die Karte · Zurück schließt"; }
+    }
+    if qr-open: Rectangle {
+        background: #ffffff;
+        TouchArea { clicked => { root.qr-close(); } }
+        VerticalLayout {
+            padding: 20px; padding-top: root.top-inset + 16px; padding-bottom: root.bottom-inset + 16px; spacing: 16px; alignment: center;
+            Text { text: root.qr-title; color: #1a1c1c; font-size: 20px; font-weight: 600; horizontal-alignment: center; wrap: word-wrap; }
+            HorizontalLayout { alignment: center;
+                Image { source: root.qr-img; width: min(root.width, root.height) * 0.86; height: self.width; image-fit: contain; image-rendering: pixelated; }
+            }
+            Text { text: "Bildschirm auf volle Helligkeit gestellt · Tippen schließt"; color: #555f5f; font-size: 13px; horizontal-alignment: center; wrap: word-wrap; }
         }
     }
 
@@ -1086,15 +1350,19 @@ export component AppWindow inherits Window {
                     input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false };
                     placeholder-text: "Suchen"; text <=> root.pick-filter; edited(t) => { root.pick-filter-changed(t); } }
                 ListView {
-                    height: min(root.height - 300px, max(48px, root.pick-items.length * 48px));
+                    height: min(root.height - 300px, max(48px, root.pick-items.length * 52px));
                     for p[i] in root.pick-items: Rectangle {
-                        height: 48px; border-radius: 8px;
-                        background: i == root.pick-selected ? Th.secondary-container : transparent;
-                        HorizontalLayout { padding-left: 12px; padding-right: 8px; spacing: 8px;
-                            Text { text: p; vertical-alignment: center; color: Th.on-surface; overflow: elide; horizontal-stretch: 1; }
-                            if i == root.pick-selected: Icon { icon: Ic.check; width: 22px; color: Th.primary; }
+                        height: p.head != "" ? 34px : p.sub != "" ? 56px : 48px; border-radius: 8px;
+                        background: p.on ? Th.secondary-container : transparent;
+                        if p.head != "": Text { x: 12px; text: p.head; font-size: 12px; font-weight: 700; color: Th.primary; vertical-alignment: bottom; height: parent.height - 4px; }
+                        if p.head == "": HorizontalLayout { padding-left: 12px; padding-right: 8px; spacing: 8px;
+                            VerticalLayout { alignment: center; horizontal-stretch: 1;
+                                Text { text: p.title; color: Th.on-surface; overflow: elide; }
+                                if p.sub != "": Text { text: p.sub; font-size: 12px; color: Th.on-surface-variant; overflow: elide; }
+                            }
+                            if p.on: Icon { icon: Ic.check; width: 22px; color: Th.primary; }
                         }
-                        TouchArea { clicked => { root.pick-chosen(i); } }
+                        if p.head == "": TouchArea { clicked => { root.pick-chosen(i); } }
                     }
                 }
                 HorizontalLayout { alignment: end;

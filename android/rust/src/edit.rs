@@ -4,12 +4,12 @@
 
 use crate::*;
 use crate::design::{CardDesign, TextStyleKind};
-use crate::types::{CardType, FieldDef, EXTRA_FIELDS_KEY, FIELD_GROUPS, INTERNAL_KEYS};
+use crate::types::{CardType, FieldDef, EXTRA_FIELDS_KEY, INTERNAL_KEYS};
 use crate::vault::{Entry, VaultError};
 use slint::ModelRc;
 
 /// Feldarten für eigene Felder (wie CUSTOM_KINDS am PC).
-const CUSTOM_KINDS: [&str; 13] = ["text", "multiline", "number", "secret", "password", "phone", "email", "url", "iban", "expiry", "date", "boolean", "pan"];
+const CUSTOM_KINDS: [&str; 16] = ["text", "multiline", "number", "secret", "password", "phone", "email", "url", "link", "iban", "bic", "expiry", "date", "boolean", "pan", "username"];
 /// Ordnersymbole (Material-Namen aus src/icons.rs); gespeichert als „sym:<Name>“.
 const FOLDER_SYMBOLS: [&str; 35] = ["folder_outlined", "folder_special_outlined", "credit_card", "account_balance", "savings_outlined", "payments_outlined",
     "euro_outlined", "attach_money_outlined", "shopping_bag_outlined", "local_grocery_store_outlined", "storefront_outlined", "receipt_outlined",
@@ -18,6 +18,34 @@ const FOLDER_SYMBOLS: [&str; 35] = ["folder_outlined", "folder_special_outlined"
     "directions_bus_outlined", "beach_access_outlined", "restaurant_outlined", "sports_esports_outlined", "card_giftcard_outlined",
     "loyalty_outlined", "public_outlined", "wifi", "key", "shield_outlined", "star"];
 const MIN_PW: usize = 8;
+
+/// Kennungsfelder der Bezahldienste; welche ein Anbieter nutzt, sagt `provider_fields` (wie am PC).
+const PROVIDER_ID_FIELDS: [&str; 5] = ["Phone", "Email", "Pix Key", "UserName", "Linked Account"];
+
+/// Felder, die ein Bezahldienst wirklich nutzt (leer gewählt oder unbekannt: alle).
+pub fn provider_fields(id: &str) -> Vec<&'static str> {
+    match id {
+        "yape" | "plin" | "bim" | "tunki" | "bizum" | "mbway" | "swish" | "twint" | "vipps" | "nequi" | "daviplata" | "alipay" | "wechatpay" => vec!["Phone"],
+        "pix" => vec!["Pix Key"],
+        "paypal" => vec!["Email", "UserName"],
+        "wise" | "revolut" => vec!["Email", "Phone", "UserName"],
+        "wero" | "zelle" => vec!["Phone", "Email"],
+        "mercadopago" => vec!["Email", "Phone", "Linked Account"],
+        "codi" => vec!["Phone", "Linked Account"],
+        "venmo" | "cashapp" => vec!["UserName", "Phone"],
+        "upi" => vec!["UserName", "Phone"],
+        _ => PROVIDER_ID_FIELDS.to_vec(),
+    }
+}
+
+/// Regionen der Bezahldienste für die Anbieterauswahl.
+const PROVIDER_REGIONS: [(&str, &[&str]); 5] = [
+    ("regionPeru", &["yape", "plin", "bim", "tunki"]),
+    ("regionLatam", &["pix", "mercadopago", "nequi", "daviplata", "codi"]),
+    ("regionEurope", &["paypal", "wero", "revolut", "wise", "bizum", "mbway", "twint", "swish", "vipps"]),
+    ("regionNorthAmerica", &["zelle", "venmo", "cashapp"]),
+    ("regionAsia", &["upi", "alipay", "wechatpay"]),
+];
 
 fn tr(k: &str) -> String { i18n::tr(k, 0) }
 fn trf(k: &str, a: &[(&str, &str)]) -> String { i18n::trf(k, 0, a) }
@@ -31,40 +59,50 @@ pub fn type_name(t: &CardType) -> String {
     t.id.clone()
 }
 
-fn network_label(id: &str) -> String { t_or(&format!("network_{id}"), id) }
+pub fn network_label(id: &str) -> String { t_or(&format!("network_{id}"), id) }
 
 fn untitled(t: &str) -> String { if t.is_empty() { tr("untitled") } else { t.to_string() } }
 
 // ---- Zustand -----------------------------------------------------------------------------------
 
-pub enum EdRow { Field(FieldDef, bool), Bank, Design, Add }
+pub enum EdRow { Field(FieldDef, bool), Title, Design, Add }
 
 pub struct Ed {
-    is_new: bool,
-    work: Entry,
-    title: String,
-    custom: Vec<FieldDef>,
-    bank: Option<String>,
-    bank_manual: bool,
-    network_manual: bool,
-    dirty: bool,
-    back: bool,
-    more: bool,
-    revealed: HashSet<String>,
-    rows: Vec<EdRow>,
+    pub(crate) is_new: bool,
+    pub(crate) work: Entry,
+    pub(crate) title: String,
+    pub(crate) custom: Vec<FieldDef>,
+    /// Bank (Kennung der Bankliste) und ob der Benutzer sie gewählt hat
+    pub(crate) bank: Option<String>,
+    pub(crate) bank_manual: bool,
+    pub(crate) bm: bank::BankStand,
+    /// Aus MRZ bzw. QR-Code übernommene Felder (Marken „aus MRZ“, „aus QR“)
+    pub(crate) from_mrz: HashSet<String>,
+    pub(crate) from_qr: HashSet<String>,
+    pub(crate) dirty: bool,
+    pub(crate) back: bool,
+    pub(crate) more: bool,
+    pub(crate) revealed: HashSet<String>,
+    pub(crate) rows: Vec<EdRow>,
     /// Kennungen der Vorlagen im Streifen (für die Markierung der gewählten)
-    tpl: Vec<String>,
-    gen_target: Option<usize>,
-    folder_ids: Vec<String>,
+    pub(crate) tpl: Vec<String>,
+    pub(crate) gen_target: Option<usize>,
+    pub(crate) folder_ids: Vec<String>,
+    /// Kartentypen in der Auswahl (ohne die alte „Debitkarte“, außer sie ist gewählt)
+    pub(crate) type_map: Vec<String>,
+    /// Feld, für das ein Bild gewählt wird (QR-Code bzw. „MRZ“)
+    pub(crate) bild_fuer: Option<String>,
 }
 
 pub enum ConfirmAct { Discard, DeleteForever(String), EmptyTrash, Dissolve(String) }
 
-pub enum PickTarget { EdBank, FolderBank, Move(String) }
+pub enum PickTarget { EdBank, EdValue(String, bool), Provider, FolderBank, Move(String) }
 
-pub struct PickAct { target: PickTarget, all: Vec<(String, String)>, shown: Vec<usize> }
+/// Offene Auswahlliste: alle Zeilen mit dem Wert, den sie eintragen (`None` = Überschrift), und die gezeigten.
+pub struct PickAct { target: PickTarget, all: Vec<(PickRow, Option<String>)>, shown: Vec<usize> }
 
 pub struct FolderEd { uuid: Option<String>, icon: String, icon_png: Option<Vec<u8>>, parents: Vec<String> }
+
 
 /// Beim Sperren: alles Bearbeitete verwerfen und aus der Oberfläche nehmen.
 pub fn reset(s: &mut St) {
@@ -137,19 +175,22 @@ pub fn confirm_result(ok: bool) {
         }
         ConfirmAct::Dissolve(uuid) => {
             let r = with_st(|s| s.vault.as_mut().map(|v| v.delete_folder(&uuid))).flatten().unwrap_or(Ok(()));
-            with_st(|s| { s.fe = None; s.expanded.remove(&uuid); s.w().set_screen(ss("list")); });
+            with_st(|s| {
+                s.fe = None;
+                if s.cur_folder == uuid { s.cur_folder = s.folders.iter().find(|f| f.uuid == uuid).map(|f| f.parent.clone()).unwrap_or_default(); }
+                s.w().set_screen(ss("list"));
+            });
             after_change(r, Some("Ordner aufgelöst; der Inhalt liegt jetzt eine Ebene höher.".into()));
         }
     }
 }
 
-fn open_pick(title: &str, target: PickTarget, all: Vec<(String, String)>, selected: Option<&str>, filterable: bool) {
+fn open_pick(title: &str, target: PickTarget, all: Vec<(PickRow, Option<String>)>, filterable: bool) {
     with_st(|s| {
         let w = s.w();
         let shown: Vec<usize> = (0..all.len()).collect();
         w.set_pick_title(ss(title));
-        w.set_pick_items(smodel(all.iter().map(|(_, l)| l.clone()).collect()));
-        w.set_pick_selected(selected.and_then(|sel| all.iter().position(|(id, _)| id == sel)).map_or(-1, |i| i as i32));
+        w.set_pick_items(model(all.iter().map(|(r, _)| r.clone()).collect()));
         w.set_pick_filterable(filterable);
         w.set_pick_filter(ss(""));
         w.set_pick_open(true);
@@ -157,62 +198,89 @@ fn open_pick(title: &str, target: PickTarget, all: Vec<(String, String)>, select
     });
 }
 
+/// Einfache Zeile ohne Untertitel.
+fn prow(title: &str, on: bool) -> PickRow { PickRow { title: ss(title), sub: ss(""), head: ss(""), on } }
+
+/// Suchen in der Auswahlliste: Titel und Untertitel; Überschriften bleiben, wenn darunter etwas passt.
 fn pick_filter(q: &str) {
     with_st(|s| {
         let Some(p) = s.pick.as_mut() else { return };
         let q = q.trim().to_lowercase();
-        p.shown = (0..p.all.len()).filter(|&i| q.is_empty() || p.all[i].1.to_lowercase().contains(&q)).collect();
-        let labels: Vec<String> = p.shown.iter().map(|&i| p.all[i].1.clone()).collect();
-        let w = s.w();
-        w.set_pick_items(smodel(labels));
-        w.set_pick_selected(-1);
+        let hit = |r: &PickRow| r.title.to_lowercase().contains(&q) || r.sub.to_lowercase().contains(&q);
+        let mut shown = vec![];
+        let mut head: Option<usize> = None;
+        for (i, (r, id)) in p.all.iter().enumerate() {
+            if id.is_none() { head = Some(i); continue; }
+            if q.is_empty() || hit(r) {
+                if let Some(h) = head.take() { shown.push(h); }
+                shown.push(i);
+            }
+        }
+        p.shown = shown;
+        let rows: Vec<PickRow> = p.shown.iter().map(|&i| p.all[i].0.clone()).collect();
+        s.w().set_pick_items(model(rows));
     });
 }
 
 fn pick_chosen(i: usize) {
     let Some((target, id)) = with_st(|s| {
+        let p = s.pick.as_ref()?;
+        let k = *p.shown.get(i)?;
+        // Überschrift angetippt: nichts tun
+        let id = p.all[k].1.clone()?;
         s.w().set_pick_open(false);
         let p = s.pick.take()?;
-        let k = *p.shown.get(i)?;
-        Some((p.target, p.all[k].0.clone()))
+        Some((p.target, id))
     }).flatten() else { return };
     match target {
-        PickTarget::EdBank => ed_bank_chosen(if id.is_empty() { None } else { Some(id) }),
+        PickTarget::EdBank => {
+            with_st(|s| { bank::bank_gewaehlt(s, &id); bank::vorbelegen(s, true, None); });
+            ed_rebuild(true);
+            ed_templates();
+        }
+        PickTarget::EdValue(key, bankliste) => {
+            with_st(|s| { bank::wert_gewaehlt(s, &key, &id, bankliste); bank::vorbelegen(s, true, None); });
+            ed_rebuild(true);
+            ed_templates();
+        }
+        PickTarget::Provider => {
+            with_st(|s| {
+                if let Some(ed) = s.ed.as_mut() { ed.work.set("Provider", &id); ed.dirty = true; }
+                bank::von_hand(s, "Provider", &id);
+            });
+            ed_rebuild(true);
+        }
         PickTarget::FolderBank => fe_bank_chosen(&id),
         PickTarget::Move(uuid) => {
             let r = with_st(|s| s.vault.as_mut().map(|v| v.move_entry(&uuid, &id))).flatten().unwrap_or(Ok(()));
-            // Ziel samt übergeordneten Ordnern aufklappen, damit man die Karte dort sieht
-            with_st(|s| {
-                let mut cur = id.clone();
-                while !cur.is_empty() {
-                    s.expanded.insert(cur.clone());
-                    cur = s.folders.iter().find(|f| f.uuid == cur).map(|f| f.parent.clone()).unwrap_or_default();
-                }
-            });
             let label = with_st(|s| if id.is_empty() { "oberste Ebene".to_string() } else { folder_path(&s.folders, &id) }).unwrap_or_default();
             after_change(r, Some(format!("Verschoben nach „{label}“.")));
         }
     }
 }
 
-/// Bankliste: („“, „Keine Bank“) und alle Banken nach Namen.
-fn bank_list(none_label: &str) -> Vec<(String, String)> {
-    let mut v = vec![(String::new(), none_label.to_string())];
+/// Bankliste der Kartendesigns (für Ordnerlogos): „Kein Banklogo“ und alle Banken nach Namen.
+fn bank_list(none_label: &str, cur: Option<&str>) -> Vec<(PickRow, Option<String>)> {
+    let mut v = vec![(prow(none_label, cur.is_none_or(str::is_empty)), Some(String::new()))];
     let mut banks: Vec<(String, String)> = with_st(|s| s.tpl.banks.iter().map(|b| (b.id.clone(), b.name.clone())).collect()).unwrap_or_default();
     banks.sort_by_key(|b| b.1.to_lowercase());
-    v.extend(banks);
+    v.extend(banks.into_iter().map(|(id, name)| (prow(&name, cur == Some(id.as_str())), Some(id))));
     v
 }
 
 /// Ordnerauswahl: („“, „Ohne Ordner“) und alle Ordner mit Pfad; `skip` nimmt einen Ordner samt Unterordnern aus.
 fn folder_choices(s: &St, top: &str, skip: Option<&str>) -> Vec<(String, String)> {
     let mut v = vec![(String::new(), top.to_string())];
+    let mut rest = vec![];
     for f in &s.folders {
         if let Some(x) = skip { if f.uuid == x || s.is_below(&f.uuid, x) { continue; } }
-        v.push((f.uuid.clone(), folder_path(&s.folders, &f.uuid)));
+        rest.push((f.uuid.clone(), folder_path(&s.folders, &f.uuid)));
     }
+    rest.sort_by_key(|r| r.1.to_lowercase());
+    v.extend(rest);
     v
 }
+
 
 // ---- Detailansicht: Favorit, Bearbeiten, Verschieben, Papierkorb --------------------------------
 
@@ -235,8 +303,27 @@ fn d_move() {
     let Some(uuid) = detail_uuid() else { return };
     let Some(cur) = entry(&uuid).map(|e| e.folder) else { return };
     let all = with_st(|s| folder_choices(s, "Ohne Ordner (oberste Ebene)", None)).unwrap_or_default();
-    open_pick("Verschieben nach …", PickTarget::Move(uuid), all, Some(&cur), false);
+    let rows = all.into_iter().map(|(id, l)| (prow(&l, id == cur), Some(id))).collect();
+    open_pick("Verschieben nach …", PickTarget::Move(uuid), rows, false);
 }
+
+/// Hotel-WLAN nach der Abreise u. Ä.: in den Archivordner verschieben (wird bei Bedarf angelegt).
+fn d_archive() {
+    let Some(uuid) = detail_uuid() else { return };
+    let Some(e) = entry(&uuid) else { return };
+    let r = with_st(|s| {
+        let v = s.vault.as_mut()?;
+        let folders = v.folders();
+        let arch = ablauf::archive_folders(v, &folders);
+        let target = match folders.iter().find(|f| f.parent.is_empty() && arch.contains(&f.uuid)).or_else(|| folders.iter().find(|f| arch.contains(&f.uuid))) {
+            Some(f) => f.uuid.clone(),
+            None => match v.create_folder(&tr("archive"), "", "sym:inventory_2_outlined", None) { Ok(u) => u, Err(e) => return Some(Err(e)) },
+        };
+        Some(v.move_entry(&uuid, &target))
+    }).flatten().unwrap_or(Ok(()));
+    after_change(r, Some(trf("movedTo", &[("title", &untitled(&e.title)), ("folder", &tr("archive"))])));
+}
+
 
 fn d_trash() {
     let Some(uuid) = detail_uuid() else { return };
@@ -290,29 +377,37 @@ fn trash_empty() {
 fn new_folder() {
     with_st(|s| {
         let parents = folder_choices(s, "Oberste Ebene", None);
+        // Vorschlag: im gerade geöffneten Ordner anlegen
+        let idx = parents.iter().position(|p| p.0 == s.cur_folder).unwrap_or(0);
         s.fe = Some(FolderEd { uuid: None, icon: String::new(), icon_png: None, parents: parents.iter().map(|p| p.0.clone()).collect() });
         let w = s.w();
         w.set_fe_new(true);
         w.set_fe_name(ss(""));
         w.set_fe_error(ss(""));
+        w.set_fe_archive(false);
         w.set_fe_parents(smodel(parents.into_iter().map(|p| p.1).collect()));
-        w.set_fe_parent_index(0);
+        w.set_fe_parent_index(idx as i32);
     });
     fe_show_icon();
     with_st(|s| s.w().set_screen(ss("folder")));
 }
 
-fn folder_edit(p: usize) {
+/// Ordner bearbeiten: `p` = Zeile der Liste, negativ = der gerade geöffnete Ordner.
+fn folder_edit(p: i32) {
     let ok = with_st(|s| {
-        let Some((Vis::Folder(k), _)) = s.visible.get(p).copied() else { return false };
+        let k = if p < 0 { s.folders.iter().position(|f| f.uuid == s.cur_folder) }
+            else { match s.visible.get(p as usize) { Some((Vis::Folder(k), _)) => Some(*k), _ => None } };
+        let Some(k) = k else { return false };
         let f = s.folders[k].clone();
         let parents = folder_choices(s, "Oberste Ebene", Some(&f.uuid));
         let idx = parents.iter().position(|x| x.0 == f.parent).unwrap_or(0);
+        let marked = s.vault.as_ref().is_some_and(|v| ablauf::folder_marked_archive(v, &f.uuid));
         s.fe = Some(FolderEd { uuid: Some(f.uuid.clone()), icon: f.icon.clone(), icon_png: f.icon_png.clone(), parents: parents.iter().map(|p| p.0.clone()).collect() });
         let w = s.w();
         w.set_fe_new(false);
         w.set_fe_name(ss(&f.name));
         w.set_fe_error(ss(""));
+        w.set_fe_archive(marked);
         w.set_fe_parents(smodel(parents.into_iter().map(|p| p.1).collect()));
         w.set_fe_parent_index(idx as i32);
         true
@@ -360,8 +455,8 @@ fn fe_symbol(k: usize) {
 fn fe_bank() {
     let cur = with_st(|s| s.fe.as_ref().and_then(|f| f.icon.strip_prefix("bank:").map(String::from))).flatten();
     // Banken ohne Logodatei bleiben wählbar; ihr Ordner zeigt dann das Ordnersymbol.
-    let all = bank_list("Kein Banklogo (Ordnersymbol)");
-    open_pick("Banklogo wählen", PickTarget::FolderBank, all, cur.as_deref(), true);
+    let all = bank_list("Kein Banklogo (Ordnersymbol)", cur.as_deref());
+    open_pick("Banklogo wählen", PickTarget::FolderBank, all, true);
 }
 
 fn fe_bank_chosen(id: &str) {
@@ -379,14 +474,22 @@ fn fe_save() {
     }).flatten() else { return };
     if name.is_empty() { w.set_fe_error(ss("Bitte einen Namen eingeben.")); return; }
     let (uuid, icon, png) = fe;
+    let archive = w.get_fe_archive();
     // Ein eigenes Bild (vom PC) bleibt nur, solange das Symbol „img“ ist; Banklogos speichert die PC-App nicht als Gruppenbild.
     let png = if icon == "img" { png } else { None };
-    let r = with_st(|s| s.vault.as_mut().map(|v| match &uuid {
-        Some(u) => v.update_folder(u, &name, &parent, &icon, png.clone()),
-        None => v.create_folder(&name, &parent, &icon, png.clone()).map(|_| ()),
+    let r = with_st(|s| s.vault.as_mut().map(|v| {
+        let id = match &uuid {
+            Some(u) => v.update_folder(u, &name, &parent, &icon, png.clone()).map(|_| u.clone()),
+            None => v.create_folder(&name, &parent, &icon, png.clone()),
+        }?;
+        // Schalter „Archivordner“ (wie am PC in den Meta-Daten des Tresors)
+        if ablauf::folder_marked_archive(v, &id) != archive {
+            ablauf::set_folder_archive(v, &id, archive);
+            v.save_if_dirty()?;
+        }
+        Ok(())
     })).flatten().unwrap_or(Ok(()));
-    // Den Elternordner aufklappen, damit der neue bzw. verschobene Ordner zu sehen ist.
-    if r.is_ok() { with_st(|s| { s.fe = None; if !parent.is_empty() { s.expanded.insert(parent.clone()); } s.w().set_screen(ss("list")); }); }
+    if r.is_ok() { with_st(|s| { s.fe = None; s.w().set_screen(ss("list")); }); }
     after_change(r, Some(if uuid.is_some() { format!("Ordner „{name}“ gespeichert.") } else { format!("Ordner „{name}“ angelegt.") }));
 }
 
@@ -398,10 +501,15 @@ fn fe_dissolve() {
 
 // ---- Neuer Eintrag: Typauswahl -----------------------------------------------------------------
 
+/// Kartentypen zur Auswahl: die alte „Debitkarte“ nur, wenn sie gerade gewählt ist (wie am PC).
+fn type_choices(v: &vault::Vault, cur: &str) -> Vec<CardType> {
+    v.types().into_iter().filter(|t| t.id != "debit_card" || t.id == cur).collect()
+}
+
 fn new_entry() {
     with_st(|s| {
         let Some(v) = s.vault.as_ref() else { return };
-        let items: Vec<TypeItem> = v.types().iter().map(|t| TypeItem { name: ss(type_name(t)), icon: ss(sym(&t.icon)) }).collect();
+        let items: Vec<TypeItem> = type_choices(v, "").iter().map(|t| TypeItem { name: ss(type_name(t)), icon: ss(sym(&t.icon)) }).collect();
         let w = s.w();
         w.set_nt_types(model(items));
         w.set_screen(ss("newtype"));
@@ -410,26 +518,31 @@ fn new_entry() {
 
 fn nt_pick(i: usize) {
     let Some(work) = with_st(|s| {
+        let folder = s.cur_folder.clone();
         let v = s.vault.as_mut()?;
-        let t = v.types().get(i).cloned()?;
-        Some(v.new_entry(&t.id))
+        let t = type_choices(v, "").get(i).cloned()?;
+        let mut e = v.new_entry(&t.id);
+        // Im geöffneten Ordner anlegen; Bankkarten bekommen den Tag des Typs (Kategorie „Bankkarten“).
+        e.folder = folder;
+        if let Some(tag) = t.new_tag.clone().filter(|x| !x.is_empty()) { if !e.tags.contains(&tag) { e.tags.push(tag); } }
+        Some(e)
     }).flatten() else { return };
     open_editor(work, true);
 }
+
 
 // ---- Editor ------------------------------------------------------------------------------------
 
 fn open_editor(work: Entry, is_new: bool) {
     with_st(|s| {
         let custom = types::parse_extra_fields(work.values.get(EXTRA_FIELDS_KEY).map(String::as_str));
-        let network_manual = !is_new && work.get("Network").is_some();
-        let mut ed = Ed { is_new, title: work.title.clone(), work, custom, bank: None, bank_manual: false, network_manual, dirty: false,
-                          back: false, more: false, revealed: HashSet::new(), rows: vec![], tpl: vec![], gen_target: None, folder_ids: vec![] };
-        let pan = templates::digits(ed.work.get("Card Number").unwrap_or(""));
-        if pan.len() >= 6 {
-            let learned = s.vault.as_ref().map(|v| v.learned_bins()).unwrap_or_default();
-            ed.bank = s.tpl.lookup_bin(&pan, &learned).map(|m| m.bank_id);
-        }
+        let t = s.vault.as_ref().map(|v| v.type_by_id(&work.type_id));
+        let daten = bank::daten(s);
+        let land = bank::land(s);
+        let bm = t.as_ref().map(|t| bank::bm_neu(&daten, land.as_deref(), &work, t, is_new)).unwrap_or_default();
+        let mut ed = Ed { is_new, title: work.title.clone(), work, custom, bank: None, bank_manual: false, bm, from_mrz: HashSet::new(), from_qr: HashSet::new(),
+                          dirty: false, back: false, more: false, revealed: HashSet::new(), rows: vec![], tpl: vec![], gen_target: None, folder_ids: vec![],
+                          type_map: vec![], bild_fuer: None };
         let folders = folder_choices(s, "Ohne Ordner (oberste Ebene)", None);
         ed.folder_ids = folders.iter().map(|f| f.0.clone()).collect();
         let fidx = ed.folder_ids.iter().position(|f| *f == ed.work.folder).unwrap_or(0);
@@ -441,16 +554,18 @@ fn open_editor(work: Entry, is_new: bool) {
         w.set_ed_folders(smodel(folders.into_iter().map(|f| f.1).collect()));
         w.set_ed_folder_index(fidx as i32);
         w.set_ed_preview(Image::default());
+        w.set_ed_mrz_show(false);
         w.set_gen_open(false);
         w.set_af_open(false);
         s.ed = Some(ed);
+        bank::vorbelegen(s, false, None);
     });
     ed_rebuild(true);
     ed_templates();
     with_st(|s| s.w().set_screen(ss("editor")));
 }
 
-fn ed_type(s: &St) -> CardType {
+pub fn ed_type(s: &St) -> CardType {
     let ed = s.ed.as_ref().unwrap();
     s.vault.as_ref().map(|v| v.type_by_id(&ed.work.type_id)).unwrap_or_else(|| types::builtin_type("login").cloned().unwrap())
 }
@@ -462,27 +577,121 @@ fn ed_design(s: &St) -> CardDesign {
 
 fn auto_title(s: &St) -> String {
     let ed = s.ed.as_ref().unwrap();
-    let parts: Vec<&str> = [ed.work.get("Issuer"), ed.work.get("Product")].into_iter().flatten().filter(|x| !x.trim().is_empty()).collect();
-    if !parts.is_empty() { return parts.join(" "); }
+    let name = vorbelegung::kartenname(ed.work.get("Issuer").unwrap_or(""), ed.work.get("Product").unwrap_or(""));
+    if !name.is_empty() { return name; }
     let t = ed_type(s);
     let pan = templates::digits(ed.work.get("Card Number").unwrap_or(""));
     if pan.len() >= 4 { return format!("{} {}", type_name(&t), card::mask_pan(&pan)); }
+    if t.id == "wifi" { if let Some(n) = ed.work.get("SSID").filter(|n| !n.trim().is_empty()) { return n.to_string(); } }
     type_name(&t)
+}
+
+/// Reihenfolge der Bezahldienste: die des eigenen Landes und die allgemein genutzten zuerst (wie am PC).
+fn provider_order(land: Option<&str>, opts: &[String]) -> Vec<String> {
+    let land = land.unwrap_or_default().to_uppercase();
+    let land_eigen: &[&str] = match land.as_str() {
+        "PE" => &["yape", "plin", "bim", "tunki"], "BR" => &["pix", "mercadopago"], "CO" => &["nequi", "daviplata"], "MX" => &["codi", "mercadopago"],
+        "AR" | "CL" | "UY" => &["mercadopago"], "ES" => &["bizum"], "PT" => &["mbway"], "CH" => &["twint"], "SE" => &["swish"],
+        "NO" | "DK" | "FI" => &["vipps"], "DE" | "FR" | "BE" | "NL" | "LU" | "AT" => &["wero"], "US" => &["zelle", "venmo", "cashapp"],
+        "IN" => &["upi"], "CN" => &["alipay", "wechatpay"], _ => &[],
+    };
+    let allgemein = ["paypal", "wise", "revolut"];
+    let region: &[&str] = match land.as_str() {
+        "PE" | "BR" | "CO" | "MX" | "AR" | "CL" | "UY" | "EC" | "BO" => &["yape", "plin", "bim", "tunki", "pix", "mercadopago", "nequi", "daviplata", "codi"],
+        "US" | "CA" => &["zelle", "venmo", "cashapp"],
+        "IN" | "CN" => &["upi", "alipay", "wechatpay"],
+        _ => &["wero", "bizum", "mbway", "twint", "swish", "vipps"],
+    };
+    let mut out: Vec<String> = vec![];
+    for id in land_eigen.iter().chain(allgemein.iter()).chain(region.iter()) {
+        if opts.iter().any(|o| o == id) && !out.iter().any(|o| o == id) { out.push(id.to_string()); }
+    }
+    for o in opts { if o != "other" && !out.contains(o) { out.push(o.clone()); } }
+    if opts.iter().any(|o| o == "other") { out.push("other".into()); }
+    out
+}
+
+/// Anbieterauswahl der Bezahldienste: eigene Region zuerst, je Anbieter die Felder, die er braucht.
+fn pv_open() {
+    let rows = with_st(|s| {
+        let t = ed_type(s);
+        let cur = s.ed.as_ref()?.work.get("Provider").unwrap_or("").to_string();
+        let land = bank::land(s);
+        let opts: Vec<String> = doks::PAYMENT_PROVIDERS.iter().map(|p| p.0.to_string()).collect();
+        let order = provider_order(land.as_deref(), &opts);
+        let mut regions: Vec<(&str, &[&str])> = PROVIDER_REGIONS.to_vec();
+        regions.sort_by_key(|(_, ids)| ids.iter().filter_map(|id| order.iter().position(|o| o == id)).min().unwrap_or(99));
+        let felder = |id: &str| -> String {
+            provider_fields(id).iter().filter_map(|k| t.field(k)).map(field_label).collect::<Vec<_>>().join(", ")
+        };
+        let zeile = |id: &str| {
+            let name = doks::provider(id).map(|p| p.1.to_string()).unwrap_or_else(|| tr("provider_other"));
+            (PickRow { title: ss(name), sub: ss(felder(id)), head: ss(""), on: id == cur }, Some(id.to_string()))
+        };
+        let head = |k: &str| (PickRow { title: ss(""), sub: ss(""), head: ss(tr(k)), on: false }, None);
+        let mut rows = vec![head("providersCommon")];
+        let n_top = if land.is_some() { 5 } else { 3 };
+        for id in order.iter().filter(|id| *id != "other").take(n_top) { rows.push(zeile(id)); }
+        for (k, ids) in regions {
+            let mut ids: Vec<&str> = ids.to_vec();
+            ids.sort_by_key(|id| order.iter().position(|o| o == id).unwrap_or(99));
+            rows.push(head(k));
+            for id in ids { rows.push(zeile(id)); }
+        }
+        rows.push(head("providerOwn"));
+        rows.push(zeile("other"));
+        Some(rows)
+    }).flatten();
+    if let Some(rows) = rows { open_pick(&tr("providerChoose"), PickTarget::Provider, rows, true); }
 }
 
 /// Feldliste des Editors; `full` baut das Modell neu, sonst werden nur geänderte Zeilen ersetzt
 /// (der gerade getippte Text bleibt stehen) – wie ed_rebuild am PC.
-fn ed_rebuild(full: bool) {
-    with_st(|s| {
-        if s.ed.is_none() || s.vault.is_none() { return; }
-        let t = ed_type(s);
-        let w = s.w();
-        let mut rows: Vec<EdRow> = vec![];
-        for g in FIELD_GROUPS {
-            for f in t.fields.iter().filter(|f| f.group == g && !INTERNAL_KEYS.contains(&f.key.as_str())) { rows.push(EdRow::Field(f.clone(), false)); }
-            if g == "card" && t.is_payment_card && t.fields.iter().any(|f| f.group == "card") { rows.push(EdRow::Bank); }
+pub fn ed_rebuild(full: bool) {
+    with_st(|s| rebuild(s, full, &HashSet::new()));
+    ed_preview();
+}
+
+/// `neu`: von Cardfold gefüllte Felder, deren Wert auch ins Eingabefeld gehört.
+fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
+    if s.ed.is_none() || s.vault.is_none() { return; }
+    let t = ed_type(s);
+    let w = s.w();
+    let land = bank::land(s);
+    let mut rows: Vec<EdRow> = vec![];
+    // Bezahldienste: nur die Felder des gewählten Anbieters (Pix-Schlüssel nur bei Pix, Name nur bei „Eigener Anbieter“).
+    let anbieter = s.ed.as_ref().unwrap().work.get("Provider").unwrap_or("").to_string();
+    let kennung = provider_fields(&anbieter);
+    let passt = |f: &FieldDef| t.id != "payment_service" || match f.key.as_str() {
+        "Provider Name" => anbieter == "other",
+        k if PROVIDER_ID_FIELDS.contains(&k) => kennung.contains(&k),
+        _ => true,
+    };
+    for g in types::group_order(&t.fields) {
+        for f in t.fields.iter().filter(|f| f.group == g && !INTERNAL_KEYS.contains(&f.key.as_str()) && passt(f)) {
+            let mut f = f.clone();
+            if t.id == "payment_service" && f.key == "Provider" { f.options = provider_order(land.as_deref(), &f.options); }
+            rows.push(EdRow::Field(f, false));
         }
-        if t.show_as_card { rows.push(EdRow::Design); }
+    }
+    // Zahlkarten: Nummer, Bank, Produkt, Kartenname, dann Netz und Art. Sonst der Titel zuerst.
+    if t.is_payment_card {
+        let mut vorne = vec![];
+        for key in ["Card Number", "Issuer", "Product", "", "Network", "Card Kind"] {
+            if key.is_empty() { vorne.push(EdRow::Title); }
+            else if let Some(i) = rows.iter().position(|r| matches!(r, EdRow::Field(f, _) if f.key == key)) { vorne.push(rows.remove(i)); }
+        }
+        vorne.append(&mut rows);
+        rows = vorne;
+    } else {
+        rows.insert(0, EdRow::Title);
+    }
+    // Kartendesign (Vorlagen, Schrift) für Karten, die Cardfold selbst zeichnet – vor den Notizen
+    if t.show_as_card && !doks::is_special(&t.id) {
+        let at = rows.iter().position(|r| matches!(r, EdRow::Field(f, _) if f.key == "Notes")).unwrap_or(rows.len());
+        rows.insert(at, EdRow::Design);
+    }
+    {
         let ed = s.ed.as_ref().unwrap();
         let type_keys: HashSet<&str> = t.fields.iter().map(|f| f.key.as_str()).collect();
         let mut known: HashSet<String> = type_keys.iter().map(|x| x.to_string()).collect();
@@ -490,134 +699,193 @@ fn ed_rebuild(full: bool) {
         let mut orphans: Vec<&String> = ed.work.values.keys().filter(|k| !INTERNAL_KEYS.contains(&k.as_str()) && !known.contains(*k)).collect();
         orphans.sort();
         for k in orphans { rows.push(EdRow::Field(FieldDef::custom(k, "text"), true)); }
-        rows.push(EdRow::Add);
+    }
+    rows.push(EdRow::Add);
+    // Zusatzangaben der Bankdaten vorab (brauchen den ganzen Zustand)
+    let keys: Vec<String> = rows.iter().filter_map(|r| match r { EdRow::Field(f, _) => Some(f.key.clone()), _ => None }).collect();
+    let mut zus: HashMap<String, bank::Zusatz> = HashMap::new();
+    for k in keys { let z = bank::zusatz(s, &t, &k); zus.insert(k, z); }
+    let erkannt = bank::erkannt(s);
+    let daten = bank::daten(s);
 
-        let mut out = vec![];
-        let mut last_group = String::new();
-        let mut custom_header = false;
-        for r in &rows {
-            let mut header = String::new();
-            let mut ef = EField { key: ss(""), label: ss(""), kind: ss(""), value: ss(""), options: smodel(vec![]), idx: 0, secret: false, revealed: false,
-                                  header: ss(""), error: ss(""), hint: ss(""), custom: false, generator: false };
-            match r {
-                EdRow::Bank => ef.kind = ss("_bank"),
-                EdRow::Design => { ef.kind = ss("_design"); header = tr("design"); }
-                EdRow::Add => { ef.kind = ss("_add"); if !custom_header { header = tr("customFields"); } }
-                EdRow::Field(f, custom) => {
-                    if *custom { if !custom_header { header = tr("customFields"); custom_header = true; } }
-                    else if f.group != last_group { header = tr(&format!("group_{}", f.group)); last_group = f.group.clone(); }
-                    let v = ed.work.get(&f.key).unwrap_or("").to_string();
-                    ef.key = ss(&f.key);
-                    ef.label = ss(field_label(f));
-                    ef.custom = *custom;
-                    let kind = match f.kind.as_str() { "select" | "boolean" | "multiline" => f.kind.as_str(), "secret" | "password" => "text", k => k };
-                    ef.kind = ss(kind);
-                    ef.secret = f.protected || f.kind == "secret" || f.kind == "password";
-                    ef.revealed = ed.revealed.contains(&f.key);
-                    ef.generator = f.kind == "password";
-                    match f.kind.as_str() {
-                        "select" => {
-                            let mut opts = f.options.clone();
-                            if !v.is_empty() && !opts.contains(&v) { opts.push(v.clone()); }
-                            ef.idx = opts.iter().position(|o| *o == v).map(|i| i as i32 + 1).unwrap_or(0);
-                            let mut labels = vec![tr("none")];
-                            labels.extend(opts.iter().map(|o| option_label(f, o)));
-                            ef.options = smodel(labels);
-                            ef.value = ss(&v);
-                        }
-                        "pan" => {
-                            ef.value = ss(if v.is_empty() { String::new() } else { card::format_pan(&v) });
-                            let d = templates::digits(&v);
-                            let net = ed.work.get("Network").unwrap_or("");
-                            if d.len() >= 12 {
-                                if templates::luhn_valid(&d) {
-                                    ef.hint = ss(if net.is_empty() { tr("luhnValid") } else { format!("{} · {}", tr("luhnValid"), trf("networkDetected", &[("network", &network_label(net))])) });
-                                } else { ef.error = ss(tr("luhnInvalid")); }
-                            } else if !net.is_empty() && !d.is_empty() {
-                                ef.hint = ss(trf("networkDetected", &[("network", &network_label(net))]));
-                            }
-                        }
-                        "expiry" => {
-                            ef.value = ss(&v);
-                            if !v.trim().is_empty() && v.trim().len() >= 4 && templates::normalize_expiry(&v).is_none() { ef.error = ss(tr("invalidExpiry")); }
-                        }
-                        _ => ef.value = ss(&v),
+    let ed = s.ed.as_ref().unwrap();
+    let mut out = vec![];
+    let mut last_group = String::new();
+    let mut custom_header = false;
+    for r in &rows {
+        let mut header = String::new();
+        let mut ef = EField { key: ss(""), label: ss(""), kind: ss(""), value: ss(""), options: smodel(vec![]), idx: 0, secret: false, revealed: false,
+                              header: ss(""), error: ss(""), hint: ss(""), custom: false, generator: false,
+                              note: ss(""), warn: false, choose: ss(""), list: 0, badge: ss(""), reset: false };
+        match r {
+            EdRow::Title => { ef.kind = ss("_title"); ef.label = ss(tr(if t.is_payment_card { "cardName" } else { "field_title" })); }
+            EdRow::Design => { ef.kind = ss("_design"); header = tr("design"); }
+            EdRow::Add => { ef.kind = ss("_add"); if !custom_header { header = tr("customFields"); } }
+            EdRow::Field(f, custom) => {
+                if *custom { if !custom_header { header = tr("customFields"); custom_header = true; } }
+                else if f.group != last_group {
+                    // Überschrift je Gruppe (nicht vor der ersten Gruppe der Zahlkarten, dort steht die Nummer oben)
+                    if !last_group.is_empty() || !t.is_payment_card { header = t_or(&format!("group_{}", f.group), &f.group); }
+                    last_group = f.group.clone();
+                }
+                let v = ed.work.get(&f.key).unwrap_or("").to_string();
+                let gefuellt = !v.is_empty();
+                let marke = if ed.from_mrz.contains(&f.key) && gefuellt { "badgeFromMrz" } else if ed.from_qr.contains(&f.key) && gefuellt { "badgeFromQr" } else { ed.bm.marke(&ed.work, &f.key) };
+                if !marke.is_empty() { ef.badge = ss(tr(marke)); }
+                ef.reset = ed.bm.herkunft.zurueck(&ed.work, &f.key).is_some();
+                ef.key = ss(&f.key);
+                ef.label = ss(field_label(f));
+                // Pass: Nummern wie auf der Datenseite (1. Name … 7. Behörde)
+                if t.id == "passport" {
+                    let nr = ["Surname", "Given Names", "Date of Birth", "Place of Birth", "Issue Date", "Expiry Date", "Issuing Authority"].iter().position(|k| *k == f.key);
+                    if let Some(n) = nr { ef.label = ss(format!("{}. {}", n + 1, field_label(f))); }
+                }
+                ef.custom = *custom;
+                let kind = match f.kind.as_str() { "select" | "boolean" | "multiline" => f.kind.as_str(), "secret" | "password" | "username" | "bic" | "select_free" => "text", "link" => "url", k => k };
+                if f.kind == "select_free" && !f.options.is_empty() { ef.list = 2; }
+                ef.kind = ss(kind);
+                ef.secret = f.protected || f.kind == "secret" || f.kind == "password";
+                ef.revealed = ed.revealed.contains(&f.key);
+                ef.generator = f.kind == "password";
+                match f.kind.as_str() {
+                    "select" => {
+                        let mut opts = f.options.clone();
+                        if !v.is_empty() && !opts.contains(&v) { opts.push(v.clone()); }
+                        ef.idx = opts.iter().position(|o| *o == v).map(|i| i as i32 + 1).unwrap_or(0);
+                        let mut labels = vec![tr("none")];
+                        labels.extend(opts.iter().map(|o| option_label(f, o)));
+                        ef.options = smodel(labels);
+                        ef.value = ss(&v);
                     }
+                    "pan" => {
+                        ef.value = ss(if v.is_empty() { String::new() } else { card::format_pan(&v) });
+                        let d = templates::digits(&v);
+                        let erk = daten.netz(&d).map(|n| trf("networkDetected", &[("network", &network_label(&n))]));
+                        match bankdaten::pruefziffer(&d) {
+                            Some(false) => ef.error = ss(tr("luhnInvalid")),
+                            Some(true) => ef.hint = ss([Some(tr("luhnValid")), erk].into_iter().flatten().collect::<Vec<_>>().join(" · ")),
+                            None => ef.hint = ss(erk.filter(|_| !d.is_empty()).unwrap_or_default()),
+                        }
+                    }
+                    "expiry" => {
+                        ef.value = ss(&v);
+                        if !v.trim().is_empty() && v.trim().len() >= 4 && templates::normalize_expiry(&v).is_none() { ef.error = ss(tr("invalidExpiry")); }
+                    }
+                    "date" => {
+                        ef.value = ss(&v);
+                        // Hilfe nur, solange das Datum noch nicht in der Form TT.MM.JJJJ steht
+                        if ablauf::normalize_date(&v, &f.key).as_deref() != Some(v.as_str()) { ef.hint = ss(tr("dateTypeHint")); }
+                    }
+                    _ => ef.value = ss(&v),
+                }
+                let z = zus.get(&f.key);
+                if t.is_payment_card && f.key == "Issuer" {
+                    ef.label = ss(tr("bankOrIssuer"));
+                    if !erkannt.is_empty() { ef.hint = ss(&erkannt); }
+                }
+                if let Some(z) = z {
+                    ef.note = ss(&z.note);
+                    ef.warn = z.warn;
+                    ef.choose = ss(&z.choose);
+                    ef.list = ef.list.max(z.list);
+                }
+                if t.id == "payment_service" && f.key == "Provider" { ef.list = 3; }
+                // Ausweise: „Land/Vorlage“ aus den Ländern mit eigener Vorlage, freie Eingabe bleibt möglich
+                if doks::is_special(&t.id) && f.key == "Issuing State" { ef.list = 2; ef.label = ss(tr("countryTemplate")); }
+                if (t.id == "wifi" && f.key == "SSID") || (t.id == "payment_service" && f.key == "Receive QR") { ef.choose = ss(tr("qrFromImage")); }
+            }
+        }
+        ef.header = ss(header);
+        out.push(ef);
+    }
+    if full {
+        w.set_ed_fields(model(out));
+    } else {
+        let m = w.get_ed_fields();
+        if m.row_count() != out.len() { w.set_ed_fields(model(out)); }
+        else {
+            for (i, r) in out.into_iter().enumerate() {
+                let old = m.row_data(i).unwrap();
+                let gefuellt = matches!(&rows[i], EdRow::Field(f, _) if neu.contains(&f.key));
+                // Den gerade getippten Text nicht überschreiben: nur Zusatzangaben vergleichen.
+                if old.error != r.error || old.hint != r.hint || old.idx != r.idx || old.revealed != r.revealed || old.label != r.label || old.kind != r.kind
+                    || old.note != r.note || old.warn != r.warn || old.choose != r.choose || old.list != r.list || old.badge != r.badge || old.reset != r.reset || gefuellt
+                    || (old.kind == "select" && old.value != r.value) {
+                    let mut n = r;
+                    if n.kind != "select" && n.kind != "boolean" && !gefuellt { n.value = old.value.clone(); }
+                    m.set_row_data(i, n);
                 }
             }
-            ef.header = ss(header);
-            out.push(ef);
         }
-        if full {
-            w.set_ed_fields(model(out));
-        } else {
-            let m = w.get_ed_fields();
-            if m.row_count() != out.len() { w.set_ed_fields(model(out)); }
-            else {
-                for (i, r) in out.into_iter().enumerate() {
-                    let old = m.row_data(i).unwrap();
-                    // Den gerade getippten Text nicht überschreiben: nur Zusatzangaben vergleichen.
-                    if old.error != r.error || old.hint != r.hint || old.idx != r.idx || old.revealed != r.revealed || old.label != r.label || old.kind != r.kind
-                        || (old.kind == "select" && old.value != r.value) {
-                        let mut n = r;
-                        if n.kind != "select" && n.kind != "boolean" { n.value = old.value.clone(); }
-                        m.set_row_data(i, n);
-                    }
-                }
-            }
-        }
-        // Kopfzeilen
-        let types = s.vault.as_ref().unwrap().types();
-        w.set_ed_types(smodel(types.iter().map(type_name).collect()));
-        w.set_ed_type_index(types.iter().position(|x| x.id == t.id).map_or(-1, |i| i as i32));
-        w.set_ed_show_card(t.show_as_card);
-        w.set_ed_title_hint(ss(auto_title(s)));
+    }
+    // Kopfzeilen; die alte „Debitkarte“ nur, wenn sie gewählt ist (Kredit/Debit steht im Feld Kartenart).
+    let types = type_choices(s.vault.as_ref().unwrap(), &t.id);
+    w.set_ed_types(smodel(types.iter().map(type_name).collect()));
+    w.set_ed_type_index(types.iter().position(|x| x.id == t.id).map_or(-1, |i| i as i32));
+    w.set_ed_show_card(t.show_as_card);
+    w.set_ed_is_doc(matches!(t.id.as_str(), "identity_card" | "passport" | "visa"));
+    w.set_ed_title_hint(ss(auto_title(s)));
+    let erk = if t.is_payment_card && !erkannt.is_empty() {
         let ed = s.ed.as_ref().unwrap();
-        let bank_name = ed.bank.as_deref().and_then(|b| s.tpl.bank(b)).map(|b| b.name.clone());
-        w.set_ed_bank_text(ss(match bank_name {
-            None => format!("{}: {}", tr("bank"), tr("noBank")),
-            Some(n) if ed.bank_manual => format!("{}: {n}", tr("bank")),
-            Some(n) => trf("bankDetected", &[("bank", &n)]),
-        }));
-        let d = ed_design(s);
-        w.set_ed_style_index(if d.text_style == TextStyleKind::Embossed { 0 } else { 1 });
-        w.set_ed_style_note(ss(match s.cfg.style() {
-            Some(st) => trf("textStyleGlobalActive", &[("style", &tr(if st == TextStyleKind::Embossed { "textStyleEmbossed" } else { "textStylePrinted" }))]),
-            None => String::new(),
-        }));
-        w.set_ed_more(ed.more);
-        s.ed.as_mut().unwrap().rows = rows;
-    });
-    ed_preview();
+        let was: Vec<&str> = ["Issuer", "Product"].iter().filter_map(|k| ed.work.get(k)).filter(|v| !v.trim().is_empty()).collect();
+        if was.is_empty() { String::new() } else { trf("recognizedFrom", &[("what", &was.join(" · "))]) }
+    } else { String::new() };
+    w.set_ed_recognized(ss(erk));
+    let d = ed_design(s);
+    w.set_ed_style_index(if d.text_style == TextStyleKind::Embossed { 0 } else { 1 });
+    w.set_ed_style_note(ss(match s.cfg.style() {
+        Some(st) => trf("textStyleGlobalActive", &[("style", &tr(if st == TextStyleKind::Embossed { "textStyleEmbossed" } else { "textStylePrinted" }))]),
+        None => String::new(),
+    }));
+    let ed = s.ed.as_mut().unwrap();
+    w.set_ed_more(ed.more);
+    ed.type_map = types.iter().map(|t| t.id.clone()).collect();
+    ed.rows = rows;
 }
 
-/// Kartenvorschau im Editor (unmaskiert, wie die Detailansicht), im Hintergrund gezeichnet.
+/// Kartenvorschau im Editor (unmaskiert, wie die Detailansicht), im Hintergrund gezeichnet; dazu die MRZ.
 fn ed_preview() {
+    ed_mrz();
     let Some(job) = with_st(|s| {
         if s.ed.is_none() || s.vault.is_none() { return None; }
         let t = ed_type(s);
         if !t.show_as_card { return None; }
         let ed = s.ed.as_ref().unwrap();
         let d = ed_design(s);
-        let face = face_of(&ed.work, &t, false);
-        let logos = logos_for(&s.data_dir.join("logos"), &d, face.network.as_deref());
-        let bg = s.vault.as_ref().and_then(|v| background_of(v, &ed.work.uuid, &d));
+        let bild = sonder::bild(s.vault.as_ref(), &s.data_dir.join("logos"), &d, &ed.work, &t, ed.back, false, false, s.cfg.style(), &[]);
         let w = s.w();
         let scale = w.window().scale_factor();
         let px = ((w.window().size().width as f32 - 32.0 * scale).min(400.0 * scale)).max(64.0) as f64;
-        w.set_ed_portrait(d.orientation == design::Orientation::Portrait);
+        w.set_ed_portrait(bild.portrait);
         s.ed_gen += 1;
-        Some((s.ed_gen, d, face, logos, bg, ed.back, s.cfg.style(), px))
+        Some((s.ed_gen, bild, px))
     }).flatten() else { return };
-    let (g, d, face, logos, bg, back, style, px) = job;
+    let (g, bild, px) = job;
     std::thread::spawn(move || {
-        let svg = card::design_to_svg(&d, &face, back, style, &logos, bg.as_deref());
         // Hochformat: so hoch wie die Vorschaufläche (80 % der Breite), Querformat: volle Breite.
-        let (pw, ph) = if d.orientation == design::Orientation::Portrait { let h = px * 0.8; (h / card::ASPECT, h) } else { card::card_size_px(px, d.orientation) };
-        let Some(buf) = card::rasterize(&svg, pw.round() as u32, ph.round() as u32) else { return };
+        let px = if bild.portrait { px * 0.8 * card::ASPECT } else { px };
+        let Some(buf) = bild.raster(px) else { return };
         let _ = slint::invoke_from_event_loop(move || {
             with_st(|s| { if s.ed_gen == g && s.ed.is_some() { s.w().set_ed_preview(Image::from_rgba8_premultiplied(buf)); } });
         });
+    });
+}
+
+/// Ausweise und Pässe: MRZ beim Tippen mitrechnen und mit grün markierten Prüfziffern zeigen.
+fn ed_mrz() {
+    with_st(|s| {
+        let Some(ed) = s.ed.as_ref() else { return };
+        let t = ed_type(s);
+        let lines = match doks::doc_kind(&t.id, ed.work.get("Document Type")) {
+            Some(k) => { let get = |key: &str| ed.work.get(key).map(String::from); doks::mrz_lines(k, &doks::Values { get: &get }) }
+            None => vec![],
+        };
+        let w = s.w();
+        let dark = w.get_dark();
+        match sonder::mrz_image(&lines, dark, w.window().scale_factor()) {
+            Some((img, ratio)) => { w.set_ed_mrz(img); w.set_ed_mrz_ratio(ratio); w.set_ed_mrz_show(true); }
+            None => w.set_ed_mrz_show(false),
+        }
     });
 }
 
@@ -627,6 +895,7 @@ fn ed_templates() {
     let Some((jobs, style, px)) = with_st(|s| {
         let ed = s.ed.as_ref()?;
         let t = ed_type(s);
+        if !t.show_as_card || doks::is_special(&t.id) { s.tpl_model.set_vec(vec![]); return None; }
         let face = { let mut f = face_of(&ed.work, &t, true); if f.number.is_none() { f.number = Some("4111111111111111".into()); f.masked = true; } f };
         let bank = ed.bank.as_deref().and_then(|b| s.tpl.bank(b));
         let mut list: Vec<(CardDesign, String, String, card::Face)> = vec![];
@@ -717,38 +986,46 @@ fn ed_field_def(s: &St, i: usize) -> Option<FieldDef> {
 }
 
 fn ed_field_edited(i: usize, text: String) {
-    let templates_changed = with_st(|s| {
+    let Some((neu, bank_neu)) = with_st(|s| {
         let f = ed_field_def(s, i)?;
-        let t = ed_type(s);
-        let learned = s.vault.as_ref().map(|v| v.learned_bins()).unwrap_or_default();
-        let tpl = s.tpl.clone();
         let ed = s.ed.as_mut().unwrap();
         ed.dirty = true;
-        let mut changed = false;
-        if f.kind == "pan" {
-            let d = templates::digits(&text);
-            ed.work.set(&f.key, &d);
-            if f.key == "Card Number" {
-                let m = if d.len() >= 6 { tpl.lookup_bin(&d, &learned) } else { None };
-                if t.is_payment_card && !ed.network_manual {
-                    let net = m.as_ref().and_then(|m| m.network.clone()).or_else(|| templates::detect_network(&d).map(String::from));
-                    ed.work.set("Network", net.as_deref().unwrap_or(""));
-                    if let Some(k) = m.as_ref().and_then(|m| m.kind.clone()) { if ed.work.get("Card Kind").is_none() { ed.work.set("Card Kind", &k); } }
-                }
-                if !ed.bank_manual {
-                    let nb = m.map(|m| m.bank_id);
-                    if nb != ed.bank { ed.bank = nb; changed = true; }
-                }
-            }
-        } else {
-            let v = match f.kind.as_str() { "expiry" | "date" => text.trim().to_string(), _ => text };
+        if f.kind == "pan" { ed.work.set(&f.key, &templates::digits(&text)); }
+        else {
+            let v = match f.kind.as_str() { "expiry" | "date" => text.trim().to_string(), _ => text.clone() };
             ed.work.set(&f.key, &v);
         }
-        Some(changed)
-    }).flatten();
-    let Some(changed) = templates_changed else { return };
-    ed_rebuild(false);
-    if changed { ed_templates(); }
+        bank::von_hand(s, &f.key, &text);
+        // Das Modell muss zeigen, was im Feld steht. Sonst bliebe das Feld leer, wenn Cardfold
+        // später denselben Wert wie vor dem Löschen wieder einträgt (keine Änderung im Modell).
+        if vorbelegung::VERWALTET.contains(&f.key.as_str()) {
+            let m = s.w().get_ed_fields();
+            if let Some(mut r) = m.row_data(i) { r.value = ss(&text); m.set_row_data(i, r); }
+        }
+        let r = match f.key.as_str() { "Card Number" | "Issuer" | "Product" => bank::vorbelegen(s, true, Some(&f.key)), _ => Default::default() };
+        rebuild(s, false, &r.0);
+        Some(r)
+    }).flatten() else { return };
+    let _ = neu;
+    ed_preview();
+    if bank_neu { ed_templates(); }
+}
+
+/// Datumsfeld verlassen: 12081984 bzw. 120884 → 12.08.1984.
+fn ed_field_left(i: usize) {
+    let ok = with_st(|s| {
+        let Some(f) = ed_field_def(s, i) else { return false };
+        let Some(ed) = s.ed.as_mut() else { return false };
+        let Some(n) = ed.work.get(&f.key).and_then(|v| ablauf::normalize_date(v, &f.key)) else { return false };
+        if ed.work.get(&f.key) == Some(n.as_str()) { return false; }
+        ed.work.set(&f.key, &n);
+        ed.dirty = true;
+        let mut neu = HashSet::new();
+        neu.insert(f.key.clone());
+        rebuild(s, false, &neu);
+        true
+    }).unwrap_or(false);
+    if ok { ed_preview(); }
 }
 
 fn ed_field_index(i: usize, idx: i32) {
@@ -759,12 +1036,123 @@ fn ed_field_index(i: usize, idx: i32) {
         let cur = ed.work.get(&f.key).unwrap_or("").to_string();
         if !cur.is_empty() && !opts.contains(&cur) { opts.push(cur); }
         let v = if idx <= 0 { String::new() } else { opts.get(idx as usize - 1).cloned().unwrap_or_default() };
-        if f.key == "Network" { ed.network_manual = true; }
         ed.work.set(&f.key, &v);
         ed.dirty = true;
+        bank::von_hand(s, &f.key, &v);
+        rebuild(s, false, &HashSet::new());
         true
     }).unwrap_or(false);
-    if ok { ed_rebuild(false); }
+    if ok { ed_preview(); }
+}
+
+/// „↺“: den überschriebenen automatischen Wert wiederherstellen.
+fn ed_field_reset(i: usize) {
+    let ok = with_st(|s| {
+        let Some(f) = ed_field_def(s, i) else { return false };
+        let ed = s.ed.as_mut().unwrap();
+        let Some(v) = ed.bm.herkunft.zurueck(&ed.work, &f.key).map(String::from) else { return false };
+        ed.bm.herkunft.schreiben(&mut ed.work, &f.key, &v);
+        ed.dirty = true;
+        if matches!(f.key.as_str(), "Card Number" | "Issuer" | "Product") { bank::vorbelegen(s, true, Some(&f.key)); }
+        true
+    }).unwrap_or(false);
+    if ok { ed_rebuild(true); }
+}
+
+/// Knopf an einer Editorzeile: Bankliste, Auswahlliste, Anbieter oder „QR-Code aus Bild lesen“.
+fn ed_choose(i: usize) {
+    enum Was { Bank(Vec<(PickRow, Option<String>)>), Liste(String, Vec<(PickRow, Option<String>)>, String, bool), Anbieter, Bild(String) }
+    let Some(was) = with_st(|s| {
+        let f = ed_field_def(s, i)?;
+        let t = ed_type(s);
+        if f.key == "SSID" || f.key == "Receive QR" { return Some(Was::Bild(f.key)); }
+        if f.key == "Provider" && t.id == "payment_service" { return Some(Was::Anbieter); }
+        if f.key == "Issuer" && t.is_payment_card { return Some(Was::Bank(bank::bankzeilen(s))); }
+        let (titel, rows) = bank::feldliste(s, &t, &f)?;
+        let bankliste = t.is_payment_card && f.kind != "select_free";
+        Some(Was::Liste(titel, rows, f.key, bankliste))
+    }).flatten() else { return };
+    match was {
+        Was::Bank(rows) => open_pick(&tr("chooseBank"), PickTarget::EdBank, rows, true),
+        Was::Liste(titel, rows, key, bankliste) => {
+            let n = rows.len();
+            open_pick(&titel, PickTarget::EdValue(key, bankliste), rows, n > 12);
+        }
+        Was::Anbieter => pv_open(),
+        Was::Bild(key) => pick_image(&key),
+    }
+}
+
+/// Bild für einen QR-Code bzw. die MRZ wählen (Android-Auswahl; die Antwort kommt über `image_picked`).
+fn pick_image(key: &str) {
+    with_st(|s| { if let Some(ed) = s.ed.as_mut() { ed.bild_fuer = Some(key.to_string()); } });
+    if with_activity(|env, act| { env.call_method(act, "pickImage", "()V", &[])?; Ok(()) }).is_none() {
+        flash("Bildauswahl ist hier nicht verfügbar.");
+    }
+}
+
+fn ed_mrz_photo() { pick_image("MRZ"); }
+
+/// Gewähltes Bild: QR-Code (WLAN bzw. Empfangs-QR) oder maschinenlesbare Zone auslesen.
+pub fn image_picked(bytes: Vec<u8>, name: String) {
+    let Some(key) = with_st(|s| s.ed.as_mut().and_then(|e| e.bild_fuer.take())).flatten() else { return };
+    let msg = if key == "MRZ" { mrz_from_image(&bytes, &name) } else { qr_from_image(&key, &bytes, &name) };
+    ed_rebuild(true);
+    flash(msg);
+}
+
+fn qr_from_image(key: &str, bytes: &[u8], name: &str) -> String {
+    let codes = match sonder::decode_qr_bytes(bytes) { Ok(c) => c, Err(e) => return e };
+    with_st(|s| {
+        let Some(ed) = s.ed.as_mut() else { return String::new() };
+        let vorher = ed.work.values.clone();
+        if key == "SSID" {
+            let Some(w) = codes.iter().find_map(|c| sonder::parse_wifi_qr(c)) else { return tr("wlNoQr") };
+            sonder::wifi_fill(&mut ed.work, &w);
+            if ed.title.is_empty() { if let Some(win) = s.w.upgrade() { win.set_ed_entry_title(ss(&w.ssid)); } }
+        } else {
+            let Some(c) = codes.into_iter().next() else { return tr("qrNone") };
+            ed.work.set(key, &c);
+        }
+        // Marke „aus QR“ an allen Feldern, die der Code gefüllt hat
+        let neu: Vec<String> = ed.work.values.iter().filter(|(k, v)| vorher.get(*k) != Some(*v)).map(|(k, _)| k.clone()).collect();
+        ed.from_mrz.retain(|k| !neu.contains(k));
+        ed.from_qr.extend(neu);
+        ed.dirty = true;
+        // Bildschirmfotos mit Zugangsdaten nicht liegen lassen.
+        trf("screenshotDelete", &[("file", name)])
+    }).unwrap_or_default()
+}
+
+fn mrz_from_image(bytes: &[u8], name: &str) -> String {
+    let Some(bild) = sonder::gray_of(bytes) else { return tr("imageUnreadable") };
+    let (b, h) = bild.dimensions();
+    let Some(tr_) = mrz_lesen::lies_bild(bild.as_raw(), b, h, b) else { return tr("mrzNotFound") };
+    use chrono::Datelike;
+    let jahr = ablauf::today().year() as u32;
+    let f = &tr_.felder;
+    let staat = |c: &str| c.trim_matches('<').trim().to_string();
+    with_st(|s| {
+        let Some(ed) = s.ed.as_mut() else { return String::new() };
+        let vorher = ed.work.values.clone();
+        let setze = |e: &mut Entry, k: &str, v: &str| { if !v.trim().is_empty() { e.set(k, v.trim()); } };
+        setze(&mut ed.work, "Document Number", &f.nummer);
+        setze(&mut ed.work, "Surname", &f.name);
+        setze(&mut ed.work, "Given Names", &f.vornamen);
+        setze(&mut ed.work, "Issuing State", &staat(&f.ausstellerstaat));
+        setze(&mut ed.work, "Nationality", &staat(&f.staatsangehoerigkeit));
+        setze(&mut ed.work, "MRZ Type", &f.dokumenttyp);
+        if let Some(d) = mrz_lesen::datum_lesbar(&f.geburtsdatum, false, jahr) { ed.work.set("Date of Birth", &d); }
+        if let Some(d) = mrz_lesen::datum_lesbar(&f.ablaufdatum, true, jahr) { ed.work.set("Expiry Date", &d); }
+        ed.work.set("Sex", match f.geschlecht.as_str() { "F" => "W", "M" => "M", _ => "X" });
+        if tr_.format == mrz_lesen::MrzFormat::Td3 { setze(&mut ed.work, "Personal Number", &f.optionale_daten); }
+        let neu: Vec<String> = ed.work.values.iter().filter(|(k, v)| vorher.get(*k) != Some(*v)).map(|(k, _)| k.clone()).collect();
+        let n = neu.len();
+        ed.from_qr.retain(|k| !neu.contains(k));
+        ed.from_mrz.extend(neu);
+        ed.dirty = true;
+        trf("mrzRead", &[("n", &n.to_string()), ("file", name)])
+    }).unwrap_or_default()
 }
 
 fn ed_reveal(i: usize) {
@@ -780,14 +1168,19 @@ fn ed_reveal(i: usize) {
 
 fn ed_type_changed(idx: usize) {
     let ok = with_st(|s| {
-        let Some(t) = s.vault.as_ref().and_then(|v| v.types().get(idx).cloned()) else { return false };
+        let Some(id) = s.ed.as_ref().and_then(|e| e.type_map.get(idx).cloned()) else { return false };
+        let Some(t) = s.vault.as_ref().map(|v| v.type_by_id(&id)) else { return false };
         let Some(ed) = s.ed.as_mut() else { return false };
         if t.id == ed.work.type_id { return false; }
         ed.work.type_id = t.id.clone();
         for f in &t.fields {
-            if let Some(dv) = f.default_value.as_deref().filter(|d| !d.is_empty()) { if ed.work.get(&f.key).is_none() { ed.work.set(&f.key, dv); } }
+            if let Some(dv) = f.default_value.as_deref().filter(|d| !d.is_empty()) {
+                // Vorgaben, die von Cardfold stammen, folgen dem neuen Typ.
+                if ed.work.get(&f.key).is_none() || ed.bm.herkunft.ist_eigen(&ed.work, &f.key) { ed.bm.herkunft.schreiben(&mut ed.work, &f.key, dv); }
+            }
         }
         ed.dirty = true;
+        bank::vorbelegen(s, true, None);
         true
     }).unwrap_or(false);
     if ok { ed_rebuild(true); ed_templates(); }
@@ -798,25 +1191,6 @@ fn ed_folder_changed(idx: usize) {
         let Some(ed) = s.ed.as_mut() else { return };
         if let Some(f) = ed.folder_ids.get(idx).cloned() { if f != ed.work.folder { ed.work.folder = f; ed.dirty = true; } }
     });
-}
-
-fn ed_choose_bank() {
-    let cur = with_st(|s| s.ed.as_ref().and_then(|e| e.bank.clone())).flatten();
-    let all = bank_list(&tr("noBank"));
-    open_pick(&tr("chooseBank"), PickTarget::EdBank, all, Some(cur.as_deref().unwrap_or("")), true);
-}
-
-fn ed_bank_chosen(id: Option<String>) {
-    with_st(|s| {
-        let name = id.as_deref().and_then(|b| s.tpl.bank(b)).map(|b| b.name.clone());
-        let Some(ed) = s.ed.as_mut() else { return };
-        ed.bank_manual = true;
-        ed.bank = id;
-        ed.dirty = true;
-        if let Some(n) = name { if ed.work.get("Issuer").is_none() { ed.work.set("Issuer", &n); } }
-    });
-    ed_rebuild(true);
-    ed_templates();
 }
 
 fn ed_set_design(d: CardDesign) {
@@ -941,6 +1315,8 @@ fn ed_save() {
         if s.ed.is_none() || s.vault.is_none() { return None; }
         let t = ed_type(s);
         let auto = auto_title(s);
+        let daten = bank::daten(s);
+        let land = bank::land(s);
         let w = s.w();
         let ed = s.ed.as_mut().unwrap();
         for f in t.fields.iter().chain(ed.custom.iter()) {
@@ -948,6 +1324,10 @@ fn ed_save() {
                 if let Some(v) = ed.work.get(&f.key).map(String::from) {
                     match templates::normalize_expiry(&v) { Some(n) => ed.work.set(&f.key, &n), None => return Some(Out::Err(format!("{}: {}", field_label(f), t_or("invalidExpiry", "MM/JJ")))) }
                 }
+            }
+            // Datum einheitlich TT.MM.JJJJ (12081984 → 12.08.1984)
+            if f.kind == "date" {
+                if let Some(n) = ed.work.get(&f.key).and_then(|v| ablauf::normalize_date(v, &f.key)) { ed.work.set(&f.key, &n); }
             }
         }
         let extra = if ed.custom.is_empty() { String::new() } else { serde_json::Value::Array(ed.custom.iter().map(FieldDef::to_json).collect()).to_string() };
@@ -968,11 +1348,14 @@ fn ed_save() {
         if let Err(e) = v.upsert(&work) { return Some(Out::Err(trf("saveFailed", &[("error", &e.to_string())]))); }
         let pan = templates::digits(work.get("Card Number").unwrap_or(""));
         let mut learned = None;
+        // Gemerkt wird nur, was die Liste nicht schon selbst erkennt (wie am PC).
         if let (true, Some(b)) = (manual, bank) {
             if pan.len() >= 6 {
                 let prefix = pan[..6].to_string();
-                if v.learned_bins().get(&prefix) != Some(&b) && v.learn_bin(&prefix, &b).is_ok() {
-                    learned = Some(trf("bankLearned", &[("prefix", &prefix), ("bank", &s.tpl.bank(&b).map(|x| x.name.clone()).unwrap_or(b.clone()))]));
+                let schon = daten.aus_nummer(&pan, &HashMap::new()).and_then(|t| t.bank.map(|x| daten.im_land(x, land.as_deref()).id.clone())) == Some(b.clone());
+                if !schon && v.learned_bins().get(&prefix) != Some(&b) && v.learn_bin(&prefix, &b).is_ok() {
+                    let name = daten.bank(&b).map(|x| x.kurz().to_string()).unwrap_or(b.clone());
+                    learned = Some(trf("bankLearned", &[("prefix", &prefix), ("bank", &name)]));
                 }
             }
         }
@@ -1016,11 +1399,14 @@ fn close_editor_quiet() {
         let w = s.w();
         w.set_ed_fields(model(vec![]));
         w.set_ed_preview(Image::default());
+        w.set_ed_mrz(Image::default());
+        w.set_ed_mrz_show(false);
         w.set_ed_entry_title(ss(""));
         w.set_gen_open(false);
         w.set_af_open(false);
     });
 }
+
 
 // ---- Einstellungen: Tresorname, Hauptpasswort --------------------------------------------------
 
@@ -1072,22 +1458,26 @@ fn pc_submit(a: &str, b: &str, c: &str) {
 pub fn connect(w: &AppWindow) {
     w.on_new_entry(new_entry);
     w.on_new_folder(new_folder);
-    w.on_folder_edit(|p| folder_edit(p as usize));
+    w.on_folder_edit(folder_edit);
     w.on_open_trash(open_trash);
     w.on_d_favorite_toggle(d_favorite);
     w.on_d_edit(d_edit);
     w.on_d_move(d_move);
     w.on_d_trash(d_trash);
+    w.on_d_archive(d_archive);
     w.on_nt_pick(|i| nt_pick(i as usize));
-    w.on_ed_type_changed(|i| ed_type_changed(i as usize));
+    w.on_ed_type_changed(|i| ed_type_changed(i.max(0) as usize));
     w.on_ed_folder_changed(|i| ed_folder_changed(i.max(0) as usize));
     w.on_ed_field_edited(|i, t| ed_field_edited(i as usize, t.to_string()));
+    w.on_ed_field_left(|i| ed_field_left(i as usize));
     w.on_ed_field_index(|i, k| ed_field_index(i as usize, k));
     w.on_ed_field_reveal(|i| ed_reveal(i as usize));
     w.on_ed_field_generate(|i| ed_generate(i as usize));
     w.on_ed_field_remove(|i| ed_remove_field(i as usize));
+    w.on_ed_field_reset(|i| ed_field_reset(i as usize));
+    w.on_ed_field_choose(|i| ed_choose(i as usize));
+    w.on_ed_mrz_photo(ed_mrz_photo);
     w.on_ed_add_field(ed_add_field);
-    w.on_ed_choose_bank(ed_choose_bank);
     w.on_ed_style(ed_style);
     w.on_ed_template(|id| ed_template(&id));
     w.on_ed_toggle_more(ed_toggle_more);

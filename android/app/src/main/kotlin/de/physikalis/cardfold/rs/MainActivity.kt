@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.hardware.biometrics.BiometricManager
+import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Bundle
@@ -23,6 +24,7 @@ class MainActivity : NativeActivity() {
         // Zusätzlich über System.loadLibrary laden, damit die JNI-Rückrufe (native…) gefunden werden.
         init { System.loadLibrary("cardfold") }
         private const val SCAN = 7
+        private const val BILD = 9
     }
 
     external fun nativeBioResult(ok: Boolean, msg: String, pw: String?)
@@ -30,6 +32,8 @@ class MainActivity : NativeActivity() {
     external fun nativeBioListening(on: Boolean)
     external fun nativeLock()
     external fun nativeScanResult(text: String?, error: String?)
+    /** Gewähltes Bild (QR-Code aus Bildschirmfoto, MRZ aus Foto der Datenseite); null = abgebrochen. */
+    external fun nativeImagePicked(bytes: ByteArray?, name: String)
 
     private var mcLock: WifiManager.MulticastLock? = null
 
@@ -168,13 +172,51 @@ class MainActivity : NativeActivity() {
         startActivityForResult(Intent(this, ScanActivity::class.java), SCAN)
     }
 
-    @Deprecated("Activity-Ergebnis der Scan-Ansicht")
+    /** Bild aus der Android-Auswahl holen (keine Kamera, keine Berechtigung nötig). */
+    fun pickImage() = runOnUiThread {
+        scanning = true  // nicht sperren, während die Auswahl offen ist
+        val i = Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE)
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(Intent.createChooser(i, "Bild wählen"), BILD)
+        } catch (_: Exception) { scanning = false; nativeImagePicked(null, "") }
+    }
+
+    @Deprecated("Activity-Ergebnis der Scan-Ansicht bzw. der Bildauswahl")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == SCAN) scanning = false
         if (requestCode == SCAN) nativeScanResult(data?.getStringExtra("text"), data?.getStringExtra("error"))
+        if (requestCode == BILD) {
+            scanning = false
+            val uri = data?.data
+            if (resultCode != RESULT_OK || uri == null) { nativeImagePicked(null, ""); return }
+            // Höchstens 20 MB lesen; der Name bestimmt nur die Bildart.
+            val bytes = try { contentResolver.openInputStream(uri)?.use { s -> s.readBytes().takeIf { it.size <= 20 * 1024 * 1024 } } } catch (_: Exception) { null }
+            nativeImagePicked(bytes, uri.lastPathSegment ?: "bild")
+        }
     }
+
+    /** Adresse, E-Mail oder Telefonnummer mit der passenden App öffnen. */
+    fun openUrl(url: String) = runOnUiThread {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Exception) { }
+    }
+
+    /** Volle Helligkeit für den großen QR-Code (nur dieses Fenster, solange er offen ist). */
+    fun setBrightness(full: Boolean) = runOnUiThread {
+        val lp = window.attributes
+        lp.screenBrightness = if (full) 1f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+        window.attributes = lp
+    }
+
+    /** Land des Geräts (für die Reihenfolge der Bankliste). */
+    fun country(): String = resources.configuration.locales[0].country ?: ""
+
+    /** Ablaufhinweise: tägliche Prüfung der Fälligkeitsliste planen (siehe Faellig.kt). */
+    fun scheduleDue() = runOnUiThread { Faellig.plan(applicationContext) }
 
     /** Statusleiste oben und Navigationsleiste unten in Pixeln, gepackt als (oben shl 16) or unten. */
     fun insets(): Int {
