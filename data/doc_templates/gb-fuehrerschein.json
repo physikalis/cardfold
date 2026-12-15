@@ -26,7 +26,7 @@
       {"feld": "Issuing Authority", "art": "zeile", "beschriftung": "4c.", "x": 28, "y": 35, "b": 54, "h": 2.88, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer", "beschriftungsgröße": 2, "deckkraft": 0.75, "einzug": 5},
       {"feld": "Document Number", "art": "zeile", "beschriftung": "5.", "x": 28, "y": 39.4, "b": 54, "h": 2.88, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true, "beschriftungsgröße": 2, "deckkraft": 0.75, "einzug": 5},
       {"feld": "License Classes", "art": "zeile", "beschriftung": "9.", "x": 28, "y": 43.8, "b": 54, "h": 2.88, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer", "beschriftungsgröße": 2, "deckkraft": 0.75, "einzug": 5},
-      {"feld": "Address", "art": "zeile", "beschriftung": "8.", "x": 28, "y": 48.2, "b": 54, "h": 2.3, "schriftgröße": 2, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true, "beschriftungsgröße": 1.36, "deckkraft": 0.75, "einzug": 5}
+      {"feld": "Address", "art": "zeile", "beschriftung": "8.", "x": 28, "y": 48.2, "b": 54, "h": 2.3, "schriftgröße": 2, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true, "beschriftungsgröße": 1.6, "deckkraft": 0.75, "einzug": 5}
     ]
   },
   "rückseite": {

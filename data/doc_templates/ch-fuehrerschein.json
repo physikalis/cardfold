@@ -15,7 +15,7 @@
     "kästen": [
       {"feld": "Text", "art": "marke", "beschriftung": "CH", "x": 3, "y": 2.6, "b": 7, "h": 6, "schriftgröße": 2.4, "schrift": "Manrope fett", "großschreibung": "immer", "farbe": "#c8102e", "schriftfarbe": "#ffffff"},
       {"feld": "Text", "art": "wert", "beschriftung": "FÜHRERAUSWEIS", "x": 13, "y": 3, "b": 50, "h": 3.45, "schriftgröße": 3, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "sperrung": 0.3},
-      {"feld": "Text", "art": "wert", "beschriftung": "PERMIS DE CONDUIRE · LICENZA DI CONDURRE · LICENZA DA CONDUCIR", "x": 13, "y": 6.6, "b": 50, "h": 1.84, "schriftgröße": 1.6, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "sperrung": 0.2},
+      {"feld": "Text", "art": "wert", "beschriftung": "PERMIS DE CONDUIRE · LICENZA DI CONDURRE", "x": 13, "y": 6.6, "b": 50, "h": 1.84, "schriftgröße": 1.6, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "sperrung": 0.2},
       {"feld": "Issuing Region", "art": "wert", "beschriftung": "", "x": 63.6, "y": 5.16, "b": 18, "h": 2.64, "schriftgröße": 2.3, "schrift": "Manrope fett", "großschreibung": "immer", "ausrichtung": "rechts", "sperrung": 0.2},
       {"feld": "Photo", "art": "foto", "beschriftung": "", "x": 3.5, "y": 12, "b": 21, "h": 27, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
       {"feld": "Surname", "art": "zeile", "beschriftung": "1.", "x": 28, "y": 13, "b": 54, "h": 2.88, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true, "beschriftungsgröße": 2, "deckkraft": 0.75, "einzug": 5},
@@ -26,7 +26,7 @@
       {"feld": "Issuing Authority", "art": "zeile", "beschriftung": "4c.", "x": 28, "y": 35, "b": 54, "h": 2.88, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer", "beschriftungsgröße": 2, "deckkraft": 0.75, "einzug": 5},
       {"feld": "Document Number", "art": "zeile", "beschriftung": "5.", "x": 28, "y": 39.4, "b": 54, "h": 2.88, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true, "beschriftungsgröße": 2, "deckkraft": 0.75, "einzug": 5},
       {"feld": "License Classes", "art": "zeile", "beschriftung": "9.", "x": 28, "y": 43.8, "b": 54, "h": 2.88, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer", "beschriftungsgröße": 2, "deckkraft": 0.75, "einzug": 5},
-      {"feld": "Address", "art": "zeile", "beschriftung": "8.", "x": 28, "y": 48.2, "b": 54, "h": 2.3, "schriftgröße": 2, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true, "beschriftungsgröße": 1.36, "deckkraft": 0.75, "einzug": 5}
+      {"feld": "Address", "art": "zeile", "beschriftung": "8.", "x": 28, "y": 48.2, "b": 54, "h": 2.3, "schriftgröße": 2, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true, "beschriftungsgröße": 1.6, "deckkraft": 0.75, "einzug": 5}
     ]
   },
   "rückseite": {

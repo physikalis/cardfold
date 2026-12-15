@@ -8,7 +8,7 @@
   "aktiv": true,
   "format": {"b": 85.6, "h": 53.98},
   "farben": {"hintergrund": ["#e3ecf6", "#f0f2f6", "#e6eef3"], "winkel": 135, "schrift": "#1c2c48", "umschlag": "#6e1424", "umschlag_schrift": "#f0d58a"},
-  "staat": "ΕΛΛΗΝΙΚΗ ΔΗΜΟΚΡΑΤΙΑ · HELLENIC REPUBLIC",
+  "staat": "ΕΛΛΗΝΙΚΗ ΔΗΜΟΚΡΑΤΙΑ",
   "titel": "ΔΕΛΤΙΟ ΤΑΥΤΟΤΗΤΑΣ · IDENTITY CARD",
   "vorderseite": {
     "muster": [62, 24],

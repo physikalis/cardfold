@@ -892,6 +892,8 @@ mod vorlagen_gleich {
 
     /// Länder, deren Führerschein eine eigene Vorlage hat (14.21) und deshalb anders aussieht als früher.
     const FUEHRERSCHEIN_NEU: &[&str] = &["USA", "CAN", "AUS", "MEX", "BRA", "ARG", "PER", "CHL", "COL", "GBR", "CHE"];
+    /// Bewusst geänderte Seiten: der lange Staatsname des Vereinigten Königreichs lief in den Titel hinein.
+    const BEWUSST_GEAENDERT: &[&str] = &["GBR ausweis vorn", "GBR ausweis diskret", "GBR aufenthaltstitel vorn"];
 
     #[test]
     fn wie_vorher() {
@@ -944,6 +946,7 @@ mod vorlagen_gleich {
         }
         let mut fehler = vec![];
         for (n, v, kind, back, masked) in &faelle {
+            if BEWUSST_GEAENDERT.contains(&n.as_str()) { continue; }
             let (kind, back, masked) = (*kind, *back, *masked);
             let code = code_of(&v.any(&["Issuing State", "Nationality"]));
             assert!(crate::vorlagen::passend(code, kind).is_some(), "{n}: keine Vorlage");

@@ -8,7 +8,7 @@
   "aktiv": true,
   "format": {"b": 85.6, "h": 53.98},
   "farben": {"hintergrund": ["#f2e4e6", "#f2eeee", "#ece6ea"], "winkel": 135, "schrift": "#3a1c24", "umschlag": "#7a1424", "umschlag_schrift": "#f0d58a"},
-  "staat": "LATVIJAS REPUBLIKA · REPUBLIC OF LATVIA",
+  "staat": "LATVIJAS REPUBLIKA",
   "titel": "PERSONAS APLIECĪBA · IDENTITY CARD",
   "vorderseite": {
     "muster": [62, 24],

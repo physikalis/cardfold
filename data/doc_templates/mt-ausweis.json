@@ -8,7 +8,7 @@
   "aktiv": true,
   "format": {"b": 85.6, "h": 53.98},
   "farben": {"hintergrund": ["#f3e6e6", "#f2f0ee", "#eee6ea"], "winkel": 135, "schrift": "#3a1e22", "umschlag": "#7a1424", "umschlag_schrift": "#f0d58a"},
-  "staat": "REPUBBLIKA TA' MALTA · REPUBLIC OF MALTA",
+  "staat": "REPUBBLIKA TA' MALTA",
   "titel": "KARTA TAL-IDENTITÀ · IDENTITY CARD",
   "vorderseite": {
     "muster": [62, 24],

@@ -8,7 +8,7 @@
   "aktiv": true,
   "format": {"b": 85.6, "h": 53.98},
   "farben": {"hintergrund": ["#e4ecf5", "#eef2ee", "#f2e8e8"], "winkel": 135, "schrift": "#1c2a44", "umschlag": "#7a1424", "umschlag_schrift": "#f0d58a"},
-  "staat": "REPUBLIKA SLOVENIJA · REPUBLIC OF SLOVENIA",
+  "staat": "REPUBLIKA SLOVENIJA",
   "titel": "OSEBNA IZKAZNICA · IDENTITY CARD",
   "vorderseite": {
     "muster": [62, 24],

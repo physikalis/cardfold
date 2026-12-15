@@ -8,7 +8,7 @@
   "aktiv": true,
   "format": {"b": 85.6, "h": 53.98},
   "farben": {"hintergrund": ["#f3eadb", "#e6eef0", "#f1e6dc"], "winkel": 135, "schrift": "#3a2a18", "umschlag": "#7a1424", "umschlag_schrift": "#f0d58a"},
-  "staat": "ΚΥΠΡΙΑΚΗ ΔΗΜΟΚΡΑΤΙΑ · REPUBLIC OF CYPRUS",
+  "staat": "ΚΥΠΡΙΑΚΗ ΔΗΜΟΚΡΑΤΙΑ",
   "titel": "ΔΕΛΤΙΟ ΤΑΥΤΟΤΗΤΑΣ · IDENTITY CARD",
   "vorderseite": {
     "muster": [62, 24],

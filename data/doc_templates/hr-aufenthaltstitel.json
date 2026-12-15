@@ -8,7 +8,7 @@
   "aktiv": true,
   "format": {"b": 85.6, "h": 53.98},
   "farben": {"hintergrund": ["#e7edf5", "#dfe6f0", "#ecf0f6"], "winkel": 135, "schrift": "#1d2a44", "umschlag": "#7a1424", "umschlag_schrift": "#f0d58a"},
-  "staat": "REPUBLIKA HRVATSKA · REPUBLIC OF CROATIA",
+  "staat": "REPUBLIKA HRVATSKA",
   "titel": "DOZVOLA BORAVKA · RESIDENCE PERMIT",
   "vorderseite": {
     "muster": [62, 24],

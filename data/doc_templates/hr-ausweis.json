@@ -8,7 +8,7 @@
   "aktiv": true,
   "format": {"b": 85.6, "h": 53.98},
   "farben": {"hintergrund": ["#f3e6e6", "#eef0f5", "#e6eaf4"], "winkel": 135, "schrift": "#2a2040", "umschlag": "#7a1424", "umschlag_schrift": "#f0d58a"},
-  "staat": "REPUBLIKA HRVATSKA · REPUBLIC OF CROATIA",
+  "staat": "REPUBLIKA HRVATSKA",
   "titel": "OSOBNA ISKAZNICA · IDENTITY CARD",
   "vorderseite": {
     "muster": [62, 24],

@@ -8,7 +8,7 @@
   "aktiv": true,
   "format": {"b": 85.6, "h": 53.98},
   "farben": {"hintergrund": ["#e6e8f2", "#f0ece8", "#ece4ee"], "winkel": 135, "schrift": "#1f2340", "umschlag": "#1b2340", "umschlag_schrift": "#e2c77a"},
-  "staat": "UNITED KINGDOM OF GREAT BRITAIN AND NORTHERN IRELAND",
+  "staat": "UNITED KINGDOM",
   "titel": "IDENTITY CARD · CARTE D'IDENTITÉ",
   "vorderseite": {
     "muster": [62, 24],

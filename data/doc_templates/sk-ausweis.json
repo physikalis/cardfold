@@ -8,7 +8,7 @@
   "aktiv": true,
   "format": {"b": 85.6, "h": 53.98},
   "farben": {"hintergrund": ["#e8ecf3", "#f2e6e6", "#e6eef2"], "winkel": 135, "schrift": "#22284a", "umschlag": "#7a1424", "umschlag_schrift": "#f0d58a"},
-  "staat": "SLOVENSKÁ REPUBLIKA · SLOVAK REPUBLIC",
+  "staat": "SLOVENSKÁ REPUBLIKA",
   "titel": "OBČIANSKY PREUKAZ · IDENTITY CARD",
   "vorderseite": {
     "muster": [62, 24],
