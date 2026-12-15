@@ -1,0 +1,35 @@
+{
+  "id": "bg-reisepass",
+  "name": "Bulgarien · Reisepass",
+  "land": "BGR",
+  "dokumentart": "passport",
+  "mrz": "TD3",
+  "kachel": "umschlag",
+  "aktiv": true,
+  "format": {"b": 125, "h": 88},
+  "farben": {"hintergrund": ["#eef2ec", "#e4efe6", "#f3e6e4"], "winkel": 135, "schrift": "#1f3424", "umschlag": "#7a1424", "umschlag_schrift": "#f0d58a"},
+  "staat": "РЕПУБЛИКА БЪЛГАРИЯ · REPUBLIC OF BULGARIA",
+  "titel": "ПАСПОРТ · PASSPORT",
+  "vorderseite": {
+    "muster": [92, 40],
+    "kästen": [
+      {"feld": "State", "art": "wert", "beschriftung": "", "x": 6, "y": 4.48, "b": 60, "h": 2.18, "schriftgröße": 1.9, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "sperrung": 0.2},
+      {"feld": "Title", "art": "wert", "beschriftung": "", "x": 69, "y": 4.48, "b": 50, "h": 2.18, "schriftgröße": 1.9, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "ausrichtung": "rechts", "sperrung": 0.2},
+      {"feld": "Photo", "art": "foto", "beschriftung": "", "x": 6, "y": 10.5, "b": 29, "h": 37, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Signature", "art": "beschriftung", "beschriftung": "Подпис/Signature", "x": 6, "y": 51, "b": 29, "h": 1.44, "schriftgröße": 1.25, "schrift": "Manrope mittel", "großschreibung": "wie eingegeben"},
+      {"feld": "MRZ Type", "art": "feld", "beschriftung": "Вид/Type", "x": 40, "y": 10.46, "b": 22, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "vorgabe": "P"},
+      {"feld": "Code", "art": "feld", "beschriftung": "Код/Code", "x": 64, "y": 10.46, "b": 24, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Document Number", "art": "feld", "beschriftung": "Паспорт №/Passport No.", "x": 90, "y": 10.46, "b": 29, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Surname", "art": "feld", "beschriftung": "1. Фамилия/Surname", "x": 40, "y": 18.25, "b": 79, "h": 5.3, "schriftgröße": 3, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Given Names", "art": "feld", "beschriftung": "2. Име/Given names", "x": 40, "y": 26.46, "b": 79, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Date of Birth", "art": "feld", "beschriftung": "3. Дата на раждане/Date of birth", "x": 40, "y": 34.46, "b": 22, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Sex", "art": "feld", "beschriftung": "Пол/Sex", "x": 64, "y": 34.46, "b": 24, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Nationality", "art": "feld", "beschriftung": "Гражданство/Nationality", "x": 90, "y": 34.46, "b": 29, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Place of Birth", "art": "feld", "beschriftung": "4. Място на раждане/Place of birth", "x": 40, "y": 42.46, "b": 79, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Issue Date", "art": "feld", "beschriftung": "5. Дата на издаване/Date of issue", "x": 40, "y": 50.46, "b": 22, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Expiry Date", "art": "feld", "beschriftung": "6. Валиден до/Date of expiry", "x": 64, "y": 50.46, "b": 24, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Issuing Authority", "art": "feld", "beschriftung": "7. Издаден от/Authority", "x": 90, "y": 50.46, "b": 29, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "MRZ", "art": "mrz", "beschriftung": "MRZ (2 × 44)", "x": 0, "y": 66, "b": 125, "h": 22, "schriftgröße": 4, "schrift": "Mono", "großschreibung": "immer", "abstand": 9.5, "einzug": 6, "zeilenabstand": 7.5}
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "au-fuehrerschein",
+  "name": "Australien · Driver Licence",
+  "land": "AUS",
+  "dokumentart": "driving",
+  "mrz": "keins",
+  "kachel": "karte",
+  "aktiv": true,
+  "format": {"b": 85.6, "h": 53.98},
+  "farben": {"hintergrund": ["#eef3e4", "#f6f1dc", "#e4efe8"], "winkel": 135, "schrift": "#1f2f24", "umschlag": "#1d2d50", "umschlag_schrift": "#e2c77a"},
+  "staat": "AUSTRALIA",
+  "titel": "DRIVER LICENCE",
+  "vorderseite": {
+    "muster": [40, 30],
+    "kästen": [
+      {"feld": "Text", "art": "marke", "beschriftung": "", "x": 0, "y": 0, "b": 85.6, "h": 9.5, "schriftgröße": 2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "farbe": "#1f5a3e", "schriftfarbe": "#1f5a3e"},
+      {"feld": "Text", "art": "marke", "beschriftung": "", "x": 0, "y": 9.5, "b": 85.6, "h": 1.2, "schriftgröße": 2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "farbe": "#c99a2e", "schriftfarbe": "#c99a2e"},
+      {"feld": "Issuing Region", "art": "wert", "beschriftung": "", "x": 4, "y": 2, "b": 50, "h": 4.6, "schriftgröße": 4, "schrift": "Manrope extrafett", "großschreibung": "immer", "farbe": "#ffffff", "sperrung": 0.3},
+      {"feld": "Text", "art": "wert", "beschriftung": "DRIVER LICENCE", "x": 50, "y": 3.4, "b": 31.6, "h": 2.76, "schriftgröße": 2.4, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "ausrichtung": "rechts", "farbe": "#ffffff", "sperrung": 0.3},
+      {"feld": "Given Names", "art": "wert", "beschriftung": "", "x": 4, "y": 13.4, "b": 78, "h": 3.45, "schriftgröße": 3, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true},
+      {"feld": "Surname", "art": "wert", "beschriftung": "", "x": 4, "y": 17.2, "b": 78, "h": 3.91, "schriftgröße": 3.4, "schrift": "Manrope extrafett", "großschreibung": "immer", "geheim": true},
+      {"feld": "Address", "art": "feld", "beschriftung": "Address", "x": 4, "y": 22.4, "b": 52, "h": 3.72, "schriftgröße": 2.1, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true},
+      {"feld": "Photo", "art": "foto", "beschriftung": "", "x": 61.5, "y": 13, "b": 20, "h": 26, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Document Number", "art": "feld", "beschriftung": "Licence No.", "x": 4, "y": 28.6, "b": 26, "h": 4.6, "schriftgröße": 2.6, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true},
+      {"feld": "Expiry Date", "art": "feld", "beschriftung": "Expiry", "x": 32, "y": 28.6, "b": 24, "h": 4.6, "schriftgröße": 2.6, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Date of Birth", "art": "feld", "beschriftung": "Date of Birth", "x": 4, "y": 34.6, "b": 26, "h": 4.25, "schriftgröße": 2.4, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "geheim": true},
+      {"feld": "License Classes", "art": "feld", "beschriftung": "Class", "x": 32, "y": 34.6, "b": 24, "h": 4.25, "schriftgröße": 2.4, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Text", "art": "wert", "beschriftung": "Signature", "x": 4, "y": 46.5, "b": 30, "h": 1.44, "schriftgröße": 1.25, "schrift": "Manrope mittel", "großschreibung": "wie eingegeben", "deckkraft": 0.72},
+      {"feld": "Text", "art": "wert", "beschriftung": "AUSTRALIA", "x": 61.5, "y": 41.2, "b": 20, "h": 2.07, "schriftgröße": 1.8, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "ausrichtung": "rechts", "farbe": "#1f5a3e", "sperrung": 0.5}
+    ]
+  },
+  "rückseite": {
+    "muster": [30, 24],
+    "kästen": [
+      {"feld": "Text", "art": "marke", "beschriftung": "", "x": 0, "y": 0, "b": 85.6, "h": 6, "schriftgröße": 2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "farbe": "#1f5a3e", "schriftfarbe": "#1f5a3e"},
+      {"feld": "Text", "art": "wert", "beschriftung": "DRIVER LICENCE · AUSTRALIA", "x": 4, "y": 1.9, "b": 77, "h": 2.07, "schriftgröße": 1.8, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "farbe": "#ffffff", "sperrung": 0.3},
+      {"feld": "Text", "art": "wert", "beschriftung": "Class", "x": 4, "y": 9.2, "b": 20, "h": 2.53, "schriftgröße": 2.2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "License Classes", "art": "klassen", "beschriftung": "", "x": 4, "y": 12.5, "b": 77, "h": 14, "schriftgröße": 2.8, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Issuing Authority", "art": "feld", "beschriftung": "Issued by", "x": 4, "y": 32, "b": 77, "h": 3.89, "schriftgröße": 2.2, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Issue Date", "art": "feld", "beschriftung": "Date of issue", "x": 4, "y": 40, "b": 30, "h": 3.89, "schriftgröße": 2.2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"}
+    ]
+  }
+}

@@ -6,7 +6,7 @@ use crate::vorlagen::{self, Kasten, Optionen, Vorlage};
 
 /// Felder für die Auswahl „Feld“: Feldschlüssel und Übersetzungsschlüssel.
 const FELDER: &[(&str, &str)] = &[
-    ("Surname", "field_surname"), ("Given Names", "field_givenNames"), ("Date of Birth", "field_dateOfBirth"), ("Sex", "field_sex"),
+    ("Surname", "field_surname"), ("Given Names", "field_givenNames"), ("Full Name", "field_fullName"), ("Date of Birth", "field_dateOfBirth"), ("Sex", "field_sex"),
     ("Nationality", "field_nationality"), ("Place of Birth", "field_placeOfBirth"), ("Date and Place of Birth", "genFieldBirthPlace"),
     ("Document Number", "field_documentNumber"), ("MRZ Type", "field_mrzType"), ("Issue Date", "field_issueDate"), ("Expiry Date", "field_expiryDate"),
     ("Issuing Authority", "field_issuingAuthority"), ("Issuing Region", "field_issuingRegion"), ("Personal Number", "field_personalNumber"),
@@ -27,6 +27,8 @@ thread_local! {
     static GEN: RefCell<Option<Gen>> = const { RefCell::new(None) };
     /// Reihenfolge der Kacheln in der Übersicht (ids).
     static LISTE: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+    /// Gerasterte Kacheln (Vorlage als JSON + Größe → Bild): bei über 180 Vorlagen nur Geändertes neu zeichnen.
+    static KACHELN: RefCell<HashMap<String, Image>> = RefCell::new(HashMap::new());
 }
 
 fn mit_gen<R>(f: impl FnOnce(&mut Gen) -> R) -> Option<R> { GEN.with(|g| g.borrow_mut().as_mut().map(f)) }
@@ -72,7 +74,7 @@ impl App {
         match m { "TD1" => "TD1 (3 × 30)".into(), "TD2" => "TD2 (2 × 36)".into(), "TD3" => "TD3 (2 × 44)".into(), _ => self.t("genMrzNone") }
     }
 
-    /// Länder für die Auswahl „Land“: EU, allgemein, dann alle Länder mit Farben in doks.rs.
+    /// Länder für die Auswahl „Land“: EU, allgemein, dann alle Länder aus data/doc_templates/laender.json.
     fn gen_laender(&self) -> Vec<(String, String)> {
         let mut v = vec![("EU".to_string(), self.t("genCountryEu")), ("*".to_string(), self.t("genCountryAll"))];
         v.extend(doks::template_countries().into_iter().map(|(c, s)| (c.to_string(), format!("{c} · {s}"))));
@@ -88,8 +90,13 @@ impl App {
         let liste = vorlagen::alle();
         let (pw, ph) = ((230.0 * sc).round() as u32, (145.0 * sc).round() as u32);
         let tiles: Vec<DgTpl> = liste.iter().map(|t| {
-            let svg = doks::sample_svg(t, Optionen::default());
-            let img = card::rasterize(&svg, pw, ph).map(Image::from_rgba8_premultiplied).unwrap_or_default();
+            let schluessel = format!("{pw}x{ph}|{}", t.json_text());
+            let img = KACHELN.with(|k| k.borrow().get(&schluessel).cloned()).unwrap_or_else(|| {
+                let svg = doks::sample_svg(t, Optionen::default());
+                let img = card::rasterize(&svg, pw, ph).map(Image::from_rgba8_premultiplied).unwrap_or_default();
+                KACHELN.with(|k| k.borrow_mut().insert(schluessel, img.clone()));
+                img
+            });
             let mut sub = vec![self.art_text(t.art), self.mrz_text(&t.mrz), format!("{} × {} mm", mm_text(t.b), mm_text(t.h))];
             if t.hinten.is_some() { sub.push(self.t("tplFrontBack")); }
             if t.eigene { sub.push(self.t("tplCustom")); }

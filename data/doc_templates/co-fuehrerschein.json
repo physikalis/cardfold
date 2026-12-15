@@ -1,0 +1,44 @@
+{
+  "id": "co-fuehrerschein",
+  "name": "Kolumbien · Licencia de conducción",
+  "land": "COL",
+  "dokumentart": "driving",
+  "mrz": "keins",
+  "kachel": "karte",
+  "aktiv": true,
+  "format": {"b": 85.6, "h": 53.98},
+  "farben": {"hintergrund": ["#f7f1d8", "#e8eef6", "#f3ece4"], "winkel": 135, "schrift": "#2a2a1c", "umschlag": "#6e1023", "umschlag_schrift": "#e8c66d"},
+  "staat": "REPÚBLICA DE COLOMBIA",
+  "titel": "LICENCIA DE CONDUCCIÓN",
+  "vorderseite": {
+    "muster": [62, 30],
+    "kästen": [
+      {"feld": "Text", "art": "marke", "beschriftung": "", "x": 0, "y": 0, "b": 85.6, "h": 9.5, "schriftgröße": 2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "farbe": "#1f4e8c", "schriftfarbe": "#1f4e8c"},
+      {"feld": "Text", "art": "marke", "beschriftung": "", "x": 0, "y": 9.5, "b": 85.6, "h": 1, "schriftgröße": 2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "farbe": "#f2c94c", "schriftfarbe": "#f2c94c"},
+      {"feld": "Text", "art": "wert", "beschriftung": "REPÚBLICA DE COLOMBIA", "x": 4, "y": 1.6, "b": 52, "h": 1.95, "schriftgröße": 1.7, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "farbe": "#ffffff", "sperrung": 0.2},
+      {"feld": "Text", "art": "wert", "beschriftung": "LICENCIA DE CONDUCCIÓN", "x": 4, "y": 4.8, "b": 60, "h": 2.99, "schriftgröße": 2.6, "schrift": "Manrope extrafett", "großschreibung": "wie eingegeben", "farbe": "#ffffff", "sperrung": 0.2},
+      {"feld": "Issuing Region", "art": "wert", "beschriftung": "", "x": 54, "y": 2.2, "b": 27.6, "h": 2.64, "schriftgröße": 2.3, "schrift": "Manrope fett", "großschreibung": "immer", "ausrichtung": "rechts", "farbe": "#ffffff", "sperrung": 0.2},
+      {"feld": "Photo", "art": "foto", "beschriftung": "", "x": 3.5, "y": 13, "b": 21, "h": 27, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Text", "art": "wert", "beschriftung": "Firma", "x": 3.5, "y": 42.5, "b": 22, "h": 1.38, "schriftgröße": 1.2, "schrift": "Manrope mittel", "großschreibung": "wie eingegeben", "deckkraft": 0.72},
+      {"feld": "Document Number", "art": "feld", "beschriftung": "No.", "x": 28, "y": 12.5, "b": 30, "h": 4.6, "schriftgröße": 2.6, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true},
+      {"feld": "License Classes", "art": "feld", "beschriftung": "Categoría", "x": 60, "y": 12.5, "b": 22, "h": 4.6, "schriftgröße": 2.6, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Surname", "art": "feld", "beschriftung": "Apellidos", "x": 28, "y": 18, "b": 54, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true},
+      {"feld": "Given Names", "art": "feld", "beschriftung": "Nombres", "x": 28, "y": 23.3, "b": 54, "h": 4.07, "schriftgröße": 2.3, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true},
+      {"feld": "Date of Birth", "art": "feld", "beschriftung": "Fecha de nacimiento", "x": 28, "y": 28.6, "b": 18, "h": 3.72, "schriftgröße": 2.1, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "geheim": true},
+      {"feld": "Issue Date", "art": "feld", "beschriftung": "Expedición", "x": 47, "y": 28.6, "b": 17, "h": 3.72, "schriftgröße": 2.1, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Expiry Date", "art": "feld", "beschriftung": "Vigencia", "x": 65, "y": 28.6, "b": 17, "h": 3.72, "schriftgröße": 2.1, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Issuing Authority", "art": "feld", "beschriftung": "Organismo de tránsito", "x": 28, "y": 34, "b": 54, "h": 3.54, "schriftgröße": 2, "schrift": "Manrope fett", "großschreibung": "immer"}
+    ]
+  },
+  "rückseite": {
+    "muster": [30, 24],
+    "kästen": [
+      {"feld": "Text", "art": "marke", "beschriftung": "", "x": 0, "y": 0, "b": 85.6, "h": 6, "schriftgröße": 2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "farbe": "#1f4e8c", "schriftfarbe": "#1f4e8c"},
+      {"feld": "Text", "art": "wert", "beschriftung": "LICENCIA DE CONDUCCIÓN", "x": 4, "y": 1.9, "b": 77, "h": 2.07, "schriftgröße": 1.8, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "farbe": "#ffffff", "sperrung": 0.2},
+      {"feld": "Text", "art": "wert", "beschriftung": "Categorías", "x": 4, "y": 9.2, "b": 40, "h": 2.3, "schriftgröße": 2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "License Classes", "art": "klassen", "beschriftung": "", "x": 4, "y": 12.5, "b": 77, "h": 14, "schriftgröße": 2.8, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Issuing Authority", "art": "feld", "beschriftung": "Organismo de tránsito", "x": 4, "y": 30, "b": 77, "h": 3.89, "schriftgröße": 2.2, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Issuing Region", "art": "feld", "beschriftung": "Departamento", "x": 4, "y": 44, "b": 40, "h": 3.72, "schriftgröße": 2.1, "schrift": "Manrope fett", "großschreibung": "immer"}
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "ca-reisepass",
+  "name": "Kanada · Reisepass",
+  "land": "CAN",
+  "dokumentart": "passport",
+  "mrz": "TD3",
+  "kachel": "umschlag",
+  "aktiv": true,
+  "format": {"b": 125, "h": 88},
+  "farben": {"hintergrund": ["#f3e5e5", "#eef0f3", "#f3ecec"], "winkel": 135, "schrift": "#3a2020", "umschlag": "#1b2a4a", "umschlag_schrift": "#e2c77a"},
+  "staat": "CANADA",
+  "titel": "PASSPORT · PASSEPORT",
+  "vorderseite": {
+    "muster": [92, 40],
+    "kästen": [
+      {"feld": "State", "art": "wert", "beschriftung": "", "x": 6, "y": 4.48, "b": 60, "h": 2.18, "schriftgröße": 1.9, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "sperrung": 0.2},
+      {"feld": "Title", "art": "wert", "beschriftung": "", "x": 69, "y": 4.48, "b": 50, "h": 2.18, "schriftgröße": 1.9, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "ausrichtung": "rechts", "sperrung": 0.2},
+      {"feld": "Photo", "art": "foto", "beschriftung": "", "x": 6, "y": 10.5, "b": 29, "h": 37, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Signature", "art": "beschriftung", "beschriftung": "Signature", "x": 6, "y": 51, "b": 29, "h": 1.44, "schriftgröße": 1.25, "schrift": "Manrope mittel", "großschreibung": "wie eingegeben"},
+      {"feld": "MRZ Type", "art": "feld", "beschriftung": "Type", "x": 40, "y": 10.46, "b": 22, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "vorgabe": "P"},
+      {"feld": "Code", "art": "feld", "beschriftung": "Code", "x": 64, "y": 10.46, "b": 24, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Document Number", "art": "feld", "beschriftung": "Passport No.", "x": 90, "y": 10.46, "b": 29, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Surname", "art": "feld", "beschriftung": "1. Surname", "x": 40, "y": 18.25, "b": 79, "h": 5.3, "schriftgröße": 3, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Given Names", "art": "feld", "beschriftung": "2. Given names", "x": 40, "y": 26.46, "b": 79, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Date of Birth", "art": "feld", "beschriftung": "3. Date of birth", "x": 40, "y": 34.46, "b": 22, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Sex", "art": "feld", "beschriftung": "Sex", "x": 64, "y": 34.46, "b": 24, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Nationality", "art": "feld", "beschriftung": "Nationality", "x": 90, "y": 34.46, "b": 29, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Place of Birth", "art": "feld", "beschriftung": "4. Place of birth", "x": 40, "y": 42.46, "b": 79, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Issue Date", "art": "feld", "beschriftung": "5. Date of issue", "x": 40, "y": 50.46, "b": 22, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Expiry Date", "art": "feld", "beschriftung": "6. Date of expiry", "x": 64, "y": 50.46, "b": 24, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Issuing Authority", "art": "feld", "beschriftung": "7. Authority", "x": 90, "y": 50.46, "b": 29, "h": 4.42, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "MRZ", "art": "mrz", "beschriftung": "MRZ (2 × 44)", "x": 0, "y": 66, "b": 125, "h": 22, "schriftgröße": 4, "schrift": "Mono", "großschreibung": "immer", "abstand": 9.5, "einzug": 6, "zeilenabstand": 7.5}
+    ]
+  }
+}

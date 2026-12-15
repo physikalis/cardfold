@@ -1,0 +1,48 @@
+{
+  "id": "ca-fuehrerschein",
+  "name": "Kanada · Driver's Licence",
+  "land": "CAN",
+  "dokumentart": "driving",
+  "mrz": "keins",
+  "kachel": "karte",
+  "aktiv": true,
+  "format": {"b": 85.6, "h": 53.98},
+  "farben": {"hintergrund": ["#e6f0ea", "#f3f1e8", "#e3ede8"], "winkel": 135, "schrift": "#1c3328", "umschlag": "#1b2a4a", "umschlag_schrift": "#e2c77a"},
+  "staat": "CANADA",
+  "titel": "DRIVER'S LICENCE · PERMIS DE CONDUIRE",
+  "vorderseite": {
+    "muster": [64, 30],
+    "kästen": [
+      {"feld": "Text", "art": "marke", "beschriftung": "", "x": 0, "y": 0, "b": 85.6, "h": 9.5, "schriftgröße": 2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "farbe": "#1d4f3c", "schriftfarbe": "#1d4f3c"},
+      {"feld": "Issuing Region", "art": "wert", "beschriftung": "", "x": 4, "y": 2, "b": 46, "h": 4.83, "schriftgröße": 4.2, "schrift": "Manrope extrafett", "großschreibung": "immer", "farbe": "#ffffff", "sperrung": 0.3},
+      {"feld": "Text", "art": "wert", "beschriftung": "DRIVER'S LICENCE", "x": 50, "y": 1.7, "b": 31.6, "h": 2.3, "schriftgröße": 2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "ausrichtung": "rechts", "farbe": "#ffffff", "sperrung": 0.2},
+      {"feld": "Text", "art": "wert", "beschriftung": "PERMIS DE CONDUIRE", "x": 50, "y": 4.9, "b": 31.6, "h": 2.3, "schriftgröße": 2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "ausrichtung": "rechts", "farbe": "#ffffff", "sperrung": 0.2},
+      {"feld": "Photo", "art": "foto", "beschriftung": "", "x": 3.5, "y": 12, "b": 21, "h": 27, "schriftgröße": 2.5, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Text", "art": "wert", "beschriftung": "Signature/Signature", "x": 3.5, "y": 41.5, "b": 22, "h": 1.38, "schriftgröße": 1.2, "schrift": "Manrope mittel", "großschreibung": "wie eingegeben", "deckkraft": 0.72},
+      {"feld": "Surname", "art": "feld", "beschriftung": "1 NAME/NOM", "x": 28, "y": 11.5, "b": 54, "h": 4.78, "schriftgröße": 2.7, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true},
+      {"feld": "Given Names", "art": "feld", "beschriftung": "2", "x": 28, "y": 17.2, "b": 54, "h": 4.07, "schriftgröße": 2.3, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true},
+      {"feld": "Address", "art": "feld", "beschriftung": "8 ADDRESS/ADRESSE", "x": 28, "y": 22.6, "b": 54, "h": 3.54, "schriftgröße": 2, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true},
+      {"feld": "Document Number", "art": "feld", "beschriftung": "4d NUMBER/NUMÉRO", "x": 28, "y": 28, "b": 30, "h": 4.25, "schriftgröße": 2.4, "schrift": "Manrope fett", "großschreibung": "immer", "geheim": true},
+      {"feld": "License Classes", "art": "feld", "beschriftung": "9 CLASS/CAT.", "x": 62, "y": 28, "b": 20, "h": 4.25, "schriftgröße": 2.4, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Issue Date", "art": "feld", "beschriftung": "4a ISS/DÉL", "x": 28, "y": 33.4, "b": 17, "h": 3.89, "schriftgröße": 2.2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Expiry Date", "art": "feld", "beschriftung": "4b EXP", "x": 46, "y": 33.4, "b": 17, "h": 3.89, "schriftgröße": 2.2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Date of Birth", "art": "feld", "beschriftung": "3 DOB/DDN", "x": 64, "y": 33.4, "b": 18, "h": 3.89, "schriftgröße": 2.2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "geheim": true},
+      {"feld": "Sex", "art": "feld", "beschriftung": "15 SEX/SEXE", "x": 28, "y": 38.8, "b": 17, "h": 3.89, "schriftgröße": 2.2, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Height", "art": "feld", "beschriftung": "16 HGT/HAUT", "x": 46, "y": 38.8, "b": 17, "h": 3.89, "schriftgröße": 2.2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "Eye Color", "art": "feld", "beschriftung": "18 EYES/YEUX", "x": 64, "y": 38.8, "b": 18, "h": 3.89, "schriftgröße": 2.2, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Text", "art": "marke", "beschriftung": "", "x": 0, "y": 48.5, "b": 85.6, "h": 5.48, "schriftgröße": 2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "farbe": "#d5e6dc", "schriftfarbe": "#d5e6dc"},
+      {"feld": "Text", "art": "wert", "beschriftung": "CANADA", "x": 4, "y": 50.2, "b": 40, "h": 2.07, "schriftgröße": 1.8, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "farbe": "#1d4f3c", "sperrung": 0.6}
+    ]
+  },
+  "rückseite": {
+    "muster": [30, 24],
+    "kästen": [
+      {"feld": "Text", "art": "marke", "beschriftung": "", "x": 0, "y": 0, "b": 85.6, "h": 6, "schriftgröße": 2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "farbe": "#1d4f3c", "schriftfarbe": "#1d4f3c"},
+      {"feld": "Text", "art": "wert", "beschriftung": "DRIVER'S LICENCE · PERMIS DE CONDUIRE", "x": 4, "y": 1.9, "b": 77, "h": 2.07, "schriftgröße": 1.8, "schrift": "Manrope fett", "großschreibung": "wie eingegeben", "farbe": "#ffffff", "sperrung": 0.2},
+      {"feld": "Text", "art": "wert", "beschriftung": "9 CLASS/CATÉGORIE", "x": 4, "y": 9.2, "b": 40, "h": 2.3, "schriftgröße": 2, "schrift": "Manrope fett", "großschreibung": "wie eingegeben"},
+      {"feld": "License Classes", "art": "klassen", "beschriftung": "", "x": 4, "y": 12.5, "b": 77, "h": 14, "schriftgröße": 2.8, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Issuing Authority", "art": "feld", "beschriftung": "4c AUTHORITY/AUTORITÉ", "x": 4, "y": 32, "b": 77, "h": 3.89, "schriftgröße": 2.2, "schrift": "Manrope fett", "großschreibung": "immer"},
+      {"feld": "Issuing Region", "art": "feld", "beschriftung": "PROVINCE", "x": 4, "y": 40, "b": 40, "h": 3.89, "schriftgröße": 2.2, "schrift": "Manrope fett", "großschreibung": "immer"}
+    ]
+  }
+}

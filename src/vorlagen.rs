@@ -12,16 +12,43 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 use std::sync::Mutex;
 
-/// Eingebaute Vorlagen (Reihenfolge = Reihenfolge der Übersicht).
-const EINGEBAUT: &[&str] = &[
-    include_str!("../data/doc_templates/de-reisepass.json"),
-    include_str!("../data/doc_templates/de-personalausweis.json"),
-    include_str!("../data/doc_templates/pe-pasaporte.json"),
-    include_str!("../data/doc_templates/pe-dni.json"),
-    include_str!("../data/doc_templates/pe-carne-extranjeria.json"),
-    include_str!("../data/doc_templates/eu-fuehrerschein.json"),
-    include_str!("../data/doc_templates/allgemein-pass.json"),
-    include_str!("../data/doc_templates/allgemein-ausweis.json"),
+/// Eingebaute Vorlagen aus `data/doc_templates/<name>.json` (Reihenfolge = Reihenfolge der Übersicht):
+/// Deutschland, Peru, EU, Allgemein, dann alle Länder aus `laender.json` (Reisepass, Ausweis, Aufenthaltstitel, Führerschein).
+macro_rules! eingebaut {
+    ($($n:literal,)*) => { &[$(($n, include_str!(concat!("../data/doc_templates/", $n, ".json"))),)*] };
+}
+const EINGEBAUT: &[(&str, &str)] = eingebaut![
+    "de-reisepass", "de-personalausweis", "de-aufenthaltstitel", "pe-pasaporte", "pe-dni", "pe-carne-extranjeria",
+    "pe-fuehrerschein", "eu-fuehrerschein", "allgemein-pass", "allgemein-ausweis", "allgemein-aufenthaltstitel", "allgemein-fuehrerschein",
+    "us-reisepass", "us-ausweis", "us-aufenthaltstitel", "us-fuehrerschein", "at-reisepass", "at-ausweis",
+    "at-aufenthaltstitel", "ch-reisepass", "ch-ausweis", "ch-aufenthaltstitel", "ch-fuehrerschein", "es-reisepass",
+    "es-ausweis", "es-aufenthaltstitel", "mx-reisepass", "mx-ausweis", "mx-aufenthaltstitel", "mx-fuehrerschein",
+    "ca-reisepass", "ca-ausweis", "ca-aufenthaltstitel", "ca-fuehrerschein", "au-reisepass", "au-ausweis",
+    "au-aufenthaltstitel", "au-fuehrerschein", "nz-reisepass", "nz-ausweis", "nz-aufenthaltstitel", "gb-reisepass",
+    "gb-ausweis", "gb-aufenthaltstitel", "gb-fuehrerschein", "ie-reisepass", "ie-ausweis", "ie-aufenthaltstitel",
+    "fr-reisepass", "fr-ausweis", "fr-aufenthaltstitel", "be-reisepass", "be-ausweis", "be-aufenthaltstitel",
+    "lu-reisepass", "lu-ausweis", "lu-aufenthaltstitel", "it-reisepass", "it-ausweis", "it-aufenthaltstitel",
+    "nl-reisepass", "nl-ausweis", "nl-aufenthaltstitel", "pt-reisepass", "pt-ausweis", "pt-aufenthaltstitel",
+    "br-reisepass", "br-ausweis", "br-aufenthaltstitel", "br-fuehrerschein", "pl-reisepass", "pl-ausweis",
+    "pl-aufenthaltstitel", "se-reisepass", "se-ausweis", "se-aufenthaltstitel", "no-reisepass", "no-ausweis",
+    "no-aufenthaltstitel", "dk-reisepass", "dk-ausweis", "dk-aufenthaltstitel", "fi-reisepass", "fi-ausweis",
+    "fi-aufenthaltstitel", "ar-reisepass", "ar-ausweis", "ar-aufenthaltstitel", "ar-fuehrerschein", "cl-reisepass",
+    "cl-ausweis", "cl-aufenthaltstitel", "cl-fuehrerschein", "co-reisepass", "co-ausweis", "co-aufenthaltstitel",
+    "co-fuehrerschein", "ec-reisepass", "ec-ausweis", "ec-aufenthaltstitel", "bo-reisepass", "bo-ausweis",
+    "bo-aufenthaltstitel", "uy-reisepass", "uy-ausweis", "uy-aufenthaltstitel", "gr-reisepass", "gr-ausweis",
+    "gr-aufenthaltstitel", "cy-reisepass", "cy-ausweis", "cy-aufenthaltstitel", "cz-reisepass", "cz-ausweis",
+    "cz-aufenthaltstitel", "sk-reisepass", "sk-ausweis", "sk-aufenthaltstitel", "hu-reisepass", "hu-ausweis",
+    "hu-aufenthaltstitel", "ro-reisepass", "ro-ausweis", "ro-aufenthaltstitel", "bg-reisepass", "bg-ausweis",
+    "bg-aufenthaltstitel", "hr-reisepass", "hr-ausweis", "hr-aufenthaltstitel", "si-reisepass", "si-ausweis",
+    "si-aufenthaltstitel", "ee-reisepass", "ee-ausweis", "ee-aufenthaltstitel", "lv-reisepass", "lv-ausweis",
+    "lv-aufenthaltstitel", "lt-reisepass", "lt-ausweis", "lt-aufenthaltstitel", "mt-reisepass", "mt-ausweis",
+    "mt-aufenthaltstitel", "is-reisepass", "is-ausweis", "is-aufenthaltstitel", "li-reisepass", "li-ausweis",
+    "li-aufenthaltstitel", "ve-reisepass", "ve-ausweis", "ve-aufenthaltstitel", "py-reisepass", "py-ausweis",
+    "py-aufenthaltstitel", "gt-reisepass", "gt-ausweis", "gt-aufenthaltstitel", "hn-reisepass", "hn-ausweis",
+    "hn-aufenthaltstitel", "sv-reisepass", "sv-ausweis", "sv-aufenthaltstitel", "ni-reisepass", "ni-ausweis",
+    "ni-aufenthaltstitel", "cr-reisepass", "cr-ausweis", "cr-aufenthaltstitel", "pa-reisepass", "pa-ausweis",
+    "pa-aufenthaltstitel", "cu-reisepass", "cu-ausweis", "cu-aufenthaltstitel", "do-reisepass", "do-ausweis",
+    "do-aufenthaltstitel", "ht-reisepass", "ht-ausweis", "ht-aufenthaltstitel",
 ];
 
 /// Mitgliedstaaten der EU (MRZ-Kodes) für Vorlagen mit `"land": "EU"`.
@@ -236,13 +263,14 @@ impl Vorlage {
         if hinten && self.hinten.is_some() { self.hinten.as_mut().unwrap() } else { &mut self.vorn }
     }
 
-    /// Passt die Vorlage zu Land (MRZ-Kode, leer = unbekannt) und Dokumentart? 3 = genau, 2 = EU, 1 = allgemein.
+    /// Passt die Vorlage zu Land (MRZ-Kode, leer = unbekannt) und Dokumentart? 3 = genau, 2 = EU, 1 = allgemein
+    /// (Länder ohne eigene Vorlage dieser Dokumentart, z. B. der Führerschein Norwegens).
     pub fn passt(&self, code: &str, art: DocKind) -> u8 {
         if self.art != art { return 0; }
         match self.land.as_str() {
             l if !code.is_empty() && l.eq_ignore_ascii_case(code) => 3,
             "EU" if EU.contains(&code) => 2,
-            "*" | "" if code.is_empty() => 1,
+            "*" | "" => 1,
             _ => 0,
         }
     }
@@ -259,7 +287,7 @@ pub fn ordner() -> PathBuf {
     crate::datenort::config_dir().join("vorlagen")
 }
 
-fn eingebaut() -> Vec<Vorlage> { EINGEBAUT.iter().filter_map(|s| Vorlage::lesen(s)).collect() }
+fn eingebaut() -> Vec<Vorlage> { EINGEBAUT.iter().filter_map(|(_, s)| Vorlage::lesen(s)).collect() }
 
 fn eigene() -> Vec<Vorlage> {
     let mut v: Vec<Vorlage> = std::fs::read_dir(ordner()).map(|r| r.flatten().map(|e| e.path())
@@ -536,10 +564,23 @@ mod tests {
     #[test]
     fn eingebaute_dateien_im_speicherformat() {
         // Die Dateien unter data/doc_templates stehen so da, wie der Designgenerator speichert.
-        for s in EINGEBAUT {
+        for (n, s) in EINGEBAUT {
             let t = Vorlage::lesen(s).unwrap();
             assert_eq!(t.json_text().replace("\r\n", "\n"), s.replace("\r\n", "\n"), "{}", t.id);
+            assert_eq!(&t.id, n, "Dateiname und id");
         }
+    }
+
+    #[test]
+    fn alle_dateien_eingebaut() {
+        // Jede JSON-Datei unter data/doc_templates (außer der Länderliste) steht in EINGEBAUT.
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/doc_templates");
+        let mut dateien: Vec<String> = std::fs::read_dir(dir).unwrap().flatten().filter_map(|e| e.file_name().to_str().and_then(|n| n.strip_suffix(".json")).map(String::from))
+            .filter(|n| n != "laender").collect();
+        dateien.sort();
+        let mut liste: Vec<String> = EINGEBAUT.iter().map(|(n, _)| n.to_string()).collect();
+        liste.sort();
+        assert_eq!(dateien, liste);
     }
 
     #[test]
@@ -550,7 +591,10 @@ mod tests {
         assert_eq!(w("PER", DocKind::Residence), "pe-carne-extranjeria");
         assert_eq!(w("ESP", DocKind::Driving), "eu-fuehrerschein");
         assert_eq!(w("", DocKind::Passport), "allgemein-pass");
-        assert_eq!(w("USA", DocKind::Passport), "", "Länder ohne Vorlage zeichnet doks.rs wie bisher");
+        assert_eq!(w("USA", DocKind::Passport), "us-reisepass");
+        assert_eq!(w("USA", DocKind::Driving), "us-fuehrerschein");
+        assert_eq!(w("NOR", DocKind::Driving), "allgemein-fuehrerschein", "Länder ohne eigenen Führerschein: allgemeine Vorlage");
+        assert_eq!(w("GRC", DocKind::Driving), "eu-fuehrerschein");
     }
 
     #[test]
