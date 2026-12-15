@@ -1830,7 +1830,7 @@ impl App {
                     ef.note = ss(z.note);
                     ef.warn = z.warn;
                     ef.choose = ss(z.choose);
-                    ef.list = z.list;
+                    ef.list = ef.list.max(z.list);
                     if t.id == "payment_service" && f.key == "Provider" { ef.list = 2; }
                     // Ausweise: „Land/Vorlage“ aus den Ländern mit eigener Vorlage, freie Eingabe bleibt möglich
                     if doks::is_special(&t.id) && f.key == "Issuing State" { ef.list = 2; ef.label = ss(self.t("countryTemplate")); }

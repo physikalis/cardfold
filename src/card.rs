@@ -1279,7 +1279,8 @@ pub fn design_to_svg(d: &CardDesign, face: &Face, back: bool, style: Option<Text
     if back && !face.masked {
         if let Some((fmt, v)) = &face.barcode {
             let (bw, bh) = (l.width * 0.7, 13.0);
-            let (bx, by) = ((l.width - bw) / 2.0, l.height - bh - 4.0);
+            // über der Fußzeile (Bankname, Sperrnummer)
+            let (bx, by) = ((l.width - bw) / 2.0, (l.back_footer_baseline - 4.2 - bh).min(l.height - bh - 4.0));
             if let Some(code) = crate::strichcode::svg(bx + 2.0, by + 1.0, bw - 4.0, bh - 2.0, fmt, v) {
                 let _ = write!(s.body, "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"1\" fill=\"#ffffff\"/>{code}", n2(bx), n2(by), n2(bw), n2(bh));
             }
