@@ -11,7 +11,9 @@ const T = {
     understood: "Verstanden", file: "Tresordatei (.kdbx)", chooseFile: "Datei wählen …", drop: "oder hierher ziehen",
     pw: "Hauptpasswort", keyfile: "Schlüsseldatei (falls genutzt)", open: "Öffnen", opening: "Entschlüssele …",
     wrong: "Hauptpasswort oder Schlüsseldatei passt nicht.", failed: "Öffnen fehlgeschlagen: ", noFile: "Bitte zuerst eine Tresordatei wählen.",
-    search: "Suchen", lock: "Sperren", all: "Alle", cards: "Karten", logins: "Logins", notes: "Notizen", empty: "Nichts gefunden.",
+    search: "Suchen", lock: "Sperren", back: "Zurück", noneExpiring: "Nichts läuft in der Vorwarnzeit ab.", prevCard: "Vorige Karte (←)", nextCard: "Nächste Karte (→)",
+    zoomHint: "← → vorige/nächste Karte · Klick auf die Karte oder Leertaste: umdrehen · Esc oder Klick daneben: schließen",
+    empty: "Nichts gefunden.",
     pick: "Wähle einen Eintrag.", copy: "Kopieren", copied: "Kopiert – wird nach 30 s aus der Zwischenablage gelöscht.",
     show: "Zeigen", hide: "Verbergen", flip: "Rückseite", front: "Vorderseite", reveal: "Nummer zeigen", changed: "Geändert am",
     readonly: "Nur lesen – Änderungen bitte in Cardfold, KeePassXC oder KeePassDX.", autolock: "Automatisch gesperrt (5 Minuten ohne Eingabe).",
@@ -34,7 +36,9 @@ const T = {
     understood: "Understood", file: "Vault file (.kdbx)", chooseFile: "Choose file …", drop: "or drop it here",
     pw: "Master password", keyfile: "Key file (if used)", open: "Open", opening: "Decrypting …",
     wrong: "Master password or key file does not match.", failed: "Opening failed: ", noFile: "Please choose a vault file first.",
-    search: "Search", lock: "Lock", all: "All", cards: "Cards", logins: "Logins", notes: "Notes", empty: "Nothing found.",
+    search: "Search", lock: "Lock", back: "Back", noneExpiring: "Nothing expires within the warning period.", prevCard: "Previous card (←)", nextCard: "Next card (→)",
+    zoomHint: "← → previous/next card · click the card or space: flip · Esc or click outside: close",
+    empty: "Nothing found.",
     pick: "Choose an entry.", copy: "Copy", copied: "Copied – cleared from the clipboard after 30 s.",
     show: "Show", hide: "Hide", flip: "Back", front: "Front", reveal: "Show number", changed: "Changed on",
     readonly: "Read only – please make changes in Cardfold, KeePassXC or KeePassDX.", autolock: "Locked automatically (5 minutes without input).",
@@ -57,7 +61,9 @@ const T = {
     understood: "Entendido", file: "Archivo (.kdbx)", chooseFile: "Elegir archivo …", drop: "o arrástralo aquí",
     pw: "Contraseña maestra", keyfile: "Archivo de clave (si lo usas)", open: "Abrir", opening: "Descifrando …",
     wrong: "La contraseña maestra o el archivo de clave no coinciden.", failed: "No se pudo abrir: ", noFile: "Elige primero un archivo.",
-    search: "Buscar", lock: "Bloquear", all: "Todo", cards: "Tarjetas", logins: "Accesos", notes: "Notas", empty: "No hay resultados.",
+    search: "Buscar", lock: "Bloquear", back: "Atrás", noneExpiring: "Nada vence dentro del plazo de aviso.", prevCard: "Tarjeta anterior (←)", nextCard: "Tarjeta siguiente (→)",
+    zoomHint: "← → tarjeta anterior/siguiente · clic en la tarjeta o espacio: voltear · Esc o clic fuera: cerrar",
+    empty: "No hay resultados.",
     pick: "Elige una entrada.", copy: "Copiar", copied: "Copiado – se borra del portapapeles en 30 s.",
     show: "Mostrar", hide: "Ocultar", flip: "Reverso", front: "Anverso", reveal: "Mostrar número", changed: "Modificado el",
     readonly: "Solo lectura – haz los cambios en Cardfold, KeePassXC o KeePassDX.", autolock: "Bloqueado automáticamente (5 minutos sin actividad).",
@@ -138,8 +144,8 @@ function startWorker() {
 
 let W = null;          // wasm_bindgen-Exporte
 let data = null;       // {name, folders, entries}
-let sel = null, back = false, revealed = false, query = "", section = "all";
-const closed = new Set();
+let sel = null, back = false, revealed = false, query = "", cat = "_all";
+const opened = new Set();   // aufgeklappte Ordner
 let fileBytes = null, fileName = "", keyBytes = null;
 
 // ---------------------------------------------------------------- Start
@@ -161,7 +167,7 @@ function render() {
 
 function langSwitch() {
   return el("div", { class: "langs", role: "group", "aria-label": L().lang },
-    LANGS.map((l, i) => el("button", { class: i === lang ? "on" : "", onclick: () => { lang = i; localStorage.setItem("cf.lang", l); if (data) data = JSON.parse(W.relabel(lang)); render(); } }, l.toUpperCase())));
+    LANGS.map((l, i) => el("button", { class: i === lang ? "on" : "", onclick: () => { lang = i; localStorage.setItem("cf.lang", l); if (data) { data = JSON.parse(W.relabel(lang)); thumbs.clear(); zoomClose(); } render(); } }, l.toUpperCase())));
 }
 
 function brand() {
@@ -205,7 +211,7 @@ async function doOpen() {
   await new Promise(r => setTimeout(r, 30));
   try {
     data = JSON.parse(W.open(fileName, fileBytes, pw.value, keyBytes, lang));
-    pw.value = ""; fileBytes = null; keyBytes = null; sel = null; query = ""; section = "all";
+    pw.value = ""; fileBytes = null; keyBytes = null; sel = null; query = ""; cat = "_all"; opened.clear(); thumbs.clear();
     armAutolock(); render();
   } catch (e) {
     go.disabled = false; go.replaceChildren(glyph(G("lock_open_outlined")), " ", L().open);
@@ -215,6 +221,7 @@ async function doOpen() {
 
 function lock(reason) {
   if (W) W.close();
+  zoomClose(); thumbs.clear(); opened.clear();
   data = null; sel = null; fileName = ""; clearTimeout(lockTimer);
   render();
   if (reason) $("#msg").textContent = reason;
@@ -225,58 +232,95 @@ function armAutolock() { clearTimeout(lockTimer); if (data) lockTimer = setTimeo
 ["pointerdown", "keydown", "wheel"].forEach(ev => addEventListener(ev, armAutolock, { passive: true }));
 
 // ---------------------------------------------------------------- Hauptansicht
+// Aufbau wie am Handy und am PC: oben die Kategorien als Chips, darunter Ordner (mit Ablaufmarken), Einträge
+// ohne Ordner und die Favoriten; rechts bzw. am Handy als eigene Seite der Eintrag mit Karte, Details und Notizen.
+const R = k => W.tr(k, lang);                       // Texte aus den Cardfold-Sprachdateien
+const ALL = "_all", EXPIRING = "_expiring";
+const byId = id => data.entries.find(x => x.uuid === id);
+// „Öffnen“ (open_in_new): fehlt in MaterialIcons-Cardfold.otf, daher als SVG-Pfad (Material Icons, Apache 2.0)
+const openIcon = () => svgIcon("M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z");
+const narrow = () => matchMedia("(max-width: 760px)").matches;
+
 function matches(e) {
-  if (section === "cards" && !e.isCard) return false;
-  if (section === "logins" && !(e.type === "login")) return false;
-  if (section === "notes" && e.type !== "secure_note") return false;
   if (!query) return true;
   const q = query.toLowerCase();
-  return e.title.toLowerCase().includes(q) || e.typeName.toLowerCase().includes(q) || e.fields.some(f => !f.secret && f.value.toLowerCase().includes(q));
+  return e.title.toLowerCase().includes(q) || e.typeName.toLowerCase().includes(q) || e.path.toLowerCase().includes(q)
+    || e.fields.some(f => !f.secret && String(f.shown ?? f.value).toLowerCase().includes(q));
 }
+
+// Ablaufmarke: rundes „!“, rot = abgelaufen, gelb = läuft bald ab
+const warnDot = (level, title) => level ? el("span", { class: "dot " + (level === 2 ? "red" : "yellow"), title: title || false, "aria-label": title || (level === 2 ? R("expired") : R("sectionExpiring")) }, "!") : null;
 
 function mainView() {
   const search = el("input", { type: "search", placeholder: L().search, value: query, oninput: e => { query = e.target.value; $("#list").replaceChildren(...listRows()); } });
   const top = el("header", { class: "top" }, el("span", { class: "logo" }, glyph(G("credit_card"))), el("strong", {}, data.name),
-    el("div", { class: "search" }, glyph(G("search")), search), fsButton(), langSwitch(), el("button", { class: "btn text", onclick: () => lock() }, glyph(G("lock_outline")), " ", L().lock));
-  const tabs = el("nav", { class: "tabs" }, [["all", L().all], ["cards", L().cards], ["logins", L().logins], ["notes", L().notes]].map(([k, n]) =>
-    el("button", { class: section === k ? "on" : "", onclick: () => { section = k; render(); } }, n)));
-  return el("div", { class: "main" }, top, el("div", { class: "cols" },
-    el("aside", {}, tabs, el("div", { id: "list" }, listRows())),
+    el("div", { class: "search" }, glyph(G("search")), search), fsButton(), langSwitch(), el("button", { class: "btn text", title: L().lock, "aria-label": L().lock, onclick: () => lock() }, glyph(G("lock_outline")), el("span", { class: "lbl" }, " ", L().lock)));
+  const chips = el("nav", { class: "cats", "aria-label": R("categories") }, data.cats.map(c =>
+    el("button", { class: "chip" + (cat === c.id && !query ? " on" : ""), "aria-pressed": String(cat === c.id), onclick: () => { cat = c.id; query = ""; sel = narrow() ? null : sel; render(); } },
+      glyph(c.glyph), el("span", {}, c.id === EXPIRING && c.count ? `${c.name} (${c.count})` : c.name), warnDot(c.warn))));
+  return el("div", { class: "main" + (sel ? " has-sel" : "") }, top, el("div", { class: "cols" },
+    el("aside", {}, chips, el("div", { id: "list" }, listRows())),
     el("section", { id: "detail" }, detail())), el("footer", {}, glyph(G("info_outline")), " ", L().readonly, ONLINE ? " " + L().footerOnline : ""));
 }
 
+// Miniaturen diskret (Nummern verdeckt, Pass als Umschlag, QR-Codes weg); einmal gezeichnet je geöffnetem Tresor
+const thumbs = new Map();
 function thumb(e) {
   if (!e.isCard) return el("span", { class: "tglyph" }, glyph(e.glyph));
-  const svg = W.card_svg(e.uuid, false, true);
-  return el("img", { class: "thumb" + (e.portrait ? " portrait" : ""), alt: "", src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg || "") });
+  if (!thumbs.has(e.uuid)) thumbs.set(e.uuid, "data:image/svg+xml;charset=utf-8," + encodeURIComponent(W.card_svg(e.uuid, false, 2) || ""));
+  return el("img", { class: "thumb" + (e.portrait ? " portrait" : ""), alt: "", src: thumbs.get(e.uuid) });
 }
 
-function entryRow(e, depth) {
-  return el("button", { class: "row-e" + (sel === e.uuid ? " sel" : ""), style: `padding-left:${12 + depth * 22}px`, onclick: () => { sel = e.uuid; back = false; revealed = false; render(); if (matchMedia("(max-width: 760px)").matches) $("#detail").scrollIntoView(); } },
-    thumb(e), el("span", { class: "t" }, el("span", {}, e.favorite ? glyph(G("star"), "fav") : null, e.title || "—"), el("small", {}, e.typeName)));
+let shownCards = [];    // Karten der Liste in Anzeigereihenfolge (Blättern in der Vergrößerung)
+function entryRow(e, depth, withPath) {
+  if (e.isCard) shownCards.push(e.uuid);
+  const sub = withPath ? [e.path || R("noFolder"), e.user].filter(Boolean).join(" · ") : (e.user || e.typeName);
+  return el("button", { class: "row-e" + (sel === e.uuid ? " sel" : ""), style: `padding-left:${8 + depth * 18}px`, onclick: () => openEntry(e.uuid) },
+    thumb(e), el("span", { class: "t" }, el("span", {}, e.favorite ? glyph(G("star"), "fav") : null, e.title),
+      el("small", {}, sub, e.badge ? el("span", { class: "badge l" + e.warn }, " · " + e.badge) : null)), warnDot(e.warn, e.badge));
 }
+
+function openEntry(uuid) {
+  sel = uuid; back = false; revealed = false;
+  // Der Ordner der offenen Karte klappt im Baum auf (wie am PC)
+  for (let f = byId(uuid)?.folder, n = 0; f && n < 32; n++) { opened.add(f); f = data.folders.find(x => x.uuid === f)?.parent; }
+  render();
+  if (narrow()) scrollTo(0, 0);
+}
+
+const head = t => el("div", { class: "lhead" }, t);
+const sorted = a => a.slice().sort((x, y) => (y.favorite - x.favorite) || x.title.localeCompare(y.title, LANGS[lang]));
 
 function listRows() {
-  const items = data.entries.filter(matches).sort((a, b) => (b.favorite - a.favorite) || a.title.localeCompare(b.title, LANGS[lang]));
-  if (!items.length) return [el("p", { class: "muted pad" }, L().empty)];
-  if (query) return items.map(e => entryRow(e, 0));
+  shownCards = [];
+  // Suche und Kategorien: flache Liste mit Ordnerpfad
+  if (query || cat !== ALL) {
+    const items = sorted(data.entries.filter(e => query ? matches(e) : e.cats.includes(cat)));
+    if (!items.length) return [el("p", { class: "muted pad" }, !query && cat === EXPIRING ? L().noneExpiring : L().empty)];
+    return items.map(e => entryRow(e, 0, true));
+  }
+  // Startseite: Ordner als Baum, Einträge ohne Ordner, Favoriten
+  const out = [];
   const kids = new Map();
   for (const f of data.folders) { if (!kids.has(f.parent)) kids.set(f.parent, []); kids.get(f.parent).push(f); }
-  const count = f => items.filter(e => e.folder === f.uuid).length + (kids.get(f.uuid) || []).reduce((s, k) => s + count(k), 0);
-  const out = [];
   const walk = (parent, depth) => {
     for (const f of (kids.get(parent) || [])) {
-      const n = count(f); if (!n) continue;
-      const open = !closed.has(f.uuid);
+      const open = opened.has(f.uuid);
       const icon = f.iconKind === "img" ? el("img", { class: "ficon" + (f.bankMono ? " mono" : ""), src: f.icon, alt: "" }) : glyph(f.icon, "fglyph");
-      out.push(el("button", { class: "row-f", style: `padding-left:${8 + depth * 22}px`, onclick: () => { open ? closed.add(f.uuid) : closed.delete(f.uuid); $("#list").replaceChildren(...listRows()); } },
-        glyph(open ? G("expand_more") : G("chevron_right"), "chev"), icon, el("span", { class: "t" }, f.name), el("small", {}, String(n))));
-      if (open) { walk(f.uuid, depth + 1); items.filter(e => e.folder === f.uuid).forEach(e => out.push(entryRow(e, depth + 1))); }
+      out.push(el("button", { class: "row-f", style: `padding-left:${4 + depth * 18}px`, "aria-expanded": String(open),
+        onclick: () => { open ? opened.delete(f.uuid) : opened.add(f.uuid); $("#list").replaceChildren(...listRows()); } },
+        glyph(open ? G("expand_more") : G("chevron_right"), "chev"), icon, el("span", { class: "t" }, f.name, f.archive && f.name.toLowerCase() !== R("archive").toLowerCase() ? el("small", {}, R("archive")) : null), warnDot(f.warn)));
+      if (open) { walk(f.uuid, depth + 1); sorted(data.entries.filter(e => e.folder === f.uuid)).forEach(e => out.push(entryRow(e, depth + 1))); }
     }
   };
+  if (data.folders.length) out.push(head(R("folders")));
   walk("", 0);
   const known = new Set(data.folders.map(f => f.uuid));
-  items.filter(e => !e.folder || !known.has(e.folder)).forEach(e => out.push(entryRow(e, 0)));
+  const loose = sorted(data.entries.filter(e => !e.folder || !known.has(e.folder)));
+  if (loose.length) { out.push(head(R("noFolder"))); loose.forEach(e => out.push(entryRow(e, 0))); }
+  const favs = sorted(data.entries.filter(e => e.favorite));
+  if (favs.length) { out.push(head(R("sectionFavorites"))); favs.forEach(e => out.push(entryRow(e, 0, true))); }
+  if (!out.length) return [el("p", { class: "muted pad" }, R("noEntries"))];
   return out;
 }
 
@@ -286,60 +330,157 @@ function inlineSvg(svg) {
   return svg.replace(/id="([^"]+)"/g, `id="${p}$1"`).replace(/url\(#([^)]+)\)/g, `url(#${p}$1)`).replace(/href="#([^"]+)"/g, `href="#${p}$1"`);
 }
 
+// Kartenbild im Eintrag: unverdeckt wie am PC; bei Bankkarten bleiben Nummer und Prüfnummer bis „Nummer zeigen“ verdeckt.
+const cardMode = e => (e.hasNumber && !revealed ? 1 : 0);
+
 // Umdrehen wie am PC: 400 ms, ease-in-out, um die senkrechte Achse. Beim Drehen wird nicht neu aufgebaut,
 // sonst gäbe es keine Animation. Die Rückseite (mit Prüfnummer) entsteht erst beim ersten Umdrehen.
 function cardView(e) {
-  const face = (cls, isBack) => { const d = el("div", { class: "face " + cls }); if (!isBack || back) d.innerHTML = inlineSvg(W.card_svg(e.uuid, isBack, !revealed) || ""); return d; };
+  const face = (cls, isBack) => { const d = el("div", { class: "face " + cls }); if (!isBack || back) d.innerHTML = inlineSvg(W.card_svg(e.uuid, isBack, cardMode(e)) || ""); return d; };
   const front = face("front", false), rear = face("rear", true);
   const flipper = el("div", { class: "flipper" + (back ? " turned" : "") }, front, rear);
   const holder = el("div", { class: "bigcard" + (e.portrait ? " portrait" : ""), role: "button", tabindex: "0", onclick: () => turn(),
     onkeydown: ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); turn(); } } }, flipper);
   const flipBtn = el("button", { class: "btn text", onclick: () => turn() });
-  const eyeBtn = el("button", { class: "btn text", onclick: () => { revealed = !revealed; render(); } },
-    glyph(revealed ? G("visibility_off_outlined") : G("visibility_outlined")), " ", revealed ? L().hide : L().reveal);
+  const eyeBtn = e.hasNumber ? el("button", { class: "btn text", onclick: () => { revealed = !revealed; render(); } },
+    glyph(revealed ? G("visibility_off_outlined") : G("visibility_outlined")), " ", revealed ? L().hide : L().reveal) : null;
+  const zoomBtn = el("button", { class: "btn text", onclick: () => zoomOpen(e.uuid) }, glyph(G("zoom_in")), " ", R("zoomCard"));
   function update() {
     const label = back ? L().front : L().flip;
     holder.title = label; holder.setAttribute("aria-label", label);
     flipBtn.replaceChildren(glyph(G("flip")), " ", label);
-    eyeBtn.hidden = back;
+    if (eyeBtn) eyeBtn.hidden = back;
     front.setAttribute("aria-hidden", String(back)); rear.setAttribute("aria-hidden", String(!back));
   }
   function turn() {
     back = !back;
-    if (back && !rear.firstChild) rear.innerHTML = inlineSvg(W.card_svg(e.uuid, true, !revealed) || "");
+    if (back && !rear.firstChild) rear.innerHTML = inlineSvg(W.card_svg(e.uuid, true, cardMode(e)) || "");
     flipper.classList.toggle("turned", back);
     update();
   }
   update();
-  return [holder, el("div", { class: "row" }, flipBtn, eyeBtn)];
+  return [holder, el("div", { class: "row wrap acts" }, flipBtn, eyeBtn, zoomBtn)];
+}
+
+// Weitere Aktionen: QR-Code groß, MRZ kopieren, App des Bezahldienstes öffnen
+function extraActions(e) {
+  const b = [];
+  if (e.qr) b.push(el("button", { class: "btn tonal", onclick: () => qrOpen(e) }, glyph(G("qr_code")), " ", R("qrBig")));
+  if (e.mrz) b.push(el("button", { class: "btn tonal", onclick: () => copy(e.mrz, "MRZ") }, glyph(G("copy_outlined")), " ", R("mrzCopy")));
+  if (e.app) b.push(el("a", { class: "btn tonal", href: e.app, target: "_blank", rel: "noopener noreferrer" }, openIcon(), " ", R("openApp")));
+  return b.length ? el("div", { class: "row wrap acts" }, b) : null;
+}
+
+function openTarget(f) {
+  const v = String(f.value).trim();
+  if (f.kind === "entry") return openEntry(f.target);
+  const url = f.kind === "email" ? "mailto:" + v : f.kind === "phone" ? "tel:" + v.replace(/[^\d+]/g, "") : (/^[a-z][a-z0-9+.-]*:/i.test(v) ? v : "https://" + v);
+  if (!/^(https?|mailto|tel):/i.test(url)) return;   // nur Webadressen, E-Mail und Telefon
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+
+function fieldRow(f) {
+  const hidden = "••••••••";
+  const linky = ["url", "email", "phone", "entry"].includes(f.kind);
+  const val = el("span", { class: "v" + (f.secret ? " secret" : "") + (f.kind === "multiline" ? " multi" : "") + (f.mono ? " mono" : "") + (linky ? " link" : "") }, f.secret ? hidden : f.shown);
+  let shown = false;
+  const toggle = () => { shown = !shown; val.textContent = shown ? f.shown : hidden; val.classList.toggle("secret", !shown); eye.replaceChildren(glyph(G(shown ? "visibility_off_outlined" : "visibility_outlined"))); eye.title = shown ? L().hide : L().show; };
+  const eye = f.secret ? el("button", { class: "icon", title: L().show, onclick: ev => { ev.stopPropagation(); toggle(); } }, glyph(G("visibility_outlined"))) : null;
+  const open = linky ? el("button", { class: "icon", title: R("openLink"), onclick: ev => { ev.stopPropagation(); openTarget(f); } }, f.kind === "entry" ? glyph(G("chevron_right")) : openIcon()) : null;
+  const cp = el("button", { class: "icon", title: L().copy, onclick: ev => { ev.stopPropagation(); copy(f.kind === "entry" ? f.shown : f.value, f.label); } }, glyph(G("copy_outlined")));
+  // Klick auf die Zeile deckt Geheimes auf (wie am PC)
+  return el("div", { class: "f" + (f.secret ? " tap" : ""), onclick: f.secret ? toggle : null },
+    el("span", { class: "k" }, f.label), el("span", { class: "vw" }, val, f.warn ? el("small", { class: "fwarn" }, f.warn) : null), el("span", { class: "fa" }, eye, cp, open));
 }
 
 function detail() {
-  const e = data.entries.find(x => x.uuid === sel);
+  const e = byId(sel);
   if (!e) return el("div", { class: "pick muted" }, glyph(G("touch_app_outlined"), "big"), el("p", {}, L().pick));
-  const out = [el("div", { class: "dhead" }, el("div", {}, el("h2", {}, e.title || "—"), el("p", { class: "muted" }, e.typeName)))];
-  if (e.isCard) out.push(...cardView(e));
+  const title = el("div", { class: "dhead" },
+    el("button", { class: "icon backbtn", title: L().back, "aria-label": L().back, onclick: () => { sel = null; render(); } }, glyph(G("arrow_back"))),
+    el("div", {}, el("h2", {}, e.title, e.favorite ? glyph(G("star"), "fav") : null), el("p", { class: "muted" }, [e.typeName, e.path].filter(Boolean).join(" · ")),
+      e.banner ? el("div", { class: "banner " + (e.bannerRed ? "red" : "yellow") }, warnDot(e.bannerRed ? 2 : 1), el("span", {}, e.banner)) : null));
+  const top = el("div", { class: "dtop" + (e.isCard ? " with-card" : "") }, title, e.isCard ? el("div", { class: "cardcol" }, cardView(e), extraActions(e)) : extraActions(e));
+  // Details in Gruppen, danach eingetragene Visa und die MRZ
+  const det = el("div", { class: "dcol" }, el("h3", { class: "sec" }, R("detailsHead")));
   let group = null;
-  const box = el("div", { class: "fields" });
   for (const f of e.fields) {
-    if (f.groupLabel !== group) { group = f.groupLabel; box.append(el("h3", {}, group)); }
-    const val = el("span", { class: "v" + (f.secret ? " secret" : "") + (f.kind === "multiline" ? " multi" : "") }, f.secret ? "••••••••" : (f.shown ?? f.value));
-    let shown = false;
-    const eye = f.secret ? el("button", { class: "icon", title: L().show, onclick: () => { shown = !shown; val.textContent = shown ? (f.shown ?? f.value) : "••••••••"; eye.firstChild.textContent = shown ? G("visibility_off_outlined") : G("visibility_outlined"); } }, glyph(G("visibility_outlined"))) : null;
-    box.append(el("div", { class: "f" }, el("span", { class: "k" }, f.label), val, eye,
-      el("button", { class: "icon", title: L().copy, onclick: () => copy(f.value) }, glyph(G("copy_outlined")))));
+    if (f.groupLabel !== group) { group = f.groupLabel; det.append(el("h4", {}, group)); }
+    det.append(fieldRow(f));
   }
-  out.push(box);
-  if (e.attachments.length) out.push(el("h3", {}, L().attachments), el("div", { class: "row wrap" }, e.attachments.map(n =>
+  if (e.visas.length) {
+    det.append(el("h4", {}, R("passportVisas")));
+    for (const x of e.visas) det.append(el("div", { class: "f tap", onclick: () => openEntry(x.uuid) }, el("span", { class: "k" }, x.label),
+      el("span", { class: "vw" }, el("span", { class: "v" }, x.value), x.warn ? el("small", { class: "fwarn" }, x.warn) : null),
+      el("span", { class: "fa" }, el("button", { class: "icon", title: R("openLink") }, glyph(G("chevron_right"))))));
+  }
+  if (e.mrzSvg) {
+    const strip = el("div", { class: "mrz" }); strip.innerHTML = e.mrzSvg;
+    det.append(el("h4", {}, R("mrzHead")), strip, el("p", { class: "mrzok" + (e.mrzBad ? " bad" : "") }, glyph(G(e.mrzBad ? "error_outline" : "check")), " ", e.mrzText));
+  }
+  if (!e.fields.length && !e.visas.length && !e.mrzSvg) det.append(el("p", { class: "muted" }, "—"));
+  const notes = el("div", { class: "ncol" }, el("h3", { class: "sec" }, R("notesHead")),
+    e.notes ? el("p", { class: "notes" }, e.notes) : el("p", { class: "muted" }, R("noNotes")));
+  if (e.attachments.length) notes.append(el("h4", {}, L().attachments), el("div", { class: "row wrap" }, e.attachments.map(n =>
     el("a", { class: "btn tonal", download: n, href: W.attachment(e.uuid, n) || "#" }, glyph(G("attach_file")), " ", n))));
-  out.push(el("p", { class: "muted small" }, L().changed, " ", e.modified));
-  return out;
+  notes.append(el("p", { class: "muted small" }, e.modified));
+  return [top, el("div", { class: "dgrid" }, det, notes)];
 }
 
+// ---------------------------------------------------------------- Vergrößern und QR-Code
+// Dunkle Schicht über allem, Karte groß; am hochkant gehaltenen Handy quer gedreht (wie am Handy „Vollbild quer“).
+let zoom = null;   // {uuid, back}
+function zoomOpen(uuid) { zoom = { uuid, back }; zoomRender(); }
+function zoomClose() { zoom = null; $("#zoom")?.remove(); }
+function zoomStep(d) {
+  const list = shownCards.includes(zoom.uuid) ? shownCards : [zoom.uuid];
+  const i = (list.indexOf(zoom.uuid) + d + list.length) % list.length;
+  zoom = { uuid: list[i], back: false };
+  zoomRender();
+}
+function zoomRender() {
+  const e = byId(zoom.uuid); if (!e) return zoomClose();
+  const card = el("div", { class: "zc" + (e.portrait ? " portrait" : ""), title: zoom.back ? L().front : L().flip, onclick: ev => { ev.stopPropagation(); zoom.back = !zoom.back; zoomRender(); } });
+  card.innerHTML = inlineSvg(W.card_svg(e.uuid, zoom.back, cardMode(e)) || "");
+  const many = shownCards.length > 1 && shownCards.includes(e.uuid);
+  const arrow = (d, g, t) => many ? el("button", { class: "zarrow", title: t, "aria-label": t, onclick: ev => { ev.stopPropagation(); zoomStep(d); } }, glyph(G(g))) : null;
+  const layer = el("div", { class: "zoom", id: "zoom", role: "dialog", "aria-modal": "true", "aria-label": e.title, onclick: zoomClose },
+    el("div", { class: "zhead", onclick: ev => ev.stopPropagation() }, el("div", {}, el("strong", {}, e.title), el("small", {}, [e.typeName, e.path].filter(Boolean).join(" · "))),
+      el("button", { class: "btn tonal", onclick: () => { zoom.back = !zoom.back; zoomRender(); } }, glyph(G("flip")), " ", zoom.back ? L().front : L().flip),
+      el("button", { class: "btn tonal", onclick: zoomClose }, glyph(G("close")), " ", R("closeEsc"))),
+    el("div", { class: "zbody" }, arrow(-1, "chevron_left", L().prevCard), card, arrow(1, "chevron_right", L().nextCard)),
+    el("p", { class: "zhint" }, L().zoomHint));
+  $("#zoom")?.remove();
+  document.body.append(layer);
+}
+
+function qrOpen(e) {
+  const box = el("div", { class: "qrbox", onclick: ev => ev.stopPropagation() });
+  box.innerHTML = W.qr_svg(e.uuid) || "";
+  const layer = el("div", { class: "zoom qr", id: "zoom", role: "dialog", "aria-modal": "true", "aria-label": e.qr, onclick: zoomClose },
+    el("div", { class: "zhead", onclick: ev => ev.stopPropagation() }, el("div", {}, el("strong", {}, e.qr), el("small", {}, e.title)),
+      el("button", { class: "btn tonal", onclick: zoomClose }, glyph(G("close")), " ", R("closeEsc"))),
+    el("div", { class: "zbody" }, box), el("p", { class: "zhint" }, R("qrBigHint")));
+  zoom = { uuid: e.uuid, back: false, qr: true };
+  $("#zoom")?.remove();
+  document.body.append(layer);
+}
+
+addEventListener("keydown", ev => {
+  if (zoom) {
+    if (ev.key === "Escape") zoomClose();
+    else if (!zoom.qr && ev.key === "ArrowLeft") zoomStep(-1);
+    else if (!zoom.qr && ev.key === "ArrowRight") zoomStep(1);
+    else if (!zoom.qr && ev.key === " ") { ev.preventDefault(); zoom.back = !zoom.back; zoomRender(); }
+    return;
+  }
+  if (ev.key === "Escape" && data && sel) { sel = null; render(); }
+});
+
 let clipTimer = 0;
-async function copy(v) {
+async function copy(v, label) {
   try { await navigator.clipboard.writeText(v); } catch { return; }
-  toast(L().copied);
+  toast(label ? label + ": " + L().copied : L().copied);
   clearTimeout(clipTimer);
   clipTimer = setTimeout(async () => { try { if ((await navigator.clipboard.readText()) === v) await navigator.clipboard.writeText(""); } catch { try { await navigator.clipboard.writeText(""); } catch {} } }, 30000);
 }
@@ -349,7 +490,6 @@ function toast(t) {
   setTimeout(() => d.remove(), 3500);
 }
 
-addEventListener("keydown", e => { if (e.key === "Escape" && data && sel) { sel = null; render(); } });
 if (ONLINE && window.top !== window.self) { document.body.textContent = "Cardfold Reader does not run embedded in another page."; return; }
 startWorker();
 boot().catch(e => { document.body.textContent = "Cardfold Reader could not start: " + e; });
