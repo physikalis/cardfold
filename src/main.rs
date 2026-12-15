@@ -11,6 +11,7 @@ mod oberflaeche_test;
 mod card;
 mod datenort;
 mod design;
+mod share;
 mod doks;
 mod i18n;
 mod browser;
@@ -42,6 +43,10 @@ mod sync_ui;
 mod templates;
 mod types;
 mod vault;
+mod wlan;
+mod baum_ui;
+mod strichcode;
+mod qr_ui;
 
 use card::{Face, Logos};
 use design::*;
@@ -62,9 +67,10 @@ const CARDS: &str = "_cards";
 const ALL: &str = "_all";
 /// Wählbare Vorwarnzeiten in Tagen (2, 4, 6, 8 Wochen; 2, 3, 6, 9, 12 Monate).
 const WARN_DAYS: [i64; 9] = [14, 28, 42, 56, 61, 91, 183, 274, 365];
+/// Rückkehr zur diskreten Ansicht (Sekunden ohne Bedienung, 0 = nie).
+const DISCREET_SECS: [u64; 5] = [30, 60, 120, 300, 0];
 const FAVS: &str = "_favorites";
 const EXPIRING: &str = "_expiring";
-const ALWAYS_SHOWN: [&str; 3] = [CARDS, "login", "secure_note"];
 const MIN_PW: usize = 8;
 /// „Nie“ (Sperre) bzw. „nur auf Vergessen“ (Zwischenablage). Jeder entscheidet selbst; die Hilfe nennt Vor- und Nachteile.
 const NEVER: u64 = u64::MAX;
@@ -73,7 +79,53 @@ const BG_SECS: [u64; 8] = [0, 30, 60, 120, 300, 900, 3600, NEVER];
 const CLIP_SECS: [u64; 8] = [10, 20, 30, 45, 60, 120, 600, NEVER];
 const TYPE_ICONS: [&str; 16] = ["credit_card", "account_balance", "badge", "card_membership", "health_and_safety", "key", "wifi", "sticky_note_2",
     "shopping_bag", "directions_car", "flight", "home", "school", "work", "local_library", "redeem"];
-const CUSTOM_KINDS: [&str; 13] = ["text", "multiline", "number", "secret", "password", "phone", "email", "url", "iban", "expiry", "date", "boolean", "pan"];
+/// Farben im Block GESTALTUNG der Allzweckkarte.
+const GEN_COLORS: [u32; 12] = [0xFF37474F, 0xFF0F5E63, 0xFF1565C0, 0xFF283593, 0xFF6A1B9A, 0xFFAD1457, 0xFFC62828, 0xFFEF6C00, 0xFFFFD200, 0xFF2E7D32, 0xFF795548, 0xFFECEFF1];
+
+fn shade(c: u32, f: f64) -> u32 {
+    let ch = |s: u32| ((((c >> s) & 0xff) as f64) * f).round().clamp(0.0, 255.0) as u32;
+    0xFF000000 | (ch(16) << 16) | (ch(8) << 8) | ch(0)
+}
+
+fn luminance(c: u32) -> f64 {
+    let ch = |s: u32| ((c >> s) & 0xff) as f64 / 255.0;
+    0.299 * ch(16) + 0.587 * ch(8) + 0.114 * ch(0)
+}
+
+/// Kennzeichen eines Kopierwerts, der stattdessen zu einem Eintrag springt („vi::uuid“ folgt).
+const ENTRY_LINK: &str = "\u{1}entry:";
+
+/// Kennungsfelder der Bezahldienste; welche ein Anbieter nutzt, sagt `provider_fields`.
+const PROVIDER_ID_FIELDS: [&str; 5] = ["Phone", "Email", "Pix Key", "UserName", "Linked Account"];
+
+/// Felder, die ein Bezahldienst wirklich nutzt (leer gewählt oder unbekannt: alle).
+fn provider_fields(id: &str) -> Vec<&'static str> {
+    match id {
+        "yape" | "plin" | "bim" | "tunki" | "bizum" | "mbway" | "swish" | "twint" | "vipps" | "nequi" | "daviplata" | "alipay" | "wechatpay" => vec!["Phone"],
+        "pix" => vec!["Pix Key"],
+        "paypal" => vec!["Email", "UserName"],
+        "wise" | "revolut" => vec!["Email", "Phone", "UserName"],
+        "wero" | "zelle" => vec!["Phone", "Email"],
+        "mercadopago" => vec!["Email", "Phone", "Linked Account"],
+        "codi" => vec!["Phone", "Linked Account"],
+        "venmo" | "cashapp" => vec!["UserName", "Phone"],
+        "upi" => vec!["UserName", "Phone"],
+        _ => PROVIDER_ID_FIELDS.to_vec(),
+    }
+}
+
+/// Regionen der Bezahldienste für den Anbieterdialog.
+const PROVIDER_REGIONS: [(&str, &[&str]); 5] = [
+    ("regionPeru", &["yape", "plin", "bim", "tunki"]),
+    ("regionLatam", &["pix", "mercadopago", "nequi", "daviplata", "codi"]),
+    ("regionEurope", &["paypal", "wero", "revolut", "wise", "bizum", "mbway", "twint", "swish", "vipps"]),
+    ("regionNorthAmerica", &["zelle", "venmo", "cashapp"]),
+    ("regionAsia", &["upi", "alipay", "wechatpay"]),
+];
+
+/// Bezeichnungen der Vorwarn-Arten (Index wie `Settings::warn_days`).
+const WARN_KIND_KEYS: [&str; 7] = ["warnBank", "warnPassport", "warnId", "warnOther", "warnNotice", "warnServices", "warnSoftware"];
+const CUSTOM_KINDS: [&str; 16] = ["text", "multiline", "number", "secret", "password", "phone", "email", "url", "link", "iban", "bic", "expiry", "date", "boolean", "pan", "username"];
 const SWATCHES: [u32; 32] = [0xFF0D0D0F, 0xFF1B1B1D, 0xFF2C2C2A, 0xFF444441, 0xFF6B6E73, 0xFF9EA4AC, 0xFFC9CED4, 0xFFF1EFE8, 0xFFFFFFFF, 0xFFB8913F,
     0xFFE2C47F, 0xFFF3DE9A, 0xFF8C6B3E, 0xFFB76E79, 0xFFE8C5B5, 0xFF3A2A10, 0xFF002A8D, 0xFF0B2A6B, 0xFF12408F, 0xFF2F6FEB, 0xFF00A3E0, 0xFF0E4D3A,
     0xFF1E6E55, 0xFF00B140, 0xFF7A0C1E, 0xFFD7261E, 0xFFF07A1A, 0xFFFFC72C, 0xFF5B1F7A, 0xFF8A2F9E, 0xFFC2185B, 0xFF00897B];
@@ -84,7 +136,7 @@ const SWATCHES: [u32; 32] = [0xFF0D0D0F, 0xFF1B1B1D, 0xFF2C2C2A, 0xFF444441, 0xF
 const LOGO_W: f32 = 46.0;
 const LOGO_H: f32 = 19.0;
 /// Breite der offenen Karte in der Detailansicht (logische Pixel).
-const CARD_DETAIL_W: f32 = 440.0;
+const CARD_DETAIL_W: f32 = 344.0;
 
 fn ss(s: impl AsRef<str>) -> SharedString { s.as_ref().into() }
 fn model<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> { ModelRc::new(VecModel::from(v)) }
@@ -262,11 +314,10 @@ impl OV {
 enum Target { Section(PathBuf, String), Trash(PathBuf), Sync(PathBuf), Types, Settings, Help }
 
 #[derive(Clone)]
-enum NavAct { None, Go(Target), Another, Lock }
+enum NavAct { None, Go(Target), Folder(usize, String), Entry(usize, String), Cats(usize), NewFolder(usize) }
 
-struct Section { id: String, label: String, icon: &'static str, type_ids: Vec<String>, count: usize, default_type: String }
 
-enum EdRow { Field(FieldDef, bool), Title, Design, Add }
+enum EdRow { Field(FieldDef, bool), Title, Tags, Add }
 
 struct Ed {
     vi: usize,
@@ -285,18 +336,21 @@ struct Ed {
     rows: Vec<EdRow>,
     preview_w: f32,
     tpl: Vec<(String, String, String, Image)>,
+    /// Aus einem QR-Code übernommene Felder (Marke „aus QR“).
+    from_qr: HashSet<String>,
 }
 
 struct De { design: CardDesign, shape: usize, preview_w: f32, face: Face, background: Option<String>, logos: Logos,
             /// Verfügbare Logos (Dateinamen ohne .svg), Logo der erkannten Bank
             logo_names: Vec<String>, bank_logo: Option<String> }
 
-struct Te { vi: usize, id: Option<String>, readonly: bool, name: String, icon: String, show_card: bool, payment: bool, default_design: Option<String>, fields: Vec<FieldDef> }
+struct Te { vi: usize, id: Option<String>, readonly: bool, name: String, icon: String, show_card: bool, payment: bool, default_design: Option<String>, fields: Vec<FieldDef>,
+           new_tag: String, warn: Option<i64>, groups: Vec<String>, from_ed: bool }
 
 enum ConfirmAct { Browser(browser_ui::BrAsk), WipeExport, DeleteFolder(usize, String, String), Discard, DeleteForever(usize, String), DeleteType(usize, String), RemoveDevice(usize, String) }
 enum InputAct { EditorField, TypeField, RenameField(usize), RenameDevice(usize) }
 enum ListAct { FolderBank(Vec<Option<String>>), Move(usize, String, Vec<String>), AutoType(isize, Vec<(usize, String, Option<String>)>), Keyfile(usize, Vec<String>) }
-enum SnackAct { Undo(PathBuf, String) }
+enum SnackAct { Undo(PathBuf, String), Expiring(PathBuf), TrashFile(PathBuf) }
 
 struct App {
     /// Banken und Kartenherausgeber; `daten_bisher` nur nach dem Nachladen (für den Vergleich).
@@ -349,6 +403,10 @@ struct App {
     sync: sync_ui::SyncState,
     im: Option<import_ui::ImState>,
     im_vi: usize,
+    /// Kartentypen im Bearbeiten-Menü (Indizes in `types`); „Debitkarte“ ist in „Bankkarte“ aufgegangen.
+    ed_type_map: Vec<usize>,
+    /// Tresor im Dialog „Kategorien festlegen“.
+    cats_vi: usize,
     /// Exportdatei für Firefox: wird nach Frist, beim Sperren und beim Beenden überschrieben und gelöscht.
     fx_export: Option<(PathBuf, Instant)>,
 }
@@ -398,6 +456,9 @@ impl App {
             },
             "Provider" => doks::provider(v).map(|p| p.1.to_string()).unwrap_or_else(|| self.t_or(&format!("provider_{v}"), v)),
             "Sex" => self.t_or(&format!("sex_{v}"), v),
+            "Entries" => self.t_or(&format!("entries_{v}"), v),
+            "Billing Cycle" => self.t_or(&format!("billing_{v}"), v),
+            "Notice Period" => self.t_or(&format!("notice_{v}"), v),
             _ => v.to_string(),
         }
     }
@@ -416,10 +477,16 @@ impl App {
 
     fn snack(&mut self, text: String, act: Option<SnackAct>) {
         let w = self.w();
-        w.set_snack_action(ss(if act.is_some() { self.t("undo") } else { String::new() }));
+        let (label, ms) = match &act {
+            Some(SnackAct::Expiring(_)) => (self.t("show"), 9000),
+            Some(SnackAct::TrashFile(_)) => (self.t("moveScreenshotToTrash"), 15000),
+            Some(_) => (self.t("undo"), 4500),
+            None => (String::new(), 4500),
+        };
+        w.set_snack_action(ss(label));
         w.set_snack(ss(text));
         self.snack_act = act;
-        self.snack_timer.start(TimerMode::SingleShot, Duration::from_millis(4500), || with_app(|a| { a.w().set_snack(ss("")); a.snack_act = None; }));
+        self.snack_timer.start(TimerMode::SingleShot, Duration::from_millis(ms), || with_app(|a| { a.w().set_snack(ss("")); a.snack_act = None; }));
     }
 
     fn vault_index(&self, p: &Path) -> Option<usize> { self.vaults.iter().position(|o| o.v.path == p) }
@@ -459,14 +526,15 @@ impl App {
     /// Kartenbild; `open` zeigt die Vorderseite unmaskiert (nur für die ausgewählte Karte).
     fn card_image(&mut self, vi: usize, e: &Entry, back: bool, open: bool, logical_w: f32) -> Image {
         let px = (logical_w * self.scale()).round().max(16.0);
-        let key = format!("{}|{}|{}|{}|{}|{}|{:?}", self.vaults[vi].v.path.display(), e.uuid, e.modified, back, open, px, self.st.global_embossed);
+        let key = format!("{}|{}|{}|{}|{}|{}|{:?}|{}", self.vaults[vi].v.path.display(), e.uuid, e.modified, back, open, px, self.st.global_embossed, self.st.mask_zero);
         if let Some(i) = self.cache.get(&key) { return i.clone(); }
         let t = self.vaults[vi].type_of(&e.type_id);
         let img = match self.special_image(vi, e, &t, back, !back && !open, px as f64, &[]) {
             Some(i) => i,
             None => {
                 let d = self.design_for(e, &t);
-                let face = Self::face_of(e, &t, !back && !open);
+                let mut face = Self::face_of(e, &t, !back && !open);
+                if face.masked { baum_ui::mask_face(&mut face, self.st.mask_zero); }
                 let logos = self.logos_for(&d, face.network.as_deref());
                 let bg = self.background_of(vi, &e.uuid, &d, &[]);
                 card::render(&d, &face, back, self.style(), &logos, bg.as_deref(), px as f64)
@@ -490,7 +558,11 @@ impl App {
                 (None, "payment_service") => (vec![], 0xFFFFFFFF),
                 _ => (vec![0xFF37474F, 0xFF263238], 0xFFFFFFFF),
             };
-            let logo = e.design.as_ref().and_then(|d| self.logos_for(d, None).bank);
+            let own = e.design.as_ref().and_then(|d| d.bank_logo_ref.as_deref()).and_then(|r| r.strip_prefix("attachment:")).and_then(|n| {
+                if let Some((_, b)) = pending.iter().find(|(x, _)| x == n) { return Some(data_uri(n, b)); }
+                self.vaults.get(vi)?.v.attachment(&e.uuid, n).map(|b| data_uri(n, &b))
+            });
+            let logo = own.or_else(|| e.design.as_ref().and_then(|d| self.logos_for(d, None).bank));
             doks::Look { base, text, logo }
         };
         let photo = || -> Option<String> {
@@ -504,12 +576,15 @@ impl App {
             "wifi" => doks::Special::Wifi { look: look() },
             "payment_service" => doks::Special::Payment { look: look() },
             "general_card" => {
+                let (off, cols) = types::general_layout(e.get(types::F_LAYOUT));
                 let rows = all_fields(e, t).into_iter()
-                    .filter(|f| !INTERNAL_KEYS.contains(&f.key.as_str()) && !matches!(f.key.as_str(), "Notes" | "Barcode Value"))
+                    .filter(|f| !INTERNAL_KEYS.contains(&f.key.as_str()) && !matches!(f.key.as_str(), "Notes" | "Barcode Value" | "Barcode Format") && !off.contains(&f.key))
                     .filter_map(|f| { let v = e.get(&f.key)?.trim().to_string(); (!v.is_empty()).then(|| (self.field_label(&f), if f.protected { "••••••".into() } else { v })) })
                     .collect();
                 let title = if e.title.trim().is_empty() { self.type_name(t) } else { e.title.clone() };
-                doks::Special::General { title, rows, qr: e.get("Barcode Value").map(String::from), look: look() }
+                let code = e.get("Barcode Value").map(|v| (e.get("Barcode Format").unwrap_or("").to_string(), v.to_string()))
+                    .filter(|(f, _)| f != "none");
+                doks::Special::General { title, rows, code, look: look(), cols }
             }
             _ => {
                 let kind = doks::doc_kind(&t.id, e.get("Document Type"))?;
@@ -672,6 +747,22 @@ impl App {
                 w.set_start_mode(ss("list"));
                 w.set_locked_note(false);
                 self.go_home();
+                // Hinweis beim Entsperren: was abläuft (Archiv ausgenommen), mit Sprung zu „Läuft ab“.
+                if self.st.unlock_notice {
+                    let vi = self.vaults.len() - 1;
+                    let arch = self.archive_set(vi);
+                    let (mut red, mut yellow) = (0, 0);
+                    for e in &self.vaults[vi].live { match self.expiry_status(vi, e, &arch) { Some((true, _)) => red += 1, Some(_) => yellow += 1, None => {} } }
+                    if red + yellow > 0 {
+                        let p = self.vaults[vi].v.path.clone();
+                        let text = match (red, yellow) {
+                            (0, y) => self.tf("unlockSoon", &[("n", &y.to_string())]),
+                            (r, 0) => self.tf("unlockExpired", &[("n", &r.to_string())]),
+                            (r, y) => self.tf("unlockBoth", &[("r", &r.to_string()), ("n", &y.to_string())]),
+                        };
+                        self.snack(text, Some(SnackAct::Expiring(p)));
+                    }
+                }
                 let due = self.st.reminder_enabled && self.st.reminder_next_ms.is_some_and(|n| now_ms() >= n);
                 if due { self.open_pw(self.vaults.len() - 1, "remind"); }
             }
@@ -765,55 +856,28 @@ impl App {
         self.refresh_settings();
     }
 
-    fn sections(&self, vi: usize) -> Vec<Section> {
-        let o = &self.vaults[vi];
-        let count = |ids: &[String]| o.live.iter().filter(|e| ids.contains(&e.type_id)).count();
-        let pay: Vec<String> = o.types.iter().filter(|t| t.is_payment_card).map(|t| t.id.clone()).collect();
-        let def = if pay.iter().any(|t| t == "credit_card") { "credit_card".to_string() } else { pay.first().cloned().unwrap_or_else(|| o.types[0].id.clone()) };
-        let all_ids: Vec<String> = o.types.iter().map(|t| t.id.clone()).collect();
-        let mut out = vec![Section { id: ALL.into(), label: self.t("sectionAll"), icon: icons::icon("apps"), count: o.live.len(), type_ids: all_ids, default_type: def.clone() }];
-        let favs = o.live.iter().filter(|e| e.favorite).count();
-        if favs > 0 { out.push(Section { id: FAVS.into(), label: self.t("sectionFavorites"), icon: icons::icon("star"), count: favs, type_ids: vec![], default_type: def.clone() }); }
-        out.push(Section { id: CARDS.into(), label: self.t("sectionCards"), icon: icons::icon("credit_card"), count: count(&pay), type_ids: pay, default_type: def });
-        for t in o.types.iter().filter(|t| !t.is_payment_card && t.id != "passport") {
-            // Ausweise und Reisepässe stehen gemeinsam unter „Ausweise“.
-            let ids = if t.id == "identity_card" { vec![t.id.clone(), "passport".into()] } else { vec![t.id.clone()] };
-            let n = count(&ids);
-            if n == 0 && !ALWAYS_SHOWN.contains(&t.id.as_str()) { continue; }
-            out.push(Section { id: t.id.clone(), label: self.section_name(t), icon: type_icon(&t.icon), type_ids: ids, count: n, default_type: t.id.clone() });
-        }
-        let known: HashSet<&str> = o.types.iter().map(|t| t.id.as_str()).collect();
-        let mut orphans: Vec<&str> = o.live.iter().map(|e| e.type_id.as_str()).filter(|id| !known.contains(id)).collect();
-        orphans.sort();
-        orphans.dedup();
-        for id in orphans {
-            let t = o.type_of(id);
-            let ids = vec![id.to_string()];
-            out.push(Section { id: id.into(), label: self.type_name(&t), icon: type_icon(&t.icon), count: count(&ids), type_ids: ids, default_type: id.into() });
-        }
-        let arch = self.archive_set(vi);
-        let soon = o.live.iter().filter(|e| self.expiry_status(vi, e, &arch).is_some()).count();
-        if soon > 0 { out.push(Section { id: EXPIRING.into(), label: self.t("sectionExpiring"), icon: icons::icon("schedule"), count: soon, type_ids: vec![], default_type: "credit_card".into() }); }
-        out
-    }
 
-    /// Ordner, die als Archiv gelten (Name „Archiv“/„Archive“/„Archivo“) samt Unterordnern: dort keine Ablaufhinweise.
-    fn archive_set(&self, vi: usize) -> HashSet<String> {
-        let folders = self.vaults[vi].v.folders();
-        let is_arch = |n: &str| matches!(n.trim().to_lowercase().as_str(), "archiv" | "archive" | "archivo" | "alte karten" | "old cards");
-        let mut out: HashSet<String> = folders.iter().filter(|f| is_arch(&f.name)).map(|f| f.uuid.clone()).collect();
-        loop {
-            let before = out.len();
-            for f in &folders { if out.contains(&f.parent) { out.insert(f.uuid.clone()); } }
-            if out.len() == before { break; }
-        }
-        out
-    }
+    fn archive_set(&self, vi: usize) -> HashSet<String> { self.archive_folders(vi) }
 
     /// Ablaufzustand eines Eintrags: Some((abgelaufen, Tage bis Ablauf)), wenn abgelaufen oder innerhalb der Vorwarnzeit.
     /// Die Vorwarnzeit hängt von der Art ab (Einstellungen): Bankkarten 8 Wochen, Reisepässe 9 Monate, Ausweise 3 Monate, sonst 4 Wochen.
     fn expiry_status(&self, vi: usize, e: &Entry, archive: &HashSet<String>) -> Option<(bool, i64)> {
-        if archive.contains(&e.folder) { return None; }
+        if self.st.archive_silent && archive.contains(&e.folder) { return None; }
+        if e.type_id == "subscription" {
+            // Abos und Verträge: gewarnt wird vor dem letzten Kündigungstag (Laufzeitende minus Kündigungsfrist).
+            let raw = e.get("Valid Until").filter(|v| !v.trim().is_empty())?;
+            let n = normalize_date(raw, "Valid Until").unwrap_or_else(|| raw.to_string());
+            let end = chrono::NaiveDate::parse_from_str(&n, "%d.%m.%Y").ok()?;
+            let deadline = match e.get("Notice Period").unwrap_or("") {
+                "1w" => end - chrono::Duration::days(7), "2w" => end - chrono::Duration::days(14),
+                "1m" => end.checked_sub_months(chrono::Months::new(1))?, "2m" => end.checked_sub_months(chrono::Months::new(2))?,
+                "3m" => end.checked_sub_months(chrono::Months::new(3))?, "6m" => end.checked_sub_months(chrono::Months::new(6))?,
+                _ => end,
+            };
+            let days = (deadline - today()).num_days();
+            let window = self.vaults[vi].type_of(&e.type_id).warn_days.unwrap_or(self.st.warn_days[4]);
+            return if days < 0 { Some((true, days)) } else if days <= window { Some((false, days)) } else { None };
+        }
         let days = if let Some(x) = e.get("Expiry").filter(|x| !x.trim().is_empty()) { days_left(x)? }
             else {
                 let raw = ["Expiry Date", "Valid Until"].iter().find_map(|k| e.get(k).filter(|v| !v.trim().is_empty()))?;
@@ -822,16 +886,32 @@ impl App {
                 (d - today()).num_days()
             };
         let t = self.vaults[vi].type_of(&e.type_id);
-        let w = &self.st.warn_days;
-        let window = if t.is_payment_card { w[0] }
-            else if t.id == "passport" || (t.id == "identity_card" && e.get("Document Type") == Some("passport")) { w[1] }
-            else if t.id == "identity_card" { w[2] } else { w[3] };
+        let window = self.warn_window(&t, e);
         if days < 0 { Some((true, days)) } else if days <= window { Some((false, days)) } else { None }
     }
+
+    /// Vorwarnzeit für einen Eintrag: eigene des Kartentyps, sonst die der Art in den Einstellungen.
+    fn warn_window(&self, t: &CardType, e: &Entry) -> i64 {
+        if let Some(d) = t.warn_days { return d; }
+        self.st.warn_days[Self::warn_kind(t, e.get("Document Type"))]
+    }
+
+    /// Art der Vorwarnzeit (Index in den Einstellungen).
+    fn warn_kind(t: &CardType, doc: Option<&str>) -> usize {
+        if t.is_payment_card { 0 }
+            else if t.id == "passport" || (t.id == "identity_card" && doc == Some("passport")) { 1 }
+            else if t.id == "identity_card" || t.id == "visa" { 2 }
+            else if t.id == "subscription" { 4 }
+            else if matches!(t.id.as_str(), "payment_service" | "membership" | "insurance_card") { 5 }
+            else if t.id == "software_license" { 6 } else { 3 }
+    }
+
 
     /// Hinweistext zum Ablauf (rot = abgelaufen).
     fn entry_badge(&self, vi: usize, e: &Entry, archive: &HashSet<String>) -> (String, bool) {
         match self.expiry_status(vi, e, archive) {
+            Some((true, _)) if e.type_id == "subscription" => (self.t("noticeMissed"), true),
+            Some((false, d)) if e.type_id == "subscription" => (self.tf("noticeInDays", &[("days", &d.to_string())]), false),
             Some((true, _)) => (self.t("expired"), true),
             Some((false, d)) if d > 60 => (self.tf("expiresInMonths", &[("months", &(d / 30).to_string())]), false),
             Some((false, d)) => (self.tf("expiresInDays", &[("days", &d.to_string())]), false),
@@ -848,47 +928,6 @@ impl App {
         self.target.clone()
     }
 
-    fn rebuild_nav(&mut self) {
-        if self.vaults.is_empty() { return; }
-        let target = self.effective_target();
-        let searching = !self.query.trim().is_empty();
-        let mut items = vec![];
-        let mut acts = vec![];
-        let item = |kind: &str, vi: usize, icon: &str, label: String, count: String, t: &Option<Target>| NavItem {
-            kind: ss(kind), vault: vi as i32, id: ss(""), label: ss(label), icon: ss(icon), count: ss(count), dirty: false,
-            selected: !searching && t.as_ref() == Some(&target), closable: false,
-        };
-        for vi in 0..self.vaults.len() {
-            let o = &self.vaults[vi];
-            items.push(NavItem { kind: ss("vault"), vault: vi as i32, id: ss(""), label: ss(o.v.name()), icon: ss(""), count: ss(""), dirty: o.v.dirty, selected: false, closable: self.vaults.len() > 1 });
-            acts.push(NavAct::None);
-            for s in self.sections(vi) {
-                let t = Some(Target::Section(o.v.path.clone(), s.id.clone()));
-                items.push(item("item", vi, s.icon, s.label, s.count.to_string(), &t));
-                acts.push(NavAct::Go(t.unwrap()));
-            }
-            let t = Some(Target::Trash(o.v.path.clone()));
-            items.push(item("item", vi, icons::icon("delete_outline"), self.t("trash"), o.trash.len().to_string(), &t));
-            acts.push(NavAct::Go(t.unwrap()));
-            let t = Some(Target::Sync(o.v.path.clone()));
-            let paired = o.v.sync_members().iter().filter(|m| m.active()).count().saturating_sub(1);
-            items.push(item("item", vi, icons::icon("sync"), self.t("sync"), if paired > 0 { paired.to_string() } else { String::new() }, &t));
-            acts.push(NavAct::Go(t.unwrap()));
-            items.push(item("divider", vi, "", String::new(), String::new(), &None));
-            acts.push(NavAct::None);
-        }
-        for (icon, label, t) in [("category_outlined", "manageTypes", Target::Types), ("settings_outlined", "settings", Target::Settings), ("help_outline", "help", Target::Help)] {
-            let t = Some(t);
-            items.push(item("item", 0, icons::icon(icon), self.t(label), String::new(), &t));
-            acts.push(NavAct::Go(t.unwrap()));
-        }
-        items.push(item("item", 0, icons::icon("add_to_photos_outlined"), self.t("openAnotherVault"), String::new(), &None));
-        acts.push(NavAct::Another);
-        items.push(item("item", 0, icons::icon("lock_outline"), self.t("lockNow"), String::new(), &None));
-        acts.push(NavAct::Lock);
-        self.nav_acts = acts;
-        self.w().set_nav(model(items));
-    }
 
     fn go(&mut self, t: Target) {
         self.target = t;
@@ -900,21 +939,6 @@ impl App {
         self.refresh_content();
     }
 
-    fn nav_clicked(&mut self, i: usize) {
-        match self.nav_acts.get(i).cloned() {
-            Some(NavAct::Go(t)) => self.go(t),
-            Some(NavAct::Another) => {
-                let w = self.w();
-                w.set_start_as_route(true);
-                w.set_start_mode(ss("list"));
-                w.set_locked_note(false);
-                self.refresh_recent();
-                w.set_page(ss("start"));
-            }
-            Some(NavAct::Lock) => self.lock(),
-            _ => {}
-        }
-    }
 
     fn nav_close(&mut self, i: usize) {
         let Some(vi) = self.w().get_nav().row_data(i).map(|n| n.vault as usize) else { return };
@@ -925,31 +949,6 @@ impl App {
         self.refresh_all();
     }
 
-    /// Einträge der aktuellen Ansicht (Bereich oder Suche).
-    fn current_items(&self) -> (Vec<(usize, String)>, String, bool, String) {
-        let q = self.query.trim().to_lowercase();
-        if !q.is_empty() {
-            let mut v = vec![];
-            for (vi, o) in self.vaults.iter().enumerate() {
-                for e in &o.live { if self.matches(o, e, &q) { v.push((vi, e.uuid.clone())); } }
-            }
-            return (v, self.t("searchResults"), false, self.tf("noSearchResults", &[("query", self.query.trim())]));
-        }
-        let Target::Section(p, sid) = &self.target else { return (vec![], String::new(), false, String::new()) };
-        let Some(vi) = self.vault_index(p) else { return (vec![], String::new(), false, String::new()) };
-        let secs = self.sections(vi);
-        let s = secs.iter().find(|s| &s.id == sid).unwrap_or(&secs[0]);
-        let o = &self.vaults[vi];
-        let arch = if s.id == EXPIRING { self.archive_set(vi) } else { HashSet::new() };
-        let v = o.live.iter().filter(|e| match s.id.as_str() {
-            ALL => true,
-            FAVS => e.favorite,
-            EXPIRING => self.expiry_status(vi, e, &arch).is_some(),
-            _ => s.type_ids.contains(&e.type_id),
-        }).map(|e| (vi, e.uuid.clone())).collect();
-        let title = if self.vaults.len() > 1 { format!("{} · {}", s.label, o.v.name()) } else { s.label.clone() };
-        (v, title, true, self.t("noEntries"))
-    }
 
     fn matches(&self, o: &OV, e: &Entry, q: &str) -> bool {
         let t = o.type_of(&e.type_id);
@@ -1006,6 +1005,8 @@ impl App {
         w.set_can_new(can_new);
         w.set_empty_text(ss(empty));
         self.items = items;
+        let n = self.items.len();
+        self.refresh_head(n);
         let (cards, rows) = self.build_tiles();
         self.tiles.set_vec(cards);
         self.rows.set_vec(rows);
@@ -1053,28 +1054,13 @@ impl App {
     }
 
     fn tile_clicked(&mut self, key: &str) {
-        if self.folder_clicked(key) { return; }
         let (vi, uuid) = parse_key(key);
-        let Some(e) = self.entry_at(vi, &uuid) else { return };
-        let show_card = self.vaults[vi].type_of(&e.type_id).show_as_card;
+        if self.entry_at(vi, &uuid).is_none() { return; }
         let path = self.vaults[vi].v.path.clone();
         let same = self.selected.as_ref().is_some_and(|(p, u)| *p == path && *u == uuid);
-        let w = self.w();
-        if !w.get_side() {
-            if !same { self.revealed.clear(); }
-            self.selected = Some((path, uuid));
-            self.detail_back = false;
-            self.refresh_detail();
-            w.set_detail_page(true);
-            return;
-        }
-        let _ = show_card;
-        if !same {
-            self.selected = Some((path, uuid));
-            self.detail_back = false;
-            self.revealed.clear();
-        }
-        self.update_selection();
+        if !same { self.revealed.clear(); self.detail_back = false; }
+        self.selected = Some((path, uuid));
+        self.rebuild_nav();
         self.refresh_detail();
     }
 
@@ -1094,12 +1080,15 @@ impl App {
         let mut rows = vec![];
         let mut copy = vec![];
         let (mut on_card, mut on_card_copy) = (vec![], vec![]);
-        for g in FIELD_GROUPS {
+        let mut notes = String::new();
+        for g in types::group_order(&fields) {
             let mut first = true;
             for f in fields.iter().filter(|f| f.group == g && !INTERNAL_KEYS.contains(&f.key.as_str())) {
                 let Some(raw) = e.get(&f.key).filter(|v| !v.trim().is_empty()) else { continue };
+                // Notizen stehen in einer eigenen Spalte neben den Details.
+                if f.key == "Notes" { notes = raw.to_string(); continue; }
                 // Was auf der Karte steht, zeigt die offene Karte; die Tabelle enthält nur die übrigen Daten.
-                if t.show_as_card && f.show_on_card && !doks::is_special(&t.id) {
+                if t.show_as_card && f.copy_below() && !doks::is_special(&t.id) {
                     let label = self.field_label(f);
                     let cv = if f.kind == "pan" || f.kind == "iban" { raw.replace(' ', "") } else { raw.to_string() };
                     on_card.push(DField { header: ss(""), key: ss(&f.key), label: ss(&label), value: ss(""), secret: false, revealed: false, kind: ss(&f.kind), warn: ss("") });
@@ -1117,16 +1106,63 @@ impl App {
                         _ => raw.to_string(),
                     }
                 };
-                let warn = if matches!(f.key.as_str(), "Expiry" | "Expiry Date" | "Valid Until") { self.entry_badge(vi, &e, &self.archive_set(vi)).0 } else { String::new() };
-                rows.push(DField { header: ss(if first { self.t(&format!("group_{g}")) } else { String::new() }), key: ss(&f.key), label: ss(&label),
-                    value: ss(display), secret, revealed, kind: ss(&f.kind), warn: ss(warn) });
-                let cv = if f.kind == "pan" || f.kind == "iban" { raw.replace(' ', "") } else { raw.to_string() };
+                let mut warn = if matches!(f.key.as_str(), "Expiry" | "Expiry Date" | "Valid Until") { self.entry_badge(vi, &e, &self.archive_set(vi)).0 } else { String::new() };
+                // Reisepass: viele Staaten verlangen bei der Einreise noch 6 Monate Gültigkeit.
+                if f.key == "Expiry Date" && (t.id == "passport" || e.get("Document Type") == Some("passport")) {
+                    if let Some(d) = normalize_date(raw, "Expiry Date").and_then(|n| chrono::NaiveDate::parse_from_str(&n, "%d.%m.%Y").ok()) {
+                        let left = (d - today()).num_days();
+                        if (0..183).contains(&left) { warn = if warn.is_empty() { self.t("passport6Months") } else { format!("{warn} · {}", self.t("passport6Months")) }; }
+                    }
+                }
+                let mut dkind = match f.kind.as_str() { "link" => "url", "username" | "select_free" => "text", "bic" => "iban", k => k };
+                // Verknüpftes Konto/Karte: als Chip, Klick springt zum Eintrag gleichen Titels
+                let link = (f.key == "Linked Account").then(|| self.vaults[vi].live.iter()
+                    .find(|x| !x.in_trash && x.uuid != e.uuid && x.title.trim().eq_ignore_ascii_case(raw.trim())).map(|x| x.uuid.clone())).flatten();
+                if link.is_some() { dkind = "entry"; }
+                rows.push(DField { header: ss(if first { self.group_label(&g) } else { String::new() }), key: ss(&f.key), label: ss(&label),
+                    value: ss(display), secret, revealed, kind: ss(dkind), warn: ss(warn) });
+                let cv = if let Some(u) = link { format!("{ENTRY_LINK}{vi}::{u}") } else if f.kind == "pan" || f.kind == "iban" { raw.replace(' ', "") } else { raw.to_string() };
                 copy.push((label, cv));
                 first = false;
             }
         }
-        // Kopierknöpfe unter der Karte zuerst, dann die Tabelle (Indizes laufen über beide).
+        // Reisepass: eingetragene Visa (eigene Einträge vom Typ „Visum“ mit derselben Passnummer) als Liste.
+        if t.id == "passport" || e.get("Document Type") == Some("passport") {
+            let no = e.get("Document Number").unwrap_or("").replace(' ', "");
+            let arch = self.archive_set(vi);
+            let mut first = true;
+            for x in self.vaults[vi].live.iter().filter(|x| !x.in_trash && x.type_id == "visa" && !no.is_empty() && x.get("Passport Number").map(|p| p.replace(' ', "")) == Some(no.clone())) {
+                let land = x.get("Issuing State").unwrap_or("").to_string();
+                let label = if land.is_empty() { self.t("type_visa") } else { format!("{} {land}", self.t("type_visa")) };
+                let value = [x.get("Visa Type").unwrap_or(""), x.get("Expiry Date").map(|d| self.tf("visaUntil", &[("date", d)])).as_deref().unwrap_or("")]
+                    .iter().filter(|s| !s.is_empty()).cloned().collect::<Vec<_>>().join(" · ");
+                rows.push(DField { header: ss(if first { self.t("passportVisas") } else { String::new() }), key: ss(format!("visa:{}", x.uuid)), label: ss(&label),
+                    value: ss(&value), secret: false, revealed: false, kind: ss("entry"), warn: ss(self.entry_badge(vi, x, &arch).0) });
+                copy.push((label, format!("{ENTRY_LINK}{vi}::{}", x.uuid)));
+                first = false;
+            }
+        }
+        // Ausweise und Pässe: MRZ aus den Feldern berechnet, mit Prüfung der Prüfziffern.
+        let mrz = self.mrz_of(&e, &t);
+        if !mrz.is_empty() {
+            let refs: Vec<&str> = mrz.iter().map(String::as_str).collect();
+            let checks = doks::mrz::verify(&refs).map(|c| (c.iter().filter(|x| **x).count(), c.len()));
+            let label = self.t("mrzLive");
+            let value = mrz.join("\n");
+            let warn = match checks { Some((ok, n)) if ok == n => String::new(), Some(_) => self.t("mrzChecksBad"), None => String::new() };
+            rows.push(DField { header: ss(self.t("mrzHead")), key: ss("MRZ"), label: ss(&label), value: ss(&value), secret: false, revealed: false, kind: ss("mrz"), warn: ss(warn) });
+            copy.push((label, value));
+            if let Some((ok, n)) = checks.filter(|(ok, n)| ok == n) {
+                let _ = ok;
+                let l = self.t("mrzCheckDigits");
+                let v = self.tf("mrzChecksOk", &[("n", &n.to_string())]);
+                rows.push(DField { header: ss(""), key: ss("MRZ Check"), label: ss(&l), value: ss(&v), secret: false, revealed: false, kind: ss("boolean"), warn: ss("") });
+                copy.push((l, v));
+            }
+        }
+        // Kopierknöpfe unter der Karte zuerst, dann die Tabelle (Indizes laufen über beide), zuletzt die Notizen.
         let n_card = on_card.len() as i32;
+        copy.push((self.t("field_notes"), notes.clone()));
         on_card_copy.extend(copy);
         self.detail_copy = on_card_copy;
         w.set_d_card_fields(model(on_card));
@@ -1134,9 +1170,34 @@ impl App {
         let title = if e.title.is_empty() { self.t("untitled") } else { e.title.clone() };
         w.set_d_title(ss(title));
         w.set_d_subtitle(ss(format!("{} · {}", self.type_name(&t), self.vaults[vi].v.name())));
+        w.set_d_notes(ss(&notes));
+        w.set_d_has_mrz(!mrz.is_empty());
+        w.set_d_type_name(ss(self.type_name(&t)));
+        let folder_path = if e.folder.is_empty() { String::new() } else { self.folder_path_pub(vi, &e.folder).replace(" / ", " › ") };
+        w.set_d_folder_name(ss(&folder_path));
+        // Rückweg „← Ordner“ bzw. „← Kategorie“
+        let back = match &self.target {
+            Target::Section(_, sid) if sid.starts_with(baum_ui::FOLDER_SEC) || !self.query.trim().is_empty() => {
+                if !self.query.trim().is_empty() { self.t("searchResults") }
+                else if e.folder.is_empty() { self.t("folderTop") }
+                else { self.vaults[vi].v.folders().into_iter().find(|f| f.uuid == e.folder).map(|f| f.name).unwrap_or_default() }
+            }
+            Target::Section(_, sid) => self.categories(vi).into_iter().find(|c| c.id == *sid).map(|c| self.cat_name(&c)).unwrap_or_default(),
+            _ => String::new(),
+        };
+        w.set_d_back_label(ss(back));
+        let (banner, banner_err) = self.expiry_banner(vi, &e);
+        w.set_d_banner(ss(banner));
+        w.set_d_banner_error(banner_err);
+        w.set_d_is_passport(t.id == "passport" || e.get("Document Type") == Some("passport"));
+        // Hotel-WLAN nach der Abreise: Verschieben ins Archiv vorschlagen.
+        w.set_d_banner_action(ss(if t.id == "wifi" && banner_err { self.t("moveToArchive") } else { String::new() }));
         w.set_d_modified(ss(self.tf("modifiedOn", &[("date", &self.fmt_date(e.modified))])));
         w.set_d_favorite(e.favorite);
         w.set_d_can_autotype(cfg!(windows) && e.get("Password").is_some());
+        w.set_d_has_qr(self.qr_of(&e, &t).is_some());
+        w.set_d_is_wifi(t.id == "wifi");
+        w.set_d_can_giro(t.is_payment_card && e.get("IBAN").is_some_and(|v| v.trim().len() >= 15));
         w.set_d_fields(model(rows));
         w.set_d_neuigkeit(!self.abweichungen(&e, &t).is_empty());
         w.set_d_attachments(smodel(e.attachments.clone()));
@@ -1159,6 +1220,103 @@ impl App {
     }
 
     fn d_flip(&mut self) { self.detail_back = !self.detail_back; self.refresh_detail(); }
+
+    /// Überschrift einer Feldgruppe: eingebaute übersetzt, eigene wie eingegeben.
+    fn group_label(&self, g: &str) -> String { self.t_or(&format!("group_{g}"), g) }
+
+    /// MRZ eines Ausweises/Passes aus seinen Feldern (leer bei anderen Typen und beim Führerschein).
+    fn mrz_of(&self, e: &Entry, t: &CardType) -> Vec<String> {
+        let Some(kind) = doks::doc_kind(&t.id, e.get("Document Type")) else { return vec![] };
+        let get = |k: &str| e.get(k).map(String::from);
+        let lines = doks::mrz_lines(kind, &doks::Values { get: &get });
+        // nur zeigen, wenn genug eingetragen ist (Nummer und Name)
+        if e.get("Document Number").is_none() { return vec![]; }
+        lines
+    }
+
+    fn d_mrz_copy(&mut self) {
+        let Some((vi, e)) = self.selected_entry() else { return };
+        let t = self.vaults[vi].type_of(&e.type_id);
+        let m = self.mrz_of(&e, &t);
+        if !m.is_empty() { self.copy_value("MRZ", m.join("\n")); }
+    }
+
+    /// Ablaufbanner der großen Ansicht: gelb „Läuft in 7 Wochen ab“, rot „Abgelaufen seit 31.10.2026“.
+    fn expiry_banner(&self, vi: usize, e: &Entry) -> (String, bool) {
+        let arch = self.archive_set(vi);
+        let Some((expired, days)) = self.expiry_status(vi, e, &arch) else { return (String::new(), false) };
+        let date = (today() + chrono::Duration::days(days)).format("%d.%m.%Y").to_string();
+        let mut text = if e.type_id == "subscription" {
+            if expired { self.tf("noticeMissedSince", &[("date", &date)]) } else { self.tf("noticeUntil", &[("date", &date), ("days", &days.to_string())]) }
+        } else if expired { self.tf("expiredSince", &[("date", &date)]) }
+        else if days > 70 { self.tf("expiresInMonths", &[("months", &((days + 15) / 30).to_string())]) }
+        else if days >= 14 { self.tf("expiresInWeeks", &[("weeks", &(days / 7).to_string())]) }
+        else { self.tf("expiresInDays", &[("days", &days.max(0).to_string())]) };
+        let t = self.vaults[vi].type_of(&e.type_id);
+        if !expired && (t.id == "passport" || e.get("Document Type") == Some("passport")) && days < 183 {
+            text = format!("{text} · {}", self.t("passport6Months"));
+        }
+        (text, expired)
+    }
+
+    fn d_act(&mut self, what: &str) {
+        let Some((vi, e)) = self.selected_entry() else { return };
+        match what {
+            "share" => {
+                let t = self.vaults[vi].type_of(&e.type_id);
+                let lab = |k: &str| t.field(k).map(|f| self.field_label(f)).unwrap_or_else(|| k.to_string());
+                let mut text = format!("{}: {}", lab("SSID"), e.get("SSID").unwrap_or(""));
+                if let Some(p) = e.get("Password").filter(|p| !p.is_empty()) { text.push_str(&format!("\n{}: {p}", lab("Password"))); }
+                if let Some((_, q)) = self.qr_of(&e, &t) { text.push_str(&format!("\n\n{q}")); }
+                let title = if e.title.trim().is_empty() { self.type_name(&t) } else { e.title.clone() };
+                if let Err(err) = share::text(&title, &text) { self.snack(self.tf("shareFailed", &[("error", &err)]), None); }
+            }
+            "visa" => {
+                let mut work = self.vaults[vi].v.new_entry("visa");
+                if let Some(v) = e.get("Document Number").filter(|v| !v.trim().is_empty()) { work.set("Passport Number", v); }
+                work.folder = e.folder.clone();
+                self.open_editor(vi, work, true);
+            }
+            "banner" => {
+                let Some(target) = self.archive_target(vi) else { return };
+                self.move_entry_pub(vi, &e, &target);
+                let name = self.t("archive");
+                self.snack(self.tf("movedTo", &[("title", &e.title), ("folder", &name)]), None);
+            }
+            _ => {}
+        }
+    }
+
+    fn d_open_type(&mut self) {
+        let Some((vi, e)) = self.selected_entry() else { return };
+        let p = self.vaults[vi].v.path.clone();
+        let _ = p;
+        self.go(Target::Types);
+        self.type_open(&e.type_id, false);
+    }
+
+    fn d_open_folder(&mut self) {
+        let Some((vi, e)) = self.selected_entry() else { return };
+        let p = self.vaults[vi].v.path.clone();
+        self.go(Target::Section(p, format!("{}{}", baum_ui::FOLDER_SEC, e.folder)));
+    }
+
+    fn mask_toggle(&mut self) {
+        self.st.mask_zero = !self.st.mask_zero;
+        self.st.save();
+        self.cache.clear();
+        self.refresh_entries();
+        self.rebuild_nav();
+    }
+
+    /// Kachel auf einen Ordner der Seitenleiste gezogen.
+    fn drop_on_nav(&mut self, key: &str, i: usize) {
+        let Some(NavAct::Folder(fvi, fu)) = self.nav_acts.get(i).cloned() else { return };
+        let (vi, uuid) = parse_key(key);
+        if vi != fvi { return; }
+        let Some(e) = self.entry_at(vi, &uuid).cloned() else { return };
+        if e.folder != fu { self.move_entry_pub(vi, &e, &fu); }
+    }
 
     /// Klick auf die offene Karte (fx, fy = Anteil von Breite/Höhe): Feld kopieren, sonst umdrehen.
     fn d_card_tap(&mut self, fx: f32, fy: f32) {
@@ -1185,7 +1343,8 @@ impl App {
         self.selected = None;
         self.detail_back = false;
         self.revealed.clear();
-        self.update_selection();
+        self.w().set_zoom_open(false);
+        self.rebuild_nav();
         self.refresh_detail();
     }
 
@@ -1243,6 +1402,8 @@ impl App {
 
     fn d_copy(&mut self, i: usize) {
         let Some((label, v)) = self.detail_copy.get(i).cloned() else { return };
+        // Verknüpfter Eintrag (Chip): dorthin springen statt kopieren
+        if let Some(key) = v.strip_prefix(ENTRY_LINK) { self.tile_clicked(key); return; }
         self.copy_value(&label, v);
     }
 
@@ -1284,11 +1445,19 @@ impl App {
     }
 
     fn snack_act(&mut self) {
-        if let Some(SnackAct::Undo(p, uuid)) = self.snack_act.take() {
-            if let Some(vi) = self.vault_index(&p) {
+        match self.snack_act.take() {
+            Some(SnackAct::Undo(p, uuid)) => if let Some(vi) = self.vault_index(&p) {
                 let r = self.vaults[vi].v.restore(&uuid);
                 self.after_change(vi, r);
+            },
+            Some(SnackAct::Expiring(p)) => self.go(Target::Section(p, EXPIRING.into())),
+            Some(SnackAct::TrashFile(p)) => {
+                let ok = import_ui::in_papierkorb(&p);
+                self.w().set_snack(ss(""));
+                self.snack(self.t(if ok { "screenshotTrashed" } else { "screenshotTrashFailed" }), None);
+                return;
             }
+            None => {}
         }
         self.w().set_snack(ss(""));
     }
@@ -1456,9 +1625,10 @@ impl App {
     fn new_entry(&mut self) {
         let Target::Section(p, sid) = self.target.clone() else { return };
         let Some(vi) = self.vault_index(&p) else { return };
-        let def = self.sections(vi).into_iter().find(|s| s.id == sid).map(|s| s.default_type).unwrap_or_else(|| "credit_card".into());
-        let id = if self.vaults[vi].types.iter().any(|t| t.id == def) { def } else { self.vaults[vi].types[0].id.clone() };
-        let work = self.vaults[vi].v.new_entry(&id);
+        let id = self.default_type_for(vi, &sid);
+        let mut work = self.vaults[vi].v.new_entry(&id);
+        if let Some(fu) = sid.strip_prefix(baum_ui::FOLDER_SEC) { work.folder = fu.to_string(); }
+        if let Some(tag) = self.vaults[vi].type_of(&id).new_tag.clone() { if !work.tags.contains(&tag) { work.tags.push(tag); } }
         self.open_editor(vi, work, true);
     }
 
@@ -1471,7 +1641,7 @@ impl App {
         let custom = parse_extra_fields(work.values.get(EXTRA_FIELDS_KEY).map(String::as_str));
         let bm = self.bm_neu(&work, &self.vaults[vi].type_of(&work.type_id), is_new);
         let ed = Ed { vi, is_new, title: work.title.clone(), work, custom, pending: vec![], bank: None, bank_manual: false, bm, dirty: false,
-                      back: false, more: false, revealed: HashSet::new(), rows: vec![], preview_w: 388.0, tpl: vec![] };
+                      back: false, more: false, revealed: HashSet::new(), rows: vec![], preview_w: 388.0, tpl: vec![], from_qr: HashSet::new() };
         self.ed = Some(ed);
         self.ed_folders_init();
         let w = self.w();
@@ -1482,6 +1652,7 @@ impl App {
         self.ed_vorbelegen(false, None);
         self.ed_rebuild(true);
         self.ed_templates();
+        w.set_ed_tag_suggest(smodel(self.ed_tag_suggestions()));
         w.set_ed_open(true);
     }
 
@@ -1510,8 +1681,20 @@ impl App {
         let t = self.ed_type();
         let w = self.w();
         let mut rows: Vec<EdRow> = vec![];
-        for g in FIELD_GROUPS {
-            for f in t.fields.iter().filter(|f| f.group == g && !INTERNAL_KEYS.contains(&f.key.as_str())) { rows.push(EdRow::Field(f.clone(), false)); }
+        // Bezahldienste: nur die Felder des gewählten Anbieters (Pix-Schlüssel nur bei Pix, Name nur bei „Eigener Anbieter“).
+        let anbieter = self.ed.as_ref().unwrap().work.get("Provider").unwrap_or("").to_string();
+        let kennung = provider_fields(&anbieter);
+        let passt = |f: &FieldDef| t.id != "payment_service" || match f.key.as_str() {
+            "Provider Name" => anbieter == "other",
+            k if PROVIDER_ID_FIELDS.contains(&k) => kennung.contains(&k),
+            _ => true,
+        };
+        for g in types::group_order(&t.fields) {
+            for f in t.fields.iter().filter(|f| f.group == g && !INTERNAL_KEYS.contains(&f.key.as_str()) && passt(f)) {
+                let mut f = f.clone();
+                if t.id == "payment_service" && f.key == "Provider" { f.options = self.provider_order(&f.options); }
+                rows.push(EdRow::Field(f, false));
+            }
         }
         // Zahlkarten: Nummer, Bank, Produkt, Kartenname, dann Netz und Art. Sonst der Titel zuerst.
         if t.is_payment_card {
@@ -1525,7 +1708,9 @@ impl App {
         } else {
             rows.insert(0, EdRow::Title);
         }
-        if t.show_as_card { rows.push(EdRow::Design); }
+        // Kategorien (Tags) vor den Notizen, sonst am Ende
+        let notes_at = rows.iter().position(|r| matches!(r, EdRow::Field(f, _) if f.key == "Notes")).unwrap_or(rows.len());
+        rows.insert(notes_at, EdRow::Tags);
         let ed = self.ed.as_ref().unwrap();
         let type_keys: HashSet<&str> = t.fields.iter().map(|f| f.key.as_str()).collect();
         let mut known: HashSet<String> = type_keys.iter().map(|s| s.to_string()).collect();
@@ -1536,6 +1721,7 @@ impl App {
         rows.push(EdRow::Add);
 
         let mut out = vec![];
+        let (gen_off, gen_cols) = types::general_layout(ed.work.get(types::F_LAYOUT));
         let mut last_group = String::new();
         let mut custom_header = false;
         let fokus = self.ed.as_ref().unwrap().bm.fokus;
@@ -1543,19 +1729,30 @@ impl App {
             let mut header = String::new();
             let mut ef = EField { key: ss(""), label: ss(""), kind: ss(""), value: ss(""), options: smodel(vec![]), idx: 0, secret: false, revealed: false,
                                   header: ss(""), error: ss(""), hint: ss(""), custom: false, generator: false,
-                                  note: ss(""), warn: false, choose: ss(""), list: 0, focus: false };
+                                  note: ss(""), warn: false, choose: ss(""), list: 0, focus: false, span: 1, badge: ss(""), reset: false, oncard: -1, kindtext: ss("") };
             match r {
-                EdRow::Title => { ef.kind = ss("_title"); ef.label = ss(self.t(if t.is_payment_card { "cardName" } else { "field_title" })); }
-                EdRow::Design => { ef.kind = ss("_design"); header = self.t("design"); }
-                EdRow::Add => { ef.kind = ss("_add"); if !custom_header { header = self.t("customFields"); } }
+                EdRow::Title => { ef.kind = ss("_title"); ef.label = ss(self.t(if t.is_payment_card { "cardName" } else { "field_title" })); ef.span = if t.is_payment_card { 1 } else { 2 }; }
+                EdRow::Tags => { ef.kind = ss("_tags"); ef.label = ss(self.t("categories")); ef.span = 3; }
+                EdRow::Add => { ef.kind = ss("_add"); ef.span = 3; }
                 EdRow::Field(f, custom) => {
                     if *custom { if !custom_header { header = self.t("customFields"); custom_header = true; } }
-                    else if f.group != last_group { header = self.t(&format!("group_{}", f.group)); last_group = f.group.clone(); }
+                    else if f.group != last_group { last_group = f.group.clone(); }
                     let v = ed.work.get(&f.key).unwrap_or("").to_string();
+                    ef.span = match f.kind.as_str() { "multiline" => 3, "pan" => 2, _ => 1 };
+                    // Allzweckkarte: Tabelle Feldname | Feldtyp | Wert | Auf Karte, eine Zeile je Feld
+                    if t.id == "general_card" && !matches!(f.key.as_str(), "Notes" | "Barcode Value" | "Barcode Format") {
+                        ef.span = 3;
+                        ef.oncard = if gen_off.contains(&f.key) { 0 } else { 1 };
+                        ef.kindtext = ss(self.kind_label(&f.kind, &f.key));
+                    }
+                    let marke = if ed.from_qr.contains(&f.key) && ed.work.get(&f.key).is_some_and(|v| !v.is_empty()) { "badgeFromQr" } else { ed.bm.marke(&ed.work, &f.key) };
+                    if !marke.is_empty() { ef.badge = ss(self.t(marke)); }
+                    ef.reset = ed.bm.herkunft.zurueck(&ed.work, &f.key).is_some();
                     ef.key = ss(&f.key);
                     ef.label = ss(self.field_label(f));
                     ef.custom = *custom;
-                    let kind = match f.kind.as_str() { "select" | "boolean" | "multiline" => f.kind.as_str(), "secret" | "password" => "text", k => k };
+                    let kind = match f.kind.as_str() { "select" | "boolean" | "multiline" => f.kind.as_str(), "secret" | "password" | "username" | "bic" | "select_free" => "text", "link" => "url", k => k };
+                    if f.kind == "select_free" && !f.options.is_empty() { ef.list = 2; }
                     ef.kind = ss(kind);
                     ef.secret = f.protected || f.kind == "secret" || f.kind == "password";
                     ef.revealed = ed.revealed.contains(&f.key);
@@ -1596,6 +1793,12 @@ impl App {
                     ef.warn = z.warn;
                     ef.choose = ss(z.choose);
                     ef.list = z.list;
+                    if t.id == "payment_service" && f.key == "Provider" { ef.list = 2; }
+                    // Ausweise: „Land/Vorlage“ aus den Ländern mit eigener Vorlage, freie Eingabe bleibt möglich
+                    if doks::is_special(&t.id) && f.key == "Issuing State" { ef.list = 2; ef.label = ss(self.t("countryTemplate")); }
+                    if (t.id == "wifi" && f.key == "SSID") || (t.id == "payment_service" && f.key == "Receive QR") {
+                        ef.choose = ss(self.t("qrFromImage"));
+                    }
                 }
             }
             ef.header = ss(header);
@@ -1604,6 +1807,35 @@ impl App {
         let ed = self.ed.as_mut().unwrap();
         ed.rows = rows;
         ed.bm.fokus = false;
+        let _ed = ();
+        // Zeilen der dichten Form: bis zu drei Spalten, breite Felder belegen 2 oder 3.
+        let mut lines: Vec<EdLine> = vec![];
+        let (mut cur, mut used, mut head) = (vec![], 0, String::new());
+        for (i, r) in out.iter().enumerate() {
+            let span = r.span.clamp(1, 3);
+            if (used + span > 3 || !r.header.is_empty()) && !cur.is_empty() {
+                lines.push(EdLine { header: ss(std::mem::take(&mut head)), cells: model(std::mem::take(&mut cur)), spans: model(vec![]) });
+                used = 0;
+            }
+            if !r.header.is_empty() { head = r.header.to_string(); }
+            cur.push(i as i32);
+            used += span;
+        }
+        if !cur.is_empty() { lines.push(EdLine { header: ss(head), cells: model(cur), spans: model(vec![]) }); }
+        for l in &mut lines {
+            let sp: Vec<i32> = l.cells.iter().map(|i| out[i as usize].span.clamp(1, 3)).collect();
+            l.spans = model(sp);
+        }
+        let lines_changed = w.get_ed_lines().row_count() != lines.len() || w.get_ed_fields().row_count() != out.len();
+        if full || lines_changed { w.set_ed_lines(model(lines)); }
+        w.set_ed_tags(smodel(self.ed.as_ref().unwrap().work.tags.clone()));
+        w.set_ed_type_name(ss(self.type_name(&t)));
+        let erkannt = if t.is_payment_card && !self.ed_erkannt().is_empty() {
+            let ed = self.ed.as_ref().unwrap();
+            let was: Vec<&str> = ["Issuer", "Product"].iter().filter_map(|k| ed.work.get(k)).filter(|v| !v.trim().is_empty()).collect();
+            if was.is_empty() { String::new() } else { self.tf("recognizedFrom", &[("what", &was.join(" · "))]) }
+        } else { String::new() };
+        w.set_ed_recognized(ss(erkannt));
         let ed = self.ed.as_ref().unwrap();
         if full {
             w.set_ed_fields(model(out));
@@ -1616,7 +1848,7 @@ impl App {
                     let gefuellt = matches!(&ed.rows[i], EdRow::Field(f, _) if neu.contains(&f.key));
                     // Den gerade getippten Text nicht überschreiben: nur Zusatzangaben vergleichen.
                     if old.error != r.error || old.hint != r.hint || old.idx != r.idx || old.revealed != r.revealed || old.label != r.label || old.kind != r.kind
-                        || old.note != r.note || old.warn != r.warn || old.choose != r.choose || old.list != r.list || gefuellt
+                        || old.note != r.note || old.warn != r.warn || old.choose != r.choose || old.list != r.list || old.badge != r.badge || old.reset != r.reset || gefuellt
                         || (old.kind == "select" && old.value != r.value) {
                         let mut n = r;
                         if n.kind != "select" && n.kind != "boolean" && !gefuellt { n.value = old.value.clone(); }
@@ -1626,11 +1858,20 @@ impl App {
             }
         }
         // Kopfzeilen
-        let names: Vec<String> = self.vaults[self.ed.as_ref().unwrap().vi].types.iter().map(|t| self.type_name(t)).collect();
-        let tidx = self.vaults[self.ed.as_ref().unwrap().vi].types.iter().position(|x| x.id == t.id).map(|i| i as i32).unwrap_or(-1);
+        // Ein Kartentyp „Bankkarte“: Kredit oder Debit steht im Feld Kartenart; alte Debitkarten bleiben lesbar.
+        let types = &self.vaults[self.ed.as_ref().unwrap().vi].types;
+        let map: Vec<usize> = (0..types.len()).filter(|&i| types[i].id != "debit_card" || types[i].id == t.id).collect();
+        let names: Vec<String> = map.iter().map(|&i| self.type_name(&types[i])).collect();
+        let tidx = map.iter().position(|&i| types[i].id == t.id).map(|i| i as i32).unwrap_or(-1);
+        self.ed_type_map = map;
         w.set_ed_types(smodel(names));
         w.set_ed_type_index(tidx);
         w.set_ed_show_card(t.show_as_card);
+        w.set_ed_is_general(t.id == "general_card");
+        w.set_ed_gen_cols(gen_cols as i32);
+        if t.id == "general_card" { self.ed_gen_state(); }
+        w.set_ed_is_doc(matches!(t.id.as_str(), "identity_card" | "passport" | "visa"));
+        w.set_ed_can_save_type(t.id == "general_card" || !self.ed.as_ref().unwrap().custom.is_empty());
         w.set_ed_title_hint(ss(self.auto_title()));
         w.set_ed_type_line(ss(format!("{} · {}", self.type_name(&t), self.vaults[self.ed.as_ref().unwrap().vi].v.name())));
         let ed = self.ed.as_ref().unwrap();
@@ -1647,6 +1888,7 @@ impl App {
     fn ed_face(&self, masked: bool) -> Face { let ed = self.ed.as_ref().unwrap(); Self::face_of(&ed.work, &self.ed_type(), masked) }
 
     fn ed_preview(&mut self) {
+        self.ed_mrz();
         let Some(ed) = self.ed.as_ref() else { return };
         if !self.ed_type().show_as_card { return; }
         let px = (ed.preview_w * self.scale()).round() as f64;
@@ -1665,6 +1907,29 @@ impl App {
         let w = self.w();
         w.set_ed_portrait(d.side_orientation(ed.back) == Orientation::Portrait);
         w.set_ed_preview(img);
+    }
+
+    /// Ausweise und Pässe: MRZ beim Tippen mitrechnen und mit grün markierten Prüfziffern zeigen.
+    fn ed_mrz(&mut self) {
+        let Some(ed) = self.ed.as_ref() else { return };
+        let t = self.ed_type();
+        let kind = doks::doc_kind(&t.id, ed.work.get("Document Type"));
+        let lines = match kind {
+            Some(k) => { let get = |key: &str| ed.work.get(key).map(String::from); doks::mrz_lines(k, &doks::Values { get: &get }) }
+            None => vec![],
+        };
+        let w = self.w();
+        if lines.is_empty() { w.set_ed_mrz_show(false); return; }
+        let dark = w.global::<Th>().get_dark();
+        let svg = doks::mrz_strip_svg(&lines, if dark { "#7ee2a8" } else { "#0b7a3b" }, if dark { "#e6eceb" } else { "#1a1c1c" });
+        let cols = lines.iter().map(|l| l.chars().count()).max().unwrap_or(30) as f64;
+        let px = ((cols * 6.0 + 8.0) * 2.0 * self.scale() as f64).round() as u32;
+        let hgt = (((lines.len() as f64) * 11.0 + 6.0) * 2.0 * self.scale() as f64).round() as u32;
+        if let Some(img) = card::rasterize(&svg, px, hgt).map(slint::Image::from_rgba8_premultiplied) {
+            w.set_ed_mrz(img);
+            w.set_ed_mrz_ratio((hgt as f32) / (px as f32));
+            w.set_ed_mrz_show(true);
+        }
     }
 
     /// Vorlagen im Editor: Vorschläge zur Bank bzw. Grundmuster, mit „Weitere“ alle Banken.
@@ -1726,6 +1991,134 @@ impl App {
         match self.ed.as_ref()?.rows.get(i)? { EdRow::Field(f, _) => Some(f.clone()), _ => None }
     }
 
+    /// „↺“: den überschriebenen automatischen Wert wiederherstellen.
+    fn ed_field_reset(&mut self, i: usize) {
+        let Some(f) = self.ed_field_def(i) else { return };
+        let ed = self.ed.as_mut().unwrap();
+        let Some(v) = ed.bm.herkunft.zurueck(&ed.work, &f.key).map(String::from) else { return };
+        ed.bm.herkunft.schreiben(&mut ed.work, &f.key, &v);
+        ed.dirty = true;
+        if matches!(f.key.as_str(), "Card Number" | "Issuer" | "Product") { self.ed_vorbelegen(true, Some(&f.key)); }
+        self.ed_rebuild(true);
+        self.ed_preview();
+    }
+
+    /// Allzweckkarte: Haken „Auf Karte“ je Feld.
+    fn ed_oncard(&mut self, i: usize, on: bool) {
+        let Some(key) = self.w().get_ed_fields().row_data(i).map(|f| f.key.to_string()) else { return };
+        let Some(ed) = self.ed.as_mut() else { return };
+        let (mut off, cols) = types::general_layout(ed.work.get(types::F_LAYOUT));
+        off.retain(|k| *k != key);
+        if !on { off.push(key); }
+        ed.work.set(types::F_LAYOUT, &types::general_layout_json(&off, cols));
+        ed.dirty = true;
+        self.ed_rebuild(false);
+        self.ed_preview();
+    }
+
+    /// Block GESTALTUNG der Allzweckkarte: Farbe, Verlauf, Spalten, Logo/Bild.
+    fn ed_gen(&mut self, act: &str, val: i32) {
+        let Some(ed) = self.ed.as_mut() else { return };
+        match act {
+            "cols" => {
+                let (off, _) = types::general_layout(ed.work.get(types::F_LAYOUT));
+                ed.work.set(types::F_LAYOUT, &types::general_layout_json(&off, val.clamp(0, 2) as u8));
+                ed.dirty = true;
+                self.ed_rebuild(false);
+                self.ed_preview();
+            }
+            "color" | "gradient" => {
+                let mut d = self.ed_design();
+                let c = if act == "color" { GEN_COLORS.get(val as usize).copied().unwrap_or(GEN_COLORS[0]) } else { d.base.colors.first().copied().unwrap_or(GEN_COLORS[0]) };
+                let verlauf = if act == "gradient" { val != 0 } else { d.base.colors.len() > 1 };
+                d.base = design::Gradient { colors: if verlauf { vec![c, shade(c, 0.72)] } else { vec![c] }, angle: 135.0 };
+                d.text_color = if luminance(c) > 0.55 { 0xFF1A1C1C } else { 0xFFFFFFFF };
+                self.ed_set_design(d);
+                self.ed_gen_state();
+                self.ed_preview();
+            }
+            "logo" => {
+                let Some(p) = rfd::FileDialog::new().set_title(self.t("chooseImage")).add_filter(self.t("wlImages"), &["png", "jpg", "jpeg", "svg", "webp"]).pick_file() else { return };
+                let Ok(bytes) = std::fs::read(&p) else { return };
+                let ext = p.extension().map(|x| x.to_string_lossy().to_lowercase()).unwrap_or_else(|| "png".into());
+                let name = format!("logo.{ext}");
+                let ed = self.ed.as_mut().unwrap();
+                ed.pending.retain(|(n, _)| !n.starts_with("logo."));
+                ed.pending.push((name.clone(), bytes));
+                let mut d = self.ed_design();
+                d.bank_logo_ref = Some(format!("attachment:{name}"));
+                self.ed_set_design(d);
+                self.ed_gen_state();
+                self.ed_preview();
+            }
+            "logo-clear" => {
+                let mut d = self.ed_design();
+                d.bank_logo_ref = None;
+                self.ed_set_design(d);
+                self.ed_gen_state();
+                self.ed_preview();
+            }
+            _ => {}
+        }
+    }
+
+    fn ed_gen_state(&self) {
+        let d = self.ed_design();
+        let c = d.base.colors.first().copied().unwrap_or(0) | 0xFF000000;
+        let w = self.w();
+        w.set_ed_gen_color(GEN_COLORS.iter().position(|x| *x == c).map(|i| i as i32).unwrap_or(-1));
+        w.set_ed_gen_gradient(d.base.colors.len() > 1);
+        w.set_ed_gen_logo(d.bank_logo_ref.as_deref().is_some_and(|r| r.starts_with("attachment:")));
+    }
+
+    /// Allzweckkarte: Felder und Gestaltung des Eintrags als neuen Kartentyp speichern.
+    fn ed_save_as_type(&mut self) {
+        let Some(ed) = self.ed.as_ref() else { return };
+        let t = self.ed_type();
+        let mut fields = t.fields.clone();
+        for f in &ed.custom { if !fields.iter().any(|x| x.key == f.key) { let mut f = f.clone(); f.show_on_card = true; fields.push(f); } }
+        if t.id == "general_card" {
+            let (off, _) = types::general_layout(ed.work.get(types::F_LAYOUT));
+            for f in fields.iter_mut() { if off.contains(&f.key) { f.show_on_card = false; } }
+        }
+        let title = self.w().get_ed_entry_title().trim().to_string();
+        let name = if title.is_empty() { self.tf("copyOf", &[("name", &self.type_name(&t))]) } else { title };
+        let design = ed.work.design.as_ref().map(|d| d.id.clone()).or(t.default_design_id.clone());
+        let groups = types::group_order(&fields);
+        self.te = Some(Te { vi: ed.vi, id: None, readonly: false, name, icon: t.icon.clone(), show_card: true, payment: t.is_payment_card, default_design: design,
+                            fields, new_tag: t.new_tag.clone().unwrap_or_default(), warn: t.warn_days, groups, from_ed: true });
+        self.te_open_dialog(self.t("newType"));
+        self.w().set_te_template_index(0);
+    }
+
+    fn ed_tag_add(&mut self, tag: String) {
+        let tag = tag.trim().trim_start_matches('#').to_string();
+        let Some(ed) = self.ed.as_mut() else { return };
+        if tag.is_empty() || ed.work.tags.iter().any(|t| t.eq_ignore_ascii_case(&tag)) { return; }
+        ed.work.tags.push(tag);
+        ed.dirty = true;
+        let tags = ed.work.tags.clone();
+        self.w().set_ed_tags(smodel(tags));
+    }
+
+    fn ed_tag_remove(&mut self, i: usize) {
+        let Some(ed) = self.ed.as_mut() else { return };
+        if i < ed.work.tags.len() { ed.work.tags.remove(i); ed.dirty = true; }
+        let tags = ed.work.tags.clone();
+        self.w().set_ed_tags(smodel(tags));
+    }
+
+    /// Vorschläge für „+ Tag“: alle Tags des Tresors und die Tags der Kategorien.
+    fn ed_tag_suggestions(&self) -> Vec<String> {
+        let Some(ed) = self.ed.as_ref() else { return vec![] };
+        let mut all: Vec<String> = self.categories(ed.vi).into_iter().map(|c| c.tag).filter(|t| !t.is_empty()).collect();
+        for e in &self.vaults[ed.vi].live { all.extend(e.tags.iter().cloned()); }
+        all.sort_by_key(|t| t.to_lowercase());
+        all.dedup_by(|a, b| a.eq_ignore_ascii_case(b));
+        all.retain(|t| !ed.work.tags.iter().any(|x| x.eq_ignore_ascii_case(t)));
+        all
+    }
+
     fn ed_field_edited(&mut self, i: usize, text: String) {
         let Some(f) = self.ed_field_def(i) else { return };
         let ed = self.ed.as_mut().unwrap();
@@ -1764,6 +2157,18 @@ impl App {
         self.ed_rebuild(false);
     }
 
+    /// Datumsfeld verlassen: 12081984 bzw. 120884 → 12.08.1984.
+    fn ed_field_left(&mut self, i: usize) {
+        let Some(f) = self.ed_field_def(i) else { return };
+        let Some(ed) = self.ed.as_mut() else { return };
+        let Some(n) = ed.work.get(&f.key).and_then(|v| normalize_date(v, &f.key)) else { return };
+        if ed.work.get(&f.key) == Some(n.as_str()) { return; }
+        ed.work.set(&f.key, &n);
+        ed.dirty = true;
+        self.ed_rebuild(false);
+        self.ed_preview();
+    }
+
     fn ed_reveal(&mut self, i: usize) {
         let Some(f) = self.ed_field_def(i) else { return };
         let ed = self.ed.as_mut().unwrap();
@@ -1773,6 +2178,7 @@ impl App {
 
     fn ed_type_changed(&mut self, idx: usize) {
         let vi = self.ed.as_ref().unwrap().vi;
+        let idx = self.ed_type_map.get(idx).copied().unwrap_or(idx);
         let Some(t) = self.vaults[vi].types.get(idx).cloned() else { return };
         let ed = self.ed.as_mut().unwrap();
         if t.id == ed.work.type_id { return; }
@@ -1828,6 +2234,22 @@ impl App {
         self.ed_set_design(d);
     }
 
+    /// Ausweise: Passbild („foto…“) oder Foto der Datenseite („datenseite…“) als verschlüsselter Anhang.
+    fn ed_doc_photo(&mut self, kind: &str) {
+        let title = self.t(if kind == "page" { "docPagePhoto" } else { "docPortrait" });
+        let Some(p) = rfd::FileDialog::new().set_title(title).add_filter(self.t("wlImages"), &["png", "jpg", "jpeg"]).pick_file() else { return };
+        let Ok(bytes) = std::fs::read(&p) else { return };
+        let ext = p.extension().map(|x| x.to_string_lossy().to_lowercase()).unwrap_or_else(|| "jpg".into());
+        let prefix = if kind == "page" { "datenseite" } else { "foto" };
+        let name = format!("{prefix}.{ext}");
+        let Some(ed) = self.ed.as_mut() else { return };
+        ed.pending.retain(|(n, _)| !n.to_lowercase().starts_with(prefix));
+        ed.pending.push((name.clone(), bytes));
+        ed.dirty = true;
+        self.ed_preview();
+        self.snack(self.tf("imageAttached", &[("name", &name)]), None);
+    }
+
     fn ed_custom_image(&mut self) {
         let Some(p) = rfd::FileDialog::new().set_title(self.t("chooseImage")).add_filter("Bilder", &["png", "jpg", "jpeg", "webp", "gif", "svg"]).pick_file() else { return };
         let Ok(bytes) = std::fs::read(&p) else { return };
@@ -1876,7 +2298,12 @@ impl App {
                 let mut f = FieldDef::custom(&name, kind);
                 f.custom_label = Some(name.clone());
                 f.protected = w.get_input_protected() || kind == "secret" || kind == "password";
-                f.group = if matches!(act, InputAct::TypeField) { FIELD_GROUPS[w.get_input_group().clamp(0, 8) as usize].to_string() } else { "other".into() };
+                f.group = if matches!(act, InputAct::TypeField) {
+                    let te = self.te.as_ref().unwrap();
+                    let mut g = te.groups.clone();
+                    for x in types::group_order(&te.fields) { if !g.contains(&x) { g.push(x); } }
+                    g.get(w.get_input_group().max(0) as usize).cloned().unwrap_or_else(|| "other".into())
+                } else { "other".into() };
                 w.set_input_open(false);
                 if matches!(act, InputAct::EditorField) {
                     let ed = self.ed.as_mut().unwrap();
@@ -2188,11 +2615,13 @@ impl App {
         let t = self.vaults[vi].type_of(id);
         let te = if copy {
             Te { vi, id: None, readonly: false, name: self.tf("copyOf", &[("name", &self.type_name(&t))]), icon: t.icon.clone(), show_card: t.show_as_card,
-                 payment: t.is_payment_card, default_design: t.default_design_id.clone(), fields: t.fields.clone() }
+                 payment: t.is_payment_card, default_design: t.default_design_id.clone(), fields: t.fields.clone(),
+                 new_tag: t.new_tag.clone().unwrap_or_default(), warn: t.warn_days, groups: types::group_order(&t.fields), from_ed: false }
         } else {
             // Auch eingebaute Typen sind bearbeitbar: gespeichert wird eine überlagernde Fassung im Tresor.
             Te { vi, id: Some(t.id.clone()), readonly: false, name: self.type_name(&t), icon: t.icon.clone(), show_card: t.show_as_card,
-                 payment: t.is_payment_card, default_design: t.default_design_id.clone(), fields: t.fields.clone() }
+                 payment: t.is_payment_card, default_design: t.default_design_id.clone(), fields: t.fields.clone(),
+                 new_tag: t.new_tag.clone().unwrap_or_default(), warn: t.warn_days, groups: types::group_order(&t.fields), from_ed: false }
         };
         let title = if te.readonly { self.type_name(&t) } else if te.id.is_some() { self.t("editType") } else { self.t("newType") };
         // Vorlage wie in Flutter: beim Kopieren der Ausgangstyp, sonst „Keine“ (Index 0).
@@ -2204,7 +2633,8 @@ impl App {
 
     fn type_new(&mut self) {
         let vi = self.types_vault.min(self.vaults.len() - 1);
-        self.te = Some(Te { vi, id: None, readonly: false, name: String::new(), icon: "credit_card".into(), show_card: true, payment: false, default_design: None, fields: vec![] });
+        self.te = Some(Te { vi, id: None, readonly: false, name: String::new(), icon: "credit_card".into(), show_card: true, payment: false, default_design: None, fields: vec![],
+                            new_tag: String::new(), warn: None, groups: vec!["card".into(), "other".into()], from_ed: false });
         self.te_open_dialog(self.t("newType"));
         self.w().set_te_template_index(0);
     }
@@ -2216,6 +2646,7 @@ impl App {
         let vi = self.te.as_ref().unwrap().vi;
         w.set_te_templates(smodel(std::iter::once(self.t("none")).chain(self.vaults[vi].types.iter().map(|t| self.type_name(t))).collect()));
         w.set_te_icons(smodel(TYPE_ICONS.iter().map(|n| self.t_or(&format!("icon_{n}"), n)).collect()));
+        w.set_te_kinds(model(self.te_kinds_model()));
         self.te_refresh();
         w.set_te_open(true);
     }
@@ -2232,9 +2663,31 @@ impl App {
         let overridden = builtin && te.id.as_deref().is_some_and(|id| self.vaults[te.vi].v.has_type_override(id));
         w.set_te_can_delete(te.id.is_some() && !te.readonly && (!builtin || overridden));
         w.set_te_delete_label(ss(if builtin { self.t("typeReset") } else { self.t("deleteType") }));
-        let rows: Vec<TField> = te.fields.iter().map(|f| TField { label: ss(self.field_label(f)),
-            sub: ss(format!("{} · {}{}", self.t(&format!("fieldKind_{}", f.kind)), self.t(&format!("group_{}", f.group)), if f.protected { " · 🔒" } else { "" })) }).collect();
-        w.set_te_fields(model(rows));
+        // Tabelle: Gruppenzeile, dann ihre Felder in der Reihenfolge des Typs.
+        let mut rows: Vec<TRow> = vec![];
+        let mut groups = te.groups.clone();
+        for g in types::group_order(&te.fields) { if !groups.contains(&g) { groups.push(g); } }
+        for g in &groups {
+            rows.push(TRow { group: true, fi: -1, label: ss(self.group_label(g)), kind: -1, kind_label: ss(""), on_card: false, copy: false, secret: false,
+                             custom: !i18n::has(&format!("group_{g}")) });
+            for (fi, f) in te.fields.iter().enumerate().filter(|(_, f)| f.group == *g) {
+                let k = types::KIND_MENU.iter().position(|(_, k)| *k == f.kind).map(|p| p as i32).unwrap_or(-1);
+                rows.push(TRow { group: false, fi: fi as i32, label: ss(self.field_label(f)), kind: k, kind_label: ss(self.kind_label(&f.kind, &f.key)),
+                                 on_card: f.show_on_card, copy: f.copy_below(), secret: f.protected, custom: false });
+            }
+        }
+        w.set_te_rows(model(rows));
+        w.set_te_tag(ss(&te.new_tag));
+        // Vorwarnzeit: „wie Einstellung (…)“ oder eigene
+        let probe = te.id.as_deref().map(|id| self.vaults[te.vi].type_of(id)).unwrap_or_else(|| CardType::from_json(&serde_json::json!({"id": "x"})).unwrap());
+        let wk = Self::warn_kind(&probe, None);
+        let label = |d: i64| if d > 56 { self.tf("warnMonths", &[("n", &((d + 15) / 30).to_string())]) } else { self.tf("warnWeeks", &[("n", &(d / 7).to_string())]) };
+        let mut items = vec![self.tf("warnAsSetting", &[("kind", &self.t(WARN_KIND_KEYS[wk])), ("time", &label(self.st.warn_days[wk]))])];
+        items.extend(WARN_DAYS.iter().map(|d| label(*d)));
+        w.set_te_warn_items(smodel(items));
+        w.set_te_warn(te.warn.and_then(|d| WARN_DAYS.iter().position(|x| *x == d)).map(|p| p as i32 + 1).unwrap_or(0));
+        let used = te.id.as_deref().map(|id| self.vaults[te.vi].live.iter().filter(|e| !e.in_trash && e.type_id == id).count()).unwrap_or(0);
+        w.set_te_info(ss(self.tf("typeAppliesTo", &[("n", &used.to_string()), ("type", &te.name)])));
     }
 
     fn te_template(&mut self, i: usize) {
@@ -2246,6 +2699,190 @@ impl App {
         te.payment = src.is_payment_card;
         te.default_design = src.default_design_id.clone();
         te.fields = src.fields.clone();
+        te.groups = types::group_order(&te.fields);
+        self.te_refresh();
+    }
+
+    /// Bezahldienste nach Standort: zuerst die Dienste des Landes, dann was überall genutzt wird
+    /// (PayPal, Wise, Revolut), dann die Region, dann der Rest, „Eigener Anbieter“ zuletzt.
+    fn provider_order(&self, opts: &[String]) -> Vec<String> {
+        let land = self.land().unwrap_or_default().to_uppercase();
+        let sprache = i18n::LANGS.get(self.lang).copied().unwrap_or("de");
+        let land_eigen: &[&str] = match land.as_str() {
+            "PE" => &["yape", "plin", "bim", "tunki"], "BR" => &["pix", "mercadopago"], "CO" => &["nequi", "daviplata"], "MX" => &["codi", "mercadopago"],
+            "AR" | "CL" | "UY" => &["mercadopago"], "ES" => &["bizum"], "PT" => &["mbway"], "CH" => &["twint"], "SE" => &["swish"],
+            "NO" | "DK" | "FI" => &["vipps"], "DE" | "FR" | "BE" | "NL" | "LU" | "AT" => &["wero"], "US" => &["zelle", "venmo", "cashapp"],
+            "IN" => &["upi"], "CN" => &["alipay", "wechatpay"], _ => if sprache == "es" { &["bizum", "mercadopago"] } else { &[] },
+        };
+        let allgemein = ["paypal", "wise", "revolut"];
+        let region: &[&str] = match land.as_str() {
+            "PE" | "BR" | "CO" | "MX" | "AR" | "CL" | "UY" | "EC" | "BO" => &["yape", "plin", "bim", "tunki", "pix", "mercadopago", "nequi", "daviplata", "codi"],
+            "US" | "CA" => &["zelle", "venmo", "cashapp"],
+            "IN" | "CN" => &["upi", "alipay", "wechatpay"],
+            _ => &["wero", "bizum", "mbway", "twint", "swish", "vipps"],
+        };
+        let mut out: Vec<String> = vec![];
+        for id in land_eigen.iter().chain(allgemein.iter()).chain(region.iter()) {
+            if opts.iter().any(|o| o == id) && !out.iter().any(|o| o == id) { out.push(id.to_string()); }
+        }
+        for o in opts { if o != "other" && !out.contains(o) { out.push(o.clone()); } }
+        if opts.iter().any(|o| o == "other") { out.push("other".into()); }
+        out
+    }
+
+    /// Dialog „Anbieter wählen“: drei Spalten nach Regionen (eigene Region zuerst), rechts die Felder des Anbieters.
+    fn pv_open(&mut self) {
+        let Some(ed) = self.ed.as_ref() else { return };
+        let cur = ed.work.get("Provider").unwrap_or("").to_string();
+        let land = self.land().unwrap_or_default().to_uppercase();
+        let opts: Vec<String> = doks::PAYMENT_PROVIDERS.iter().map(|p| p.0.to_string()).collect();
+        let order = self.provider_order(&opts);
+        // Regionen: die mit dem ersten Dienst der Reihenfolge zuerst
+        let mut regions: Vec<(&str, &[&str])> = PROVIDER_REGIONS.to_vec();
+        regions.sort_by_key(|(_, ids)| ids.iter().filter_map(|id| order.iter().position(|o| o == id)).min().unwrap_or(99));
+        let item = |id: &str| {
+            let p = doks::provider(id);
+            PvItem { id: ss(id), name: ss(p.map(|p| p.1).unwrap_or(id)), color: slint::Color::from_rgb_u8(((p.map_or(0x777777, |p| p.2) >> 16) & 0xff) as u8, ((p.map_or(0x777777, |p| p.2) >> 8) & 0xff) as u8, (p.map_or(0x777777, |p| p.2) & 0xff) as u8) }
+        };
+        // Spalte 1: Allgemein genutzte und die des Landes, dann die Regionen auf drei Spalten verteilt
+        let mut cols: Vec<PvCol> = vec![];
+        let top: Vec<PvItem> = order.iter().take(if land.is_empty() { 3 } else { 5 }).filter(|id| *id != "other").map(|id| item(id)).collect();
+        cols.push(PvCol { title: ss(self.t("providersCommon")), items: model(top) });
+        for (k, ids) in regions {
+            let mut ids: Vec<&str> = ids.to_vec();
+            ids.sort_by_key(|id| order.iter().position(|o| o == id).unwrap_or(99));
+            cols.push(PvCol { title: ss(self.t(k)), items: model(ids.into_iter().map(item).collect()) });
+        }
+        cols.push(PvCol { title: ss(self.t("providerOwn")), items: model(vec![PvItem { id: ss("other"), name: ss(self.t("provider_other")), color: slint::Color::from_rgb_u8(0x77, 0x77, 0x77) }]) });
+        // auf drei Spalten verteilen, Gruppen bleiben ganz
+        let total: usize = cols.iter().map(|c| c.items.row_count() + 2).sum();
+        let mut columns: Vec<Vec<PvCol>> = vec![vec![], vec![], vec![]];
+        let (mut ci, mut acc) = (0usize, 0usize);
+        for c in cols {
+            let n = c.items.row_count() + 2;
+            if ci < 2 && acc > 0 && acc + n / 2 > (total * (ci + 1)) / 3 { ci += 1; }
+            acc += n;
+            columns[ci].push(c);
+        }
+        let w = self.w();
+        w.set_pv_cols(model(columns.into_iter().map(|g| PvColumn { groups: model(g) }).collect()));
+        self.pv_pick(if cur.is_empty() { order.first().cloned().unwrap_or_default() } else { cur });
+        w.set_pv_open(true);
+    }
+
+    fn pv_pick(&mut self, id: String) {
+        let t = self.ed.as_ref().map(|_| self.ed_type());
+        let w = self.w();
+        let name = doks::provider(&id).map(|p| p.1.to_string()).unwrap_or_else(|| self.t("provider_other"));
+        let mut felder: Vec<String> = vec![];
+        if let Some(t) = t {
+            for k in provider_fields(&id).iter().chain(["Account Holder", "Receive QR"].iter()) {
+                if let Some(f) = t.field(k) { felder.push(self.field_label(f)); }
+            }
+        }
+        w.set_pv_sel(ss(&id));
+        w.set_pv_sel_name(ss(name));
+        w.set_pv_fields(smodel(felder));
+    }
+
+    fn pv_ok(&mut self, qr: bool) {
+        let id = self.w().get_pv_sel().to_string();
+        self.w().set_pv_open(false);
+        let Some(ed) = self.ed.as_mut() else { return };
+        ed.work.set("Provider", &id);
+        ed.dirty = true;
+        self.ed_von_hand("Provider", &id);
+        self.ed_rebuild(true);
+        self.ed_preview();
+        if qr { self.ed_qr_bild("Receive QR"); }
+    }
+
+    /// Bezeichnung eines Feldtyps; KeePass-Standardfelder heißen nach ihrer Rolle.
+    fn kind_label(&self, kind: &str, key: &str) -> String {
+        match (kind, key) {
+            (_, "UserName") => self.t("fieldKind_username"),
+            (_, "URL") => self.t("fieldKind_url"),
+            _ => self.t_or(&format!("fieldKind_{kind}"), kind),
+        }
+    }
+
+    fn te_kinds_model(&self) -> Vec<KindItem> {
+        let mut last = "";
+        types::KIND_MENU.iter().map(|(g, k)| {
+            let head = if *g != last { last = g; self.t(&format!("kindGroup_{g}")) } else { String::new() };
+            KindItem { head: ss(head), label: ss(self.t(&format!("fieldKind_{k}"))), desc: ss(self.t_or(&format!("kindDesc_{k}"), "")) }
+        }).collect()
+    }
+
+    /// Zeile der Typtabelle (Gruppe oder Feld) umbenannt.
+    fn te_label(&mut self, row: usize, text: String) {
+        let text = text.trim().to_string();
+        if text.is_empty() { return; }
+        let Some(r) = self.w().get_te_rows().row_data(row) else { return };
+        let gl: Vec<String> = { let te = self.te.as_ref().unwrap(); te.groups.clone() };
+        let Some(te) = self.te.as_mut() else { return };
+        if r.group {
+            // Gruppe: den wievielten Gruppenkopf trifft die Zeile?
+            let gi = (0..row).filter(|i| self.w().get_te_rows().row_data(*i).is_some_and(|x| x.group)).count();
+            let Some(old) = gl.get(gi).cloned() else { return };
+            let te = self.te.as_mut().unwrap();
+            for f in te.fields.iter_mut().filter(|f| f.group == old) { f.group = text.clone(); }
+            if let Some(g) = te.groups.iter_mut().find(|g| **g == old) { *g = text; }
+        } else if let Some(f) = te.fields.get_mut(r.fi as usize) {
+            f.custom_label = Some(text);
+            f.label_key = None;
+        }
+        self.te_refresh();
+    }
+
+    fn te_kind(&mut self, fi: usize, k: usize) {
+        let Some(te) = self.te.as_mut() else { return };
+        let Some((_, kind)) = types::KIND_MENU.get(k) else { return };
+        if let Some(f) = te.fields.get_mut(fi) {
+            f.kind = kind.to_string();
+            if matches!(*kind, "password" | "secret") { f.protected = true; }
+        }
+        self.te_refresh();
+    }
+
+    fn te_flag(&mut self, fi: usize, what: &str, on: bool) {
+        let Some(te) = self.te.as_mut() else { return };
+        if let Some(f) = te.fields.get_mut(fi) {
+            match what { "card" => f.show_on_card = on, "copy" => f.copy = Some(on), "secret" => f.protected = on, _ => {} }
+        }
+        self.te_refresh();
+    }
+
+    /// Feld per Griff von Zeile `from` nach Zeile `to` gezogen; es kommt in die Gruppe darüber.
+    fn te_drop(&mut self, from: usize, to: usize) {
+        let rows: Vec<TRow> = self.w().get_te_rows().iter().collect();
+        if from >= rows.len() || rows[from].group || from == to { return; }
+        let mut order: Vec<TRow> = rows.clone();
+        let r = order.remove(from);
+        let to = to.clamp(1, order.len());
+        order.insert(to, r);
+        let Some(te) = self.te.as_mut() else { return };
+        let mut groups = te.groups.clone();
+        for g in types::group_order(&te.fields) { if !groups.contains(&g) { groups.push(g); } }
+        let mut gi = 0usize;
+        let mut cur = groups.first().cloned().unwrap_or_else(|| "other".into());
+        let mut fields = vec![];
+        for r in &order {
+            if r.group { cur = groups.get(gi).cloned().unwrap_or(cur); gi += 1; continue; }
+            if let Some(mut f) = te.fields.get(r.fi as usize).cloned() { f.group = cur.clone(); fields.push(f); }
+        }
+        te.fields = fields;
+        te.groups = groups;
+        self.te_refresh();
+    }
+
+    fn te_add_group(&mut self) {
+        let base = self.t("newGroup");
+        let Some(te) = self.te.as_mut() else { return };
+        let mut n = 1;
+        let mut name = base.clone();
+        while te.groups.contains(&name) { n += 1; name = format!("{base} {n}"); }
+        te.groups.push(name);
         self.te_refresh();
     }
 
@@ -2262,12 +2899,25 @@ impl App {
             _ => (None, Some(name)),
         };
         let t = CardType { id, name_key, custom_name, icon: te.icon.clone(), built_in: orig.is_some(), is_payment_card: te.payment, show_as_card: te.show_card,
-                           default_design_id: te.default_design.clone(), fields: te.fields.clone() };
+                           default_design_id: te.default_design.clone(), fields: te.fields.clone(),
+                           new_tag: Some(te.new_tag.trim().to_string()).filter(|t| !t.is_empty()), warn_days: te.warn };
         let vi = te.vi;
+        let from_ed = te.from_ed;
+        let new_id = t.id.clone();
         let r = self.vaults[vi].v.save_type(t);
         self.te = None;
         self.w().set_te_open(false);
+        let ok = r.is_ok();
         self.after_change(vi, r);
+        // „Als eigenen Kartentyp speichern“: der Eintrag im Editor bekommt den neuen Typ, seine Zusatzfelder sind jetzt Typfelder.
+        if ok && from_ed && self.ed.is_some() {
+            let ed = self.ed.as_mut().unwrap();
+            ed.work.type_id = new_id;
+            ed.custom.clear();
+            ed.dirty = true;
+            self.ed_rebuild(true);
+            self.ed_preview();
+        }
     }
 
     fn te_delete(&mut self) {
@@ -2312,6 +2962,13 @@ impl App {
         w.set_st_bg_items(smodel(BG_SECS.iter().map(|s| self.duration_label(*s)).collect()));
         w.set_st_warn_items(smodel(WARN_DAYS.iter().map(|d| match *d { d if d > 56 => self.tf("warnMonths", &[("n", &((d + 15) / 30).to_string())]), d => self.tf("warnWeeks", &[("n", &(d / 7).to_string())]) }).collect()));
         w.set_st_warn(model(self.st.warn_days.iter().map(|d| WARN_DAYS.iter().position(|x| x == d).unwrap_or(4) as i32).collect()));
+        w.set_st_discreet_items(smodel(DISCREET_SECS.iter().map(|s| if *s == 0 { self.t("never") } else { self.duration_label(*s) }).collect()));
+        w.set_st_discreet(DISCREET_SECS.iter().position(|x| *x == self.st.discreet_secs).unwrap_or(1) as i32);
+        w.set_mask_zero(self.st.mask_zero);
+        w.set_st_archive_silent(self.st.archive_silent);
+        w.set_st_unlock_notice(self.st.unlock_notice);
+        w.set_st_notify_locked(self.st.notify_locked);
+        w.set_st_notify_names(self.st.notify_names);
         w.set_st_clip_items(smodel(CLIP_SECS.iter().map(|s| if *s == NEVER { self.t("clipForgetOnly") } else { self.duration_label(*s) }).collect()));
         w.set_vault_names(smodel(self.vaults.iter().map(|o| o.v.name()).collect()));
         w.set_hello_available(self.hello_available);
@@ -2331,8 +2988,14 @@ impl App {
             "idle" => self.st.idle_secs = IDLE_SECS[i.min(IDLE_SECS.len() - 1)],
             "bg" => self.st.background_secs = BG_SECS[i.min(BG_SECS.len() - 1)],
             "clip" => self.st.clipboard_secs = CLIP_SECS[i.min(CLIP_SECS.len() - 1)],
-            w if w.starts_with("warn") => { let k: usize = w[4..].parse().unwrap_or(3); self.st.warn_days[k.min(3)] = WARN_DAYS[i.min(WARN_DAYS.len() - 1)]; }
+            w if w.starts_with("warn") => { let k: usize = w[4..].parse().unwrap_or(3); self.st.warn_days[k.min(6)] = WARN_DAYS[i.min(WARN_DAYS.len() - 1)]; }
             "theme" => self.st.theme = i.min(2),
+            "discreet" => self.st.discreet_secs = DISCREET_SECS[i.min(DISCREET_SECS.len() - 1)],
+            "maskzero" => { self.st.mask_zero = i == 1; self.cache.clear(); }
+            "archsilent" => self.st.archive_silent = i == 1,
+            "unlocknote" => self.st.unlock_notice = i == 1,
+            "notifylocked" => self.st.notify_locked = i == 1,
+            "notifynames" => self.st.notify_names = i == 1,
             "icons" => { self.st.list_icons = i < 2; self.st.list_thumbs = i == 0; }
             "iconsize" => { self.st.icons_large = i == 1; }
             "detail" => self.st.detail_compact = i == 0,
@@ -2343,7 +3006,7 @@ impl App {
             _ => {}
         }
         self.st.save();
-        if what == "lang" || what == "text" || what == "iconsize" || what.starts_with("warn") { self.refresh_all(); } else { self.refresh_settings(); }
+        if what == "lang" || what == "text" || what == "iconsize" || what == "maskzero" || what == "archsilent" || what.starts_with("warn") { self.refresh_all(); } else { self.refresh_settings(); }
     }
 
     fn st_choose_backup(&mut self) {
@@ -2447,6 +3110,7 @@ impl App {
         // Leerlauf zählt frühestens ab dem Entsperren, sonst sperrt eine lange Pause davor sofort wieder.
         let idle = idle_secs().min(self.opened_at.elapsed().as_secs());
         if idle >= self.st.idle_secs { self.lock(); return; }
+        self.discreet_tick();
         let hidden = self.w().window().is_minimized() || screen_locked();
         if hidden {
             let since = *self.hidden_since.get_or_insert_with(Instant::now);
@@ -2569,7 +3233,7 @@ fn main() {
         tiles, rows, unlock_path: None, hello_available: false, nv_folder: None, ed: None, de: None, color_target: String::new(), te: None, types_vault: 0, confirm: None,
         input: None, list: None, fo: None, ed_folder_ids: vec![], gen_target: None, pw_vault: 0, snack_act: None, snack_timer: Timer::default(), clip_timer: Timer::default(), clip_value: None, clip_once: false, hidden_since: None, opened_at: Instant::now(),
         sync: Default::default(),
-        im: None, im_vi: 0, fx_export: None,
+        im: None, im_vi: 0, ed_type_map: vec![], cats_vi: 0, fx_export: None,
     };
     let s = Rc::new(RefCell::new(app));
     APP.with(|a| *a.borrow_mut() = Some(Rc::downgrade(&s)));
@@ -2615,6 +3279,38 @@ fn main() {
     on!(on_clip_forget, | | |a: &mut App| a.clip_forget());
     on!(on_open_help, | | |a: &mut App| a.go(Target::Help));
     on!(on_d_close, | | |a: &mut App| a.d_close());
+    on!(on_d_zoom, | | |a: &mut App| a.zoom_open());
+    on!(on_ed_oncard, |i, on| |a: &mut App| a.ed_oncard(i as usize, on));
+    on!(on_ed_gen, |act, v| |a: &mut App| a.ed_gen(&act, v));
+    on!(on_ed_doc_photo, |k| |a: &mut App| a.ed_doc_photo(&k));
+    on!(on_pv_pick, |id| |a: &mut App| a.pv_pick(id.to_string()));
+    on!(on_pv_ok, |qr| |a: &mut App| a.pv_ok(qr));
+    on!(on_d_act, |k| |a: &mut App| a.d_act(&k));
+    on!(on_ed_save_as_type, | | |a: &mut App| a.ed_save_as_type());
+    on!(on_ed_field_reset, |i| |a: &mut App| a.ed_field_reset(i.max(0) as usize));
+    on!(on_ed_tag_add, |t| |a: &mut App| { a.ed_tag_add(t.to_string()); let s = a.ed_tag_suggestions(); a.w().set_ed_tag_suggest(smodel(s)); });
+    on!(on_ed_tag_remove, |i| |a: &mut App| { a.ed_tag_remove(i.max(0) as usize); let s = a.ed_tag_suggestions(); a.w().set_ed_tag_suggest(smodel(s)); });
+    on!(on_ed_open_type, | | |a: &mut App| {
+        if a.ed.is_none() { return; }
+        let dirty = a.ed.as_ref().is_some_and(|e| e.dirty);
+        if dirty { a.snack(a.t("saveFirst"), None); return; }
+        let id = a.ed_type().id.clone();
+        a.close_editor();
+        a.go(Target::Types);
+        a.type_open(&id, false);
+    });
+    on!(on_cats_act, |k, i| |a: &mut App| a.cats_act(&k, i));
+    on!(on_cats_save_edit, | | |a: &mut App| a.cats_save_edit());
+    on!(on_tile_zoom, |k| |a: &mut App| { a.tile_clicked(&k); a.zoom_open(); });
+    on!(on_zoom_step, |d| |a: &mut App| a.zoom_step(d));
+    on!(on_d_mrz_copy, | | |a: &mut App| a.d_mrz_copy());
+    on!(on_d_open_type, | | |a: &mut App| a.d_open_type());
+    on!(on_d_open_folder, | | |a: &mut App| a.d_open_folder());
+    on!(on_mask_toggle, | | |a: &mut App| a.mask_toggle());
+    on!(on_open_subfolder, |k| |a: &mut App| a.open_subfolder(&k));
+    on!(on_nav_toggle, |i| |a: &mut App| a.nav_toggle(i.max(0) as usize));
+    on!(on_nav_foot, |k| |a: &mut App| a.nav_foot(&k));
+    on!(on_drop_on_nav, |k, i| |a: &mut App| { if i >= 0 { a.drop_on_nav(&k, i as usize); } });
     on!(on_d_favorite_toggle, | | |a: &mut App| a.d_favorite());
     on!(on_d_edit, | | |a: &mut App| a.d_edit());
     on!(on_d_trash, | | |a: &mut App| a.d_trash());
@@ -2686,6 +3382,13 @@ fn main() {
         a.ed_add_field_dialog_for_type();
     });
     on!(on_te_save, | | |a: &mut App| a.te_save());
+    on!(on_te_label, |r, t| |a: &mut App| a.te_label(r.max(0) as usize, t.to_string()));
+    on!(on_te_kind, |fi, k| |a: &mut App| a.te_kind(fi.max(0) as usize, k.max(0) as usize));
+    on!(on_te_flag, |fi, k, on| |a: &mut App| a.te_flag(fi.max(0) as usize, &k, on));
+    on!(on_te_drop, |f, t| |a: &mut App| a.te_drop(f.max(0) as usize, t.max(0) as usize));
+    on!(on_te_add_group, | | |a: &mut App| a.te_add_group());
+    on!(on_te_tag_edited, |t| |a: &mut App| { if let Some(te) = a.te.as_mut() { te.new_tag = t.to_string(); } });
+    on!(on_te_warn_changed, |i| |a: &mut App| { if let Some(te) = a.te.as_mut() { te.warn = if i <= 0 { None } else { WARN_DAYS.get(i as usize - 1).copied() }; } });
     on!(on_te_delete, | | |a: &mut App| a.te_delete());
     on!(on_te_close, | | |a: &mut App| { a.te = None; a.w().set_te_open(false); });
     on!(on_st_changed, |k, i| |a: &mut App| a.st_changed(&k, i));
@@ -2696,6 +3399,12 @@ fn main() {
     on!(on_st_keyfile, |i| |a: &mut App| a.st_keyfile(i.max(0) as usize));
     on!(on_st_import, |i| |a: &mut App| a.im_open(i.max(0) as usize));
     on!(on_st_import_ewallet, |i| |a: &mut App| a.ew_open(i.max(0) as usize));
+    on!(on_st_import_wlan, |i| |a: &mut App| a.wl_open(i.max(0) as usize));
+    on!(on_d_qr_big, | | |a: &mut App| a.qr_big());
+    on!(on_ed_field_left, |i| |a: &mut App| a.ed_field_left(i.max(0) as usize));
+    on!(on_d_guest_card, | | |a: &mut App| a.guest_card());
+    on!(on_d_giro_card, | | |a: &mut App| a.giro_card());
+    on!(on_im_admin, | | |a: &mut App| a.wl_admin());
     on!(on_st_export_firefox, |i| |a: &mut App| a.fx_export(i.max(0) as usize));
     on!(on_im_choose, | | |a: &mut App| a.im_choose());
     on!(on_im_choice, |i, c| |a: &mut App| a.im_choice(i, c));
@@ -2798,7 +3507,11 @@ fn main() {
 impl App {
     fn ed_add_field_dialog_for_type(&mut self) {
         self.ed_add_field();
-        self.w().set_input_with_group(true);
+        let groups = self.te.as_ref().map(|te| { let mut g = te.groups.clone(); for x in types::group_order(&te.fields) { if !g.contains(&x) { g.push(x); } } g }).unwrap_or_default();
+        let w = self.w();
+        w.set_input_groups(smodel(groups.iter().map(|g| self.group_label(g)).collect()));
+        w.set_input_group(groups.len() as i32 - 1);
+        w.set_input_with_group(true);
         self.input = Some(InputAct::TypeField);
     }
 }

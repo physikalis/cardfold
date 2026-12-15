@@ -43,7 +43,20 @@ pub struct Settings {
     /// Browser-Anschluss (Erweiterung KeePassXC-Browser) eingeschaltet.
     pub browser: bool,
     /// Vorwarnzeit für Ablaufhinweise in Tagen: Bankkarten, Reisepässe, Ausweise, alles andere.
-    pub warn_days: [i64; 4],
+    /// Bankkarten, Reisepässe, Ausweise, alles andere, Abos (vor Kündigungsfrist), Bezahldienste/Mitgliedschaften/Versicherungen, Softwarelizenzen.
+    pub warn_days: [i64; 7],
+    /// Rückkehr von der großen Kartenansicht in die diskrete Ansicht nach so vielen Sekunden ohne Bedienung (0 = nie).
+    pub discreet_secs: u64,
+    /// Diskrete Kacheln: Ziffern als 0 statt als Punkte.
+    pub mask_zero: bool,
+    /// Archivordner melden keine Abläufe.
+    pub archive_silent: bool,
+    /// Windows: beim Entsperren einen Hinweis zeigen, wenn etwas abläuft.
+    pub unlock_notice: bool,
+    /// Benachrichtigungen mit Namen der Karte (Standard: ohne).
+    pub notify_names: bool,
+    /// Android: Benachrichtigung auch bei gesperrtem Tresor.
+    pub notify_locked: bool,
     /// Land für Bankdaten (Kürzel); None = aus der Spracheinstellung des Systems.
     pub land: Option<String>,
 }
@@ -83,7 +96,13 @@ impl Settings {
             keyfiles: j.get("vaults.keyfiles").and_then(Value::as_object).map(|o| o.iter().filter_map(|(k, v)| v.as_str().map(|s| (k.clone(), s.to_string()))).collect()).unwrap_or_default(),
             folders_closed: j.get("ui.foldersClosed").and_then(Value::as_array).map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect()).unwrap_or_default(),
             browser: j.get("browser.enabled").and_then(Value::as_bool).unwrap_or(false),
-            warn_days: { let d = |k: &str, v: i64| j.get(k).and_then(Value::as_i64).unwrap_or(v); [d("expiry.bankDays", 56), d("expiry.passportDays", 274), d("expiry.idDays", 91), d("expiry.otherDays", 28)] },
+            warn_days: { let d = |k: &str, v: i64| j.get(k).and_then(Value::as_i64).unwrap_or(v); [d("expiry.bankDays", 56), d("expiry.passportDays", 274), d("expiry.idDays", 91), d("expiry.otherDays", 28), d("expiry.noticeDays", 14), d("expiry.serviceDays", 28), d("expiry.softwareDays", 28)] },
+            discreet_secs: u("ui.discreetSeconds", 60),
+            mask_zero: j.get("ui.maskZero").and_then(Value::as_bool).unwrap_or(false),
+            archive_silent: j.get("expiry.archiveSilent").and_then(Value::as_bool).unwrap_or(true),
+            unlock_notice: j.get("expiry.unlockNotice").and_then(Value::as_bool).unwrap_or(true),
+            notify_names: j.get("expiry.notifyNames").and_then(Value::as_bool).unwrap_or(false),
+            notify_locked: j.get("expiry.notifyLocked").and_then(Value::as_bool).unwrap_or(true),
             land: j.get("bank.land").and_then(Value::as_str).map(String::from),
         }
     }
@@ -127,6 +146,15 @@ impl Settings {
             "expiry.passportDays": self.warn_days[1],
             "expiry.idDays": self.warn_days[2],
             "expiry.otherDays": self.warn_days[3],
+            "expiry.noticeDays": self.warn_days[4],
+            "expiry.serviceDays": self.warn_days[5],
+            "expiry.softwareDays": self.warn_days[6],
+            "ui.discreetSeconds": self.discreet_secs,
+            "ui.maskZero": self.mask_zero,
+            "expiry.archiveSilent": self.archive_silent,
+            "expiry.unlockNotice": self.unlock_notice,
+            "expiry.notifyNames": self.notify_names,
+            "expiry.notifyLocked": self.notify_locked,
         });
         let o = j.as_object_mut().unwrap();
         if let Some(e) = self.global_embossed { o.insert("design.globalTextStyle".into(), json!(if e { "embossed" } else { "printed" })); }

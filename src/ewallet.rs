@@ -243,7 +243,8 @@ pub fn map(c: &EwCard) -> Mapped {
     if card {
         let kind_text = format!("{} {} {}", get("Credit Card Type"), c.name, get("Card Provider")).to_lowercase();
         let debit = ["debit", "maestro", "giro", "v pay", "vpay", "ec-karte", "ec karte"].iter().any(|k| kind_text.contains(k));
-        m.type_id = if debit { "debit_card" } else { "credit_card" }.into();
+        // Ein Typ „Bankkarte“; die Kartenart steht im Feld.
+        m.type_id = "credit_card".into();
         let pan = templates::digits(&take("Card Number", &mut used));
         let net = network_of(&take("Credit Card Type", &mut used)).or_else(|| templates::detect_network(&pan));
         put(&mut m, "Issuer", &take("Card Provider", &mut used));

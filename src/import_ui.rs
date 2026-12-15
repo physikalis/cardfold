@@ -4,9 +4,11 @@
 use super::*;
 use crate::ewallet::{self, EwPlan};
 use crate::import::{self, Match, Plan};
+use crate::wlan::{self, WMatch, WPlan};
 
 pub const IMPORT_FOLDER: &str = "Firefox-Import";
 pub const EWALLET_FOLDER: &str = "eWallet-Import";
+pub const WLAN_FOLDER: &str = "WLAN";
 
 /// So lange bleibt eine Exportdatei für Firefox liegen, dann wird sie überschrieben und gelöscht.
 pub const FX_EXPORT_LIFETIME: std::time::Duration = std::time::Duration::from_secs(10 * 60);
@@ -16,17 +18,106 @@ fn in_cloud(p: &Path) -> bool {
     ["onedrive", "schul-cloud", "dropbox", "google drive", "icloud", "nextcloud", "megasync"].iter().any(|c| lower.contains(c))
 }
 
-pub enum ImPlan { Firefox(Plan), Ewallet(EwPlan) }
+pub enum ImPlan { Firefox(Plan), Ewallet(EwPlan), Wlan(WPlan) }
 
 pub struct ImState {
     pub vi: usize,
     pub path: PathBuf,
     pub plan: ImPlan,
+    /// WLAN: Zielordner zur Auswahl (`None` = Ordner „WLAN“ anlegen/benutzen, `Some("")` = oberste Ebene).
+    pub ziele: Vec<Option<String>>,
 }
 
 impl App {
     pub(crate) fn im_open(&mut self, vi: usize) { self.im_start(vi, 0); }
     pub(crate) fn ew_open(&mut self, vi: usize) { self.im_start(vi, 1); }
+
+    /// WLAN-Zugänge aus den Windows-Profilen übernehmen (ohne Datei).
+    pub(crate) fn wl_open(&mut self, vi: usize) {
+        if vi >= self.vaults.len() { return; }
+        self.im = None;
+        let w = self.w();
+        w.set_im_kind(2);
+        w.set_im_vault(ss(self.vaults[vi].v.name()));
+        w.set_im_file(ss(""));
+        w.set_im_error(ss(""));
+        w.set_im_ready(false);
+        w.set_im_cloud(false);
+        w.set_im_rows(ModelRc::new(VecModel::from(vec![])));
+        w.set_im_folder(true);
+        w.set_im_wipe(false);
+        w.set_im_open(true);
+        self.im_vi = vi;
+        match wlan::profiles() {
+            Ok(list) => self.wl_plan(list, PathBuf::new()),
+            Err(e) => { w.set_im_error(ss(self.tf("wlError", &[("error", &e)]))); }
+        }
+    }
+
+    /// Kennwörter, die Windows dem Benutzer nicht zeigt, mit Admin-Rechten (UAC) nachlesen.
+    pub(crate) fn wl_admin(&mut self) {
+        match wlan::profiles_admin() {
+            Ok(list) if !list.is_empty() => {
+                // Bisherige Liste (ohne Admin) mit den Kennwörtern aus dem Export ergänzen.
+                let mut all: Vec<wlan::Wlan> = match self.im.as_ref().map(|s| &s.plan) {
+                    Some(ImPlan::Wlan(p)) => p.rows.iter().map(|r| r.w.clone()).collect(),
+                    _ => vec![],
+                };
+                all.extend(list);
+                self.wl_plan(wlan::dedupe(all), PathBuf::new());
+            }
+            Ok(_) => self.w().set_im_error(ss(self.t("wlAdminNone"))),
+            Err(_) => self.w().set_im_error(ss(self.t("wlAdminCancelled"))),
+        }
+    }
+
+    /// Im Bearbeiten: QR-Code aus einem Bild lesen. WLAN füllt SSID, Kennwort, Sicherheit und „versteckt“,
+    /// beim Bezahldienst wird der Inhalt des Empfangs-QR übernommen (nie selbst erzeugt).
+    pub(crate) fn ed_qr_bild(&mut self, key: &str) {
+        let Some(p) = rfd::FileDialog::new().set_title(self.t("qrPickImage")).add_filter(self.t("wlImages"), &["png", "jpg", "jpeg", "webp", "bmp"]).pick_file() else { return };
+        let codes = match wlan::decode_qr_file(&p) { Ok(c) => c, Err(e) => { self.snack(e, None); return; } };
+        let Some(ed) = self.ed.as_mut() else { return };
+        let vorher = ed.work.values.clone();
+        if key == "SSID" {
+            let Some(w) = codes.iter().find_map(|c| wlan::parse_qr(c)) else { self.snack(self.t("wlNoQr"), None); return };
+            wlan::fill(&mut ed.work, &w);
+        } else {
+            let Some(c) = codes.into_iter().next() else { self.snack(self.t("qrNone"), None); return };
+            ed.work.set(key, &c);
+        }
+        // Marke „aus QR“ an allen Feldern, die der Code gefüllt hat
+        let neu: Vec<String> = ed.work.values.iter().filter(|(k, v)| vorher.get(*k) != Some(*v)).map(|(k, _)| k.clone()).collect();
+        ed.from_qr.extend(neu);
+        ed.dirty = true;
+        self.ed_rebuild(true);
+        self.ed_preview();
+        // Bildschirmfotos mit Zugangsdaten nicht liegen lassen: Erinnerung mit Knopf „In den Papierkorb“.
+        let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+        self.snack(self.tf("screenshotDelete", &[("file", &name)]), Some(SnackAct::TrashFile(p.clone())));
+    }
+
+    fn wl_plan(&mut self, list: Vec<wlan::Wlan>, path: PathBuf) {
+        let vi = self.im_vi;
+        let plan = wlan::plan(list, &self.vaults[vi].live);
+        let w = self.w();
+        w.set_im_nokey(plan.nokey_count() as i32);
+        w.set_im_nokey_text(ss(self.tf("wlNoKey", &[("n", &plan.nokey_count().to_string())])));
+        // Zielordner: „WLAN“ (vorgeschlagen), jeder vorhandene Ordner, oberste Ebene
+        let mut ziele: Vec<Option<String>> = vec![None];
+        let mut namen = vec![WLAN_FOLDER.to_string()];
+        let mut fs = self.vaults[vi].v.folders();
+        fs.retain(|f| !(f.parent.is_empty() && f.name == WLAN_FOLDER));
+        let mut paare: Vec<(String, String)> = fs.iter().map(|f| (self.folder_path_pub(vi, &f.uuid), f.uuid.clone())).collect();
+        paare.sort_by_key(|(p, _)| p.to_lowercase());
+        for (p, u) in paare { namen.push(p); ziele.push(Some(u)); }
+        namen.push(self.t("folderTop"));
+        ziele.push(Some(String::new()));
+        w.set_im_targets(smodel(namen));
+        w.set_im_target(0);
+        self.im = Some(ImState { vi, path, plan: ImPlan::Wlan(plan), ziele });
+        w.set_im_error(ss(""));
+        self.im_show();
+    }
 
     fn im_start(&mut self, vi: usize, kind: i32) {
         if vi >= self.vaults.len() { return; }
@@ -46,6 +137,20 @@ impl App {
     }
 
     pub(crate) fn im_choose(&mut self) {
+        if self.w().get_im_kind() == 2 {
+            let Some(p) = rfd::FileDialog::new().set_title(self.t("wlPickImage")).add_filter(self.t("wlImages"), &["png", "jpg", "jpeg", "webp", "bmp"]).pick_file() else { return };
+            let w = self.w();
+            w.set_im_file(ss(p.display().to_string()));
+            match wlan::decode_qr_file(&p) {
+                Ok(codes) => {
+                    let list: Vec<wlan::Wlan> = codes.iter().filter_map(|c| wlan::parse_qr(c)).collect();
+                    if list.is_empty() { w.set_im_error(ss(self.t("wlNoQr"))); w.set_im_ready(false); self.im = None; return; }
+                    self.wl_plan(list, p);
+                }
+                Err(e) => { w.set_im_error(ss(e)); w.set_im_ready(false); self.im = None; }
+            }
+            return;
+        }
         let ew = self.w().get_im_kind() == 1;
         let dlg = rfd::FileDialog::new().set_title(self.t(if ew { "ewPick" } else { "importPick" }));
         let dlg = if ew { dlg.add_filter("eWallet-Text", &["txt"]) } else { dlg.add_filter("CSV", &["csv"]) };
@@ -70,7 +175,7 @@ impl App {
                 Err(_) => { w.set_im_error(ss(self.t("importBadFile"))); w.set_im_ready(false); self.im = None; return; }
             }
         };
-        self.im = Some(ImState { vi, path: p, plan });
+        self.im = Some(ImState { vi, path: p, plan, ziele: vec![] });
         w.set_im_error(ss(""));
         self.im_show();
     }
@@ -112,6 +217,13 @@ impl App {
                 parts.push(self.t("ewNoPictures"));
                 (rows, pl.cards, pl.new_count(), pl.same_count(), pl.differs_count(), 0, parts.join(" "))
             }
+            ImPlan::Wlan(pl) => {
+                let rows = pl.rows.iter().filter_map(|r| {
+                    let WMatch::Differs { title, .. } = &r.m else { return None };
+                    Some(ImRow { site: ss(r.w.ssid.clone()), user: ss(title.clone()), when: ss(""), card: ss(""), choice: if r.take { 0 } else { 1 }, open: false })
+                }).collect();
+                (rows, pl.rows.len(), pl.new_count(), pl.same_count(), pl.differs_count(), 0, String::new())
+            }
         };
         w.set_im_lines(lines as i32);
         w.set_im_new(new as i32);
@@ -137,6 +249,7 @@ impl App {
         let (n, key) = match &st.plan {
             ImPlan::Firefox(p) => (p.new_count() + p.count(|r| matches!(r.m, Match::Differs { .. }) && r.take_browser), "importRun"),
             ImPlan::Ewallet(p) => (p.new_count() + p.count(|r| matches!(r.m, Match::Differs { .. }) && r.take_ewallet), "ewRun"),
+            ImPlan::Wlan(p) => (p.new_count() + p.count(|r| matches!(r.m, WMatch::Differs { .. }) && r.take), "wlRun"),
         };
         self.w().set_im_button(ss(self.tf(key, &[("n", &n.to_string())])));
     }
@@ -153,6 +266,10 @@ impl App {
             ImPlan::Ewallet(p) => {
                 let Some(r) = p.rows.iter_mut().filter(|r| matches!(r.m, Match::Differs { .. })).nth(i0) else { return };
                 r.take_ewallet = c == 0;
+            }
+            ImPlan::Wlan(p) => {
+                let Some(r) = p.rows.iter_mut().filter(|r| matches!(r.m, WMatch::Differs { .. })).nth(i0) else { return };
+                r.take = c == 0;
             }
         }
         let w = self.w();
@@ -189,13 +306,22 @@ impl App {
                 let r = o.v.import_batch(&ops).map(|_| ());
                 (r, self.tf("ewDone", &[("new", &created.to_string()), ("upd", &updated.to_string()), ("kept", &kept.to_string())]))
             }
+            ImPlan::Wlan(plan) => {
+                let _ = use_folder;
+                let ziel = st.ziele.get(w.get_im_target().max(0) as usize).cloned().unwrap_or(None);
+                let folder = match ziel { None => self.im_folder(vi, WLAN_FOLDER, "sym:wifi"), Some(u) => u };
+                let o = &mut self.vaults[vi];
+                let (ops, created, updated, kept) = wlan::build_ops(plan, &mut o.v, &o.live, &folder);
+                let r = o.v.import_batch(&ops).map(|_| ());
+                (r, self.tf("wlDone", &[("new", &created.to_string()), ("upd", &updated.to_string()), ("kept", &kept.to_string())]))
+            }
         };
         let ok = r.is_ok();
         w.set_im_open(false);
         self.after_change(vi, r);
         if !ok { return; }
         let mut msg = msg;
-        if w.get_im_wipe() {
+        if w.get_im_wipe() && !matches!(st.plan, ImPlan::Wlan(_)) {
             match import::wipe_file(&st.path) {
                 Ok(()) => { msg.push(' '); msg.push_str(&self.t("importWiped")); }
                 Err(e) => { msg.push(' '); msg.push_str(&self.tf("importWipeFailed", &[("error", &e.to_string())])); }
@@ -242,4 +368,30 @@ impl App {
             self.snack(msg, None);
         }
     }
+}
+
+/// Datei in den Papierkorb legen (wiederherstellbar, kein endgültiges Löschen).
+pub fn in_papierkorb(p: &std::path::Path) -> bool {
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::UI::Shell::{SHFileOperationW, SHFILEOPSTRUCTW, FO_DELETE, FOF_ALLOWUNDO, FOF_NOCONFIRMATION, FOF_SILENT, FOF_NOERRORUI};
+        let mut w: Vec<u16> = p.as_os_str().encode_wide_vec();
+        w.push(0);
+        w.push(0);
+        let mut op: SHFILEOPSTRUCTW = unsafe { std::mem::zeroed() };
+        op.wFunc = FO_DELETE;
+        op.pFrom = w.as_ptr();
+        op.fFlags = (FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI) as u16;
+        let r = unsafe { SHFileOperationW(&mut op) };
+        r == 0 && op.fAnyOperationsAborted == 0 && !p.exists()
+    }
+    #[cfg(not(windows))]
+    { let _ = p; false }
+}
+
+#[cfg(windows)]
+trait WideVec { fn encode_wide_vec(&self) -> Vec<u16>; }
+#[cfg(windows)]
+impl WideVec for std::ffi::OsStr {
+    fn encode_wide_vec(&self) -> Vec<u16> { use std::os::windows::ffi::OsStrExt; self.encode_wide().collect() }
 }

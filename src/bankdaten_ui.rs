@@ -61,6 +61,16 @@ pub fn starten() -> (Bankdaten, Option<Bankdaten>) {
     (daten, bisher)
 }
 
+impl BankStand {
+    /// Marke am Feld im Editor: „Bankliste“, „erkannt“ oder „automatisch“ (leer = von Hand).
+    pub fn marke(&self, e: &Entry, key: &str) -> &'static str {
+        if e.get(key).is_none_or(|v| v.trim().is_empty()) { return ""; }
+        if self.aus_liste.contains_key(key) { return "badgeBankList"; }
+        if !self.herkunft.ist_eigen(e, key) { return ""; }
+        if key == "Issuer" && self.erkannt { "badgeDetected" } else { "badgeAuto" }
+    }
+}
+
 impl App {
     pub(crate) fn land(&self) -> Option<String> { self.st.land.clone().or_else(land_des_systems) }
 
@@ -138,6 +148,7 @@ impl App {
     pub(crate) fn ed_von_hand(&mut self, key: &str, text: &str) {
         let land = self.land();
         let Some(ed) = self.ed.as_mut() else { return };
+        ed.from_qr.remove(key);
         ed.bm.herkunft.von_hand(key);
         ed.bm.aus_liste.remove(key);
         ed.bm.unsicher.remove(key);
@@ -244,6 +255,8 @@ impl App {
     /// Knopf an einer Editorzeile.
     pub(crate) fn ed_waehlen(&mut self, i: usize) {
         let Some(f) = self.ed_field_def(i) else { return };
+        if f.key == "SSID" || f.key == "Receive QR" { self.ed_qr_bild(&f.key); return; }
+        if f.key == "Provider" { self.pv_open(); return; }
         if f.key == "Issuer" {
             let (zeilen, ids) = self.bankzeilen("");
             self.wahl_oeffnen(self.t("chooseBank"), zeilen, true, WahlAkt::Bank(ids));
@@ -254,7 +267,20 @@ impl App {
         let zeile = |titel: &str, unter: &str, v: &str| Wahl { titel: ss(titel), unter: ss(unter), kopf: ss(""), an: v == wert };
         let mut zeilen = vec![];
         let mut werte = vec![];
-        if f.key == "Product" {
+        if f.key == "Issuing State" && doks::is_special(&self.ed_type().id) {
+            for (code, state) in doks::template_countries() {
+                zeilen.push(zeile(state, code, code));
+                werte.push(code.to_string());
+            }
+            zeilen.push(zeile(&self.t("templateGeneral"), "", "XXX"));
+            werte.push("XXX".to_string());
+        } else if f.kind == "select_free" {
+            // Auswahlliste mit Freitext: Vorschläge des Kartentyps, eigener Text bleibt möglich.
+            for o in &f.options {
+                zeilen.push(zeile(o, "", o));
+                werte.push(o.clone());
+            }
+        } else if f.key == "Product" {
             for p in &ed.bm.produkte {
                 zeilen.push(zeile(&p.bezeichnung, "", &p.bezeichnung));
                 werte.push(p.bezeichnung.clone());

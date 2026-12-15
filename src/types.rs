@@ -14,20 +14,40 @@ pub struct FieldDef {
     pub show_on_card: bool,
     pub options: Vec<String>,
     pub default_value: Option<String>,
+    /// Kopierknopf unter der offenen Karte (Vorgabe: wie „Auf Karte“).
+    pub copy: Option<bool>,
 }
 
-pub const FIELD_KINDS: [&str; 14] = ["text", "multiline", "number", "pan", "expiry", "date", "secret", "password", "phone", "url", "email", "iban", "select", "boolean"];
-pub const FIELD_GROUPS: [&str; 9] = ["card", "secrets", "account", "online", "emergency", "benefits", "login", "identity", "other"];
+pub const FIELD_KINDS: [&str; 18] = ["text", "multiline", "number", "pan", "expiry", "date", "secret", "password", "phone", "url", "email", "iban", "select", "boolean",
+    "username", "link", "bic", "select_free"];
+
+/// Feldtypen im Kartentyp-Editor, gruppiert: (Gruppe, Feldtyp).
+pub const KIND_MENU: [(&str, &str); 18] = [
+    ("browser", "username"), ("browser", "password"), ("browser", "url"),
+    ("general", "text"), ("general", "multiline"), ("general", "number"), ("general", "date"), ("general", "email"), ("general", "phone"), ("general", "link"), ("general", "secret"),
+    ("card", "pan"), ("card", "expiry"), ("card", "iban"), ("card", "bic"), ("card", "select"), ("card", "select_free"), ("card", "boolean"),
+];
+
+/// Gruppen in der Reihenfolge ihres ersten Feldes (eigene Gruppen eingeschlossen).
+pub fn group_order(fields: &[FieldDef]) -> Vec<String> {
+    let mut v: Vec<String> = vec![];
+    for f in fields { if !v.contains(&f.group) { v.push(f.group.clone()); } }
+    v
+}
+pub const FIELD_GROUPS: [&str; 12] = ["card", "secrets", "account", "online", "emergency", "benefits", "login", "identity", "front", "back", "eid", "other"];
 
 impl FieldDef {
+    /// Bekommt das Feld einen Kopierknopf unter der Karte?
+    pub fn copy_below(&self) -> bool { self.copy.unwrap_or(self.show_on_card) }
+
     pub fn custom(key: &str, kind: &str) -> Self {
         FieldDef { key: key.into(), kind: kind.into(), group: "other".into(), label_key: None, custom_label: Some(key.into()),
-                   protected: matches!(kind, "secret" | "password"), show_on_card: false, options: vec![], default_value: None }
+                   protected: matches!(kind, "secret" | "password"), show_on_card: false, options: vec![], default_value: None, copy: None }
     }
     pub fn from_json(j: &Value) -> Option<Self> {
         let s = |k: &str| j.get(k).and_then(Value::as_str).map(String::from);
         let kind = s("kind").filter(|k| FIELD_KINDS.contains(&k.as_str())).unwrap_or("text".into());
-        let group = s("group").filter(|g| FIELD_GROUPS.contains(&g.as_str())).unwrap_or("other".into());
+        let group = s("group").filter(|g| !g.trim().is_empty()).unwrap_or("other".into());
         Some(FieldDef {
             key: s("key")?,
             kind,
@@ -38,6 +58,7 @@ impl FieldDef {
             show_on_card: j.get("showOnCard").and_then(Value::as_bool).unwrap_or(false),
             options: j.get("options").and_then(Value::as_array).map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect()).unwrap_or_default(),
             default_value: s("defaultValue"),
+            copy: j.get("copyBelow").and_then(Value::as_bool),
         })
     }
     pub fn to_json(&self) -> Value {
@@ -51,6 +72,7 @@ impl FieldDef {
         m.insert("showOnCard".into(), json!(self.show_on_card));
         if !self.options.is_empty() { m.insert("options".into(), json!(self.options)); }
         if let Some(v) = &self.default_value { m.insert("defaultValue".into(), json!(v)); }
+        if let Some(v) = self.copy { m.insert("copyBelow".into(), json!(v)); }
         Value::Object(m)
     }
 }
@@ -66,6 +88,10 @@ pub struct CardType {
     pub show_as_card: bool,
     pub default_design_id: Option<String>,
     pub fields: Vec<FieldDef>,
+    /// Tag, den neue Einträge dieses Typs bekommen (z. B. „Bankkarte“).
+    pub new_tag: Option<String>,
+    /// Eigene Vorwarnzeit in Tagen; `None` = wie in den Einstellungen.
+    pub warn_days: Option<i64>,
 }
 
 impl CardType {
@@ -83,6 +109,8 @@ impl CardType {
             show_as_card: j.get("showAsCard").and_then(Value::as_bool).unwrap_or(true),
             default_design_id: s("defaultDesignId"),
             fields: j.get("fields").and_then(Value::as_array).map(|a| a.iter().filter_map(FieldDef::from_json).collect()).unwrap_or_default(),
+            new_tag: s("newEntryTag").filter(|t| !t.trim().is_empty()),
+            warn_days: j.get("warnDays").and_then(Value::as_i64),
         })
     }
 
@@ -97,6 +125,8 @@ impl CardType {
         m.insert("showAsCard".into(), json!(self.show_as_card));
         if let Some(v) = &self.default_design_id { m.insert("defaultDesignId".into(), json!(v)); }
         m.insert("fields".into(), Value::Array(self.fields.iter().map(FieldDef::to_json).collect()));
+        if let Some(v) = &self.new_tag { m.insert("newEntryTag".into(), json!(v)); }
+        if let Some(v) = self.warn_days { m.insert("warnDays".into(), json!(v)); }
         Value::Object(m)
     }
 }
@@ -118,7 +148,18 @@ pub const F_TYPE: &str = "Cardfold Type";
 pub const F_DESIGN: &str = "Cardfold Design";
 /// Merkmal eines abgelehnten Hinweises „Aktualisierte Daten verfügbar“.
 pub const F_BANKDATEN: &str = "Cardfold Bankdaten";
-pub const INTERNAL_KEYS: [&str; 4] = [F_TYPE, F_DESIGN, EXTRA_FIELDS_KEY, F_BANKDATEN];
+/// Allzweckkarte: welche Felder nicht auf die Karte kommen und wie viele Spalten (JSON {"off":[…],"cols":0|1|2}).
+pub const F_LAYOUT: &str = "Cardfold Layout";
+pub const INTERNAL_KEYS: [&str; 5] = [F_TYPE, F_DESIGN, EXTRA_FIELDS_KEY, F_BANKDATEN, F_LAYOUT];
+
+/// Anordnung der Allzweckkarte aus dem Eintrag: (Felder nicht auf der Karte, Spalten 0 = automatisch).
+pub fn general_layout(get: Option<&str>) -> (Vec<String>, u8) {
+    let Some(v) = get.and_then(|s| serde_json::from_str::<serde_json::Value>(s).ok()) else { return (vec![], 0) };
+    let off = v["off"].as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default();
+    (off, v["cols"].as_u64().unwrap_or(0).min(2) as u8)
+}
+
+pub fn general_layout_json(off: &[String], cols: u8) -> String { serde_json::json!({ "off": off, "cols": cols }).to_string() }
 
 pub fn parse_extra_fields(json: Option<&str>) -> Vec<FieldDef> {
     let Some(s) = json.filter(|s| !s.trim().is_empty()) else { return vec![] };

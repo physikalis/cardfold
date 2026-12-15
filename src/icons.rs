@@ -1,6 +1,16 @@
 //! Erzeugt: Material-Icons-Zeichen nach Namen.
 pub fn icon(name: &str) -> &'static str {
     match name {
+        "inventory_2_outlined" => "\u{f134}",
+        "archive_outlined" => "\u{ee82}",
+        "computer_outlined" => "\u{ef74}",
+        "code" => "\u{e176}",
+        "credit_card_off_outlined" => "\u{ef8e}",
+        "markunread_mailbox_outlined" => "\u{f1b7}",
+        "mail_outline" => "\u{e3c4}",
+        "task_alt" => "\u{e646}",
+        "smartphone_outlined" => "\u{f3a9}",
+        "zoom_in" => "\u{e6fd}",
         "account_balance" => "\u{e040}",
         "account_balance_outlined" => "\u{ee32}",
         "account_balance_wallet_outlined" => "\u{ee33}",

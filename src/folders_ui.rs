@@ -11,6 +11,9 @@ pub const FOLDER_GLYPHS: &[&str] = &[
     "train_outlined", "directions_car_outlined", "directions_bus_outlined", "beach_access_outlined", "shopping_bag_outlined", "storefront_outlined",
     "local_grocery_store_outlined", "restaurant_outlined", "card_giftcard_outlined", "loyalty_outlined", "sports_esports_outlined", "pets_outlined",
     "public_outlined", "apartment_outlined", "wifi", "key", "lock_outline", "folder_special_outlined",
+    // Paket 1: Archiv, Archivkiste, Software (Bildschirm, Code), alte Bankkarten, Post, Briefe, Erledigt, Handy/Bezahldienste
+    "archive_outlined", "inventory_2_outlined", "computer_outlined", "code", "credit_card_off_outlined", "markunread_mailbox_outlined",
+    "mail_outline", "task_alt", "smartphone_outlined",
 ];
 
 /// Offener Ordnerdialog.
@@ -45,6 +48,8 @@ impl App {
         out
     }
 
+    pub(crate) fn folder_path_pub(&self, vi: usize, uuid: &str) -> String { self.folder_path_of(vi, uuid) }
+
     fn folder_path_of(&self, vi: usize, uuid: &str) -> String {
         if uuid.is_empty() { return self.t("folderTop"); }
         self.folder_paths(vi).into_iter().find(|(u, _)| u == uuid).map(|(_, p)| p).unwrap_or_else(|| self.t("folderTop"))
@@ -75,7 +80,7 @@ impl App {
     }
 
     /// (eigenes Bild, Banklogo, Symbolzeichen) eines Ordners.
-    fn folder_visual(&mut self, f: &Folder) -> (Image, Image, String) {
+    pub(crate) fn folder_visual(&mut self, f: &Folder) -> (Image, Image, String) {
         let folder = icons::icon("folder_outlined").to_string();
         if let Some(b) = f.icon.strip_prefix("bank:") {
             let logo = self.bank_mark(b, 30.0, 22.0);
@@ -125,85 +130,6 @@ impl App {
         Some(tile)
     }
 
-    /// Kacheln/Zeilen der aktuellen Ansicht: im Bereich als Ordnerbaum, in der Suche flach mit Ordnerpfad.
-    pub(crate) fn build_tiles(&mut self) -> (Vec<Tile>, Vec<Tile>) {
-        let items = self.items.clone();
-        let side = self.w().get_side();
-        let searching = !self.query.trim().is_empty();
-        let mut rows = vec![];
-        if searching {
-            for (vi, uuid) in items {
-                let folder = self.entry_at(vi, &uuid).map(|e| e.folder.clone()).unwrap_or_default();
-                let sub = (!folder.is_empty()).then(|| self.folder_path_of(vi, &folder));
-                if let Some(t) = self.entry_tile(vi, &uuid, 0, sub, side) { rows.push(t); }
-            }
-            return (vec![], rows);
-        }
-        let Some(vi) = items.first().map(|i| i.0).or_else(|| match &self.target { Target::Section(p, _) => self.vault_index(p), _ => None }) else { return (vec![], rows) };
-        let folders = self.vaults[vi].v.folders();
-        let known: HashSet<String> = folders.iter().map(|f| f.uuid.clone()).collect();
-        // Einträge dieses Bereichs je Ordner, in der vorhandenen Sortierung
-        let mut by_folder: HashMap<String, Vec<String>> = HashMap::new();
-        for (_, uuid) in &items {
-            let f = self.entry_at(vi, uuid).map(|e| e.folder.clone()).filter(|f| known.contains(f)).unwrap_or_default();
-            by_folder.entry(f).or_default().push(uuid.clone());
-        }
-        // alle Einträge (jeder Bereich) je Ordner: leere Ordner bleiben überall sichtbar
-        let mut any: HashMap<String, usize> = HashMap::new();
-        for e in &self.vaults[vi].live { *any.entry(e.folder.clone()).or_default() += 1; }
-        let mut children: HashMap<String, Vec<usize>> = HashMap::new();
-        for (i, f) in folders.iter().enumerate() { children.entry(f.parent.clone()).or_default().push(i); }
-        fn total(u: &str, own: &HashMap<String, usize>, folders: &[Folder], children: &HashMap<String, Vec<usize>>) -> usize {
-            own.get(u).copied().unwrap_or(0) + children.get(u).map(|c| c.iter().map(|i| total(&folders[*i].uuid, own, folders, children)).sum()).unwrap_or(0)
-        }
-        let here: HashMap<String, usize> = by_folder.iter().map(|(k, v)| (k.clone(), v.len())).collect();
-        let closed: HashSet<String> = self.st.folders_closed.iter().cloned().collect();
-        // Abgelaufene Einträge je Ordner: der Ordner zeigt dann ein Ausrufezeichen.
-        // Ordner zeigen das schlimmste Zeichen ihres Inhalts: rot = abgelaufen, gelb = läuft bald ab (Archiv meldet nichts).
-        let mut expired: HashMap<String, usize> = HashMap::new();
-        let mut soon: HashMap<String, usize> = HashMap::new();
-        {
-            let arch = self.archive_set(vi);
-            for e in &self.vaults[vi].live {
-                match self.expiry_status(vi, e, &arch) {
-                    Some((true, _)) => *expired.entry(e.folder.clone()).or_default() += 1,
-                    Some((false, _)) => *soon.entry(e.folder.clone()).or_default() += 1,
-                    None => {}
-                }
-            }
-        }
-
-        struct Ctx<'a> { folders: &'a [Folder], children: &'a HashMap<String, Vec<usize>>, here: &'a HashMap<String, usize>, any: &'a HashMap<String, usize>,
-                         by_folder: &'a HashMap<String, Vec<String>>, closed: &'a HashSet<String>, expired: &'a HashMap<String, usize>, soon: &'a HashMap<String, usize> }
-        fn emit(a: &mut App, c: &Ctx, vi: usize, parent: &str, depth: i32, side: bool, rows: &mut Vec<Tile>) {
-            if let Some(kids) = c.children.get(parent) {
-                for &i in kids {
-                    let f = &c.folders[i];
-                    let n = total(&f.uuid, c.here, c.folders, c.children);
-                    if n == 0 && total(&f.uuid, c.any, c.folders, c.children) > 0 { continue; }
-                    let open = !c.closed.contains(&f.uuid);
-                    let (img, logo, glyph) = a.folder_visual(f);
-                    let has_expired = total(&f.uuid, c.expired, c.folders, c.children) > 0;
-                    let has_soon = !has_expired && total(&f.uuid, c.soon, c.folders, c.children) > 0;
-                    rows.push(Tile { key: ss(format!("{FOLDER_PREFIX}{vi}::{}", f.uuid)), title: ss(&f.name), sub: ss(""), img, back: Image::default(), show_back: false,
-                        portrait: false, portrait_back: false, frames: model(vec![]), icon: ss(glyph), favorite: false, warn: ss(if has_expired { a.t("folderHasExpired") } else if has_soon { a.t("folderExpiresSoon") } else { String::new() }), warn_error: has_expired, selected: false, logo,
-                        depth, folder: true, expanded: open, count: ss(if n > 0 { n.to_string() } else if c.children.get(&f.uuid).is_some_and(|k| !k.is_empty()) { String::new() } else { a.t("folderEmpty") }) });
-                    if open {
-                        emit(a, c, vi, &f.uuid, depth + 1, side, rows);
-                        for u in c.by_folder.get(&f.uuid).cloned().unwrap_or_default() {
-                            if let Some(t) = a.entry_tile(vi, &u, depth + 1, None, side) { rows.push(t); }
-                        }
-                    }
-                }
-            }
-        }
-        let c = Ctx { folders: &folders, children: &children, here: &here, any: &any, by_folder: &by_folder, closed: &closed, expired: &expired, soon: &soon };
-        emit(self, &c, vi, "", 0, side, &mut rows);
-        for u in by_folder.get("").cloned().unwrap_or_default() {
-            if let Some(t) = self.entry_tile(vi, &u, 0, None, side) { rows.push(t); }
-        }
-        (vec![], rows)
-    }
 
     /// Klick auf eine Ordnerzeile: auf- oder zuklappen. Liefert false, wenn es keine Ordnerzeile war.
     pub(crate) fn folder_clicked(&mut self, key: &str) -> bool {
@@ -230,6 +156,8 @@ impl App {
         if target == e.folder { return; }
         self.move_entry_to(vi, &e, &target);
     }
+
+    pub(crate) fn move_entry_pub(&mut self, vi: usize, e: &Entry, folder: &str) { self.move_entry_to(vi, e, folder) }
 
     fn move_entry_to(&mut self, vi: usize, e: &Entry, folder: &str) {
         let r = self.vaults[vi].v.move_entry(&e.uuid, folder);
@@ -280,6 +208,8 @@ impl App {
         if vi < self.vaults.len() { self.fo_open(vi, Some(uuid)); }
     }
 
+    pub(crate) fn fo_open_pub(&mut self, vi: usize, uuid: Option<String>) { self.fo_open(vi, uuid) }
+
     fn fo_open(&mut self, vi: usize, uuid: Option<String>) {
         let folders = self.vaults[vi].v.folders();
         let f = uuid.as_ref().and_then(|u| folders.iter().find(|f| &f.uuid == u)).cloned();
@@ -308,6 +238,7 @@ impl App {
         w.set_fo_parent(parents.iter().position(|p| *p == cur_parent).unwrap_or(0) as i32);
         w.set_fo_glyphs(smodel(FOLDER_GLYPHS.iter().map(|g| icons::icon(g).to_string()).collect()));
         w.set_fo_can_delete(uuid.is_some());
+        w.set_fo_archive(uuid.as_ref().is_some_and(|u| self.folder_marked_archive(vi, u)));
         w.set_fo_error(ss(""));
         self.fo = Some(FoEdit { vi, uuid, mode, bank, png, glyph, parents });
         self.fo_preview();
@@ -397,10 +328,12 @@ impl App {
             _ => (String::new(), None),
         };
         let vi = fo.vi;
+        let archive = w.get_fo_archive();
         let r = match &fo.uuid {
-            None => self.vaults[vi].v.create_folder(&name, &parent, &icon, png).map(|_| ()),
-            Some(u) => self.vaults[vi].v.update_folder(u, &name, &parent, &icon, png),
+            None => self.vaults[vi].v.create_folder(&name, &parent, &icon, png).map(|u| self.set_folder_archive(vi, &u, archive)),
+            Some(u) => { self.set_folder_archive(vi, u, archive); self.vaults[vi].v.update_folder(u, &name, &parent, &icon, png) }
         };
+        let r = r.and_then(|_| self.vaults[vi].v.save_if_dirty());
         let ok = r.is_ok();
         w.set_fo_open(false);
         if !parent.is_empty() { self.st.folders_closed.retain(|u| *u != parent); self.st.save(); }

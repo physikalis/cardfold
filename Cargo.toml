@@ -21,6 +21,7 @@ blake2 = "0.10"
 socket2 = "0.5"
 if-addrs = "0.13"
 qrcode = { version = "0.14", default-features = false }
+rqrr = "0.9"
 chacha20poly1305 = "0.10"
 sha2 = "0.10"
 crypto_box = "0.9"
@@ -29,8 +30,8 @@ minisign-verify = "0.3.2"
 ureq = "3"
 
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.62", features = ["Foundation", "Security_Credentials", "Security_Cryptography", "Storage_Streams"] }
-windows-sys = { version = "0.61", features = ["Win32_Globalization", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_SystemInformation", "Win32_System_StationsAndDesktops", "Win32_Foundation", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_LibraryLoader", "Win32_UI_WindowsAndMessaging", "Win32_System_Threading", "Win32_System_Registry"] }
+windows = { version = "0.62", features = ["Foundation", "Security_Credentials", "Security_Cryptography", "Storage_Streams", "ApplicationModel_DataTransfer", "Win32_UI_Shell", "Win32_Foundation"] }
+windows-sys = { version = "0.61", features = ["Win32_Globalization", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_SystemInformation", "Win32_System_StationsAndDesktops", "Win32_Foundation", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_LibraryLoader", "Win32_UI_WindowsAndMessaging", "Win32_System_Threading", "Win32_System_Registry", "Win32_NetworkManagement_WiFi", "Win32_UI_Shell"] }
 
 [build-dependencies]
 slint-build = "1.19"

@@ -35,8 +35,7 @@
      "debit",
      "prepaid",
      "charge"
-    ],
-    "defaultValue": "credit"
+    ]
    },
    {
     "key": "Network",
@@ -438,7 +437,8 @@
     "protected": false,
     "showOnCard": false
    }
-  ]
+  ],
+  "newEntryTag": "Bankkarte"
  },
  {
   "id": "debit_card",
@@ -863,7 +863,8 @@
     "protected": false,
     "showOnCard": false
    }
-  ]
+  ],
+  "newEntryTag": "Bankkarte"
  },
  {
   "id": "login",
@@ -918,7 +919,7 @@
    {
     "key": "Document Type",
     "kind": "select",
-    "group": "identity",
+    "group": "front",
     "labelKey": "field_documentType",
     "protected": false,
     "showOnCard": false,
@@ -934,15 +935,23 @@
    {
     "key": "Issuing State",
     "kind": "text",
-    "group": "identity",
+    "group": "front",
     "labelKey": "field_issuingState",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Issuing Region",
+    "kind": "text",
+    "group": "front",
+    "labelKey": "field_issuingRegion",
     "protected": false,
     "showOnCard": false
    },
    {
     "key": "Document Number",
     "kind": "text",
-    "group": "identity",
+    "group": "front",
     "labelKey": "field_documentNumber",
     "protected": false,
     "showOnCard": true
@@ -950,7 +959,7 @@
    {
     "key": "Surname",
     "kind": "text",
-    "group": "identity",
+    "group": "front",
     "labelKey": "field_surname",
     "protected": false,
     "showOnCard": true
@@ -958,7 +967,7 @@
    {
     "key": "Given Names",
     "kind": "text",
-    "group": "identity",
+    "group": "front",
     "labelKey": "field_givenNames",
     "protected": false,
     "showOnCard": true
@@ -966,7 +975,7 @@
    {
     "key": "Date of Birth",
     "kind": "date",
-    "group": "identity",
+    "group": "front",
     "labelKey": "field_dateOfBirth",
     "protected": false,
     "showOnCard": true
@@ -974,7 +983,7 @@
    {
     "key": "Sex",
     "kind": "select",
-    "group": "identity",
+    "group": "front",
     "labelKey": "field_sex",
     "protected": false,
     "showOnCard": false,
@@ -987,7 +996,7 @@
    {
     "key": "Nationality",
     "kind": "text",
-    "group": "identity",
+    "group": "front",
     "labelKey": "field_nationality",
     "protected": false,
     "showOnCard": true
@@ -995,7 +1004,7 @@
    {
     "key": "Place of Birth",
     "kind": "text",
-    "group": "identity",
+    "group": "front",
     "labelKey": "field_placeOfBirth",
     "protected": false,
     "showOnCard": true
@@ -1003,7 +1012,7 @@
    {
     "key": "Expiry Date",
     "kind": "date",
-    "group": "identity",
+    "group": "front",
     "labelKey": "field_expiryDate",
     "protected": false,
     "showOnCard": true
@@ -1011,7 +1020,7 @@
    {
     "key": "CAN",
     "kind": "number",
-    "group": "identity",
+    "group": "front",
     "labelKey": "field_can",
     "protected": false,
     "showOnCard": true
@@ -1019,7 +1028,7 @@
    {
     "key": "Address",
     "kind": "text",
-    "group": "identity",
+    "group": "back",
     "labelKey": "field_address",
     "protected": false,
     "showOnCard": true
@@ -1027,7 +1036,7 @@
    {
     "key": "Height",
     "kind": "text",
-    "group": "identity",
+    "group": "back",
     "labelKey": "field_height",
     "protected": false,
     "showOnCard": true
@@ -1035,7 +1044,7 @@
    {
     "key": "Eye Color",
     "kind": "text",
-    "group": "identity",
+    "group": "back",
     "labelKey": "field_eyeColor",
     "protected": false,
     "showOnCard": true
@@ -1043,7 +1052,7 @@
    {
     "key": "Issue Date",
     "kind": "date",
-    "group": "identity",
+    "group": "back",
     "labelKey": "field_issueDate",
     "protected": false,
     "showOnCard": true
@@ -1051,7 +1060,7 @@
    {
     "key": "Issuing Authority",
     "kind": "text",
-    "group": "identity",
+    "group": "back",
     "labelKey": "field_issuingAuthority",
     "protected": false,
     "showOnCard": true
@@ -1059,7 +1068,7 @@
    {
     "key": "License Classes",
     "kind": "text",
-    "group": "identity",
+    "group": "back",
     "labelKey": "field_licenseClasses",
     "protected": false,
     "showOnCard": true
@@ -1067,7 +1076,7 @@
    {
     "key": "MRZ Type",
     "kind": "text",
-    "group": "identity",
+    "group": "back",
     "labelKey": "field_mrzType",
     "protected": false,
     "showOnCard": false
@@ -1075,7 +1084,7 @@
    {
     "key": "Personal Number",
     "kind": "text",
-    "group": "identity",
+    "group": "back",
     "labelKey": "field_personalNumber",
     "protected": false,
     "showOnCard": false
@@ -1083,7 +1092,7 @@
    {
     "key": "Full Name",
     "kind": "text",
-    "group": "identity",
+    "group": "back",
     "labelKey": "field_fullName",
     "protected": false,
     "showOnCard": false
@@ -1091,7 +1100,7 @@
    {
     "key": "eID Enabled",
     "kind": "boolean",
-    "group": "secrets",
+    "group": "eid",
     "labelKey": "field_eidEnabled",
     "protected": false,
     "showOnCard": false
@@ -1099,7 +1108,7 @@
    {
     "key": "eID PIN",
     "kind": "secret",
-    "group": "secrets",
+    "group": "eid",
     "labelKey": "field_eidPin",
     "protected": true,
     "showOnCard": false
@@ -1107,7 +1116,7 @@
    {
     "key": "eID PUK",
     "kind": "secret",
-    "group": "secrets",
+    "group": "eid",
     "labelKey": "field_eidPuk",
     "protected": true,
     "showOnCard": false
@@ -1115,7 +1124,7 @@
    {
     "key": "Blocking Password",
     "kind": "secret",
-    "group": "secrets",
+    "group": "eid",
     "labelKey": "field_blockingPassword",
     "protected": true,
     "showOnCard": false
@@ -1283,6 +1292,109 @@
   ]
  },
  {
+  "id": "visa",
+  "nameKey": "type_visa",
+  "icon": "flight",
+  "builtIn": true,
+  "isPaymentCard": false,
+  "showAsCard": false,
+  "fields": [
+   {
+    "key": "Issuing State",
+    "kind": "text",
+    "group": "identity",
+    "labelKey": "field_visaCountry",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Visa Type",
+    "kind": "text",
+    "group": "identity",
+    "labelKey": "field_visaType",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Document Number",
+    "kind": "text",
+    "group": "identity",
+    "labelKey": "field_visaNumber",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Passport Number",
+    "kind": "text",
+    "group": "identity",
+    "labelKey": "field_passportNumber",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Issue Date",
+    "kind": "date",
+    "group": "identity",
+    "labelKey": "field_issueDate",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Valid From",
+    "kind": "date",
+    "group": "identity",
+    "labelKey": "field_validFrom",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Expiry Date",
+    "kind": "date",
+    "group": "identity",
+    "labelKey": "field_expiryDate",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Entries",
+    "kind": "select",
+    "group": "identity",
+    "labelKey": "field_entries",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "single",
+     "double",
+     "multiple"
+    ]
+   },
+   {
+    "key": "Duration of Stay",
+    "kind": "text",
+    "group": "identity",
+    "labelKey": "field_durationOfStay",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Issuing Authority",
+    "kind": "text",
+    "group": "identity",
+    "labelKey": "field_issuingAuthority",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Notes",
+    "kind": "multiline",
+    "group": "other",
+    "labelKey": "field_notes",
+    "protected": false,
+    "showOnCard": false
+   }
+  ]
+ },
+ {
   "id": "membership",
   "nameKey": "type_membership",
   "icon": "card_membership",
@@ -1436,6 +1548,20 @@
     "labelKey": "field_barcodeValue",
     "protected": false,
     "showOnCard": false
+   },
+   {
+    "key": "Barcode Format",
+    "kind": "select",
+    "group": "card",
+    "labelKey": "field_barcodeFormat",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "qr",
+     "code128",
+     "ean13",
+     "none"
+    ]
    },
    {
     "key": "Notes",
@@ -1815,6 +1941,14 @@
     "defaultValue": "yape"
    },
    {
+    "key": "Provider Name",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_providerName",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
     "key": "Account Holder",
     "kind": "text",
     "group": "card",
@@ -1995,6 +2129,135 @@
   ]
  },
  {
+  "id": "subscription",
+  "nameKey": "type_subscription",
+  "icon": "receipt_outlined",
+  "builtIn": true,
+  "isPaymentCard": false,
+  "showAsCard": false,
+  "fields": [
+   {
+    "key": "Provider",
+    "kind": "text",
+    "group": "other",
+    "labelKey": "field_provider",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Contract Number",
+    "kind": "text",
+    "group": "other",
+    "labelKey": "field_contractNumber",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Customer Number",
+    "kind": "text",
+    "group": "other",
+    "labelKey": "field_customerNumber",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Price",
+    "kind": "text",
+    "group": "other",
+    "labelKey": "field_price",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Billing Cycle",
+    "kind": "select",
+    "group": "other",
+    "labelKey": "field_billingCycle",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "monthly",
+     "quarterly",
+     "yearly",
+     "other"
+    ]
+   },
+   {
+    "key": "Start Date",
+    "kind": "date",
+    "group": "other",
+    "labelKey": "field_startDate",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Valid Until",
+    "kind": "date",
+    "group": "other",
+    "labelKey": "field_runsUntil",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Notice Period",
+    "kind": "select",
+    "group": "other",
+    "labelKey": "field_noticePeriod",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "none",
+     "1w",
+     "2w",
+     "1m",
+     "2m",
+     "3m",
+     "6m"
+    ]
+   },
+   {
+    "key": "Auto Renewal",
+    "kind": "boolean",
+    "group": "other",
+    "labelKey": "field_autoRenewal",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "URL",
+    "kind": "url",
+    "group": "login",
+    "labelKey": "field_url",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "UserName",
+    "kind": "text",
+    "group": "login",
+    "labelKey": "field_userName",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Password",
+    "kind": "password",
+    "group": "login",
+    "labelKey": "field_password",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Notes",
+    "kind": "multiline",
+    "group": "other",
+    "labelKey": "field_notes",
+    "protected": false,
+    "showOnCard": false
+   }
+  ]
+ },
+ {
   "id": "software_license",
   "nameKey": "type_software_license",
   "icon": "key",
@@ -2088,6 +2351,88 @@
     "group": "online",
     "labelKey": "field_password",
     "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Notes",
+    "kind": "multiline",
+    "group": "other",
+    "labelKey": "field_notes",
+    "protected": false,
+    "showOnCard": false
+   }
+  ]
+ },
+ {
+  "id": "contact",
+  "nameKey": "type_contact",
+  "icon": "person",
+  "builtIn": true,
+  "isPaymentCard": false,
+  "showAsCard": true,
+  "fields": [
+   {
+    "key": "Full Name",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_fullName",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Organization",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_organization",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Job Title",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_jobTitle",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Phone",
+    "kind": "phone",
+    "group": "card",
+    "labelKey": "field_phone",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Mobile",
+    "kind": "phone",
+    "group": "card",
+    "labelKey": "field_mobile",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Email",
+    "kind": "email",
+    "group": "card",
+    "labelKey": "field_email",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "URL",
+    "kind": "link",
+    "group": "card",
+    "labelKey": "field_website",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Address",
+    "kind": "multiline",
+    "group": "other",
+    "labelKey": "field_address",
+    "protected": false,
     "showOnCard": false
    },
    {

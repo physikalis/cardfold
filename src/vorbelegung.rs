@@ -18,6 +18,8 @@ const SPERRNOTRUF: [&str; 2] = ["Block Hotline Domestic", "Block Hotline Abroad"
 #[derive(Default, Debug)]
 pub struct Herkunft {
     eigene: HashMap<String, String>,
+    /// Von Hand überschriebene automatische Werte, für „↺ zurücksetzen“.
+    frueher: HashMap<String, String>,
 }
 
 impl Herkunft {
@@ -33,7 +35,14 @@ impl Herkunft {
     }
 
     /// Der Benutzer hat das Feld selbst bearbeitet.
-    pub fn von_hand(&mut self, key: &str) { self.eigene.remove(key); }
+    pub fn von_hand(&mut self, key: &str) {
+        if let Some(v) = self.eigene.remove(key).filter(|v| !v.trim().is_empty()) { self.frueher.insert(key.into(), v); }
+    }
+
+    /// Automatischer Wert, den der Benutzer überschrieben hat (für „↺“).
+    pub fn zurueck(&self, e: &Entry, key: &str) -> Option<&str> {
+        self.frueher.get(key).map(String::as_str).filter(|v| *v != e.get(key).unwrap_or(""))
+    }
 
     /// Stammt der jetzige Wert von Cardfold?
     pub fn ist_eigen(&self, e: &Entry, key: &str) -> bool {
@@ -47,6 +56,7 @@ impl Herkunft {
     /// Schreibt `wert` und merkt ihn als eigenen. `true`, wenn sich der Eintrag geändert hat.
     pub fn schreiben(&mut self, e: &mut Entry, key: &str, wert: &str) -> bool {
         self.eigene.insert(key.into(), wert.into());
+        self.frueher.remove(key);
         let geaendert = e.get(key).unwrap_or("") != wert;
         e.set(key, wert);
         geaendert
