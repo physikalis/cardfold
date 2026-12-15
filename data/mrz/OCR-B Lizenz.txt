@@ -1,0 +1,27 @@
+OCR-B-Schrift für die MRZ-Erkennung (data/mrz/OCRB.otf)
+==========================================================
+
+Schrift:   OCR B Regular, Version 2 (OCRB.otf)
+Fassung:   Matthew Skala, Projekt „Tsukurimashou“ (ocr-0.3.1), 2011/2021
+Grundlage: METAFONT-Quellen von Norbert Schwarz, Ruhr-Universität Bochum (1986, 2011)
+Bezug:     Debian-Paket fonts-ocr-b 0.3.1~dfsg-4 (https://deb.debian.org/debian/pool/main/f/fonts-ocr-b/),
+           Datei /usr/share/fonts/opentype/ocr-b/OCRB.otf, geladen am 14.12.2026.
+           Ursprüngliche Projektseite: https://tsukurimashou.org/ocr.php.en (nicht mehr erreichbar)
+
+Lizenz (wörtlich aus debian/copyright des Pakets):
+
+  Files: *
+  Copyright: 2012 Matthew Skala
+  License: public-domain
+    This file is released to the public domain by its author, Matthew Skala.
+
+  Files: msk-ocrb*.mp
+  Copyright: 1995, 2010 Norbert Schwarz
+  License: permissive
+    You may freely use, modify and/or distribute this file, without limitation.
+
+Verwendung in Cardfold:
+  - data/mrz/OCR-B Glyphen.bin enthält die 37 MRZ-Zeichen (0–9, A–Z, <) als 1-Bit-Muster (48 × 3·Normhöhe Pixel),
+    erzeugt mit `cargo test --release --test mrz_lesen glyphen_erzeugen -- --ignored`.
+  - Die Schrift selbst wird nur von den Tests zum Zeichnen synthetischer Ausweise und Pässe benutzt und
+    nicht in das Programm eingebaut.
