@@ -2,6 +2,7 @@
 //! Kotlin nur für Fingerabdruck/Keystore, Zwischenablage und den Autofill-Dienst (über JNI).
 #[path = "../../../src/design.rs"] #[allow(dead_code)] mod design;
 #[path = "../../../src/card.rs"] #[allow(dead_code)] mod card;
+#[path = "../../../src/strichcode.rs"] #[allow(dead_code)] mod strichcode;
 #[path = "../../../src/templates.rs"] #[allow(dead_code)] mod templates;
 #[path = "../../../src/types.rs"] #[allow(dead_code)] mod types;
 #[path = "../../../src/vault.rs"] #[allow(dead_code)] mod vault;
@@ -547,7 +548,9 @@ fn face_of(e: &vault::Entry, t: &types::CardType, masked: bool) -> card::Face {
     let on_card = |k: &str| plain(k).filter(|_| t.field(k).is_none_or(|f| f.show_on_card));
     card::Face { issuer: plain("Issuer"), product: plain("Product"), number: on_card("Card Number"), holder: on_card("Cardholder"),
                  expiry: on_card("Expiry"), valid_from: on_card("Valid From"), cvv: on_card("CVV"), network: plain("Network"), masked,
-                 iban: on_card("IBAN"), phone: plain("Service Phone") }
+                 iban: on_card("IBAN"), phone: plain("Service Phone"),
+                 barcode: plain("Barcode Value").map(|v| (e.get("Barcode Format").unwrap_or("code128").to_string(), v))
+                     .filter(|(f, _)| matches!(f.as_str(), "code128" | "ean13")) }
 }
 
 /// Vorderseite für die Miniatur in der Liste: ohne Kartendaten (nur Bank, Produkt, Netz; Nummer ganz verdeckt).
