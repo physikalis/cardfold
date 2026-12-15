@@ -12,6 +12,8 @@ mod card;
 mod datenort;
 mod design;
 mod doks;
+#[allow(dead_code)] // MRZ-Erkennung für den Ausweis-Scan; die Oberfläche baut der Hauptchat
+mod mrz_lesen;
 mod i18n;
 mod browser;
 mod browser_ui;
