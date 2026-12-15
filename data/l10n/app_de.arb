@@ -1204,5 +1204,9 @@
   "templateGeneral": "Allgemein · internationales Format",
   "field_issuingRegion": "Bundesstaat/Provinz",
   "share": "Teilen",
-  "shareFailed": "Teilen nicht möglich: {error}"
+  "shareFailed": "Teilen nicht möglich: {error}",
+  "mrzFromPhoto": "MRZ aus Foto lesen",
+  "mrzNotFound": "Keine maschinenlesbare Zone mit stimmenden Prüfziffern gefunden. Foto schärfer und gerader aufnehmen.",
+  "mrzRead": "{n} Felder aus der MRZ übernommen ({file}); alle Prüfziffern stimmen.",
+  "badgeFromMrz": "aus MRZ"
 }

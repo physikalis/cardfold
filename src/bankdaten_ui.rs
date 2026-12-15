@@ -148,7 +148,7 @@ impl App {
     pub(crate) fn ed_von_hand(&mut self, key: &str, text: &str) {
         let land = self.land();
         let Some(ed) = self.ed.as_mut() else { return };
-        ed.from_qr.remove(key);
+        ed.from_qr.remove(key); ed.from_mrz.remove(key);
         ed.bm.herkunft.von_hand(key);
         ed.bm.aus_liste.remove(key);
         ed.bm.unsicher.remove(key);

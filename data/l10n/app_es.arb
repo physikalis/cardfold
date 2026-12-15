@@ -1015,5 +1015,9 @@
   "templateGeneral": "General · formato internacional",
   "field_issuingRegion": "Estado/provincia",
   "share": "Compartir",
-  "shareFailed": "No se pudo compartir: {error}"
+  "shareFailed": "No se pudo compartir: {error}",
+  "mrzFromPhoto": "Leer MRZ de una foto",
+  "mrzNotFound": "No se encontró una zona de lectura mecánica con dígitos de control correctos. Toma una foto más nítida y recta.",
+  "mrzRead": "{n} campos tomados de la MRZ ({file}); todos los dígitos de control son correctos.",
+  "badgeFromMrz": "de la MRZ"
 }

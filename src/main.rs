@@ -11,10 +11,11 @@ mod oberflaeche_test;
 mod card;
 mod datenort;
 mod design;
+mod mrz_lesen;
+mod mrz_ui;
 mod share;
 mod doks;
 #[allow(dead_code)] // MRZ-Erkennung für den Ausweis-Scan; die Oberfläche baut der Hauptchat
-mod mrz_lesen;
 mod i18n;
 mod browser;
 mod browser_ui;
@@ -339,6 +340,7 @@ struct Ed {
     preview_w: f32,
     tpl: Vec<(String, String, String, Image)>,
     /// Aus einem QR-Code übernommene Felder (Marke „aus QR“).
+    from_mrz: HashSet<String>,
     from_qr: HashSet<String>,
 }
 
@@ -916,6 +918,7 @@ impl App {
             Some((false, d)) if e.type_id == "subscription" => (self.tf("noticeInDays", &[("days", &d.to_string())]), false),
             Some((true, _)) => (self.t("expired"), true),
             Some((false, d)) if d > 60 => (self.tf("expiresInMonths", &[("months", &(d / 30).to_string())]), false),
+            Some((false, d)) if d >= 14 => (self.tf("expiresInWeeks", &[("weeks", &(d / 7).to_string())]), false),
             Some((false, d)) => (self.tf("expiresInDays", &[("days", &d.to_string())]), false),
             None => (String::new(), false),
         }
@@ -1251,7 +1254,7 @@ impl App {
         let mut text = if e.type_id == "subscription" {
             if expired { self.tf("noticeMissedSince", &[("date", &date)]) } else { self.tf("noticeUntil", &[("date", &date), ("days", &days.to_string())]) }
         } else if expired { self.tf("expiredSince", &[("date", &date)]) }
-        else if days > 70 { self.tf("expiresInMonths", &[("months", &((days + 15) / 30).to_string())]) }
+        else if days > 60 { self.tf("expiresInMonths", &[("months", &(days / 30).to_string())]) }
         else if days >= 14 { self.tf("expiresInWeeks", &[("weeks", &(days / 7).to_string())]) }
         else { self.tf("expiresInDays", &[("days", &days.max(0).to_string())]) };
         let t = self.vaults[vi].type_of(&e.type_id);
@@ -1643,7 +1646,7 @@ impl App {
         let custom = parse_extra_fields(work.values.get(EXTRA_FIELDS_KEY).map(String::as_str));
         let bm = self.bm_neu(&work, &self.vaults[vi].type_of(&work.type_id), is_new);
         let ed = Ed { vi, is_new, title: work.title.clone(), work, custom, pending: vec![], bank: None, bank_manual: false, bm, dirty: false,
-                      back: false, more: false, revealed: HashSet::new(), rows: vec![], preview_w: 388.0, tpl: vec![], from_qr: HashSet::new() };
+                      back: false, more: false, revealed: HashSet::new(), rows: vec![], preview_w: 388.0, tpl: vec![], from_qr: HashSet::new(), from_mrz: HashSet::new() };
         self.ed = Some(ed);
         self.ed_folders_init();
         let w = self.w();
@@ -1747,7 +1750,8 @@ impl App {
                         ef.oncard = if gen_off.contains(&f.key) { 0 } else { 1 };
                         ef.kindtext = ss(self.kind_label(&f.kind, &f.key));
                     }
-                    let marke = if ed.from_qr.contains(&f.key) && ed.work.get(&f.key).is_some_and(|v| !v.is_empty()) { "badgeFromQr" } else { ed.bm.marke(&ed.work, &f.key) };
+                    let gefuellt = ed.work.get(&f.key).is_some_and(|v| !v.is_empty());
+                    let marke = if ed.from_mrz.contains(&f.key) && gefuellt { "badgeFromMrz" } else if ed.from_qr.contains(&f.key) && gefuellt { "badgeFromQr" } else { ed.bm.marke(&ed.work, &f.key) };
                     if !marke.is_empty() { ef.badge = ss(self.t(marke)); }
                     ef.reset = ed.bm.herkunft.zurueck(&ed.work, &f.key).is_some();
                     ef.key = ss(&f.key);
@@ -3282,6 +3286,7 @@ fn main() {
     on!(on_open_help, | | |a: &mut App| a.go(Target::Help));
     on!(on_d_close, | | |a: &mut App| a.d_close());
     on!(on_d_zoom, | | |a: &mut App| a.zoom_open());
+    on!(on_ed_mrz_foto, | | |a: &mut App| a.ed_mrz_foto());
     on!(on_ed_oncard, |i, on| |a: &mut App| a.ed_oncard(i as usize, on));
     on!(on_ed_gen, |act, v| |a: &mut App| a.ed_gen(&act, v));
     on!(on_ed_doc_photo, |k| |a: &mut App| a.ed_doc_photo(&k));
@@ -3466,6 +3471,14 @@ fn main() {
             w.window().set_size(slint::PhysicalSize::new(ww as u32, hh as u32));
             if max == 1 { w.window().set_maximized(true); }
             geo.set(Some([x, y, ww, hh, max]));
+        }
+    }
+    // Testschalter: Lage und Größe fest vorgeben (auch außerhalb der Bildschirme), z. B. CARDFOLD_POS=3000,0,1500,950
+    if let Ok(p) = std::env::var("CARDFOLD_POS") {
+        let v: Vec<i32> = p.split(',').filter_map(|x| x.trim().parse().ok()).collect();
+        if v.len() == 4 && v[2] > 0 && v[3] > 0 {
+            w.window().set_position(slint::PhysicalPosition::new(v[0], v[1]));
+            w.window().set_size(slint::PhysicalSize::new(v[2] as u32, v[3] as u32));
         }
     }
     // Lage laufend merken (nur im normalen Zustand; minimiert liefert Windows -32000).

@@ -1015,5 +1015,9 @@
   "templateGeneral": "General · international format",
   "field_issuingRegion": "State/province",
   "share": "Share",
-  "shareFailed": "Sharing failed: {error}"
+  "shareFailed": "Sharing failed: {error}",
+  "mrzFromPhoto": "Read MRZ from photo",
+  "mrzNotFound": "No machine-readable zone with valid check digits found. Take a sharper, straighter photo.",
+  "mrzRead": "{n} fields taken from the MRZ ({file}); all check digits are valid.",
+  "badgeFromMrz": "from MRZ"
 }

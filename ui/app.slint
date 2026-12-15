@@ -327,7 +327,7 @@ component DFields inherits VerticalLayout {
                 cta := TouchArea { mouse-cursor: f.secret ? MouseCursor.pointer : MouseCursor.default; clicked => { if f.secret { root.reveal(i); } } }
                 HorizontalLayout {
                     spacing: 6px;
-                    Text { text: f.label + ":"; font-size: 12.5px; color: Th.primary; width: 138px; horizontal-alignment: right; vertical-alignment: center; overflow: elide; }
+                    Text { text: f.label + ":"; font-size: 12.5px; color: Th.primary; width: 170px; horizontal-alignment: right; vertical-alignment: center; wrap: word-wrap; }
                     if f.kind != "entry": Text { text: f.value; font-size: 13px; wrap: word-wrap; vertical-alignment: center; horizontal-stretch: 0;
                         font-family: f.kind == "pan" || f.kind == "iban" || f.kind == "mrz" ? "DejaVu Sans Mono" : "";
                         color: f.kind == "url" || f.kind == "email" || f.kind == "phone" ? Th.primary : f.warn != "" ? #b07800 : Th.on-surface; }
@@ -615,7 +615,8 @@ component EdCell inherits VerticalLayout {
         }
         if f.kind == "pan" && f.hint != "" && f.error == "": VerticalLayout { alignment: center; Icon { icon: Ic.check; font-size: 18px; width: 22px; color: #2e7d32; } }
         if f.list > 0: VerticalLayout { alignment: center; IconBtn { width: 30px; height: 30px; size: 18px; icon: f.list == 1 ? Ic.account-balance-outlined : Ic.expand-more; tip: L.t(f.list == 1 ? "chooseBank" : "chooseProduct"); clicked => { root.choose(root.i); } } }
-        if f.secret: VerticalLayout { alignment: center; IconBtn { width: 30px; height: 30px; size: 18px; icon: f.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: f.revealed ? L.t("hidePassword") : L.t("showPassword"); clicked => { root.reveal(root.i); } } }
+        // Einzeilige Geheimfelder haben das Auge schon im Eingabefeld.
+        if f.secret && f.kind == "multiline": VerticalLayout { alignment: center; IconBtn { width: 30px; height: 30px; size: 18px; icon: f.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: f.revealed ? L.t("hidePassword") : L.t("showPassword"); clicked => { root.reveal(root.i); } } }
         if f.generator: VerticalLayout { alignment: center; IconBtn { width: 30px; height: 30px; size: 18px; icon: Ic.auto-awesome-outlined; tip: L.t("generatePassword"); clicked => { root.generate(root.i); } } }
         if f.custom: VerticalLayout { alignment: center; IconBtn { width: 30px; height: 30px; size: 18px; icon: Ic.remove-circle-outline; tip: L.t("removeField"); clicked => { root.remove(root.i); } } }
     }
@@ -863,6 +864,7 @@ export component AppWindow inherits Window {
     callback ed-oncard(int, bool);
     callback ed-gen(string, int);
     callback ed-doc-photo(string);
+    callback ed-mrz-foto();
     callback ed-save-as-type();
     // Anbieter wählen (Bezahldienste)
     in-out property <bool> pv-open;
@@ -1715,6 +1717,9 @@ export component AppWindow inherits Window {
                                     HorizontalLayout { spacing: 4px;
                                         Btn { text: L.t("importButton"); icon: Ic.upload-file; kind: "text"; clicked => { root.st-import(i); } }
                                         Btn { text: L.t("ewButton"); icon: Ic.upload-file; kind: "text"; clicked => { root.st-import-ewallet(i); } }
+                                        Rectangle { horizontal-stretch: 1; }
+                                    }
+                                    HorizontalLayout { spacing: 4px;
                                         Btn { text: L.t("fxExportButton"); icon: Ic.download; kind: "text"; clicked => { root.st-export-firefox(i); } }
                                         Btn { text: L.t("wlButton"); icon: Ic.wifi; kind: "text"; clicked => { root.st-import-wlan(i); } }
                                         Rectangle { horizontal-stretch: 1; }
@@ -1861,7 +1866,9 @@ export component AppWindow inherits Window {
                                 }
                                 HorizontalLayout { spacing: 10px; alignment: start;
                                     CheckBox { text: L.t("gradient"); checked: ed-gen-gradient; toggled => { root.ed-gen("gradient", self.checked ? 1 : 0); } }
-                                    ComboBox { width: 150px; model: [L.t("layoutAuto"), L.t("layoutOneCol"), L.t("layoutTwoCol")]; current-index: ed-gen-cols;
+                                }
+                                HorizontalLayout {
+                                    ComboBox { horizontal-stretch: 1; model: [L.t("layoutAuto"), L.t("layoutOneCol"), L.t("layoutTwoCol")]; current-index: ed-gen-cols;
                                         property <int> soll: ed-gen-cols; changed soll => { self.current-index = self.soll; }
                                         selected => { root.ed-gen("cols", self.current-index); } }
                                 }
@@ -1872,6 +1879,9 @@ export component AppWindow inherits Window {
                                 Text { text: L.t("generalHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                             }
                             if ed-is-doc: Text { text: L.t("dateTypeHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                            if ed-is-doc: HorizontalLayout { alignment: start;
+                                Btn { text: L.t("mrzFromPhoto"); icon: Ic.qr-code; kind: "tonal"; clicked => { root.ed-mrz-foto(); } }
+                            }
                             if ed-is-doc: HorizontalLayout { spacing: 6px; alignment: start;
                                 Btn { text: L.t("docPortrait"); icon: Ic.image-outlined; kind: "outlined"; clicked => { root.ed-doc-photo("portrait"); } }
                                 Btn { text: L.t("docPagePhoto"); icon: Ic.photo-library-outlined; kind: "outlined"; clicked => { root.ed-doc-photo("page"); } }
@@ -1899,7 +1909,7 @@ export component AppWindow inherits Window {
                         alignment: center;
                         VerticalLayout {
                             width: min(900px, esv.visible-width - 40px);
-                            padding-top: 18px; padding-bottom: 48px; spacing: 13px;
+                            padding-top: 18px; padding-bottom: 48px; spacing: 13px; alignment: start;
                             if ed-show-card && !two: HorizontalLayout { alignment: center;
                                 Rectangle {
                                     width: 290px;
@@ -1913,11 +1923,11 @@ export component AppWindow inherits Window {
                             HorizontalLayout { spacing: 10px;
                                 VerticalLayout { horizontal-stretch: 1; spacing: 2px;
                                     Text { text: L.t("entryType"); font-size: 11px; color: Th.on-surface-variant; height: 16px; vertical-alignment: center; }
-                                    ComboBox { height: 38px; model: ed-types; current-index: ed-type-index; selected => { root.ed-type-changed(self.current-index); } }
+                                    ComboBox { height: 38px; model: ed-types; current-index: ed-type-index; property <int> soll: ed-type-index; changed soll => { self.current-index = self.soll; } selected => { root.ed-type-changed(self.current-index); } }
                                 }
                                 VerticalLayout { horizontal-stretch: 1; spacing: 2px;
                                     Text { text: L.t("folderField"); font-size: 11px; color: Th.on-surface-variant; height: 16px; vertical-alignment: center; }
-                                    ComboBox { height: 38px; model: ed-folders; current-index: ed-folder-index; selected => { root.ed-folder-changed(self.current-index); } }
+                                    ComboBox { height: 38px; model: ed-folders; current-index: ed-folder-index; property <int> soll: ed-folder-index; changed soll => { self.current-index = self.soll; } selected => { root.ed-folder-changed(self.current-index); } }
                                 }
                                 Rectangle { horizontal-stretch: 1; }
                             }

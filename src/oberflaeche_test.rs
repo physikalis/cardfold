@@ -123,6 +123,8 @@ fn drehbuch(b: &Buehne) {
         b.warten();
     }
     assert!(app(|a| !a.vaults.is_empty()), "Tresor nicht geöffnet");
+    // Der Leerlauf-Rückweg misst die echte Untätigkeit am PC; im Test abschalten.
+    app(|a| a.st.discreet_secs = 0);
 
     // 1. Neue Karte: Reihenfolge und Schreibmarke
     fenster().invoke_new_entry();
@@ -229,7 +231,9 @@ fn drehbuch(b: &Buehne) {
     b.bild("12_vorher_nachher");
     fenster().invoke_neu_ergebnis(true);
     b.warten();
-    assert!(!fenster().get_d_neuigkeit(), "Hinweis bleibt nach dem Übernehmen");
+    let rest = app(|a| { let (vi, e) = a.selected_entry().unwrap(); let t = a.vaults[vi].type_of(&e.type_id);
+        a.abweichungen(&e, &t).iter().map(|x| format!("{}: {:?} -> {:?}", x.schluessel, x.vorher, x.nachher)).collect::<Vec<_>>() });
+    assert!(!fenster().get_d_neuigkeit(), "Hinweis bleibt nach dem Übernehmen: {rest:?}");
     assert_eq!(app(|a| a.selected_entry().unwrap().1.get("Issuer").unwrap().to_string()), "easybank");
 
     // Ablehnen: derselbe Hinweis kommt nicht wieder.
@@ -251,6 +255,61 @@ fn drehbuch(b: &Buehne) {
     b.bild("13_einstellungen");
     let w = fenster();
     assert!(!w.get_st_bankdaten_bereit(), "ohne Prüfschlüssel darf nichts abrufbar sein");
+    for (i, seite) in ["appearance", "security", "expiry", "sync", "about"].iter().enumerate() {
+        w.set_st_page((*seite).into());
+        b.bild(&format!("13{}_einstellungen_{seite}", (b'a' + i as u8) as char));
+    }
+
+    // 8. Weitere Eintragsarten anlegen (nur Musterdaten)
+    let anlegen = |typ: &str, titel: &str, werte: &[(&str, &str)]| -> String {
+        app(|a| {
+            let mut e = a.vaults[0].v.new_entry(typ);
+            e.title = titel.into();
+            for (k, v) in werte { e.set(k, v); }
+            a.vaults[0].v.upsert(&e).unwrap();
+            a.after_change(0, Ok(()));
+            format!("0::{}", e.uuid)
+        })
+    };
+    let pass = anlegen("passport", "Reisepass Erika", &[("Issuing State", "D"), ("Document Number", "C01X00T47"), ("Surname", "Mustermann"),
+        ("Given Names", "Erika"), ("Date of Birth", "12.08.1983"), ("Sex", "W"), ("Nationality", "DEUTSCH"), ("Place of Birth", "Berlin"),
+        ("Issue Date", "01.03.2017"), ("Expiry Date", "28.02.2027"), ("Issuing Authority", "Stadt Köln")]);
+    let wlan = anlegen("wifi", "Hotel Muster", &[("SSID", "Musternetz-5G"), ("Password", "Test-Kennwort 123"), ("Security", "WPA"), ("Valid Until", "01.01.2026")]);
+    let _yape = anlegen("payment_service", "Yape", &[("Provider", "yape"), ("Phone", "987 654 321"), ("Account Holder", "Erika Musterfrau")]);
+    let _allz = anlegen("general_card", "Packstation", &[("Kundennummer", "123456789"), ("Barcode Value", "123456789"), ("Barcode Format", "code128")]);
+
+    // 9. Diskrete Kacheln einer Kategorie, große Ansicht, Zoom
+    app(|a| { let p = a.vaults[0].v.path.clone(); a.go(Target::Section(p, CARDS.into())); });
+    b.bild("14_kacheln");
+    app(|a| a.tile_clicked(&pass));
+    b.bild("15_pass_gross");
+    assert!(fenster().get_d_has_mrz(), "MRZ fehlt in der großen Ansicht");
+    app(|a| a.zoom_open());
+    b.bild("16_zoom");
+    app(|a| a.w().set_zoom_open(false));
+    app(|a| a.tile_clicked(&wlan));
+    b.bild("17_wlan_abgelaufen");
+    assert!(!fenster().get_d_banner_action().is_empty(), "kein Archiv-Vorschlag");
+
+    // 10. Bearbeiten: Pass mit MRZ live, Allzweckkarte mit GESTALTUNG, Bezahldienst mit Anbieterdialog
+    app(|a| a.tile_clicked(&pass));
+    fenster().invoke_d_edit();
+    b.bild("18_pass_bearbeiten");
+    app(|a| a.close_editor());
+    app(|a| { let e = a.vaults[0].v.new_entry("general_card"); a.open_editor(0, e, true); });
+    b.bild("19_allzweck_neu");
+    app(|a| { let e = a.vaults[0].v.new_entry("payment_service"); a.open_editor(0, e, true); a.pv_open(); });
+    b.bild("20_anbieter");
+    fenster().invoke_pv_pick("pix".into());
+    fenster().invoke_pv_ok(false);
+    b.bild("21_pix_felder");
+    app(|a| a.close_editor());
+
+    // 11. Kartentyp-Seite, Kategorien
+    app(|a| { a.go(Target::Types); a.type_open("credit_card", false); });
+    b.bild("22_kartentyp");
+    app(|a| a.cats_open(0));
+    b.bild("23_kategorien");
 }
 
 #[test]
