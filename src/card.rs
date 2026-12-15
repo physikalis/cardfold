@@ -676,6 +676,8 @@ pub struct Face {
     pub iban: Option<String>,
     /// Service- oder Sperrnummer der Bank, klein unten auf der Rückseite.
     pub phone: Option<String>,
+    /// Kunden- und Mitgliedskarten: Strichcode (Format, Inhalt) als Streifen auf der Rückseite.
+    pub barcode: Option<(String, String)>,
 }
 
 fn has(v: &Option<String>) -> bool { v.as_deref().is_some_and(|s| !s.trim().is_empty()) }
@@ -1271,6 +1273,16 @@ pub fn design_to_svg(d: &CardDesign, face: &Face, back: bool, style: Option<Text
         if let Some(n) = logos.network.as_ref().filter(|_| !l.hides(HIDE_NETWORK)) {
             let r = pl_rect(d, true, "network").unwrap_or(MmRect::new(l.text_right - 12.0, l.back_footer_baseline - 4.6, 12.0, 6.0));
             s.logo_tinted(n, r, Align::Right, d.network_tint);
+        }
+    }
+    // Kundenkarte: Strichcode auf weißem Streifen unten auf der Rückseite (nicht in der diskreten Ansicht).
+    if back && !face.masked {
+        if let Some((fmt, v)) = &face.barcode {
+            let (bw, bh) = (l.width * 0.7, 13.0);
+            let (bx, by) = ((l.width - bw) / 2.0, l.height - bh - 4.0);
+            if let Some(code) = crate::strichcode::svg(bx + 2.0, by + 1.0, bw - 4.0, bh - 2.0, fmt, v) {
+                let _ = write!(s.body, "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"1\" fill=\"#ffffff\"/>{code}", n2(bx), n2(by), n2(bw), n2(bh));
+            }
         }
     }
     s.body.push_str("</g>");

@@ -5,6 +5,7 @@
 //! KB_CVV, KB_NETWORK, KB_IBAN, KB_PHONE, KB_BANKLOGO (Logo-Name ohne .svg).
 #[path = "../design.rs"] mod design;
 #[path = "../card.rs"] mod card;
+#[path = "../strichcode.rs"] #[allow(dead_code)] mod strichcode;
 #[path = "../templates.rs"] #[allow(dead_code)] mod templates;
 
 use resvg::tiny_skia;

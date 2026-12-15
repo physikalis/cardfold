@@ -32,3 +32,54 @@ pub fn text(title: &str, text: &str) -> Result<(), String> {
 
 #[cfg(not(windows))]
 pub fn text(_title: &str, _text: &str) -> Result<(), String> { Err("nicht verfügbar".into()) }
+
+/// Webadresse oder E-Mail mit dem Standardprogramm öffnen (Browser, Mailprogramm).
+pub fn open_external(target: &str) -> bool {
+    let t = target.trim();
+    if t.is_empty() { return false; }
+    // Nur Web- und Mailadressen: keine Programme oder Dateien aus Tresordaten starten.
+    let low = t.to_lowercase();
+    let ziel = if low.starts_with("https://") || low.starts_with("http://") || low.starts_with("mailto:") { t.to_string() }
+        else if t.contains('@') && !t.contains(' ') && !t.contains('/') { format!("mailto:{t}") }
+        else if !t.contains(' ') && t.contains('.') && !t.contains('\\') { format!("https://{t}") }
+        else { return false };
+    #[cfg(windows)]
+    unsafe {
+        use windows_sys::Win32::UI::Shell::{ShellExecuteExW, SHELLEXECUTEINFOW};
+        let wide = |s: &str| s.encode_utf16().chain(std::iter::once(0)).collect::<Vec<u16>>();
+        let verb = wide("open");
+        let file = wide(&ziel);
+        let mut sei: SHELLEXECUTEINFOW = std::mem::zeroed();
+        sei.cbSize = std::mem::size_of::<SHELLEXECUTEINFOW>() as u32;
+        sei.lpVerb = verb.as_ptr();
+        sei.lpFile = file.as_ptr();
+        sei.nShow = 1; // SW_SHOWNORMAL
+        ShellExecuteExW(&mut sei) != 0
+    }
+    #[cfg(not(windows))]
+    { std::process::Command::new("xdg-open").arg(&ziel).spawn().is_ok() }
+}
+
+/// Webseite eines Bezahldienstes (auf dem PC statt der Handy-App).
+pub fn provider_web(id: &str) -> Option<&'static str> {
+    Some(match id {
+        "yape" => "https://www.yape.com.pe",
+        "plin" => "https://www.plin.pe",
+        "paypal" => "https://www.paypal.com",
+        "wise" => "https://wise.com",
+        "revolut" => "https://www.revolut.com",
+        "bizum" => "https://bizum.es",
+        "mbway" => "https://www.mbway.pt",
+        "twint" => "https://www.twint.ch",
+        "swish" => "https://www.swish.nu",
+        "vipps" => "https://vippsmobilepay.com",
+        "mercadopago" => "https://www.mercadopago.com",
+        "nequi" => "https://www.nequi.com.co",
+        "daviplata" => "https://www.daviplata.com",
+        "zelle" => "https://www.zellepay.com",
+        "venmo" => "https://venmo.com",
+        "cashapp" => "https://cash.app",
+        "alipay" => "https://www.alipay.com",
+        _ => return None,
+    })
+}

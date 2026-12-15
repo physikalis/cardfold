@@ -224,6 +224,7 @@ component DInfo inherits VerticalLayout {
     in property <bool> can-giro;
     in property <bool> has-mrz;
     in property <bool> is-passport;
+    in property <bool> has-app;
     in property <string> banner-action;
     callback act(string);
     callback toggle-favorite;
@@ -279,6 +280,7 @@ component DInfo inherits VerticalLayout {
                 { k: "mrz", t: L.t("mrzCopy"), ic: Ic.copy-outlined, on: has-mrz },
                 { k: "autotype", t: L.t("autotypeTip"), ic: Ic.keyboard, on: can-autotype },
                 { k: "qr", t: L.t("qrBig"), ic: Ic.qr-code, on: has-qr },
+                { k: "app", t: L.t("openApp"), ic: Ic.open-in-new, on: has-app },
                 { k: "guest", t: L.t("guestPrint"), ic: Ic.wifi, on: is-wifi && has-qr },
                 { k: "share", t: L.t("share"), ic: Ic.share, on: is-wifi },
                 { k: "giro", t: L.t("giroCreate"), ic: Ic.account-balance-outlined, on: can-giro },
@@ -291,7 +293,7 @@ component DInfo inherits VerticalLayout {
                 mta := TouchArea { clicked => {
                     if m.k == "flip" { root.flip(); } else if m.k == "zoom" { root.zoom(); } else if m.k == "mrz" { root.mrz-copy(); }
                     else if m.k == "autotype" { root.autotype(); } else if m.k == "qr" { root.qr-big(); } else if m.k == "guest" { root.guest-card(); }
-                    else if m.k == "giro" { root.giro-card(); } else if m.k == "move" { root.move(); } else if m.k == "visa" { root.act("visa"); } else if m.k == "share" { root.act("share"); } else { root.trash(); }
+                    else if m.k == "giro" { root.giro-card(); } else if m.k == "move" { root.move(); } else if m.k == "visa" { root.act("visa"); } else if m.k == "share" { root.act("share"); } else if m.k == "app" { root.act("app"); } else { root.trash(); }
                 } }
                 HorizontalLayout { padding-left: 14px; padding-right: 14px; spacing: 12px;
                     Icon { icon: m.ic; width: 20px; font-size: 20px; }
@@ -310,6 +312,7 @@ component DFields inherits VerticalLayout {
     callback copy(int);
     callback reveal(int);
     callback save-attachment(int);
+    callback open-link(int);
     spacing: 6px;
     alignment: start;
     Text { text: L.t("detailsHead"); font-size: 12px; font-weight: 600; color: Th.primary; letter-spacing: 0.6px; }
@@ -337,6 +340,8 @@ component DFields inherits VerticalLayout {
                         icon: f.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: f.revealed ? L.t("hide") : L.t("show"); clicked => { root.reveal(i); } }
                     cp := IconBtn { width: 22px; height: 22px; size: 14px; visible: f.kind != "boolean" && f.kind != "entry"; opacity: cta.has-hover || cp.hovered ? 1 : 0.55;
                         icon: Ic.copy-outlined; tip: L.t("copy"); clicked => { root.copy(i + card-field-count); } }
+                    if f.kind == "url" || f.kind == "email": op := IconBtn { width: 22px; height: 22px; size: 14px; opacity: cta.has-hover || op.hovered ? 1 : 0.55;
+                        icon: Ic.open-in-new; tip: L.t("openLink"); clicked => { root.open-link(i + card-field-count); } }
                     if f.warn != "": Text { text: f.warn; font-size: 11px; color: Th.error; vertical-alignment: center; wrap: word-wrap; }
                     Rectangle { horizontal-stretch: 1; }
                 }
@@ -369,6 +374,8 @@ component DFields inherits VerticalLayout {
                     icon: f.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: f.revealed ? L.t("hide") : L.t("show"); clicked => { root.reveal(i); } }
                 if f.kind != "boolean" && f.kind != "entry": c2 := IconBtn { width: 26px; height: 26px; size: 16px; opacity: fta.has-hover || c2.hovered ? 1 : 0.55;
                     icon: Ic.copy-outlined; tip: L.t("copy"); clicked => { root.copy(i + card-field-count); } }
+                if f.kind == "url" || f.kind == "email": o2 := IconBtn { width: 26px; height: 26px; size: 16px; opacity: fta.has-hover || o2.hovered ? 1 : 0.55;
+                    icon: Ic.open-in-new; tip: L.t("openLink"); clicked => { root.open-link(i + card-field-count); } }
                 Rectangle { horizontal-stretch: 1; }
             }
             Rectangle { y: parent.height - 1px; height: 1px; background: Th.outline-variant.with-alpha(0.6); }
@@ -428,6 +435,7 @@ component Detail inherits Rectangle {
     in property <string> type-name;
     in property <string> folder-name;
     in property <bool> is-passport;
+    in property <bool> has-app;
     in property <string> banner-action;
     callback act(string);
     callback neuigkeit-zeigen;
@@ -463,7 +471,7 @@ component Detail inherits Rectangle {
                     card-frames: root.card-frames; back: root.back; card-fields: root.card-fields; zoom => { root.zoom(); } copy(i) => { root.copy(i); } }
                 DInfo { horizontal-stretch: 1; title: root.title; favorite: root.favorite; type-name: root.type-name; folder-name: root.folder-name; banner: root.banner; banner-error: root.banner-error;
                     show-card: root.show-card; back: root.back; can-autotype: root.can-autotype; has-qr: root.has-qr; is-wifi: root.is-wifi; can-giro: root.can-giro; has-mrz: root.has-mrz;
-                    is-passport: root.is-passport; banner-action: root.banner-action; act(k) => { root.act(k); }
+                    is-passport: root.is-passport; has-app: root.has-app; banner-action: root.banner-action; act(k) => { root.act(k); }
                     toggle-favorite => { root.toggle-favorite(); } edit => { root.edit(); } trash => { root.trash(); } move => { root.move(); } autotype => { root.autotype(); }
                     qr-big => { root.qr-big(); } guest-card => { root.guest-card(); } giro-card => { root.giro-card(); } flip => { root.flip(); } zoom => { root.zoom(); }
                     mrz-copy => { root.mrz-copy(); } open-type => { root.open-type(); } open-folder => { root.open-folder(); } }
@@ -471,7 +479,7 @@ component Detail inherits Rectangle {
             if !wide: VerticalLayout { spacing: 14px;
                 DInfo { title: root.title; favorite: root.favorite; type-name: root.type-name; folder-name: root.folder-name; banner: root.banner; banner-error: root.banner-error;
                     show-card: root.show-card; back: root.back; can-autotype: root.can-autotype; has-qr: root.has-qr; is-wifi: root.is-wifi; can-giro: root.can-giro; has-mrz: root.has-mrz;
-                    is-passport: root.is-passport; banner-action: root.banner-action; act(k) => { root.act(k); }
+                    is-passport: root.is-passport; has-app: root.has-app; banner-action: root.banner-action; act(k) => { root.act(k); }
                     toggle-favorite => { root.toggle-favorite(); } edit => { root.edit(); } trash => { root.trash(); } move => { root.move(); } autotype => { root.autotype(); }
                     qr-big => { root.qr-big(); } guest-card => { root.guest-card(); } giro-card => { root.giro-card(); } flip => { root.flip(); } zoom => { root.zoom(); }
                     mrz-copy => { root.mrz-copy(); } open-type => { root.open-type(); } open-folder => { root.open-folder(); } }
@@ -488,12 +496,12 @@ component Detail inherits Rectangle {
             }
             if two: HorizontalLayout { spacing: 16px; alignment: stretch;
                 DFields { horizontal-stretch: 3; fields: root.fields; attachments: root.attachments; compact: root.compact; card-field-count: root.card-field-count;
-                    copy(i) => { root.copy(i); } reveal(i) => { root.reveal(i); } save-attachment(i) => { root.save-attachment(i); } }
+                    copy(i) => { root.copy(i); } reveal(i) => { root.reveal(i); } save-attachment(i) => { root.save-attachment(i); } open-link(i) => { root.act("link:" + i); } }
                 DNotes { horizontal-stretch: 2; notes: root.notes; modified: root.modified; copy => { root.copy(root.card-field-count + root.fields.length); } }
             }
             if !two: VerticalLayout { spacing: 18px;
                 DFields { fields: root.fields; attachments: root.attachments; compact: root.compact; card-field-count: root.card-field-count;
-                    copy(i) => { root.copy(i); } reveal(i) => { root.reveal(i); } save-attachment(i) => { root.save-attachment(i); } }
+                    copy(i) => { root.copy(i); } reveal(i) => { root.reveal(i); } save-attachment(i) => { root.save-attachment(i); } open-link(i) => { root.act("link:" + i); } }
                 DNotes { notes: root.notes; modified: root.modified; copy => { root.copy(root.card-field-count + root.fields.length); } }
             }
         }
@@ -737,6 +745,8 @@ export component AppWindow inherits Window {
     callback d-reveal(int);
     callback d-attachment(int);
     in property <bool> d-has-qr;
+    in property <bool> d-has-app;
+    in property <string> d-back-hint;
     in property <bool> d-is-wifi;
     in property <bool> d-can-giro;
     callback d-qr-big();
@@ -1402,6 +1412,11 @@ export component AppWindow inherits Window {
                     // Esc: zurück in die diskrete Ansicht; Leertaste: Karte vergrößern.
                     esc := FocusScope {
                         width: 0px; height: 0px;
+                        // Auch nach Klick im Baum oder nach dem Vergrößern wirkt Esc.
+                        property <bool> detail-an: root.has-detail;
+                        property <bool> zoom: root.zoom-open;
+                        changed detail-an => { if self.detail-an { self.focus(); } }
+                        changed zoom => { if !self.zoom && root.has-detail { self.focus(); } }
                         key-pressed(e) => {
                             if e.text == Key.Escape && root.has-detail { root.d-close(); return accept; }
                             if e.text == " " && root.has-detail && root.d-show-card { root.d-zoom(); return accept; }
@@ -1478,7 +1493,7 @@ export component AppWindow inherits Window {
                     if has-detail: VerticalLayout {
                         HorizontalLayout { padding-left: 14px; padding-right: 22px; padding-top: 8px; spacing: 10px; height: 44px;
                             Btn { text: "← " + d-back-label; kind: "text"; clicked => { root.d-close(); } }
-                            Text { text: L.t("backHint"); font-size: 12px; color: Th.on-surface-variant; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+                            Text { text: d-back-hint; font-size: 12px; color: Th.on-surface-variant; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
                         }
                         Detail {
                             vertical-stretch: 1;
@@ -1487,7 +1502,7 @@ export component AppWindow inherits Window {
                             title: d-title; modified: d-modified; favorite: d-favorite; can-autotype: d-can-autotype; fields: d-fields; attachments: d-attachments;
                             has-qr: d-has-qr; is-wifi: d-is-wifi; can-giro: d-can-giro; has-mrz: d-has-mrz; notes: d-notes; banner: d-banner; banner-error: d-banner-error;
                             type-name: d-type-name; folder-name: d-folder-name;
-                            is-passport: d-is-passport; banner-action: d-banner-action; act(k) => { root.d-act(k); }
+                            is-passport: d-is-passport; has-app: d-has-app; banner-action: d-banner-action; act(k) => { root.d-act(k); }
                             neuigkeit-zeigen => { root.neu-zeigen(); }
                             toggle-favorite => { root.d-favorite-toggle(); }
                             edit => { root.d-edit(); }
@@ -1919,6 +1934,17 @@ export component AppWindow inherits Window {
                                     Image { source: ed-preview; height: parent.height; width: ed-portrait ? parent.height / 1.5858 : parent.width; image-fit: fill; }
                                     TouchArea { mouse-cursor: pointer; clicked => { root.ed-flip(); } }
                                 }
+                            }
+                            // Ohne linke Spalte (Visum, schmales Fenster): Fotos, MRZ und Kartentyp-Link oben in der Form
+                            if !two && ed-is-doc: HorizontalLayout { spacing: 6px; alignment: start;
+                                Btn { text: L.t("mrzFromPhoto"); icon: Ic.qr-code; kind: "tonal"; clicked => { root.ed-mrz-foto(); } }
+                                Btn { text: L.t("docPortrait"); icon: Ic.image-outlined; kind: "outlined"; clicked => { root.ed-doc-photo("portrait"); } }
+                                Btn { text: L.t("docPagePhoto"); icon: Ic.photo-library-outlined; kind: "outlined"; clicked => { root.ed-doc-photo("page"); } }
+                            }
+                            if !two: HorizontalLayout { spacing: 4px; alignment: start;
+                                Text { text: L.t("fieldsMissing"); font-size: 12px; color: Th.on-surface-variant; vertical-alignment: center; }
+                                Text { text: "→ " + L.t("editTypeLink") + " „" + ed-type-name + "“"; font-size: 12.5px; color: Th.primary; vertical-alignment: center;
+                                    TouchArea { mouse-cursor: pointer; clicked => { root.ed-open-type(); } } }
                             }
                             // Kartentyp und Ordner in einer Zeile
                             HorizontalLayout { spacing: 10px;

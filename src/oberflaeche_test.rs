@@ -275,7 +275,7 @@ fn drehbuch(b: &Buehne) {
         ("Given Names", "Erika"), ("Date of Birth", "12.08.1983"), ("Sex", "W"), ("Nationality", "DEUTSCH"), ("Place of Birth", "Berlin"),
         ("Issue Date", "01.03.2017"), ("Expiry Date", "28.02.2027"), ("Issuing Authority", "Stadt Köln")]);
     let wlan = anlegen("wifi", "Hotel Muster", &[("SSID", "Musternetz-5G"), ("Password", "Test-Kennwort 123"), ("Security", "WPA"), ("Valid Until", "01.01.2026")]);
-    let _yape = anlegen("payment_service", "Yape", &[("Provider", "yape"), ("Phone", "987 654 321"), ("Account Holder", "Erika Musterfrau")]);
+    let yape = anlegen("payment_service", "Yape", &[("Provider", "yape"), ("Phone", "987 654 321"), ("Account Holder", "Erika Musterfrau")]);
     let _allz = anlegen("general_card", "Packstation", &[("Kundennummer", "123456789"), ("Barcode Value", "123456789"), ("Barcode Format", "code128")]);
 
     // 9. Diskrete Kacheln einer Kategorie, große Ansicht, Zoom
@@ -290,11 +290,22 @@ fn drehbuch(b: &Buehne) {
     app(|a| a.tile_clicked(&wlan));
     b.bild("17_wlan_abgelaufen");
     assert!(!fenster().get_d_banner_action().is_empty(), "kein Archiv-Vorschlag");
+    app(|a| a.tile_clicked(&yape));
+    assert!(fenster().get_d_has_app(), "Yape ohne „App öffnen“");
+    // Kundenkarte mit Strichcode (EAN-13-Beispielnummer) auf der Rückseite
+    let kunde = anlegen("membership", "Bonuskarte", &[("Issuer", "Muster-Markt"), ("Member Number", "123456789"),
+        ("Barcode Value", "4006381333931"), ("Barcode Format", "ean13")]);
+    app(|a| a.tile_clicked(&kunde));
+    fenster().invoke_d_flip();
+    b.bild("17b_kundenkarte_rueck");
 
     // 10. Bearbeiten: Pass mit MRZ live, Allzweckkarte mit GESTALTUNG, Bezahldienst mit Anbieterdialog
     app(|a| a.tile_clicked(&pass));
     fenster().invoke_d_edit();
     b.bild("18_pass_bearbeiten");
+    assert!(fenster().get_ed_fields().iter().any(|f| f.label.as_str() == "1. Name"), "Passfelder nicht nummeriert");
+    let typ = fenster().get_ed_fields().row_data(zeile("MRZ Type") as usize).unwrap();
+    assert_eq!(typ.list, 2, "Typ (MRZ) ohne Auswahlliste");
     app(|a| a.close_editor());
     app(|a| { let e = a.vaults[0].v.new_entry("general_card"); a.open_editor(0, e, true); });
     b.bild("19_allzweck_neu");

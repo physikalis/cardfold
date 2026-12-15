@@ -1075,8 +1075,13 @@
    },
    {
     "key": "MRZ Type",
-    "kind": "text",
+    "kind": "select_free",
     "group": "back",
+    "options": [
+     "ID",
+     "IR",
+     "AR"
+    ],
     "labelKey": "field_mrzType",
     "protected": false,
     "showOnCard": false
@@ -1165,11 +1170,17 @@
    },
    {
     "key": "MRZ Type",
-    "kind": "text",
+    "kind": "select_free",
     "group": "identity",
     "labelKey": "field_mrzType",
     "protected": false,
     "showOnCard": true,
+    "options": [
+     "P",
+     "PO",
+     "PD",
+     "PT"
+    ],
     "defaultValue": "P"
    },
    {

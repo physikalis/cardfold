@@ -1,6 +1,7 @@
 //! Rendertest der portierten Kartengrafik (Vorlage vorn/hinten nebeneinander).
 #[path = "../design.rs"] mod design;
 #[path = "../card.rs"] mod card;
+#[path = "../strichcode.rs"] #[allow(dead_code)] mod strichcode;
 #[path = "../templates.rs"] #[allow(dead_code)] mod templates;
 
 slint::slint! {

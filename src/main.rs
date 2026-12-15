@@ -248,7 +248,8 @@ fn normalize_date(v: &str, key: &str) -> Option<String> {
     } else {
         let p: Vec<&str> = v.split(['.', '/', '-', ' ']).filter(|s| !s.is_empty()).collect();
         if p.len() != 3 || !p.iter().all(|s| s.chars().all(|c| c.is_ascii_digit())) { return None; }
-        p
+        // ISO-Schreibweise JJJJ-MM-TT (z. B. aus Importen)
+        if p[0].len() == 4 { vec![p[2], p[1], p[0]] } else { p }
     };
     let (d, m): (u32, u32) = (parts[0].parse().ok()?, parts[1].parse().ok()?);
     let mut y: i32 = parts[2].parse().ok()?;
@@ -519,7 +520,9 @@ impl App {
         let on_card = |k: &str| plain(k).filter(|_| t.field(k).is_none_or(|f| f.show_on_card));
         Face { issuer: plain("Issuer"), product: plain("Product"), number: on_card("Card Number"), holder: on_card("Cardholder"),
                expiry: on_card("Expiry"), valid_from: on_card("Valid From"), cvv: on_card("CVV"), network: plain("Network"), masked,
-               iban: on_card("IBAN"), phone: plain("Service Phone") }
+               iban: on_card("IBAN"), phone: plain("Service Phone"),
+               barcode: plain("Barcode Value").map(|v| (e.get("Barcode Format").unwrap_or("code128").to_string(), v))
+                   .filter(|(f, _)| matches!(f.as_str(), "code128" | "ean13")) }
     }
 
     fn background_of(&self, vi: usize, uuid: &str, d: &CardDesign, pending: &[(String, Vec<u8>)]) -> Option<String> {
@@ -1112,6 +1115,8 @@ impl App {
                         "pan" => card::format_pan(raw),
                         "select" => self.option_label(f, raw),
                         "boolean" => if raw == "true" { self.t("yes") } else { self.t("no") },
+                        // Ältere Einträge: Datum einheitlich TT.MM.JJJJ zeigen (gespeichert bleibt, was da steht).
+                        "date" => normalize_date(raw, &f.key).unwrap_or_else(|| raw.to_string()),
                         _ => raw.to_string(),
                     }
                 };
@@ -1128,7 +1133,7 @@ impl App {
                 let link = (f.key == "Linked Account").then(|| self.vaults[vi].live.iter()
                     .find(|x| !x.in_trash && x.uuid != e.uuid && x.title.trim().eq_ignore_ascii_case(raw.trim())).map(|x| x.uuid.clone())).flatten();
                 if link.is_some() { dkind = "entry"; }
-                rows.push(DField { header: ss(if first { self.group_label(&g) } else { String::new() }), key: ss(&f.key), label: ss(&label),
+                rows.push(DField { header: ss(if first { self.group_label(&g).to_uppercase() } else { String::new() }), key: ss(&f.key), label: ss(&label),
                     value: ss(display), secret, revealed, kind: ss(dkind), warn: ss(warn) });
                 let cv = if let Some(u) = link { format!("{ENTRY_LINK}{vi}::{u}") } else if f.kind == "pan" || f.kind == "iban" { raw.replace(' ', "") } else { raw.to_string() };
                 copy.push((label, cv));
@@ -1205,6 +1210,9 @@ impl App {
         w.set_d_favorite(e.favorite);
         w.set_d_can_autotype(cfg!(windows) && e.get("Password").is_some());
         w.set_d_has_qr(self.qr_of(&e, &t).is_some());
+        w.set_d_has_app(t.id == "payment_service" && self.app_url(&e).is_some());
+        w.set_d_back_hint(ss(if self.st.discreet_secs == 0 || self.st.discreet_secs == NEVER { self.t("backHintEscOnly") }
+            else { self.tf("backHint", &[("time", &self.duration_label(self.st.discreet_secs))]) }));
         w.set_d_is_wifi(t.id == "wifi");
         w.set_d_can_giro(t.is_payment_card && e.get("IBAN").is_some_and(|v| v.trim().len() >= 15));
         w.set_d_fields(model(rows));
@@ -1268,9 +1276,23 @@ impl App {
         (text, expired)
     }
 
+    /// Webadresse zum Öffnen eines Bezahldienstes: eigene Webadresse, sonst die des Anbieters.
+    fn app_url(&self, e: &Entry) -> Option<String> {
+        e.get("URL").filter(|u| !u.trim().is_empty()).map(String::from)
+            .or_else(|| share::provider_web(e.get("Provider").unwrap_or("")).map(String::from))
+    }
+
     fn d_act(&mut self, what: &str) {
         let Some((vi, e)) = self.selected_entry() else { return };
+        if let Some(n) = what.strip_prefix("link:") {
+            let v = n.parse::<usize>().ok().and_then(|i| self.detail_copy.get(i).map(|x| x.1.clone()));
+            if !v.is_some_and(|v| share::open_external(&v)) { self.snack(self.t("openFailed"), None); }
+            return;
+        }
         match what {
+            "app" => {
+                if !self.app_url(&e).is_some_and(|u| share::open_external(&u)) { self.snack(self.t("openFailed"), None); }
+            }
             "share" => {
                 let t = self.vaults[vi].type_of(&e.type_id);
                 let lab = |k: &str| t.field(k).map(|f| self.field_label(f)).unwrap_or_else(|| k.to_string());
@@ -1760,6 +1782,12 @@ impl App {
                     ef.reset = ed.bm.herkunft.zurueck(&ed.work, &f.key).is_some();
                     ef.key = ss(&f.key);
                     ef.label = ss(self.field_label(f));
+                    // Pass: Nummern wie auf der Datenseite (1. Name … 7. Behörde)
+                    if t.id == "passport" {
+                        let nr = ["Surname", "Given Names", "Date of Birth", "Place of Birth", "Issue Date", "Expiry Date", "Issuing Authority"]
+                            .iter().position(|k| *k == f.key);
+                        if let Some(n) = nr { ef.label = ss(format!("{}. {}", n + 1, self.field_label(f))); }
+                    }
                     ef.custom = *custom;
                     let kind = match f.kind.as_str() { "select" | "boolean" | "multiline" => f.kind.as_str(), "secret" | "password" | "username" | "bic" | "select_free" => "text", "link" => "url", k => k };
                     if f.kind == "select_free" && !f.options.is_empty() { ef.list = 2; }
@@ -3549,6 +3577,7 @@ mod datum_tests {
     fn dates() {
         assert_eq!(super::normalize_date("24121975", "Birth Date").as_deref(), Some("24.12.1975"));
         assert_eq!(super::normalize_date("241275", "Geburtsdatum").as_deref(), Some("24.12.1975"));
+        assert_eq!(super::normalize_date("2027-02-28", "Expiry Date").as_deref(), Some("28.02.2027"));
         assert_eq!(super::normalize_date("010330", "Expiry Date").as_deref(), Some("01.03.2030"));
         assert_eq!(super::normalize_date("1.3.2030", "x").as_deref(), Some("01.03.2030"));
         assert_eq!(super::normalize_date("31022020", "x"), None);

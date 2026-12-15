@@ -38,7 +38,7 @@
   "showPassword": "Mostrar contraseña",
   "hidePassword": "Ocultar contraseña",
   "wrongPassword": "La contraseña es incorrecta.",
-  "openFailed": "No se pudo abrir la bóveda: {error}",
+  "openFailed": "No se pudo abrir.",
   "unlockBiometric": "Desbloquear con Windows Hello o huella digital",
   "biometricNotReady": "El desbloqueo con Windows Hello o huella digital llegará en una versión posterior. Ingresa la contraseña maestra.",
   "biometricReason": "Desbloquear Cardfold",
@@ -580,7 +580,7 @@
   "helpHelloCon": "– En el PC también basta tu PIN de Windows: quien lo conozca y esté en tu sesión puede abrir la caja fuerte. – Escribes menos la contraseña maestra y es más fácil olvidarla (el recordatorio ayuda).",
   "listThumbs": "Miniaturas",
   "listLogos": "Logotipos",
-  "navCollapse": "Contraer barra",
+  "navCollapse": "Solo iconos",
   "navExpand": "Expandir barra",
   "newFolder": "Nueva carpeta",
   "editFolder": "Editar carpeta",
@@ -867,7 +867,7 @@
   "newShort": "Nueva",
   "discreetDots": "Discreto: números ocultos",
   "discreetZero": "Discreto: como 0000",
-  "backHint": "Esc · vuelve a la vista discreta tras 60 segundos sin uso",
+  "backHint": "Esc · vuelve a la vista discreta tras {time} sin uso",
   "detailsHead": "DETALLES",
   "noDetails": "Sin más datos",
   "notesHead": "NOTAS",
@@ -1094,5 +1094,8 @@
   "genDiscard": "Descartar",
   "genKeepEditing": "Seguir editando",
   "genSaveClose": "Guardar y cerrar",
-  "tplInactive": "no se usa"
+  "tplInactive": "no se usa",
+  "openLink": "Abrir",
+  "openApp": "Abrir app",
+  "backHintEscOnly": "Esc · vuelve a la vista discreta"
 }

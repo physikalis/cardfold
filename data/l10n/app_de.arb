@@ -38,7 +38,7 @@
   "showPassword": "Passwort anzeigen",
   "hidePassword": "Passwort verbergen",
   "wrongPassword": "Das Passwort ist falsch.",
-  "openFailed": "Der Tresor konnte nicht geöffnet werden: {error}",
+  "openFailed": "Konnte nicht geöffnet werden.",
   "@openFailed": {
     "placeholders": {
       "error": {
@@ -769,7 +769,7 @@
   "helpHelloCon": "– Am PC reicht auch die Windows-PIN: Wer sie kennt und an deinem entsperrten Konto sitzt, kommt in den Tresor. – Du tippst das Hauptpasswort seltener und vergisst es leichter (die Passwort-Erinnerung hilft).",
   "listThumbs": "Miniaturen",
   "listLogos": "Logos",
-  "navCollapse": "Leiste einklappen",
+  "navCollapse": "Nur Symbole zeigen",
   "navExpand": "Leiste ausklappen",
   "newFolder": "Neuer Ordner",
   "editFolder": "Ordner bearbeiten",
@@ -1056,7 +1056,7 @@
   "newShort": "Neu",
   "discreetDots": "Diskret: Nummern verdeckt",
   "discreetZero": "Diskret: als 0000",
-  "backHint": "Esc · nach 60 Sekunden ohne Bedienung zurück zur diskreten Ansicht",
+  "backHint": "Esc · nach {time} ohne Bedienung zurück zur diskreten Ansicht",
   "detailsHead": "DETAILS",
   "noDetails": "Keine weiteren Angaben",
   "notesHead": "NOTIZEN",
@@ -1283,5 +1283,8 @@
   "genDiscard": "Verwerfen",
   "genKeepEditing": "Weiter bearbeiten",
   "genSaveClose": "Speichern und schließen",
-  "tplInactive": "nicht verwendet"
+  "tplInactive": "nicht verwendet",
+  "openLink": "Öffnen",
+  "openApp": "App öffnen",
+  "backHintEscOnly": "Esc · zurück zur diskreten Ansicht"
 }

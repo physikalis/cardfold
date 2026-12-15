@@ -38,7 +38,7 @@
   "showPassword": "Show password",
   "hidePassword": "Hide password",
   "wrongPassword": "The password is wrong.",
-  "openFailed": "The vault could not be opened: {error}",
+  "openFailed": "Could not be opened.",
   "unlockBiometric": "Unlock with Windows Hello or fingerprint",
   "biometricNotReady": "Unlocking with Windows Hello or fingerprint will follow in a later version. Please enter the master password.",
   "biometricReason": "Unlock Cardfold",
@@ -580,7 +580,7 @@
   "helpHelloCon": "– On the PC your Windows PIN is enough too: anyone who knows it and sits at your signed-in account can open the vault. – You type the master password less often and may forget it (the password reminder helps).",
   "listThumbs": "Thumbnails",
   "listLogos": "Logos",
-  "navCollapse": "Collapse sidebar",
+  "navCollapse": "Show icons only",
   "navExpand": "Expand sidebar",
   "newFolder": "New folder",
   "editFolder": "Edit folder",
@@ -867,7 +867,7 @@
   "newShort": "New",
   "discreetDots": "Discreet: numbers hidden",
   "discreetZero": "Discreet: as 0000",
-  "backHint": "Esc · back to the discreet view after 60 seconds without input",
+  "backHint": "Esc · back to the discreet view after {time} without input",
   "detailsHead": "DETAILS",
   "noDetails": "No further details",
   "notesHead": "NOTES",
@@ -1094,5 +1094,8 @@
   "genDiscard": "Discard",
   "genKeepEditing": "Keep editing",
   "genSaveClose": "Save and close",
-  "tplInactive": "not in use"
+  "tplInactive": "not in use",
+  "openLink": "Open",
+  "openApp": "Open app",
+  "backHintEscOnly": "Esc · back to the discreet view"
 }
