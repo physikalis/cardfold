@@ -108,7 +108,7 @@ impl App {
             icon: ss(type_icon(&t.icon)), favorite: e.favorite, warn: ss(""), warn_error: false, selected: sel, logo: Image::default(),
             depth, folder: false, expanded: false, count: ss("") };
         if t.show_as_card {
-            if !crate::doks::is_special(&t.id) {
+            if !crate::sonderkarte(&t.id) {
                 let d = self.design_for(&e, &t);
                 tile.portrait = d.orientation == Orientation::Portrait;
                 tile.portrait_back = d.side_orientation(true) == Orientation::Portrait;

@@ -274,16 +274,17 @@ impl App {
             }
             zeilen.push(zeile(&self.t("templateGeneral"), "", "XXX"));
             werte.push("XXX".to_string());
-        } else if f.kind == "select_free" {
-            // Auswahlliste mit Freitext: Vorschläge des Kartentyps, eigener Text bleibt möglich.
-            for o in &f.options {
-                zeilen.push(zeile(o, "", o));
-                werte.push(o.clone());
-            }
-        } else if f.key == "Product" {
+        } else if f.key == "Product" && (f.options.is_empty() || !ed.bm.produkte.is_empty()) {
+            // Produkte der erkannten Bank gehen vor; Einträge aus dem Kartentyp nur ohne Bankdaten.
             for p in &ed.bm.produkte {
                 zeilen.push(zeile(&p.bezeichnung, "", &p.bezeichnung));
                 werte.push(p.bezeichnung.clone());
+            }
+        } else if f.kind == "select_free" && !f.options.is_empty() {
+            // Auswahlliste mit Freitext: Einträge des Kartentyps, eigener Text bleibt möglich.
+            for o in &f.options {
+                zeilen.push(zeile(&self.option_label(&f, o), "", o));
+                werte.push(o.clone());
             }
         } else if let Some(a) = ed.bm.auswahl.iter().find(|a| a.schluessel == f.key) {
             for (v, anmerkung, unsicher) in &a.optionen {

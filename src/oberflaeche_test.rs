@@ -48,16 +48,24 @@ impl Buehne {
     }
 
     fn zeichnen(&self) -> Vec<slint::Rgb8Pixel> {
-        let mut p = vec![slint::Rgb8Pixel::default(); (BREIT * HOCH) as usize];
+        let s = self.fenster.size();
+        let mut p = vec![slint::Rgb8Pixel::default(); (s.width * s.height) as usize];
         self.fenster.request_redraw();
-        self.fenster.draw_if_needed(|r| { r.render(&mut p, BREIT as usize); });
+        self.fenster.draw_if_needed(|r| { r.render(&mut p, s.width as usize); });
         p
+    }
+
+    /// Fenstergröße ändern (z. B. schmal ≤ 820 px).
+    fn groesse(&self, w: u32, h: u32) {
+        self.fenster.set_size(slint::PhysicalSize::new(w, h));
+        self.warten();
     }
 
     fn bild(&self, name: &str) {
         self.warten();
         let p = self.zeichnen();
-        let mut aus = format!("P6\n{BREIT} {HOCH}\n255\n").into_bytes();
+        let s = self.fenster.size();
+        let mut aus = format!("P6\n{} {}\n255\n", s.width, s.height).into_bytes();
         for x in p { aus.extend([x.r, x.g, x.b]); }
         std::fs::write(self.bilder.join(format!("{name}.ppm")), aus).unwrap();
     }
@@ -129,7 +137,8 @@ fn drehbuch(b: &Buehne) {
     // 1. Neue Karte: Reihenfolge und Schreibmarke
     fenster().invoke_new_entry();
     b.warten();
-    assert_eq!(reihenfolge()[..6], ["Card Number", "Issuer", "Product", "", "Network", "Card Kind"]);
+    // 5.10: Reihenfolge wie im Kartentyp, Bezeichnung hinter dem Produkt
+    assert_eq!(reihenfolge()[..6], ["Card Number", "Issuer", "Product", "", "Card Kind", "Network"]);
     b.bild("01_neu");
 
     // 2. Nummer tippen: die Tasten müssen ohne Klick im Nummernfeld landen
@@ -321,6 +330,86 @@ fn drehbuch(b: &Buehne) {
     b.bild("22_kartentyp");
     app(|a| a.cats_open(0));
     b.bild("23_kategorien");
+    // 2.9: Kategorie am Griff ziehen (erste Zeile hinter die zweite)
+    let vorher: Vec<String> = app(|a| a.categories(0).iter().map(|c| c.id.clone()).collect());
+    fenster().invoke_cats_move(0, 1);
+    let nachher: Vec<String> = app(|a| a.categories(0).iter().map(|c| c.id.clone()).collect());
+    assert_eq!((nachher[0].clone(), nachher[1].clone()), (vorher[1].clone(), vorher[0].clone()), "Ziehen ordnet nicht um");
+    fenster().invoke_cats_move(1, 0);
+    app(|a| a.w().set_cats_open(false));
+
+    // 7.10: Auswahlliste im Kartentyp mit eigenen Einträgen
+    app(|a| { a.go(Target::Types); a.type_open("membership", false); });
+    let fi = app(|a| a.te.as_ref().unwrap().fields.iter().position(|f| f.key == "Issuer").unwrap());
+    let k = types::KIND_MENU.iter().position(|(_, k)| *k == "select_free").unwrap();
+    app(|a| a.te_kind(fi, k));
+    assert!(fenster().get_input_open(), "Einträge der Liste werden nicht abgefragt");
+    fenster().set_input_value("Muster-Markt, Beispiel-Bau, Probe-Drogerie".into());
+    b.bild("24_kartentyp_liste");
+    let liste = fenster().get_input_value().to_string();
+    app(|a| a.input_result(true, liste));
+    assert_eq!(app(|a| a.te.as_ref().unwrap().fields[fi].options.clone()), ["Muster-Markt", "Beispiel-Bau", "Probe-Drogerie"]);
+    b.bild("24b_kartentyp_liste_zeile");
+    app(|a| { a.te = None; a.w().set_te_open(false); let p = a.vaults[0].v.path.clone(); a.go(Target::Section(p, CARDS.into())); });
+    // Zusatzfeld nur für diese Karte: Auswahlliste mit Einträgen
+    app(|a| { let e = a.vaults[0].v.new_entry("membership"); a.open_editor(0, e, true); a.ed_add_field(); });
+    fenster().set_input_value("Stufe".into());
+    fenster().set_input_kind(CUSTOM_SELECT_FROM as i32);
+    fenster().set_input_options("Gold, Silber, Bronze".into());
+    b.bild("25_zusatzfeld_liste");
+    app(|a| a.input_result(true, "Stufe".into()));
+    let stufe = app(|a| a.ed.as_ref().unwrap().rows.iter().find_map(|r| match r { EdRow::Field(f, _) if f.key == "Stufe" => Some(f.clone()), _ => None }));
+    let stufe = stufe.expect("Zusatzfeld fehlt");
+    assert_eq!((stufe.kind.as_str(), stufe.options.clone()), ("select", vec!["Gold".to_string(), "Silber".into(), "Bronze".into()]));
+    app(|a| a.close_editor());
+
+    // 10.7: Allzweckkarte mit QR-Code unten
+    let qr = anlegen("general_card", "Mitgliedsausweis", &[("Kundennummer", "123456789"), ("Barcode Value", "https://example.org/mitglied/123456789"), ("Barcode Format", "qr")]);
+    app(|a| a.tile_clicked(&qr));
+    b.bild("26_allzweck_qr_unten");
+
+    // 13.1/13.2: Bankkarte mit IBAN → Konto-Karte mit GiroCode, Chip an beiden Karten
+    let bank = anlegen("credit_card", "Girokarte Muster", &[("Card Number", "4000056655665556"), ("Issuer", "Musterbank"), ("Card Kind", "debit"),
+        ("Network", "visa"), ("Cardholder", "ERIKA MUSTERFRAU"), ("Expiry", "08/29"), ("IBAN", "DE02120300000000202051"), ("BIC", "BYLADEM1001")]);
+    app(|a| a.tile_clicked(&bank));
+    assert!(fenster().get_d_can_giro(), "GiroCode-Karte nicht anlegbar");
+    app(|a| a.giro_card());
+    b.bild("27_girocode_karte");
+    assert!(fenster().get_d_fields().iter().any(|f| f.kind.as_str() == "entry" && f.key.starts_with("giro:")), "Chip zur Bankkarte fehlt");
+    app(|a| a.tile_clicked(&bank));
+    assert!(!fenster().get_d_can_giro(), "GiroCode-Karte doppelt anlegbar");
+    assert!(fenster().get_d_fields().iter().any(|f| f.kind.as_str() == "entry" && f.key.starts_with("giro:")), "Chip zur Konto-Karte fehlt");
+    b.bild("28_bankkarte_chip");
+    // 5.10/6.21/7.12: Bankkarte bearbeiten (Felder und Gruppen wie im Kartentyp)
+    fenster().invoke_d_edit();
+    b.bild("29_bankkarte_bearbeiten");
+    app(|a| a.close_editor());
+
+    // 1.9/1.11/2.17: schmal (≤ 820 px): Symbolleiste, Baumliste, Karte oben
+    let (oben, unter) = app(|a| {
+        let o = a.vaults[0].v.create_folder("Bank", "", "sym:account_balance_outlined", None).unwrap();
+        let u = a.vaults[0].v.create_folder("Musterbank", &o, "", None).unwrap();
+        a.after_change(0, Ok(()));
+        (o, u)
+    });
+    app(|a| {
+        let u = bank.split("::").nth(1).unwrap().to_string();
+        let mut e = a.vaults[0].live.iter().find(|x| x.uuid == u).unwrap().clone();
+        e.folder = unter.clone();
+        a.vaults[0].v.upsert(&e).unwrap();
+        a.after_change(0, Ok(()));
+    });
+    b.groesse(820, 1300);
+    app(|a| { let p = a.vaults[0].v.path.clone(); a.go(Target::Section(p, format!("{}{}", baum_ui::FOLDER_SEC, oben))); });
+    app(|a| a.tile_clicked(&bank));
+    b.bild("30_schmal_ordner");
+    assert!(fenster().get_nav_sub().iter().any(|n| n.kind.as_str() == "folder"), "Baumliste ohne Unterordner");
+    app(|a| { let p = a.vaults[0].v.path.clone(); a.go(Target::Section(p, CARDS.into())); });
+    app(|a| a.tile_clicked(&bank));
+    b.bild("31_schmal_kategorie");
+    app(|a| a.fo_new(0));
+    b.bild("32_ordnerdialog");
+    b.groesse(BREIT, HOCH);
 }
 
 #[test]

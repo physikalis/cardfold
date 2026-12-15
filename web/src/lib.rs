@@ -152,9 +152,11 @@ fn all_fields(e: &Entry, t: &CardType) -> Vec<FieldDef> {
         .filter(|k| !INTERNAL_KEYS.contains(&k.as_str()) && !known.contains(*k) && !k.starts_with("cardfold.") && *k != "Title").collect();
     rest.sort();
     for k in rest {
-        let mut f = FieldDef::custom(k, if k == "Notes" { "multiline" } else { "text" });
+        // Bekannte Felder (auch frühere Bankkartenfelder) mit Bezeichnung und Schutz
+        let mut f = types::orphan_field(k);
+        if f.custom_label.is_some() && k == "Notes" { f.kind = "multiline".into(); }
         let l = k.to_lowercase();
-        f.protected = k == "Password" || l.contains("pin") || l.contains("cvv");
+        f.protected |= k == "Password" || l.contains("pin") || l.contains("cvv");
         out.push(f);
     }
     out

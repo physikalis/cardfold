@@ -18,7 +18,16 @@ pub struct FieldDef {
     pub copy: Option<bool>,
 }
 
-pub const FIELD_KINDS: [&str; 18] = ["text", "multiline", "number", "pan", "expiry", "date", "secret", "password", "phone", "url", "email", "iban", "select", "boolean",
+/// Einträge einer Auswahlliste aus Text (Komma, Semikolon oder Zeilenumbruch getrennt), ohne Leere und Doppelte.
+pub fn parse_options(text: &str) -> Vec<String> {
+    let mut out: Vec<String> = vec![];
+    for o in text.split([',', ';', '\n']).map(str::trim).filter(|o| !o.is_empty()) {
+        if !out.iter().any(|x| x.eq_ignore_ascii_case(o)) { out.push(o.to_string()); }
+    }
+    out
+}
+
+pub const FIELD_KINDS: [&str; 18]= ["text", "multiline", "number", "pan", "expiry", "date", "secret", "password", "phone", "url", "email", "iban", "select", "boolean",
     "username", "link", "bic", "select_free"];
 
 /// Feldtypen im Kartentyp-Editor, gruppiert: (Gruppe, Feldtyp).
@@ -160,6 +169,56 @@ pub fn general_layout(get: Option<&str>) -> (Vec<String>, u8) {
 }
 
 pub fn general_layout_json(off: &[String], cols: u8) -> String { serde_json::json!({ "off": off, "cols": cols }).to_string() }
+
+/// Felder, die früher zur Bankkarte (und zur getrennten Debitkarte) gehörten: (Schlüssel, Feldtyp, Bezeichnung, geschützt).
+/// Steht in einem älteren Eintrag noch ein Wert, erscheint er damit weiter als Zusatzfeld mit Bezeichnung und verdeckt,
+/// wo er geheim ist. Es geht nichts verloren.
+pub const RETIRED_FIELDS: [(&str, &str, &str, bool); 27] = [
+    ("Initial PIN", "secret", "field_initialPin", true),
+    ("Online Payment Password", "secret", "field_onlinePaymentPassword", true),
+    ("Phone Banking PIN", "secret", "field_phoneBankingPin", true),
+    ("Security Questions", "multiline", "field_securityQuestions", true),
+    ("Account Number", "text", "field_accountNumber", false),
+    ("Account Number Same Bank", "text", "field_accountNumberSameBank", false),
+    ("CCI", "text", "field_cci", false),
+    ("Reference Account", "text", "field_referenceAccount", false),
+    ("Statement Day", "number", "field_statementDay", false),
+    ("Payment Due Day", "number", "field_paymentDueDay", false),
+    ("Currency", "text", "field_currency", false),
+    ("Customer Number", "text", "field_customerNumber", false),
+    ("TAN Method", "text", "field_tanMethod", false),
+    ("Block Hotline Abroad", "phone", "field_blockHotlineAbroad", false),
+    ("Bank Block Number", "phone", "field_bankBlockNumber", false),
+    ("Network Emergency Number", "phone", "field_networkEmergencyNumber", false),
+    ("Service Email", "email", "field_serviceEmail", false),
+    ("Insurance", "multiline", "field_insurance", false),
+    ("Insurance Hotline", "phone", "field_insuranceHotline", false),
+    ("Loyalty Program", "text", "field_loyaltyProgram", false),
+    ("Loyalty Number", "text", "field_loyaltyNumber", false),
+    ("Lounge Access", "text", "field_loungeAccess", false),
+    ("Annual Fee", "text", "field_annualFee", false),
+    ("Foreign Transaction Fee", "text", "field_foreignFee", false),
+    ("Mobile Wallet", "boolean", "field_mobileWallet", false),
+    ("Previous Card Numbers", "multiline", "field_previousNumbers", true),
+    ("Expiry Reminder", "boolean", "field_expiryReminder", false),
+];
+
+/// Wert ohne Feld im Kartentyp: bekannte Felder (eingebaute Typen, frühere Bankkartenfelder) behalten Feldtyp,
+/// Bezeichnung und Schutz, alles andere erscheint als Text unter seinem Schlüssel.
+pub fn orphan_field(key: &str) -> FieldDef {
+    let known = builtin_types().iter().flat_map(|t| t.fields.iter()).find(|f| f.key == key).cloned().or_else(|| {
+        RETIRED_FIELDS.iter().find(|r| r.0 == key).map(|&(k, kind, label, protected)| FieldDef {
+            key: k.into(), kind: kind.into(), group: "other".into(), label_key: Some(label.into()), custom_label: None,
+            protected, show_on_card: false, options: vec![], default_value: None, copy: None })
+    });
+    match known {
+        Some(mut f) => { f.group = "other".into(); f.show_on_card = false; f.default_value = None; f.copy = None; f }
+        None => FieldDef::custom(key, "text"),
+    }
+}
+
+/// Frühere Debitkarten gehen in der Bankkarte auf: Typ „credit_card“, Kartenart „debit“, sofern keine andere eingetragen ist.
+pub const OLD_DEBIT_TYPE: &str = "debit_card";
 
 pub fn parse_extra_fields(json: Option<&str>) -> Vec<FieldDef> {
     let Some(s) = json.filter(|s| !s.trim().is_empty()) else { return vec![] };

@@ -698,7 +698,7 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
         for f in &ed.custom { if !type_keys.contains(f.key.as_str()) { known.insert(f.key.clone()); rows.push(EdRow::Field(f.clone(), true)); } }
         let mut orphans: Vec<&String> = ed.work.values.keys().filter(|k| !INTERNAL_KEYS.contains(&k.as_str()) && !known.contains(*k)).collect();
         orphans.sort();
-        for k in orphans { rows.push(EdRow::Field(FieldDef::custom(k, "text"), true)); }
+        for k in orphans { rows.push(EdRow::Field(crate::types::orphan_field(k), true)); }
     }
     rows.push(EdRow::Add);
     // Zusatzangaben der Bankdaten vorab (brauchen den ganzen Zustand)

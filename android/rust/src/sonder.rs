@@ -36,7 +36,7 @@ pub fn all_fields(e: &Entry, t: &CardType) -> Vec<FieldDef> {
     for f in crate::types::parse_extra_fields(e.values.get(crate::types::EXTRA_FIELDS_KEY).map(String::as_str)) { if known.insert(f.key.clone()) { out.push(f); } }
     let mut rest: Vec<&String> = e.values.keys().filter(|k| !INTERNAL_KEYS.contains(&k.as_str()) && !known.contains(*k)).collect();
     rest.sort();
-    for k in rest { out.push(FieldDef::custom(k, "text")); }
+    for k in rest { out.push(crate::types::orphan_field(k)); }
     out
 }
 
