@@ -50,6 +50,8 @@ mod wlan;
 mod baum_ui;
 mod strichcode;
 mod qr_ui;
+mod vorlagen;
+mod generator_ui;
 
 use card::{Face, Logos};
 use design::*;
@@ -314,7 +316,7 @@ impl OV {
 }
 
 #[derive(Clone, PartialEq)]
-enum Target { Section(PathBuf, String), Trash(PathBuf), Sync(PathBuf), Types, Settings, Help }
+enum Target { Section(PathBuf, String), Trash(PathBuf), Sync(PathBuf), Types, Templates, Settings, Help }
 
 #[derive(Clone)]
 enum NavAct { None, Go(Target), Folder(usize, String), Entry(usize, String), Cats(usize), NewFolder(usize) }
@@ -926,7 +928,7 @@ impl App {
 
     fn effective_target(&mut self) -> Target {
         let ok = match &self.target {
-            Target::Types | Target::Settings | Target::Help => true,
+            Target::Types | Target::Templates | Target::Settings | Target::Help => true,
             Target::Section(p, _) | Target::Trash(p) | Target::Sync(p) => self.vault_index(p).is_some(),
         };
         if !ok { self.target = Target::Section(self.vaults[0].v.path.clone(), CARDS.into()); }
@@ -981,6 +983,7 @@ impl App {
             (Target::Trash(_), _) => "trash",
             (Target::Sync(_), _) => "sync",
             (Target::Types, _) => "types",
+            (Target::Templates, _) => "templates",
             (Target::Settings, _) => "settings",
             (Target::Help, _) => "help",
         };
@@ -989,6 +992,7 @@ impl App {
             "entries" => self.refresh_entries(),
             "trash" => self.refresh_trash(),
             "types" => self.refresh_types(),
+            "templates" => self.vorlagen_refresh(),
             "sync" => self.refresh_sync(),
             "help" => {}
             _ => self.refresh_settings(),
@@ -3317,6 +3321,7 @@ fn main() {
     on!(on_open_subfolder, |k| |a: &mut App| a.open_subfolder(&k));
     on!(on_nav_toggle, |i| |a: &mut App| a.nav_toggle(i.max(0) as usize));
     on!(on_nav_foot, |k| |a: &mut App| a.nav_foot(&k));
+    generator_ui::wire(&w);
     on!(on_drop_on_nav, |k, i| |a: &mut App| { if i >= 0 { a.drop_on_nav(&k, i as usize); } });
     on!(on_d_favorite_toggle, | | |a: &mut App| a.d_favorite());
     on!(on_d_edit, | | |a: &mut App| a.d_edit());

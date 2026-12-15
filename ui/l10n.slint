@@ -1,0 +1,6 @@
+// Übersetzungen für alle Oberflächendateien (app.slint, generator.slint).
+export global L {
+    in property <int> lang;
+    pure callback tr(string, int) -> string;
+    public pure function t(k: string) -> string { return tr(k, lang); }
+}
