@@ -367,6 +367,8 @@ fn entry_json(o: &Open, e: &Entry, ty: &CardType, st: Option<(bool, i64)>, cats:
             if f.key == "Notes" { notes = raw.to_string(); continue; }
             let mut kind = match f.kind.as_str() { "link" | "url" => "url", "email" => "email", "phone" => "phone", "multiline" => "multiline", _ => "text" }.to_string();
             if f.key == "URL" { kind = "url".into(); }
+            // Textfeld mit Webadresse (z. B. „Banking-App“ mit Play-Store-Link): wie ein Link öffnen
+            if kind == "text" && !f.protected && { let r = raw.trim().to_ascii_lowercase(); (r.starts_with("https://") || r.starts_with("http://")) && !r.contains(' ') } { kind = "url".into(); }
             let copy = if f.kind == "pan" || f.kind == "iban" { raw.replace(' ', "") } else { raw.to_string() };
             let mut target = String::new();
             // Verknüpftes Konto/Karte: Sprung zum Eintrag gleichen Titels

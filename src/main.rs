@@ -1133,6 +1133,8 @@ impl App {
                 let link = (f.key == "Linked Account").then(|| self.vaults[vi].live.iter()
                     .find(|x| !x.in_trash && x.uuid != e.uuid && x.title.trim().eq_ignore_ascii_case(raw.trim())).map(|x| x.uuid.clone())).flatten();
                 if link.is_some() { dkind = "entry"; }
+                // Textfeld mit Webadresse (z. B. „Banking-App“ mit Play-Store-Link): wie ein Link öffnen
+                if dkind == "text" && !secret && { let r = raw.trim().to_ascii_lowercase(); (r.starts_with("https://") || r.starts_with("http://")) && !r.contains(' ') } { dkind = "url"; }
                 rows.push(DField { header: ss(if first { self.group_label(&g).to_uppercase() } else { String::new() }), key: ss(&f.key), label: ss(&label),
                     value: ss(display), secret, revealed, kind: ss(dkind), warn: ss(warn) });
                 let cv = if let Some(u) = link { format!("{ENTRY_LINK}{vi}::{u}") } else if f.kind == "pan" || f.kind == "iban" { raw.replace(' ', "") } else { raw.to_string() };

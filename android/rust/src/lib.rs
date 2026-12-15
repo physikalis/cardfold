@@ -986,6 +986,8 @@ fn open_uuid_ex(uuid: &str, show: bool) {
                 };
                 let mut kind = match f.kind.as_str() { "link" => "url", "url" => "url", "email" => "email", "phone" => "phone", "pan" | "iban" | "bic" => "pan", _ => "text" }.to_string();
                 if f.key == "URL" { kind = "url".into(); }
+                // Textfeld mit Webadresse (z. B. „Banking-App“ mit Play-Store-Link): wie ein Link öffnen
+                if kind == "text" && !f.protected && { let r = raw.trim().to_ascii_lowercase(); (r.starts_with("https://") || r.starts_with("http://")) && !r.contains(' ') } { kind = "url".into(); }
                 let mut copy = if f.kind == "pan" || f.kind == "iban" { raw.replace(' ', "") } else { raw.to_string() };
                 // Verknüpftes Konto/Karte: Sprung zum Eintrag gleichen Titels
                 if f.key == "Linked Account" {

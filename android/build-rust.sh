@@ -12,7 +12,7 @@ export CC_aarch64_linux_android="$TC\\aarch64-linux-android28-clang.cmd" CXX_aar
 export AR_aarch64_linux_android="$TC\\llvm-ar.exe"
 PROFILE=${1:-release}
 cd rust
-if [ "$PROFILE" = release ]; then cargo build --release --target aarch64-linux-android; else cargo build --target aarch64-linux-android; fi
+if [ "$PROFILE" = release ]; then cargo build -j 2 --release --target aarch64-linux-android; else cargo build -j 2 --target aarch64-linux-android; fi
 mkdir -p ../app/src/main/jniLibs/arm64-v8a
 cp "target/aarch64-linux-android/$PROFILE/libcardfold.so" ../app/src/main/jniLibs/arm64-v8a/
 cp "/d/icke/softwareprojekte/_tools/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so" ../app/src/main/jniLibs/arm64-v8a/

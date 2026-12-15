@@ -143,6 +143,6 @@ pub fn icon(name: &str) -> &'static str {
         "wifi" => "\u{e6e7}",
         "wifi_off_outlined" => "\u{f4cb}",
         "work_outline" => "\u{e6f4}",
-        _ => "\u{e892}",
+        _ => "\u{f14d}", // label_outlined
     }
 }
