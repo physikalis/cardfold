@@ -14,6 +14,8 @@
 #[path = "../../src/doks.rs"] #[allow(dead_code)] mod doks;
 #[path = "../../src/vorlagen.rs"] #[allow(dead_code)] mod vorlagen;
 #[path = "sync_stub.rs"] mod sync;
+// Konto-Karte mit GiroCode, Visa-Tabelle, Foto der Datenseite, Feldnummern (gemeinsam mit dem Handy)
+#[path = "../../android/rust/src/gemeinsam.rs"] #[allow(dead_code)] mod gemeinsam;
 mod datenort;
 mod ablauf;
 
@@ -105,7 +107,7 @@ fn display(f: &FieldDef, v: &str, lang: usize) -> String {
     }
 }
 
-fn type_of(o: &Open, id: &str) -> CardType { o.types.iter().find(|t| t.id == id).cloned().unwrap_or_else(|| o.v.type_by_id(id)) }
+fn type_of(o: &Open, id: &str) -> CardType { o.types.iter().find(|t| t.id == id).cloned().unwrap_or_else(|| gemeinsam::als_karte(&o.v, o.v.type_by_id(id))) }
 
 fn design_for(e: &Entry, ty: &CardType) -> CardDesign {
     if let Some(d) = &e.design { return d.clone(); }
@@ -174,9 +176,10 @@ fn folder_path(folders: &[Folder], uuid: &str) -> String {
     parts.join(" › ")
 }
 
-/// Sonderkarten zeichnet doks.rs (None = normale Karte aus card.rs). `masked` = diskrete Kachel.
+/// Sonderkarten zeichnet doks.rs, die Konto-Karte mit GiroCode `gemeinsam.rs` (None = normale Karte aus card.rs).
+/// `masked` = diskrete Kachel.
 fn special_svg(o: &Open, e: &Entry, ty: &CardType, back: bool, masked: bool) -> Option<String> {
-    if !doks::is_special(&ty.id) { return None; }
+    if !gemeinsam::sonderkarte(&ty.id) { return None; }
     let lang = o.lang;
     // Daten auf der Karte wie in den Details als TT.MM.JJJJ (gespeichert bleibt, was da steht)
     let get = |k: &str| e.get(k).map(|v| match ty.field(k) {
@@ -201,6 +204,7 @@ fn special_svg(o: &Open, e: &Entry, ty: &CardType, back: bool, masked: bool) -> 
         let is_img = |n: &str| { let l = n.to_lowercase(); (l.starts_with("foto") || l.starts_with("photo") || l.starts_with("bild")) && (l.ends_with(".jpg") || l.ends_with(".jpeg") || l.ends_with(".png")) };
         att(e.attachments.iter().find(|n| is_img(n))?)
     };
+    if ty.id == "bank_account" { return Some(gemeinsam::giro_svg(e, &look(), back, masked, lang)); }
     let photo_s;
     let special = match ty.id.as_str() {
         "wifi" => doks::Special::Wifi { look: look() },
@@ -295,7 +299,7 @@ pub fn open(name: &str, bytes: &[u8], password: &str, keyfile: Option<Vec<u8>>, 
     let mut v = Vault::open_bytes_readonly(name, bytes, password, keyfile.filter(|k| !k.is_empty())).map_err(err)?;
     let (mut live, _) = v.entries();
     live.sort_by(|a, b| b.favorite.cmp(&a.favorite).then_with(|| a.title.to_lowercase().cmp(&b.title.to_lowercase())));
-    let types = v.types();
+    let types: Vec<CardType> = v.types().into_iter().map(|t| gemeinsam::als_karte(&v, t)).collect();
     let folders = v.folders();
     let archive = ablauf::archive_folders(&v, &folders);
     let o = Open { v, live, types, folders, archive, lang: lang.min(2) };
@@ -360,6 +364,8 @@ fn describe(o: &Open) -> String {
 fn entry_json(o: &Open, e: &Entry, ty: &CardType, st: Option<(bool, i64)>, cats: Vec<String>) -> Value {
     let lang = o.lang;
     let fields = all_fields(e, ty);
+    // Ausweise, Pässe, Visa: Nummern wie auf dem Dokument („1. Name“, „4a …“), aus dessen Vorlage (14.13)
+    let nummern = gemeinsam::feldnummern(ty, e);
     let mut rows: Vec<Value> = vec![];
     let mut notes = String::new();
     for g in types::group_order(&fields) {
@@ -377,24 +383,33 @@ fn entry_json(o: &Open, e: &Entry, ty: &CardType, st: Option<(bool, i64)>, cats:
             if f.key == "Linked Account" {
                 if let Some(x) = o.live.iter().find(|x| x.uuid != e.uuid && x.title.trim().eq_ignore_ascii_case(raw.trim())) { kind = "entry".into(); target = x.uuid.clone(); }
             }
-            rows.push(json!({"key": f.key, "label": field_label(f, lang), "value": copy, "shown": display(f, raw, lang), "secret": f.protected, "kind": kind,
+            rows.push(json!({"key": f.key, "label": gemeinsam::nummeriert(&nummern, &f.key, &field_label(f, lang)), "value": copy, "shown": display(f, raw, lang), "secret": f.protected, "kind": kind,
                              "mono": matches!(f.kind.as_str(), "pan" | "iban" | "bic"), "group": g, "groupLabel": t_or(&format!("group_{g}"), &g, lang),
                              "warn": ablauf::field_warn(ty, e, &f.key, raw, st, lang), "target": target}));
         }
     }
-    // Reisepass: eingetragene Visa (eigene Einträge vom Typ „Visum“ mit derselben Passnummer)
-    let mut visas: Vec<Value> = vec![];
-    if ty.id == "passport" || e.get("Document Type") == Some("passport") {
-        let no = e.get("Document Number").unwrap_or("").replace(' ', "");
-        for x in o.live.iter().filter(|x| x.type_id == "visa" && !no.is_empty() && x.get("Passport Number").map(|p| p.replace(' ', "")) == Some(no.clone())) {
-            let land = x.get("Issuing State").unwrap_or("").to_string();
-            let label = if land.is_empty() { t("type_visa", lang) } else { format!("{} {land}", t("type_visa", lang)) };
-            let until = x.get("Expiry Date").map(|d| tf("visaUntil", lang, &[("date", &ablauf::normalize_date(d, "Expiry Date").unwrap_or_else(|| d.to_string()))])).unwrap_or_default();
-            let value = [x.get("Visa Type").unwrap_or("").to_string(), until].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" · ");
-            let xs = ablauf::status(&type_of(o, &x.type_id), x, &o.archive);
-            visas.push(json!({"uuid": x.uuid, "label": label, "value": value, "warn": ablauf::badge(x, xs, lang), "level": ablauf::level(xs)}));
-        }
+    // Bankkarte ↔ Konto-Karte mit GiroCode (gleiche IBAN): Verknüpfung direkt hinter der IBAN (13.2)
+    let links = gemeinsam::giro_links(&o.live, e, ty, &|id| type_of(o, id).is_payment_card);
+    let at = rows.iter().position(|r| r["key"] == "IBAN").map(|i| i + 1).unwrap_or(rows.len());
+    for (k, (label, x)) in links.iter().enumerate() {
+        let title = if x.title.trim().is_empty() { type_name(&type_of(o, &x.type_id), lang) } else { x.title.clone() };
+        let g = rows.get(at.saturating_sub(1)).map(|r| r["group"].clone()).unwrap_or_else(|| json!("account_secrets"));
+        let gl = rows.get(at.saturating_sub(1)).map(|r| r["groupLabel"].clone()).unwrap_or_else(|| json!(t_or("group_account_secrets", "account_secrets", lang)));
+        rows.insert(at + k, json!({"key": format!("giro:{}", x.uuid), "label": t(label, lang), "value": title, "shown": title, "secret": false, "kind": "entry",
+                                   "mono": false, "group": g, "groupLabel": gl, "warn": "", "target": x.uuid}));
     }
+    // Reisepass: eingetragene Visa als Tabelle (Land, Art, Gültig, Seite/Foto, Einreisen; abgelaufene rot), 14.6
+    let pass = gemeinsam::ist_pass(ty, e);
+    let visas: Vec<Value> = if pass {
+        gemeinsam::visa_zeilen(&o.live, e.get("Document Number").unwrap_or(""), lang).into_iter().map(|(z, x)| {
+            let xs = ablauf::status(&type_of(o, &x.type_id), x, &o.archive);
+            let warn = if z.abgelaufen { String::new() } else { ablauf::badge(x, xs, lang) };
+            json!({"uuid": z.uuid, "land": z.land, "art": z.art, "gueltig": z.gueltig, "seite": z.seite, "einreisen": z.einreisen,
+                   "foto": gemeinsam::seitenfoto(x), "abgelaufen": z.abgelaufen, "warn": warn, "title": x.title})
+        }).collect()
+    } else { vec![] };
+    // Gespeichertes Foto der Datenseite (Visum: der Visumseite), 14.17
+    let page_photo = gemeinsam::seitenfoto_label(ty).and_then(|l| gemeinsam::seitenfoto(e).map(|n| json!({"name": n, "label": t(l, lang)})));
     // Ausweise und Pässe: MRZ aus den Feldern berechnet, mit Prüfung der Prüfziffern
     let mrz = mrz_of(e, ty);
     let (mrz_svg, mrz_text, mrz_bad) = if mrz.is_empty() { (String::new(), String::new(), false) } else {
@@ -407,7 +422,7 @@ fn entry_json(o: &Open, e: &Entry, ty: &CardType, st: Option<(bool, i64)>, cats:
     let app = (ty.id == "payment_service").then(|| e.get("URL").filter(|u| !u.trim().is_empty()).map(String::from)
         .or_else(|| provider_web(e.get("Provider").unwrap_or("")).map(String::from))).flatten();
     let is_card = ty.show_as_card || e.design.is_some();
-    let special = doks::is_special(&ty.id);
+    let special = gemeinsam::sonderkarte(&ty.id);
     let portrait = is_card && !special && design_for(e, ty).orientation == design::Orientation::Portrait;
     let (banner, red) = ablauf::banner(ty, e, st, lang);
     let modified = chrono::Local.from_utc_datetime(&e.modified).format("%d.%m.%Y").to_string();
@@ -419,7 +434,7 @@ fn entry_json(o: &Open, e: &Entry, ty: &CardType, st: Option<(bool, i64)>, cats:
            "user": if is_card { "" } else { e.get("UserName").unwrap_or("") },
            "modified": tf("modifiedOn", lang, &[("date", &modified)]), "attachments": e.attachments, "fields": rows, "notes": notes,
            "cats": cats, "warn": ablauf::level(st), "badge": ablauf::badge(e, st, lang), "banner": banner, "bannerRed": red,
-           "visas": visas, "mrz": mrz.join("\n"), "mrzSvg": mrz_svg, "mrzText": mrz_text, "mrzBad": mrz_bad, "qr": qr, "app": app})
+           "isPassport": pass, "visas": visas, "pagePhoto": page_photo, "mrz": mrz.join("\n"), "mrzSvg": mrz_svg, "mrzText": mrz_text, "mrzBad": mrz_bad, "qr": qr, "app": app})
 }
 
 /// Kartenbild als SVG-Text. `mode`: 0 = alles zeigen, 1 = Nummer und Prüfnummer verdeckt,

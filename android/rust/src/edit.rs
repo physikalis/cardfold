@@ -8,8 +8,11 @@ use crate::types::{CardType, FieldDef, EXTRA_FIELDS_KEY, INTERNAL_KEYS};
 use crate::vault::{Entry, VaultError};
 use slint::ModelRc;
 
-/// Feldarten für eigene Felder (wie CUSTOM_KINDS am PC).
-const CUSTOM_KINDS: [&str; 16] = ["text", "multiline", "number", "secret", "password", "phone", "email", "url", "link", "iban", "bic", "expiry", "date", "boolean", "pan", "username"];
+/// Feldarten für eigene Felder (wie CUSTOM_KINDS am PC); die Auswahllisten stehen am Ende (ab `CUSTOM_SELECT_FROM`
+/// mit Eingabe der Einträge, 7.10).
+const CUSTOM_KINDS: [&str; 18] = ["text", "multiline", "number", "secret", "password", "phone", "email", "url", "link", "iban", "bic", "expiry", "date", "boolean", "pan", "username",
+    "select", "select_free"];
+const CUSTOM_SELECT_FROM: usize = 16;
 /// Ordnersymbole (Material-Namen aus src/icons.rs); gespeichert als „sym:<Name>“.
 const FOLDER_SYMBOLS: [&str; 35] = ["folder_outlined", "folder_special_outlined", "credit_card", "account_balance", "savings_outlined", "payments_outlined",
     "euro_outlined", "attach_money_outlined", "shopping_bag_outlined", "local_grocery_store_outlined", "storefront_outlined", "receipt_outlined",
@@ -96,8 +99,10 @@ pub struct Ed {
     pub(crate) folder_ids: Vec<String>,
     /// Kartentypen in der Auswahl (ohne die alte „Debitkarte“, außer sie ist gewählt)
     pub(crate) type_map: Vec<String>,
-    /// Feld, für das ein Bild gewählt wird (QR-Code bzw. „MRZ“)
+    /// Feld, für das ein Bild gewählt wird (QR-Code, „MRZ“, „page“ = Foto der Datenseite, „visa:<Kennung>“ = Visumseite)
     pub(crate) bild_fuer: Option<String>,
+    /// Reisepass: Kennungen der Visa in der Tabelle des Editors
+    pub(crate) visa_ids: Vec<String>,
 }
 
 pub enum ConfirmAct { Discard, DeleteForever(String), EmptyTrash, Dissolve(String) }
@@ -132,7 +137,7 @@ pub fn reset(s: &mut St) {
 }
 
 /// Nach jeder Änderung: Fehler melden, Liste neu aufbauen, Abgleich anstoßen.
-fn after_change(r: Result<(), VaultError>, ok_msg: Option<String>) -> bool {
+pub(crate) fn after_change(r: Result<(), VaultError>, ok_msg: Option<String>) -> bool {
     let ok = r.is_ok();
     match r {
         Err(e) => flash(trf("saveFailed", &[("error", &e.to_string())])),
@@ -351,7 +356,7 @@ pub fn refresh_trash() {
         let (_, mut bin) = v.entries();
         bin.sort_by(|a, b| b.moved.unwrap_or(b.modified).cmp(&a.moved.unwrap_or(a.modified)));
         let items: Vec<TrashItem> = bin.iter().map(|e| {
-            let t = v.type_by_id(&e.type_id);
+            let t = typ(v, &e.type_id);
             let when = e.moved.unwrap_or(e.modified).and_utc().with_timezone(&chrono::Local).format("%d.%m.%Y %H:%M").to_string();
             TrashItem { title: ss(untitled(&e.title)), sub: ss(format!("{} · gelöscht am {when}", type_name(&t))), icon: ss(sym(&t.icon)) }
         }).collect();
@@ -539,17 +544,17 @@ fn nt_pick(i: usize) {
 
 // ---- Editor ------------------------------------------------------------------------------------
 
-fn open_editor(work: Entry, is_new: bool) {
+pub(crate) fn open_editor(work: Entry, is_new: bool) {
     with_st(|s| {
         let custom = types::parse_extra_fields(work.values.get(EXTRA_FIELDS_KEY).map(String::as_str));
-        let t = s.vault.as_ref().map(|v| v.type_by_id(&work.type_id));
+        let t = s.vault.as_ref().map(|v| typ(v, &work.type_id));
         let daten = bank::daten(s);
         let land = bank::land(s);
         let bm = t.as_ref().map(|t| bank::bm_neu(&daten, land.as_deref(), &work, t, is_new)).unwrap_or_default();
         let mut ed = Ed { is_new, title: work.title.clone(), work, custom, bank: None, bank_manual: false, bm, from_mrz: HashSet::new(), from_qr: HashSet::new(),
                           from_chip: HashSet::new(), uebernahme: None, pending: vec![],
                           dirty: false, back: false, more: false, revealed: HashSet::new(), rows: vec![], tpl: vec![], gen_target: None, folder_ids: vec![],
-                          type_map: vec![], bild_fuer: None };
+                          type_map: vec![], bild_fuer: None, visa_ids: vec![] };
         let folders = folder_choices(s, "Ohne Ordner (oberste Ebene)", None);
         ed.folder_ids = folders.iter().map(|f| f.0.clone()).collect();
         let fidx = ed.folder_ids.iter().position(|f| *f == ed.work.folder).unwrap_or(0);
@@ -574,7 +579,7 @@ fn open_editor(work: Entry, is_new: bool) {
 
 pub fn ed_type(s: &St) -> CardType {
     let ed = s.ed.as_ref().unwrap();
-    s.vault.as_ref().map(|v| v.type_by_id(&ed.work.type_id)).unwrap_or_else(|| types::builtin_type("login").cloned().unwrap())
+    s.vault.as_ref().map(|v| typ(v, &ed.work.type_id)).unwrap_or_else(|| types::builtin_type("login").cloned().unwrap())
 }
 
 fn ed_design(s: &St) -> CardDesign {
@@ -674,27 +679,16 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
         k if PROVIDER_ID_FIELDS.contains(&k) => kennung.contains(&k),
         _ => true,
     };
-    for g in types::group_order(&t.fields) {
-        for f in t.fields.iter().filter(|f| f.group == g && !INTERNAL_KEYS.contains(&f.key.as_str()) && passt(f)) {
-            let mut f = f.clone();
-            if t.id == "payment_service" && f.key == "Provider" { f.options = provider_order(land.as_deref(), &f.options); }
-            rows.push(EdRow::Field(f, false));
-        }
-    }
-    // Zahlkarten: Nummer, Bank, Produkt, Kartenname, dann Netz und Art. Sonst der Titel zuerst.
-    if t.is_payment_card {
-        let mut vorne = vec![];
-        for key in ["Card Number", "Issuer", "Product", "", "Network", "Card Kind"] {
-            if key.is_empty() { vorne.push(EdRow::Title); }
-            else if let Some(i) = rows.iter().position(|r| matches!(r, EdRow::Field(f, _) if f.key == key)) { vorne.push(rows.remove(i)); }
-        }
-        vorne.append(&mut rows);
-        rows = vorne;
-    } else {
-        rows.insert(0, EdRow::Title);
+    // Reisepass: das frühere Textfeld „Eingetragene Visa“ nur noch, wenn darin etwas steht (sonst Visa-Tabelle)
+    let visas_leer = s.ed.as_ref().unwrap().work.get("Visas").is_none_or(|v| v.trim().is_empty());
+    let passt = |f: &FieldDef| passt(f) && !(f.key == "Visas" && visas_leer);
+    // Reihenfolge des Kartentyps, auch bei Zahlkarten (5.10); die Bezeichnung hinter dem Produkt.
+    rows.extend(ed_rows_of_type(&t, &passt));
+    for r in rows.iter_mut() {
+        if let EdRow::Field(f, _) = r { if t.id == "payment_service" && f.key == "Provider" { f.options = provider_order(land.as_deref(), &f.options); } }
     }
     // Kartendesign (Vorlagen, Schrift) für Karten, die Cardfold selbst zeichnet – vor den Notizen
-    if t.show_as_card && !doks::is_special(&t.id) {
+    if t.show_as_card && !crate::gemeinsam::sonderkarte(&t.id) {
         let at = rows.iter().position(|r| matches!(r, EdRow::Field(f, _) if f.key == "Notes")).unwrap_or(rows.len());
         rows.insert(at, EdRow::Design);
     }
@@ -716,6 +710,8 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
     let daten = bank::daten(s);
 
     let ed = s.ed.as_ref().unwrap();
+    // Ausweise, Pässe, Visa: Nummern wie auf dem Dokument (aus dessen Vorlage), auf dem Handy einspaltig (14.13)
+    let nummern = crate::gemeinsam::feldnummern(&t, &ed.work);
     let mut out = vec![];
     let mut last_group = String::new();
     let mut custom_header = false;
@@ -741,12 +737,8 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
                 if !marke.is_empty() { ef.badge = ss(tr(marke)); }
                 ef.reset = ed.bm.herkunft.zurueck(&ed.work, &f.key).is_some();
                 ef.key = ss(&f.key);
-                ef.label = ss(field_label(f));
-                // Pass: Nummern wie auf der Datenseite (1. Name … 7. Behörde)
-                if t.id == "passport" {
-                    let nr = ["Surname", "Given Names", "Date of Birth", "Place of Birth", "Issue Date", "Expiry Date", "Issuing Authority"].iter().position(|k| *k == f.key);
-                    if let Some(n) = nr { ef.label = ss(format!("{}. {}", n + 1, field_label(f))); }
-                }
+                // Nummern wie auf dem Dokument (Pass: 1. Name … 7. Behörde; Führerschein: 4a, 4b …)
+                ef.label = ss(crate::gemeinsam::nummeriert(&nummern, &f.key, &field_label(f)));
                 ef.custom = *custom;
                 let kind = match f.kind.as_str() { "select" | "boolean" | "multiline" => f.kind.as_str(), "secret" | "password" | "username" | "bic" | "select_free" => "text", "link" => "url", k => k };
                 if f.kind == "select_free" && !f.options.is_empty() { ef.list = 2; }
@@ -786,10 +778,7 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
                     _ => ef.value = ss(&v),
                 }
                 let z = zus.get(&f.key);
-                if t.is_payment_card && f.key == "Issuer" {
-                    ef.label = ss(tr("bankOrIssuer"));
-                    if !erkannt.is_empty() { ef.hint = ss(&erkannt); }
-                }
+                if t.is_payment_card && f.key == "Issuer" && !erkannt.is_empty() { ef.hint = ss(&erkannt); }
                 if let Some(z) = z {
                     ef.note = ss(&z.note);
                     ef.warn = z.warn;
@@ -832,6 +821,8 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
     w.set_ed_type_index(types.iter().position(|x| x.id == t.id).map_or(-1, |i| i as i32));
     w.set_ed_show_card(t.show_as_card);
     w.set_ed_is_doc(matches!(t.id.as_str(), "identity_card" | "passport" | "visa"));
+    // Foto der Datenseite (Visum: der Visumseite) als verschlüsselter Anhang (14.17)
+    w.set_ed_page_photo(ss(match t.id.as_str() { "visa" => tr("visaPagePhoto"), "identity_card" | "passport" => tr("docPagePhoto"), _ => String::new() }));
     // „Chip lesen“: nur Reisepässe (auch Dienst- und Diplomatenpass) und nur mit NFC im Gerät
     let doktyp = s.ed.as_ref().and_then(|e| e.work.get("Document Type")).map(String::from);
     w.set_ed_chip_show(crate::einlesen::chip_moeglich(&t.id, doktyp.as_deref()) && crate::einlesen::nfc_zustand() > 0);
@@ -848,10 +839,49 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
         Some(st) => trf("textStyleGlobalActive", &[("style", &tr(if st == TextStyleKind::Embossed { "textStyleEmbossed" } else { "textStylePrinted" }))]),
         None => String::new(),
     }));
+    // Reisepass: Visa-Tabelle mit „Visum eintragen“ und Foto der Visumseite (14.6)
+    let pass = crate::gemeinsam::ist_pass(&t, &s.ed.as_ref().unwrap().work);
+    let nr = s.ed.as_ref().unwrap().work.get("Document Number").unwrap_or("").to_string();
+    let (visa_rows, visa_ids) = if pass {
+        let live = s.vault.as_mut().unwrap().entries().0;
+        let v = s.vault.as_ref().unwrap();
+        let archive = s.archive();
+        let z = crate::gemeinsam::visa_zeilen(&live, &nr, 0);
+        let rows: Vec<VisaRow> = z.iter().map(|(z, x)| {
+            let warn = if z.abgelaufen { String::new() } else { ablauf::badge(x, ablauf::status(&s.cfg, &typ(v, &x.type_id), x, &archive)) };
+            crate::visa_row(z, warn)
+        }).collect();
+        (rows, z.iter().map(|(z, _)| z.uuid.clone()).collect())
+    } else { (vec![], vec![]) };
+    w.set_ed_visa_show(pass);
+    w.set_ed_visas(model(visa_rows));
     let ed = s.ed.as_mut().unwrap();
     w.set_ed_more(ed.more);
     ed.type_map = types.iter().map(|t| t.id.clone()).collect();
     ed.rows = rows;
+    ed.visa_ids = visa_ids;
+}
+
+/// Feldzeilen des Editors in der Reihenfolge des Kartentyps (auch bei Zahlkarten), mit der Bezeichnung an ihrem
+/// Platz: bei Zahlkarten hinter dem Produkt, aus dem sie entsteht (sonst hinter Bank bzw. Nummer), sonst vorn
+/// (wie `ed_rows_of_type` am PC, 5.10).
+pub fn ed_rows_of_type(t: &CardType, passt: &dyn Fn(&FieldDef) -> bool) -> Vec<EdRow> {
+    let mut rows = vec![];
+    for g in types::group_order(&t.fields) {
+        for f in t.fields.iter().filter(|f| f.group == g && !INTERNAL_KEYS.contains(&f.key.as_str()) && passt(f)) {
+            rows.push(EdRow::Field(f.clone(), false));
+        }
+    }
+    rows.insert(title_position(t, &rows), EdRow::Title);
+    rows
+}
+
+/// Platz der Bezeichnung in der Feldliste des Editors.
+fn title_position(t: &CardType, rows: &[EdRow]) -> usize {
+    if !t.is_payment_card { return 0; }
+    ["Product", "Issuer", "Card Number"].iter()
+        .find_map(|k| rows.iter().position(|r| matches!(r, EdRow::Field(f, _) if f.key == *k)))
+        .map(|i| i + 1).unwrap_or(0)
 }
 
 /// Kartenvorschau im Editor (unmaskiert, wie die Detailansicht), im Hintergrund gezeichnet; dazu die MRZ.
@@ -907,7 +937,7 @@ fn ed_templates() {
     let Some((jobs, style, px)) = with_st(|s| {
         let ed = s.ed.as_ref()?;
         let t = ed_type(s);
-        if !t.show_as_card || doks::is_special(&t.id) { s.tpl_model.set_vec(vec![]); return None; }
+        if !t.show_as_card || crate::gemeinsam::sonderkarte(&t.id) { s.tpl_model.set_vec(vec![]); return None; }
         let face = { let mut f = face_of(&ed.work, &t, true); if f.number.is_none() { f.number = Some("4111111111111111".into()); f.masked = true; } f };
         let bank = ed.bank.as_deref().and_then(|b| s.tpl.bank(b));
         let mut list: Vec<(CardDesign, String, String, card::Face)> = vec![];
@@ -1108,9 +1138,74 @@ fn ed_mrz_photo() { pick_image("MRZ"); }
 /// Gewähltes Bild: QR-Code (WLAN bzw. Empfangs-QR) oder maschinenlesbare Zone auslesen.
 pub fn image_picked(bytes: Vec<u8>, name: String) {
     let Some(key) = with_st(|s| s.ed.as_mut().and_then(|e| e.bild_fuer.take())).flatten() else { return };
-    let msg = if key == "MRZ" { mrz_from_image(&bytes, &name) } else { qr_from_image(&key, &bytes, &name) };
+    let msg = if key == "MRZ" { mrz_from_image(&bytes, &name) }
+        else if key == "page" { seitenfoto_merken(bytes) }
+        else if let Some(u) = key.strip_prefix("visa:") { visumseite_anhaengen(u, bytes) }
+        else { qr_from_image(&key, &bytes, &name) };
     ed_rebuild(true);
     if !msg.is_empty() { flash(msg); }
+}
+
+/// Dateiendung nach dem Inhalt (die Bildauswahl liefert oft keinen Dateinamen mit Endung).
+fn bild_endung(bytes: &[u8]) -> Option<&'static str> {
+    match image::guess_format(bytes).ok()? { image::ImageFormat::Png => Some("png"), image::ImageFormat::Jpeg => Some("jpg"), _ => None }
+}
+
+/// „Foto der Datenseite“ im Editor: als Anhang „datenseite.<Endung>“ vormerken, gespeichert wird mit dem Eintrag.
+fn seitenfoto_merken(bytes: Vec<u8>) -> String {
+    let Some(ext) = bild_endung(&bytes) else { return tr("imageUnreadable") };
+    let name = format!("datenseite.{ext}");
+    with_st(|s| {
+        let Some(ed) = s.ed.as_mut() else { return };
+        ed.pending.retain(|(n, _)| !n.to_lowercase().starts_with("datenseite"));
+        ed.pending.push((name.clone(), bytes));
+        ed.dirty = true;
+    });
+    trf("photoAttached", &[("name", &name)])
+}
+
+/// Foto der Visumseite an ein Visum aus der Tabelle hängen (ersetzt ein früheres), sofort gespeichert.
+fn visumseite_anhaengen(uuid: &str, bytes: Vec<u8>) -> String {
+    let Some(ext) = bild_endung(&bytes) else { return tr("imageUnreadable") };
+    let name = format!("datenseite.{ext}");
+    let r = with_st(|s| {
+        let v = s.vault.as_mut()?;
+        let x = v.entries().0.into_iter().find(|e| e.uuid == uuid)?;
+        let mut r = Ok(());
+        for alt in x.attachments.iter().filter(|n| n.to_lowercase().starts_with("datenseite")) {
+            if r.is_ok() { r = v.remove_attachment(uuid, alt); }
+        }
+        if r.is_ok() { r = v.add_attachment(uuid, &name, bytes); }
+        Some(r)
+    }).flatten();
+    match r {
+        Some(r) => { after_change(r, Some(trf("photoAttached", &[("name", &name)]))); String::new() }
+        None => String::new(),
+    }
+}
+
+/// Visa-Tabelle im Editor des Reisepasses: „add“ (Visum eintragen), „open:i“ (Visum öffnen), „photo:i“ (Foto der
+/// Visumseite anhängen). Eintragen und Öffnen speichern zuerst den Pass, damit nichts verloren geht (wie am PC).
+fn ed_visa(k: &str) {
+    let Some((nr, folder, ids)) = with_st(|s| s.ed.as_ref().map(|ed| (ed.work.get("Document Number").unwrap_or("").trim().to_string(), ed.work.folder.clone(), ed.visa_ids.clone()))).flatten() else { return };
+    if k == "add" {
+        if nr.is_empty() { flash(tr("visaNeedsNumber")); return; }
+        ed_save();
+        if with_st(|s| s.ed.is_some()).unwrap_or(true) { return; }
+        let Some(mut work) = with_st(|s| s.vault.as_mut().map(|v| v.new_entry("visa"))).flatten() else { return };
+        work.set("Passport Number", &nr);
+        work.folder = folder;
+        open_editor(work, true);
+        return;
+    }
+    let Some(u) = k.split_once(':').and_then(|(_, i)| i.parse::<usize>().ok()).and_then(|i| ids.get(i).cloned()) else { return };
+    if k.starts_with("open:") {
+        ed_save();
+        if with_st(|s| s.ed.is_some()).unwrap_or(true) { return; }
+        open_uuid(&u);
+    } else if k.starts_with("photo:") {
+        pick_image(&format!("visa:{u}"));
+    }
 }
 
 fn qr_from_image(key: &str, bytes: &[u8], name: &str) -> String {
@@ -1169,7 +1264,7 @@ fn ed_reveal(i: usize) {
 fn ed_type_changed(idx: usize) {
     let ok = with_st(|s| {
         let Some(id) = s.ed.as_ref().and_then(|e| e.type_map.get(idx).cloned()) else { return false };
-        let Some(t) = s.vault.as_ref().map(|v| v.type_by_id(&id)) else { return false };
+        let Some(t) = s.vault.as_ref().map(|v| typ(v, &id)) else { return false };
         let Some(ed) = s.ed.as_mut() else { return false };
         if t.id == ed.work.type_id { return false; }
         ed.work.type_id = t.id.clone();
@@ -1229,6 +1324,8 @@ fn ed_add_field() {
         w.set_af_kinds(smodel(CUSTOM_KINDS.iter().map(|k| t_or(&format!("fieldKind_{k}"), k)).collect()));
         w.set_af_kind(0);
         w.set_af_protected(false);
+        w.set_af_options(ss(""));
+        w.set_af_select_from(CUSTOM_SELECT_FROM as i32);
         w.set_af_open(true);
     });
 }
@@ -1246,7 +1343,11 @@ fn af_ok() {
             else if existing.contains(&name.to_lowercase()) || INTERNAL_KEYS.iter().any(|k| k.eq_ignore_ascii_case(&name)) { Some("fieldNameTaken") } else { None };
         if let Some(k) = err { w.set_af_error(ss(tr(k))); return false; }
         let kind = CUSTOM_KINDS[w.get_af_kind().clamp(0, CUSTOM_KINDS.len() as i32 - 1) as usize];
+        let options = if matches!(kind, "select" | "select_free") { types::parse_options(&w.get_af_options()) } else { vec![] };
+        // Eine Auswahlliste ohne Einträge hätte nichts zum Wählen.
+        if kind == "select" && options.is_empty() { w.set_af_error(ss(tr("optionsRequired"))); return false; }
         let mut f = FieldDef::custom(&name, kind);
+        f.options = options;
         f.custom_label = Some(name.clone());
         f.protected = w.get_af_protected() || kind == "secret" || kind == "password";
         f.group = "other".into();
@@ -1346,9 +1447,15 @@ fn ed_save() {
             work.created = fresh.created;
         }
         if let Err(e) = v.upsert(&work) { return Some(Out::Err(trf("saveFailed", &[("error", &e.to_string())]))); }
-        // Vorgemerkte Anhänge (Lichtbild aus dem Chip) verschlüsselt im Eintrag ablegen
+        // Vorgemerkte Anhänge (Lichtbild aus dem Chip, Foto der Datenseite) verschlüsselt im Eintrag ablegen;
+        // ein neues Foto der Datenseite ersetzt das bisherige.
         let pending = std::mem::take(&mut s.ed.as_mut().unwrap().pending);
         let v = s.vault.as_mut().unwrap();
+        if pending.iter().any(|(n, _)| n.to_lowercase().starts_with("datenseite")) {
+            for alt in work.attachments.iter().filter(|n| n.to_lowercase().starts_with("datenseite")) {
+                if let Err(e) = v.remove_attachment(&work.uuid, alt) { return Some(Out::Err(trf("saveFailed", &[("error", &e.to_string())]))); }
+            }
+        }
         for (n, b) in pending {
             if let Err(e) = v.add_attachment(&work.uuid, &n, b) { return Some(Out::Err(trf("saveFailed", &[("error", &e.to_string())]))); }
         }
@@ -1483,6 +1590,8 @@ pub fn connect(w: &AppWindow) {
     w.on_ed_field_reset(|i| ed_field_reset(i as usize));
     w.on_ed_field_choose(|i| ed_choose(i as usize));
     w.on_ed_mrz_photo(ed_mrz_photo);
+    w.on_ed_page_photo_pick(|| pick_image("page"));
+    w.on_ed_visa(|k| ed_visa(&k));
     w.on_ed_field_scan(|i| {
         if let Some(key) = with_st(|s| ed_field_def(s, i.max(0) as usize).map(|f| f.key)).flatten() { crate::einlesen::feld_scannen(key); }
     });
@@ -1510,4 +1619,41 @@ pub fn connect(w: &AppWindow) {
     w.on_st_rename(|n| st_rename(&n));
     w.on_open_pwchange(open_pwchange);
     w.on_pc_submit(|a, b, c| pc_submit(&a, &b, &c));
+}
+
+#[cfg(test)]
+mod reihenfolge_tests {
+    use super::*;
+
+    fn keys(rows: &[EdRow]) -> Vec<String> {
+        rows.iter().filter_map(|r| match r { EdRow::Field(f, _) => Some(f.key.clone()), EdRow::Title => Some(String::new()), _ => None }).collect()
+    }
+
+    /// 5.10: Bearbeiten folgt dem Kartentyp, auch bei der Bankkarte; die Bezeichnung steht hinter dem Produkt (wie am PC).
+    #[test]
+    fn editor_folgt_dem_kartentyp() {
+        let t = types::builtin_type("credit_card").unwrap();
+        let k = keys(&ed_rows_of_type(t, &|_| true));
+        let mut soll: Vec<String> = t.fields.iter().map(|f| f.key.clone()).collect();
+        let p = soll.iter().position(|k| k == "Product").unwrap();
+        soll.insert(p + 1, String::new());
+        assert_eq!(k, soll);
+        assert_eq!(k[..8], ["Card Number", "Issuer", "Product", "", "Card Kind", "Network", "Network 2", "Cardholder"]);
+        // Geänderte Reihenfolge im Kartentyp gilt auch im Editor
+        let mut t2 = t.clone();
+        let n = t2.fields.iter().position(|f| f.key == "Network").unwrap();
+        let f = t2.fields.remove(n);
+        t2.fields.insert(0, f);
+        assert_eq!(keys(&ed_rows_of_type(&t2, &|_| true))[..5], ["Network", "Card Number", "Issuer", "Product", ""]);
+        // Andere Typen: Bezeichnung vorn
+        let w = types::builtin_type("wifi").unwrap();
+        assert_eq!(keys(&ed_rows_of_type(w, &|_| true))[0], "");
+    }
+
+    /// 7.10: Auswahllisten als eigene Felder, Einträge aus Text.
+    #[test]
+    fn eigene_auswahllisten() {
+        assert_eq!(&CUSTOM_KINDS[CUSTOM_SELECT_FROM..], ["select", "select_free"]);
+        assert_eq!(types::parse_options("Gold, Silber;gold\nBronze"), ["Gold", "Silber", "Bronze"]);
+    }
 }

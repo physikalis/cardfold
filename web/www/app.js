@@ -408,23 +408,60 @@ function detail() {
     if (f.groupLabel !== group) { group = f.groupLabel; det.append(el("h4", {}, group)); }
     det.append(fieldRow(f));
   }
-  if (e.visas.length) {
-    det.append(el("h4", {}, R("passportVisas")));
-    for (const x of e.visas) det.append(el("div", { class: "f tap", onclick: () => openEntry(x.uuid) }, el("span", { class: "k" }, x.label),
-      el("span", { class: "vw" }, el("span", { class: "v" }, x.value), x.warn ? el("small", { class: "fwarn" }, x.warn) : null),
-      el("span", { class: "fa" }, el("button", { class: "icon", title: R("openLink") }, glyph(G("chevron_right"))))));
-  }
+  if (e.isPassport) det.append(visaTable(e));
+  if (e.pagePhoto) det.append(pagePhoto(e.uuid, e.pagePhoto.name, e.pagePhoto.label, e.title));
   if (e.mrzSvg) {
     const strip = el("div", { class: "mrz" }); strip.innerHTML = e.mrzSvg;
     det.append(el("h4", {}, R("mrzHead")), strip, el("p", { class: "mrzok" + (e.mrzBad ? " bad" : "") }, glyph(G(e.mrzBad ? "error_outline" : "check")), " ", e.mrzText));
   }
-  if (!e.fields.length && !e.visas.length && !e.mrzSvg) det.append(el("p", { class: "muted" }, "—"));
+  if (!e.fields.length && !e.isPassport && !e.pagePhoto && !e.mrzSvg) det.append(el("p", { class: "muted" }, "—"));
   const notes = el("div", { class: "ncol" }, el("h3", { class: "sec" }, R("notesHead")),
     e.notes ? el("p", { class: "notes" }, e.notes) : el("p", { class: "muted" }, R("noNotes")));
   if (e.attachments.length) notes.append(el("h4", {}, L().attachments), el("div", { class: "row wrap" }, e.attachments.map(n =>
     el("a", { class: "btn tonal", download: n, href: W.attachment(e.uuid, n) || "#" }, glyph(G("attach_file")), " ", n))));
   notes.append(el("p", { class: "muted small" }, e.modified));
   return [top, el("div", { class: "dgrid" }, det, notes)];
+}
+
+// Reisepass: eingetragene Visa als Tabelle (Land, Art, Gültig, Seite/Foto, Einreisen), abgelaufene rot (wie am PC).
+// Schmal (Handy) steht jedes Visum als eigene Zeile mit Bezeichnungen untereinander (CSS).
+function visaTable(e) {
+  const box = el("div", { class: "visas" }, el("h4", {}, R("passportVisas")));
+  if (!e.visas.length) { box.append(el("p", { class: "muted small" }, R("visaNone"))); return box; }
+  const cols = ["visaColCountry", "visaColType", "visaColValid", "visaColPage", "visaColEntries"].map(R);
+  const cell = (i, ...kids) => el("span", { class: "vc", "data-k": cols[i] }, ...kids);
+  const head = el("div", { class: "vrow vhead" }, cols.map(c => el("span", { class: "vc" }, c)));
+  const rows = e.visas.map(x => {
+    const photo = x.foto ? el("button", { class: "icon", title: R("visaPhotoShow"), "aria-label": R("visaPhotoShow"),
+      onclick: ev => { ev.stopPropagation(); photoOpen(x.uuid, x.foto, (x.title || R("type_visa")) + " · " + R("visaPagePhotoSaved")); } }, glyph(G("image_outlined"))) : null;
+    return el("div", { class: "vrow" + (x.abgelaufen ? " expired" : ""), role: "button", tabindex: "0", title: R("visaOpen"), onclick: () => openEntry(x.uuid),
+      onkeydown: ev => { if (ev.key === "Enter") openEntry(x.uuid); } },
+      cell(0, el("strong", {}, x.land)), cell(1, x.art),
+      cell(2, el("span", { class: x.abgelaufen ? "vexp" : x.warn ? "vwarn" : "" }, x.gueltig), x.warn ? el("small", { class: "fwarn" }, x.warn) : null),
+      cell(3, x.seite, photo), cell(4, x.einreisen));
+  });
+  box.append(el("div", { class: "vtab" }, head, rows));
+  return box;
+}
+
+// Gespeichertes Foto der Datenseite bzw. Visumseite; Klick vergrößert (wie am PC).
+function pagePhoto(uuid, name, label, title) {
+  const src = W.attachment(uuid, name) || "";
+  const open = () => photoOpen(uuid, name, (title ? title + " · " : "") + label);
+  return el("div", { class: "pphoto" }, el("h4", {}, label),
+    el("button", { class: "pimg", title: R("photoEnlarge"), "aria-label": R("photoEnlarge"), onclick: open }, el("img", { src, alt: label })),
+    el("p", { class: "muted small" }, R("photoEnlarge")));
+}
+
+function photoOpen(uuid, name, title) {
+  const img = el("img", { class: "zphoto", src: W.attachment(uuid, name) || "", alt: title, onclick: ev => ev.stopPropagation() });
+  const layer = el("div", { class: "zoom", id: "zoom", role: "dialog", "aria-modal": "true", "aria-label": title, onclick: zoomClose },
+    el("div", { class: "zhead", onclick: ev => ev.stopPropagation() }, el("div", {}, el("strong", {}, title)),
+      el("button", { class: "btn tonal", onclick: zoomClose }, glyph(G("close")), " ", R("closeEsc"))),
+    el("div", { class: "zbody" }, img));
+  zoom = { uuid, back: false, qr: true };
+  $("#zoom")?.remove();
+  document.body.append(layer);
 }
 
 // ---------------------------------------------------------------- Vergrößern und QR-Code

@@ -1170,5 +1170,6 @@
   "chipPhotoBroken": "No se pudo abrir la foto del chip; solo se toman los datos personales (DG1).",
   "chipPhotoJp2": "La foto del chip está en formato JPEG 2000. Cardfold aún no puede mostrar este formato; solo se toman los datos personales (DG1).",
   "chipPhotoMissing": "No se leyó ninguna foto ({detail}); solo se toman los datos personales (DG1).",
-  "cameraDenied": "Sin cámara, escriba los campos o elija una imagen."
+  "cameraDenied": "Sin cámara, escriba los campos o elija una imagen.",
+  "photoAttached": "La foto «{name}» se guarda cifrada en la entrada."
 }

@@ -103,7 +103,7 @@ fn musterdaten(pfad: &Path) -> HashMap<&'static str, String> {
     let mut u = HashMap::new();
     u.insert("visa", eintrag(&mut v, "credit_card", "Musterbank Visa", &banken, &[("Issuer", "Musterbank"), ("Card Number", "4000056655665556"),
         ("Cardholder", "ERIKA MUSTERFRAU"), ("Expiry", &monat(40)), ("Network", "visa"), ("Card Kind", "debit"), ("CVV", "123"), ("PIN", "1234"),
-        ("URL", "https://www.example.com"), ("Block Hotline Domestic", "116 116")]));
+        ("URL", "https://www.example.com"), ("Block Hotline Domestic", "116 116"), ("IBAN", "DE02 1203 0000 0000 2020 51"), ("BIC", "BYLADEM1001")]));
     u.insert("master", eintrag(&mut v, "credit_card", "Kreditkarte Mastercard", &banken, &[("Card Number", "5555555555554444"),
         ("Cardholder", "ERIKA MUSTERFRAU"), ("Expiry", "12/29"), ("Network", "mastercard"), ("Card Kind", "credit")]));
     u.insert("pass", eintrag(&mut v, "passport", "Reisepass Erika", &reisen, &[("Issuing State", "D"), ("Document Number", "C01X00T47"),
@@ -111,6 +111,15 @@ fn musterdaten(pfad: &Path) -> HashMap<&'static str, String> {
         ("Place of Birth", "Berlin"), ("Issue Date", "01.03.2017"), ("Expiry Date", &tag(120)), ("Issuing Authority", "Stadt Köln")]));
     u.insert("visum", eintrag(&mut v, "visa", "Visum Peru", &reisen, &[("Issuing State", "PER"), ("Visa Type", "Tourismus"),
         ("Passport Number", "C01X00T47"), ("Expiry Date", &tag(300))]));
+    // Abgelaufenes Visum mit Seite, Einreisen und Foto der Visumseite (14.6)
+    u.insert("visum_alt", eintrag(&mut v, "visa", "Visum USA", &reisen, &[("Issuing State", "USA"), ("Visa Type", "B1/B2"),
+        ("Passport Number", "C01X00T47"), ("Valid From", "01.02.2019"), ("Expiry Date", "31.01.2024"), ("Passport Page", "12"), ("Entries", "multiple")]));
+    v.add_attachment(&u["visum_alt"], "datenseite.jpg", muster_seite()).unwrap();
+    v.add_attachment(&u["pass"], "datenseite.jpg", muster_seite()).unwrap();
+    // Führerschein der USA mit eigener Vorlage und Bundesstaat (14.21), Nummern 4d usw. (14.13)
+    u.insert("fs_usa", eintrag(&mut v, "identity_card", "Driver License", &reisen, &[("Document Type", "driving_licence"), ("Issuing State", "USA"),
+        ("Issuing Region", "California"), ("Document Number", "D1234567"), ("Surname", "Musterfrau"), ("Given Names", "Erika"),
+        ("Date of Birth", "12.08.1984"), ("Issue Date", "01.03.2022"), ("Expiry Date", "12.08.2030"), ("License Classes", "C"), ("Eye Color", "BRO")]));
     u.insert("ausweis", eintrag(&mut v, "identity_card", "Personalausweis", "", &[("Document Type", "id_card"), ("Issuing State", "D"),
         ("Document Number", "T22000129"), ("Surname", "Mustermann"), ("Given Names", "Erika"), ("Date of Birth", "12.08.1983"),
         ("Nationality", "DEUTSCH"), ("Expiry Date", "01.08.2031"), ("CAN", "123456")]));
@@ -165,6 +174,20 @@ fn td3_mrz(nummer: &str, geburt: &str, ablauf: &str) -> [String; 2] {
     let gesamt = format!("{n}{}{g}{}{a}{}{opt}{}", pz(&n), pz(&g), pz(&a), pz(&opt));
     let zeile2 = format!("{n}{}D<<{g}{}F{a}{}{opt}{}{}", pz(&n), pz(&g), pz(&a), pz(&opt), pz(&gesamt));
     [format!("{:<<44}", "P<D<<MUSTERMANN<<ERIKA"), zeile2]
+}
+
+/// Foto einer Datenseite (nur Flächen und Linien, keine Daten) als JPEG.
+fn muster_seite() -> Vec<u8> {
+    let mut bild = image::RgbImage::new(600, 420);
+    for (x, y, p) in bild.enumerate_pixels_mut() {
+        let foto = (30..190).contains(&x) && (60..270).contains(&y);
+        let zeile = x > 220 && x < 560 && (y % 40) < 6 && y > 60 && y < 300;
+        let mrz = y > 330 && y < 390 && x > 30 && x < 570 && (y % 26) < 12 && (x % 14) < 9;
+        p.0 = if foto { [150, 160, 172] } else if zeile || mrz { [60, 64, 80] } else { [226, 232, 240] };
+    }
+    let mut v = std::io::Cursor::new(Vec::new());
+    image::DynamicImage::ImageRgb8(bild).write_to(&mut v, image::ImageFormat::Jpeg).unwrap();
+    v.into_inner()
 }
 
 /// Lichtbild für den simulierten Chip: graue Silhouette als JPEG (kein echtes Gesicht).
@@ -256,7 +279,7 @@ fn oberflaeche_handy() {
     open_uuid(&u["pass"]);
     assert!(w.get_d_mrz_show(), "MRZ fehlt");
     assert!(w.get_d_banner().contains("6 Monate"), "Pass ohne 6-Monats-Hinweis: {}", w.get_d_banner());
-    assert!(w.get_d_lines().iter().any(|l| l.kind == "entry" && l.label.contains("Visum")), "Visum fehlt beim Pass");
+    assert!(w.get_d_visa_show() && w.get_d_visas().row_count() == 2, "Visa-Tabelle fehlt beim Pass");
     b.bild("09_pass");
     b.bild_lang("09b_pass_ganz", 1900.0);
     w.invoke_d_card_tap();
@@ -453,5 +476,167 @@ fn oberflaeche_handy() {
     let faellig = std::fs::read_to_string(daten.join("faellig.json")).unwrap();
     assert!(faellig.contains("\"ab\""), "Fälligkeitsliste leer: {faellig}");
     assert!(!faellig.contains("Musterbank"), "Namen ohne Erlaubnis in der Fälligkeitsliste");
+    angleich_szenen(&b, &u);
     println!("Bilder: {}", lauf.display());
 }
+
+/// Szenen der Angleichung an die PC-Pakete „rest-ui“ und „rest-doks“ (5.10, 6.21, 7.10, 13.1/13.2, 14.6, 14.13,
+/// 14.17, 14.20/14.21).
+fn angleich_szenen(b: &Buehne, u: &HashMap<&'static str, String>) {
+    let w = fenster();
+    st(|s| { s.cur_folder.clear(); s.cat = ablauf::ALL.into(); s.apply_filter(""); });
+
+    // 14.6: Visa-Tabelle des Passes (das neueste zuerst, abgelaufenes rot), 14.17: Foto der Datenseite, 14.13: Nummern
+    open_uuid(&u["pass"]);
+    let visa: Vec<VisaRow> = w.get_d_visas().iter().collect();
+    assert_eq!(visa.len(), 2);
+    assert!(visa[0].titel.starts_with("PER") && !visa[0].abgelaufen, "{:?}", visa[0].titel);
+    assert!(visa[1].abgelaufen && visa[1].foto && visa[1].gueltig.contains("abgelaufen") && visa[1].mehr.contains("S. 12"), "{:?} {:?}", visa[1].gueltig, visa[1].mehr);
+    assert_eq!(w.get_d_page_photo_label(), "GESPEICHERTES FOTO DER DATENSEITE");
+    assert!(w.get_d_lines().iter().any(|l| l.label == "1. Name"), "Feldnummer 1. fehlt in den Details");
+    assert!(w.get_d_lines().iter().any(|l| l.label.starts_with("7. ")), "Feldnummer 7. fehlt in den Details");
+    b.bild_lang("36_pass_visa_foto", 2300.0);
+    w.invoke_d_visa("page".into());
+    b.warten();
+    assert!(w.get_photo_open() && w.get_photo_img().size().width > 0, "Foto der Datenseite vergrößert sich nicht");
+    b.bild("37_datenseite_gross");
+    assert!(w.invoke_back(), "Zurück schließt das Foto nicht");
+    assert!(!w.get_photo_open());
+    w.invoke_d_visa("photo:1".into());
+    b.warten();
+    assert!(w.get_photo_title().contains("Visumseite"), "{}", w.get_photo_title());
+    b.bild("38_visumseite_gross");
+    w.invoke_photo_close();
+    // Visum öffnen: Foto der Visumseite in den Details
+    w.invoke_d_visa("open:1".into());
+    assert_eq!(w.get_d_title(), "Visum USA");
+    assert_eq!(w.get_d_page_photo_label(), "GESPEICHERTES FOTO DER VISUMSEITE");
+    b.bild_lang("39_visum_details", 1500.0);
+
+    // „Visum eintragen“ aus den Details: neues Visum mit der Passnummer
+    open_uuid(&u["pass"]);
+    w.invoke_d_visa("add".into());
+    assert_eq!(w.get_screen(), "editor");
+    assert_eq!(ed_wert("Passport Number"), "C01X00T47");
+    assert!(w.get_ed_fields().iter().any(|f| f.key == "Passport Page"), "Visum ohne „Seite im Pass“");
+    b.bild_lang("40_visum_neu", 1800.0);
+    verwerfen(b);
+
+    // Pass bearbeiten: Visa-Tabelle, leeres Textfeld „Eingetragene Visa“ fehlt, Nummern, Foto der Datenseite
+    open_uuid(&u["pass"]);
+    w.invoke_d_edit();
+    assert!(w.get_ed_visa_show() && w.get_ed_visas().row_count() == 2);
+    assert!(!w.get_ed_fields().iter().any(|f| f.key == "Visas"), "leeres Feld „Eingetragene Visa“ im Editor");
+    let label = |k: &str| fenster().get_ed_fields().iter().find(|f| f.key == k).map(|f| f.label.to_string()).unwrap_or_default();
+    assert_eq!(label("Surname"), "1. Name");
+    assert_eq!(label("Issuing Authority").split(' ').next(), Some("7."));
+    assert_eq!(w.get_ed_page_photo(), "Foto der Datenseite");
+    b.bild_lang("41_pass_bearbeiten_visa", 3000.0);
+    // Foto der Visumseite anhängen (das Bild kommt wie von der Android-Auswahl)
+    w.invoke_ed_visa("photo:0".into());
+    edit::image_picked(muster_seite(), "bild".into());
+    b.warten();
+    let peru = st(|s| s.vault.as_mut().unwrap().entries().0.into_iter().find(|e| e.uuid == u["visum"]).unwrap());
+    assert_eq!(peru.attachments, ["datenseite.jpg"], "Foto der Visumseite nicht angehängt");
+    assert!(w.get_ed_visas().row_data(0).unwrap().foto, "Tabelle zeigt das neue Foto nicht");
+    // Ein altes Textfeld mit Inhalt bleibt sichtbar
+    w.invoke_ed_field_edited(ed_zeile("Surname"), "Mustermann".into());
+    st(|s| { s.ed.as_mut().unwrap().work.set("Visas", "USA B1/B2 2019"); });
+    edit::ed_rebuild(true);
+    assert!(w.get_ed_fields().iter().any(|f| f.key == "Visas"), "Textfeld „Eingetragene Visa“ mit Inhalt fehlt");
+    verwerfen(b);
+    w.invoke_d_close();
+
+    // 14.13/14.21: Führerschein der USA mit Bundesstaat, Nummern 4d, 15 … aus der Vorlage
+    open_uuid(&u["fs_usa"]);
+    assert!(w.get_d_lines().iter().any(|l| l.label.starts_with("4d ")), "Nummer 4d fehlt: {:?}", w.get_d_lines().iter().map(|l| l.label.to_string()).collect::<Vec<_>>());
+    b.bild_lang("42_fuehrerschein_usa", 1700.0);
+    w.invoke_d_edit();
+    assert!(w.get_ed_fields().iter().any(|f| f.key == "Document Number" && f.label.starts_with("4d ")));
+    // 14.20: alle Länder in der Auswahl „Land/Vorlage“
+    w.invoke_ed_field_choose(ed_zeile("Issuing State"));
+    assert!(w.get_pick_open());
+    let laender: Vec<String> = w.get_pick_items().iter().map(|p| p.sub.to_string()).collect();
+    for c in ["USA", "CAN", "MEX", "AUS", "NZL", "GRC", "CZE", "CRI", "DOM", "ISL"] { assert!(laender.iter().any(|x| x == c), "{c} fehlt in Land/Vorlage"); }
+    assert!(laender.iter().filter(|x| !x.is_empty()).count() >= 56, "nur {} Länder", laender.len());
+    b.bild("43_land_vorlage");
+    w.set_pick_open(false);
+    verwerfen(b);
+    w.invoke_d_close();
+
+    // 13.1/13.2: Bankkarte mit IBAN bietet „GiroCode-Karte erstellen“, danach Konto-Karte als Karte, Chips in beide Richtungen
+    open_uuid(&u["visa"]);
+    assert!(w.get_d_can_giro(), "„GiroCode-Karte erstellen“ fehlt");
+    b.bild_lang("44_bankkarte_iban", 2000.0);
+    w.invoke_d_giro();
+    b.warten();
+    assert_eq!(w.get_screen(), "detail");
+    assert!(w.get_d_title().starts_with("Bankkonto"), "Konto-Karte nicht gezeigt: {}", w.get_d_title());
+    assert!(w.get_d_is_card() && w.get_d_card().size().width > 0, "Konto-Karte nicht als Karte");
+    assert!(w.get_d_lines().iter().any(|l| l.kind == "entry" && l.label == "Bankkarte" && l.value == "Musterbank Visa"), "Chip „Bankkarte“ fehlt");
+    assert!(!w.get_d_can_giro());
+    b.bild_lang("45_girocode_karte", 1500.0);
+    w.invoke_d_card_tap();
+    b.bild("46_girocode_vollbild");
+    w.invoke_zoom_close();
+    let i = w.get_d_lines().iter().position(|l| l.kind == "entry").unwrap();
+    w.invoke_d_open(i as i32);
+    assert_eq!(w.get_d_title(), "Musterbank Visa");
+    assert!(!w.get_d_can_giro(), "Knopf trotz Konto-Karte");
+    let lines: Vec<DLine> = w.get_d_lines().iter().collect();
+    let iban = lines.iter().position(|l| l.label.contains("IBAN")).expect("IBAN-Zeile");
+    assert!(lines[iban + 1].kind == "entry" && lines[iban + 1].label == "GiroCode-Karte", "Chip nicht hinter der IBAN");
+    b.bild_lang("47_bankkarte_chip", 2000.0);
+    // Liste: Konto-Karte als Miniatur
+    st(|s| { s.cur_folder.clear(); s.apply_filter(""); });
+    w.invoke_d_close();
+    w.invoke_open_entry(zeile_von("Banken") as i32);
+    b.bild("48_ordner_banken_konto");
+    assert!(w.invoke_back());
+
+    // 5.10/6.21: Bearbeiten folgt dem Kartentyp, die Bezeichnung hinter dem Produkt
+    open_uuid(&u["visa"]);
+    w.invoke_d_edit();
+    let keys: Vec<String> = w.get_ed_fields().iter().map(|f| if f.kind == "_title" { String::new() } else { f.key.to_string() }).collect();
+    assert_eq!(keys[..8], ["Card Number", "Issuer", "Product", "", "Card Kind", "Network", "Network 2", "Cardholder"], "{keys:?}");
+    assert_eq!(label("Issuer"), "Bank");
+    b.bild_lang("49_bankkarte_bearbeiten", 3200.0);
+    // 7.10: eigenes Feld als Auswahlliste
+    w.invoke_ed_add_field();
+    w.set_af_name("Kartenstufe".into());
+    w.set_af_kind(16);
+    w.invoke_af_ok();
+    assert!(w.get_af_open() && !w.get_af_error().is_empty(), "Auswahlliste ohne Einträge angenommen");
+    w.set_af_options("Gold, Silber, Bronze".into());
+    b.bild("50_feld_auswahlliste");
+    w.invoke_af_ok();
+    assert!(!w.get_af_open());
+    let f = w.get_ed_fields().iter().find(|f| f.key == "Kartenstufe").expect("Auswahlliste fehlt");
+    assert_eq!(f.kind, "select");
+    assert_eq!(f.options.iter().map(|o| o.to_string()).collect::<Vec<_>>(), [edit_keine(), "Gold".into(), "Silber".into(), "Bronze".into()]);
+    w.invoke_ed_field_index(ed_zeile("Kartenstufe"), 2);
+    assert_eq!(ed_wert("Kartenstufe"), "Silber");
+    // Auswahlliste mit Freitext: Einträge über den Knopf
+    w.invoke_ed_add_field();
+    w.set_af_name("Filiale".into());
+    w.set_af_kind(17);
+    w.set_af_options("Mitte; Nord".into());
+    w.invoke_af_ok();
+    let i = ed_zeile("Filiale");
+    assert_eq!(w.get_ed_fields().row_data(i as usize).unwrap().list, 2);
+    w.invoke_ed_field_choose(i);
+    assert_eq!(w.get_pick_items().iter().map(|p| p.title.to_string()).collect::<Vec<_>>(), ["Mitte", "Nord"]);
+    w.invoke_pick_chosen(1);
+    assert_eq!(ed_wert("Filiale"), "Nord");
+    b.bild_lang("51_auswahllisten_editor", 3400.0);
+    w.invoke_ed_save();
+    b.warten();
+    assert_eq!(w.get_screen(), "detail");
+    assert!(w.get_d_lines().iter().any(|l| l.label == "Kartenstufe" && l.value == "Silber"));
+    assert!(w.get_d_lines().iter().any(|l| l.label == "Filiale" && l.value == "Nord"));
+    b.bild_lang("52_auswahllisten_details", 2200.0);
+    w.invoke_d_close();
+}
+
+/// Erster Eintrag einer Auswahl („keine Angabe“) wie im Editor.
+fn edit_keine() -> String { i18n::tr("none", 0) }

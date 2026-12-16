@@ -1,6 +1,7 @@
 //! Kartenbilder auf dem Handy: Sonderkarten (Pass, Personalausweis, Führerschein, Aufenthaltstitel,
 //! WLAN mit QR, Bezahldienst, Allzweckkarte) über die gemeinsamen Module `doks`, `vorlagen` und
-//! `strichcode` – wie `special_image` in src/main.rs –, sonst die Bankkarte aus `card.rs`.
+//! `strichcode` – wie `special_image` in src/main.rs –, die Konto-Karte mit GiroCode über `gemeinsam`,
+//! sonst die Bankkarte aus `card.rs`.
 //! Dazu QR-Codes zum Großzeigen, die MRZ als Bild und das gedrehte Vollbild (quer).
 
 use crate::card::{self, Face};
@@ -86,9 +87,9 @@ fn background(v: Option<&Vault>, e: &Entry, d: &CardDesign, pending: &[(String, 
     attachment(v, e, name, pending)
 }
 
-/// Sonderkarten zeichnet doks.rs (None = normale Karte aus card.rs).
+/// Sonderkarten zeichnet doks.rs, die Konto-Karte mit GiroCode `gemeinsam.rs` (None = normale Karte aus card.rs).
 pub fn special_svg(v: Option<&Vault>, logo_dir: &Path, e: &Entry, t: &CardType, back: bool, masked: bool, pending: &[(String, Vec<u8>)]) -> Option<String> {
-    if !doks::is_special(&t.id) { return None; }
+    if !crate::gemeinsam::sonderkarte(&t.id) { return None; }
     let get = |k: &str| e.get(k).map(String::from);
     let vals = doks::Values { get: &get };
     let labels = |k: &str| t.field(k).map(field_label).unwrap_or_else(|| crate::t_or(k, k));
@@ -109,6 +110,7 @@ pub fn special_svg(v: Option<&Vault>, logo_dir: &Path, e: &Entry, t: &CardType, 
         let n = e.attachments.iter().find(|n| is_img(n))?;
         v?.attachment(&e.uuid, n).map(|b| data_uri(n, &b))
     };
+    if t.id == "bank_account" { return Some(crate::gemeinsam::giro_svg(e, &look(), back, masked, 0)); }
     let photo_s;
     let special = match t.id.as_str() {
         "wifi" => doks::Special::Wifi { look: look() },

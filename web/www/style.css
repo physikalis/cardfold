@@ -126,3 +126,16 @@ a { color: var(--primary); }
 @media (max-width: 760px) and (orientation: portrait) {
   .zc:not(.portrait) { width: min(84vh, 150vw); transform: rotate(90deg); } .zarrow { display: none; }
 }
+/* Reisepass: Visa-Tabelle (Spalten 2 : 2 : 4 : 2 : 2 wie am PC), schmal als Zeilen untereinander */
+.visas { margin-top: 6px; } .vtab { border: 1px solid var(--outline); border-radius: 10px; overflow: hidden; }
+.vrow { display: grid; grid-template-columns: 2fr 2fr 4fr 2fr 2fr; gap: 10px; padding: 7px 10px; border-top: 1px solid var(--outline); align-items: center; cursor: pointer; }
+.vrow:hover { background: color-mix(in srgb, var(--on-surface) 5%, transparent); } .vrow.vhead { border-top: 0; cursor: default; font-size: 12px; font-weight: 600; color: var(--muted); }
+.vrow.vhead:hover { background: none; } .vrow.expired { color: var(--muted); } .vexp { color: var(--error); } .vwarn { color: var(--warn-text); }
+.vc { min-width: 0; overflow-wrap: anywhere; } .vc small { display: block; } .vc .icon { vertical-align: middle; }
+@media (max-width: 760px) {
+  .vrow.vhead { display: none; } .vrow { grid-template-columns: 1fr; gap: 2px; }
+  .vrow .vc:not(:first-child)::before { content: attr(data-k) ": "; color: var(--muted); font-size: 12px; }
+  .vrow .vc:empty { display: none; }
+}
+.pphoto { margin-top: 6px; } .pimg { border: 1px solid var(--outline); border-radius: 8px; padding: 0; background: none; cursor: zoom-in; overflow: hidden; display: inline-block; }
+.pimg img { display: block; max-height: 220px; max-width: 100%; } .zphoto { max-width: 100%; max-height: 100%; object-fit: contain; }
