@@ -217,6 +217,17 @@ pub fn orphan_field(key: &str) -> FieldDef {
     }
 }
 
+/// Felder, die Cardfold nie als Zusatzfeld zeigt: Passkey-Ablage von KeePassXC (`KPEX_PASSKEY_*`, darunter der private
+/// Schlüssel). Sie erscheinen als eine lesbare Zeile „Passkey für …“ und bleiben beim Speichern unverändert erhalten.
+pub fn hidden_field(key: &str) -> bool { key.starts_with("KPEX_PASSKEY_") }
+
+/// Wert ohne Feld im Kartentyp mit dem Schutz aus der KDBX: geschützt gespeicherte fremde Felder bleiben verdeckt.
+pub fn orphan_field_of(key: &str, protected: bool) -> FieldDef {
+    let mut f = orphan_field(key);
+    f.protected |= protected;
+    f
+}
+
 /// Frühere Debitkarten gehen in der Bankkarte auf: Typ „credit_card“, Kartenart „debit“, sofern keine andere eingetragen ist.
 pub const OLD_DEBIT_TYPE: &str = "debit_card";
 

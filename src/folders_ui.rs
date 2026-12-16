@@ -124,7 +124,7 @@ impl App {
             tile.warn_error = err;
             if let Some(s) = sub_extra { tile.sub = ss(s); }
         } else {
-            let sub = ["UserName", "SSID", "URL", "Product", "Issuer"].iter().find_map(|k| e.get(k)).map(String::from).unwrap_or_else(|| self.type_name(&t));
+            let sub = ["UserName", "SSID", "URL", "Product", "Issuer"].iter().find_map(|k| e.get(k).map(|_| crate::verweise::feld(&self.vaults[vi].live, &e, k))).unwrap_or_else(|| self.type_name(&t));
             tile.sub = ss(match sub_extra { Some(p) => format!("{p} · {sub}"), None => sub });
         }
         Some(tile)

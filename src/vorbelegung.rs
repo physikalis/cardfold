@@ -120,7 +120,7 @@ mod tests {
         let t = builtin_type("credit_card").unwrap();
         let t0 = chrono::DateTime::from_timestamp(0, 0).unwrap().naive_utc();
         let mut e = Entry { uuid: String::new(), type_id: t.id.clone(), title: String::new(), values: HashMap::new(), design: None,
-            attachments: vec![], tags: vec![], favorite: false, in_trash: false, created: t0, modified: t0, moved: None, folder: String::new() };
+            attachments: vec![], tags: vec![], favorite: false, in_trash: false, created: t0, modified: t0, moved: None, folder: String::new(), protected: Default::default() };
         for f in &t.fields {
             if let Some(d) = f.default_value.as_deref() { e.set(&f.key, d); }
         }

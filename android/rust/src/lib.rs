@@ -19,6 +19,9 @@
 #[path = "../../../src/vorbelegung.rs"] #[allow(dead_code)] mod vorbelegung;
 #[path = "../../../src/mrz_lesen.rs"] #[allow(dead_code)] mod mrz_lesen;
 #[path = "../../../src/pass_chip.rs"] #[allow(dead_code)] mod pass_chip;
+// KeePass-Feldverweise, Platzhalter und Passkeys lesen; Passphrasen aus der eingebauten Wortliste (wie am PC)
+#[path = "../../../src/verweise.rs"] #[allow(dead_code)] mod verweise;
+#[path = "../../../src/passphrase.rs"] #[allow(dead_code)] mod passphrase;
 mod datenort;
 mod ablauf;
 mod sonder;
@@ -787,7 +790,7 @@ fn opened(r: Result<vault::Vault, vault::VaultError>, pw: String, unlock_ms: u12
             let is_card = t.show_as_card || e.design.is_some();
             let st = ablauf::status(&s.cfg, &t, e, &archive);
             // Diskret: Karten ohne Nummer, nur Name und Miniatur; Zugänge mit Benutzername.
-            let sub = if is_card { String::new() } else { e.get("UserName").unwrap_or("").to_string() };
+            let sub = if is_card { String::new() } else { verweise::feld(&live, e, "UserName") };
             let cats = s.cats.iter().filter(|c| ablauf::cat_matches(c, e, &t, st)).map(|c| c.id.clone()).collect();
             let mut row = Row { title: if e.title.is_empty() { tr("untitled") } else { e.title.clone() }, sub, is_card, uuid: e.uuid.clone(), values: e.values.clone(),
                                 folder: e.folder.clone(), favorite: e.favorite, icon: sym(&t.icon), thumb: Image::default(), portrait: false,
@@ -978,7 +981,9 @@ fn open_uuid_ex(uuid: &str, show: bool) {
     let job = with_st(|s| {
         let archive = s.archive();
         let (live, _) = s.vault.as_mut()?.entries();
-        let Some(e) = live.iter().find(|e| e.uuid == uuid).cloned() else { s.close_detail(); return None };
+        let Some(roh) = live.iter().find(|e| e.uuid == uuid).cloned() else { s.close_detail(); return None };
+        // KeePass-Feldverweise und Platzhalter für Anzeige und Kopieren auflösen; gespeichert bleibt der Rohtext.
+        let (e, verweise) = verweise::aufgeloest(&live, &roh);
         let t = typ(s.vault.as_ref()?, &e.type_id);
         let is_card = t.show_as_card || e.design.is_some();
         let st = ablauf::status(&s.cfg, &t, &e, &archive);
@@ -993,7 +998,9 @@ fn open_uuid_ex(uuid: &str, show: bool) {
                 let Some(raw) = e.get(&f.key).filter(|v| !v.trim().is_empty()) else { continue };
                 // Notizen stehen in einem eigenen Block unter den Details.
                 if f.key == "Notes" { notes = raw.to_string(); continue; }
-                let label = gemeinsam::nummeriert(&nummern, &f.key, &field_label(f));
+                let mut label = gemeinsam::nummeriert(&nummern, &f.key, &field_label(f));
+                // Aufgelöster Verweis: dezent an der Bezeichnung kennzeichnen
+                if let Some(b) = verweise.get(&f.key) { label = format!("{label} · {}", tr(if b.fehler { "refBrokenShort" } else { "refShort" })); }
                 let display = match f.kind.as_str() {
                     "pan" => card::format_pan(raw),
                     "select" | "select_free" => option_label(f, raw),
@@ -1015,6 +1022,12 @@ fn open_uuid_ex(uuid: &str, show: bool) {
                                  kind, warn: ablauf::field_warn(&t, &e, &f.key, raw, st), copy, key: f.key.clone() });
                 first = false;
             }
+        }
+        // Passkey aus KeePassXC: lesbare Angabe; der private Schlüssel wird nie gezeigt oder kopiert.
+        if let Some((rp, user)) = verweise::passkey(&e) {
+            let site = if rp.is_empty() { tr("passkeyUnknownSite") } else { rp };
+            let value = if user.is_empty() { trf("passkeyFor", &[("site", &site)]) } else { trf("passkeyForUser", &[("site", &site), ("user", &user)]) };
+            rows.push(DRow { header: tr("passkey").to_uppercase(), label: tr("passkey"), value: value.clone(), kind: "text".into(), copy: value, key: "Passkey".into(), ..Default::default() });
         }
         // Bankkarte ↔ Konto-Karte mit GiroCode (gleiche IBAN): Verknüpfung als Zeile direkt hinter der IBAN (13.2).
         let v = s.vault.as_ref()?;
@@ -1436,8 +1449,10 @@ fn find_logins(dir: &Path, pw: &str, pkg: &str, domain: &str) -> String {
     let mut scored = vec![];
     let mut others = vec![];
     for e in live.iter().filter(|e| e.get("Password").is_some()) {
-        let score = url_score(e.get("URL").unwrap_or(""), pkg, &want_host);
-        let j = serde_json::json!({"title": e.title, "user": e.get("UserName").unwrap_or(""), "pass": e.get("Password").unwrap_or(""), "match": score > 0});
+        // KeePass-Feldverweise ({REF:…}) und Platzhalter: Autofill bekommt die aufgelösten Werte.
+        let f = |k: &str| verweise::feld(&live, e, k);
+        let score = url_score(&f("URL"), pkg, &want_host);
+        let j = serde_json::json!({"title": f("Title"), "user": f("UserName"), "pass": f("Password"), "match": score > 0});
         if score > 0 { scored.push((score, j)) } else { others.push(j) }
     }
     scored.sort_by(|a, b| b.0.cmp(&a.0));

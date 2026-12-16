@@ -78,8 +78,10 @@ impl App {
 
     fn autotype_acts(&self, vi: usize, uuid: &str, seq: Option<String>) -> Vec<at::Act> {
         let Some(e) = self.vaults[vi].entry(uuid).cloned() else { return vec![] };
+        let alle = &self.vaults[vi].live;
         let seq = seq.unwrap_or_else(|| if e.get("UserName").is_some() { "{USERNAME}{TAB}{PASSWORD}{ENTER}".into() } else { "{PASSWORD}{ENTER}".into() });
-        at::parse(&seq, |k| if k == "Title" { e.title.clone() } else { e.get(k).unwrap_or("").to_string() })
+        // Getippt werden die aufgelösten Werte (KeePass-Feldverweise wie {REF:P@I:…}, Platzhalter im Feld).
+        at::parse(&seq, |k| if k.starts_with('{') { crate::verweise::aufloesen(alle, &e, k) } else { crate::verweise::feld(alle, &e, k) })
     }
 
     fn autotype_run(&mut self, vi: usize, uuid: &str, hwnd: isize, seq: Option<String>) {

@@ -1171,5 +1171,20 @@
   "chipPhotoJp2": "The photo on the chip is stored as JPEG 2000. Cardfold cannot display this format yet; only the personal data (DG1) is taken over.",
   "chipPhotoMissing": "No photo read ({detail}); only the personal data (DG1) is taken over.",
   "cameraDenied": "Without the camera, please type the fields or choose an image.",
-  "photoAttached": "Photo “{name}” is stored encrypted in the entry."
+  "photoAttached": "Photo “{name}” is stored encrypted in the entry.",
+  "refTo": "Reference (KeePass): showing the value from {target}",
+  "refSelf": "Placeholder (KeePass): showing the value of another field of this entry",
+  "refBroken": "Reference (KeePass) without a valid target: showing the stored text",
+  "passkey": "Passkey",
+  "passkeyFor": "Passkey for {site}",
+  "passkeyForUser": "Passkey for {site}, user {user}",
+  "passkeyUnknownSite": "unknown website",
+  "generatorWords": "Words instead of characters",
+  "generatorWordCount": "Number of words",
+  "generatorSeparator": "Separator",
+  "generatorCapitalize": "Capitalize each word",
+  "generatorAddDigit": "Append a digit",
+  "generatorListInfo": "Word list with {count} words, {bits} bits per word",
+  "refShort": "reference",
+  "refBrokenShort": "broken reference"
 }

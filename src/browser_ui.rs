@@ -326,11 +326,14 @@ impl App {
         let mut hits: Vec<(u8, Login)> = vec![];
         for vi in vis {
             let folders: std::collections::HashMap<String, String> = self.vaults[vi].v.folders().into_iter().map(|f| (f.uuid, f.name)).collect();
-            for e in self.vaults[vi].live.iter().filter(|e| e.get("Password").is_some()) {
-                let score = browser::url_score(e.get("URL").unwrap_or(""), &host);
+            let alle = &self.vaults[vi].live;
+            for e in alle.iter().filter(|e| e.get("Password").is_some()) {
+                // KeePass-Feldverweise ({REF:…}) und Platzhalter: der Browser bekommt die aufgelösten Werte.
+                let f = |k: &str| crate::verweise::feld(alle, e, k);
+                let score = browser::url_score(&f("URL"), &host);
                 if score == 0 { continue; }
-                hits.push((score, Login { uuid: browser::b64_to_hex(&e.uuid), name: e.title.clone(), login: e.get("UserName").unwrap_or("").to_string(),
-                                          password: e.get("Password").unwrap_or("").to_string(), group: folders.get(&e.folder).cloned().unwrap_or_default() }));
+                hits.push((score, Login { uuid: browser::b64_to_hex(&e.uuid), name: f("Title"), login: f("UserName"),
+                                          password: f("Password"), group: folders.get(&e.folder).cloned().unwrap_or_default() }));
             }
         }
         // Genaue Treffer zuerst; gibt es welche, keine bloß „gleiche Domain“.

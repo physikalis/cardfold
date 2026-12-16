@@ -309,7 +309,7 @@ mod tests {
         let t = chrono::NaiveDate::from_ymd_opt(2026, 1, 2).unwrap().and_hms_opt(3, 4, 5).unwrap();
         let mk = |url: &str, user: &str, pw: &str| Entry { uuid: "u".into(), type_id: "login".into(), title: "t".into(),
             values: [("URL", url), ("UserName", user), ("Password", pw)].iter().filter(|(_, v)| !v.is_empty()).map(|(k, v)| (k.to_string(), v.to_string())).collect(),
-            design: None, attachments: vec![], tags: vec![], favorite: false, in_trash: false, created: t, modified: t, moved: None, folder: String::new() };
+            design: None, attachments: vec![], tags: vec![], favorite: false, in_trash: false, created: t, modified: t, moved: None, folder: String::new(), protected: Default::default() };
         let list = vec![mk("shop.example.com/login", "erika", "p,\"q\"\nz"), mk("https://a.example/x?y=1", "", "geheim"), mk("https://ohne.example", "x", ""), mk("chrome://x", "a", "b")];
         let (csv, n) = firefox_csv(&list);
         assert_eq!(n, 2);

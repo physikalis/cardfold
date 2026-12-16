@@ -13,6 +13,8 @@
 #[path = "../../src/icons.rs"] #[allow(dead_code)] mod icons;
 #[path = "../../src/doks.rs"] #[allow(dead_code)] mod doks;
 #[path = "../../src/vorlagen.rs"] #[allow(dead_code)] mod vorlagen;
+// KeePass-Feldverweise, Platzhalter und Passkeys lesen (wie am PC)
+#[path = "../../src/verweise.rs"] #[allow(dead_code)] mod verweise;
 #[path = "sync_stub.rs"] mod sync;
 // Konto-Karte mit GiroCode, Visa-Tabelle, Foto der Datenseite, Feldnummern (gemeinsam mit dem Handy)
 #[path = "../../android/rust/src/gemeinsam.rs"] #[allow(dead_code)] mod gemeinsam;
@@ -150,12 +152,13 @@ fn all_fields(e: &Entry, t: &CardType) -> Vec<FieldDef> {
     let mut out = t.fields.clone();
     let mut known: HashSet<String> = t.fields.iter().map(|f| f.key.clone()).collect();
     for f in types::parse_extra_fields(e.values.get(types::EXTRA_FIELDS_KEY).map(String::as_str)) { if known.insert(f.key.clone()) { out.push(f); } }
+    // Passkey-Felder (KPEX_PASSKEY_*) nie als Zusatzfeld; geschützt gespeicherte fremde Felder verdeckt.
     let mut rest: Vec<&String> = e.values.keys()
-        .filter(|k| !INTERNAL_KEYS.contains(&k.as_str()) && !known.contains(*k) && !k.starts_with("cardfold.") && *k != "Title").collect();
+        .filter(|k| !INTERNAL_KEYS.contains(&k.as_str()) && !known.contains(*k) && !k.starts_with("cardfold.") && *k != "Title" && !types::hidden_field(k)).collect();
     rest.sort();
     for k in rest {
         // Bekannte Felder (auch frühere Bankkartenfelder) mit Bezeichnung und Schutz
-        let mut f = types::orphan_field(k);
+        let mut f = types::orphan_field_of(k, e.protected.contains(k));
         if f.custom_label.is_some() && k == "Notes" { f.kind = "multiline".into(); }
         let l = k.to_lowercase();
         f.protected |= k == "Password" || l.contains("pin") || l.contains("cvv");
@@ -363,6 +366,9 @@ fn describe(o: &Open) -> String {
 
 fn entry_json(o: &Open, e: &Entry, ty: &CardType, st: Option<(bool, i64)>, cats: Vec<String>) -> Value {
     let lang = o.lang;
+    // KeePass-Feldverweise und Platzhalter für Anzeige und Kopieren auflösen (der Leser speichert nichts).
+    let (aufgeloest, verweise) = verweise::aufgeloest(&o.live, e);
+    let e = &aufgeloest;
     let fields = all_fields(e, ty);
     // Ausweise, Pässe, Visa: Nummern wie auf dem Dokument („1. Name“, „4a …“), aus dessen Vorlage (14.13)
     let nummern = gemeinsam::feldnummern(ty, e);
@@ -383,10 +389,20 @@ fn entry_json(o: &Open, e: &Entry, ty: &CardType, st: Option<(bool, i64)>, cats:
             if f.key == "Linked Account" {
                 if let Some(x) = o.live.iter().find(|x| x.uuid != e.uuid && x.title.trim().eq_ignore_ascii_case(raw.trim())) { kind = "entry".into(); target = x.uuid.clone(); }
             }
-            rows.push(json!({"key": f.key, "label": gemeinsam::nummeriert(&nummern, &f.key, &field_label(f, lang)), "value": copy, "shown": display(f, raw, lang), "secret": f.protected, "kind": kind,
+            let mut label = gemeinsam::nummeriert(&nummern, &f.key, &field_label(f, lang));
+            // Aufgelöster Verweis: dezent an der Bezeichnung kennzeichnen
+            if let Some(b) = verweise.get(&f.key) { label = format!("{label} · {}", t(if b.fehler { "refBrokenShort" } else { "refShort" }, lang)); }
+            rows.push(json!({"key": f.key, "label": label, "value": copy, "shown": display(f, raw, lang), "secret": f.protected, "kind": kind,
                              "mono": matches!(f.kind.as_str(), "pan" | "iban" | "bic"), "group": g, "groupLabel": t_or(&format!("group_{g}"), &g, lang),
                              "warn": ablauf::field_warn(ty, e, &f.key, raw, st, lang), "target": target}));
         }
+    }
+    // Passkey aus KeePassXC: lesbare Angabe; der private Schlüssel wird nie gezeigt oder kopiert.
+    if let Some((rp, user)) = verweise::passkey(e) {
+        let site = if rp.is_empty() { t("passkeyUnknownSite", lang) } else { rp };
+        let v = if user.is_empty() { tf("passkeyFor", lang, &[("site", &site)]) } else { tf("passkeyForUser", lang, &[("site", &site), ("user", &user)]) };
+        rows.push(json!({"key": "Passkey", "label": t("passkey", lang), "value": v, "shown": v, "secret": false, "kind": "text", "mono": false,
+                         "group": "passkey", "groupLabel": t("passkey", lang), "warn": "", "target": ""}));
     }
     // Bankkarte ↔ Konto-Karte mit GiroCode (gleiche IBAN): Verknüpfung direkt hinter der IBAN (13.2)
     let links = gemeinsam::giro_links(&o.live, e, ty, &|id| type_of(o, id).is_payment_card);

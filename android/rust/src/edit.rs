@@ -697,9 +697,10 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
         let type_keys: HashSet<&str> = t.fields.iter().map(|f| f.key.as_str()).collect();
         let mut known: HashSet<String> = type_keys.iter().map(|x| x.to_string()).collect();
         for f in &ed.custom { if !type_keys.contains(f.key.as_str()) { known.insert(f.key.clone()); rows.push(EdRow::Field(f.clone(), true)); } }
-        let mut orphans: Vec<&String> = ed.work.values.keys().filter(|k| !INTERNAL_KEYS.contains(&k.as_str()) && !known.contains(*k)).collect();
+        // Passkey-Felder erscheinen nicht in der Form; sie bleiben im Eintrag und werden unverändert gespeichert.
+        let mut orphans: Vec<&String> = ed.work.values.keys().filter(|k| !INTERNAL_KEYS.contains(&k.as_str()) && !known.contains(*k) && !crate::types::hidden_field(k)).collect();
         orphans.sort();
-        for k in orphans { rows.push(EdRow::Field(crate::types::orphan_field(k), true)); }
+        for k in orphans { rows.push(EdRow::Field(crate::types::orphan_field_of(k, ed.work.protected.contains(k)), true)); }
     }
     rows.push(EdRow::Add);
     // Zusatzangaben der Bankdaten vorab (brauchen den ganzen Zustand)
@@ -1382,9 +1383,24 @@ fn ed_generate(i: usize) {
 fn gen_refresh() {
     with_st(|s| {
         let w = s.w();
+        let key = |lvl: usize| ["strength_veryWeak", "strength_weak", "strength_fair", "strength_strong", "strength_veryStrong"][lvl.min(4)];
+        if w.get_gen_words() {
+            // Passphrase aus der eingebauten deutschen Wortliste; Stärke aus der Entropie des Verfahrens.
+            let liste = crate::passphrase::wortliste("de");
+            let o = crate::passphrase::Optionen { woerter: w.get_gen_word_count().round().max(1.0) as usize, trenner: w.get_gen_separator().to_string(),
+                                                  gross: w.get_gen_capitalize(), ziffer: w.get_gen_digit() };
+            let pw = crate::passphrase::erzeugen(liste, &o);
+            let bits = crate::passphrase::entropie_bits(liste.len(), o.woerter, o.ziffer);
+            let lvl = crate::passphrase::stufe(bits);
+            w.set_gen_strength(ss(format!("{} ({} bit) · {}", trf("strength", &[("level", &tr(key(lvl)))]), bits.round(),
+                trf("generatorListInfo", &[("count", &liste.len().to_string()), ("bits", &format!("{:.1}", (liste.len() as f64).log2()).replace('.', ","))]))));
+            w.set_gen_level(lvl as i32);
+            w.set_gen_value(ss(pw));
+            return;
+        }
         let pw = pwgen::generate(w.get_gen_length().round().max(8.0) as usize, w.get_gen_lower(), w.get_gen_upper(), w.get_gen_digits(), w.get_gen_symbols(), w.get_gen_ambiguous()).unwrap_or_default();
         let lvl = pwgen::strength(&pw);
-        let key = ["strength_veryWeak", "strength_weak", "strength_fair", "strength_strong", "strength_veryStrong"][lvl.min(4)];
+        let key = key(lvl);
         w.set_gen_strength(ss(format!("{} ({} bit)", trf("strength", &[("level", &tr(key))]), pwgen::entropy_bits(&pw).round())));
         w.set_gen_level(lvl as i32);
         w.set_gen_value(ss(pw));

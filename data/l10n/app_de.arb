@@ -1360,5 +1360,20 @@
   "chipPhotoJp2": "Das Lichtbild im Chip liegt als JPEG 2000 vor. Dieses Format kann Cardfold noch nicht anzeigen; übernommen werden nur die Personendaten (DG1).",
   "chipPhotoMissing": "Kein Lichtbild gelesen ({detail}); übernommen werden nur die Personendaten (DG1).",
   "cameraDenied": "Ohne Kamera bitte die Felder eintippen oder ein Bild wählen.",
-  "photoAttached": "Foto „{name}“ wird verschlüsselt im Eintrag abgelegt."
+  "photoAttached": "Foto „{name}“ wird verschlüsselt im Eintrag abgelegt.",
+  "refTo": "Verweis (KeePass): angezeigt wird der Wert aus {target}",
+  "refSelf": "Platzhalter (KeePass): angezeigt wird der Wert eines anderen Feldes dieses Eintrags",
+  "refBroken": "Verweis (KeePass) ohne gültiges Ziel: angezeigt wird der gespeicherte Text",
+  "passkey": "Passkey",
+  "passkeyFor": "Passkey für {site}",
+  "passkeyForUser": "Passkey für {site}, Benutzer {user}",
+  "passkeyUnknownSite": "unbekannte Website",
+  "generatorWords": "Wörter statt Zeichen",
+  "generatorWordCount": "Wortanzahl",
+  "generatorSeparator": "Trennzeichen",
+  "generatorCapitalize": "Großbuchstaben am Wortanfang",
+  "generatorAddDigit": "Ziffer anhängen",
+  "generatorListInfo": "Wortliste mit {count} Wörtern, {bits} bit je Wort",
+  "refShort": "Verweis",
+  "refBrokenShort": "Verweis ohne Ziel"
 }

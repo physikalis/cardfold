@@ -506,6 +506,79 @@ fn drehbuch(b: &Buehne) {
     app(|a| a.fo_new(0));
     b.bild("32_ordnerdialog");
     b.groesse(BREIT, HOCH);
+    app(|a| a.w().set_fo_open(false));
+
+    // 12. KeePass-Umsteiger: Feldverweise, fremdes geschütztes Feld, Passkey; Generator mit Wörtern
+    let haupt = anlegen("login", "Sparkasse Online", &[("UserName", "erika.musterfrau"), ("Password", "Muster-Kennwort-1"), ("URL", "https://bank.example")]);
+    let hex = app(|a| crate::verweise::uuid_hex(a.vaults[0].entry(haupt.split_once("::").unwrap().1).unwrap()));
+    let zweit = app(|a| {
+        let mut e = a.vaults[0].v.new_entry("login");
+        e.title = "Sparkasse Zweitzugang".into();
+        e.set("UserName", &format!("{{REF:U@I:{hex}}}"));
+        e.set("Password", "{REF:P@T:Sparkasse Online}");
+        e.set("URL", "{REF:A@T:Sparkasse Online}");
+        e.set("Notes", "Kopie für das Familienkonto: {REF:N@T:Fehlt}");
+        e.set("Online-PIN", "2468");
+        e.protected.insert("Online-PIN".into()); // wie aus KeePass: geschütztes Zusatzfeld
+        a.vaults[0].v.upsert(&e).unwrap();
+        a.after_change(0, Ok(()));
+        format!("0::{}", e.uuid)
+    });
+    app(|a| a.tile_clicked(&zweit));
+    b.warten();
+    let zeilen: Vec<DField> = fenster().get_d_fields().iter().collect();
+    let z = |k: &str| zeilen.iter().find(|r| r.key.as_str() == k).unwrap_or_else(|| panic!("Zeile {k} fehlt"));
+    assert_eq!(z("UserName").value.as_str(), "erika.musterfrau", "Verweis nicht aufgelöst");
+    assert!(z("UserName").verweis.contains("Sparkasse Online"), "Hinweis fehlt: {}", z("UserName").verweis);
+    assert!(z("Online-PIN").secret, "fremdes geschütztes Feld offen angezeigt");
+    assert!(app(|a| a.detail_copy.iter().any(|(_, v)| v == "Muster-Kennwort-1")), "Kopieren liefert nicht den aufgelösten Wert");
+    assert!(fenster().get_d_notes().contains("{REF:N@T:Fehlt}"), "fehlendes Ziel: Rohtext bleibt stehen");
+    // Gespeichert bleibt der Rohtext
+    assert_eq!(app(|a| a.vaults[0].entry(zweit.split_once("::").unwrap().1).unwrap().get("Password").map(String::from)), Some("{REF:P@T:Sparkasse Online}".into()));
+    b.bild("40_verweis_details");
+    fenster().invoke_d_edit();
+    b.warten();
+    b.bild("41_verweis_bearbeiten");
+    app(|a| a.close_editor());
+
+    let shop = anlegen("login", "Beispiel-Shop", &[("UserName", "erika"), ("KPEX_PASSKEY_RELYING_PARTY", "shop.example"), ("KPEX_PASSKEY_USERNAME", "erika"),
+        ("KPEX_PASSKEY_CREDENTIAL_ID", "Y3JlZGVudGlhbA"), ("KPEX_PASSKEY_PRIVATE_KEY_PEM", "-----BEGIN PRIVATE KEY-----MUSTERSCHLUESSEL-----END PRIVATE KEY-----")]);
+    app(|a| a.tile_clicked(&shop));
+    b.warten();
+    let zeilen: Vec<DField> = fenster().get_d_fields().iter().collect();
+    assert!(zeilen.iter().any(|r| r.key.as_str() == "Passkey" && r.value.contains("shop.example") && r.value.contains("erika")), "Passkey-Zeile fehlt");
+    assert!(!zeilen.iter().any(|r| r.value.contains("PRIVATE") || r.key.starts_with("KPEX_")), "Passkey-Rohfelder sichtbar");
+    assert!(!app(|a| a.detail_copy.iter().any(|(_, v)| v.contains("PRIVATE"))), "privater Schlüssel kopierbar");
+    b.bild("42_passkey_details");
+    fenster().invoke_d_edit();
+    b.warten();
+    assert!(!reihenfolge().iter().any(|k| k.starts_with("KPEX_")), "Passkey-Felder im Editor");
+    app(|a| a.close_editor());
+
+    let neu = app(|a| a.vaults[0].v.new_entry("login"));
+    app(|a| a.open_editor(0, neu, true));
+    b.warten();
+    app(|a| a.ed_generate(zeile("Password") as usize));
+    fenster().set_gen_words(true);
+    app(|a| a.gen_refresh());
+    b.warten();
+    let pw = fenster().get_gen_value().to_string();
+    assert_eq!(pw.split('-').count(), 5, "{pw}");
+    assert!(fenster().get_gen_strength().contains("bit"), "{}", fenster().get_gen_strength());
+    b.bild("43_generator_woerter");
+    fenster().set_gen_capitalize(true);
+    fenster().set_gen_digit(true);
+    fenster().set_gen_separator(" ".into());
+    fenster().set_gen_word_count(6.0);
+    app(|a| a.gen_refresh());
+    let pw = fenster().get_gen_value().to_string();
+    assert_eq!(pw.split(' ').count(), 6, "{pw}");
+    assert!(pw.chars().next().unwrap().is_uppercase() && pw.chars().last().unwrap().is_ascii_digit(), "{pw}");
+    b.bild("44_generator_woerter_optionen");
+    app(|a| a.gen_apply());
+    b.warten();
+    assert_eq!(wert("Password"), pw);
+    app(|a| a.close_editor());
 }
 
 #[test]
