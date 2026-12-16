@@ -48,8 +48,12 @@ export struct SyncDev { name: string, sub: string, this: bool, phone: bool }
 // Editor: ein Feld bzw. Sonderzeile (_title, _design, _add) – wie EField in der PC-Fassung.
 // list: 0 kein Knopf, 1 Bankliste, 2 Auswahlliste, 3 Anbieter; choose: Textknopf unter dem Feld.
 export struct EField { key: string, label: string, kind: string, value: string, options: [string], idx: int, secret: bool, revealed: bool, header: string, error: string, hint: string, custom: bool, generator: bool,
-                       note: string, warn: bool, choose: string, list: int, badge: string, reset: bool }
+                       note: string, warn: bool, choose: string, list: int, badge: string, reset: bool,
+                       // scan: Textknopf „Mit der Kamera scannen“ (WLAN-QR, Empfangs-QR)
+                       scan: string }
 export struct Tpl { id: string, name: string, img: image, selected: bool, header: string }
+// Übernehmen-Bildschirm nach Kamera bzw. Chip: Feld, erkannter Wert, bisheriger Wert, Marke, übernehmen ja/nein
+export struct UeRow { key: string, label: string, value: string, old: string, badge: string, on: bool }
 // Typauswahl, Papierkorb
 export struct TypeItem { name: string, icon: string }
 export struct TrashItem { title: string, sub: string, icon: string }
@@ -260,6 +264,28 @@ export component AppWindow inherits Window {
     callback ed-field-reset(int);
     callback ed-field-choose(int);
     callback ed-mrz-photo();
+    // Einlesen (Android): MRZ mit der Kamera, Chip per NFC (nur Reisepässe), QR-Code mit der Kamera
+    in property <bool> ed-chip-show;
+    in property <string> tx-mrz-camera;
+    in property <string> tx-mrz-photo;
+    in property <string> tx-chip;
+    callback ed-mrz-camera();
+    callback ed-chip();
+    callback ed-field-scan(int);
+    // Übernehmen-Bildschirm
+    in property <string> ue-title;
+    in property <string> ue-info;
+    in property <image> ue-photo;
+    in property <bool> ue-has-photo;
+    in property <string> ue-photo-note;
+    in property <[UeRow]> ue-rows;
+    in property <string> ue-mrz;
+    in property <string> ue-tx-apply;
+    in property <string> ue-tx-cancel;
+    in property <string> ue-tx-hint;
+    callback ue-toggle(int);
+    callback ue-apply();
+    callback ue-cancel();
     callback ed-field-index(int, int);
     callback ed-field-reveal(int);
     callback ed-field-generate(int);
@@ -955,8 +981,13 @@ export component AppWindow inherits Window {
                     height: (root.width - 48px) * root.ed-mrz-ratio + 16px;
                     Image { x: 8px; y: 8px; width: parent.width - 16px; height: parent.height - 16px; source: root.ed-mrz; image-fit: contain; }
                 }
-                if root.ed-is-doc: HorizontalLayout { alignment: start;
-                    Btn { text: "MRZ aus Foto lesen"; icon: Ic.photo-library-outlined; kind: "tonal"; clicked => { root.ed-mrz-photo(); } }
+                // Einlesen: MRZ mit der Kamera bzw. aus einem Foto; „Chip lesen“ nur bei Reisepässen und mit NFC
+                if root.ed-is-doc: HorizontalLayout { alignment: start; spacing: 8px;
+                    Btn { text: root.tx-mrz-camera; icon: Ic.badge-outlined; kind: "tonal"; clicked => { root.ed-mrz-camera(); } }
+                    Btn { text: root.tx-mrz-photo; icon: Ic.photo-library-outlined; kind: "outlined"; clicked => { root.ed-mrz-photo(); } }
+                }
+                if root.ed-chip-show: HorizontalLayout { alignment: start;
+                    Btn { text: root.tx-chip; icon: Ic.smartphone; kind: "tonal"; clicked => { root.ed-chip(); } }
                 }
                 Text { text: "Art"; font-size: 12px; color: Th.on-surface-variant; }
                 ComboBox { min-height: 44px; model: root.ed-types; current-index: root.ed-type-index; selected => { root.ed-type-changed(self.current-index); } }
@@ -1031,8 +1062,9 @@ export component AppWindow inherits Window {
                             if f.generator: IconBtn { icon: Ic.auto-awesome-outlined; tip: "Passwort erzeugen"; width: 40px; height: 44px; clicked => { root.ed-field-generate(i); } }
                             if f.custom: IconBtn { icon: Ic.remove-circle-outline; tip: "Feld entfernen"; width: 40px; height: 44px; clicked => { root.ed-field-remove(i); } }
                         }
-                        if f.choose != "": HorizontalLayout { alignment: start;
-                            Btn { text: f.choose; icon: f.key == "SSID" || f.key == "Receive QR" ? Ic.qr-code : f.list == 1 ? Ic.account-balance : Ic.expand-more; kind: "text"; height: 36px; clicked => { root.ed-field-choose(i); } }
+                        if f.choose != "" || f.scan != "": HorizontalLayout { alignment: start; spacing: 4px;
+                            if f.scan != "": Btn { text: f.scan; icon: Ic.qr-code; kind: "text"; height: 36px; clicked => { root.ed-field-scan(i); } }
+                            if f.choose != "": Btn { text: f.choose; icon: f.key == "SSID" || f.key == "Receive QR" ? Ic.photo-library-outlined : f.list == 1 ? Ic.account-balance : Ic.expand-more; kind: "text"; height: 36px; clicked => { root.ed-field-choose(i); } }
                         }
                         if f.error != "": Text { text: f.error; font-size: 12px; color: Th.error; wrap: word-wrap; }
                         if f.hint != "" && f.error == "": Text { text: f.hint; font-size: 12px; color: Th.primary; wrap: word-wrap; }
@@ -1040,6 +1072,54 @@ export component AppWindow inherits Window {
                     }
                 }
             }
+        }
+    }
+
+    // ---- Übernehmen: erkannte Felder aus MRZ (Kamera/Foto) bzw. Chip, mit Marke; Haken wählt, was übernommen wird ----
+    if screen == "einlesen": VerticalLayout {
+        padding-top: root.top-inset;
+        padding-bottom: root.bottom-inset;
+        Bar { title: root.ue-title; icon: Ic.close; back => { root.ue-cancel(); } }
+        Flickable {
+            VerticalLayout {
+                padding-left: 16px; padding-right: 16px; padding-top: 4px; padding-bottom: 16px;
+                spacing: 8px;
+                alignment: start;
+                Text { text: root.ue-info; color: Th.primary; wrap: word-wrap; }
+                if root.ue-has-photo: HorizontalLayout { alignment: center;
+                    Rectangle { width: 132px; height: 170px; border-radius: 8px; background: Th.container-low; border-width: 1px; border-color: Th.outline-variant; clip: true;
+                        Image { x: 4px; y: 4px; width: parent.width - 8px; height: parent.height - 8px; source: root.ue-photo; image-fit: contain; }
+                    }
+                }
+                if root.ue-photo-note != "": Text { text: root.ue-photo-note; font-size: 12px; color: Th.dark ? #f5c56b : #8a5200; wrap: word-wrap; }
+                for r[i] in root.ue-rows: Rectangle {
+                    border-radius: 8px; background: r.on ? Th.container-low : transparent; border-width: 1px; border-color: Th.outline-variant;
+                    HorizontalLayout {
+                        padding: 8px; spacing: 8px;
+                        VerticalLayout { alignment: center; horizontal-stretch: 0; width: 40px; CheckBox { checked: r.on; toggled => { root.ue-toggle(i); } } }
+                        VerticalLayout { spacing: 2px; horizontal-stretch: 1;
+                            HorizontalLayout { spacing: 6px; height: 20px;
+                                Text { text: r.label; font-size: 12px; color: Th.on-surface-variant; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+                                if r.badge != "": VerticalLayout { alignment: center; Badge { text: r.badge; } }
+                            }
+                            Text { text: r.value; font-size: 16px; color: Th.on-surface; wrap: word-wrap; }
+                            if r.old != "": Text { text: r.old; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                        }
+                    }
+                    TouchArea { clicked => { root.ue-toggle(i); } }
+                }
+                if root.ue-mrz != "": Rectangle {
+                    border-radius: 8px; background: Th.container-low;
+                    VerticalLayout { padding: 8px;
+                        Text { text: root.ue-mrz; font-size: 11px; color: Th.on-surface-variant; wrap: word-wrap; }
+                    }
+                }
+                Text { text: root.ue-tx-hint; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+            }
+        }
+        HorizontalLayout { padding: 12px; spacing: 8px; alignment: end;
+            Btn { text: root.ue-tx-cancel; kind: "text"; height: 44px; clicked => { root.ue-cancel(); } }
+            Btn { text: root.ue-tx-apply; icon: Ic.check; height: 44px; clicked => { root.ue-apply(); } }
         }
     }
 

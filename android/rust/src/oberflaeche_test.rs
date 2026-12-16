@@ -154,6 +154,33 @@ fn verwerfen(b: &Buehne) {
     b.warten();
 }
 
+/// ICAO-/BSI-Muster: Reisepass ERIKA MUSTERMANN (Datenseite 2017).
+const MUSTER_MRZ: [&str; 2] = ["P<D<<MUSTERMANN<<ERIKA<<<<<<<<<<<<<<<<<<<<<<", "C01X00T478D<<6408125F2702283<<<<<<<<<<<<<<<4"];
+
+/// TD3-MRZ für den simulierten Chip mit den gegebenen Zugangsdaten (Prüfziffern nach ICAO 9303).
+fn td3_mrz(nummer: &str, geburt: &str, ablauf: &str) -> [String; 2] {
+    let pz = |s: &str| mrz_lesen::pruefziffer(s.as_bytes()) as char;
+    let n = format!("{nummer:<<9}");
+    let (g, a, opt) = (geburt.to_string(), ablauf.to_string(), "<".repeat(14));
+    let gesamt = format!("{n}{}{g}{}{a}{}{opt}{}", pz(&n), pz(&g), pz(&a), pz(&opt));
+    let zeile2 = format!("{n}{}D<<{g}{}F{a}{}{opt}{}{}", pz(&n), pz(&g), pz(&a), pz(&opt), pz(&gesamt));
+    [format!("{:<<44}", "P<D<<MUSTERMANN<<ERIKA"), zeile2]
+}
+
+/// Lichtbild für den simulierten Chip: graue Silhouette als JPEG (kein echtes Gesicht).
+fn muster_foto() -> Vec<u8> {
+    let mut bild = image::RgbImage::new(120, 160);
+    for (x, y, p) in bild.enumerate_pixels_mut() {
+        let (dx, dy) = (x as f32 - 60.0, y as f32 - 62.0);
+        let kopf = dx * dx / 900.0 + dy * dy / 1400.0 < 1.0;
+        let schulter = y > 115 && (dx.abs() < 55.0 - (160.0 - y as f32) * 0.4);
+        p.0 = if kopf || schulter { [120, 128, 140] } else { [214, 226, 236] };
+    }
+    let mut v = std::io::Cursor::new(Vec::new());
+    image::DynamicImage::ImageRgb8(bild).write_to(&mut v, image::ImageFormat::Jpeg).unwrap();
+    v.into_inner()
+}
+
 #[test]
 #[ignore]
 fn oberflaeche_handy() {
@@ -287,6 +314,114 @@ fn oberflaeche_handy() {
     w.invoke_ed_field_left(i);
     assert_eq!(ed_wert("Date of Birth"), "12.08.1984");
     b.bild_lang("22_pass_bearbeiten", 2400.0);
+    verwerfen(&b);
+    w.invoke_d_close();
+
+    // ---- Einlesen (12.9, 14.26–14.29): Kamera-Knöpfe, Chip (simuliert), Übernehmen-Bildschirm mit Marken ----
+    einlesen::NFC_TEST.with(|c| c.set(Some(2)));
+    open_uuid(&u["pass"]);
+    w.invoke_d_edit();
+    assert!(w.get_ed_is_doc() && w.get_ed_chip_show(), "Pass ohne „MRZ mit Kamera lesen“ bzw. „Chip lesen“");
+    assert_eq!(w.get_tx_chip(), "Chip lesen");
+    b.bild("27_pass_bearbeiten_knoepfe");
+    // „MRZ mit Kamera lesen“: am PC ohne Activity nur der Hinweis; das Ergebnis der Kamera kommt wie vom Handy
+    einlesen::mrz_kamera();
+    assert_eq!(einlesen::LETZTER_SCAN.with(|l| l.borrow().clone()), "mrz");
+    einlesen::kamera_ergebnis("mrz", Some("XYZ\nfalsch".into()), None);
+    assert_eq!(w.get_screen(), "editor", "MRZ mit falschen Prüfziffern geöffnet");
+    einlesen::kamera_ergebnis("mrz", Some(format!("{}\n{}", MUSTER_MRZ[0], MUSTER_MRZ[1])), None);
+    assert_eq!(w.get_screen(), "einlesen");
+    let rows: Vec<UeRow> = w.get_ue_rows().iter().collect();
+    assert!(rows.iter().all(|r| r.badge == "aus MRZ"), "Marke „aus MRZ“ fehlt");
+    assert!(rows.iter().any(|r| r.key == "Date of Birth" && r.value == "12.08.1964" && r.old.contains("12.08.1983")), "Geburtsdatum/bisher fehlt: {:?}", rows.iter().map(|r| (r.key.to_string(), r.value.to_string(), r.old.to_string())).collect::<Vec<_>>());
+    b.bild_lang("28_mrz_uebernehmen", 1300.0);
+    // Vornamen nicht übernehmen
+    let i = rows.iter().position(|r| r.key == "Given Names").unwrap();
+    w.invoke_ue_toggle(i as i32);
+    assert!(!w.get_ue_rows().row_data(i).unwrap().on);
+    w.invoke_ue_apply();
+    assert_eq!(w.get_screen(), "editor");
+    assert_eq!(ed_wert("Date of Birth"), "12.08.1964");
+    assert_eq!(ed_wert("Given Names"), "Erika", "abgewählter Wert überschrieben");
+    let marke = |k: &str| fenster().get_ed_fields().iter().find(|f| f.key == k).map(|f| f.badge.to_string()).unwrap_or_default();
+    assert_eq!(marke("Date of Birth"), "aus MRZ");
+    assert_eq!(marke("Given Names"), "");
+    b.bild_lang("29_pass_marken_mrz", 2400.0);
+
+    // „Chip lesen“: Zugang aus den Feldern, Chip als Rust-Simulation (BAC, Secure Messaging, DG1, DG2 als JPEG)
+    einlesen::chip_lesen();
+    assert_eq!(einlesen::LETZTER_SCAN.with(|l| l.borrow().clone()), "chip");
+    let zugang = st(|s| einlesen::chip_zugang(&s.ed.as_ref().unwrap().work)).expect("Zugangsdaten");
+    let z: Vec<&str> = zugang.split('|').collect();
+    assert_eq!((z[0], z[1]), ("C01X00T47", "640812"));
+    let dg1 = td3_mrz("C01X00T47", z[1], z[2]);
+    let foto = muster_foto();
+    let mut chip = pass_chip::simulation::ChipSim::neu(z[0], z[1], z[2], pass_chip::simulation::ChipSim::musterpass(&[&dg1[0], &dg1[1]], &foto));
+    let json = einlesen::chip_ergebnis_json(pass_chip::lies_pass(&mut chip, z[0], z[1], z[2]));
+    einlesen::kamera_ergebnis("chip", Some(json), None);
+    assert_eq!(w.get_screen(), "einlesen", "Chip-Ergebnis ohne Übernehmen-Bildschirm: {}", w.get_status());
+    assert!(w.get_ue_has_photo(), "Lichtbild aus DG2 fehlt");
+    assert!(w.get_ue_rows().iter().all(|r| r.badge == "Chip"));
+    b.bild_lang("30_chip_uebernehmen", 1400.0);
+    w.invoke_ue_apply();
+    assert_eq!(marke("Surname"), "Chip");
+    assert_eq!(marke("Date of Birth"), "Chip", "Marke „Chip“ ersetzt „aus MRZ“ nicht");
+    assert_eq!(ed_wert("Given Names"), "ERIKA");
+    assert!(st(|s| s.ed.as_ref().unwrap().pending.iter().any(|(n, _)| n == einlesen::FOTO_ANHANG)), "Lichtbild nicht vorgemerkt");
+    b.bild_lang("31_pass_marken_chip", 2400.0);
+    // Falsches Geburtsdatum: der Chip lehnt ab, nichts geöffnet
+    let mut chip = pass_chip::simulation::ChipSim::neu(z[0], z[1], z[2], pass_chip::simulation::ChipSim::musterpass(&[&dg1[0], &dg1[1]], &foto));
+    let json = einlesen::chip_ergebnis_json(pass_chip::lies_pass(&mut chip, z[0], "640813", z[2]));
+    einlesen::kamera_ergebnis("chip", Some(json), None);
+    assert_eq!(w.get_screen(), "editor");
+    assert!(w.get_status().contains("Zugang abgelehnt"), "keine Meldung: {}", w.get_status());
+    b.bild("32_chip_zugang_abgelehnt");
+    // JPEG 2000: nur DG1, klar vermerkt
+    let mut jp2 = vec![0, 0, 0, 0x0C, 0x6A, 0x50, 0x20, 0x20, 0x0D, 0x0A, 0x87, 0x0A];
+    jp2.extend([7u8; 3000]);
+    let mut chip = pass_chip::simulation::ChipSim::neu(z[0], z[1], z[2], pass_chip::simulation::ChipSim::musterpass(&[&dg1[0], &dg1[1]], &jp2));
+    let json = einlesen::chip_ergebnis_json(pass_chip::lies_pass(&mut chip, z[0], z[1], z[2]));
+    einlesen::kamera_ergebnis("chip", Some(json), None);
+    assert!(!w.get_ue_has_photo() && w.get_ue_photo_note().contains("JPEG 2000"), "JPEG 2000 nicht vermerkt");
+    b.bild("33_chip_jpeg2000");
+    w.invoke_ue_cancel();
+    assert_eq!(w.get_screen(), "editor");
+    // Speichern legt das Lichtbild als verschlüsselten Anhang ab
+    let uuid = st(|s| s.ed.as_ref().unwrap().work.uuid.clone());
+    w.invoke_ed_save();
+    b.warten();
+    let anhang = st(|s| s.vault.as_ref().unwrap().attachment(&uuid, einlesen::FOTO_ANHANG));
+    assert_eq!(anhang.as_deref(), Some(&foto[..]), "Lichtbild nicht gespeichert");
+    w.invoke_d_close();
+
+    // Personalausweis: MRZ-Kamera ja, „Chip lesen“ nie (PAuswG); Reisepass bleibt der einzige Fall
+    open_uuid(&u["ausweis"]);
+    w.invoke_d_edit();
+    assert!(w.get_ed_is_doc() && !w.get_ed_chip_show(), "Personalausweis bietet „Chip lesen“ an");
+    b.bild("34_ausweis_ohne_chip");
+    verwerfen(&b);
+    w.invoke_d_close();
+    // Ohne NFC kein „Chip lesen“
+    einlesen::NFC_TEST.with(|c| c.set(Some(0)));
+    open_uuid(&u["pass"]);
+    w.invoke_d_edit();
+    assert!(!w.get_ed_chip_show(), "„Chip lesen“ ohne NFC");
+    verwerfen(&b);
+    w.invoke_d_close();
+    einlesen::NFC_TEST.with(|c| c.set(Some(2)));
+
+    // WLAN: Teilen-QR mit der Kamera (12.9)
+    open_uuid(&u["wlan"]);
+    w.invoke_d_edit();
+    let i = ed_zeile("SSID");
+    assert_eq!(w.get_ed_fields().row_data(i as usize).unwrap().scan, "Mit Kamera scannen");
+    w.invoke_ed_field_scan(i);
+    assert_eq!(einlesen::LETZTER_SCAN.with(|l| l.borrow().clone()), "qr");
+    einlesen::kamera_ergebnis("qr", Some("WIFI:T:WPA;S:Musternetz-Gast;P:Test-Kennwort 456;;".into()), None);
+    assert_eq!(ed_wert("SSID"), "Musternetz-Gast");
+    assert_eq!(ed_wert("Password"), "Test-Kennwort 456");
+    assert_eq!(marke("SSID"), "aus QR");
+    b.bild_lang("35_wlan_qr_kamera", 1500.0);
     verwerfen(&b);
     w.invoke_d_close();
 

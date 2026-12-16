@@ -131,6 +131,7 @@ pub fn von_hand(s: &mut St, key: &str, text: &str) {
     let Some(ed) = s.ed.as_mut() else { return };
     ed.from_qr.remove(key);
     ed.from_mrz.remove(key);
+    ed.from_chip.remove(key);
     ed.bm.herkunft.von_hand(key);
     ed.bm.aus_liste.remove(key);
     ed.bm.unsicher.remove(key);
@@ -264,5 +265,6 @@ pub fn wert_gewaehlt(s: &mut St, key: &str, wert: &str, bankliste: bool) {
     ed.bm.unsicher.remove(key);
     ed.from_qr.remove(key);
     ed.from_mrz.remove(key);
+    ed.from_chip.remove(key);
     ed.dirty = true;
 }

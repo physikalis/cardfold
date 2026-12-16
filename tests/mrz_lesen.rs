@@ -564,3 +564,60 @@ fn musterbilder() {
     }
     println!("Musterbilder: {richtig} von {gesamt} erkannt, {leer} Bilder ohne MRZ ohne Treffer");
 }
+
+/// TD1-Zeilen mit Prüfziffern (ICAO 9303 Teil 5): Code, Staat, Nummer, Optionales, Geburt, Geschlecht, Ablauf, Nationalität, Name.
+fn td1_aus(code: &str, staat: &str, nummer: &str, geburt: &str, geschlecht: &str, ablauf: &str, nat: &str, name: &str) -> Vec<String> {
+    let n = fuell(nummer, 9);
+    let l1 = format!("{}{}{n}{}{}", fuell(code, 2), fuell(staat, 3), pz(&n), fuell("", 15));
+    let l2a = format!("{geburt}{}{geschlecht}{ablauf}{}{}{}", pz(geburt), pz(ablauf), fuell(nat, 3), fuell("", 11));
+    let gesamt = format!("{}{}{}{}", &l1[5..30], &l2a[0..7], &l2a[8..15], &l2a[18..29]);
+    vec![l1, format!("{l2a}{}", pz(&gesamt)), fuell(name, 30)]
+}
+
+/// 14.30: Peruanischer DNI und Carné de Extranjería (beide ID-1-Karten mit dreizeiliger TD1-MRZ) – Lesbarkeit
+/// mit synthetischen Musterbildern (erfundene Musterdaten, keine echten Personen). Ergebnis steht in der Ausgabe.
+#[test]
+fn peru_dni_und_carne() {
+    let faelle: Vec<(&str, Vec<String>)> = vec![
+        ("DNI Peru", td1_aus("I", "PER", "40123456", "800115", "M", "300601", "PER", "QUISPE<MAMANI<<JUAN<CARLOS")),
+        ("DNI Peru, langer Name", td1_aus("I", "PER", "70654321", "951224", "F", "290310", "PER", "DE<LA<CRUZ<GUTIERREZ<<MARIA<FERNANDA")),
+        ("Carné de Extranjería", td1_aus("I", "PER", "001234567", "640812", "F", "310228", "D", "MUSTERMANN<<ERIKA")),
+    ];
+    let mut z = Zufall(0x5045_5255);
+    let n = anzahl().min(40);
+    for (name, zeilen) in &faelle {
+        let r: Vec<&str> = zeilen.iter().map(String::as_str).collect();
+        assert!(pruefe(MrzFormat::Td1, &r), "{name}: Prüfziffern des Musters");
+        // feste Aufnahmen: gerade, schräg mit Unschärfe, stark gedreht mit Rauschen
+        for (i, st) in [
+            Stoerung { drehung: 0.0, perspektive: 0.0, unschaerfe: 0.0, rauschen: 0.0, licht: 0.0, jpeg: 95, breite_anteil: 0.8 },
+            Stoerung { drehung: -7.0, perspektive: 0.03, unschaerfe: 1.0, rauschen: 5.0, licht: 0.4, jpeg: 60, breite_anteil: 0.6 },
+            Stoerung { drehung: 9.0, perspektive: 0.05, unschaerfe: 0.6, rauschen: 7.0, licht: 0.3, jpeg: 45, breite_anteil: 0.5 },
+        ].iter().enumerate() {
+            let d = dokument(zeilen, 12.0, &mut z);
+            let bild = kamerabild(&d, st, &mut z);
+            let t = lies_bild(&bild.px, bild.w as u32, bild.h as u32, bild.w as u32);
+            if t.is_none() { speichern(&bild, &format!("peru-{name}-{i}.png")); }
+            let t = t.unwrap_or_else(|| panic!("{name} (Aufnahme {i}) nicht erkannt"));
+            assert_eq!(&t.zeilen, zeilen, "{name} {i}");
+        }
+        // zufällige Kameraaufnahmen
+        let mut b = Bilanz::default();
+        for i in 0..n {
+            let d = dokument(zeilen, 12.0, &mut z);
+            let st = Stoerung::zufall(&mut z);
+            let bild = kamerabild(&d, &st, &mut z);
+            pruefe_fall(zeilen, &bild, &mut b, &format!("peru-{i:03}"));
+        }
+        println!("14.30 {name}: feste Aufnahmen 3/3, zufällige {} von {n} erkannt, {} falsch, {} ohne Treffer", b.richtig, b.falsch, b.nichts);
+        assert_eq!(b.falsch, 0, "{name}: falsch gelesen");
+        assert!(b.richtig as f32 >= 0.9 * n as f32, "{name}: Quote {}/{n}", b.richtig);
+    }
+    // Felder: zwei Nachnamen (Apellido paterno und materno) landen gemeinsam im Namen
+    let r: Vec<&str> = faelle[0].1.iter().map(String::as_str).collect();
+    let f = felder(MrzFormat::Td1, &r);
+    assert_eq!((f.name.as_str(), f.vornamen.as_str(), f.nummer.as_str(), f.staatsangehoerigkeit.as_str()), ("QUISPE MAMANI", "JUAN CARLOS", "40123456", "PER"));
+    let r: Vec<&str> = faelle[2].1.iter().map(String::as_str).collect();
+    let f = felder(MrzFormat::Td1, &r);
+    assert_eq!((f.ausstellerstaat.as_str(), f.nummer.as_str(), f.staatsangehoerigkeit.as_str()), ("PER", "001234567", "D"));
+}

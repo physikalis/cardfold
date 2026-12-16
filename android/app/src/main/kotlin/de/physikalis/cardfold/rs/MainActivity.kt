@@ -25,6 +25,7 @@ class MainActivity : NativeActivity() {
         init { System.loadLibrary("cardfold") }
         private const val SCAN = 7
         private const val BILD = 9
+        private const val KAMERA = 11
     }
 
     external fun nativeBioResult(ok: Boolean, msg: String, pw: String?)
@@ -32,6 +33,8 @@ class MainActivity : NativeActivity() {
     external fun nativeBioListening(on: Boolean)
     external fun nativeLock()
     external fun nativeScanResult(text: String?, error: String?)
+    /** Ergebnis der ScanActivity in den Modi „qr“, „mrz“ und „chip“ (QR-Text, MRZ-Zeilen bzw. JSON des Chips). */
+    external fun nativeCameraResult(mode: String, text: String?, error: String?)
     /** Gewähltes Bild (QR-Code aus Bildschirmfoto, MRZ aus Foto der Datenseite); null = abgebrochen. */
     external fun nativeImagePicked(bytes: ByteArray?, name: String)
 
@@ -42,6 +45,7 @@ class MainActivity : NativeActivity() {
     private var lockAfterMs = 2 * 60 * 1000L
     private var lockOnScreenOff = true
     private var scanning = false
+    private var scanMode = ""
     // Startfenster wünscht stilles Lauschen; läuft nur, solange die App im Vordergrund ist.
     private var bioWant = false
     private var started = false
@@ -172,6 +176,22 @@ class MainActivity : NativeActivity() {
         startActivityForResult(Intent(this, ScanActivity::class.java), SCAN)
     }
 
+    /** Kamera (QR-Code, MRZ) bzw. NFC (Pass-Chip) für den Editor; Texte kommen übersetzt aus dem Rust-Kern. */
+    fun scanStart(mode: String, hint: String, hint2: String, extra: String, err: String) = runOnUiThread {
+        scanning = true
+        scanMode = mode
+        val i = Intent(this, ScanActivity::class.java).putExtra("mode", mode).putExtra("hint", hint)
+            .putExtra("hint2", hint2).putExtra("extra", extra).putExtra("err", err)
+        @Suppress("DEPRECATION")
+        startActivityForResult(i, KAMERA)
+    }
+
+    /** NFC: 0 = kein NFC, 1 = vorhanden, aber aus, 2 = an. */
+    fun nfcState(): Int {
+        val a = android.nfc.NfcAdapter.getDefaultAdapter(this) ?: return 0
+        return if (a.isEnabled) 2 else 1
+    }
+
     /** Bild aus der Android-Auswahl holen (keine Kamera, keine Berechtigung nötig). */
     fun pickImage() = runOnUiThread {
         scanning = true  // nicht sperren, während die Auswahl offen ist
@@ -188,6 +208,10 @@ class MainActivity : NativeActivity() {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == SCAN) scanning = false
         if (requestCode == SCAN) nativeScanResult(data?.getStringExtra("text"), data?.getStringExtra("error"))
+        if (requestCode == KAMERA) {
+            scanning = false
+            nativeCameraResult(scanMode, data?.getStringExtra("text"), data?.getStringExtra("error"))
+        }
         if (requestCode == BILD) {
             scanning = false
             val uri = data?.data

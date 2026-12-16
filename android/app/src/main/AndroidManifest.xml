@@ -7,13 +7,16 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
-    <!-- Kamera nur zum Scannen des Kopplungs-QR-Codes. -->
+    <!-- Kamera nur zum Scannen: Kopplungs-QR-Code, WLAN-/Empfangs-QR, MRZ von Ausweisen und Pässen (offline). -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- NFC nur für „Chip lesen“ bei Reisepässen (BAC, Secure Messaging); Geräte ohne NFC bleiben unterstützt. -->
+    <uses-permission android:name="android.permission.NFC" />
     <!-- Feste Benachrichtigung, solange kopierte Kartendaten länger in der Zwischenablage liegen. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Ablaufhinweise: tägliche Prüfung nach dem Neustart wieder einplanen. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.nfc" android:required="false" />
 
     <application
         android:label="Cardfold (Rust)"

@@ -7,6 +7,15 @@ object Native {
     /** QR-Code aus einem Graustufenbild (Y-Ebene) lesen; null, wenn keiner erkannt wurde. */
     @JvmStatic external fun decodeQr(y: ByteArray, width: Int, height: Int, stride: Int): String?
 
+    /** MRZ-Kamerafolge neu beginnen. */
+    @JvmStatic external fun resetMrz()
+
+    /** MRZ aus einem Graustufenbild (Y-Ebene): Zeilen durch „\n“ getrennt, erst wenn mehrere Bilder übereinstimmen und alle Prüfziffern stimmen; sonst null. */
+    @JvmStatic external fun readMrz(y: ByteArray, width: Int, height: Int, stride: Int): String?
+
+    /** Reisepass-Chip lesen (BAC, Secure Messaging, DG1, DG2) über [tag].transceive; [access] = „Nummer|JJMMTT|JJMMTT“. Antwort JSON. */
+    @JvmStatic external fun readChip(tag: android.nfc.tech.IsoDep, access: String): String
+
     /** JSON-Liste [{"title","user","pass","match"}] oder {"error": …}. */
     @JvmStatic external fun findLogins(dir: String, pw: String, pkg: String, domain: String): String
 
