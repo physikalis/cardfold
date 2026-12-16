@@ -845,7 +845,8 @@ y/rUw2y8/hOUYjZU71eHp/Wo1KZ40fGy2VJEDl34XMJM+TX48Ss/17u3IvIfbVR1FkZZSNCisQbuQY+b
     /// Die ausgelieferte Liste selbst: Aufbau, Kennungen, Quellen.
     #[test]
     fn ausgelieferte_liste_ist_stimmig() {
-        let ordner = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/banken");
+        // Auch aus android/rust und web heraus: aufwärts bis zum Repo-Ordner mit data/banken
+        let ordner = Path::new(env!("CARGO_MANIFEST_DIR")).ancestors().map(|a| a.join("data/banken")).find(|p| p.is_dir()).unwrap();
         for datei in std::fs::read_dir(&ordner).unwrap() {
             let name = datei.unwrap().file_name().to_string_lossy().into_owned();
             if name.len() == 5 && name.ends_with(".md") {

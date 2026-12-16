@@ -574,7 +574,7 @@ mod tests {
     #[test]
     fn alle_dateien_eingebaut() {
         // Jede JSON-Datei unter data/doc_templates (außer der Länderliste) steht in EINGEBAUT.
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/doc_templates");
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).ancestors().map(|a| a.join("data/doc_templates")).find(|p| p.is_dir()).unwrap();
         let mut dateien: Vec<String> = std::fs::read_dir(dir).unwrap().flatten().filter_map(|e| e.file_name().to_str().and_then(|n| n.strip_suffix(".json")).map(String::from))
             .filter(|n| n != "laender").collect();
         dateien.sort();
