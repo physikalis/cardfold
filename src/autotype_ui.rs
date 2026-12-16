@@ -79,7 +79,9 @@ impl App {
     fn autotype_acts(&self, vi: usize, uuid: &str, seq: Option<String>) -> Vec<at::Act> {
         let Some(e) = self.vaults[vi].entry(uuid).cloned() else { return vec![] };
         let seq = seq.unwrap_or_else(|| if e.get("UserName").is_some() { "{USERNAME}{TAB}{PASSWORD}{ENTER}".into() } else { "{PASSWORD}{ENTER}".into() });
-        at::parse(&seq, |k| if k == "Title" { e.title.clone() } else { e.get(k).unwrap_or("").to_string() })
+        at::parse(&seq, |k| if k == "Title" { e.title.clone() }
+            else if k == crate::totp::CODE_FIELD { crate::totp::from_values(&e.values).map(|t| t.code()).unwrap_or_default() }
+            else { e.get(k).unwrap_or("").to_string() })
     }
 
     fn autotype_run(&mut self, vi: usize, uuid: &str, hwnd: isize, seq: Option<String>) {

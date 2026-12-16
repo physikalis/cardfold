@@ -89,6 +89,9 @@ h3.sec { font-size: 12px; color: var(--primary); margin: 14px 0 2px; text-transf
 .f.tap { cursor: pointer; } .f .k { color: var(--muted); font-size: 12.5px; } .vw { display: flex; flex-direction: column; min-width: 0; }
 .f .v { word-break: break-word; } .f .v.multi { white-space: pre-wrap; } .f .v.secret { letter-spacing: .12em; }
 .f .v.mono { font-family: "DejaVu Sans Mono", monospace; font-size: 14px; } .f .v.link { color: var(--primary); }
+.totpline { display: flex; align-items: center; gap: 10px; } .f .v.totp { font-size: 17px; font-weight: 700; letter-spacing: .04em; }
+.totpbar { width: 48px; height: 5px; border-radius: 3px; background: var(--outline); overflow: hidden; } .totpfill { display: block; height: 100%; background: var(--primary); }
+.totpfill.low { background: var(--error, #b3261e); } .totpleft { color: var(--muted); font-size: 12px; } .totpleft.low { color: var(--error, #b3261e); }
 .fwarn { color: var(--warn-text); font-size: 12px; font-weight: 600; } .fa { display: flex; white-space: nowrap; }
 .fa button.icon { opacity: .55; } .f:hover .fa button.icon, .fa button.icon:focus-visible { opacity: 1; }
 .mrz { color: var(--on-surface); background: var(--surface-c); border-radius: 8px; padding: 6px; max-width: 560px; margin-top: 4px; }

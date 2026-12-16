@@ -321,6 +321,22 @@ component DInfo inherits VerticalLayout {
     }
 }
 
+// Zwei-Faktor-Code der Detailansicht: Restzeit (Sekunden) und Gültigkeit, von Rust im Sekundentakt gesetzt.
+export global Otp {
+    in-out property <int> left;
+    in-out property <int> period: 30;
+}
+
+// Restzeit des Zwei-Faktor-Codes: schmaler Balken und Sekunden; die letzten 5 s rot.
+component TotpUhr inherits HorizontalLayout {
+    spacing: 5px;
+    VerticalLayout { alignment: center;
+        Rectangle { width: 40px; height: 4px; border-radius: 2px; background: Th.outline-variant;
+            Rectangle { x: 0; width: parent.width * Otp.left / max(1, Otp.period); height: parent.height; border-radius: 2px;
+                background: Otp.left <= 5 ? Th.error : Th.primary; } } }
+    Text { text: Otp.left + " s"; font-size: 11px; color: Otp.left <= 5 ? Th.error : Th.on-surface-variant; vertical-alignment: center; }
+}
+
 component DFields inherits VerticalLayout {
     // Bezeichnungsspalte: 0 = wie eingestellt (Textfeld 170 px, Tabelle 138 px), schmal 118 px
     in property <length> label-width: 0px;
@@ -343,18 +359,20 @@ component DFields inherits VerticalLayout {
             padding: 8px; spacing: 0px;
             for f[i] in fields: Rectangle {
                 min-height: 24px;
-                cta := TouchArea { mouse-cursor: f.secret ? MouseCursor.pointer : MouseCursor.default; clicked => { if f.secret { root.reveal(i); } } }
+                cta := TouchArea { mouse-cursor: f.secret || f.kind == "totp" ? MouseCursor.pointer : MouseCursor.default;
+                    clicked => { if f.secret { root.reveal(i); } else if f.kind == "totp" { root.copy(i + card-field-count); } } }
                 HorizontalLayout {
                     spacing: 6px;
                     Text { text: f.label + ":"; font-size: 12.5px; color: Th.primary; width: root.label-width > 0 ? root.label-width : 170px; horizontal-alignment: right; vertical-alignment: center; wrap: word-wrap; }
-                    if f.kind != "entry": Text { text: f.value; font-size: 13px; wrap: word-wrap; vertical-alignment: center; horizontal-stretch: 0;
-                        font-family: f.kind == "pan" || f.kind == "iban" || f.kind == "mrz" ? "DejaVu Sans Mono" : "";
+                    if f.kind != "entry": Text { text: f.value; font-size: f.kind == "totp" ? 15px : 13px; font-weight: f.kind == "totp" ? 600 : 400; wrap: word-wrap; vertical-alignment: center; horizontal-stretch: 0;
+                        font-family: f.kind == "pan" || f.kind == "iban" || f.kind == "mrz" || f.kind == "totp" ? "DejaVu Sans Mono" : "";
                         color: f.kind == "url" || f.kind == "email" || f.kind == "phone" ? Th.primary : f.warn != "" ? #b07800 : Th.on-surface; }
                     if f.kind == "entry": Rectangle { height: 24px; width: ec1.preferred-width + 34px; border-radius: 12px; background: Th.secondary-container;
                         Icon { x: 8px; icon: Ic.chevron-right; font-size: 16px; color: Th.on-secondary-container; }
                         ec1 := Text { x: 26px; text: f.value; font-size: 12.5px; color: Th.on-secondary-container; vertical-alignment: center; }
                         TouchArea { mouse-cursor: pointer; clicked => { root.copy(i + card-field-count); } } }
                     // Knöpfe direkt hinter dem Wert, gedämpft; beim Überfahren voll.
+                    if f.kind == "totp": TotpUhr { }
                     if f.secret: eye := IconBtn { width: 22px; height: 22px; size: 14px; opacity: cta.has-hover || eye.hovered ? 1 : 0.55;
                         icon: f.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: f.revealed ? L.t("hide") : L.t("show"); clicked => { root.reveal(i); } }
                     cp := IconBtn { width: 22px; height: 22px; size: 14px; visible: f.kind != "boolean" && f.kind != "entry"; opacity: cta.has-hover || cp.hovered ? 1 : 0.55;
@@ -374,15 +392,19 @@ component DFields inherits VerticalLayout {
         Rectangle {
             background: fta.has-hover ? Th.on-surface.with-alpha(0.04) : transparent;
             min-height: 27px;
-            fta := TouchArea { mouse-cursor: f.secret ? MouseCursor.pointer : MouseCursor.default; clicked => { if f.secret { root.reveal(i); } } }
+            fta := TouchArea { mouse-cursor: f.secret || f.kind == "totp" ? MouseCursor.pointer : MouseCursor.default;
+                    clicked => { if f.secret { root.reveal(i); } else if f.kind == "totp" { root.copy(i + card-field-count); } } }
             HorizontalLayout {
                 padding-left: 4px; spacing: 8px;
                 Text { text: f.label; font-size: 12.5px; color: Th.on-surface-variant; width: root.label-width > 0 ? root.label-width : 138px; vertical-alignment: center; overflow: elide; }
                 VerticalLayout {
                     horizontal-stretch: 0; alignment: center; padding-top: 4px; padding-bottom: 4px;
-                    if f.kind != "entry": Text { text: f.value; font-size: 13px; wrap: word-wrap;
+                    if f.kind != "entry" && f.kind != "totp": Text { text: f.value; font-size: 13px; wrap: word-wrap;
                         font-family: f.kind == "pan" || f.kind == "iban" || f.kind == "mrz" ? "DejaVu Sans Mono" : "";
                         color: f.kind == "url" || f.kind == "email" || f.kind == "phone" ? Th.primary : f.warn != "" ? #b07800 : Th.on-surface; }
+                    if f.kind == "totp": HorizontalLayout { alignment: start; spacing: 10px;
+                        Text { text: f.value; font-size: 15px; font-weight: 600; font-family: "DejaVu Sans Mono"; vertical-alignment: center; }
+                        TotpUhr { } }
                     if f.kind == "entry": HorizontalLayout { alignment: start; Rectangle { height: 24px; width: ec2.preferred-width + 34px; border-radius: 12px; background: Th.secondary-container;
                         Icon { x: 8px; icon: Ic.chevron-right; font-size: 16px; color: Th.on-secondary-container; }
                         ec2 := Text { x: 26px; text: f.value; font-size: 12.5px; color: Th.on-secondary-container; vertical-alignment: center; }
@@ -719,7 +741,7 @@ component EdCell inherits VerticalLayout {
                 changed soll => { self.text = self.soll; }
                 init => { if f.focus { self.focus(); } }
                 input-type: f.secret && !f.revealed ? InputType.password : InputType.text;
-                placeholder-text: f.kind == "expiry" ? "MM/JJ" : f.kind == "date" ? "TT.MM.JJJJ" : "";
+                placeholder-text: f.kind == "expiry" ? "MM/JJ" : f.kind == "date" ? "TT.MM.JJJJ" : f.kind == "otp" ? L.t("totpPlaceholder") : "";
                 edited(t) => { root.edited(root.i, t); }
                 changed has-focus => { if !self.has-focus && f.kind == "date" { root.left(root.i); } }
             }
@@ -975,6 +997,9 @@ export component AppWindow inherits Window {
     callback ed-field-generate(int);
     callback ed-field-remove(int);
     callback ed-add-field();
+    // „Zwei-Faktor-Code einrichten“ (nur, solange der Eintrag noch keinen hat)
+    in property <bool> ed-can-totp;
+    callback ed-totp-add();
     callback ed-field-choose(int);
     callback ed-field-left(int);
     callback ed-field-reset(int);
@@ -2158,7 +2183,9 @@ export component AppWindow inherits Window {
                                             }
                                         }
                                         if cel.fd.kind == "_add": HorizontalLayout { alignment: start;
+                                            spacing: 8px;
                                             Btn { text: L.t("addFieldThisCard"); icon: Ic.add; kind: "outlined"; clicked => { root.ed-add-field(); } }
+                                            if root.ed-can-totp: Btn { text: L.t("totpSetup"); icon: Ic.password-outlined; kind: "outlined"; clicked => { root.ed-totp-add(); } }
                                         }
                                         if cel.fd.kind != "_title" && cel.fd.kind != "_tags" && cel.fd.kind != "_add": EdCell {
                                             f: cel.fd; i: ix;

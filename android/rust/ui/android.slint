@@ -64,6 +64,22 @@ export struct VisaRow { titel: string, gueltig: string, mehr: string, foto: bool
 
 // Eingetragene Visa (14.6): auf dem Handy je Visum eine Zeile untereinander statt der Tabelle am PC.
 // Bildsymbol zeigt das Foto der Visumseite (im Bearbeiten: hängt es an), Pfeil öffnet das Visum.
+// Zwei-Faktor-Code der Detailansicht: Restzeit (Sekunden) und Gültigkeit, von Rust im Sekundentakt gesetzt.
+export global Otp {
+    in-out property <int> left;
+    in-out property <int> period: 30;
+}
+
+// Restzeit des Zwei-Faktor-Codes: Balken und Sekunden; die letzten 5 s rot.
+component TotpUhr inherits HorizontalLayout {
+    spacing: 6px;
+    VerticalLayout { alignment: center;
+        Rectangle { width: 48px; height: 5px; border-radius: 2.5px; background: Th.outline-variant;
+            Rectangle { x: 0; width: parent.width * Otp.left / max(1, Otp.period); height: parent.height; border-radius: 2.5px;
+                background: Otp.left <= 5 ? Th.error : Th.primary; } } }
+    Text { text: Otp.left + " s"; font-size: 12px; color: Otp.left <= 5 ? Th.error : Th.on-surface-variant; vertical-alignment: center; }
+}
+
 component VisaListe inherits VerticalLayout {
     in property <[VisaRow]> rows;
     in property <bool> editor;
@@ -374,6 +390,9 @@ export component AppWindow inherits Window {
     callback ed-field-generate(int);
     callback ed-field-remove(int);
     callback ed-add-field();
+    // „Zwei-Faktor-Code einrichten“ (nur, solange der Eintrag noch keinen hat)
+    in property <bool> ed-can-totp;
+    callback ed-totp-add();
     callback ed-style(int);
     callback ed-template(string);
     callback ed-toggle-more();
@@ -937,7 +956,10 @@ export component AppWindow inherits Window {
                                             spacing: 8px;
                                             Text { text: l.label; width: 124px; font-size: 13px; color: Th.on-surface-variant; vertical-alignment: center; overflow: elide; }
                                             VerticalLayout { alignment: center; horizontal-stretch: 1;
-                                                Text { text: l.value; font-size: 14px; color: Th.on-surface; wrap: word-wrap; }
+                                                if l.kind != "totp": Text { text: l.value; font-size: 14px; color: Th.on-surface; wrap: word-wrap; }
+                                                if l.kind == "totp": HorizontalLayout { spacing: 10px; alignment: start;
+                                                    Text { text: l.value; font-size: 18px; font-weight: 700; letter-spacing: 1px; color: Th.on-surface; vertical-alignment: center; }
+                                                    TotpUhr { } }
                                                 if l.warn != "": Text { text: l.warn; font-size: 12px; color: Th.error; wrap: word-wrap; }
                                             }
                                         }
@@ -962,7 +984,10 @@ export component AppWindow inherits Window {
                                     VerticalLayout {
                                         spacing: 2px;
                                         Text { text: l.label; font-size: 12px; color: Th.on-surface-variant; }
-                                        Text { text: l.value; font-size: 16px; color: Th.on-surface; wrap: word-wrap; }
+                                        if l.kind != "totp": Text { text: l.value; font-size: 16px; color: Th.on-surface; wrap: word-wrap; }
+                                        if l.kind == "totp": HorizontalLayout { spacing: 10px; alignment: start;
+                                            Text { text: l.value; font-size: 20px; font-weight: 700; letter-spacing: 1px; color: Th.on-surface; vertical-alignment: center; }
+                                            TotpUhr { } }
                                         if l.warn != "": Text { text: l.warn; font-size: 12px; color: Th.error; wrap: word-wrap; }
                                     }
                                     TouchArea { clicked => { root.d-tap(i); } }
@@ -1111,8 +1136,11 @@ export component AppWindow inherits Window {
                             Btn { text: root.ed-more ? "Weniger Vorlagen" : "Weitere Vorlagen (alle Banken)"; icon: root.ed-more ? Ic.expand-less : Ic.expand-more; kind: "text"; clicked => { root.ed-toggle-more(); } }
                         }
                     }
-                    if f.kind == "_add": HorizontalLayout { alignment: start;
-                        Btn { text: "Eigenes Feld hinzufügen"; icon: Ic.add; kind: "outlined"; clicked => { root.ed-add-field(); } }
+                    if f.kind == "_add": VerticalLayout { alignment: start; spacing: 8px;
+                        HorizontalLayout { alignment: start;
+                            Btn { text: "Eigenes Feld hinzufügen"; icon: Ic.add; kind: "outlined"; clicked => { root.ed-add-field(); } } }
+                        if root.ed-can-totp: HorizontalLayout { alignment: start;
+                            Btn { text: "Zwei-Faktor-Code einrichten"; icon: Ic.password-outlined; kind: "outlined"; clicked => { root.ed-totp-add(); } } }
                     }
                     if f.kind != "_title" && f.kind != "_design" && f.kind != "_add": VerticalLayout {
                         spacing: 2px;
@@ -1146,7 +1174,7 @@ export component AppWindow inherits Window {
                                     input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false };
                                     text: f.value;
                                     input-type: f.secret && !f.revealed ? InputType.password : (f.kind == "date" || f.kind == "pan") ? InputType.number : InputType.text;
-                                    placeholder-text: f.kind == "expiry" ? "MM/JJ" : f.kind == "date" ? "TT.MM.JJJJ" : "";
+                                    placeholder-text: f.kind == "expiry" ? "MM/JJ" : f.kind == "date" ? "TT.MM.JJJJ" : f.kind == "otp" ? "Schlüssel (Base32) oder otpauth://-Adresse" : "";
                                     edited(t) => { root.ed-field-edited(i, t); }
                                     changed has-focus => { if !self.has-focus { root.ed-field-left(i); } }
                                 }
@@ -1161,7 +1189,7 @@ export component AppWindow inherits Window {
                         }
                         if f.choose != "" || f.scan != "": HorizontalLayout { alignment: start; spacing: 4px;
                             if f.scan != "": Btn { text: f.scan; icon: Ic.qr-code; kind: "text"; height: 36px; clicked => { root.ed-field-scan(i); } }
-                            if f.choose != "": Btn { text: f.choose; icon: f.key == "SSID" || f.key == "Receive QR" ? Ic.photo-library-outlined : f.list == 1 ? Ic.account-balance : Ic.expand-more; kind: "text"; height: 36px; clicked => { root.ed-field-choose(i); } }
+                            if f.choose != "": Btn { text: f.choose; icon: f.key == "SSID" || f.key == "Receive QR" || f.key == "otp" ? Ic.photo-library-outlined : f.list == 1 ? Ic.account-balance : Ic.expand-more; kind: "text"; height: 36px; clicked => { root.ed-field-choose(i); } }
                         }
                         if f.error != "": Text { text: f.error; font-size: 12px; color: Th.error; wrap: word-wrap; }
                         if f.hint != "" && f.error == "": Text { text: f.hint; font-size: 12px; color: Th.primary; wrap: word-wrap; }

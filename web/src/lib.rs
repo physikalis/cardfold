@@ -13,6 +13,8 @@
 #[path = "../../src/icons.rs"] #[allow(dead_code)] mod icons;
 #[path = "../../src/doks.rs"] #[allow(dead_code)] mod doks;
 #[path = "../../src/vorlagen.rs"] #[allow(dead_code)] mod vorlagen;
+// Zwei-Faktor-Codes (RFC 6238) aus KeePassXC- und KeePass-2-Feldern, wie am PC und auf dem Handy
+#[path = "../../src/totp.rs"] #[allow(dead_code)] mod totp;
 #[path = "sync_stub.rs"] mod sync;
 // Konto-Karte mit GiroCode, Visa-Tabelle, Foto der Datenseite, Feldnummern (gemeinsam mit dem Handy)
 #[path = "../../android/rust/src/gemeinsam.rs"] #[allow(dead_code)] mod gemeinsam;
@@ -369,7 +371,7 @@ fn entry_json(o: &Open, e: &Entry, ty: &CardType, st: Option<(bool, i64)>, cats:
     let mut rows: Vec<Value> = vec![];
     let mut notes = String::new();
     for g in types::group_order(&fields) {
-        for f in fields.iter().filter(|f| f.group == g && !INTERNAL_KEYS.contains(&f.key.as_str())) {
+        for f in fields.iter().filter(|f| f.group == g && !INTERNAL_KEYS.contains(&f.key.as_str()) && !totp::is_otp_key(&f.key)) {
             let Some(raw) = e.get(&f.key).filter(|v| !v.trim().is_empty()) else { continue };
             // Notizen stehen in einem eigenen Block neben bzw. unter den Details.
             if f.key == "Notes" { notes = raw.to_string(); continue; }
@@ -397,6 +399,18 @@ fn entry_json(o: &Open, e: &Entry, ty: &CardType, st: Option<(bool, i64)>, cats:
         let gl = rows.get(at.saturating_sub(1)).map(|r| r["groupLabel"].clone()).unwrap_or_else(|| json!(t_or("group_account_secrets", "account_secrets", lang)));
         rows.insert(at + k, json!({"key": format!("giro:{}", x.uuid), "label": t(label, lang), "value": title, "shown": title, "secret": false, "kind": "entry",
                                    "mono": false, "group": g, "groupLabel": gl, "warn": "", "target": x.uuid}));
+    }
+    // Zwei-Faktor-Code statt der Felder mit dem Geheimnis: hinter dem Passwort (gleiche Gruppe), sonst eigene Gruppe am Ende.
+    // Den Code selbst holt die Seite jede Sekunde über `totp_now`.
+    if totp::from_values(&e.values).is_some() {
+        let at = ["Password", "UserName"].iter().find_map(|k| rows.iter().position(|r| r["key"] == *k));
+        let (g, gl) = match at {
+            Some(i) => (rows[i]["group"].clone(), rows[i]["groupLabel"].clone()),
+            None => (json!("totp"), json!(t("totpHead", lang))),
+        };
+        let at = at.map(|i| i + 1).unwrap_or(rows.len());
+        rows.insert(at, json!({"key": totp::KEY_OTP, "label": t("field_totp", lang), "value": "", "shown": "", "secret": false, "kind": "totp",
+                               "mono": true, "group": g, "groupLabel": gl, "warn": "", "target": e.uuid}));
     }
     // Reisepass: eingetragene Visa als Tabelle (Land, Art, Gültig, Seite/Foto, Einreisen; abgelaufene rot), 14.6
     let pass = gemeinsam::ist_pass(ty, e);
@@ -474,6 +488,18 @@ pub fn qr_svg(uuid: &str) -> Option<String> {
             if *c == qrcode::Color::Dark { let _ = write!(p, "M{} {}h1v1h-1z", q + i % n, q + i / n); }
         }
         Some(format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {total} {total}\" shape-rendering=\"crispEdges\"><rect width=\"{total}\" height=\"{total}\" fill=\"#fff\"/><path d=\"{p}\" fill=\"#000\"/></svg>"))
+    })
+}
+
+/// Aktueller Zwei-Faktor-Code des Eintrags als JSON {"code": "123456", "shown": "123 456", "left": 17, "period": 30}.
+#[wasm_bindgen]
+pub fn totp_now(uuid: &str) -> Option<String> {
+    OPEN.with(|c| {
+        let b = c.borrow();
+        let e = b.as_ref()?.live.iter().find(|e| e.uuid == uuid)?;
+        let tp = totp::from_values(&e.values)?;
+        let code = tp.code();
+        Some(json!({"code": code, "shown": totp::group(&code), "left": tp.remaining(), "period": tp.period}).to_string())
     })
 }
 

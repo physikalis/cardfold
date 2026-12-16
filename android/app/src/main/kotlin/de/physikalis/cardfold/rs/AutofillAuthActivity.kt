@@ -86,6 +86,13 @@ class AutofillAuthActivity : Activity() {
         // Speichern bleibt angeboten: nach dem Anmelden fragt Cardfold, ob die Anmeldung in den Tresor soll.
         r.setSaveInfo(saveInfo(ids, hasUser))
         if (list.isEmpty()) Toast.makeText(this, "Cardfold: Keine Anmeldung im Tresor – nach dem Anmelden kannst du sie speichern", Toast.LENGTH_LONG).show()
+        // Zwei-Faktor-Code: nur bei genau einer passenden Anmeldung eindeutig – dann gleich in die Zwischenablage
+        // (vertraulich, Löschzeit wie eingestellt), damit er auf der nächsten Seite eingefügt werden kann.
+        val code = exact.singleOrNull()?.optString("totp").orEmpty()
+        if (code.isNotEmpty()) {
+            Clip.copy(applicationContext, "Zwei-Faktor-Code", code, exact.single().optInt("clipSecs", 30))
+            Toast.makeText(this, "Cardfold: Zwei-Faktor-Code kopiert – nach der Anmeldung einfügen", Toast.LENGTH_LONG).show()
+        }
         finishWith(r.build())
     }
 

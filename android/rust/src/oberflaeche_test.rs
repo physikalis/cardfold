@@ -133,7 +133,9 @@ fn musterdaten(pfad: &Path) -> HashMap<&'static str, String> {
         ("Barcode Value", "4006381333931"), ("Barcode Format", "ean13")]));
     u.insert("allzweck", eintrag(&mut v, "general_card", "Bibliotheksausweis", "", &[("Barcode Value", "MUSTER-0815"), ("Barcode Format", "code128")]));
     u.insert("zugang", eintrag(&mut v, "login", "Muster-Webmail", "", &[("UserName", "erika@example.com"), ("Password", "test1234"),
-        ("URL", "https://mail.example.com"), ("Notes", "Nur Musterdaten.")]));
+        ("URL", "https://mail.example.com"), ("Notes", "Nur Musterdaten."),
+        // Zwei-Faktor-Code im KeePassXC-Format; Geheimnis aus RFC 6238 (kein echtes)
+        ("otp", "otpauth://totp/Muster-Webmail:erika?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&period=30&digits=6&issuer=Muster-Webmail")]));
     u.insert("alt", eintrag(&mut v, "credit_card", "Alte Karte", &archiv, &[("Card Number", "4242424242424242"), ("Expiry", "01/24"), ("Network", "visa")]));
     // Favorit
     let mut e = v.entries().0.into_iter().find(|e| e.uuid == u["zugang"]).unwrap();
@@ -309,6 +311,15 @@ fn oberflaeche_handy() {
     open_uuid(&u["allzweck"]);
     b.bild("17_allzweck");
     open_uuid(&u["zugang"]);
+    // Zwei-Faktor-Code hinter dem Passwort, das Geheimnis selbst nicht als Zeile
+    let zeilen: Vec<DLine> = w.get_d_lines().iter().collect();
+    let i = zeilen.iter().position(|l| l.kind == "totp").expect("Zwei-Faktor-Zeile fehlt");
+    let code = totp::parse_input("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ").unwrap();
+    let soll = [code.code_at(totp::now_secs()), code.code_at(totp::now_secs().saturating_sub(5))];
+    assert!(soll.contains(&zeilen[i].value.replace(' ', "")), "falscher Code {}", zeilen[i].value);
+    assert!(!zeilen.iter().any(|l| l.label == i18n::tr("field_otpSecret", 0) || l.label == "otp"), "Geheimnis als eigene Zeile sichtbar");
+    assert_eq!(zeilen[i - 1].label, i18n::tr("field_password", 0), "Zwei-Faktor-Code nicht hinter dem Passwort");
+    assert!(w.global::<Otp>().get_left() > 0, "Restzeit fehlt");
     b.bild("18_zugang");
     w.invoke_d_close();
 

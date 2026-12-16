@@ -134,6 +134,8 @@ pub fn parse(seq: &str, field: impl Fn(&str) -> String) -> Vec<Act> {
                 "URL" => push_text(&mut out, &field("URL")),
                 "TITLE" => push_text(&mut out, &field("Title")),
                 "NOTES" => push_text(&mut out, &field("Notes")),
+                // Zwei-Faktor-Code: {TOTP} (KeePassXC) bzw. {TIMEOTP} (KeePass 2)
+                "TOTP" | "TIMEOTP" => push_text(&mut out, &field(crate::totp::CODE_FIELD)),
                 _ if up.starts_with("S:") => push_text(&mut out, &field(&tok[2..])),
                 _ => {} // Unbekanntes überspringen statt Unsinn zu tippen
             }
@@ -172,6 +174,9 @@ mod tests {
         let f = |k: &str| match k { "UserName" => "erika".into(), "Password" => "p{w}".into(), _ => String::new() };
         assert_eq!(parse("{USERNAME}{TAB}{PASSWORD}{ENTER}", f), vec![Act::Text("erika".into()), Act::Key(VK_TAB_), Act::Text("p{w}".into()), Act::Key(VK_ENTER_)]);
         assert_eq!(parse("a{{}b{}}~{DELAY 200}", |_| String::new()), vec![Act::Text("a{b}".into()), Act::Key(VK_ENTER_), Act::Delay(200)]);
+        let z = |k: &str| if k == crate::totp::CODE_FIELD { "123456".into() } else { String::new() };
+        assert_eq!(parse("{TOTP}{ENTER}", z), vec![Act::Text("123456".into()), Act::Key(VK_ENTER_)]);
+        assert_eq!(parse("{TimeOtp}", z), vec![Act::Text("123456".into())]);
         assert!(wildcard("*Amazon*", "Anmelden – Amazon.de – Mozilla Firefox"));
         assert!(!wildcard("Amazon*", "Anmelden – Amazon.de"));
     }

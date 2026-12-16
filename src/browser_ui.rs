@@ -64,6 +64,10 @@ impl Backend for UiBackend {
         let (keys, path) = (keys.to_vec(), path.to_string());
         call(move |a, tx| { let _ = tx.send(a.br_create_group(&keys, &path)); }).unwrap_or(Err(browser::E_CREATE_GROUP))
     }
+    fn totp(&mut self, uuid_hex: &str) -> Option<String> {
+        let uuid = browser::hex_to_b64(uuid_hex)?;
+        call(move |a, tx| { let _ = tx.send(a.br_totp(&uuid)); }).flatten()
+    }
 }
 
 /// Lauscher starten (falls nicht schon aktiv) und Port samt Zugangsschlüssel für `cardfold-browser.exe` ablegen.
@@ -271,6 +275,11 @@ impl App {
         Some(browser::hex(&sha2::Sha256::digest(o.v.root_hex().as_bytes())))
     }
 
+    /// Zwei-Faktor-Code eines Eintrags (Kennung Base64) aus den geöffneten Tresoren.
+    pub(crate) fn br_totp(&self, uuid: &str) -> Option<String> {
+        self.vaults.iter().find_map(|o| o.entry(uuid)).and_then(|e| crate::totp::from_values(&e.values)).map(|t| t.code())
+    }
+
     /// Tresore, mit denen einer der Schlüssel verknüpft ist.
     pub(crate) fn br_vaults(&self, keys: &[(String, String)]) -> Vec<usize> {
         (0..self.vaults.len()).filter(|&vi| keys.iter().any(|(id, key)| {
@@ -330,7 +339,8 @@ impl App {
                 let score = browser::url_score(e.get("URL").unwrap_or(""), &host);
                 if score == 0 { continue; }
                 hits.push((score, Login { uuid: browser::b64_to_hex(&e.uuid), name: e.title.clone(), login: e.get("UserName").unwrap_or("").to_string(),
-                                          password: e.get("Password").unwrap_or("").to_string(), group: folders.get(&e.folder).cloned().unwrap_or_default() }));
+                                          password: e.get("Password").unwrap_or("").to_string(), group: folders.get(&e.folder).cloned().unwrap_or_default(),
+                                          totp: crate::totp::from_values(&e.values).map(|t| t.code()).unwrap_or_default() }));
             }
         }
         // Genaue Treffer zuerst; gibt es welche, keine bloß „gleiche Domain“.

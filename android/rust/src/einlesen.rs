@@ -206,7 +206,7 @@ pub fn mrz_kamera() {
 
 /// QR-Code eines Felds (WLAN: nur „WIFI:“-Codes) mit der Kamera lesen.
 pub fn feld_scannen(key: String) {
-    let praefix = if key == "SSID" { "WIFI:" } else { "" };
+    let praefix = if key == "SSID" { "WIFI:" } else if key == crate::totp::KEY_OTP { "otpauth" } else { "" };
     with_st(|s| { if let Some(ed) = s.ed.as_mut() { ed.bild_fuer = Some(key.clone()); } });
     let ok = scan_start("qr", &tr("scanHintQr"), "", praefix);
     gestartet("qr", ok);

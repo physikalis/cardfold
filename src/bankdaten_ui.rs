@@ -256,6 +256,7 @@ impl App {
     pub(crate) fn ed_waehlen(&mut self, i: usize) {
         let Some(f) = self.ed_field_def(i) else { return };
         if f.key == "SSID" || f.key == "Receive QR" { self.ed_qr_bild(&f.key); return; }
+        if f.key == crate::totp::KEY_OTP { self.ed_totp_qr(); return; }
         if f.key == "Provider" { self.pv_open(); return; }
         if f.key == "Issuer" {
             let (zeilen, ids) = self.bankzeilen("");

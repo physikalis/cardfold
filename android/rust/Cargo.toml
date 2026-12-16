@@ -34,6 +34,8 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg"]
 # Pass-Chip per NFC (src/pass_chip.rs): BAC und Secure Messaging nach ICAO 9303, reines Rust
 des = "0.8"
 sha1 = "0.10"
+# Zwei-Faktor-Codes (src/totp.rs): HMAC-SHA-256/-512 nach RFC 6238
+sha2 = "0.10"
 
 # Nur auf dem Handy: Android-Anbindung. Auf dem PC baut die Bibliothek ohne sie, damit der
 # Oberflächentest (src/oberflaeche_test.rs) die Handy-Oberfläche im Speicher bedienen kann.

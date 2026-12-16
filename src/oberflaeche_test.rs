@@ -481,6 +481,61 @@ fn drehbuch(b: &Buehne) {
     b.bild("29_bankkarte_bearbeiten");
     app(|a| a.close_editor());
 
+    // Zwei-Faktor-Codes: KeePassXC-Feld „otp“ und KeePass-2-Felder (Geheimnis aus RFC 6238, kein echtes)
+    const GEHEIM: &str = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+    let portal = anlegen("login", "Musterportal", &[("UserName", "erika.musterfrau@example.com"), ("Password", "Muster-Passwort-1"),
+        ("URL", "https://portal.example.com"), ("otp", &format!("otpauth://totp/Musterportal:erika?secret={GEHEIM}&period=30&digits=6&issuer=Musterportal"))]);
+    app(|a| a.tile_clicked(&portal));
+    let zeilen: Vec<DField> = fenster().get_d_fields().iter().collect();
+    let i = zeilen.iter().position(|f| f.kind.as_str() == "totp").expect("Zwei-Faktor-Zeile fehlt");
+    assert_eq!(zeilen[i - 1].key.as_str(), "Password", "Zwei-Faktor-Code nicht hinter dem Passwort");
+    assert!(!zeilen.iter().any(|f| f.kind.as_str() != "totp" && totp::is_otp_key(&f.key)), "Geheimnis als eigene Zeile sichtbar");
+    let soll = |s: &str| { let t = totp::parse_input(s).unwrap(); [t.code_at(totp::now_secs()), t.code_at(totp::now_secs().saturating_sub(5))] };
+    assert!(soll(GEHEIM).contains(&zeilen[i].value.replace(' ', "")), "falscher Code {}", zeilen[i].value);
+    assert!(fenster().global::<Otp>().get_left() > 0, "Restzeit fehlt");
+    let n = fenster().get_d_card_field_count() as usize;
+    app(|a| a.d_copy(n + i));
+    assert!(soll(GEHEIM).contains(&app(|a| a.clip_value.clone().unwrap_or_default())), "Kopiert wurde nicht der Code");
+    app(|a| a.clip_forget());
+    b.bild("35_zwei_faktor_detail");
+    // KeePass 2: Geheimnis in TimeOtp-Secret-Base32, 8 Stellen, SHA-256
+    let kp = anlegen("login", "KeePass-Muster", &[("UserName", "erika"), ("Password", "Muster-Passwort-2"), ("TimeOtp-Secret-Base32", GEHEIM),
+        ("TimeOtp-Length", "8"), ("TimeOtp-Algorithm", "HMAC-SHA-256")]);
+    app(|a| a.tile_clicked(&kp));
+    let z = fenster().get_d_fields().iter().find(|f| f.kind.as_str() == "totp").expect("Zwei-Faktor-Zeile (KeePass 2) fehlt");
+    assert_eq!(z.value.len(), 9, "8 Stellen in zwei Vierergruppen erwartet: {}", z.value);
+    // Bearbeiten: vorhandene Felder bleiben als geschützte Zeilen, kein zweites Einrichten
+    fenster().invoke_d_edit();
+    b.warten();
+    assert!(!fenster().get_ed_can_totp(), "„Einrichten“ trotz vorhandenem Code");
+    let f = fenster().get_ed_fields().iter().find(|f| f.key.as_str() == "TimeOtp-Secret-Base32").expect("KeePass-2-Geheimnis fehlt im Editor");
+    assert!(f.secret, "Geheimnis nicht verdeckt");
+    app(|a| a.close_editor());
+    // Neu einrichten: Knopf, Geheimnis eintippen (mit Leerzeichen, klein), speichern → otpauth-Adresse im Feld „otp“
+    app(|a| { let e = a.vaults[0].v.new_entry("login"); a.open_editor(0, e, true); });
+    b.warten();
+    assert!(fenster().get_ed_can_totp(), "„Zwei-Faktor-Code einrichten“ fehlt");
+    fenster().set_ed_entry_title("Beispielshop".into());
+    fenster().invoke_ed_field_edited(zeile("UserName"), "erika".into());
+    fenster().invoke_ed_totp_add();
+    b.warten();
+    assert!(!fenster().get_ed_can_totp());
+    let i = zeile("otp");
+    fenster().invoke_ed_field_edited(i, "kein geheimnis!".into());
+    b.warten();
+    assert!(!fenster().get_ed_fields().row_data(i as usize).unwrap().error.is_empty(), "ungültiges Geheimnis ohne Fehlermeldung");
+    fenster().invoke_ed_field_edited(i, "gezd gnbv gy3t qojq gezd gnbv gy3t qojq".into());
+    b.warten();
+    let f = fenster().get_ed_fields().row_data(i as usize).unwrap();
+    assert!(f.error.is_empty() && !f.hint.is_empty(), "gültiges Geheimnis ohne Bestätigung");
+    b.bild("36_zwei_faktor_einrichten");
+    fenster().invoke_ed_save();
+    b.warten();
+    let otp = app(|a| a.vaults[0].live.iter().find(|e| e.title == "Beispielshop").and_then(|e| e.get("otp").map(String::from))).expect("nicht gespeichert");
+    assert_eq!(otp, format!("otpauth://totp/Beispielshop:erika?secret={GEHEIM}&period=30&digits=6&issuer=Beispielshop"));
+    assert!(fenster().get_d_fields().iter().any(|f| f.kind.as_str() == "totp"), "neuer Code nicht in der Detailansicht");
+    b.bild("37_zwei_faktor_neu");
+
     // 1.9/1.11/2.17: schmal (≤ 820 px): Symbolleiste, Baumliste, Karte oben
     let (oben, unter) = app(|a| {
         let o = a.vaults[0].v.create_folder("Bank", "", "sym:account_balance_outlined", None).unwrap();

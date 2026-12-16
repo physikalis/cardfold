@@ -19,6 +19,8 @@
 #[path = "../../../src/vorbelegung.rs"] #[allow(dead_code)] mod vorbelegung;
 #[path = "../../../src/mrz_lesen.rs"] #[allow(dead_code)] mod mrz_lesen;
 #[path = "../../../src/pass_chip.rs"] #[allow(dead_code)] mod pass_chip;
+// Zwei-Faktor-Codes (RFC 6238) aus KeePassXC- und KeePass-2-Feldern, wie am PC
+#[path = "../../../src/totp.rs"] #[allow(dead_code)] mod totp;
 mod datenort;
 mod ablauf;
 mod sonder;
@@ -304,6 +306,8 @@ struct Detail {
     app_url: Option<String>,
     /// Reisepass: Kennungen der Visa in der Tabelle (Reihenfolge der Zeilen)
     visas: Vec<String>,
+    /// Zwei-Faktor-Code (Zeile „totp“, jede Sekunde nachgeführt)
+    totp: Option<totp::Totp>,
 }
 
 struct St {
@@ -511,12 +515,30 @@ impl St {
         w.set_d_back(d.back_shown);
         w.set_d_card(d.front.clone());
         w.set_d_card_back(d.back.clone());
+        let code = d.totp.as_ref().map(|t| totp::group(&t.code())).unwrap_or_default();
         let lines: Vec<DLine> = d.rows.iter().enumerate().map(|(i, r)| {
             let revealed = d.revealed.contains(&i);
-            DLine { header: ss(&r.header), label: ss(&r.label), value: ss(if r.secret && !revealed { "••••••••" } else { &r.value }), secret: r.secret, revealed,
+            let value: &str = if r.kind == "totp" { &code } else if r.secret && !revealed { "••••••••" } else { &r.value };
+            DLine { header: ss(&r.header), label: ss(&r.label), value: ss(value), secret: r.secret, revealed,
                     kind: ss(&r.kind), warn: ss(&r.warn), open: matches!(r.kind.as_str(), "url" | "email" | "phone" | "entry") }
         }).collect();
         w.set_d_lines(Rc::new(VecModel::from(lines)).into());
+        self.totp_uhr();
+    }
+
+    /// Zwei-Faktor-Code der Detailansicht nachführen: Restzeit jede Sekunde, der Code beim Wechsel.
+    fn totp_uhr(&self) {
+        let w = self.w();
+        let g = w.global::<Otp>();
+        let Some(tp) = self.detail.as_ref().and_then(|d| d.totp.as_ref()) else { g.set_left(0); return };
+        g.set_period(tp.period as i32);
+        g.set_left(tp.remaining() as i32);
+        let code = ss(totp::group(&tp.code()));
+        let m = w.get_d_lines();
+        if let Some(i) = (0..m.row_count()).find(|&i| m.row_data(i).is_some_and(|r| r.kind == "totp")) {
+            let mut r = m.row_data(i).unwrap();
+            if r.value != code { r.value = code; m.set_row_data(i, r); }
+        }
     }
 
     /// Listenzeile für einen Eintrag, Ordner oder eine Überschrift. `path` = Ordnerpfad als Untertitel.
@@ -989,7 +1011,7 @@ fn open_uuid_ex(uuid: &str, show: bool) {
         let mut notes = String::new();
         for g in types::group_order(&fields) {
             let mut first = true;
-            for f in fields.iter().filter(|f| f.group == g && !types::INTERNAL_KEYS.contains(&f.key.as_str())) {
+            for f in fields.iter().filter(|f| f.group == g && !types::INTERNAL_KEYS.contains(&f.key.as_str()) && !totp::is_otp_key(&f.key)) {
                 let Some(raw) = e.get(&f.key).filter(|v| !v.trim().is_empty()) else { continue };
                 // Notizen stehen in einem eigenen Block unter den Details.
                 if f.key == "Notes" { notes = raw.to_string(); continue; }
@@ -1025,6 +1047,13 @@ fn open_uuid_ex(uuid: &str, show: bool) {
             let header = if k == 0 && rows.is_empty() { group_label("account_secrets").to_uppercase() } else { String::new() };
             let title = if x.title.trim().is_empty() { type_name(&typ(v, &x.type_id)) } else { x.title.clone() };
             rows.insert(at + k, DRow { header, label: tr(label), value: title, kind: "entry".into(), copy: x.uuid.clone(), key: format!("giro:{}", x.uuid), ..Default::default() });
+        }
+        // Zwei-Faktor-Code statt der Felder mit dem Geheimnis: hinter dem Passwort, sonst am Ende. Antippen kopiert.
+        let code = totp::from_values(&e.values);
+        if code.is_some() {
+            let at = ["Password", "UserName"].iter().find_map(|k| rows.iter().position(|r| r.key == *k)).map(|i| i + 1);
+            let header = if at.is_none() { tr("totpHead").to_uppercase() } else { String::new() };
+            rows.insert(at.unwrap_or(rows.len()), DRow { header, label: tr("field_totp"), kind: "totp".into(), copy: totp::CODE_FIELD.into(), key: totp::KEY_OTP.into(), ..Default::default() });
         }
         // Reisepass: eingetragene Visa als Tabelle (14.6), auf dem Handy je Visum eine Zeile untereinander.
         let pass = gemeinsam::ist_pass(&t, &e);
@@ -1067,7 +1096,7 @@ fn open_uuid_ex(uuid: &str, show: bool) {
         });
         let portraits = svg.as_ref().map(|(f, b)| (f.portrait, b.portrait)).unwrap_or_default();
         let jobs = svg.as_ref().map(|(f, b)| (f.svg.clone(), f.portrait, b.svg.clone(), b.portrait));
-        s.detail = Some(Detail { uuid: uuid.to_string(), front: Image::default(), back: Image::default(), back_shown, rows, revealed, svg, mrz: mrz.clone(), qr: qr.clone(), app_url: app_url.clone(), visas: visa_ids });
+        s.detail = Some(Detail { uuid: uuid.to_string(), front: Image::default(), back: Image::default(), back_shown, rows, revealed, svg, mrz: mrz.clone(), qr: qr.clone(), app_url: app_url.clone(), visas: visa_ids, totp: code });
         w.set_d_title(ss(if e.title.is_empty() { tr("untitled") } else { e.title.clone() }));
         w.set_d_sub(ss(if is_card { String::new() } else { e.get("UserName").unwrap_or("").to_string() }));
         let path = folder_path(&s.folders, &e.folder);
@@ -1123,6 +1152,8 @@ fn open_uuid_ex(uuid: &str, show: bool) {
     });
 }
 
+thread_local! { static UHR: slint::Timer = slint::Timer::default(); }
+
 /// Zeile der Detailansicht angetippt: Geheimes aufdecken, sonst kopieren.
 fn d_tap(i: usize) {
     let secret = with_st(|s| s.detail.as_ref().and_then(|d| d.rows.get(i).map(|r| r.secret))).flatten();
@@ -1139,6 +1170,11 @@ fn d_reveal(i: usize) {
 
 fn d_copy(i: usize) {
     let Some(r) = with_st(|s| s.detail.as_ref().and_then(|d| d.rows.get(i).cloned())).flatten() else { return };
+    // Zwei-Faktor-Code: der gerade gültige
+    if r.kind == "totp" {
+        if let Some(c) = with_st(|s| s.detail.as_ref().and_then(|d| d.totp.as_ref().map(totp::Totp::code))).flatten() { copy_value(&r.label, &c); }
+        return;
+    }
     // Verknüpfter Eintrag: Titel kopieren, nicht die Kennung
     let v = if r.kind == "entry" { r.value.clone() } else { r.copy.clone() };
     copy_value(&r.label, &v);
@@ -1406,7 +1442,8 @@ pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeLock<'l
 }
 
 /// Autofill: Tresor mit dem (per Fingerabdruck entschlüsselten) Passwort öffnen und passende Anmeldungen
-/// als JSON liefern: [{"title","user","pass","match"}]. Läuft im Autofill-Prozess ohne Slint.
+/// als JSON liefern: [{"title","user","pass","match"}], bei Einträgen mit Zwei-Faktor-Code dazu "totp" und "clipSecs".
+/// Läuft im Autofill-Prozess ohne Slint.
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_de_physikalis_cardfold_rs_Native_findLogins<'l>(mut env: JNIEnv<'l>, _c: JClass<'l>, dir: JString<'l>, pw: JString<'l>, pkg: JString<'l>, domain: JString<'l>) -> jstring {
     let dir = jstr(&mut env, &dir).unwrap_or_default();
@@ -1437,7 +1474,9 @@ fn find_logins(dir: &Path, pw: &str, pkg: &str, domain: &str) -> String {
     let mut others = vec![];
     for e in live.iter().filter(|e| e.get("Password").is_some()) {
         let score = url_score(e.get("URL").unwrap_or(""), pkg, &want_host);
-        let j = serde_json::json!({"title": e.title, "user": e.get("UserName").unwrap_or(""), "pass": e.get("Password").unwrap_or(""), "match": score > 0});
+        let mut j = serde_json::json!({"title": e.title, "user": e.get("UserName").unwrap_or(""), "pass": e.get("Password").unwrap_or(""), "match": score > 0});
+        // Zwei-Faktor-Code: die Autofill-Activity legt ihn bei eindeutigem Treffer in die Zwischenablage.
+        if let Some(t) = totp::from_values(&e.values) { j["totp"] = serde_json::json!(t.code()); j["clipSecs"] = serde_json::json!(Cfg::load(dir).clip_secs); }
         if score > 0 { scored.push((score, j)) } else { others.push(j) }
     }
     scored.sort_by(|a, b| b.0.cmp(&a.0));
@@ -1556,6 +1595,8 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     w.set_vault_name(ss(&name));
     let install_id = sync_android::install_id(&data_dir);
     let cfg = Cfg::load(&data_dir);
+    // Uhr der Zwei-Faktor-Codes (läuft nur sichtbar mit, wenn ein Eintrag mit Code offen ist)
+    UHR.with(|t| t.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(1), || { with_st(|s| s.totp_uhr()); }));
     let land = with_activity(|env, act| { let o = env.call_method(act, "country", "()Ljava/lang/String;", &[])?.l()?; Ok(jstr(env, &JString::from(o))) }).flatten()
         .map(|c| c.to_uppercase()).filter(|c| c.len() == 2);
     ST.with(|s| *s.borrow_mut() = Some(St { w: w.as_weak(), data_dir, vault: None, password: String::new(), rows: vec![], visible: vec![], model, tpl, generation: 0,
