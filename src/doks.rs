@@ -733,6 +733,234 @@ fn mask_tail(s: &str) -> String {
     format!("•••• {keep}")
 }
 
+// ---- Vielfliegerkonto -------------------------------------------------------------------------------
+
+/// Was die Vielfliegerkarte über Programm und Stufe weiß (aus `vielflieger.rs`, aufbereitet in main.rs).
+#[derive(Clone, Default)]
+pub struct Flyer {
+    /// 0 Statuskarte in Stufenfarbe, 1 Programmfarbe mit Stufenband, 2 Bordkarten-Stil
+    pub design: u8,
+    pub programm: String,
+    pub stufe: String,
+    pub stufenfarbe: u32,
+    pub markenfarbe: u32,
+    pub allianz: String,
+    pub allianzstufe: String,
+    /// Programmlogo (Datei oder data:-URI); wird einfarbig gezeichnet.
+    pub logo: Option<String>,
+    pub airlines: Vec<String>,
+    pub vorteile: Vec<String>,
+    pub waehrung: String,
+    pub stand: String,
+}
+
+fn lum(c: u32) -> f64 { (0.2126 * ((c >> 16) & 0xff) as f64 + 0.7152 * ((c >> 8) & 0xff) as f64 + 0.0722 * (c & 0xff) as f64) / 255.0 }
+
+fn lighter(c: u32, f: f64) -> u32 {
+    let ch = |s: u32| { let v = ((c >> s) & 0xFF) as f64; (v + (255.0 - v) * f).round() as u32 };
+    (ch(16) << 16) | (ch(8) << 8) | ch(0)
+}
+
+/// Metallischer Verlauf aus einer Stufenfarbe.
+fn metall(d: &mut Doc, c: u32) -> String {
+    let c = c & 0xFFFFFF;
+    let dunkel = if lum(c) < 0.12 { lighter(c, 0.18) } else { darker(c, 0.68) };
+    d.gradient(&[lighter(c, 0.12), dunkel, c, darker(c, 0.8), lighter(c, 0.08)], 125.0)
+}
+
+/// Filter, der ein Logo einfarbig (Farbe `c`) macht; liefert die Filter-ID.
+fn einfarbig(d: &mut Doc, c: u32) -> String {
+    let id = d.id();
+    let (r, g, b) = (((c >> 16) & 0xff) as f64 / 255.0, ((c >> 8) & 0xff) as f64 / 255.0, (c & 0xff) as f64 / 255.0);
+    let _ = write!(d.defs, "<filter id=\"{id}\" color-interpolation-filters=\"sRGB\"><feColorMatrix type=\"matrix\" values=\"0 0 0 0 {r:.3} 0 0 0 0 {g:.3} 0 0 0 0 {b:.3} 0 0 0 1 0\"/></filter>");
+    id
+}
+
+fn flyer_logo(d: &mut Doc, f: &Flyer, x: f64, y: f64, w: f64, h: f64, farbe: u32, ink: &str) {
+    match &f.logo {
+        Some(src) => {
+            let id = einfarbig(d, farbe);
+            let _ = write!(d.body, "<image x=\"{x:.2}\" y=\"{y:.2}\" width=\"{w:.2}\" height=\"{h:.2}\" preserveAspectRatio=\"xMinYMid meet\" filter=\"url(#{id})\" xlink:href=\"{}\"/>", esc(src));
+        }
+        None => {
+            let size = if f.programm.chars().count() > 16 { h * 0.55 } else { h * 0.72 };
+            d.text(x, y + h * 0.78, size, 800, ink, &f.programm, "");
+        }
+    }
+}
+
+/// Nummer gut lesbar gruppieren (12 Ziffern → 4-4-4, 10 → 4-3-3, 15 → 3-3-3-3-3), sonst wie eingegeben.
+fn nummer_gruppiert(s: &str) -> String {
+    let t = s.trim();
+    if t.contains(' ') || !t.chars().all(|c| c.is_ascii_alphanumeric()) { return t.to_string(); }
+    let n = t.chars().count();
+    let teile: &[usize] = match n { 9 => &[3, 3, 3], 10 => &[4, 3, 3], 11 => &[4, 4, 3], 12 => &[4, 4, 4], 13 => &[4, 4, 5], 15 => &[3, 3, 3, 3, 3], 16 => &[4, 4, 4, 4], _ => return t.to_string() };
+    let mut out = String::new();
+    let mut it = t.chars();
+    for (i, k) in teile.iter().enumerate() { if i > 0 { out.push(' '); } out.extend(it.by_ref().take(*k)); }
+    out
+}
+
+fn kurz(s: &str, n: usize) -> String {
+    if s.chars().count() <= n { return s.to_string(); }
+    let mut k: String = s.chars().take(n - 1).collect();
+    while k.ends_with(' ') || k.ends_with(',') { k.pop(); }
+    k.push('…');
+    k
+}
+
+/// Strichcode oder QR-Code in ein Feld; `false`, wenn nichts gezeichnet werden konnte.
+fn flyer_code(d: &mut Doc, v: &Values, x: f64, y: f64, w: f64, h: f64, quer: bool) -> bool {
+    let wert = v.s("Barcode Value");
+    if wert.trim().is_empty() { return false; }
+    let fmt = v.s("Barcode Format");
+    let fmt = if fmt.is_empty() || fmt == "none" { "code128".to_string() } else { fmt };
+    if matches!(fmt.as_str(), "qr" | "aztec" | "datamatrix" | "pdf417") {
+        let s = w.min(h);
+        return qr(d, x + (w - s) / 2.0, y + (h - s) / 2.0, s, &wert);
+    }
+    if quer {
+        // senkrecht im Abschnitt der Bordkarte: um die Mitte drehen
+        let (cx, cy) = (x + w / 2.0, y + h / 2.0);
+        if let Some(g) = crate::strichcode::svg(cx - h / 2.0, cy - w / 2.0, h, w, &fmt, &wert) {
+            let _ = write!(d.body, "<g transform=\"rotate(90 {cx:.2} {cy:.2})\">{g}</g>");
+            return true;
+        }
+        return false;
+    }
+    match crate::strichcode::svg(x, y, w, h, &fmt, &wert) { Some(g) => { d.body.push_str(&g); true } None => false }
+}
+
+fn flyer(v: &Values, f: &Flyer, labels: &dyn Fn(&str) -> String, masked: bool, back: bool) -> String {
+    let mut d = Doc::new(CARD_W, CARD_H);
+    let (w, h) = (CARD_W, CARD_H);
+    let stufe_c = f.stufenfarbe & 0xFFFFFF;
+    let marke = f.markenfarbe & 0xFFFFFF;
+    // Hintergrund und Schriftfarbe je Design
+    let (bg, ink_c) = match f.design {
+        1 => (hex(marke), if lum(marke) > 0.6 { 0x1B1B1B } else { 0xFFFFFF }),
+        2 => ("#f7f7f4".to_string(), 0x1B1B1B),
+        _ => (metall(&mut d, stufe_c), if lum(stufe_c) > 0.7 { 0x1B1B1B } else { 0xFFFFFF }),
+    };
+    d.rect(0.0, 0.0, w, h, &bg, "");
+    let ink = hex(ink_c);
+    let nummer = nummer_gruppiert(&v.s("Member Number"));
+    let nummer_zeige = if masked { mask_tail(&nummer) } else { nummer.clone() };
+    let name = v.s("Cardholder").to_uppercase();
+    let bis = v.s("Valid Until");
+    let stufe = f.stufe.to_uppercase();
+    let allianz = (!f.allianz.is_empty()).then(|| (f.allianz.clone(), f.allianzstufe.clone()));
+
+    if back {
+        let mut oben = 4.0;
+        if !masked {
+            let panel_h = 21.0;
+            d.rect(4.0, 3.6, w - 8.0, panel_h, "#ffffff", "rx=\"1.6\"");
+            let gezeichnet = flyer_code(&mut d, v, 7.0, 5.0, w - 14.0, panel_h - 6.2, false);
+            if gezeichnet {
+                let fmt = v.s("Barcode Format");
+                if matches!(fmt.as_str(), "qr" | "aztec" | "datamatrix" | "pdf417") { d.text(w / 2.0, 3.6 + panel_h - 1.4, 2.0, 600, "#111111", &nummer, "text-anchor=\"middle\" font-family=\"DejaVu Sans Mono\""); }
+            } else {
+                d.text(w / 2.0, 3.6 + panel_h / 2.0 + 1.6, 4.4, 700, "#111111", &nummer, "text-anchor=\"middle\" font-family=\"DejaVu Sans Mono\"");
+            }
+            oben = 3.6 + panel_h + 4.2;
+        }
+        let meilen = v.s("Miles Balance");
+        let einheit = if f.waehrung.is_empty() { labels("ffMiles") } else { f.waehrung.clone() };
+        if !meilen.is_empty() {
+            let datum = v.s("Balance Date");
+            d.text(4.4, oben, 1.6, 600, &ink, &format!("{} {}", kurz(&einheit.to_uppercase(), 18), labels("ffBalance")), "opacity=\"0.8\"");
+            if !datum.is_empty() { d.text(4.4, oben + 2.2, 1.5, 500, &ink, &datum, "opacity=\"0.7\""); }
+            d.text(4.4, oben + 7.0, 4.2, 800, &ink, &if masked { "••••".to_string() } else { meilen }, "");
+        }
+        let vx = if v.s("Miles Balance").is_empty() { 4.4 } else { 34.0 };
+        let max = if masked { 8 } else { 4 };
+        for (i, b) in f.vorteile.iter().take(max).enumerate() {
+            let y = oben + i as f64 * 3.3;
+            if y > h - 6.0 { break; }
+            d.text(vx, y, 2.05, 600, &ink, &format!("• {}", kurz(b, if vx > 10.0 { 44 } else { 70 })), "");
+        }
+        let tel = v.s("Service Phone");
+        let fuss = [ (!tel.is_empty()).then(|| format!("Service {tel}")), (!f.stufe.is_empty()).then(|| labels("ffBenefitsAsOf").replace("{tier}", &f.stufe).replace("{date}", &f.stand)) ]
+            .into_iter().flatten().collect::<Vec<_>>().join(" · ");
+        d.text(4.4, h - 2.8, 1.6, 500, &ink, &kurz(&fuss, 92), "opacity=\"0.8\"");
+        return d.finish();
+    }
+
+    match f.design {
+        // B: Programmfarbe, rechts Band in Stufenfarbe mit senkrechtem Stufennamen
+        1 => {
+            let band = 12.4;
+            let g = metall(&mut d, stufe_c);
+            d.rect(w - band, 0.0, band, h, &g, "");
+            let band_ink = if lum(stufe_c) > 0.7 { "#1b1b1b" } else { "#ffffff" };
+            let size = if stufe.chars().count() > 12 { 2.6 } else { 3.8 };
+            d.text(w - band / 2.0, h / 2.0, size, 800, band_ink, &stufe, &format!("text-anchor=\"middle\" dominant-baseline=\"central\" letter-spacing=\"0.7\" transform=\"rotate(-90 {:.2} {:.2})\"", w - band / 2.0, h / 2.0));
+            flyer_logo(&mut d, f, 4.8, 3.8, 36.0, 6.4, ink_c, &ink);
+            if let Some((a, s)) = &allianz {
+                d.text(w - band - 3.4, 6.6, 1.8, 600, &ink, a, "text-anchor=\"end\" opacity=\"0.85\"");
+                d.text(w - band - 3.4, 9.4, 2.3, 800, &ink, s, "text-anchor=\"end\"");
+            }
+            d.text(4.8, 22.6, 1.6, 600, &ink, &labels("ffMemberNo"), "opacity=\"0.7\" letter-spacing=\"0.2\"");
+            d.text(4.8, 28.4, if nummer_zeige.chars().count() > 16 { 3.8 } else { 4.6 }, 700, &ink, &nummer_zeige, "font-family=\"DejaVu Sans Mono\" letter-spacing=\"0.3\"");
+            d.text(4.8, 35.4, 2.8, 700, &ink, &kurz(&name, 30), "letter-spacing=\"0.25\"");
+            let mut x = 4.8;
+            for a in f.airlines.iter().take(3) {
+                let id = einfarbig(&mut d, ink_c);
+                let _ = write!(d.body, "<image x=\"{x:.2}\" y=\"{:.2}\" width=\"14\" height=\"3\" preserveAspectRatio=\"xMinYMid meet\" filter=\"url(#{id})\" opacity=\"0.85\" xlink:href=\"{}\"/>", h - 7.6, esc(a));
+                x += 16.0;
+            }
+            if !bis.is_empty() {
+                d.text(w - band - 3.4, h - 7.4, 1.5, 600, &ink, &labels("ffCardUntil"), "text-anchor=\"end\" opacity=\"0.8\"");
+                d.text(w - band - 3.4, h - 4.2, 2.6, 800, &ink, &bis, "text-anchor=\"end\"");
+            }
+        }
+        // C: Bordkarte, Kopfleiste in Stufenfarbe, Code im abgetrennten Abschnitt
+        2 => {
+            let kopf = 9.2;
+            let g = metall(&mut d, stufe_c);
+            d.rect(0.0, 0.0, w, kopf, &g, "");
+            let kopf_ink = if lum(stufe_c) > 0.7 { "#1b1b1b" } else { "#ffffff" };
+            d.text(4.4, 6.2, 3.2, 800, kopf_ink, &stufe, "letter-spacing=\"0.6\"");
+            if let Some((a, s)) = &allianz { d.text(w - 4.4, 5.9, 2.1, 700, kopf_ink, &format!("{a} {s}"), "text-anchor=\"end\""); }
+            let marke_dunkel = if lum(marke) > 0.5 { 0x1B1B1B } else { marke };
+            flyer_logo(&mut d, f, 4.4, 11.6, 34.0, 5.6, marke_dunkel, &hex(marke_dunkel));
+            let stub = 24.4;
+            d.text(4.4, 23.6, 1.6, 600, "#666666", &labels("ffMemberNo"), "letter-spacing=\"0.2\"");
+            d.text(4.4, 28.6, if nummer_zeige.chars().count() > 16 { 3.3 } else { 4.0 }, 700, &ink, &nummer_zeige, "font-family=\"DejaVu Sans Mono\" letter-spacing=\"0.25\"");
+            d.text(4.4, 35.4, 2.6, 700, &ink, &kurz(&name, 26), "letter-spacing=\"0.2\"");
+            let mut unten = vec![];
+            if !bis.is_empty() { unten.push(format!("{} {bis}", labels("ffCardUntil"))); }
+            let meilen = v.s("Miles Balance");
+            if !meilen.is_empty() && !masked { unten.push(format!("{} {meilen}", if f.waehrung.is_empty() { labels("ffMiles") } else { kurz(&f.waehrung, 14) })); }
+            d.text(4.4, h - 3.6, 1.9, 700, &ink, &unten.join(" · "), "");
+            let _ = write!(d.body, "<line x1=\"{x:.2}\" y1=\"{:.2}\" x2=\"{x:.2}\" y2=\"{:.2}\" stroke=\"#c8c8c2\" stroke-width=\"0.4\" stroke-dasharray=\"1.2 0.9\"/>", kopf + 2.4, h - 2.4, x = w - stub);
+            let gezeichnet = !masked && flyer_code(&mut d, v, w - stub + 2.2, kopf + 3.0, stub - 4.4, h - kopf - 5.6, true);
+            if !gezeichnet {
+                let (cx, cy) = (w - stub / 2.0, (kopf + h) / 2.0);
+                d.text(cx, cy, 3.0, 800, &hex(marke_dunkel), &kurz(&f.programm.to_uppercase(), 18), &format!("text-anchor=\"middle\" dominant-baseline=\"central\" letter-spacing=\"0.5\" opacity=\"0.5\" transform=\"rotate(90 {cx:.2} {cy:.2})\""));
+            }
+        }
+        // A: ganze Karte in Stufenfarbe
+        _ => {
+            flyer_logo(&mut d, f, 4.8, 3.8, 40.0, 6.4, ink_c, &ink);
+            let size = if stufe.chars().count() > 12 { 3.0 } else { 5.0 };
+            d.text(w - 4.8, 9.2, size, 800, &ink, &stufe, "text-anchor=\"end\" letter-spacing=\"0.6\"");
+            if let Some((a, s)) = &allianz {
+                d.text(w - 4.8, 13.0, 1.8, 600, &ink, a, "text-anchor=\"end\" opacity=\"0.85\"");
+                d.text(w - 4.8, 15.8, 2.3, 800, &ink, s, "text-anchor=\"end\"");
+            }
+            d.text(4.8, 30.0, if nummer_zeige.chars().count() > 16 { 4.4 } else { 5.2 }, 700, &ink, &nummer_zeige, "font-family=\"DejaVu Sans Mono\" letter-spacing=\"0.35\"");
+            d.text(4.8, h - 5.0, 2.9, 700, &ink, &kurz(&name, 28), "letter-spacing=\"0.3\"");
+            if !bis.is_empty() {
+                d.text(w - 4.8, h - 8.2, 1.5, 600, &ink, &labels("ffCardUntil"), "text-anchor=\"end\" opacity=\"0.85\"");
+                d.text(w - 4.8, h - 5.0, 2.9, 800, &ink, &bis, "text-anchor=\"end\"");
+            }
+        }
+    }
+    d.finish()
+}
+
 // ---- Einstieg ---------------------------------------------------------------------------------------
 
 /// Was für eine Sonderkarte ein Kartentyp zeichnet.
@@ -741,9 +969,10 @@ pub enum Special<'a> {
     Wifi { look: Look },
     General { title: String, rows: Vec<(String, String)>, code: Option<(String, String)>, look: Look, cols: u8 },
     Payment { look: Look },
+    Flyer { flyer: Flyer },
 }
 
-pub fn is_special(type_id: &str) -> bool { matches!(type_id, "passport" | "identity_card" | "wifi" | "general_card" | "payment_service") }
+pub fn is_special(type_id: &str) -> bool { matches!(type_id, "passport" | "identity_card" | "wifi" | "general_card" | "payment_service" | "frequent_flyer") }
 
 /// SVG einer Sonderkarte; `masked` = diskrete Kachel (Pass zeigt den Umschlag, Werte als Punkte, QR aus).
 pub fn special_svg(s: &Special, v: &Values, labels: &dyn Fn(&str) -> String, back: bool, masked: bool) -> String {
@@ -755,6 +984,7 @@ pub fn special_svg(s: &Special, v: &Values, labels: &dyn Fn(&str) -> String, bac
             general(title, &rows, if masked { None } else { code.as_ref() }, look, back, *cols)
         }
         Special::Payment { look } => payment(v, labels, look, masked, back),
+        Special::Flyer { flyer: f } => flyer(v, f, labels, masked, back),
     }
 }
 

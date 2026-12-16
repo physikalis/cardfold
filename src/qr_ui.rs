@@ -65,7 +65,7 @@ impl App {
                 girocode(&name, &g("IBAN"), &g("BIC")).map(|c| (self.t("qrGiro"), c))
             }
             "contact" if !g("Full Name").is_empty() || !e.title.trim().is_empty() => Some((self.t("qrContact"), vcard(e))),
-            "general_card" | "membership" if !g("Barcode Value").is_empty() && matches!(g("Barcode Format").as_str(), "" | "qr") => Some((self.t("qrCode"), g("Barcode Value"))),
+            "general_card" | "membership" | "frequent_flyer" if !g("Barcode Value").is_empty() && matches!(g("Barcode Format").as_str(), "" | "qr") => Some((self.t("qrCode"), g("Barcode Value"))),
             _ => None,
         }
     }

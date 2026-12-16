@@ -686,6 +686,12 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
     rows.extend(ed_rows_of_type(&t, &passt));
     for r in rows.iter_mut() {
         if let EdRow::Field(f, _) = r { if t.id == "payment_service" && f.key == "Provider" { f.options = provider_order(land.as_deref(), &f.options); } }
+        if let EdRow::Field(f, _) = r {
+            if t.id == "frequent_flyer" {
+                let prog = s.ed.as_ref().and_then(|ed| ed.work.get("Program")).map(String::from);
+                if let Some(o) = crate::vielflieger::optionen(&f.key, prog.as_deref()) { f.options = o; }
+            }
+        }
     }
     // Kartendesign (Vorlagen, Schrift) für Karten, die Cardfold selbst zeichnet – vor den Notizen
     if t.show_as_card && !crate::gemeinsam::sonderkarte(&t.id) {

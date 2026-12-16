@@ -334,6 +334,50 @@ fn drehbuch(b: &Buehne) {
     app(|a| a.tile_clicked(&kunde));
     fenster().invoke_d_flip();
     b.bild("17b_kundenkarte_rueck");
+    // Vielfliegerkonten in den drei Designs (Musterdaten), Rückseite mit Code und Vorteilen, Vorteilsliste in den Details
+    let flieger = [
+        ("latam", "LATAM Pass", "status", &[("Program", "latam-pass"), ("Status Level", "Gold"), ("Member Number", "123456789012"), ("Cardholder", "Erika Musterfrau"),
+            ("Valid Until", "31.03.2028"), ("Miles Balance", "48.230"), ("Balance Date", "16.12.2026"), ("Barcode Value", "123456789012"), ("Barcode Format", "code128"),
+            ("Service Phone", "+00 000 000 000")][..]),
+        ("flyingblue", "Flying Blue", "brand", &[("Program", "flying-blue"), ("Status Level", "Platinum"), ("Member Number", "1234567890"), ("Cardholder", "Erika Musterfrau"),
+            ("Valid Until", "28.02.2027"), ("Miles Balance", "112.400"), ("Balance Date", "16.12.2026"), ("Barcode Value", "1234567890"), ("Barcode Format", "qr")][..]),
+        ("milesmore", "Miles & More", "boarding", &[("Program", "miles-more"), ("Status Level", "Senator"), ("Member Number", "992000123456789"), ("Cardholder", "Erika Musterfrau"),
+            ("Valid Until", "28.02.2028"), ("Miles Balance", "76.910"), ("Balance Date", "16.12.2026"), ("Barcode Value", "992000123456789"), ("Barcode Format", "code128")][..]),
+    ];
+    let mut flieger_ids = vec![];
+    for (n, titel, design, felder) in flieger {
+        let mut f: Vec<(&str, &str)> = felder.to_vec();
+        f.push(("Card Design", design));
+        let id = anlegen("frequent_flyer", titel, &f);
+        app(|a| { a.detail_back = false; a.tile_clicked(&id); });
+        b.bild(&format!("17c_vielflieger_{n}_vorn"));
+        let felder_d: Vec<String> = fenster().get_d_fields().iter().map(|f| f.label.to_string()).collect();
+        assert!(felder_d.iter().any(|l| l.starts_with("Vorteile ")), "{n}: keine Vorteile in den Details: {felder_d:?}");
+        assert!(felder_d.iter().any(|l| l.starts_with("Nächste Stufe")), "{n}: keine nächste Stufe: {felder_d:?}");
+        fenster().invoke_d_flip();
+        b.bild(&format!("17d_vielflieger_{n}_rueck"));
+        fenster().invoke_d_flip();
+        flieger_ids.push(id);
+    }
+    // Bearbeiten: Programm als Auswahl, Stufen des Programms als Liste
+    app(|a| a.tile_clicked(&flieger_ids[0]));
+    fenster().invoke_d_edit();
+    b.bild("17e_vielflieger_bearbeiten");
+    let stufe = fenster().get_ed_fields().row_data(zeile("Status Level") as usize).unwrap();
+    assert_eq!(stufe.list, 2, "Stufe ohne Auswahlliste");
+    // Die Vorschläge einer Freitext-Auswahl stehen im Auswahldialog, nicht in der Feldzeile.
+    fenster().invoke_ed_field_choose(zeile("Status Level"));
+    b.warten();
+    b.bild("17f_vielflieger_stufen");
+    let stufen: Vec<String> = fenster().get_wahl_zeilen().iter().map(|z| z.titel.to_string()).collect();
+    assert!(stufen.iter().any(|s| s == "Gold") && stufen.iter().any(|s| s == "Platinum"), "Stufen von LATAM Pass fehlen: {stufen:?}");
+    let platin = stufen.iter().position(|s| s == "Platinum").unwrap();
+    fenster().invoke_wahl_gewaehlt(platin as i32);
+    b.warten();
+    assert_eq!(wert("Status Level"), "Platinum", "Stufe nicht übernommen");
+    let prog = fenster().get_ed_fields().row_data(zeile("Program") as usize).unwrap();
+    assert!(prog.options.iter().any(|o| o.as_str() == "Flying Blue"), "Programme fehlen in der Auswahl");
+    app(|a| a.close_editor());
 
     // 10. Bearbeiten: Pass mit MRZ live, Allzweckkarte mit GESTALTUNG, Bezahldienst mit Anbieterdialog
     app(|a| a.tile_clicked(&pass));

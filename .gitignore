@@ -24,3 +24,5 @@ web/dist-alt/
 
 # Gebauter Installer
 installer/Ausgabe/
+
+__pycache__/

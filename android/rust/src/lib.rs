@@ -14,6 +14,7 @@
 #[path = "../../../src/icons.rs"] #[allow(dead_code)] mod icons;
 // Sonderkarten (Ausweise, Pass, WLAN, Bezahldienst, Allzweckkarte), Strichcodes, Bankdaten, MRZ – wie am PC.
 #[path = "../../../src/doks.rs"] #[allow(dead_code)] mod doks;
+#[path = "../../../src/vielflieger.rs"] #[allow(dead_code)] mod vielflieger;
 #[path = "../../../src/vorlagen.rs"] #[allow(dead_code)] mod vorlagen;
 #[path = "../../../src/bankdaten.rs"] #[allow(dead_code)] mod bankdaten;
 #[path = "../../../src/vorbelegung.rs"] #[allow(dead_code)] mod vorbelegung;
@@ -904,6 +905,9 @@ fn option_label(f: &types::FieldDef, v: &str) -> String {
             "pdf417" => "PDF417".into(), "aztec" => "Aztec".into(), "datamatrix" => "Data Matrix".into(), _ => v.into(),
         },
         "Provider" => doks::provider(v).map(|p| p.1.to_string()).unwrap_or_else(|| t_or(format!("provider_{v}"))),
+        "Program" => vielflieger::programm(v).map(|p| p.name.clone()).unwrap_or_else(|| if v == "other" { i18n::tr("program_other", 0) } else { v.to_string() }),
+        "Card Design" => t_or(format!("cardDesign_{v}")),
+        "Seat Preference" => t_or(format!("seat_{v}")),
         "Sex" => t_or(format!("sex_{v}")),
         "Entries" => t_or(format!("entries_{v}")),
         "Billing Cycle" => t_or(format!("billing_{v}")),
@@ -1014,6 +1018,20 @@ fn open_uuid_ex(uuid: &str, show: bool) {
                 rows.push(DRow { header: if first { group_label(&g).to_uppercase() } else { String::new() }, label, value: display, secret: f.protected,
                                  kind, warn: ablauf::field_warn(&t, &e, &f.key, raw, st), copy, key: f.key.clone() });
                 first = false;
+            }
+        }
+        // Vielfliegerkonto: Vorteile der Stufe, bei Partnern, Allianz, nächste Stufe (eingebaute Programmdaten).
+        if t.id == "frequent_flyer" {
+            let get = |k: &str| e.get(k).map(String::from);
+            // Jede Listenzeile (Vorteil) als eigene Zeile, wie unter Windows.
+            let mut n = 0;
+            for (label, value) in vielflieger::vorteil_zeilen(&get, &|k: &str, a: &[(&str, &str)]| trf(k, a)) {
+                for (j, zeile) in value.split('\n').filter(|z| !z.trim().is_empty()).enumerate() {
+                    let header = if n == 0 { tr("ffBenefitsHead").to_uppercase() } else { String::new() };
+                    let l = if j == 0 { label.clone() } else { String::new() };
+                    rows.push(DRow { header, label: l, value: zeile.to_string(), kind: "text".into(), copy: zeile.trim_start_matches("• ").to_string(), key: format!("ff:{n}"), ..Default::default() });
+                    n += 1;
+                }
             }
         }
         // Bankkarte ↔ Konto-Karte mit GiroCode (gleiche IBAN): Verknüpfung als Zeile direkt hinter der IBAN (13.2).

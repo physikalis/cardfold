@@ -910,6 +910,206 @@
   ]
  },
  {
+  "id": "frequent_flyer",
+  "nameKey": "type_frequentFlyer",
+  "icon": "flight",
+  "builtIn": true,
+  "isPaymentCard": false,
+  "showAsCard": true,
+  "fields": [
+   {
+    "key": "Program",
+    "kind": "select",
+    "group": "card",
+    "labelKey": "field_program",
+    "protected": false,
+    "showOnCard": false,
+    "options": []
+   },
+   {
+    "key": "Member Number",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_memberNumber",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Cardholder",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_cardholder",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Status Level",
+    "kind": "select_free",
+    "group": "card",
+    "labelKey": "field_statusLevel",
+    "protected": false,
+    "showOnCard": false,
+    "options": []
+   },
+   {
+    "key": "Valid Until",
+    "kind": "date",
+    "group": "card",
+    "labelKey": "field_statusValidUntil",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Member Since",
+    "kind": "date",
+    "group": "card",
+    "labelKey": "field_memberSince",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Card Design",
+    "kind": "select",
+    "group": "card",
+    "labelKey": "field_cardDesign",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "status",
+     "brand",
+     "boarding"
+    ],
+    "defaultValue": "status"
+   },
+   {
+    "key": "Miles Balance",
+    "kind": "text",
+    "group": "miles",
+    "labelKey": "field_milesBalance",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Status Points",
+    "kind": "text",
+    "group": "miles",
+    "labelKey": "field_statusPoints",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Balance Date",
+    "kind": "date",
+    "group": "miles",
+    "labelKey": "field_balanceDate",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Miles Expiry",
+    "kind": "date",
+    "group": "miles",
+    "labelKey": "field_milesExpiry",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Barcode Value",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_barcodeValue",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Barcode Format",
+    "kind": "select",
+    "group": "card",
+    "labelKey": "field_barcodeFormat",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "none",
+     "code128",
+     "ean13",
+     "qr",
+     "pdf417",
+     "aztec",
+     "datamatrix"
+    ]
+   },
+   {
+    "key": "PIN",
+    "kind": "secret",
+    "group": "secrets",
+    "labelKey": "field_pin",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "URL",
+    "kind": "url",
+    "group": "online",
+    "labelKey": "field_url",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "UserName",
+    "kind": "text",
+    "group": "online",
+    "labelKey": "field_userName",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Password",
+    "kind": "password",
+    "group": "online",
+    "labelKey": "field_password",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Seat Preference",
+    "kind": "select_free",
+    "group": "travel",
+    "labelKey": "field_seatPreference",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "window",
+     "aisle",
+     "front"
+    ]
+   },
+   {
+    "key": "Meal Preference",
+    "kind": "text",
+    "group": "travel",
+    "labelKey": "field_mealPreference",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Service Phone",
+    "kind": "phone",
+    "group": "emergency",
+    "labelKey": "field_servicePhone",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Notes",
+    "kind": "multiline",
+    "group": "other",
+    "labelKey": "field_notes",
+    "protected": false,
+    "showOnCard": false
+   }
+  ]
+ },
+ {
   "id": "general_card",
   "nameKey": "type_general_card",
   "icon": "card_membership",

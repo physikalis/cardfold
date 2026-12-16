@@ -115,6 +115,11 @@ pub fn special_svg(v: Option<&Vault>, logo_dir: &Path, e: &Entry, t: &CardType, 
     let special = match t.id.as_str() {
         "wifi" => doks::Special::Wifi { look: look() },
         "payment_service" => doks::Special::Payment { look: look() },
+        "frequent_flyer" => {
+            let name = if e.title.trim().is_empty() { crate::tr("type_frequentFlyer") } else { e.title.clone() };
+            let logo = |n: &[String]| n.iter().map(|x| logo_dir.join(format!("{x}.svg"))).find(|p| p.exists()).map(|p| p.to_string_lossy().into_owned());
+            doks::Special::Flyer { flyer: crate::vielflieger::karte(&get, &name, &logo) }
+        }
         "general_card" => {
             let (off, cols) = crate::types::general_layout(e.get(crate::types::F_LAYOUT));
             let rows = all_fields(e, t).into_iter()
@@ -142,7 +147,7 @@ pub fn qr_of(e: &Entry, t: &CardType) -> Option<(String, String)> {
     match t.id.as_str() {
         "wifi" if !g("SSID").is_empty() => Some((crate::tr("qrWifi"), doks::wifi_qr(&g("SSID"), &g("Password"), &g("WiFi Security"), g("Hidden Network") == "true"))),
         "payment_service" if !g("Receive QR").is_empty() => Some((crate::tr("qrReceive"), g("Receive QR"))),
-        "general_card" | "membership" if !g("Barcode Value").is_empty() && matches!(g("Barcode Format").as_str(), "" | "qr") => Some((crate::tr("qrCode"), g("Barcode Value"))),
+        "general_card" | "membership" | "frequent_flyer" if !g("Barcode Value").is_empty() && matches!(g("Barcode Format").as_str(), "" | "qr") => Some((crate::tr("qrCode"), g("Barcode Value"))),
         _ => None,
     }
 }

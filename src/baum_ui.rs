@@ -35,6 +35,7 @@ pub fn default_cats() -> Vec<Cat> {
         c("_ids", "badge_outlined", "ids", ""),
         c("_logins", "key", "type:login", ""),
         c("_wifi", "wifi", "type:wifi", ""),
+        c("_flyer", "flight", "type:frequent_flyer", ""),
         c(EXPIRING, "schedule", "expiring", ""),
     ]
 }
@@ -77,7 +78,7 @@ impl App {
         if !c.name.trim().is_empty() { return c.name.clone(); }
         self.t(match c.id.as_str() {
             ALL => "sectionAll", FAVS => "sectionFavorites", CARDS => "catBank", "_pay" => "catPay", "_ids" => "catIds",
-            "_logins" => "catLogins", "_wifi" => "catWifi", EXPIRING => "sectionExpiring", _ => "untitled",
+            "_logins" => "catLogins", "_wifi" => "catWifi", "_flyer" => "catFlyer", EXPIRING => "sectionExpiring", _ => "untitled",
         })
     }
 

@@ -50,6 +50,7 @@ mod templates;
 mod types;
 mod vault;
 mod wlan;
+mod vielflieger;
 mod baum_ui;
 mod strichcode;
 mod qr_ui;
@@ -154,6 +155,22 @@ fn ss(s: impl AsRef<str>) -> SharedString { s.as_ref().into() }
 fn model<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> { ModelRc::new(VecModel::from(v)) }
 fn smodel(v: Vec<String>) -> ModelRc<SharedString> { model(v.into_iter().map(SharedString::from).collect()) }
 fn col(c: u32) -> Color { Color::from_argb_encoded(c) }
+/// Bricht einen Text an Wortgrenzen in Zeilen von höchstens `max` Zeichen um (Folgezeilen ohne Aufzählungspunkt eingerückt).
+fn umbrechen(text: &str, max: usize) -> Vec<String> {
+    let mut out: Vec<String> = vec![];
+    let mut zeile = String::new();
+    for wort in text.split_whitespace() {
+        if !zeile.is_empty() && zeile.chars().count() + 1 + wort.chars().count() > max {
+            out.push(std::mem::take(&mut zeile));
+            if text.starts_with("• ") { zeile.push_str("   "); }
+        }
+        if !zeile.is_empty() && !zeile.ends_with("   ") { zeile.push(' '); }
+        zeile.push_str(wort);
+    }
+    if !zeile.trim().is_empty() { out.push(zeile); }
+    out
+}
+
 fn argb(c: Color) -> u32 { c.as_argb_encoded() }
 
 fn type_icon(name: &str) -> &'static str {
@@ -475,6 +492,9 @@ impl App {
                 "pdf417" => "PDF417".into(), "aztec" => "Aztec".into(), "datamatrix" => "Data Matrix".into(), _ => v.into(),
             },
             "Provider" => doks::provider(v).map(|p| p.1.to_string()).unwrap_or_else(|| self.t_or(&format!("provider_{v}"), v)),
+            "Program" => vielflieger::programm(v).map(|p| p.name.clone()).unwrap_or_else(|| if v == "other" { self.t("program_other") } else { v.to_string() }),
+            "Card Design" => self.t_or(&format!("cardDesign_{v}"), v),
+            "Seat Preference" => self.t_or(&format!("seat_{v}"), v),
             "Sex" => self.t_or(&format!("sex_{v}"), v),
             "Entries" => self.t_or(&format!("entries_{v}"), v),
             "Billing Cycle" => self.t_or(&format!("billing_{v}"), v),
@@ -603,6 +623,7 @@ impl App {
         let special = match t.id.as_str() {
             "wifi" => doks::Special::Wifi { look: look() },
             "payment_service" => doks::Special::Payment { look: look() },
+            "frequent_flyer" => doks::Special::Flyer { flyer: self.flyer_of(e) },
             "general_card" => {
                 let (off, cols) = types::general_layout(e.get(types::F_LAYOUT));
                 let rows = all_fields(e, t).into_iter()
@@ -930,7 +951,7 @@ impl App {
             else if t.id == "passport" || (t.id == "identity_card" && doc == Some("passport")) { 1 }
             else if t.id == "identity_card" || t.id == "visa" { 2 }
             else if t.id == "subscription" { 4 }
-            else if matches!(t.id.as_str(), "payment_service" | "membership" | "insurance_card") { 5 }
+            else if matches!(t.id.as_str(), "payment_service" | "membership" | "insurance_card" | "frequent_flyer") { 5 }
             else if t.id == "software_license" { 6 } else { 3 }
     }
 
@@ -1101,6 +1122,30 @@ impl App {
         Some((vi, self.vaults[vi].entry(u)?.clone()))
     }
 
+    /// Auswahllisten des Vielfliegerkontos: Programme (nach Name), Stufen des gewählten Programms.
+    fn ff_options(&self, key: &str) -> Option<Vec<String>> {
+        vielflieger::optionen(key, self.ed.as_ref().and_then(|ed| ed.work.get("Program")))
+    }
+
+    /// Logo-Datei unter einem der Namen (erste vorhandene).
+    fn logo_file(&self, names: &[String]) -> Option<String> {
+        let dir = self.logo_dir.as_ref()?;
+        names.iter().map(|n| dir.join(format!("{n}.svg"))).find(|p| p.exists()).map(|p| p.to_string_lossy().replace('\\', "/"))
+    }
+
+    /// Daten für die Vielfliegerkarte (gemeinsam mit Android in vielflieger.rs).
+    fn flyer_of(&self, e: &Entry) -> doks::Flyer {
+        let get = |k: &str| e.get(k).map(String::from);
+        let name = if e.title.trim().is_empty() { self.t("type_frequentFlyer") } else { e.title.clone() };
+        vielflieger::karte(&get, &name, &|n: &[String]| self.logo_file(n))
+    }
+
+    /// Zeilen „Vorteile“ in der Detailansicht eines Vielfliegerkontos.
+    fn ff_rows(&self, e: &Entry) -> Vec<(String, String)> {
+        let get = |k: &str| e.get(k).map(String::from);
+        vielflieger::vorteil_zeilen(&get, &|k: &str, a: &[(&str, &str)]| self.tf(k, a))
+    }
+
     fn refresh_detail(&mut self) {
         let w = self.w();
         let Some((vi, e)) = self.selected_entry() else { w.set_has_detail(false); w.set_detail_page(false); return };
@@ -1188,6 +1233,22 @@ impl App {
                 let v = self.tf("mrzChecksOk", &[("n", &n.to_string())]);
                 rows.push(DField { header: ss(""), key: ss("MRZ Check"), label: ss(&l), value: ss(&v), secret: false, revealed: false, kind: ss("boolean"), warn: ss("") });
                 copy.push((l, v));
+            }
+        }
+        // Vielfliegerkonto: Vorteile der Stufe, bei Partnern, Allianz, nächste Stufe (aus den eingebauten Programmdaten).
+        if t.id == "frequent_flyer" {
+            // Jede Listenzeile (Vorteil) als eigene Detailzeile: mehrzeilige Werte würden sonst unten abgeschnitten.
+            let mut n = 0;
+            for (label, value) in self.ff_rows(&e) {
+                // Lange Fließtexte (Gültigkeit, Verfall, Fluggesellschaften) vorher umbrechen: umbrochener Text lässt die Zeile nicht wachsen.
+                let zeilen: Vec<String> = value.split('\n').filter(|z| !z.trim().is_empty()).flat_map(|z| umbrechen(z, 88)).collect();
+                for (j, zeile) in zeilen.iter().map(String::as_str).enumerate() {
+                    let header = if n == 0 { self.t("ffBenefitsHead").to_uppercase() } else { String::new() };
+                    let l = if j == 0 { label.clone() } else { String::new() };
+                    rows.push(DField { header: ss(header), key: ss(format!("ff:{n}")), label: ss(&l), value: ss(zeile), secret: false, revealed: false, kind: ss("text"), warn: ss("") });
+                    copy.push((label.clone(), zeile.trim_start_matches("• ").to_string()));
+                    n += 1;
+                }
             }
         }
         // Kopierknöpfe unter der Karte zuerst, dann die Tabelle (Indizes laufen über beide), zuletzt die Notizen.
@@ -1747,6 +1808,7 @@ impl App {
         rows.extend(Self::ed_rows_of_type(&t, &passt));
         for r in rows.iter_mut() {
             if let EdRow::Field(f, _) = r { if t.id == "payment_service" && f.key == "Provider" { f.options = self.provider_order(&f.options); } }
+            if let EdRow::Field(f, _) = r { if t.id == "frequent_flyer" { if let Some(o) = self.ff_options(&f.key) { f.options = o; } } }
         }
         // Kategorien (Tags) vor den Notizen, sonst am Ende
         let notes_at = rows.iter().position(|r| matches!(r, EdRow::Field(f, _) if f.key == "Notes")).unwrap_or(rows.len());

@@ -348,7 +348,7 @@ component DFields inherits VerticalLayout {
                 cta := TouchArea { mouse-cursor: f.secret ? MouseCursor.pointer : MouseCursor.default; clicked => { if f.secret { root.reveal(i); } } }
                 HorizontalLayout {
                     spacing: 6px;
-                    Text { text: f.label + ":"; font-size: 12.5px; color: Th.primary; width: root.label-width > 0 ? root.label-width : 170px; horizontal-alignment: right; vertical-alignment: center; wrap: word-wrap; }
+                    Text { text: f.label == "" ? "" : f.label + ":"; font-size: 12.5px; color: Th.primary; width: root.label-width > 0 ? root.label-width : 170px; horizontal-alignment: right; vertical-alignment: center; wrap: word-wrap; }
                     if f.kind != "entry": Text { text: f.value; font-size: 13px; wrap: word-wrap; vertical-alignment: center; horizontal-stretch: 0;
                         font-family: f.kind == "pan" || f.kind == "iban" || f.kind == "mrz" ? "DejaVu Sans Mono" : "";
                         color: f.kind == "url" || f.kind == "email" || f.kind == "phone" ? Th.primary : f.warn != "" ? #b07800 : Th.on-surface; }
@@ -2882,8 +2882,8 @@ export component AppWindow inherits Window {
                     height: 44px;
                     Rectangle { y: 0; height: 1px; background: Th.outline-variant.with-alpha(0.6); }
                     HorizontalLayout { padding-left: 4px; padding-right: 8px; spacing: 10px;
-                        CheckBox { checked: r.checked; enabled: r.enabled; toggled => { root.im-wl-toggle(i, self.checked); } }
-                        Text { text: r.ssid; color: r.enabled ? Th.on-surface : Th.on-surface-variant; overflow: elide; font-size: 13px; vertical-alignment: center; horizontal-stretch: 1; }
+                        CheckBox { checked: r.checked; enabled: r.enabled; horizontal-stretch: 0; toggled => { root.im-wl-toggle(i, self.checked); } }
+                        Text { text: r.ssid; horizontal-alignment: left; color: r.enabled ? Th.on-surface : Th.on-surface-variant; overflow: elide; font-size: 13px; vertical-alignment: center; horizontal-stretch: 1; }
                         Text { text: r.status; color: Th.on-surface-variant; overflow: elide; font-size: 12px; vertical-alignment: center; horizontal-alignment: right; width: 45%; }
                     }
                 }
