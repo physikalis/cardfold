@@ -3530,6 +3530,8 @@ fn main() {
     on!(on_st_export_firefox, |i| |a: &mut App| a.fx_export(i.max(0) as usize));
     on!(on_im_choose, | | |a: &mut App| a.im_choose());
     on!(on_im_choice, |i, c| |a: &mut App| a.im_choice(i, c));
+    on!(on_im_wl_toggle, |i, on| |a: &mut App| a.im_wl_toggle(i, on));
+    on!(on_im_wl_all, |on| |a: &mut App| a.im_wl_all(on));
     on!(on_im_run, | | |a: &mut App| a.im_run());
     on!(on_im_cancel, | | |a: &mut App| a.im_cancel());
     on!(on_unlock_choose_keyfile, | | |a: &mut App| a.unlock_choose_keyfile());

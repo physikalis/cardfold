@@ -288,7 +288,34 @@ fn drehbuch(b: &Buehne) {
     let _allz = anlegen("general_card", "Packstation", &[("Kundennummer", "123456789"), ("Barcode Value", "123456789"), ("Barcode Format", "code128")]);
 
     // 9. Diskrete Kacheln einer Kategorie, große Ansicht, Zoom
+    // WLAN-Kategorie: Knopf „WLAN aus Windows übernehmen“ im Kopf, in anderen Kategorien nicht
+    app(|a| { let p = a.vaults[0].v.path.clone(); a.go(Target::Section(p, "_wifi".into())); });
+    b.bild("13f_wlan_kategorie");
+    assert_eq!(fenster().get_fh_wlan(), 0, "WLAN-Kategorie ohne Knopf „Aus Windows übernehmen“");
+    // WLAN-Übernahme mit Musternetzen (nicht die echten Profile des Rechners): Auswahl zum An- und Abhaken
+    app(|a| {
+        let w = a.w(); w.set_im_kind(2); w.set_im_open(true); a.im_vi = 0;
+        let netz = |n: &str, pw: Option<&str>, sec: &str| crate::wlan::Wlan { ssid: n.into(), password: pw.map(Into::into), security: sec.into(), hidden: false };
+        let liste = vec![netz("Musternetz-5G", Some("Test-Kennwort 123"), "wpa2"), netz("Muster-Gast", None, "none"),
+            netz("Muster-Buero", None, "wpa2"), netz("Muster-Cafe", Some("Test-Kennwort 9"), "wpa2"), netz("Muster-Hotel", Some("Test-Kennwort 7"), "wpa2")];
+        a.wl_plan(liste, PathBuf::new());
+    });
+    b.bild("13g_wlan_auswahl");
+    let zeilen = fenster().get_im_wl_rows();
+    assert_eq!(zeilen.row_count(), 5, "WLAN-Auswahl: nicht alle Netze gelistet");
+    app(|a| a.im_wl_all(false));
+    assert!(fenster().get_im_wl_rows().iter().all(|r| !r.checked), "„Alle abwählen“ wirkt nicht");
+    assert!(fenster().get_im_button().contains('0'), "Knopf zählt nach „Alle abwählen“ nicht 0");
+    app(|a| a.im_wl_all(true));
+    let ziel = fenster().get_im_wl_rows().iter().position(|r| r.ssid == "Muster-Cafe").unwrap() as i32;
+    app(|a| a.im_wl_toggle(ziel, false));
+    b.bild("13h_wlan_auswahl_teil");
+    app(|a| a.im_run());
+    let wlan_titel: Vec<String> = app(|a| a.vaults[0].live.iter().filter(|e| e.type_id == "wifi").map(|e| e.title.clone()).collect());
+    assert!(wlan_titel.iter().any(|t| t == "Muster-Hotel") && !wlan_titel.iter().any(|t| t == "Muster-Cafe") && !wlan_titel.iter().any(|t| t == "Muster-Buero"),
+        "WLAN-Übernahme hält sich nicht an die Haken: {wlan_titel:?}");
     app(|a| { let p = a.vaults[0].v.path.clone(); a.go(Target::Section(p, CARDS.into())); });
+    assert_eq!(fenster().get_fh_wlan(), -1, "Knopf „Aus Windows übernehmen“ außerhalb von WLAN");
     b.bild("14_kacheln");
     app(|a| a.tile_clicked(&pass));
     b.bild("15_pass_gross");

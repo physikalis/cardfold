@@ -96,7 +96,7 @@ impl App {
         self.snack(self.tf("screenshotDelete", &[("file", &name)]), Some(SnackAct::TrashFile(p.clone())));
     }
 
-    fn wl_plan(&mut self, list: Vec<wlan::Wlan>, path: PathBuf) {
+    pub(crate) fn wl_plan(&mut self, list: Vec<wlan::Wlan>, path: PathBuf) {
         let vi = self.im_vi;
         let plan = wlan::plan(list, &self.vaults[vi].live);
         let w = self.w();
@@ -218,11 +218,8 @@ impl App {
                 (rows, pl.cards, pl.new_count(), pl.same_count(), pl.differs_count(), 0, parts.join(" "))
             }
             ImPlan::Wlan(pl) => {
-                let rows = pl.rows.iter().filter_map(|r| {
-                    let WMatch::Differs { title, .. } = &r.m else { return None };
-                    Some(ImRow { site: ss(r.w.ssid.clone()), user: ss(title.clone()), when: ss(""), card: ss(""), choice: if r.take { 0 } else { 1 }, open: false })
-                }).collect();
-                (rows, pl.rows.len(), pl.new_count(), pl.same_count(), pl.differs_count(), 0, String::new())
+                w.set_im_wl_rows(model(self.wl_rows(pl)));
+                (vec![], pl.rows.len(), pl.new_count(), pl.same_count(), pl.differs_count(), 0, String::new())
             }
         };
         w.set_im_lines(lines as i32);
@@ -233,6 +230,39 @@ impl App {
         w.set_im_info(ss(info));
         w.set_im_rows(ModelRc::new(VecModel::from(rows)));
         w.set_im_ready(true);
+        self.im_label();
+    }
+
+    /// WLAN-Übernahme: alle gefundenen Netze zum An- und Abhaken.
+    fn wl_rows(&self, pl: &WPlan) -> Vec<WlRow> {
+        pl.rows.iter().map(|r| {
+            let (status, enabled) = match &r.m {
+                WMatch::New => (self.t("importNew"), true),
+                WMatch::Differs { .. } => (self.t("wlStDiffers"), true),
+                WMatch::Same => (self.t("importSame"), false),
+                WMatch::NoKey => (self.t("wlStNoKey"), false),
+            };
+            WlRow { ssid: ss(r.w.ssid.clone()), status: ss(status), checked: enabled && r.take, enabled }
+        }).collect()
+    }
+
+    /// Ein Netz an- oder abhaken.
+    pub(crate) fn im_wl_toggle(&mut self, i: i32, on: bool) {
+        let Some(ImState { plan: ImPlan::Wlan(p), .. }) = self.im.as_mut() else { return };
+        let Some(r) = p.rows.get_mut(i.max(0) as usize) else { return };
+        if !matches!(r.m, WMatch::New | WMatch::Differs { .. }) { return; }
+        r.take = on;
+        let m = self.w().get_im_wl_rows();
+        if let Some(mut row) = m.row_data(i.max(0) as usize) { row.checked = on; m.set_row_data(i.max(0) as usize, row); }
+        self.im_label();
+    }
+
+    /// Alle Netze an- oder abhaken (nur die, die sich übernehmen lassen).
+    pub(crate) fn im_wl_all(&mut self, on: bool) {
+        let Some(ImState { plan: ImPlan::Wlan(p), .. }) = self.im.as_mut() else { return };
+        for r in p.rows.iter_mut() { if matches!(r.m, WMatch::New | WMatch::Differs { .. }) { r.take = on; } }
+        let rows = match self.im.as_ref() { Some(ImState { plan: ImPlan::Wlan(p), .. }) => self.wl_rows(p), _ => return };
+        self.w().set_im_wl_rows(model(rows));
         self.im_label();
     }
 
@@ -249,7 +279,7 @@ impl App {
         let (n, key) = match &st.plan {
             ImPlan::Firefox(p) => (p.new_count() + p.count(|r| matches!(r.m, Match::Differs { .. }) && r.take_browser), "importRun"),
             ImPlan::Ewallet(p) => (p.new_count() + p.count(|r| matches!(r.m, Match::Differs { .. }) && r.take_ewallet), "ewRun"),
-            ImPlan::Wlan(p) => (p.new_count() + p.count(|r| matches!(r.m, WMatch::Differs { .. }) && r.take), "wlRun"),
+            ImPlan::Wlan(p) => (p.count(|r| matches!(r.m, WMatch::New | WMatch::Differs { .. }) && r.take), "wlRun"),
         };
         self.w().set_im_button(ss(self.tf(key, &[("n", &n.to_string())])));
     }

@@ -261,10 +261,14 @@ pub fn fill(e: &mut Entry, w: &Wlan) {
 
 pub fn build_ops(plan: &WPlan, v: &mut Vault, live: &[Entry], folder: &str) -> (Vec<ImportOp>, usize, usize, usize) {
     let mut ops = vec![];
-    let (mut created, mut updated, mut kept) = (0, 0, 0);
+    let (mut created, mut updated) = (0, 0);
+    // Netze ohne Haken bleiben, wie sie sind (zählen als „behalten“).
+    let kept = plan.count(|r| matches!(r.m, WMatch::Differs { .. }) && !r.take);
     for r in &plan.rows {
         match &r.m {
             WMatch::Same | WMatch::NoKey => {}
+            // Ohne Haken: nicht übernehmen
+            WMatch::New | WMatch::Differs { .. } if !r.take => {}
             WMatch::New => {
                 let mut e = v.new_entry("wifi");
                 fill(&mut e, &r.w);
@@ -273,15 +277,11 @@ pub fn build_ops(plan: &WPlan, v: &mut Vault, live: &[Entry], folder: &str) -> (
                 created += 1;
             }
             WMatch::Differs { uuid, .. } => {
+                // Angehakt: Kennwort aus Windows gilt, das bisherige kommt in den Verlauf
                 let Some(mut e) = live.iter().find(|e| &e.uuid == uuid).cloned() else { continue };
-                if r.take {
-                    if let Some(p) = &r.w.password { e.set("Password", p); }
-                    ops.push(ImportOp { entry: e, write: true, snapshot: true, old_passwords: vec![] });
-                    updated += 1;
-                } else {
-                    ops.push(ImportOp { entry: e, write: false, snapshot: false, old_passwords: r.w.password.iter().cloned().collect() });
-                    kept += 1;
-                }
+                if let Some(p) = &r.w.password { e.set("Password", p); }
+                ops.push(ImportOp { entry: e, write: true, snapshot: true, old_passwords: vec![] });
+                updated += 1;
             }
         }
     }
@@ -291,6 +291,25 @@ pub fn build_ops(plan: &WPlan, v: &mut Vault, live: &[Entry], folder: &str) -> (
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn nur_angehakte_netze_werden_uebernommen() {
+        let p = std::env::temp_dir().join(format!("cardfold-wlan-auswahl-{}.kdbx", std::process::id()));
+        let mut v = Vault::create(&p, "pw", "T").unwrap();
+        let netz = |n: &str| Wlan { ssid: n.into(), password: Some("Test-Kennwort 1".into()), security: "wpa2".into(), hidden: false };
+        let offen = Wlan { ssid: "Gast".into(), password: None, security: "none".into(), hidden: false };
+        let ohne = Wlan { ssid: "Firma".into(), password: None, security: "wpa2".into(), hidden: false };
+        let mut plan = plan(vec![netz("Muster-A"), netz("Muster-B"), offen, ohne], &[]);
+        assert_eq!(plan.new_count(), 3);
+        assert_eq!(plan.nokey_count(), 1);
+        plan.rows.iter_mut().find(|r| r.w.ssid == "Muster-B").unwrap().take = false;
+        let (ops, neu, upd, kept) = build_ops(&plan, &mut v, &[], "");
+        let titel: Vec<&str> = ops.iter().map(|o| o.entry.title.as_str()).collect();
+        assert_eq!(titel, ["Muster-A", "Gast"]);
+        assert_eq!((neu, upd, kept), (2, 0, 0));
+        drop(v);
+        let _ = std::fs::remove_file(&p);
+    }
 
     #[test]
     fn qr_hin_und_zurueck() {

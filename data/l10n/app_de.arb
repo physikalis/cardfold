@@ -1360,5 +1360,11 @@
   "chipPhotoJp2": "Das Lichtbild im Chip liegt als JPEG 2000 vor. Dieses Format kann Cardfold noch nicht anzeigen; übernommen werden nur die Personendaten (DG1).",
   "chipPhotoMissing": "Kein Lichtbild gelesen ({detail}); übernommen werden nur die Personendaten (DG1).",
   "cameraDenied": "Ohne Kamera bitte die Felder eintippen oder ein Bild wählen.",
-  "photoAttached": "Foto „{name}“ wird verschlüsselt im Eintrag abgelegt."
+  "photoAttached": "Foto „{name}“ wird verschlüsselt im Eintrag abgelegt.",
+  "wlPick": "Netze auswählen",
+  "wlPickAll": "Alle auswählen",
+  "wlPickNone": "Alle abwählen",
+  "wlStDiffers": "anderes Kennwort in Cardfold – mit Haken gilt das Kennwort aus Windows",
+  "wlStNoKey": "Kennwort nur mit Administratorrechten lesbar",
+  "wlHistoryPick": "Bei angehakten Netzen mit anderem Kennwort kommt das bisherige Kennwort in den Verlauf des Eintrags. Netze ohne Haken bleiben, wie sie sind."
 }

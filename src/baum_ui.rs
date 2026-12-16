@@ -449,6 +449,7 @@ impl App {
         let w = self.w();
         let mut subs: Vec<Tile> = vec![];
         let (mut icon, mut logo, mut img, mut sub, mut fkey) = (String::new(), Image::default(), Image::default(), String::new(), String::new());
+        let mut wlan_vi: i32 = -1;
         let entries_word = |a: &App, n: usize| if n == 1 { a.t("oneEntry") } else { a.tf("nEntries", &[("n", &n.to_string())]) };
         match (self.query.trim().is_empty(), self.target.clone()) {
             (false, _) => { icon = icons::icon("search").into(); sub = entries_word(self, n); }
@@ -467,6 +468,7 @@ impl App {
                         let arch = self.archive_folders(vi).contains(&f.uuid);
                         sub = format!("{} · {}{}", chain.join(" › "), entries_word(self, n), if arch { format!(" · {}", self.t("archive")) } else { String::new() });
                         fkey = format!("F{vi}::{}", f.uuid);
+                        if f.parent.is_empty() && f.name == crate::import_ui::WLAN_FOLDER { wlan_vi = vi as i32; }
                     } else {
                         icon = icons::icon("folder_outlined").into();
                         sub = entries_word(self, n);
@@ -480,6 +482,8 @@ impl App {
                 } else {
                     let cats = self.categories(vi);
                     if let Some(c) = cats.iter().find(|c| c.id == sid) { icon = icons::icon(&c.icon).into(); }
+                    // WLAN-Kategorie: Übernahme aus Windows direkt im Kopf anbieten
+                    if cfg!(windows) && sid == "_wifi" { wlan_vi = vi as i32; }
                     sub = entries_word(self, n);
                 }
             }
@@ -490,6 +494,7 @@ impl App {
         w.set_fh_img(img);
         w.set_fh_sub(ss(sub));
         w.set_fh_key(ss(fkey));
+        w.set_fh_wlan(wlan_vi);
         w.set_subfolders(model(subs));
         w.set_mask_zero(self.st.mask_zero);
     }

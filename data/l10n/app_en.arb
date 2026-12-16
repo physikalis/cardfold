@@ -1171,5 +1171,11 @@
   "chipPhotoJp2": "The photo on the chip is stored as JPEG 2000. Cardfold cannot display this format yet; only the personal data (DG1) is taken over.",
   "chipPhotoMissing": "No photo read ({detail}); only the personal data (DG1) is taken over.",
   "cameraDenied": "Without the camera, please type the fields or choose an image.",
-  "photoAttached": "Photo “{name}” is stored encrypted in the entry."
+  "photoAttached": "Photo “{name}” is stored encrypted in the entry.",
+  "wlPick": "Choose networks",
+  "wlPickAll": "Select all",
+  "wlPickNone": "Deselect all",
+  "wlStDiffers": "different password in Cardfold – checked: the Windows password applies",
+  "wlStNoKey": "password readable only with administrator rights",
+  "wlHistoryPick": "For checked networks with a different password, the previous password goes into the entry's history. Unchecked networks stay as they are."
 }
