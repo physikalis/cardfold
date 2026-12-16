@@ -79,6 +79,12 @@ pub struct Ed {
     /// Aus MRZ bzw. QR-Code übernommene Felder (Marken „aus MRZ“, „aus QR“)
     pub(crate) from_mrz: HashSet<String>,
     pub(crate) from_qr: HashSet<String>,
+    /// Aus dem Pass-Chip übernommene Felder (Marke „Chip“)
+    pub(crate) from_chip: HashSet<String>,
+    /// Offener Übernehmen-Bildschirm (Kamera, Foto oder Chip)
+    pub(crate) uebernahme: Option<crate::einlesen::Uebernahme>,
+    /// Anhänge, die erst beim Speichern in den Tresor kommen (Lichtbild aus dem Chip)
+    pub(crate) pending: Vec<(String, Vec<u8>)>,
     pub(crate) dirty: bool,
     pub(crate) back: bool,
     pub(crate) more: bool,
@@ -541,6 +547,7 @@ fn open_editor(work: Entry, is_new: bool) {
         let land = bank::land(s);
         let bm = t.as_ref().map(|t| bank::bm_neu(&daten, land.as_deref(), &work, t, is_new)).unwrap_or_default();
         let mut ed = Ed { is_new, title: work.title.clone(), work, custom, bank: None, bank_manual: false, bm, from_mrz: HashSet::new(), from_qr: HashSet::new(),
+                          from_chip: HashSet::new(), uebernahme: None, pending: vec![],
                           dirty: false, back: false, more: false, revealed: HashSet::new(), rows: vec![], tpl: vec![], gen_target: None, folder_ids: vec![],
                           type_map: vec![], bild_fuer: None };
         let folders = folder_choices(s, "Ohne Ordner (oberste Ebene)", None);
@@ -716,7 +723,7 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
         let mut header = String::new();
         let mut ef = EField { key: ss(""), label: ss(""), kind: ss(""), value: ss(""), options: smodel(vec![]), idx: 0, secret: false, revealed: false,
                               header: ss(""), error: ss(""), hint: ss(""), custom: false, generator: false,
-                              note: ss(""), warn: false, choose: ss(""), list: 0, badge: ss(""), reset: false };
+                              note: ss(""), warn: false, choose: ss(""), list: 0, badge: ss(""), reset: false, scan: ss("") };
         match r {
             EdRow::Title => { ef.kind = ss("_title"); ef.label = ss(tr(if t.is_payment_card { "cardName" } else { "field_title" })); }
             EdRow::Design => { ef.kind = ss("_design"); header = tr("design"); }
@@ -730,7 +737,7 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
                 }
                 let v = ed.work.get(&f.key).unwrap_or("").to_string();
                 let gefuellt = !v.is_empty();
-                let marke = if ed.from_mrz.contains(&f.key) && gefuellt { "badgeFromMrz" } else if ed.from_qr.contains(&f.key) && gefuellt { "badgeFromQr" } else { ed.bm.marke(&ed.work, &f.key) };
+                let marke = if ed.from_chip.contains(&f.key) && gefuellt { "badgeFromChip" } else if ed.from_mrz.contains(&f.key) && gefuellt { "badgeFromMrz" } else if ed.from_qr.contains(&f.key) && gefuellt { "badgeFromQr" } else { ed.bm.marke(&ed.work, &f.key) };
                 if !marke.is_empty() { ef.badge = ss(tr(marke)); }
                 ef.reset = ed.bm.herkunft.zurueck(&ed.work, &f.key).is_some();
                 ef.key = ss(&f.key);
@@ -792,7 +799,8 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
                 if t.id == "payment_service" && f.key == "Provider" { ef.list = 3; }
                 // Ausweise: „Land/Vorlage“ aus den Ländern mit eigener Vorlage, freie Eingabe bleibt möglich
                 if doks::is_special(&t.id) && f.key == "Issuing State" { ef.list = 2; ef.label = ss(tr("countryTemplate")); }
-                if (t.id == "wifi" && f.key == "SSID") || (t.id == "payment_service" && f.key == "Receive QR") { ef.choose = ss(tr("qrFromImage")); }
+                // QR-Code mit der Kamera scannen oder aus einem Bild (Bildschirmfoto) lesen
+                if (t.id == "wifi" && f.key == "SSID") || (t.id == "payment_service" && f.key == "Receive QR") { ef.choose = ss(tr("qrFromImage")); ef.scan = ss(tr("qrCamera")); }
             }
         }
         ef.header = ss(header);
@@ -824,6 +832,9 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
     w.set_ed_type_index(types.iter().position(|x| x.id == t.id).map_or(-1, |i| i as i32));
     w.set_ed_show_card(t.show_as_card);
     w.set_ed_is_doc(matches!(t.id.as_str(), "identity_card" | "passport" | "visa"));
+    // „Chip lesen“: nur Reisepässe (auch Dienst- und Diplomatenpass) und nur mit NFC im Gerät
+    let doktyp = s.ed.as_ref().and_then(|e| e.work.get("Document Type")).map(String::from);
+    w.set_ed_chip_show(crate::einlesen::chip_moeglich(&t.id, doktyp.as_deref()) && crate::einlesen::nfc_zustand() > 0);
     w.set_ed_title_hint(ss(auto_title(s)));
     let erk = if t.is_payment_card && !erkannt.is_empty() {
         let ed = s.ed.as_ref().unwrap();
@@ -852,7 +863,8 @@ fn ed_preview() {
         if !t.show_as_card { return None; }
         let ed = s.ed.as_ref().unwrap();
         let d = ed_design(s);
-        let bild = sonder::bild(s.vault.as_ref(), &s.data_dir.join("logos"), &d, &ed.work, &t, ed.back, false, false, s.cfg.style(), &[]);
+        // Vorgemerkte Anhänge (Lichtbild aus dem Chip) schon in der Vorschau zeigen
+        let bild = sonder::bild(s.vault.as_ref(), &s.data_dir.join("logos"), &d, &ed.work, &t, ed.back, false, false, s.cfg.style(), &ed.pending);
         let w = s.w();
         let scale = w.window().scale_factor();
         let px = ((w.window().size().width as f32 - 32.0 * scale).min(400.0 * scale)).max(64.0) as f64;
@@ -1098,61 +1110,49 @@ pub fn image_picked(bytes: Vec<u8>, name: String) {
     let Some(key) = with_st(|s| s.ed.as_mut().and_then(|e| e.bild_fuer.take())).flatten() else { return };
     let msg = if key == "MRZ" { mrz_from_image(&bytes, &name) } else { qr_from_image(&key, &bytes, &name) };
     ed_rebuild(true);
-    flash(msg);
+    if !msg.is_empty() { flash(msg); }
 }
 
 fn qr_from_image(key: &str, bytes: &[u8], name: &str) -> String {
     let codes = match sonder::decode_qr_bytes(bytes) { Ok(c) => c, Err(e) => return e };
+    match qr_anwenden(key, codes) {
+        // Bildschirmfotos mit Zugangsdaten nicht liegen lassen.
+        Ok(()) => trf("screenshotDelete", &[("file", name)]),
+        Err(m) => m,
+    }
+}
+
+/// Gelesene QR-Codes (Bild oder Kamera) in das Feld übernehmen; WLAN füllt SSID, Kennwort und Sicherheit.
+/// Fehler: Hinweistext.
+pub(crate) fn qr_anwenden(key: &str, codes: Vec<String>) -> Result<(), String> {
     with_st(|s| {
-        let Some(ed) = s.ed.as_mut() else { return String::new() };
+        let Some(ed) = s.ed.as_mut() else { return Err(String::new()) };
         let vorher = ed.work.values.clone();
         if key == "SSID" {
-            let Some(w) = codes.iter().find_map(|c| sonder::parse_wifi_qr(c)) else { return tr("wlNoQr") };
+            let Some(w) = codes.iter().find_map(|c| sonder::parse_wifi_qr(c)) else { return Err(tr("wlNoQr")) };
             sonder::wifi_fill(&mut ed.work, &w);
             if ed.title.is_empty() { if let Some(win) = s.w.upgrade() { win.set_ed_entry_title(ss(&w.ssid)); } }
         } else {
-            let Some(c) = codes.into_iter().next() else { return tr("qrNone") };
+            let Some(c) = codes.into_iter().next() else { return Err(tr("qrNone")) };
             ed.work.set(key, &c);
         }
         // Marke „aus QR“ an allen Feldern, die der Code gefüllt hat
         let neu: Vec<String> = ed.work.values.iter().filter(|(k, v)| vorher.get(*k) != Some(*v)).map(|(k, _)| k.clone()).collect();
         ed.from_mrz.retain(|k| !neu.contains(k));
+        ed.from_chip.retain(|k| !neu.contains(k));
         ed.from_qr.extend(neu);
         ed.dirty = true;
-        // Bildschirmfotos mit Zugangsdaten nicht liegen lassen.
-        trf("screenshotDelete", &[("file", name)])
-    }).unwrap_or_default()
+        Ok(())
+    }).unwrap_or(Err(String::new()))
 }
 
-fn mrz_from_image(bytes: &[u8], name: &str) -> String {
+/// MRZ aus einem Foto der Datenseite: erkannte Felder auf dem Übernehmen-Bildschirm zeigen (wie nach der Kamera).
+fn mrz_from_image(bytes: &[u8], _name: &str) -> String {
     let Some(bild) = sonder::gray_of(bytes) else { return tr("imageUnreadable") };
     let (b, h) = bild.dimensions();
     let Some(tr_) = mrz_lesen::lies_bild(bild.as_raw(), b, h, b) else { return tr("mrzNotFound") };
-    use chrono::Datelike;
-    let jahr = ablauf::today().year() as u32;
-    let f = &tr_.felder;
-    let staat = |c: &str| c.trim_matches('<').trim().to_string();
-    with_st(|s| {
-        let Some(ed) = s.ed.as_mut() else { return String::new() };
-        let vorher = ed.work.values.clone();
-        let setze = |e: &mut Entry, k: &str, v: &str| { if !v.trim().is_empty() { e.set(k, v.trim()); } };
-        setze(&mut ed.work, "Document Number", &f.nummer);
-        setze(&mut ed.work, "Surname", &f.name);
-        setze(&mut ed.work, "Given Names", &f.vornamen);
-        setze(&mut ed.work, "Issuing State", &staat(&f.ausstellerstaat));
-        setze(&mut ed.work, "Nationality", &staat(&f.staatsangehoerigkeit));
-        setze(&mut ed.work, "MRZ Type", &f.dokumenttyp);
-        if let Some(d) = mrz_lesen::datum_lesbar(&f.geburtsdatum, false, jahr) { ed.work.set("Date of Birth", &d); }
-        if let Some(d) = mrz_lesen::datum_lesbar(&f.ablaufdatum, true, jahr) { ed.work.set("Expiry Date", &d); }
-        ed.work.set("Sex", match f.geschlecht.as_str() { "F" => "W", "M" => "M", _ => "X" });
-        if tr_.format == mrz_lesen::MrzFormat::Td3 { setze(&mut ed.work, "Personal Number", &f.optionale_daten); }
-        let neu: Vec<String> = ed.work.values.iter().filter(|(k, v)| vorher.get(*k) != Some(*v)).map(|(k, _)| k.clone()).collect();
-        let n = neu.len();
-        ed.from_qr.retain(|k| !neu.contains(k));
-        ed.from_mrz.extend(neu);
-        ed.dirty = true;
-        trf("mrzRead", &[("n", &n.to_string()), ("file", name)])
-    }).unwrap_or_default()
+    crate::einlesen::oeffnen(crate::einlesen::Quelle::Mrz, tr_.format, &tr_.zeilen, None, None, String::new());
+    String::new()
 }
 
 fn ed_reveal(i: usize) {
@@ -1346,6 +1346,12 @@ fn ed_save() {
             work.created = fresh.created;
         }
         if let Err(e) = v.upsert(&work) { return Some(Out::Err(trf("saveFailed", &[("error", &e.to_string())]))); }
+        // Vorgemerkte Anhänge (Lichtbild aus dem Chip) verschlüsselt im Eintrag ablegen
+        let pending = std::mem::take(&mut s.ed.as_mut().unwrap().pending);
+        let v = s.vault.as_mut().unwrap();
+        for (n, b) in pending {
+            if let Err(e) = v.add_attachment(&work.uuid, &n, b) { return Some(Out::Err(trf("saveFailed", &[("error", &e.to_string())]))); }
+        }
         let pan = templates::digits(work.get("Card Number").unwrap_or(""));
         let mut learned = None;
         // Gemerkt wird nur, was die Liste nicht schon selbst erkennt (wie am PC).
@@ -1477,6 +1483,10 @@ pub fn connect(w: &AppWindow) {
     w.on_ed_field_reset(|i| ed_field_reset(i as usize));
     w.on_ed_field_choose(|i| ed_choose(i as usize));
     w.on_ed_mrz_photo(ed_mrz_photo);
+    w.on_ed_field_scan(|i| {
+        if let Some(key) = with_st(|s| ed_field_def(s, i.max(0) as usize).map(|f| f.key)).flatten() { crate::einlesen::feld_scannen(key); }
+    });
+    crate::einlesen::connect(w);
     w.on_ed_add_field(ed_add_field);
     w.on_ed_style(ed_style);
     w.on_ed_template(|id| ed_template(&id));

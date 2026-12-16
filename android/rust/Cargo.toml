@@ -31,6 +31,9 @@ rqrr = "0.9"
 minisign-verify = "0.3.2"
 # QR-Code bzw. MRZ aus einem gewählten Bild lesen (Bildschirmfoto, Foto der Datenseite)
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+# Pass-Chip per NFC (src/pass_chip.rs): BAC und Secure Messaging nach ICAO 9303, reines Rust
+des = "0.8"
+sha1 = "0.10"
 
 # Nur auf dem Handy: Android-Anbindung. Auf dem PC baut die Bibliothek ohne sie, damit der
 # Oberflächentest (src/oberflaeche_test.rs) die Handy-Oberfläche im Speicher bedienen kann.

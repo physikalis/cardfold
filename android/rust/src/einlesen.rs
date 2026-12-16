@@ -1,0 +1,447 @@
+//! Einlesen auf dem Handy (Anforderungen 12.9, 14.26–14.29):
+//! - QR-Code mit der Kamera (WLAN-Teilen-QR, Empfangs-QR), ScanActivity im Modus „qr“;
+//! - MRZ mit der Kamera, offline, ScanActivity im Modus „mrz“ (Erkennung `mrz_lesen`, nur mit stimmenden Prüfziffern);
+//! - Pass-Chip per NFC, ScanActivity im Modus „chip“ (Kotlin reicht nur die APDUs durch, BAC/Secure Messaging
+//!   in `pass_chip`), nur bei Reisepässen samt Dienst- und Diplomatenpass;
+//! - Übernehmen-Bildschirm: erkannte Felder mit Marke „aus MRZ“ bzw. „Chip“, der Nutzer wählt und übernimmt.
+
+use crate::*;
+use crate::edit::{ed_rebuild, ed_type};
+use crate::mrz_lesen::{self, MrzFelder, MrzFormat};
+use crate::pass_chip;
+use base64::Engine;
+use std::sync::Mutex;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Quelle { Mrz, Chip }
+
+/// Offener Übernehmen-Bildschirm: Zeilen (Feld, Wert, übernehmen?) und das Lichtbild aus dem Chip.
+pub struct Uebernahme {
+    pub quelle: Quelle,
+    pub zeilen: Vec<(String, String, bool)>,
+    /// JPEG aus DG2; beim Speichern als verschlüsselter Anhang „foto.jpg“ abgelegt (wie das Passbild am PC).
+    pub foto: Option<Vec<u8>>,
+}
+
+/// Name des Anhangs für das Lichtbild aus dem Chip (am PC zeigt die Datenseite Anhänge „foto…“).
+pub const FOTO_ANHANG: &str = "foto.jpg";
+
+// ---- Felder aus der MRZ ------------------------------------------------------------------------
+
+/// Editorfelder aus den MRZ-Feldern: (Schlüssel, Wert). Datum als TT.MM.JJJJ, Geschlecht W/M/X.
+pub fn mrz_werte(f: &MrzFelder, format: MrzFormat, jahr: u32) -> Vec<(&'static str, String)> {
+    let staat = |c: &str| c.trim_matches('<').trim().to_string();
+    let mut v: Vec<(&'static str, String)> = vec![
+        ("Document Number", f.nummer.trim().to_string()),
+        ("Surname", f.name.trim().to_string()),
+        ("Given Names", f.vornamen.trim().to_string()),
+        ("Issuing State", staat(&f.ausstellerstaat)),
+        ("Nationality", staat(&f.staatsangehoerigkeit)),
+        ("MRZ Type", f.dokumenttyp.trim().to_string()),
+    ];
+    if let Some(d) = mrz_lesen::datum_lesbar(&f.geburtsdatum, false, jahr) { v.push(("Date of Birth", d)); }
+    v.push(("Sex", match f.geschlecht.as_str() { "F" => "W", "M" => "M", _ => "X" }.to_string()));
+    if let Some(d) = mrz_lesen::datum_lesbar(&f.ablaufdatum, true, jahr) { v.push(("Expiry Date", d)); }
+    if format == MrzFormat::Td3 { v.push(("Personal Number", f.optionale_daten.trim().to_string())); }
+    v.retain(|(_, w)| !w.is_empty());
+    v
+}
+
+/// Format aus Zeilenzahl, Länge und erstem Zeichen; `None`, wenn die Prüfziffern nicht stimmen.
+pub fn format_von(zeilen: &[String]) -> Option<MrzFormat> {
+    let n = zeilen.first()?.len();
+    if zeilen.iter().any(|z| z.len() != n) { return None; }
+    let visum = zeilen[0].starts_with('V');
+    let f = match (zeilen.len(), n) {
+        (3, 30) => MrzFormat::Td1,
+        (2, 44) => if visum { MrzFormat::MrvA } else { MrzFormat::Td3 },
+        (2, 36) => if visum { MrzFormat::MrvB } else { MrzFormat::Td2 },
+        _ => return None,
+    };
+    let refs: Vec<&str> = zeilen.iter().map(String::as_str).collect();
+    mrz_lesen::pruefe(f, &refs).then_some(f)
+}
+
+fn jahr() -> u32 { use chrono::Datelike; ablauf::today().year() as u32 }
+
+// ---- Übernehmen-Bildschirm ---------------------------------------------------------------------
+
+/// Bildschirm öffnen: nur Felder, die der Kartentyp kennt; `foto_bild` ist das schon dekodierte Lichtbild.
+pub fn oeffnen(quelle: Quelle, format: MrzFormat, zeilen: &[String], foto: Option<Vec<u8>>, foto_bild: Option<Image>, foto_hinweis: String) {
+    let werte = mrz_werte(&mrz_lesen::felder(format, &zeilen.iter().map(String::as_str).collect::<Vec<_>>()), format, jahr());
+    let ok = with_st(|s| {
+        if s.ed.is_none() { return false; }
+        let t = ed_type(s);
+        let ed = s.ed.as_mut().unwrap();
+        let bekannt = |k: &str| t.fields.iter().chain(ed.custom.iter()).any(|f| f.key == k);
+        let zeilen_ue: Vec<(String, String, bool)> = werte.iter().filter(|(k, _)| bekannt(k)).map(|(k, v)| (k.to_string(), v.clone(), true)).collect();
+        ed.uebernahme = Some(Uebernahme { quelle, zeilen: zeilen_ue, foto });
+        let w = s.w();
+        w.set_ue_title(ss(tr(if quelle == Quelle::Chip { "ueTitleChip" } else { "ueTitleMrz" })));
+        w.set_ue_info(ss(match quelle {
+            Quelle::Mrz => trf("ueInfoMrz", &[("format", format.name())]),
+            Quelle::Chip => tr("ueInfoChip"),
+        }));
+        w.set_ue_has_photo(foto_bild.is_some());
+        w.set_ue_photo(foto_bild.unwrap_or_default());
+        w.set_ue_photo_note(ss(foto_hinweis));
+        w.set_ue_mrz(ss(zeilen.join("\n")));
+        w.set_ue_tx_apply(ss(tr("ueApply")));
+        w.set_ue_tx_cancel(ss(tr("cancel")));
+        w.set_ue_tx_hint(ss(tr("ueHint")));
+        true
+    }).unwrap_or(false);
+    if !ok { return; }
+    zeigen();
+    with_st(|s| s.w().set_screen(ss("einlesen")));
+}
+
+/// Zeilen des Bildschirms aus dem Zustand (Bezeichnung, Wert, bisheriger Wert, Marke).
+fn zeigen() {
+    with_st(|s| {
+        let Some(ed) = s.ed.as_ref() else { return };
+        let Some(ue) = ed.uebernahme.as_ref() else { return };
+        let t = ed_type(s);
+        let marke = tr(if ue.quelle == Quelle::Chip { "badgeFromChip" } else { "badgeFromMrz" });
+        let rows: Vec<UeRow> = ue.zeilen.iter().map(|(k, v, an)| {
+            let f = t.fields.iter().chain(ed.custom.iter()).find(|f| f.key == *k);
+            let label = f.map(field_label).unwrap_or_else(|| k.clone());
+            let anzeige = |w: &str| match f { Some(f) if f.kind == "select" => option_label(f, w), _ => w.to_string() };
+            let alt = ed.work.get(k).unwrap_or("").trim().to_string();
+            let old = if alt.is_empty() { String::new() } else if alt == *v { tr("ueSame") } else { trf("ueOld", &[("value", &anzeige(&alt))]) };
+            UeRow { key: ss(k), label: ss(label), value: ss(anzeige(v)), old: ss(old), badge: ss(&marke), on: *an }
+        }).collect();
+        s.w().set_ue_rows(slint::ModelRc::new(VecModel::from(rows)));
+    });
+}
+
+fn ue_toggle(i: usize) {
+    with_st(|s| {
+        if let Some(z) = s.ed.as_mut().and_then(|e| e.uebernahme.as_mut()).and_then(|u| u.zeilen.get_mut(i)) { z.2 = !z.2; }
+    });
+    zeigen();
+}
+
+/// Gewählte Felder in den Editor schreiben, Marken setzen, Lichtbild vormerken.
+pub fn ue_apply() {
+    let msg = with_st(|s| {
+        let ed = s.ed.as_mut()?;
+        let ue = ed.uebernahme.take()?;
+        let mut n = 0;
+        for (k, v, an) in &ue.zeilen {
+            if !*an { continue; }
+            ed.work.set(k, v);
+            ed.from_qr.remove(k);
+            match ue.quelle {
+                Quelle::Mrz => { ed.from_chip.remove(k); ed.from_mrz.insert(k.clone()); }
+                Quelle::Chip => { ed.from_mrz.remove(k); ed.from_chip.insert(k.clone()); }
+            }
+            n += 1;
+        }
+        if let Some(f) = ue.foto {
+            ed.pending.retain(|(name, _)| name != FOTO_ANHANG);
+            ed.pending.push((FOTO_ANHANG.to_string(), f));
+        }
+        ed.dirty = true;
+        s.w().set_screen(ss("editor"));
+        Some(trf(if ue.quelle == Quelle::Chip { "chipTaken" } else { "mrzTaken" }, &[("n", &n.to_string())]))
+    }).flatten();
+    ed_rebuild(true);
+    if let Some(m) = msg { flash(m); }
+}
+
+pub fn ue_cancel() {
+    with_st(|s| {
+        if let Some(ed) = s.ed.as_mut() { ed.uebernahme = None; }
+        s.w().set_screen(ss("editor"));
+    });
+}
+
+// ---- Kamera und Chip starten -------------------------------------------------------------------
+
+/// ScanActivity starten: Modus „qr“, „mrz“ oder „chip“, Hinweistexte, Zusatz (QR: Präfix, Chip: Zugangsdaten).
+fn scan_start(modus: &str, hinweis: &str, hinweis2: &str, extra: &str) -> bool {
+    // Fehlertext, falls Kamera bzw. NFC fehlt oder die Kamera nicht erlaubt wird
+    let fehler = tr(if modus == "chip" { "nfcMissing" } else { "cameraDenied" });
+    with_activity(|env, act| {
+        let a = [env.new_string(modus)?, env.new_string(hinweis)?, env.new_string(hinweis2)?, env.new_string(extra)?, env.new_string(&fehler)?];
+        env.call_method(act, "scanStart", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+            &[JValue::Object(&a[0]), JValue::Object(&a[1]), JValue::Object(&a[2]), JValue::Object(&a[3]), JValue::Object(&a[4])])?;
+        Ok(())
+    }).is_some()
+}
+
+thread_local! {
+    /// Nur für den Oberflächentest am PC: NFC vorhanden (true) bzw. Modus des zuletzt gestarteten Scans.
+    pub static NFC_TEST: std::cell::Cell<Option<i32>> = const { std::cell::Cell::new(None) };
+    pub static LETZTER_SCAN: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+}
+
+/// NFC: 0 = keins, 1 = vorhanden, aber ausgeschaltet, 2 = eingeschaltet.
+pub fn nfc_zustand() -> i32 {
+    if let Some(v) = NFC_TEST.with(|c| c.get()) { return v; }
+    with_activity(|env, act| env.call_method(act, "nfcState", "()I", &[])?.i()).unwrap_or(0)
+}
+
+/// „Chip lesen“ nur bei Reisepässen (auch Dienst- und Diplomatenpass), nicht bei vorläufigen und Kinderreisepässen
+/// (in Deutschland ohne Chip) und nie bei Personalausweis bzw. eAT.
+pub fn chip_moeglich(type_id: &str, dokumenttyp: Option<&str>) -> bool {
+    match (type_id, dokumenttyp.unwrap_or("")) {
+        ("passport", "" | "passport" | "service_passport" | "diplomatic_passport") => true,
+        ("identity_card", "passport") => true,
+        _ => false,
+    }
+}
+
+fn gestartet(modus: &str, ok: bool) {
+    LETZTER_SCAN.with(|l| *l.borrow_mut() = modus.to_string());
+    if !ok { flash(tr("cameraUnavailable")); }
+}
+
+pub fn mrz_kamera() {
+    with_st(|s| { if let Some(ed) = s.ed.as_mut() { ed.bild_fuer = None; } });
+    let ok = scan_start("mrz", &tr("scanHintMrz"), &tr("scanHintMrz2"), "");
+    gestartet("mrz", ok);
+}
+
+/// QR-Code eines Felds (WLAN: nur „WIFI:“-Codes) mit der Kamera lesen.
+pub fn feld_scannen(key: String) {
+    let praefix = if key == "SSID" { "WIFI:" } else { "" };
+    with_st(|s| { if let Some(ed) = s.ed.as_mut() { ed.bild_fuer = Some(key.clone()); } });
+    let ok = scan_start("qr", &tr("scanHintQr"), "", praefix);
+    gestartet("qr", ok);
+}
+
+/// Zugangsdaten aus dem Editor (Passnummer, Geburtsdatum, Ablaufdatum) als „Nummer|JJMMTT|JJMMTT“.
+pub fn chip_zugang(work: &vault::Entry) -> Option<String> {
+    let nummer: String = work.get("Document Number")?.trim().to_uppercase().chars().filter(|c| c.is_ascii_alphanumeric()).collect();
+    let geburt = pass_chip::jjmmtt(work.get("Date of Birth")?)?;
+    let ablauf = pass_chip::jjmmtt(work.get("Expiry Date")?)?;
+    (!nummer.is_empty()).then(|| format!("{nummer}|{geburt}|{ablauf}"))
+}
+
+pub fn chip_lesen() {
+    match nfc_zustand() {
+        0 => { flash(tr("nfcMissing")); return; }
+        1 => { flash(tr("nfcOff")); return; }
+        _ => {}
+    }
+    let Some(zugang) = with_st(|s| s.ed.as_ref().and_then(|e| chip_zugang(&e.work))).flatten() else { flash(tr("chipNeedsMrz")); return };
+    let ok = scan_start("chip", &tr("chipHint"), &tr("chipReading"), &zugang);
+    gestartet("chip", ok);
+}
+
+// ---- Ergebnisse --------------------------------------------------------------------------------
+
+/// Ergebnis der ScanActivity (über MainActivity.nativeCameraResult).
+pub fn kamera_ergebnis(modus: &str, text: Option<String>, fehler: Option<String>) {
+    if let Some(f) = fehler.filter(|f| !f.is_empty()) { flash(f); return; }
+    let Some(text) = text.filter(|t| !t.is_empty()) else {
+        with_st(|s| { if let Some(ed) = s.ed.as_mut() { ed.bild_fuer = None; } });
+        return;
+    };
+    match modus {
+        "qr" => {
+            let Some(key) = with_st(|s| s.ed.as_mut().and_then(|e| e.bild_fuer.take())).flatten() else { return };
+            let msg = match edit::qr_anwenden(&key, vec![text]) { Ok(()) => tr("qrScanned"), Err(m) => m };
+            ed_rebuild(true);
+            flash(msg);
+        }
+        "mrz" => mrz_text(&text),
+        "chip" => chip_json(&text),
+        _ => {}
+    }
+}
+
+/// MRZ-Zeilen aus der Kamera (durch Zeilenumbruch getrennt); Prüfziffern werden hier nochmals geprüft.
+pub fn mrz_text(text: &str) {
+    let zeilen: Vec<String> = text.lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect();
+    match format_von(&zeilen) {
+        Some(f) => oeffnen(Quelle::Mrz, f, &zeilen, None, None, String::new()),
+        None => flash(tr("mrzNotFound")),
+    }
+}
+
+/// Ergebnis des Chips als JSON (siehe `chip_ergebnis_json`).
+pub fn chip_json(text: &str) {
+    let Ok(j) = serde_json::from_str::<serde_json::Value>(text) else { flash(tr("chipErrData")); return };
+    if let Some(k) = j.get("error").and_then(|e| e.as_str()) {
+        let detail = j.get("detail").and_then(|d| d.as_str()).unwrap_or("");
+        log::warn!("Chip: {k} {detail}");
+        flash(tr(k));
+        return;
+    }
+    let zeilen: Vec<String> = j.get("mrz").and_then(|m| m.as_array()).map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default();
+    let Some(format) = format_von(&zeilen) else { flash(tr("chipErrData")); return };
+    let foto = j.get("foto").and_then(|f| f.as_str()).and_then(|b| base64::engine::general_purpose::STANDARD.decode(b).ok()).filter(|b| !b.is_empty());
+    let art = j.get("art").and_then(|a| a.as_str()).unwrap_or("");
+    let (foto, bild, hinweis) = match (foto, art) {
+        (Some(b), "jpeg") => match image::load_from_memory(&b) {
+            Ok(i) => {
+                let rgba = i.to_rgba8();
+                let buf = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(rgba.as_raw(), rgba.width(), rgba.height());
+                (Some(b), Some(Image::from_rgba8(buf)), tr("chipPhotoSaved"))
+            }
+            Err(_) => (None, None, tr("chipPhotoBroken")),
+        },
+        (Some(_), "jp2") => (None, None, tr("chipPhotoJp2")),
+        _ => (None, None, trf("chipPhotoMissing", &[("detail", j.get("fotoFehler").and_then(|d| d.as_str()).unwrap_or(""))])),
+    };
+    oeffnen(Quelle::Chip, format, &zeilen, foto, bild, hinweis);
+}
+
+/// Ergebnis von `pass_chip::lies_pass` als JSON für den Weg über Kotlin zurück in die Oberfläche.
+pub fn chip_ergebnis_json(r: Result<pass_chip::ChipDaten, pass_chip::ChipFehler>) -> String {
+    match r {
+        Ok(d) => {
+            let (foto, art) = match &d.foto {
+                Some(f) => (base64::engine::general_purpose::STANDARD.encode(&f.daten), if f.art == pass_chip::BildArt::Jpeg { "jpeg" } else { "jp2" }),
+                None => (String::new(), ""),
+            };
+            serde_json::json!({"mrz": d.mrz, "foto": foto, "art": art, "fotoFehler": d.foto_fehler.unwrap_or_default()}).to_string()
+        }
+        Err(e) => serde_json::json!({"error": e.schluessel(), "detail": e.to_string()}).to_string(),
+    }
+}
+
+// ---- JNI ---------------------------------------------------------------------------------------
+
+/// IsoDep des Android-NFC-Stapels als Kartenleser: jede APDU über `IsoDep.transceive(byte[])`.
+struct IsoDepLeser<'a, 'l> { env: &'a mut JNIEnv<'l>, tag: &'a JObject<'l> }
+
+impl pass_chip::Kartenleser for IsoDepLeser<'_, '_> {
+    fn uebertragen(&mut self, apdu: &[u8]) -> Result<Vec<u8>, String> {
+        let arr = self.env.byte_array_from_slice(apdu).map_err(|e| e.to_string())?;
+        let r = self.env.call_method(self.tag, "transceive", "([B)[B", &[JValue::Object(&arr)]);
+        let _ = self.env.delete_local_ref(arr);
+        if self.env.exception_check().unwrap_or(false) {
+            let _ = self.env.exception_clear();
+            return Err("transceive".into());
+        }
+        let obj = r.and_then(|v| v.l()).map_err(|e| e.to_string())?;
+        if obj.is_null() { return Err("leere Antwort".into()); }
+        let arr = JByteArray::from(obj);
+        let out = self.env.convert_byte_array(&arr).map_err(|e| e.to_string());
+        let _ = self.env.delete_local_ref(arr);
+        out
+    }
+}
+
+/// Chip lesen (läuft im NFC-Faden der ScanActivity): `zugang` = „Nummer|JJMMTT|JJMMTT“; Antwort JSON.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_de_physikalis_cardfold_rs_Native_readChip<'l>(mut env: JNIEnv<'l>, _c: JClass<'l>, tag: JObject<'l>, zugang: JString<'l>) -> jstring {
+    let z = jstr(&mut env, &zugang).unwrap_or_default();
+    let teile: Vec<&str> = z.split('|').collect();
+    let out = if teile.len() != 3 {
+        chip_ergebnis_json(Err(pass_chip::ChipFehler::Zugang))
+    } else {
+        let t0 = Instant::now();
+        let mut leser = IsoDepLeser { env: &mut env, tag: &tag };
+        let r = pass_chip::lies_pass(&mut leser, teile[0], teile[1], teile[2]);
+        log::info!("Chip gelesen in {} ms: {}", t0.elapsed().as_millis(), match &r { Ok(d) => format!("DG1 {} Zeilen, Foto {:?}", d.mrz.len(), d.foto.as_ref().map(|f| (f.art, f.daten.len()))), Err(e) => e.to_string() });
+        chip_ergebnis_json(r)
+    };
+    env.new_string(out).map(|s| s.into_raw()).unwrap_or(std::ptr::null_mut())
+}
+
+static MRZ_LESER: Mutex<Option<mrz_lesen::MrzLeser>> = Mutex::new(None);
+
+/// Ein Kamerabild der MRZ-Folge auswerten (Kern von `Native.readMrz`): Zeilen, sobald die Folge sicher ist.
+pub fn mrz_kamerabild(y: &[u8], w: u32, h: u32, stride: u32) -> Option<String> {
+    let mut l = MRZ_LESER.lock().ok()?;
+    l.get_or_insert_with(mrz_lesen::MrzLeser::new).bild(y, w, h, stride).map(|t| t.zeilen.join("\n"))
+}
+
+pub fn mrz_folge_neu() {
+    if let Ok(mut l) = MRZ_LESER.lock() { *l = Some(mrz_lesen::MrzLeser::new()); }
+}
+
+/// MRZ-Kamerafolge neu beginnen (beim Öffnen der ScanActivity).
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_de_physikalis_cardfold_rs_Native_resetMrz<'l>(_env: JNIEnv<'l>, _c: JClass<'l>) { mrz_folge_neu(); }
+
+/// Ein Kamerabild (Y-Ebene): MRZ-Zeilen (durch „\n“ getrennt), sobald mehrere Bilder übereinstimmen und alle
+/// Prüfziffern stimmen; sonst null.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_de_physikalis_cardfold_rs_Native_readMrz<'l>(env: JNIEnv<'l>, _c: JClass<'l>, y: JByteArray<'l>, w: jint, h: jint, stride: jint) -> jstring {
+    let Ok(bytes) = env.convert_byte_array(&y) else { return std::ptr::null_mut() };
+    match mrz_kamerabild(&bytes, w as u32, h as u32, stride as u32) {
+        Some(t) => env.new_string(t).map(|s| s.into_raw()).unwrap_or(std::ptr::null_mut()),
+        None => std::ptr::null_mut(),
+    }
+}
+
+/// Ergebnis der ScanActivity in den Modi „qr“, „mrz“ und „chip“.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeCameraResult<'l>(mut env: JNIEnv<'l>, _this: JObject<'l>, modus: JString<'l>, text: JString<'l>, error: JString<'l>) {
+    let (m, t, e) = (jstr(&mut env, &modus).unwrap_or_default(), jstr(&mut env, &text), jstr(&mut env, &error));
+    let _ = slint::invoke_from_event_loop(move || kamera_ergebnis(&m, t, e));
+}
+
+pub fn connect(w: &AppWindow) {
+    w.on_ed_mrz_camera(mrz_kamera);
+    w.on_ed_chip(chip_lesen);
+    w.on_ue_toggle(|i| ue_toggle(i.max(0) as usize));
+    w.on_ue_apply(ue_apply);
+    w.on_ue_cancel(ue_cancel);
+    w.set_tx_mrz_camera(ss(tr("mrzCamera")));
+    w.set_tx_mrz_photo(ss(tr("mrzFromPhoto")));
+    w.set_tx_chip(ss(tr("chipRead")));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Kamerafolge wie auf dem Handy: Y-Ebene 1280 × 720 mit Zeilenabstand 1344 (Polster je Zeile wie bei
+    /// vielen Kamera-HALs), synthetische Datenseite mit den BSI-Musterdaten (ERIKA MUSTERMANN, auch Poster für die virtuelle Kamera) leicht versetzt und verrauscht.
+    #[test]
+    fn mrz_kamerafolge_y_ebene() {
+        let pfad = concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/mrz/Poster Reisepass Muster (synthetisch).png");
+        let foto = image::open(pfad).expect("Musterfoto").to_luma8();
+        let foto = image::imageops::resize(&foto, 1000, 1000 * foto.height() / foto.width(), image::imageops::FilterType::Triangle);
+        let (w, h, stride) = (1280u32, 720u32, 1344u32);
+        mrz_folge_neu();
+        let mut ergebnis = None;
+        for bild in 0..6u32 {
+            let mut y = vec![90u8; (stride * h) as usize];
+            let (dx, dy) = (130 + bild * 3, 20 + bild * 2);
+            for (x, yy, p) in foto.enumerate_pixels() {
+                let (tx, ty) = (x + dx, yy + dy);
+                if tx < w && ty < h {
+                    let rausch = ((x * 7 + yy * 13 + bild * 31) % 9) as i32 - 4;
+                    y[(ty * stride + tx) as usize] = (p.0[0] as i32 + rausch).clamp(0, 255) as u8;
+                }
+            }
+            if let Some(t) = mrz_kamerabild(&y, w, h, stride) { ergebnis = Some((bild, t)); break; }
+        }
+        let (bild, text) = ergebnis.expect("MRZ in der Kamerafolge nicht erkannt");
+        assert!(bild >= 1, "Folge meldet schon nach einem Bild");
+        assert_eq!(text, "P<D<<MUSTERMANN<<ERIKA<<<<<<<<<<<<<<<<<<<<<<\nC01X00T478D<<6408125F2702283<<<<<<<<<<<<<<<4");
+        let zeilen: Vec<String> = text.lines().map(String::from).collect();
+        assert_eq!(format_von(&zeilen), Some(MrzFormat::Td3));
+    }
+
+    #[test]
+    fn chip_nur_bei_reisepaessen() {
+        assert!(chip_moeglich("passport", Some("passport")));
+        assert!(chip_moeglich("passport", Some("service_passport")));
+        assert!(chip_moeglich("passport", Some("diplomatic_passport")));
+        assert!(chip_moeglich("passport", None));
+        assert!(!chip_moeglich("passport", Some("child_passport")));
+        assert!(!chip_moeglich("identity_card", Some("id_card")));
+        assert!(!chip_moeglich("identity_card", Some("residence_permit")));
+        assert!(chip_moeglich("identity_card", Some("passport")));
+        assert!(!chip_moeglich("visa", None));
+    }
+
+    #[test]
+    fn chip_json_hin_und_zurueck() {
+        let j = chip_ergebnis_json(Err(pass_chip::ChipFehler::Zugang));
+        assert!(j.contains("chipErrAccess"));
+        let d = pass_chip::ChipDaten { mrz: vec!["A".into()], foto: Some(pass_chip::Gesichtsbild { art: pass_chip::BildArt::Jpeg2000, daten: vec![1, 2] }), foto_fehler: None };
+        let v: serde_json::Value = serde_json::from_str(&chip_ergebnis_json(Ok(d))).unwrap();
+        assert_eq!(v["art"], "jp2");
+        assert_eq!(v["foto"], "AQI=");
+    }
+}

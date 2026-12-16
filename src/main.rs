@@ -12,6 +12,9 @@ mod card;
 mod datenort;
 mod design;
 mod mrz_lesen;
+// Pass-Chip (BAC, Secure Messaging, DG1/DG2): am PC nur getestet, gelesen wird auf dem Handy per NFC
+#[allow(dead_code)]
+mod pass_chip;
 mod mrz_ui;
 mod share;
 mod doks;

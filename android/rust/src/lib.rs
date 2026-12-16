@@ -18,6 +18,7 @@
 #[path = "../../../src/bankdaten.rs"] #[allow(dead_code)] mod bankdaten;
 #[path = "../../../src/vorbelegung.rs"] #[allow(dead_code)] mod vorbelegung;
 #[path = "../../../src/mrz_lesen.rs"] #[allow(dead_code)] mod mrz_lesen;
+#[path = "../../../src/pass_chip.rs"] #[allow(dead_code)] mod pass_chip;
 mod datenort;
 mod ablauf;
 mod sonder;
@@ -26,6 +27,7 @@ mod sync_android;
 mod pwgen;
 mod edit;
 mod autofill;
+mod einlesen;
 #[cfg(test)]
 mod oberflaeche_test;
 
@@ -1355,6 +1357,7 @@ fn back() -> bool {
     match w.get_screen().as_str() {
         "detail" => { with_st(|s| s.close_detail()); true }
         "editor" => { edit::ed_cancel(); true }
+        "einlesen" => { einlesen::ue_cancel(); true }
         "list" => {
             // Geöffneter Ordner: eine Ebene höher; Kategorie oder Suche: zurück zu „Alle Einträge“.
             if folder_up() { return true; }
