@@ -28,6 +28,8 @@ mod pwgen;
 mod edit;
 mod autofill;
 mod einlesen;
+// Konto-Karte mit GiroCode, Visa-Tabelle, Foto der Datenseite, Feldnummern (auch vom Leser eingebunden)
+mod gemeinsam;
 #[cfg(test)]
 mod oberflaeche_test;
 
@@ -282,6 +284,8 @@ struct DRow {
     warn: String,
     /// Kopierwert bzw. Ziel (Adresse, Kennung des Eintrags)
     copy: String,
+    /// Feldschlüssel (Verknüpfung zur Konto-Karte steht hinter der IBAN)
+    key: String,
 }
 
 /// Geöffneter Eintrag der Detailansicht. Die unmaskierte Karte gibt es nur hier, nie in der Liste.
@@ -298,6 +302,8 @@ struct Detail {
     mrz: Vec<String>,
     qr: Option<(String, String)>,
     app_url: Option<String>,
+    /// Reisepass: Kennungen der Visa in der Tabelle (Reihenfolge der Zeilen)
+    visas: Vec<String>,
 }
 
 struct St {
@@ -446,6 +452,9 @@ fn trf(k: &str, a: &[(&str, &str)]) -> String { i18n::trf(k, 0, a) }
 fn t_or(k: &str, fallback: &str) -> String { if i18n::has(k) { tr(k) } else { fallback.to_string() } }
 fn type_name(t: &types::CardType) -> String { edit::type_name(t) }
 
+/// Kartentyp eines Eintrags; die Konto-Karte erscheint als Karte mit GiroCode (wie am PC).
+pub(crate) fn typ(v: &vault::Vault, id: &str) -> types::CardType { gemeinsam::als_karte(v, v.type_by_id(id)) }
+
 impl St {
     fn w(&self) -> AppWindow { self.w.upgrade().expect("Fenster") }
 
@@ -468,6 +477,11 @@ impl St {
         w.set_zoom_img(Image::default());
         w.set_qr_open(false);
         w.set_qr_img(Image::default());
+        w.set_d_visas(Rc::new(VecModel::<VisaRow>::default()).into());
+        w.set_d_page_photo(Image::default());
+        w.set_d_page_photo_label(ss(""));
+        w.set_photo_open(false);
+        w.set_photo_img(Image::default());
         if w.get_screen() == "detail" { w.set_screen(ss("list")); }
     }
 
@@ -769,7 +783,7 @@ fn opened(r: Result<vault::Vault, vault::VaultError>, pw: String, unlock_ms: u12
             }
         }
         for e in &live {
-            let t = v.type_by_id(&e.type_id);
+            let t = typ(&v, &e.type_id);
             let is_card = t.show_as_card || e.design.is_some();
             let st = ablauf::status(&s.cfg, &t, e, &archive);
             // Diskret: Karten ohne Nummer, nur Name und Miniatur; Zugänge mit Benutzername.
@@ -793,7 +807,7 @@ fn opened(r: Result<vault::Vault, vault::VaultError>, pw: String, unlock_ms: u12
             }
             s.rows.push(row);
         }
-        let types = |id: &str| v.type_by_id(id);
+        let types = |id: &str| typ(&v, id);
         let due = ablauf::faellig_json(&s.cfg, &live, &types, &archive);
         s.vault = Some(v);
         s.password = pw;
@@ -965,10 +979,12 @@ fn open_uuid_ex(uuid: &str, show: bool) {
         let archive = s.archive();
         let (live, _) = s.vault.as_mut()?.entries();
         let Some(e) = live.iter().find(|e| e.uuid == uuid).cloned() else { s.close_detail(); return None };
-        let t = s.vault.as_ref()?.type_by_id(&e.type_id);
+        let t = typ(s.vault.as_ref()?, &e.type_id);
         let is_card = t.show_as_card || e.design.is_some();
         let st = ablauf::status(&s.cfg, &t, &e, &archive);
         let fields = sonder::all_fields(&e, &t);
+        // Ausweise, Pässe, Visa: Nummern wie auf dem Dokument („1. Name“, „4a Ausstellungsdatum“), aus dessen Vorlage
+        let nummern = gemeinsam::feldnummern(&t, &e);
         let mut rows: Vec<DRow> = vec![];
         let mut notes = String::new();
         for g in types::group_order(&fields) {
@@ -977,10 +993,10 @@ fn open_uuid_ex(uuid: &str, show: bool) {
                 let Some(raw) = e.get(&f.key).filter(|v| !v.trim().is_empty()) else { continue };
                 // Notizen stehen in einem eigenen Block unter den Details.
                 if f.key == "Notes" { notes = raw.to_string(); continue; }
-                let label = field_label(f);
+                let label = gemeinsam::nummeriert(&nummern, &f.key, &field_label(f));
                 let display = match f.kind.as_str() {
                     "pan" => card::format_pan(raw),
-                    "select" => option_label(f, raw),
+                    "select" | "select_free" => option_label(f, raw),
                     "boolean" => if raw == "true" { tr("yes") } else { tr("no") },
                     // Ältere Einträge: Datum einheitlich TT.MM.JJJJ zeigen (gespeichert bleibt, was da steht).
                     "date" => ablauf::normalize_date(raw, &f.key).unwrap_or_else(|| raw.to_string()),
@@ -996,24 +1012,45 @@ fn open_uuid_ex(uuid: &str, show: bool) {
                     if let Some(x) = live.iter().find(|x| x.uuid != e.uuid && x.title.trim().eq_ignore_ascii_case(raw.trim())) { kind = "entry".into(); copy = x.uuid.clone(); }
                 }
                 rows.push(DRow { header: if first { group_label(&g).to_uppercase() } else { String::new() }, label, value: display, secret: f.protected,
-                                 kind, warn: ablauf::field_warn(&t, &e, &f.key, raw, st), copy });
+                                 kind, warn: ablauf::field_warn(&t, &e, &f.key, raw, st), copy, key: f.key.clone() });
                 first = false;
             }
         }
-        // Reisepass: eingetragene Visa (eigene Einträge vom Typ „Visum“ mit derselben Passnummer).
-        if t.id == "passport" || e.get("Document Type") == Some("passport") {
-            let no = e.get("Document Number").unwrap_or("").replace(' ', "");
-            let mut first = true;
-            for x in live.iter().filter(|x| x.type_id == "visa" && !no.is_empty() && x.get("Passport Number").map(|p| p.replace(' ', "")) == Some(no.clone())) {
-                let land = x.get("Issuing State").unwrap_or("").to_string();
-                let label = if land.is_empty() { tr("type_visa") } else { format!("{} {land}", tr("type_visa")) };
-                let value = [x.get("Visa Type").unwrap_or("").to_string(), x.get("Expiry Date").map(|d| trf("visaUntil", &[("date", d)])).unwrap_or_default()]
-                    .into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" · ");
-                let xt = s.vault.as_ref().unwrap().type_by_id(&x.type_id);
-                rows.push(DRow { header: if first { tr("passportVisas").to_uppercase() } else { String::new() }, label, value, secret: false, kind: "entry".into(),
-                                 warn: ablauf::badge(x, ablauf::status(&s.cfg, &xt, x, &archive)), copy: x.uuid.clone() });
-                first = false;
-            }
+        // Bankkarte ↔ Konto-Karte mit GiroCode (gleiche IBAN): Verknüpfung als Zeile direkt hinter der IBAN (13.2).
+        let v = s.vault.as_ref()?;
+        let links = gemeinsam::giro_links(&live, &e, &t, &|id| typ(v, id).is_payment_card);
+        let can_giro = gemeinsam::kann_giro(&t, &e, links.len());
+        let at = rows.iter().position(|r| r.key == "IBAN").map(|i| i + 1).unwrap_or(rows.len());
+        for (k, (label, x)) in links.iter().enumerate() {
+            let header = if k == 0 && rows.is_empty() { group_label("account_secrets").to_uppercase() } else { String::new() };
+            let title = if x.title.trim().is_empty() { type_name(&typ(v, &x.type_id)) } else { x.title.clone() };
+            rows.insert(at + k, DRow { header, label: tr(label), value: title, kind: "entry".into(), copy: x.uuid.clone(), key: format!("giro:{}", x.uuid), ..Default::default() });
+        }
+        // Reisepass: eingetragene Visa als Tabelle (14.6), auf dem Handy je Visum eine Zeile untereinander.
+        let pass = gemeinsam::ist_pass(&t, &e);
+        let visa = if pass { gemeinsam::visa_zeilen(&live, e.get("Document Number").unwrap_or(""), 0) } else { vec![] };
+        let visa_rows: Vec<VisaRow> = visa.iter().map(|(z, x)| {
+            let warn = if z.abgelaufen { String::new() } else { ablauf::badge(x, ablauf::status(&s.cfg, &typ(v, &x.type_id), x, &archive)) };
+            visa_row(z, warn)
+        }).collect();
+        let visa_ids: Vec<String> = visa.iter().map(|(z, _)| z.uuid.clone()).collect();
+        // Gespeichertes Foto der Datenseite (Visum: der Visumseite), 14.17; dekodiert wird im Hintergrund.
+        let foto = gemeinsam::seitenfoto_label(&t).and_then(|l| gemeinsam::seitenfoto(&e).and_then(|n| v.attachment(&e.uuid, &n)).map(|b| (tr(l), b)));
+        w.set_d_visa_show(pass);
+        w.set_d_visas(Rc::new(VecModel::from(visa_rows)).into());
+        w.set_d_can_giro(can_giro);
+        match &foto {
+            Some((l, _)) => w.set_d_page_photo_label(ss(l.to_uppercase())),
+            None => { w.set_d_page_photo_label(ss("")); w.set_d_page_photo(Image::default()); }
+        }
+        if let Some((_, bytes)) = foto {
+            let u = uuid.to_string();
+            std::thread::spawn(move || {
+                let Some(buf) = foto_puffer(&bytes, 1600) else { return };
+                let _ = slint::invoke_from_event_loop(move || {
+                    with_st(|s| { if s.detail.as_ref().is_some_and(|d| d.uuid == u) { s.w().set_d_page_photo(Image::from_rgba8(buf)); } });
+                });
+            });
         }
         let mrz = sonder::mrz_of(&e, &t);
         let keep = s.detail.as_ref().filter(|d| d.uuid == uuid);
@@ -1030,7 +1067,7 @@ fn open_uuid_ex(uuid: &str, show: bool) {
         });
         let portraits = svg.as_ref().map(|(f, b)| (f.portrait, b.portrait)).unwrap_or_default();
         let jobs = svg.as_ref().map(|(f, b)| (f.svg.clone(), f.portrait, b.svg.clone(), b.portrait));
-        s.detail = Some(Detail { uuid: uuid.to_string(), front: Image::default(), back: Image::default(), back_shown, rows, revealed, svg, mrz: mrz.clone(), qr: qr.clone(), app_url: app_url.clone() });
+        s.detail = Some(Detail { uuid: uuid.to_string(), front: Image::default(), back: Image::default(), back_shown, rows, revealed, svg, mrz: mrz.clone(), qr: qr.clone(), app_url: app_url.clone(), visas: visa_ids });
         w.set_d_title(ss(if e.title.is_empty() { tr("untitled") } else { e.title.clone() }));
         w.set_d_sub(ss(if is_card { String::new() } else { e.get("UserName").unwrap_or("").to_string() }));
         let path = folder_path(&s.folders, &e.folder);
@@ -1198,6 +1235,99 @@ fn d_mrz_copy() {
     if let Some(m) = with_st(|s| s.detail.as_ref().map(|d| d.mrz.join("\n"))).flatten().filter(|m| !m.is_empty()) { copy_value("MRZ", &m); }
 }
 
+/// Zeile der Visa-Tabelle für das Handy: Land · Art oben, darunter Gültigkeit, dann Seite und Einreisen.
+pub(crate) fn visa_row(z: &gemeinsam::VisaZeile, warn: String) -> VisaRow {
+    let titel = [z.land.as_str(), z.art.as_str()].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" · ");
+    let einreisen = if z.einreisen.is_empty() { String::new() } else { format!("{}: {}", tr("visaColEntries"), z.einreisen) };
+    let mehr = [z.seite.clone(), einreisen].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" · ");
+    // „gültig bis …“ steht schon für sich, ein Zeitraum bekommt die Spaltenbezeichnung davor
+    let gueltig = if z.gueltig.contains('–') { format!("{}: {}", tr("visaColValid"), z.gueltig) } else { z.gueltig.clone() };
+    VisaRow { titel: ss(if titel.is_empty() { tr("type_visa") } else { titel }), gueltig: ss(gueltig), mehr: ss(mehr), foto: z.foto,
+              abgelaufen: z.abgelaufen, warn: ss(warn) }
+}
+
+/// Foto (PNG/JPEG) als Pixelpuffer, höchstens `max` Pixel an der längeren Seite (wie `bild` in src/visa_ui.rs).
+fn foto_puffer(bytes: &[u8], max: u32) -> Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>> {
+    let b = image::load_from_memory(bytes).ok()?;
+    let b = if b.width().max(b.height()) > max { b.resize(max, max, image::imageops::FilterType::Triangle) } else { b };
+    let rgba = b.to_rgba8();
+    Some(slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(rgba.as_raw(), rgba.width(), rgba.height()))
+}
+
+/// Seitenfoto eines Eintrags groß zeigen (Antippen oder Zurück schließt); dekodiert im Hintergrund.
+fn foto_zeigen(uuid: &str) {
+    let Some((w, titel, bytes)) = with_st(|s| {
+        let v = s.vault.as_mut()?;
+        let e = v.entries().0.into_iter().find(|e| e.uuid == uuid)?;
+        let t = typ(v, &e.type_id);
+        let bytes = v.attachment(&e.uuid, &gemeinsam::seitenfoto(&e)?)?;
+        let label = tr(gemeinsam::seitenfoto_label(&t).unwrap_or("docPagePhotoSaved"));
+        let titel = if e.title.trim().is_empty() { label } else { format!("{} · {label}", e.title) };
+        Some((s.w(), titel, bytes))
+    }).flatten() else { return };
+    w.set_photo_title(ss(titel));
+    w.set_photo_img(Image::default());
+    w.set_photo_open(true);
+    std::thread::spawn(move || {
+        let Some(buf) = foto_puffer(&bytes, 2000) else { return };
+        let _ = slint::invoke_from_event_loop(move || { with_st(|s| { let w = s.w(); if w.get_photo_open() { w.set_photo_img(Image::from_rgba8(buf)); } }); });
+    });
+}
+
+fn photo_close() {
+    with_st(|s| { let w = s.w(); w.set_photo_open(false); w.set_photo_img(Image::default()); });
+}
+
+/// Aktionen der Visa-Tabelle und des Seitenfotos in den Details: „open:i“, „photo:i“, „add“, „page“.
+fn d_visa(k: &str) {
+    let Some((uuid, visas)) = with_st(|s| s.detail.as_ref().map(|d| (d.uuid.clone(), d.visas.clone()))).flatten() else { return };
+    let nr = |k: &str| k.split_once(':').and_then(|(_, i)| i.parse::<usize>().ok()).and_then(|i| visas.get(i).cloned());
+    if k == "page" { foto_zeigen(&uuid); }
+    else if k.starts_with("open:") { if let Some(u) = nr(k) { open_uuid(&u); } }
+    else if k.starts_with("photo:") { if let Some(u) = nr(k) { foto_zeigen(&u); } }
+    else if k == "add" {
+        // Neues Visum mit der Passnummer, im Ordner des Passes
+        let work = with_st(|s| {
+            let v = s.vault.as_mut()?;
+            let pass = v.entries().0.into_iter().find(|e| e.uuid == uuid)?;
+            let nr = pass.get("Document Number").unwrap_or("").trim().to_string();
+            if nr.is_empty() { return Some(Err(())); }
+            let mut work = v.new_entry("visa");
+            work.set("Passport Number", &nr);
+            work.folder = pass.folder.clone();
+            Some(Ok(work))
+        }).flatten();
+        match work {
+            Some(Ok(work)) => edit::open_editor(work, true),
+            Some(Err(())) => flash(tr("visaNeedsNumber")),
+            None => {}
+        }
+    }
+}
+
+/// „GiroCode-Karte erstellen“ (13.2): verknüpfte Konto-Karte aus den Daten der Bankkarte anlegen und zeigen.
+fn d_giro() {
+    let Some(uuid) = with_st(|s| s.detail.as_ref().map(|d| d.uuid.clone())).flatten() else { return };
+    let r = with_st(|s| {
+        let v = s.vault.as_mut()?;
+        let live = v.entries().0;
+        let e = live.iter().find(|e| e.uuid == uuid)?;
+        let t = typ(v, &e.type_id);
+        let iban = gemeinsam::norm_iban(e.get("IBAN").unwrap_or(""));
+        if !t.is_payment_card || iban.len() < 15 { return None; }
+        // Schon vorhanden? Dann nur hinspringen.
+        if let Some(have) = live.iter().find(|x| !x.in_trash && x.type_id == "bank_account" && gemeinsam::norm_iban(x.get("IBAN").unwrap_or("")) == iban) {
+            return Some((Ok(()), have.uuid.clone(), tr("giroExists")));
+        }
+        let mut k = v.new_entry("bank_account");
+        gemeinsam::giro_konto(&mut k, e, 0);
+        let r = v.upsert(&k);
+        Some((r, k.uuid.clone(), tr("giroCreated")))
+    }).flatten();
+    let Some((r, neu, msg)) = r else { return };
+    if edit::after_change(r, Some(msg)) { open_uuid(&neu); }
+}
+
 /// Liste nach einem Abgleich oder einer Änderung neu aufbauen (Karten neu zeichnen).
 fn reload_list() {
     let Some((v, pw)) = with_st(|s| { s.generation += 1; s.vault.take().map(|v| (v, s.password.clone())) }).flatten() else { return };
@@ -1350,6 +1480,7 @@ fn back() -> bool {
     if w.get_af_open() { w.set_af_open(false); return true; }
     if w.get_pick_open() { w.set_pick_open(false); with_st(|s| s.pick = None); return true; }
     if w.get_qr_open() { qr_close(); return true; }
+    if w.get_photo_open() { photo_close(); return true; }
     if w.get_zoom_open() { zoom_close(); return true; }
     if w.get_l_menu() { w.set_l_menu(false); return true; }
     if w.get_d_menu() { w.set_d_menu(false); return true; }
@@ -1468,6 +1599,9 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     w.on_zoom_flip(zoom_flip);
     w.on_zoom_close(zoom_close);
     w.on_qr_show(qr_open);
+    w.on_d_visa(|k| d_visa(&k));
+    w.on_d_giro(d_giro);
+    w.on_photo_close(photo_close);
     w.on_qr_close(qr_close);
     w.on_d_app(d_app);
     w.on_d_mrz_copy(d_mrz_copy);

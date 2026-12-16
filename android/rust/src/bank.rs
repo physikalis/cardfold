@@ -223,10 +223,12 @@ pub fn feldliste(s: &mut St, t: &CardType, f: &FieldDef) -> Option<(String, Vec<
     if f.key == "Issuing State" && doks::is_special(&t.id) {
         for (code, state) in doks::template_countries() { out.push(zeile(state, code, code)); }
         out.push(zeile(&tr("templateGeneral"), "", "XXX"));
-    } else if f.kind == "select_free" {
-        for o in &f.options { out.push(zeile(o, "", o)); }
-    } else if f.key == "Product" {
+    } else if f.key == "Product" && (f.options.is_empty() || !ed.bm.produkte.is_empty()) {
+        // Produkte der erkannten Bank gehen vor; Einträge aus dem Kartentyp nur ohne Bankdaten (wie am PC).
         for p in &ed.bm.produkte { out.push(zeile(&p.bezeichnung, "", &p.bezeichnung)); }
+    } else if f.kind == "select_free" && !f.options.is_empty() {
+        // Auswahlliste mit Freitext: Einträge des Kartentyps, eigener Text bleibt möglich.
+        for o in &f.options { out.push(zeile(&crate::option_label(f, o), "", o)); }
     } else if let Some(a) = ed.bm.auswahl.iter().find(|a| a.schluessel == f.key) {
         let mut werte = vec![];
         for (v, anmerkung, unsicher) in &a.optionen {

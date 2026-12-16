@@ -1,5 +1,6 @@
 //! Testtresor für den Leser mit erfundenen Musterdaten (ERIKA MUSTERFRAU, Testkartennummer 4000056655665556):
-//! je eine Karte jeder Sonderart, Ablaufmarken in allen Stufen, Archiv, Favoriten, Visum zum Pass.
+//! je eine Karte jeder Sonderart, Ablaufmarken in allen Stufen, Archiv, Favoriten, Visa zum Pass (Tabelle, Foto der
+//! Visumseite), Foto der Datenseite, Führerschein der USA, Konto-Karte mit GiroCode zur Bankkarte.
 //! Aufruf (nativ, nicht wasm):
 //!   cargo run --target x86_64-pc-windows-msvc --example testtresor -- <ziel.kdbx>
 //! Hauptpasswort: „Test-Passwort 123!“.
@@ -103,8 +104,21 @@ fn main() {
         ("Document Number", "C01X00T47"), ("Surname", "MUSTERFRAU"), ("Given Names", "ERIKA"), ("Date of Birth", "12081964"), ("Sex", "W"),
         ("Nationality", "D"), ("Place of Birth", "BERLIN"), ("Issue Date", "01.03.2017"), ("Expiry Date", &tag(160)), ("Issuing Authority", "STADT KÖLN")]);
     v.add_attachment(&pass, "foto.png", passbild()).unwrap();
-    neu(&mut v, "visa", "Visum USA", &ausweise, false, &[("Issuing State", "USA"), ("Visa Type", "B1/B2"), ("Passport Number", "C01X00T47"),
-        ("Valid From", "01.06.2024"), ("Expiry Date", "31.05.2034"), ("Entries", "multiple")]);
+    // Foto der Datenseite (hier nur die Silhouette als Platzhalter), 14.17
+    v.add_attachment(&pass, "datenseite.png", passbild()).unwrap();
+    let visum = neu(&mut v, "visa", "Visum USA", &ausweise, false, &[("Issuing State", "USA"), ("Visa Type", "B1/B2"), ("Passport Number", "C01X00T47"),
+        ("Valid From", "01.06.2024"), ("Expiry Date", "31.05.2034"), ("Entries", "multiple"), ("Passport Page", "12")]);
+    v.add_attachment(&visum, "datenseite.png", passbild()).unwrap();
+    // Abgelaufenes Visum (rot in der Visa-Tabelle)
+    neu(&mut v, "visa", "Visum Peru", &ausweise, false, &[("Issuing State", "PER"), ("Visa Type", "Turista"), ("Passport Number", "C01X00T47"),
+        ("Issue Date", "01.02.2019"), ("Expiry Date", "31.07.2019"), ("Entries", "single"), ("Passport Page", "14")]);
+    // Führerschein der USA (eigene Vorlage mit Bundesstaat, Nummern 4d usw.), 14.21/14.13
+    neu(&mut v, "identity_card", "Driver License", &ausweise, false, &[("Document Type", "driving_licence"), ("Issuing State", "USA"),
+        ("Issuing Region", "California"), ("Document Number", "D1234567"), ("Surname", "MUSTERFRAU"), ("Given Names", "ERIKA"),
+        ("Date of Birth", "12.08.1964"), ("Issue Date", "01.03.2022"), ("Expiry Date", "12.08.2030"), ("License Classes", "C"), ("Eye Color", "BRO")]);
+    // Konto-Karte mit GiroCode zur Musterbank-Karte (gleiche IBAN), 13.1/13.2
+    neu(&mut v, "bank_account", "Bankkonto Musterbank", &bank, false, &[("Issuer", "Musterbank"), ("Account Holder", "ERIKA MUSTERFRAU"),
+        ("IBAN", "DE02120300000000202051"), ("BIC", "BYLADEM1001")]);
     let perso = neu(&mut v, "identity_card", "Personalausweis", &ausweise, false, &[("Document Type", "id_card"), ("Issuing State", "D"),
         ("Document Number", "L01X00T47"), ("Surname", "MUSTERFRAU"), ("Given Names", "ERIKA"), ("Date of Birth", "12.08.1964"), ("Nationality", "D"),
         ("Place of Birth", "BERLIN"), ("Expiry Date", "02.08.2031"), ("CAN", "123456"), ("Address", "HEIDESTRASSE 17\n51147 KÖLN"),
@@ -131,6 +145,6 @@ fn main() {
         ("Valid Until", &tag(40)), ("Notice Period", "1m")]);
     neu(&mut v, "secure_note", "Notfallnummern", "", false, &[("Notes", "Sperrnotruf 116 116\nGiftnotruf 030 19240")]);
     let (live, _) = v.entries();
-    assert_eq!(live.len(), 14);
+    assert_eq!(live.len(), 17);
     println!("Testtresor: {} ({} Einträge)", p.display(), live.len());
 }
