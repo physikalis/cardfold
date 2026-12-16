@@ -2320,7 +2320,7 @@ impl App {
         ed.pending.push((name.clone(), bytes));
         ed.dirty = true;
         self.ed_preview();
-        self.snack(self.tf("imageAttached", &[("name", &name)]), None);
+        self.snack(self.tf("photoAttached", &[("name", &name)]), None);
     }
 
     fn ed_custom_image(&mut self) {

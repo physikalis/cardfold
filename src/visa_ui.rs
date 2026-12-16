@@ -176,7 +176,7 @@ impl App {
             if r.is_ok() { r = self.vaults[v].v.add_attachment(&u, &name, bytes); }
             if let Some(o) = self.vaults.get_mut(v) { o.refresh(); }
             match r {
-                Ok(()) => self.snack(self.tf("imageAttached", &[("name", &name)]), None),
+                Ok(()) => self.snack(self.tf("photoAttached", &[("name", &name)]), None),
                 Err(e) => self.snack(self.tf("saveFailed", &[("error", &e.to_string())]), None),
             }
             self.ed_visa_zeilen();
