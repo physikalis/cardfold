@@ -28,7 +28,8 @@ pub const FOTO_ANHANG: &str = "foto.jpg";
 
 // ---- Felder aus der MRZ ------------------------------------------------------------------------
 
-/// Editorfelder aus den MRZ-Feldern: (Schlüssel, Wert). Datum als TT.MM.JJJJ, Geschlecht W/M/X.
+/// Editorfelder aus den MRZ-Feldern: (Schlüssel, Wert). Datum als TT.MM.JJJJ, Geschlecht W/M/X; „<“ (keine Angabe,
+/// z. B. beim deutschen Personalausweis) bleibt leer und überschreibt nichts.
 pub fn mrz_werte(f: &MrzFelder, format: MrzFormat, jahr: u32) -> Vec<(&'static str, String)> {
     let staat = |c: &str| c.trim_matches('<').trim().to_string();
     let mut v: Vec<(&'static str, String)> = vec![
@@ -40,11 +41,16 @@ pub fn mrz_werte(f: &MrzFelder, format: MrzFormat, jahr: u32) -> Vec<(&'static s
         ("MRZ Type", f.dokumenttyp.trim().to_string()),
     ];
     if let Some(d) = mrz_lesen::datum_lesbar(&f.geburtsdatum, false, jahr) { v.push(("Date of Birth", d)); }
-    v.push(("Sex", match f.geschlecht.as_str() { "F" => "W", "M" => "M", _ => "X" }.to_string()));
+    v.push(("Sex", geschlecht(&f.geschlecht).to_string()));
     if let Some(d) = mrz_lesen::datum_lesbar(&f.ablaufdatum, true, jahr) { v.push(("Expiry Date", d)); }
     if format == MrzFormat::Td3 { v.push(("Personal Number", f.optionale_daten.trim().to_string())); }
     v.retain(|(_, w)| !w.is_empty());
     v
+}
+
+/// Geschlecht der MRZ als Feldwert: F → W, M → M, X → X (divers bzw. unbestimmt), „<“ → leer (keine Angabe).
+pub fn geschlecht(mrz: &str) -> &'static str {
+    match mrz { "F" => "W", "M" => "M", "X" => "X", _ => "" }
 }
 
 /// Format aus Zeilenzahl, Länge und erstem Zeichen; `None`, wenn die Prüfziffern nicht stimmen.
@@ -463,6 +469,15 @@ mod tests {
         assert_eq!(text, "P<D<<MUSTERMANN<<ERIKA<<<<<<<<<<<<<<<<<<<<<<\nC01X00T478D<<6408125F2702283<<<<<<<<<<<<<<<4");
         let zeilen: Vec<String> = text.lines().map(String::from).collect();
         assert_eq!(format_von(&zeilen), Some(MrzFormat::Td3));
+    }
+
+    /// Deutscher Personalausweis: Geschlecht steht weder auf der Karte noch in der MRZ („<“) – kein „divers“.
+    #[test]
+    fn personalausweis_ohne_geschlecht() {
+        let z = ["IDD<<T220001293<<<<<<<<<<<<<<<", "6408125<2010315D<<<<<<<<<<<<<4", "MUSTERMANN<<ERIKA<<<<<<<<<<<<<"];
+        let w = mrz_werte(&mrz_lesen::felder(MrzFormat::Td1, &z), MrzFormat::Td1, 2026);
+        assert!(w.iter().all(|(k, _)| *k != "Sex"), "{w:?}");
+        assert_eq!((geschlecht("F"), geschlecht("M"), geschlecht("X"), geschlecht("")), ("W", "M", "X", ""));
     }
 
     #[test]

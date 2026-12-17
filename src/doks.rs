@@ -387,6 +387,7 @@ pub fn mrz_strip_svg(lines: &[String], green: &str, ink: &str) -> String {
 pub const CARD_W: f64 = 85.6;
 pub const CARD_H: f64 = 53.98;
 
+pub(crate) fn esc_attr(s: &str) -> String { esc(s) }
 fn esc(s: &str) -> String { s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;") }
 pub(crate) fn hex(c: u32) -> String { format!("#{:06x}", c & 0xFFFFFF) }
 
@@ -470,7 +471,7 @@ const PASS_PAD: f64 = (PASS_H * 1.5858 - PASS_W) / 2.0;
 pub static LOGO_DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
 
 /// Wappen eines Landes für den Passumschlag (Datei im Logo-Ordner), falls vorhanden.
-fn wappen(code: &str) -> Option<String> {
+pub(crate) fn wappen(code: &str) -> Option<String> {
     let p = LOGO_DIR.get()?.join(format!("wappen {code}.svg"));
     p.exists().then(|| p.to_string_lossy().into_owned())
 }
@@ -893,7 +894,7 @@ fn metall(d: &mut Doc, c: u32) -> String {
 }
 
 /// Filter, der ein Logo einfarbig (Farbe `c`) macht; liefert die Filter-ID.
-fn einfarbig(d: &mut Doc, c: u32) -> String {
+pub(crate) fn einfarbig(d: &mut Doc, c: u32) -> String {
     let id = d.id();
     let (r, g, b) = (((c >> 16) & 0xff) as f64 / 255.0, ((c >> 8) & 0xff) as f64 / 255.0, (c & 0xff) as f64 / 255.0);
     let _ = write!(d.defs, "<filter id=\"{id}\" color-interpolation-filters=\"sRGB\"><feColorMatrix type=\"matrix\" values=\"0 0 0 0 {r:.3} 0 0 0 0 {g:.3} 0 0 0 0 {b:.3} 0 0 0 1 0\"/></filter>");

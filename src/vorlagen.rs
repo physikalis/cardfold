@@ -430,6 +430,16 @@ pub fn render(t: &Vorlage, w: &Werte, o: Optionen) -> String {
     let bg = d.gradient(&t.verlauf, t.winkel);
     d.rect(0.0, 0.0, t.b, t.h, &bg, "");
     if let Some((cx, cy)) = seite.muster { d.guilloche(t.schrift, cx, cy); }
+    // Hoheitszeichen des Landes blass im Sicherheitsdruck der Vorderseite (Pass-Datenseite, Ausweis, Aufenthaltstitel)
+    if !o.hinten && t.art != DocKind::Driving {
+        if let Some(src) = doks::wappen(&t.land) {
+            let f = doks::einfarbig(&mut d, t.schrift);
+            let (eh, ew) = (t.h * 0.62, t.b * 0.34);
+            let (cx, cy) = (t.b * 0.64, t.h * 0.40);
+            let _ = write!(d.body, "<image x=\"{:.2}\" y=\"{:.2}\" width=\"{ew:.2}\" height=\"{eh:.2}\" preserveAspectRatio=\"xMidYMid meet\" opacity=\"0.11\" filter=\"url(#{f})\" xlink:href=\"{}\"/>",
+                cx - ew / 2.0, cy - eh / 2.0, doks::esc_attr(&src));
+        }
+    }
     if o.raster { raster(&mut d, t.b, t.h); }
     let ink = doks::hex(t.schrift);
     for k in &seite.kaesten { kasten(&mut d, t, k, w, o.diskret, &ink); }
