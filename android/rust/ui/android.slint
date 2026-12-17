@@ -603,7 +603,7 @@ export component AppWindow inherits Window {
     // Zurück-Taste führt zur Liste (sonst schließt Android die ganze App).
     if screen == "sync": FocusScope {
         init => { self.focus(); }
-        key-pressed(e) => { if e.text == Key.Back || e.text == Key.Escape { root.screen = "list"; return accept; } reject }
+        key-pressed(e) => { if e.text == Key.Back || e.text == Key.Escape { if root.pair-mode != "" { root.pair-cancel(); } else { root.screen = "list"; } return accept; } reject }
         VerticalLayout {
         padding-top: root.top-inset;
         padding-bottom: root.bottom-inset;
@@ -643,50 +643,7 @@ export component AppWindow inherits Window {
             }
         }
     }
-
-    if pair-mode != "": Rectangle {
-        background: Th.surface;
-        TouchArea { }
-        VerticalLayout {
-            padding: 20px;
-            padding-top: root.top-inset + 16px;
-            padding-bottom: root.bottom-inset + 8px;
-            spacing: 12px;
-            alignment: start;
-            Text { text: root.pair-mode == "host" ? "Gerät hinzufügen" : "Mit Gerät koppeln"; font-size: 22px; font-weight: 700; color: Th.on-surface; }
-            if root.pair-mode == "host": VerticalLayout { spacing: 12px;
-                Text { text: "Auf dem anderen Gerät „Mit Gerät koppeln“ wählen und den QR-Code scannen oder den Code eingeben."; wrap: word-wrap; color: Th.on-surface-variant; }
-                HorizontalLayout { alignment: center;
-                    Rectangle { width: 248px; height: 248px; background: #ffffff; border-radius: 8px;
-                        Image { source: root.pair-qr; width: 232px; height: 232px; image-rendering: pixelated; }
-                    }
-                }
-                Text { text: root.pair-code; font-size: 34px; font-weight: 700; letter-spacing: 3px; color: Th.on-surface; horizontal-alignment: center; }
-                Text { text: root.pair-addrs; font-size: 12px; color: Th.on-surface-variant; horizontal-alignment: center; wrap: word-wrap; }
-            }
-            if root.pair-mode == "join": VerticalLayout { spacing: 10px;
-                Text { text: "Auf dem anderen Gerät „Gerät hinzufügen“ wählen. Dann den QR-Code scannen oder das gefundene Gerät antippen und den Code eingeben."; wrap: word-wrap; color: Th.on-surface-variant; }
-                Btn { text: "QR-Code scannen"; icon: Ic.qr-code; height: 48px; enabled: !root.pair-busy; clicked => { root.pair-scan(); } }
-                Text { text: root.pair-found.length == 0 ? "Suche Geräte im Netz …" : "Gefundene Geräte"; font-size: 12px; color: Th.on-surface-variant; }
-                for f[i] in root.pair-found: Rectangle {
-                    height: 48px; border-radius: 10px;
-                    background: i == root.pair-found-index ? Th.primary-container : Th.container-low;
-                    HorizontalLayout { padding-left: 12px; spacing: 10px;
-                        Icon { icon: i == root.pair-found-index ? Ic.check : Ic.computer; width: 22px; }
-                        Text { text: f; vertical-alignment: center; color: Th.on-surface; overflow: elide; }
-                    }
-                    TouchArea { clicked => { root.pair-found-index = i; } }
-                }
-                LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: "Code (8 Ziffern)"; input-type: number; text <=> root.pair-code-input; }
-                LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: "Adresse, falls nichts gefunden wird"; text <=> root.pair-addr-input; }
-            }
-            Text { text: root.pair-status; color: Th.primary; wrap: word-wrap; horizontal-alignment: center; }
-            HorizontalLayout { spacing: 8px; alignment: end;
-                Btn { text: "Abbrechen"; kind: "text"; height: 44px; clicked => { root.pair-cancel(); } }
-                if root.pair-mode == "join": Btn { text: root.pair-busy ? "Kopple …" : "Koppeln"; icon: Ic.check; height: 44px; enabled: !root.pair-busy; clicked => { root.pair-start(root.pair-code-input, root.pair-addr-input, root.pair-found-index); } }
-            }
-        }
-    } }
+    }
 
     // ---- Startseite (1.12): Kategorien als Chips, darunter Ordner, Einträge ohne Ordner und Favoriten; „+“ unten rechts ----
     if screen == "list": Rectangle {
@@ -1585,6 +1542,51 @@ export component AppWindow inherits Window {
                 HorizontalLayout { alignment: end;
                     Btn { text: "Abbrechen"; kind: "text"; clicked => { root.pick-open = false; } }
                 }
+            }
+        }
+    }
+
+    // Kopplung über allen Bildschirmen: „Mit Gerät koppeln“ (Synchronisation) und „Von anderem Gerät übernehmen“ (Startseite).
+    if pair-mode != "": Rectangle {
+        background: Th.surface;
+        TouchArea { }
+        VerticalLayout {
+            padding: 20px;
+            padding-top: root.top-inset + 16px;
+            padding-bottom: root.bottom-inset + 8px;
+            spacing: 12px;
+            alignment: start;
+            Text { text: root.pair-mode == "host" ? "Gerät hinzufügen" : "Mit Gerät koppeln"; font-size: 22px; font-weight: 700; color: Th.on-surface; }
+            if root.pair-mode == "host": VerticalLayout { spacing: 12px;
+                Text { text: "Auf dem anderen Gerät „Mit Gerät koppeln“ wählen und den QR-Code scannen oder den Code eingeben."; wrap: word-wrap; color: Th.on-surface-variant; }
+                HorizontalLayout { alignment: center;
+                    Rectangle { width: 248px; height: 248px; background: #ffffff; border-radius: 8px;
+                        Image { source: root.pair-qr; width: 232px; height: 232px; image-rendering: pixelated; }
+                    }
+                }
+                Text { text: root.pair-code; font-size: 34px; font-weight: 700; letter-spacing: 3px; color: Th.on-surface; horizontal-alignment: center; }
+                Text { text: root.pair-addrs; font-size: 12px; color: Th.on-surface-variant; horizontal-alignment: center; wrap: word-wrap; }
+            }
+            if root.pair-mode == "join": VerticalLayout { spacing: 10px;
+                Text { text: "Auf dem anderen Gerät „Gerät hinzufügen“ wählen. Dann den QR-Code scannen oder das gefundene Gerät antippen und den Code eingeben."; wrap: word-wrap; color: Th.on-surface-variant; }
+                Btn { text: "QR-Code scannen"; icon: Ic.qr-code; height: 48px; enabled: !root.pair-busy; clicked => { root.pair-scan(); } }
+                Text { text: root.pair-found.length == 0 ? "Suche Geräte im Netz …" : "Gefundene Geräte"; font-size: 12px; color: Th.on-surface-variant; }
+                for f[i] in root.pair-found: Rectangle {
+                    height: 48px; border-radius: 10px;
+                    background: i == root.pair-found-index ? Th.primary-container : Th.container-low;
+                    HorizontalLayout { padding-left: 12px; spacing: 10px;
+                        Icon { icon: i == root.pair-found-index ? Ic.check : Ic.computer; width: 22px; }
+                        Text { text: f; vertical-alignment: center; color: Th.on-surface; overflow: elide; }
+                    }
+                    TouchArea { clicked => { root.pair-found-index = i; } }
+                }
+                LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: "Code (8 Ziffern)"; input-type: number; text <=> root.pair-code-input; }
+                LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: "Adresse, falls nichts gefunden wird"; text <=> root.pair-addr-input; }
+            }
+            Text { text: root.pair-status; color: Th.primary; wrap: word-wrap; horizontal-alignment: center; }
+            HorizontalLayout { spacing: 8px; alignment: end;
+                Btn { text: "Abbrechen"; kind: "text"; height: 44px; clicked => { root.pair-cancel(); } }
+                if root.pair-mode == "join": Btn { text: root.pair-busy ? "Kopple …" : "Koppeln"; icon: Ic.check; height: 44px; enabled: !root.pair-busy; clicked => { root.pair-start(root.pair-code-input, root.pair-addr-input, root.pair-found-index); } }
             }
         }
     }
