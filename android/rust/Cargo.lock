@@ -703,6 +703,7 @@ dependencies = [
 name = "cardfold-android"
 version = "0.1.0"
 dependencies = [
+ "aes 0.8.4",
  "android-activity 0.6.1",
  "android_logger",
  "base64 0.22.1",
@@ -718,12 +719,14 @@ dependencies = [
  "keepass",
  "log",
  "minisign-verify",
+ "num-bigint",
  "qrcode",
  "resvg",
  "rqrr",
  "rust-argon2",
  "serde_json",
  "sha1",
+ "sha2 0.10.9",
  "slint",
  "slint-build",
  "snow",

@@ -417,11 +417,11 @@ fn oberflaeche_handy() {
     assert_eq!(anhang.as_deref(), Some(&foto[..]), "Lichtbild nicht gespeichert");
     w.invoke_d_close();
 
-    // Personalausweis: MRZ-Kamera ja, „Chip lesen“ nie (PAuswG); Reisepass bleibt der einzige Fall
+    // Personalausweis: MRZ-Kamera und „Chip lesen“ wie beim Reisepass (ICAO-Anwendung, PACE mit der MRZ)
     open_uuid(&u["ausweis"]);
     w.invoke_d_edit();
-    assert!(w.get_ed_is_doc() && !w.get_ed_chip_show(), "Personalausweis bietet „Chip lesen“ an");
-    b.bild("34_ausweis_ohne_chip");
+    assert!(w.get_ed_is_doc() && w.get_ed_chip_show(), "Personalausweis ohne „Chip lesen“");
+    b.bild("34_ausweis_mit_chip");
     verwerfen(&b);
     w.invoke_d_close();
     // Ohne NFC kein „Chip lesen“

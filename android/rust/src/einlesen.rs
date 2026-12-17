@@ -183,12 +183,13 @@ pub fn nfc_zustand() -> i32 {
     with_activity(|env, act| env.call_method(act, "nfcState", "()I", &[])?.i()).unwrap_or(0)
 }
 
-/// „Chip lesen“ nur bei Reisepässen (auch Dienst- und Diplomatenpass), nicht bei vorläufigen und Kinderreisepässen
-/// (in Deutschland ohne Chip) und nie bei Personalausweis bzw. eAT.
+/// „Chip lesen“ bei Reisepässen (auch Dienst- und Diplomatenpass), Personalausweisen und Aufenthaltstiteln (eAT),
+/// jeweils über die ICAO-Anwendung mit dem Schlüssel aus der MRZ (PACE bzw. BAC). Nicht bei vorläufigen und
+/// Kinderreisepässen (in Deutschland ohne Chip) und nicht bei Führerscheinen (anderer Standard, ISO 18013).
 pub fn chip_moeglich(type_id: &str, dokumenttyp: Option<&str>) -> bool {
     match (type_id, dokumenttyp.unwrap_or("")) {
         ("passport", "" | "passport" | "service_passport" | "diplomatic_passport") => true,
-        ("identity_card", "passport") => true,
+        ("identity_card", "" | "id_card" | "passport" | "residence_permit") => true,
         _ => false,
     }
 }
@@ -465,15 +466,18 @@ mod tests {
     }
 
     #[test]
-    fn chip_nur_bei_reisepaessen() {
+    fn chip_bei_paessen_und_ausweisen() {
         assert!(chip_moeglich("passport", Some("passport")));
         assert!(chip_moeglich("passport", Some("service_passport")));
         assert!(chip_moeglich("passport", Some("diplomatic_passport")));
         assert!(chip_moeglich("passport", None));
         assert!(!chip_moeglich("passport", Some("child_passport")));
-        assert!(!chip_moeglich("identity_card", Some("id_card")));
-        assert!(!chip_moeglich("identity_card", Some("residence_permit")));
+        assert!(chip_moeglich("identity_card", Some("id_card")));
+        assert!(chip_moeglich("identity_card", None));
+        assert!(chip_moeglich("identity_card", Some("residence_permit")));
         assert!(chip_moeglich("identity_card", Some("passport")));
+        assert!(!chip_moeglich("identity_card", Some("driving_licence")));
+        assert!(!chip_moeglich("identity_card", Some("other")));
         assert!(!chip_moeglich("visa", None));
     }
 

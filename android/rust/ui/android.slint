@@ -351,7 +351,7 @@ export component AppWindow inherits Window {
     in property <bool> ed-visa-show;
     in property <[VisaRow]> ed-visas;
     callback ed-visa(string);
-    // Einlesen (Android): MRZ mit der Kamera, Chip per NFC (nur Reisepässe), QR-Code mit der Kamera
+    // Einlesen (Android): MRZ mit der Kamera, Chip per NFC (Pässe und Ausweise), QR-Code mit der Kamera
     in property <bool> ed-chip-show;
     in property <string> tx-mrz-camera;
     in property <string> tx-mrz-photo;
@@ -1044,7 +1044,7 @@ export component AppWindow inherits Window {
                     height: (root.width - 48px) * root.ed-mrz-ratio + 16px;
                     Image { x: 8px; y: 8px; width: parent.width - 16px; height: parent.height - 16px; source: root.ed-mrz; image-fit: contain; }
                 }
-                // Einlesen: MRZ mit der Kamera bzw. aus einem Foto; „Chip lesen“ nur bei Reisepässen und mit NFC
+                // Einlesen: MRZ mit der Kamera bzw. aus einem Foto; „Chip lesen“ bei Pässen und Ausweisen mit NFC
                 // Untereinander und volle Breite: nebeneinander passte die Beschriftung auf schmalen Handys (Wiko) nicht hinein.
                 if root.ed-is-doc: VerticalLayout { spacing: 8px;
                     Btn { text: root.tx-mrz-camera; icon: Ic.badge-outlined; kind: "tonal"; clicked => { root.ed-mrz-camera(); } }

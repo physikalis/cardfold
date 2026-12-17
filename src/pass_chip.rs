@@ -1,19 +1,24 @@
-//! Chip elektronischer Reisepässe (eMRTD) lesen, nach ICAO Doc 9303 Teil 10 (Dateien) und Teil 11 (Zugang):
-//! Basic Access Control (BAC) mit dem Schlüssel aus der MRZ (Passnummer, Geburtsdatum, Ablaufdatum),
-//! danach Secure Messaging mit 3DES (2 Schlüssel, CBC) und Retail-MAC (ISO/IEC 9797-1, Algorithmus 3),
-//! gelesen werden DG1 (MRZ) und DG2 (Gesichtsbild, JPEG oder JPEG 2000).
+//! Chip elektronischer Reisepässe (eMRTD) lesen, nach ICAO Doc 9303 Teil 10 (Dateien) und Teil 11 (Zugang),
+//! jeweils mit dem Schlüssel aus der MRZ (Passnummer, Geburtsdatum, Ablaufdatum):
+//! - PACE (Teil 11, 4.4), wenn EF.CardAccess es anbietet: ECDH mit Generic Mapping auf brainpoolP256r1,
+//!   NIST P-256 oder P-384, danach Secure Messaging mit AES (CBC) und CMAC. Pässe, die nur PACE kennen
+//!   (z. B. neuere Dienstpässe), lehnen BAC mit 6A88 ab.
+//! - sonst Basic Access Control (BAC), danach Secure Messaging mit 3DES (2 Schlüssel, CBC) und Retail-MAC
+//!   (ISO/IEC 9797-1, Algorithmus 3).
+//! Gelesen werden DG1 (MRZ) und DG2 (Gesichtsbild, JPEG oder JPEG 2000).
 //!
 //! Plattformneutral und ohne Gerätezugriff: Die Gegenstelle ist ein [`Kartenleser`], der nur APDUs
 //! überträgt (Android: `IsoDep.transceive` über JNI; Tests: die Chip-Simulation unten).
 //!
-//! Nicht umgesetzt: PACE (Pässe, die nur PACE kennen, lehnen BAC ab; die Meldung sagt das),
-//! Passive Authentication (Signaturprüfung von EF.SOD) und Chip-/Active Authentication.
+//! Nicht umgesetzt: PACE mit DH-Gruppen, Integrated/Chip Authentication Mapping und eigenen Bereichsparametern
+//! (dann BAC), Passive Authentication (Signaturprüfung von EF.SOD) und Chip-/Active Authentication.
 //! Beim deutschen Personalausweis und beim eAT gibt der Chip ohne Berechtigungszertifikat nichts heraus;
 //! die Oberfläche bietet „Chip lesen“ deshalb nur bei Reisepässen an.
 
 use des::cipher::generic_array::GenericArray;
 use des::cipher::{BlockDecrypt, BlockEncrypt, KeyInit};
 use des::{Des, TdesEde2};
+use num_bigint::BigUint;
 use sha1::{Digest, Sha1};
 
 /// Überträgt eine Befehls-APDU und liefert die Antwort samt Statuswort (SW1 SW2 am Ende).
@@ -53,7 +58,7 @@ impl std::fmt::Display for ChipFehler {
         match self {
             ChipFehler::Verbindung(s) => write!(f, "Verbindung zum Chip unterbrochen: {s}"),
             ChipFehler::KeinPass => write!(f, "keine Reisepass-Anwendung auf dem Chip"),
-            ChipFehler::Zugang => write!(f, "Zugang (BAC) abgelehnt"),
+            ChipFehler::Zugang => write!(f, "Zugang abgelehnt"),
             ChipFehler::Sicherung => write!(f, "Prüfsumme der gesicherten Antwort falsch"),
             ChipFehler::Daten(s) => write!(f, "Daten unvollständig: {s}"),
         }
@@ -129,10 +134,13 @@ pub fn bac_schluessel(mrz_info: &str) -> ([u8; 16], [u8; 16]) {
 }
 
 /// Auffüllen nach ISO/IEC 9797-1, Verfahren 2 (0x80, dann Nullen bis zum Vielfachen von 8).
-pub fn polster(d: &[u8]) -> Vec<u8> {
+pub fn polster(d: &[u8]) -> Vec<u8> { polster_auf(d, 8) }
+
+/// Wie [`polster`], bis zum Vielfachen der Blockgröße (8 bei 3DES, 16 bei AES).
+pub fn polster_auf(d: &[u8], block: usize) -> Vec<u8> {
     let mut v = d.to_vec();
     v.push(0x80);
-    while v.len() % 8 != 0 { v.push(0); }
+    while v.len() % block != 0 { v.push(0); }
     v
 }
 
@@ -183,6 +191,84 @@ pub fn retail_mac(k: &[u8; 16], gepolstert: &[u8]) -> [u8; 8] {
     a.encrypt_block(&mut g);
     h.copy_from_slice(&g);
     h
+}
+
+/// Ein AES-Block (Schlüssel 16, 24 oder 32 Byte).
+pub fn aes_block(k: &[u8], b: &[u8], verschluesseln: bool) -> [u8; 16] {
+    let mut g = GenericArray::clone_from_slice(b);
+    macro_rules! los { ($t:ty) => {{ let c = <$t>::new_from_slice(k).expect("Schlüssellänge"); if verschluesseln { c.encrypt_block(&mut g) } else { c.decrypt_block(&mut g) } }} }
+    match k.len() { 16 => los!(aes::Aes128), 24 => los!(aes::Aes192), _ => los!(aes::Aes256) }
+    let mut o = [0u8; 16];
+    o.copy_from_slice(&g);
+    o
+}
+
+/// AES im CBC-Modus mit gegebenem IV; Länge muss ein Vielfaches von 16 sein.
+pub fn aes_cbc(k: &[u8], iv: &[u8; 16], daten: &[u8], verschluesseln: bool) -> Vec<u8> {
+    let mut iv = *iv;
+    let mut aus = Vec::with_capacity(daten.len());
+    for blk in daten.chunks(16) {
+        let mut b = [0u8; 16];
+        b[..blk.len()].copy_from_slice(blk);
+        if verschluesseln {
+            for i in 0..16 { b[i] ^= iv[i]; }
+            iv = aes_block(k, &b, true);
+            aus.extend_from_slice(&iv);
+        } else {
+            let mut d = aes_block(k, &b, false);
+            for i in 0..16 { d[i] ^= iv[i]; }
+            iv = b;
+            aus.extend_from_slice(&d);
+        }
+    }
+    aus
+}
+
+/// AES-CMAC (NIST SP 800-38B, RFC 4493).
+pub fn cmac(k: &[u8], m: &[u8]) -> [u8; 16] {
+    let doppeln = |b: [u8; 16]| {
+        let mut o = [0u8; 16];
+        let mut uebertrag = 0;
+        for i in (0..16).rev() { o[i] = (b[i] << 1) | uebertrag; uebertrag = b[i] >> 7; }
+        if b[0] & 0x80 != 0 { o[15] ^= 0x87; }
+        o
+    };
+    let k1 = doppeln(aes_block(k, &[0u8; 16], true));
+    let k2 = doppeln(k1);
+    let n = m.len().div_ceil(16).max(1);
+    let rest = &m[(n - 1) * 16..];
+    let mut letzter = [0u8; 16];
+    letzter[..rest.len()].copy_from_slice(rest);
+    let unter = if !m.is_empty() && rest.len() == 16 { k1 } else { letzter[rest.len()] = 0x80; k2 };
+    for i in 0..16 { letzter[i] ^= unter[i]; }
+    let mut x = [0u8; 16];
+    for blk in m.chunks(16).take(n - 1) {
+        for i in 0..16 { x[i] ^= blk[i]; }
+        x = aes_block(k, &x, true);
+    }
+    for i in 0..16 { x[i] ^= letzter[i]; }
+    aes_block(k, &x, true)
+}
+
+/// Schlüsselableitung für PACE und AES-Sitzungen (Teil 11, 9.7.1): SHA-1 bei 16 Byte, sonst SHA-256, gekürzt.
+pub fn kdf(k: &[u8], c: u32, laenge: usize) -> Vec<u8> {
+    if laenge <= 16 {
+        let mut h = Sha1::new();
+        h.update(k);
+        h.update(c.to_be_bytes());
+        h.finalize()[..laenge].to_vec()
+    } else {
+        let mut h = sha2::Sha256::new();
+        h.update(k);
+        h.update(c.to_be_bytes());
+        h.finalize()[..laenge].to_vec()
+    }
+}
+
+fn k16(k: &[u8]) -> [u8; 16] {
+    let mut o = [0u8; 16];
+    o.copy_from_slice(&k[..16]);
+    o
 }
 
 // ---- BER-TLV ---------------------------------------------------------------------------------
@@ -250,12 +336,14 @@ fn sw_von(a: &[u8]) -> u16 { if a.len() < 2 { 0 } else { ((a[a.len() - 2] as u16
 
 // ---- BAC und Secure Messaging ------------------------------------------------------------------
 
-/// Gesicherte Sitzung nach BAC: Sitzungsschlüssel und Sendefolgezähler (SSC).
+/// Gesicherte Sitzung: nach BAC 3DES mit Retail-MAC und 8-Byte-SSC, nach PACE AES mit CMAC und 16-Byte-SSC.
 #[derive(Clone, Debug)]
 pub struct Sitzung {
-    pub ks_enc: [u8; 16],
-    pub ks_mac: [u8; 16],
-    pub ssc: u64,
+    pub ks_enc: Vec<u8>,
+    pub ks_mac: Vec<u8>,
+    /// Sendefolgezähler (SSC)
+    pub ssc: u128,
+    pub aes: bool,
 }
 
 /// Letzter Ablauf als Diagnose ohne Personendaten (Schritt, Statuswort, PACE angeboten), fürs Protokoll.
@@ -296,28 +384,50 @@ pub fn bac(l: &mut dyn Kartenleser, k_enc: &[u8; 16], k_mac: &[u8; 16], rnd_ifd:
     let mut ssc = [0u8; 8];
     ssc[..4].copy_from_slice(&rnd_ic[4..]);
     ssc[4..].copy_from_slice(&rnd_ifd[4..]);
-    Ok(Sitzung { ks_enc: ableiten(&seed, 1), ks_mac: ableiten(&seed, 2), ssc: u64::from_be_bytes(ssc) })
+    Ok(Sitzung { ks_enc: ableiten(&seed, 1).to_vec(), ks_mac: ableiten(&seed, 2).to_vec(), ssc: u64::from_be_bytes(ssc) as u128, aes: false })
 }
 
 impl Sitzung {
+    fn block(&self) -> usize { if self.aes { 16 } else { 8 } }
+
+    /// Auffüllen auf die Blockgröße der Sitzung.
+    pub fn polstern(&self, d: &[u8]) -> Vec<u8> { polster_auf(d, self.block()) }
+
+    /// MAC über SSC ‖ Daten (aufgefüllt): Retail-MAC bzw. CMAC, jeweils 8 Byte.
+    pub fn mac(&self, daten: &[u8]) -> Vec<u8> {
+        let mut n = if self.aes { self.ssc.to_be_bytes().to_vec() } else { (self.ssc as u64).to_be_bytes().to_vec() };
+        n.extend_from_slice(daten);
+        let n = self.polstern(&n);
+        if self.aes { cmac(&self.ks_mac, &n)[..8].to_vec() } else { retail_mac(&k16(&self.ks_mac), &n).to_vec() }
+    }
+
+    /// Ver- bzw. entschlüsseln (aufgefüllte Daten): 3DES-CBC mit Null-IV bzw. AES-CBC mit IV = E(KS_enc, SSC).
+    pub fn chiffre(&self, daten: &[u8], verschluesseln: bool) -> Vec<u8> {
+        if self.aes {
+            let iv = aes_block(&self.ks_enc, &self.ssc.to_be_bytes(), true);
+            aes_cbc(&self.ks_enc, &iv, daten, verschluesseln)
+        } else {
+            tdes_cbc(&k16(&self.ks_enc), daten, verschluesseln)
+        }
+    }
+
     /// Befehl schützen (Teil 11, 9.8.6): Kopf maskiert, Daten in DO'87', Le in DO'97', MAC in DO'8E'.
     pub fn schuetzen(&mut self, cla: u8, ins: u8, p1: u8, p2: u8, daten: &[u8], le: Option<u8>) -> Vec<u8> {
         let cla = cla | 0x0C;
-        let kopf = polster(&[cla, ins, p1, p2]);
+        // SSC zuerst erhöhen: bei AES hängt der IV davon ab
+        self.ssc = self.ssc.wrapping_add(1);
+        let kopf = self.polstern(&[cla, ins, p1, p2]);
         let mut do87 = vec![];
         if !daten.is_empty() {
-            let enc = tdes_cbc(&self.ks_enc, &polster(daten), true);
             let mut w = vec![0x01];
-            w.extend(enc);
+            w.extend(self.chiffre(&self.polstern(daten), true));
             do87 = tlv(0x87, &w);
         }
         let do97 = le.map(|le| vec![0x97, 0x01, le]).unwrap_or_default();
-        self.ssc = self.ssc.wrapping_add(1);
-        let mut n = self.ssc.to_be_bytes().to_vec();
-        n.extend(&kopf);
+        let mut n = kopf;
         n.extend(&do87);
         n.extend(&do97);
-        let cc = retail_mac(&self.ks_mac, &polster(&n));
+        let cc = self.mac(&n);
         let mut koerper = do87;
         koerper.extend(do97);
         koerper.extend(tlv(0x8E, &cc));
@@ -337,7 +447,7 @@ impl Sitzung {
             return if sw_aussen == 0x9000 { Err(ChipFehler::Sicherung) } else { Ok((vec![], sw_aussen)) };
         }
         let teile = tlv_liste(koerper);
-        let mut mac_daten = self.ssc.to_be_bytes().to_vec();
+        let mut mac_daten = vec![];
         let (mut do87, mut sw, mut cc) = (None, None, None);
         for (tag, wert, ganz) in &teile {
             match tag {
@@ -348,9 +458,9 @@ impl Sitzung {
             }
         }
         let cc = cc.ok_or(ChipFehler::Sicherung)?;
-        if retail_mac(&self.ks_mac, &polster(&mac_daten))[..] != cc[..] { return Err(ChipFehler::Sicherung); }
+        if self.mac(&mac_daten)[..] != cc[..] { return Err(ChipFehler::Sicherung); }
         let daten = match do87 {
-            Some(w) if w.first() == Some(&0x01) && (w.len() - 1) % 8 == 0 => entpolster(&tdes_cbc(&self.ks_enc, &w[1..], false))?,
+            Some(w) if w.first() == Some(&0x01) && (w.len() - 1) % self.block() == 0 => entpolster(&self.chiffre(&w[1..], false))?,
             Some(_) => return Err(ChipFehler::Daten("DO'87'".into())),
             None => vec![],
         };
@@ -389,6 +499,211 @@ impl Sitzung {
         daten.truncate(gesamt);
         Ok(daten)
     }
+}
+
+// ---- PACE (Teil 11, 4.4): ECDH mit Generic Mapping, AES ------------------------------------------
+
+/// Elliptische Kurve y² = x³ + ax + b über GF(p) mit Basispunkt G der Ordnung n (affine Koordinaten).
+#[derive(Clone, Debug)]
+pub struct Kurve { p: BigUint, a: BigUint, b: BigUint, g: (BigUint, BigUint), pub n: BigUint, pub laenge: usize }
+
+/// Punkt der Kurve; `None` ist der unendlich ferne Punkt.
+pub type Punkt = Option<(BigUint, BigUint)>;
+
+fn zahl(h: &str) -> BigUint { BigUint::parse_bytes(h.as_bytes(), 16).expect("Hex-Konstante") }
+
+/// Standardisierte Bereichsparameter (Teil 11, 9.5.1; Kennung = PACEInfo.parameterId).
+pub fn kurve(id: u8) -> Option<Kurve> {
+    let (p, a, b, gx, gy, n) = match id {
+        // NIST P-256 (secp256r1)
+        12 => ("FFFFFFFF00000001000000000000000000000000FFFFFFFFFFFFFFFFFFFFFFFF", "",
+               "5AC635D8AA3A93E7B3EBBD55769886BC651D06B0CC53B0F63BCE3C3E27D2604B",
+               "6B17D1F2E12C4247F8BCE6E563A440F277037D812DEB33A0F4A13945D898C296",
+               "4FE342E2FE1A7F9B8EE7EB4A7C0F9E162BCE33576B315ECECBB6406837BF51F5",
+               "FFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551"),
+        // brainpoolP256r1 (RFC 5639), in deutschen Pässen üblich
+        13 => ("A9FB57DBA1EEA9BC3E660A909D838D726E3BF623D52620282013481D1F6E5377",
+               "7D5A0975FC2C3057EEF67530417AFFE7FB8055C126DC5C6CE94A4B44F330B5D9",
+               "26DC5C6CE94A4B44F330B5D9BBD77CBF958416295CF7E1CE6BCCDC18FF8C07B6",
+               "8BD2AEB9CB7E57CB2C4B482FFC81B7AFB9DE27E1E3BD23C23A4453BD9ACE3262",
+               "547EF835C3DAC4FD97F8461A14611DC9C27745132DED8E545C1D54C72F046997",
+               "A9FB57DBA1EEA9BC3E660A909D838D718C397AA3B561A6F7901E0E82974856A7"),
+        // NIST P-384 (secp384r1)
+        15 => ("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFFFF0000000000000000FFFFFFFF", "",
+               "B3312FA7E23EE7E4988E056BE3F82D19181D9C6EFE8141120314088F5013875AC656398D8A2ED19D2A85C8EDD3EC2AEF",
+               "AA87CA22BE8B05378EB1C71EF320AD746E1D3B628BA79B9859F741E082542A385502F25DBF55296C3A545E3872760AB7",
+               "3617DE4A96262C6F5D9E98BF9292DC29F8F41DBD289A147CE9DA3113B5F0B8C00A60B1CE1D7E819D7A431D7C90EA0E5F",
+               "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFC7634D81F4372DDF581A0DB248B0A77AECEC196ACCC52973"),
+        _ => return None,
+    };
+    let p = zahl(p);
+    let laenge = p.bits().div_ceil(8) as usize;
+    let a = if a.is_empty() { &p - 3u32 } else { zahl(a) };
+    Some(Kurve { a, b: zahl(b), g: (zahl(gx), zahl(gy)), n: zahl(n), laenge, p })
+}
+
+impl Kurve {
+    fn minus(&self, x: &BigUint, y: &BigUint) -> BigUint { ((x % &self.p) + &self.p - (y % &self.p)) % &self.p }
+    fn kehrwert(&self, x: &BigUint) -> BigUint { x.modinv(&self.p).unwrap_or_default() }
+
+    pub fn auf_kurve(&self, (x, y): &(BigUint, BigUint)) -> bool {
+        x < &self.p && y < &self.p && (y * y) % &self.p == (x * x * x + &self.a * x + &self.b) % &self.p
+    }
+
+    pub fn addieren(&self, p1: &Punkt, p2: &Punkt) -> Punkt {
+        let (Some((x1, y1)), Some((x2, y2))) = (p1, p2) else { return p1.clone().or_else(|| p2.clone()) };
+        let l = if x1 == x2 {
+            if (y1 + y2) % &self.p == BigUint::ZERO { return None; }
+            ((3u32 * x1 * x1 + &self.a) % &self.p) * self.kehrwert(&((2u32 * y1) % &self.p)) % &self.p
+        } else {
+            self.minus(y2, y1) * self.kehrwert(&self.minus(x2, x1)) % &self.p
+        };
+        let x3 = self.minus(&self.minus(&(&l * &l), x1), x2);
+        let y3 = self.minus(&(&l * self.minus(x1, &x3)), y1);
+        Some((x3, y3))
+    }
+
+    /// k · P (Verdoppeln und Addieren).
+    pub fn mal(&self, k: &BigUint, pkt: &Punkt) -> Punkt {
+        let mut r: Punkt = None;
+        for i in (0..k.bits()).rev() {
+            r = self.addieren(&r, &r);
+            if k.bit(i) { r = self.addieren(&r, pkt); }
+        }
+        r
+    }
+
+    pub fn basis(&self) -> Punkt { Some(self.g.clone()) }
+
+    /// Feldelement mit fester Länge (big endian).
+    pub fn fest(&self, z: &BigUint) -> Vec<u8> {
+        let b = z.to_bytes_be();
+        let mut v = vec![0u8; self.laenge.saturating_sub(b.len())];
+        v.extend(b);
+        v
+    }
+
+    /// Punkt unkomprimiert: 04 ‖ x ‖ y.
+    pub fn kodieren(&self, pkt: &Punkt) -> Vec<u8> {
+        match pkt { Some((x, y)) => [vec![0x04], self.fest(x), self.fest(y)].concat(), None => vec![0x00] }
+    }
+
+    /// Punkt aus 04 ‖ x ‖ y, nur wenn er auf der Kurve liegt.
+    pub fn dekodieren(&self, d: &[u8]) -> Punkt {
+        if d.len() != 1 + 2 * self.laenge || d[0] != 0x04 { return None; }
+        let q = (BigUint::from_bytes_be(&d[1..1 + self.laenge]), BigUint::from_bytes_be(&d[1 + self.laenge..]));
+        self.auf_kurve(&q).then_some(q)
+    }
+
+    /// Zufälliger geheimer Schlüssel in [1, n − 1].
+    pub fn zufall(&self) -> Result<BigUint, ChipFehler> {
+        let mut z = vec![0u8; self.laenge + 8];
+        getrandom::fill(&mut z).map_err(|e| ChipFehler::Verbindung(e.to_string()))?;
+        Ok(BigUint::from_bytes_be(&z) % (&self.n - 1u32) + 1u32)
+    }
+}
+
+/// OID-Anfang id-PACE-ECDH-GM (0.4.0.127.0.7.2.2.4.2), danach 2/3/4 = AES-128/192/256.
+const PACE_ECDH_GM: [u8; 9] = [0x04, 0x00, 0x7F, 0x00, 0x07, 0x02, 0x02, 0x04, 0x02];
+
+/// PACE-Verfahren aus EF.CardAccess (SET OF SecurityInfo): (OID, Bereichsparameter), wenn unterstützt.
+pub fn pace_wahl(card_access: &[u8]) -> Option<(Vec<u8>, u8)> {
+    let menge = tlv_pfad(card_access, &[0x31])?;
+    let mut wahl = None;
+    for (tag, wert, _) in tlv_liste(menge) {
+        if tag != 0x30 { continue; }
+        let teile = tlv_liste(wert);
+        let Some(&(0x06, oid, _)) = teile.first() else { continue };
+        let param = teile.iter().skip(2).find(|(t, _, _)| *t == 0x02).and_then(|(_, w, _)| w.last().copied());
+        if oid.len() == 10 && oid[..9] == PACE_ECDH_GM && (2..=4).contains(&oid[9]) {
+            if let Some(p) = param.filter(|p| kurve(*p).is_some()) { wahl = Some((oid.to_vec(), p)); }
+        } else if oid.len() == 10 && oid[..8] == PACE_ECDH_GM[..8] {
+            notiz(format!("PACE-Verfahren {}.{} Parameter {} nicht unterstützt", oid[8], oid[9], param.unwrap_or(0)));
+        }
+    }
+    wahl
+}
+
+/// EF.CardAccess (011C) ungesichert lesen; `None`, wenn es fehlt.
+fn card_access_lesen(l: &mut dyn Kartenleser) -> Result<Option<Vec<u8>>, ChipFehler> {
+    let r = senden(l, &[0x00, 0xA4, 0x02, 0x0C, 0x02, 0x01, 0x1C])?;
+    if sw_von(&r) != 0x9000 { notiz(format!("kein EF.CardAccess (SW {:04X})", sw_von(&r))); return Ok(None); }
+    let mut d: Vec<u8> = vec![];
+    loop {
+        let off = d.len();
+        let mut r = senden(l, &[0x00, 0xB0, (off >> 8) as u8, off as u8, 0x00])?;
+        if sw_von(&r) & 0xFF00 == 0x6C00 { r = senden(l, &[0x00, 0xB0, (off >> 8) as u8, off as u8, r[r.len() - 1]])?; }
+        let sw = sw_von(&r);
+        if (sw != 0x9000 && sw != 0x6282) || r.len() <= 2 { break; }
+        d.extend_from_slice(&r[..r.len() - 2]);
+        match tlv_kopf(&d) { Some((_, k, w)) if d.len() < k + w && off < 0x1000 => continue, _ => break }
+    }
+    if d.is_empty() { notiz("EF.CardAccess leer".into()); return Ok(None); }
+    notiz("EF.CardAccess vorhanden".into());
+    Ok(Some(d))
+}
+
+/// GENERAL AUTHENTICATE mit Daten im Container '7C'; liefert den Inhalt des Antwort-Containers.
+fn general_authenticate(l: &mut dyn Kartenleser, daten: &[u8], letzter: bool, schritt: &str) -> Result<Vec<u8>, ChipFehler> {
+    let t = tlv(0x7C, daten);
+    let mut a = vec![if letzter { 0x00 } else { 0x10 }, 0x86, 0x00, 0x00, t.len() as u8];
+    a.extend(t);
+    a.push(0x00);
+    let r = senden(l, &a)?;
+    if sw_von(&r) != 0x9000 { notiz(format!("PACE {schritt}: SW {:04X}", sw_von(&r))); return Err(ChipFehler::Zugang); }
+    match tlv_pfad(&r[..r.len() - 2], &[0x7C]) {
+        Some(w) => Ok(w.to_vec()),
+        None => { notiz(format!("PACE {schritt}: Antwort ohne 7C")); Err(ChipFehler::Zugang) }
+    }
+}
+
+/// PACE mit zufälligen Schlüsseln.
+pub fn pace(l: &mut dyn Kartenleser, mrz_info: &str, oid: &[u8], param: u8) -> Result<Sitzung, ChipFehler> {
+    let k = kurve(param).ok_or(ChipFehler::Zugang)?;
+    let (sk_map, sk_e) = (k.zufall()?, k.zufall()?);
+    pace_mit(l, mrz_info, oid, param, &sk_map, &sk_e)
+}
+
+/// PACE nach Teil 11, 4.4.3 mit vorgegebenen geheimen Schlüsseln (für Tests):
+/// MSE:Set AT, verschlüsselte Zufallszahl s, Generic Mapping G̃ = s·G + H, Schlüsselaustausch auf G̃,
+/// Sitzungsschlüssel aus der x-Koordinate, gegenseitige Prüfung der Authentisierungsmarken.
+pub fn pace_mit(l: &mut dyn Kartenleser, mrz_info: &str, oid: &[u8], param: u8, sk_map: &BigUint, sk_e: &BigUint) -> Result<Sitzung, ChipFehler> {
+    let kv = kurve(param).ok_or(ChipFehler::Zugang)?;
+    let laenge = match oid.get(9) { Some(2) => 16, Some(3) => 24, _ => 32 };
+    // MSE:Set AT – Verfahren, Passwort = MRZ (1), Bereichsparameter
+    let d = [tlv(0x80, oid), tlv(0x83, &[0x01]), tlv(0x84, &[param])].concat();
+    let mut a = vec![0x00, 0x22, 0xC1, 0xA4, d.len() as u8];
+    a.extend(d);
+    let r = senden(l, &a)?;
+    if sw_von(&r) != 0x9000 && sw_von(&r) & 0xFFF0 != 0x63C0 { notiz(format!("PACE MSE: SW {:04X}", sw_von(&r))); return Err(ChipFehler::Zugang); }
+    // 1. verschlüsselte Zufallszahl, entschlüsselt mit K_π = KDF(SHA-1(MRZ-Information), 3)
+    let k_pi = kdf(&Sha1::digest(mrz_info.as_bytes()), 3, laenge);
+    let r = general_authenticate(l, &[], false, "Zufallszahl")?;
+    let z = tlv_pfad(&r, &[0x80]).filter(|z| !z.is_empty() && z.len() % 16 == 0).ok_or(ChipFehler::Zugang)?;
+    let s = BigUint::from_bytes_be(&aes_cbc(&k_pi, &[0u8; 16], z, false));
+    // 2. Generic Mapping
+    let g = kv.basis();
+    let pk_map = kv.mal(sk_map, &g);
+    let r = general_authenticate(l, &tlv(0x81, &kv.kodieren(&pk_map)), false, "Abbildung")?;
+    let pk_chip_map = kv.dekodieren(tlv_pfad(&r, &[0x82]).unwrap_or_default());
+    if pk_chip_map.is_none() { notiz("PACE Abbildung: Punkt ungültig".into()); return Err(ChipFehler::Zugang); }
+    let h = kv.mal(sk_map, &pk_chip_map);
+    let g_neu = kv.addieren(&kv.mal(&s, &g), &h);
+    if g_neu.is_none() { return Err(ChipFehler::Zugang); }
+    // 3. Schlüsselaustausch auf G̃
+    let pk_e = kv.mal(sk_e, &g_neu);
+    let r = general_authenticate(l, &tlv(0x83, &kv.kodieren(&pk_e)), false, "Schlüsselaustausch")?;
+    let pk_chip_e = kv.dekodieren(tlv_pfad(&r, &[0x84]).unwrap_or_default());
+    if pk_chip_e.is_none() || pk_chip_e == pk_e { notiz("PACE Schlüsselaustausch: Punkt ungültig".into()); return Err(ChipFehler::Zugang); }
+    let (kx, _) = kv.mal(sk_e, &pk_chip_e).ok_or(ChipFehler::Zugang)?;
+    let geteilt = kv.fest(&kx);
+    let (ks_enc, ks_mac) = (kdf(&geteilt, 1, laenge), kdf(&geteilt, 2, laenge));
+    // 4. Authentisierungsmarken: CMAC über den öffentlichen Schlüssel der Gegenseite
+    let marke = |pk: &Punkt| cmac(&ks_mac, &tlv(0x7F49, &[tlv(0x06, oid), tlv(0x86, &kv.kodieren(pk))].concat()))[..8].to_vec();
+    let r = general_authenticate(l, &tlv(0x85, &marke(&pk_chip_e)), true, "Marke")?;
+    if tlv_pfad(&r, &[0x86]) != Some(&marke(&pk_e)[..]) { notiz("PACE: Marke des Chips falsch".into()); return Err(ChipFehler::Sicherung); }
+    notiz(format!("PACE erfolgreich (AES-{}, Parameter {param})", laenge * 8));
+    Ok(Sitzung { ks_enc, ks_mac, ssc: 0, aes: true })
 }
 
 // ---- Datengruppen ----------------------------------------------------------------------------
@@ -445,15 +760,33 @@ pub fn lies_pass(l: &mut dyn Kartenleser, nummer: &str, geburt_jjmmtt: &str, abl
 /// Wie [`lies_pass`], mit vorgegebenen Zufallszahlen (für Tests).
 pub fn lies_pass_mit(l: &mut dyn Kartenleser, nummer: &str, geburt: &str, ablauf: &str, rnd_ifd: [u8; 8], k_ifd: [u8; 16]) -> Result<ChipDaten, ChipFehler> {
     if let Ok(mut d) = DIAGNOSE.lock() { d.clear(); }
-    // Nur zur Diagnose: EF.CardAccess (011C) im MF vorhanden = Chip bietet PACE an
-    if let Ok(r) = senden(l, &[0x00, 0xA4, 0x02, 0x0C, 0x02, 0x01, 0x1C]) {
-        notiz(if sw_von(&r) == 0x9000 { "EF.CardAccess vorhanden (PACE angeboten)".into() } else { format!("kein EF.CardAccess (SW {:04X})", sw_von(&r)) });
+    let info = mrz_info(nummer, geburt, ablauf);
+    const AID: [u8; 7] = [0xA0, 0x00, 0x00, 0x02, 0x47, 0x10, 0x01];
+    // Erst PACE, wenn EF.CardAccess es anbietet; scheitert es (nicht an der Verbindung), dann BAC
+    let mut gesichert = None;
+    if let Some(ca) = card_access_lesen(l)? {
+        if let Some((oid, param)) = pace_wahl(&ca) {
+            match pace(l, &info, &oid, param) {
+                Ok(s) => gesichert = Some(s),
+                Err(e @ ChipFehler::Verbindung(_)) => return Err(e),
+                Err(_) => notiz("weiter mit BAC".into()),
+            }
+        }
     }
-    // eMRTD-Anwendung (AID A0 00 00 02 47 10 01)
-    let r = senden(l, &[0x00, 0xA4, 0x04, 0x0C, 0x07, 0xA0, 0x00, 0x00, 0x02, 0x47, 0x10, 0x01])?;
-    if sw_von(&r) != 0x9000 { return Err(ChipFehler::KeinPass); }
-    let (k_enc, k_mac) = bac_schluessel(&mrz_info(nummer, geburt, ablauf));
-    let mut s = bac(l, &k_enc, &k_mac, rnd_ifd, k_ifd)?;
+    let mut s = match gesichert {
+        // eMRTD-Anwendung nach PACE gesichert wählen
+        Some(mut s) => {
+            let (_, sw) = s.befehl(l, 0xA4, 0x04, 0x0C, &AID, None)?;
+            if sw != 0x9000 { notiz(format!("Anwendung nach PACE: SW {sw:04X}")); return Err(ChipFehler::KeinPass); }
+            s
+        }
+        None => {
+            let r = senden(l, &[[0x00, 0xA4, 0x04, 0x0C, 0x07].as_slice(), &AID].concat())?;
+            if sw_von(&r) != 0x9000 { return Err(ChipFehler::KeinPass); }
+            let (k_enc, k_mac) = bac_schluessel(&info);
+            bac(l, &k_enc, &k_mac, rnd_ifd, k_ifd)?
+        }
+    };
     let mrz = dg1_mrz(&s.lies_datei(l, [0x01, 0x01])?)?;
     let (foto, foto_fehler) = match s.lies_datei(l, [0x01, 0x02]) {
         Ok(dg2) => match dg2_bild(&dg2) { Some(b) => (Some(b), None), None => (None, Some("DG2 ohne Bild".to_string())) },
@@ -465,8 +798,9 @@ pub fn lies_pass_mit(l: &mut dyn Kartenleser, nummer: &str, geburt: &str, ablauf
 
 // ---- Chip-Simulation (Gegenstelle für Tests) ----------------------------------------------------
 
-/// Simulierter Pass-Chip mit Musterdaten: beantwortet SELECT (Anwendung), GET CHALLENGE, EXTERNAL AUTHENTICATE
-/// und danach nur noch gesicherte SELECT/READ BINARY, prüft dabei jede MAC und den SSC wie ein echter Chip.
+/// Simulierter Pass-Chip mit Musterdaten: beantwortet SELECT (Anwendung), GET CHALLENGE, EXTERNAL AUTHENTICATE,
+/// auf Wunsch EF.CardAccess und PACE (MSE:Set AT, GENERAL AUTHENTICATE), danach nur noch gesicherte
+/// SELECT/READ BINARY und prüft dabei jede MAC und den SSC wie ein echter Chip.
 #[cfg(test)]
 pub mod simulation {
     use super::*;
@@ -486,14 +820,76 @@ pub mod simulation {
         /// Antwort-MAC verfälschen (Angriff bzw. Störung).
         pub mac_verfaelschen: bool,
         pub apdus: usize,
+        /// Bereichsparameter, wenn der Chip PACE anbietet (EF.CardAccess vorhanden)
+        pub pace: Option<u8>,
+        /// BAC ablehnen (6A88) wie Pässe, die nur PACE kennen
+        pub nur_pace: bool,
+        mrz_info: String,
+        mf_gewaehlt: bool,
+        pace_lauf: Option<PaceLauf>,
     }
+
+    /// Zustand des Chips während PACE.
+    struct PaceLauf { oid: Vec<u8>, kurve: Kurve, schritt: u8, s: BigUint, g_neu: Punkt, pk_chip_e: Punkt, pk_pcd_e: Punkt, ks: (Vec<u8>, Vec<u8>) }
 
     impl ChipSim {
         pub fn neu(nummer: &str, geburt: &str, ablauf: &str, dateien: Vec<([u8; 2], Vec<u8>)>) -> Self {
             let (k_enc, k_mac) = bac_schluessel(&mrz_info(nummer, geburt, ablauf));
             ChipSim { k_enc, k_mac, rnd_ic: [0x46, 0x08, 0xF9, 0x19, 0x88, 0x70, 0x22, 0x12],
                 k_ic: [0x0B, 0x4F, 0x80, 0x32, 0x3E, 0xB3, 0x19, 0x1C, 0xB0, 0x49, 0x70, 0xCB, 0x40, 0x52, 0x79, 0x0B],
-                dateien, anwendung: false, challenge: None, sitzung: None, gewaehlt: None, abbruch_nach: None, mac_verfaelschen: false, apdus: 0 }
+                dateien, anwendung: false, challenge: None, sitzung: None, gewaehlt: None, abbruch_nach: None, mac_verfaelschen: false, apdus: 0,
+                pace: None, nur_pace: false, mrz_info: mrz_info(nummer, geburt, ablauf), mf_gewaehlt: false, pace_lauf: None }
+        }
+
+        /// EF.CardAccess mit einem PACEInfo (ECDH-GM, AES-128).
+        fn card_access(&self) -> Vec<u8> {
+            let oid = [&PACE_ECDH_GM[..], &[0x02]].concat();
+            tlv(0x31, &tlv(0x30, &[tlv(0x06, &oid), tlv(0x02, &[0x02]), tlv(0x02, &[self.pace.unwrap_or(13)])].concat()))
+        }
+
+        /// Ein Schritt von GENERAL AUTHENTICATE auf Chipseite.
+        fn pace_schritt(&mut self, daten: &[u8]) -> Vec<u8> {
+            let Some(lauf) = self.pace_lauf.as_mut() else { return vec![0x69, 0x85] };
+            let kv = lauf.kurve.clone();
+            let laenge = 16;
+            // feste „Zufallswerte“ des Chips
+            let sk_map = zahl("0A1B2C3D4E5F60718293A4B5C6D7E8F90123456789ABCDEF0123456789ABCDEF") % &kv.n;
+            let sk_e = zahl("1F2E3D4C5B6A79880123456789ABCDEFFEDCBA98765432100F1E2D3C4B5A6978") % &kv.n;
+            let ok = |inhalt: Vec<u8>| [tlv(0x7C, &inhalt), vec![0x90, 0x00]].concat();
+            match lauf.schritt {
+                0 => {
+                    lauf.s = BigUint::from_bytes_be(&[0x3F, 0x00, 0xC4, 0xD3, 0x9D, 0x15, 0x3F, 0x2B, 0x2A, 0x21, 0x4A, 0x07, 0x8D, 0x89, 0x9B, 0x22]);
+                    let k_pi = kdf(&Sha1::digest(self.mrz_info.as_bytes()), 3, laenge);
+                    let mut s16 = lauf.s.to_bytes_be();
+                    while s16.len() < 16 { s16.insert(0, 0); }
+                    lauf.schritt = 1;
+                    ok(tlv(0x80, &aes_cbc(&k_pi, &[0u8; 16], &s16, true)))
+                }
+                1 => {
+                    let pk = kv.dekodieren(tlv_pfad(daten, &[0x81]).unwrap_or_default());
+                    if pk.is_none() { return vec![0x6A, 0x80]; }
+                    lauf.g_neu = kv.addieren(&kv.mal(&lauf.s, &kv.basis()), &kv.mal(&sk_map, &pk));
+                    lauf.schritt = 2;
+                    ok(tlv(0x82, &kv.kodieren(&kv.mal(&sk_map, &kv.basis()))))
+                }
+                2 => {
+                    lauf.pk_pcd_e = kv.dekodieren(tlv_pfad(daten, &[0x83]).unwrap_or_default());
+                    if lauf.pk_pcd_e.is_none() { return vec![0x6A, 0x80]; }
+                    lauf.pk_chip_e = kv.mal(&sk_e, &lauf.g_neu);
+                    let k = kv.fest(&kv.mal(&sk_e, &lauf.pk_pcd_e).unwrap().0);
+                    lauf.ks = (kdf(&k, 1, laenge), kdf(&k, 2, laenge));
+                    lauf.schritt = 3;
+                    ok(tlv(0x84, &kv.kodieren(&lauf.pk_chip_e)))
+                }
+                _ => {
+                    let marke = |pk: &Punkt| cmac(&lauf.ks.1, &tlv(0x7F49, &[tlv(0x06, &lauf.oid), tlv(0x86, &kv.kodieren(pk))].concat()))[..8].to_vec();
+                    if tlv_pfad(daten, &[0x85]) != Some(&marke(&lauf.pk_chip_e)[..]) { self.pace_lauf = None; return vec![0x63, 0x00]; }
+                    let antwort = ok(tlv(0x86, &marke(&lauf.pk_pcd_e)));
+                    self.sitzung = Some(Sitzung { ks_enc: lauf.ks.0.clone(), ks_mac: lauf.ks.1.clone(), ssc: 0, aes: true });
+                    self.pace_lauf = None;
+                    antwort
+                }
+            }
         }
 
         /// Musterpass: DG1 mit der MRZ, DG2 mit einem Bild (JPEG bzw. JPEG 2000) im ISO/IEC-19794-5-Rahmen.
@@ -515,19 +911,18 @@ pub mod simulation {
         }
 
         fn antwort_gesichert(&mut self, daten: &[u8], sw: u16) -> Vec<u8> {
+            let verfaelschen = self.mac_verfaelschen;
             let s = self.sitzung.as_mut().unwrap();
             s.ssc = s.ssc.wrapping_add(1);
             let mut koerper = vec![];
             if !daten.is_empty() {
                 let mut w = vec![0x01];
-                w.extend(tdes_cbc(&s.ks_enc, &polster(daten), true));
+                w.extend(s.chiffre(&s.polstern(daten), true));
                 koerper.extend(tlv(0x87, &w));
             }
             koerper.extend(tlv(0x99, &sw.to_be_bytes()));
-            let mut n = s.ssc.to_be_bytes().to_vec();
-            n.extend(&koerper);
-            let mut cc = retail_mac(&s.ks_mac, &polster(&n));
-            if self.mac_verfaelschen { cc[0] ^= 1; }
+            let mut cc = s.mac(&koerper);
+            if verfaelschen { cc[0] ^= 1; }
             koerper.extend(tlv(0x8E, &cc));
             koerper.extend(sw.to_be_bytes());
             koerper
@@ -540,18 +935,17 @@ pub mod simulation {
             let lc = a[4] as usize;
             let koerper = a.get(5..5 + lc)?;
             s.ssc = s.ssc.wrapping_add(1);
-            let mut n = s.ssc.to_be_bytes().to_vec();
-            n.extend(polster(&a[..4]));
+            let mut n = s.polstern(&a[..4]);
             let (mut daten, mut le, mut cc) = (vec![], None, None);
             for (tag, wert, ganz) in tlv_liste(koerper) {
                 match tag {
-                    0x87 => { n.extend_from_slice(ganz); daten = entpolster(&tdes_cbc(&s.ks_enc, &wert[1..], false)).ok()?; }
+                    0x87 => { n.extend_from_slice(ganz); daten = entpolster(&s.chiffre(&wert[1..], false)).ok()?; }
                     0x97 => { n.extend_from_slice(ganz); le = Some(if wert[0] == 0 { 256 } else { wert[0] as usize }); }
                     0x8E => cc = Some(wert.to_vec()),
                     _ => {}
                 }
             }
-            if retail_mac(&s.ks_mac, &polster(&n))[..] != cc?[..] { return None; }
+            if s.mac(&n)[..] != cc?[..] { return None; }
             Some((a[1], a[2], a[3], daten, le))
         }
     }
@@ -567,6 +961,10 @@ pub mod simulation {
                     return Ok(vec![0x69, 0x88]);
                 };
                 return Ok(match ins {
+                    0xA4 if p1 == 0x04 => {
+                        self.anwendung = daten[..] == [0xA0, 0x00, 0x00, 0x02, 0x47, 0x10, 0x01];
+                        self.antwort_gesichert(&[], if self.anwendung { 0x9000 } else { 0x6A82 })
+                    }
                     0xA4 if p1 == 0x02 => match self.dateien.iter().position(|(f, _)| f[..] == daten[..]) {
                         Some(i) => { self.gewaehlt = Some(i); self.antwort_gesichert(&[], 0x9000) }
                         None => self.antwort_gesichert(&[], 0x6A82),
@@ -584,6 +982,33 @@ pub mod simulation {
                 });
             }
             match (a.first(), a.get(1)) {
+                // EF.CardAccess im MF
+                (Some(0x00), Some(0xA4)) if a.get(2) == Some(&0x02) => {
+                    self.mf_gewaehlt = self.pace.is_some() && a.get(5..7) == Some(&[0x01, 0x1C][..]);
+                    Ok(if self.mf_gewaehlt { vec![0x90, 0x00] } else { vec![0x6A, 0x82] })
+                }
+                (Some(0x00), Some(0xB0)) if self.mf_gewaehlt => {
+                    let ca = self.card_access();
+                    let off = ((a[2] as usize) << 8) | a[3] as usize;
+                    let le = if a[4] == 0 { 256 } else { a[4] as usize };
+                    if off >= ca.len() { return Ok(vec![0x6B, 0x00]); }
+                    Ok([&ca[off..(off + le).min(ca.len())], &[0x90, 0x00]].concat())
+                }
+                (Some(0x00), Some(0x22)) if self.pace.is_some() && a.get(2..4) == Some(&[0xC1, 0xA4][..]) => {
+                    let lc = a[4] as usize;
+                    let teile = &a[5..5 + lc];
+                    let Some(oid) = tlv_pfad(teile, &[0x80]) else { return Ok(vec![0x6A, 0x80]) };
+                    let param = tlv_pfad(teile, &[0x84]).and_then(|p| p.first().copied()).unwrap_or(0);
+                    let Some(kv) = kurve(param) else { return Ok(vec![0x6A, 0x80]) };
+                    self.pace_lauf = Some(PaceLauf { oid: oid.to_vec(), kurve: kv, schritt: 0, s: BigUint::ZERO, g_neu: None, pk_chip_e: None, pk_pcd_e: None, ks: (vec![], vec![]) });
+                    Ok(vec![0x90, 0x00])
+                }
+                (Some(0x00 | 0x10), Some(0x86)) => {
+                    let lc = a[4] as usize;
+                    let inhalt = tlv_pfad(&a[5..5 + lc], &[0x7C]).unwrap_or_default().to_vec();
+                    Ok(self.pace_schritt(&inhalt))
+                }
+                (Some(0x00), Some(0x82)) if self.nur_pace => Ok(vec![0x6A, 0x88]),
                 (Some(0x00), Some(0xA4)) if a.get(2) == Some(&0x04) => {
                     self.anwendung = a.get(5..12) == Some(&[0xA0, 0x00, 0x00, 0x02, 0x47, 0x10, 0x01][..]);
                     Ok(if self.anwendung { vec![0x90, 0x00] } else { vec![0x6A, 0x82] })
@@ -610,7 +1035,7 @@ pub mod simulation {
                     let mut ssc = [0u8; 8];
                     ssc[..4].copy_from_slice(&rnd_ic[4..]);
                     ssc[4..].copy_from_slice(&rnd_ifd[4..]);
-                    self.sitzung = Some(Sitzung { ks_enc: ableiten(&seed, 1), ks_mac: ableiten(&seed, 2), ssc: u64::from_be_bytes(ssc) });
+                    self.sitzung = Some(Sitzung { ks_enc: ableiten(&seed, 1).to_vec(), ks_mac: ableiten(&seed, 2).to_vec(), ssc: u64::from_be_bytes(ssc) as u128, aes: false });
                     Ok([e_ic, m_ic.to_vec(), vec![0x90, 0x00]].concat())
                 }
                 _ => Ok(vec![0x69, 0x82]),
@@ -671,13 +1096,14 @@ mod tests {
         let sitzung = bac(&mut d, &k_enc, &k_mac, a8("781723860C06C226"), a16("0B795240CB7049B01C19B33E32804F0B")).unwrap();
         assert_eq!(sitzung.ks_enc, a16("979EC13B1CBFE9DCD01AB0FED307EAE5"));
         assert_eq!(sitzung.ks_mac, a16("F1CB1F1FB5ADF208806B89DC579DC1F8"));
-        assert_eq!(sitzung.ssc, u64::from_be_bytes(a8("887022120C06C226")));
+        assert_eq!(sitzung.ssc, u64::from_be_bytes(a8("887022120C06C226")) as u128);
+        assert!(!sitzung.aes);
     }
 
     /// Anhang D.4: Secure Messaging (SELECT EF.COM, READ BINARY 4 Byte, READ BINARY 18 Byte).
     #[test]
     fn icao_d4_secure_messaging() {
-        let mut s = Sitzung { ks_enc: a16("979EC13B1CBFE9DCD01AB0FED307EAE5"), ks_mac: a16("F1CB1F1FB5ADF208806B89DC579DC1F8"), ssc: u64::from_be_bytes(a8("887022120C06C226")) };
+        let mut s = Sitzung { ks_enc: h("979EC13B1CBFE9DCD01AB0FED307EAE5"), ks_mac: h("F1CB1F1FB5ADF208806B89DC579DC1F8"), ssc: u64::from_be_bytes(a8("887022120C06C226")) as u128, aes: false };
         let a = s.schuetzen(0x00, 0xA4, 0x02, 0x0C, &[0x01, 0x1E], None);
         assert_eq!(hexs(&a), hexs(&h("0CA4020C158709016375432908C044F68E08BF8B92D635FF24F800")));
         let (d, sw) = s.entpacken(&h("990290008E08FA855A5D4C50A8ED9000")).unwrap();
@@ -767,6 +1193,98 @@ mod tests {
         let d = lies_pass(&mut chip, "D23145890", "740812", "120415").unwrap();
         assert_eq!(d.mrz.len(), 3);
         assert!(d.foto.is_none() && d.foto_fehler.is_some());
+    }
+
+    /// RFC 4493, Beispiele 1–4 (AES-128-CMAC).
+    #[test]
+    fn cmac_rfc4493() {
+        let k = h("2b7e151628aed2a6abf7158809cf4f3c");
+        let m = h("6bc1bee22e409f96e93d7e117393172a ae2d8a571e03ac9c9eb76fac45af8e51 30c81c46a35ce411e5fbc1191a0a52ef f69f2445df4f9b17ad2b417be66c3710");
+        assert_eq!(cmac(&k, &[])[..], h("bb1d6929e95937287fa37d129b756746")[..]);
+        assert_eq!(cmac(&k, &m[..16])[..], h("070a16b46b4d4144f79bdd9dd04a287c")[..]);
+        assert_eq!(cmac(&k, &m[..40])[..], h("dfa66747de9ae63030ca32611497c827")[..]);
+        assert_eq!(cmac(&k, &m)[..], h("51f0bebf7e3b9d92fc49741779363cfe")[..]);
+    }
+
+    /// Bereichsparameter stimmen: G liegt auf der Kurve, n · G ist der unendlich ferne Punkt.
+    #[test]
+    fn kurven_parameter() {
+        for id in [12u8, 13, 15] {
+            let k = kurve(id).unwrap();
+            assert!(k.auf_kurve(&k.g), "Kurve {id}: G nicht auf der Kurve");
+            assert_eq!(k.mal(&k.n, &k.basis()), None, "Kurve {id}: n·G ≠ O");
+            let (a, b) = (BigUint::from(12345u32), BigUint::from(678910u32));
+            assert_eq!(k.mal(&a, &k.mal(&b, &k.basis())), k.mal(&b, &k.mal(&a, &k.basis())));
+        }
+    }
+
+    /// ICAO Doc 9303 Teil 11, Anhang G.1: PACE mit ECDH Generic Mapping (brainpoolP256r1, AES-128).
+    #[test]
+    fn icao_g1_pace_ecdh_gm() {
+        let info = mrz_info("T22000129", "640812", "101031");
+        let k_pi = kdf(&Sha1::digest(info.as_bytes()), 3, 16);
+        assert_eq!(hexs(&k_pi), "89DED1B26624EC1E634C1989302849DD");
+        let s = aes_cbc(&k_pi, &[0u8; 16], &h("95A3A016522EE98D01E76CB6B98B42C3"), false);
+        assert_eq!(hexs(&s), "3F00C4D39D153F2B2A214A078D899B22");
+        let kv = kurve(13).unwrap();
+        let sk_map = zahl("7F4EF07B9EA82FD78AD689B38D0BC78CF21F249D953BC46F4C6E19259C010F99");
+        assert_eq!(hexs(&kv.kodieren(&kv.mal(&sk_map, &kv.basis()))),
+                   "047ACF3EFC982EC45565A4B155129EFBC74650DCBFA6362D896FC70262E0C2CC5E544552DCB6725218799115B55C9BAA6D9F6BC3A9618E70C25AF71777A9C4922D");
+        let pk_chip_map = kv.dekodieren(&h("04824FBA91C9CBE26BEF53A0EBE7342A3BF178CEA9F45DE0B70AA601651FBA3F5730D8C879AAA9C9F73991E61B58F4D52EB87A0A0C709A49DC63719363CCD13C54"));
+        assert!(pk_chip_map.is_some());
+        let hh = kv.mal(&sk_map, &pk_chip_map);
+        assert_eq!(hexs(&kv.kodieren(&hh)),
+                   "0460332EF2450B5D247EF6D3868397D398852ED6E8CAF6FFEEF6BF85CA57057FD50840CA7415BAF3E43BD414D35AA4608B93A2CAF3A4E3EA4E82C9C13D03EB7181");
+        let g_neu = kv.addieren(&kv.mal(&BigUint::from_bytes_be(&s), &kv.basis()), &hh);
+        assert_eq!(hexs(&kv.kodieren(&g_neu)),
+                   "048CED63C91426D4F0EB1435E7CB1D74A46723A0AF21C89634F65A9AE87A9265E28C879506743F8611AC33645C5B985C80B5F09A0B83407C1B6A4D857AE76FE522");
+        let sk_e = zahl("A73FB703AC1436A18E0CFA5ABB3F7BEC7A070E7A6788486BEE230C4A22762595");
+        let pk_e = kv.mal(&sk_e, &g_neu);
+        assert_eq!(hexs(&kv.kodieren(&pk_e)),
+                   "042DB7A64C0355044EC9DF190514C625CBA2CEA48754887122F3A5EF0D5EDD301C3556F3B3B186DF10B857B58F6A7EB80F20BA5DC7BE1D43D9BF850149FBB36462");
+        let pk_chip_e = kv.dekodieren(&h("049E880F842905B8B3181F7AF7CAA9F0EFB743847F44A306D2D28C1D9EC65DF6DB7764B22277A2EDDC3C265A9F018F9CB852E111B768B326904B59A0193776F094"));
+        let k = kv.fest(&kv.mal(&sk_e, &pk_chip_e).unwrap().0);
+        assert_eq!(hexs(&k), "28768D20701247DAE81804C9E780EDE582A9996DB4A315020B2733197DB84925");
+        let (ks_enc, ks_mac) = (kdf(&k, 1, 16), kdf(&k, 2, 16));
+        assert_eq!(hexs(&ks_enc), "F5F0E35C0D7161EE6724EE513A0D9A7F");
+        assert_eq!(hexs(&ks_mac), "FE251C7858B356B24514B3BD5F4297D1");
+        let oid = h("04007F00070202040202");
+        let marke = |pk: &Punkt| cmac(&ks_mac, &tlv(0x7F49, &[tlv(0x06, &oid), tlv(0x86, &kv.kodieren(pk))].concat()))[..8].to_vec();
+        assert_eq!(hexs(&marke(&pk_chip_e)), "C2B0BD78D94BA866");
+        assert_eq!(hexs(&marke(&pk_e)), "3ABB9674BCE93C08");
+    }
+
+    /// Ganzer Ablauf mit PACE gegen einen Chip, der BAC ablehnt (wie ein Dienstpass), auf brainpoolP256r1 und P-256.
+    #[test]
+    fn simulation_nur_pace() {
+        for param in [13u8, 12] {
+            let jpeg = muster_jpeg();
+            let mut chip = ChipSim::neu("C01X00T47", "640812", "270228", ChipSim::musterpass(&MUSTER, &jpeg));
+            chip.pace = Some(param);
+            chip.nur_pace = true;
+            let d = lies_pass(&mut chip, "C01X00T47", "640812", "270228").unwrap();
+            assert_eq!(d.mrz, MUSTER.iter().map(|s| s.to_string()).collect::<Vec<_>>());
+            assert_eq!(d.foto.expect("Foto").daten, jpeg);
+        }
+        // falsches Geburtsdatum: PACE scheitert an der Marke, BAC wird abgelehnt
+        let mut chip = ChipSim::neu("C01X00T47", "640812", "270228", ChipSim::musterpass(&MUSTER, &muster_jpeg()));
+        chip.pace = Some(13);
+        chip.nur_pace = true;
+        assert_eq!(lies_pass(&mut chip, "C01X00T47", "640813", "270228").unwrap_err(), ChipFehler::Zugang);
+        // PACE angeboten und BAC erlaubt: PACE wird genommen
+        let mut chip = ChipSim::neu("C01X00T47", "640812", "270228", ChipSim::musterpass(&MUSTER, &muster_jpeg()));
+        chip.pace = Some(13);
+        assert!(lies_pass(&mut chip, "C01X00T47", "640812", "270228").is_ok());
+    }
+
+    #[test]
+    fn pace_wahl_aus_card_access() {
+        // zwei SecurityInfos: Chip Authentication (nicht PACE) und PACE ECDH-GM AES-128 auf brainpoolP256r1
+        let ca = h("3123 300D060804007F0007020202020101 3012060A04007F0007020204020202010202010D");
+        assert_eq!(pace_wahl(&ca), Some((h("04007F00070202040202"), 13)));
+        // nur Integrated Mapping: nicht unterstützt
+        let ca = h("3114 3012060A04007F0007020204040202010202010D");
+        assert_eq!(pace_wahl(&ca), None);
     }
 
     #[test]
