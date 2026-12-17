@@ -1,7 +1,7 @@
 // Banklogos fest einbauen (wie in der Desktopfassung).
 // Öffentliche Fassung: CARDFOLD_OHNE_LOGOS=1 → keine Marken-Logos in der Datei (die bleiben lokal).
 fn main() {
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/logos");
+    let dir = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("../data/logos");
     println!("cargo:rerun-if-changed={}", dir.display());
     println!("cargo:rerun-if-env-changed=CARDFOLD_OHNE_LOGOS");
     let ohne = std::env::var_os("CARDFOLD_OHNE_LOGOS").is_some();

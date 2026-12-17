@@ -4,8 +4,9 @@ fn main() {
     if std::env::var("TARGET").is_ok_and(|t| t.contains("android")) {
         println!("cargo:rustc-link-lib=dylib=c++_shared");
     }
-    // Banklogos fest einbauen wie in der Desktop-Version (Ordner data/logos, nur lokal, nicht im Repository).
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/logos");
+    // Banklogos und Wappen fest einbauen wie in der Desktop-Version (Ordner data/logos, nur lokal, nicht im Repository).
+    // Pfad zur Laufzeit des Bauskripts lesen: env!() hielte den Ordner fest, in dem das Skript zuerst übersetzt wurde.
+    let dir = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("../../data/logos");
     println!("cargo:rerun-if-changed={}", dir.display());
     let mut names: Vec<_> = std::fs::read_dir(&dir).map(|r| r.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "svg")).collect()).unwrap_or_default();
     names.sort();
