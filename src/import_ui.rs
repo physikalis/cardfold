@@ -76,11 +76,21 @@ impl App {
     pub(crate) fn ed_qr_bild(&mut self, key: &str) {
         let Some(p) = rfd::FileDialog::new().set_title(self.t("qrPickImage")).add_filter(self.t("wlImages"), &["png", "jpg", "jpeg", "webp", "bmp"]).pick_file() else { return };
         let codes = match wlan::decode_qr_file(&p) { Ok(c) => c, Err(e) => { self.snack(e, None); return; } };
+        let (w, kein_qr) = (self.w(), self.t("qrNone"));
         let Some(ed) = self.ed.as_mut() else { return };
         let vorher = ed.work.values.clone();
         if key == "SSID" {
             let Some(w) = codes.iter().find_map(|c| wlan::parse_qr(c)) else { self.snack(self.t("wlNoQr"), None); return };
             wlan::fill(&mut ed.work, &w);
+        } else if key == "Barcode Value" && ed.work.type_id == "frequent_flyer" {
+            // Flying-Blue-Karte: alle Felder aus dem Code; sonst nur den Code übernehmen
+            if !codes.iter().any(|c| crate::vielflieger::qr_fuellen(&mut ed.work, c)) {
+                let Some(c) = codes.first() else { self.snack(kein_qr, None); return };
+                ed.work.set("Barcode Value", c);
+                ed.work.set("Barcode Format", "qr");
+            }
+            let titel = ed.work.title.clone();
+            if w.get_ed_entry_title().trim().is_empty() && !titel.is_empty() { w.set_ed_entry_title(ss(&titel)); }
         } else {
             let Some(c) = codes.into_iter().next() else { self.snack(self.t("qrNone"), None); return };
             ed.work.set(key, &c);

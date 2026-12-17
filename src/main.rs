@@ -554,6 +554,7 @@ impl App {
         Face { issuer: plain("Issuer"), product: plain("Product"), number: on_card("Card Number"), holder: on_card("Cardholder"),
                expiry: on_card("Expiry"), valid_from: on_card("Valid From"), cvv: on_card("CVV"), network: plain("Network"), masked,
                iban: on_card("IBAN"), phone: plain("Service Phone"),
+               sperre: plain("Block Hotline Domestic"), sperre_ausland: plain("Block Hotline International"), web: plain("URL"),
                barcode: plain("Barcode Value").map(|v| (e.get("Barcode Format").unwrap_or("code128").to_string(), v))
                    .filter(|(f, _)| matches!(f.as_str(), "code128" | "ean13")) }
     }
@@ -1181,6 +1182,11 @@ impl App {
                         "boolean" => if raw == "true" { self.t("yes") } else { self.t("no") },
                         // Ältere Einträge: Datum einheitlich TT.MM.JJJJ zeigen (gespeichert bleibt, was da steht).
                         "date" => normalize_date(raw, &f.key).unwrap_or_else(|| raw.to_string()),
+                        // Lange Maschinendaten (z. B. Inhalt des Flying-Blue-QR-Codes) einzeilig und gekürzt; kopiert wird alles.
+                        _ if f.key == "Barcode Value" && raw.chars().count() > 60 => {
+                            let k: String = raw.split_whitespace().collect::<Vec<_>>().join(" ");
+                            if k.chars().count() > 60 { format!("{} …", k.chars().take(60).collect::<String>().trim_end()) } else { k }
+                        }
                         _ => raw.to_string(),
                     }
                 };
@@ -1908,7 +1914,7 @@ impl App {
                     if t.id == "payment_service" && f.key == "Provider" { ef.list = 2; }
                     // Ausweise: „Land/Vorlage“ aus den Ländern mit eigener Vorlage, freie Eingabe bleibt möglich
                     if doks::is_special(&t.id) && f.key == "Issuing State" { ef.list = 2; ef.label = ss(self.t("countryTemplate")); }
-                    if (t.id == "wifi" && f.key == "SSID") || (t.id == "payment_service" && f.key == "Receive QR") {
+                    if (t.id == "wifi" && f.key == "SSID") || (t.id == "payment_service" && f.key == "Receive QR") || (t.id == "frequent_flyer" && f.key == "Barcode Value") {
                         ef.choose = ss(self.t("qrFromImage"));
                     }
                 }
@@ -2522,6 +2528,10 @@ impl App {
         let auto = self.auto_title();
         let w = self.w();
         let ed = self.ed.as_mut().unwrap();
+        // Vielfliegerkonto: Anmeldeseite des Programms als Webadresse, solange keine eingetragen ist
+        if t.id == "frequent_flyer" && ed.work.get("URL").is_none() {
+            if let Some(u) = ed.work.get("Program").and_then(crate::vielflieger::login_url) { ed.work.set("URL", &u); }
+        }
         for f in t.fields.iter().chain(ed.custom.iter()) {
             if f.kind == "expiry" {
                 if let Some(v) = ed.work.get(&f.key).map(String::from) {
@@ -3155,6 +3165,7 @@ impl App {
             "lang" => {
                 self.st.locale = i.checked_sub(1).and_then(|k| i18n::LANGS.get(k)).map(|s| s.to_string());
                 self.lang = self.st.lang_index();
+                card::SPRACHE.store(self.lang, std::sync::atomic::Ordering::Relaxed);
                 self.w().global::<L>().set_lang(self.lang as i32);
             }
             "text" => { self.st.global_embossed = [None, Some(true), Some(false)][i.min(2)]; self.cache.clear(); }
@@ -3374,10 +3385,25 @@ fn window_visible(x: i64, y: i64, w: i64, h: i64) -> bool {
     { let _ = (x, y, w, h); true }
 }
 
+/// Panik (auch in Hintergrundfäden) mit Ort und Zeit in „absturz.txt“ festhalten; Werte aus dem Tresor stehen nicht darin.
+fn absturz_protokoll(dir: PathBuf) {
+    let vorher = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        let ort = info.location().map(|l| format!("{}:{}", l.file(), l.line())).unwrap_or_default();
+        let text = info.payload().downcast_ref::<&str>().map(|s| s.to_string()).or_else(|| info.payload().downcast_ref::<String>().cloned()).unwrap_or_default();
+        let faden = std::thread::current().name().unwrap_or("?").to_string();
+        let zeile = format!("{} Version {} · Faden {faden} · {ort} · {text}\n", chrono::Local::now().format("%d.%m.%Y %H:%M:%S"), env!("CARGO_PKG_VERSION"));
+        let _ = std::fs::create_dir_all(&dir);
+        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(dir.join("absturz.txt")) { use std::io::Write; let _ = f.write_all(zeile.as_bytes()); }
+        vorher(info);
+    }));
+}
+
 fn main() {
     // Aufruf durch die Deinstallation: Spuren entfernen, kein Fenster.
     #[cfg(windows)]
     if std::env::args_os().nth(1).is_some_and(|a| a == "--aufraeumen") { aufraeumen::run(); return; }
+    absturz_protokoll(settings::config_dir());
     let t0 = Instant::now();
     // Reste eines früheren Notfallblatts (z. B. nach Absturz) aus dem Temp-Ordner entfernen.
     if let Ok(rd) = std::fs::read_dir(std::env::temp_dir()) {
@@ -3391,6 +3417,7 @@ fn main() {
     let w = AppWindow::new().expect("Fenster");
     w.set_build_info(build_info().into());
     let lang = st.lang_index();
+    card::SPRACHE.store(lang, std::sync::atomic::Ordering::Relaxed);
     w.global::<L>().on_tr(|k, l| ss(i18n::tr(&k, l.max(0) as usize)));
     w.global::<L>().set_lang(lang as i32);
     w.set_version(ss(env!("CARGO_PKG_VERSION")));

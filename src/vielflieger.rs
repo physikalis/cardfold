@@ -183,7 +183,7 @@ pub fn auswahl() -> Vec<(&'static str, &'static str)> {
 /// Daten für die Vielfliegerkarte aus den Feldern eines Eintrags. `logo` sucht die erste vorhandene Logo-Datei
 /// unter den angegebenen Namen (ohne „.svg“).
 pub fn karte(get: &dyn Fn(&str) -> Option<String>, ersatzname: &str, logo: &dyn Fn(&[String]) -> Option<String>) -> crate::doks::Flyer {
-    let design = match get("Card Design").as_deref().unwrap_or("") { "brand" => 1, "boarding" => 2, _ => 0 };
+    let design = match get("Card Design").as_deref().unwrap_or("") { "brand" => 1, "boarding" => 2, "original" => 3, _ => 0 };
     let level = get("Status Level").unwrap_or_default().trim().to_string();
     let Some(p) = get("Program").as_deref().and_then(programm) else {
         let s = Stufe { name: level.clone(), ..Default::default() };
@@ -196,8 +196,56 @@ pub fn karte(get: &dyn Fn(&str) -> Option<String>, ersatzname: &str, logo: &dyn 
     let lname = p.name.to_lowercase();
     let logo_p = logo(&[format!("{} weiss", p.id), format!("{lname} weiss"), p.id.clone(), lname.clone()]);
     let airlines = p.airlines.iter().filter(|a| a.rolle == "eigen").filter_map(|a| logo(&[format!("airline-{}", a.iata.to_lowercase())])).take(3).collect();
-    crate::doks::Flyer { design, programm: p.name.clone(), stufe: stufen_name, stufenfarbe: farbe, markenfarbe: p.markenfarbe(), allianz, allianzstufe: allianz_stufe,
-        logo: logo_p, airlines, vorteile: stufe.map(|s| s.vorteile.clone()).unwrap_or_default(), waehrung: p.waehrung.clone(), stand: p.geprueft.clone() }
+    crate::doks::Flyer { design, programm_id: p.id.clone(), programm: p.name.clone(), stufe: stufen_name, stufenfarbe: farbe, markenfarbe: p.markenfarbe(), allianz, allianzstufe: allianz_stufe,
+        logo: logo_p, airlines, vorteile: stufe.map(|s| s.vorteile.clone()).unwrap_or_default(), waehrung: p.waehrung.clone(), stand: p.geprueft.clone(),
+        // Nur die erste Nummer, ohne Zusätze („+51 1 213 8200, LATAM Contact Center …“ → „+51 1 213 8200“).
+        service: p.service.first().map(|s| s.nummer.split([',', '(', ';']).next().unwrap_or("").trim().to_string()).unwrap_or_default(),
+        website: p.website.clone() }
+}
+
+/// Programme, für die es das Design „wie die echte Karte“ gibt.
+pub const ORIGINAL: &[&str] = &["flying-blue", "latam-pass"];
+
+/// QR-Code einer Flying-Blue-Karte (Plastikkarte, App, Webkonto) in den Eintrag übernehmen.
+/// Festbreitenformat: „FP“ + ICAO-Code der ausgebenden Airline (AFR, KLM …), Nummer (20 Zeichen), Nachname (20),
+/// Vorname (20), Stufe als Text (40, „FLYING BLUE SILVER“), Stufenziffer + Ablauf JJJJMMTT, danach eine Karten-ID.
+/// Der Code selbst bleibt unverändert (auch die Leerzeichen), damit ihn Lesegeräte am Flughafen weiter erkennen.
+/// `false`, wenn der Text kein solcher Code ist.
+pub fn qr_fuellen(e: &mut crate::vault::Entry, code: &str) -> bool {
+    let z: Vec<char> = code.chars().collect();
+    if z.len() < 114 || !code.starts_with("FP") { return false; }
+    let feld = |a: usize, b: usize| z[a..b].iter().collect::<String>().trim().to_string();
+    let airline = feld(2, 5);
+    if !matches!(airline.as_str(), "AFR" | "KLM" | "KLC" | "TRA" | "TVF" | "HOP") { return false; }
+    let nummer = feld(5, 25);
+    if nummer.is_empty() || !nummer.chars().all(|c| c.is_ascii_digit()) { return false; }
+    let Some(p) = programm("flying-blue") else { return false };
+    let gross = |s: &str| s.split(' ').filter(|w| !w.is_empty()).map(|w| w.split('-').map(|t| {
+        let mut c = t.chars();
+        c.next().map(|f| f.to_uppercase().chain(c.flat_map(|x| x.to_lowercase())).collect::<String>()).unwrap_or_default()
+    }).collect::<Vec<_>>().join("-")).collect::<Vec<_>>().join(" ");
+    let name = format!("{} {}", gross(&feld(45, 65)), gross(&feld(25, 45))).trim().to_string();
+    let stufe_text = feld(65, 105).to_lowercase().replace("flying blue", "").trim().to_string();
+    let stufe = p.stufe(&stufe_text).map(|s| s.name.clone()).unwrap_or_else(|| gross(&stufe_text));
+    let datum = feld(106, 114);
+    if e.title.trim().is_empty() { e.title = p.name.clone(); }
+    e.set("Program", &p.id);
+    e.set("Member Number", &nummer);
+    if !name.is_empty() { e.set("Cardholder", &name); }
+    if !stufe.is_empty() { e.set("Status Level", &stufe); }
+    if datum.len() == 8 && datum.chars().all(|c| c.is_ascii_digit()) {
+        e.set("Valid Until", &format!("{}.{}.{}", &datum[6..8], &datum[4..6], &datum[0..4]));
+    }
+    e.set("Barcode Value", code);
+    e.set("Barcode Format", "qr");
+    if e.get("Card Design").is_none_or(|d| d.is_empty() || d == "status") { e.set("Card Design", "original"); }
+    if e.get("URL").is_none_or(|u| u.trim().is_empty()) && !p.login.is_empty() { e.set("URL", &p.login); }
+    true
+}
+
+/// Webadresse zum Anmelden beim Programm (für das Feld „Webadresse“, wenn es leer ist).
+pub fn login_url(programm_id: &str) -> Option<String> {
+    programm(programm_id).map(|p| if p.login.is_empty() { p.website.clone() } else { p.login.clone() }).filter(|u| !u.is_empty())
 }
 
 /// Zeilen (Bezeichnung, Text) für die Detailansicht: Vorteile der Stufe, bei Partnern, Allianz, nächste Stufe,
@@ -242,6 +290,29 @@ pub fn optionen(key: &str, programm_id: Option<&str>) -> Option<Vec<String>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn leer() -> crate::vault::Entry {
+        let t = chrono::NaiveDateTime::default();
+        crate::vault::Entry { uuid: String::new(), type_id: "frequent_flyer".into(), title: String::new(), values: Default::default(), design: None,
+            attachments: vec![], tags: vec![], favorite: false, in_trash: false, created: t, modified: t, moved: None, folder: String::new() }
+    }
+
+    #[test]
+    fn flying_blue_qr_wird_uebernommen() {
+        // Muster im Format der echten Karte (keine echten Daten)
+        let code = format!("{:<25}{:<20}{:<20}{:<40}{:<49}{:<47}", "FPAFR1234567890", "MUSTERFRAU", "ERIKA", "FLYING BLUE GOLD", "120280229", "00000000-0000-0000-0000-000000000000");
+        let mut e = leer();
+        assert!(qr_fuellen(&mut e, &code));
+        assert_eq!(e.get("Program"), Some("flying-blue"));
+        assert_eq!(e.get("Member Number"), Some("1234567890"));
+        assert_eq!(e.get("Cardholder"), Some("Erika Musterfrau"));
+        assert_eq!(e.get("Status Level"), Some("Gold"));
+        assert_eq!(e.get("Valid Until"), Some("29.02.2028"));
+        assert_eq!(e.get("Barcode Value"), Some(code.as_str()), "QR-Inhalt muss unverändert bleiben");
+        assert_eq!(e.get("Card Design"), Some("original"));
+        assert_eq!(e.title, "Flying Blue");
+        assert!(!qr_fuellen(&mut leer(), "WIFI:S:x;;"));
+    }
 
     #[test]
     fn daten_sind_eingebaut_und_lesbar() {

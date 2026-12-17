@@ -695,6 +695,7 @@ fn face_of(e: &vault::Entry, t: &types::CardType, masked: bool) -> card::Face {
     card::Face { issuer: plain("Issuer"), product: plain("Product"), number: on_card("Card Number"), holder: on_card("Cardholder"),
                  expiry: on_card("Expiry"), valid_from: on_card("Valid From"), cvv: on_card("CVV"), network: plain("Network"), masked,
                  iban: on_card("IBAN"), phone: plain("Service Phone"),
+               sperre: plain("Block Hotline Domestic"), sperre_ausland: plain("Block Hotline International"), web: plain("URL"),
                  barcode: plain("Barcode Value").map(|v| (e.get("Barcode Format").unwrap_or("code128").to_string(), v))
                      .filter(|(f, _)| matches!(f.as_str(), "code128" | "ean13")) }
 }
@@ -1194,37 +1195,44 @@ fn zoom_open() {
 }
 
 fn zoom_render() {
-    let Some((w, bild, back)) = with_st(|s| {
+    let Some((w, seiten, back)) = with_st(|s| {
         let d = s.detail.as_ref()?;
         let (f, b) = d.svg.as_ref()?;
-        let side = if s.zoom_back { b } else { f };
-        Some((s.w(), sonder::Bild { svg: side.svg.clone(), portrait: side.portrait }, s.zoom_back))
+        let bild = |x: &sonder::Bild| sonder::Bild { svg: x.svg.clone(), portrait: x.portrait };
+        Some((s.w(), [bild(f), bild(b)], s.zoom_back))
     }).flatten() else { return };
     let size = w.window().size();
     let (sw, sh) = (size.width as f64, size.height as f64);
     w.set_zoom_back(back);
+    w.set_zoom_quer(!seiten[0].portrait);
+    w.set_zoom_quer_back(!seiten[1].portrait);
     w.set_zoom_open(true);
+    // Beide Seiten vorab zeichnen: Umdrehen ist dann eine Animation ohne Warten.
     std::thread::spawn(move || {
         // Querformat: lange Kartenseite entlang der Bildschirmhöhe, dann um 90° drehen. Hochformat bleibt stehen.
-        let buf = if bild.portrait {
+        let zeichne = |bild: &sonder::Bild| if bild.portrait {
             let px = (sh * 0.92 / card::ASPECT).min(sw * 0.92 * card::ASPECT);
             bild.raster(px)
         } else {
             let px = (sh * 0.92).min(sw * 0.92 * card::ASPECT);
             bild.raster(px).map(|b| sonder::drehen(&b))
         };
-        let Some(buf) = buf else { return };
-        let _ = slint::invoke_from_event_loop(move || { with_st(|s| { if s.detail.is_some() { s.w().set_zoom_img(Image::from_rgba8_premultiplied(buf)); } }); });
+        let (vorn, hinten) = (zeichne(&seiten[0]), zeichne(&seiten[1]));
+        let _ = slint::invoke_from_event_loop(move || { with_st(|s| { if s.detail.is_some() {
+            let w = s.w();
+            if let Some(b) = vorn { w.set_zoom_img(Image::from_rgba8_premultiplied(b)); }
+            if let Some(b) = hinten { w.set_zoom_img_back(Image::from_rgba8_premultiplied(b)); }
+        } }); });
     });
 }
 
 fn zoom_flip() {
-    with_st(|s| s.zoom_back = !s.zoom_back);
-    zoom_render();
+    // Nur die Seite wechseln; beide Bilder sind schon gezeichnet, die Oberfläche dreht animiert.
+    with_st(|s| { s.zoom_back = !s.zoom_back; let b = s.zoom_back; s.w().set_zoom_back(b); });
 }
 
 fn zoom_close() {
-    with_st(|s| { let w = s.w(); w.set_zoom_open(false); w.set_zoom_img(Image::default()); });
+    with_st(|s| { let w = s.w(); w.set_zoom_open(false); w.set_zoom_img(Image::default()); w.set_zoom_img_back(Image::default()); });
 }
 
 /// „QR-Code groß zeigen“ (12.4): weiß auf ganzer Breite, Bildschirm auf volle Helligkeit.
@@ -1546,12 +1554,26 @@ fn unpack_logos(data_dir: &Path) {
 /// Bezeichnung einer Vorwarnzeit für die Auswahl in den Einstellungen.
 fn warn_items() -> Vec<SharedString> { ablauf::WARN_DAYS.iter().map(|d| ss(ablauf::warn_label(*d))).collect() }
 
+/// Panik (auch in Hintergrundfäden) mit Ort und Zeit in „absturz.txt“ im App-Speicher und im Systemprotokoll festhalten.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+fn absturz_protokoll(dir: PathBuf) {
+    std::panic::set_hook(Box::new(move |info| {
+        let ort = info.location().map(|l| format!("{}:{}", l.file(), l.line())).unwrap_or_default();
+        let text = info.payload().downcast_ref::<&str>().map(|s| s.to_string()).or_else(|| info.payload().downcast_ref::<String>().cloned()).unwrap_or_default();
+        let faden = std::thread::current().name().unwrap_or("?").to_string();
+        let zeile = format!("{} · Faden {faden} · {ort} · {text}\n", chrono::Local::now().format("%d.%m.%Y %H:%M:%S"));
+        log::error!("Absturz: {zeile}");
+        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(dir.join("absturz.txt")) { use std::io::Write; let _ = f.write_all(zeile.as_bytes()); }
+    }));
+}
+
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
 fn android_main(app: slint::android::AndroidApp) {
     android_logger::init_once(android_logger::Config::default().with_max_level(log::LevelFilter::Info).with_tag("cardfold"));
     let t0 = Instant::now();
     let data_dir = app.internal_data_path().unwrap_or_else(|| PathBuf::from("/data/data/de.physikalis.cardfold.rs/files"));
+    absturz_protokoll(data_dir.clone());
     unpack_logos(&data_dir);
     let _ = APP.set(app.clone());
     slint::android::init(app).expect("Slint-Android");

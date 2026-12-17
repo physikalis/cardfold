@@ -1405,5 +1405,6 @@
   "ffUnsure": "Angaben zu dieser Stufe sind noch unsicher.",
   "ffBenefitsAsOf": "Vorteile {tier} – Stand {date}",
   "catFlyer": "Vielflieger",
-  "ffDataLabel": "Datenstand"
+  "ffDataLabel": "Datenstand",
+  "cardDesign_original": "Wie die echte Karte (Flying Blue, LATAM Pass)"
 }

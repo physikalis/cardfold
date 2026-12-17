@@ -1216,5 +1216,6 @@
   "ffUnsure": "Los datos de esta categoría aún no están confirmados.",
   "ffBenefitsAsOf": "Beneficios {tier} – al {date}",
   "catFlyer": "Viajero frecuente",
-  "ffDataLabel": "Datos al"
+  "ffDataLabel": "Datos al",
+  "cardDesign_original": "Como la tarjeta real (Flying Blue, LATAM Pass)"
 }

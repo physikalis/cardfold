@@ -120,6 +120,7 @@ fn face_of(e: &Entry, ty: &CardType, masked: bool) -> card::Face {
     card::Face { issuer: plain("Issuer"), product: plain("Product"), number: on_card("Card Number"), holder: on_card("Cardholder"),
                  expiry: on_card("Expiry"), valid_from: on_card("Valid From"), cvv: on_card("CVV"), network: plain("Network"), masked,
                  iban: on_card("IBAN"), phone: plain("Service Phone"),
+               sperre: plain("Block Hotline Domestic"), sperre_ausland: plain("Block Hotline International"), web: plain("URL"),
                  barcode: plain("Barcode Value").map(|v| (e.get("Barcode Format").unwrap_or("code128").to_string(), v))
                      .filter(|(f, _)| matches!(f.as_str(), "code128" | "ean13")) }
 }

@@ -795,7 +795,7 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
                 // Ausweise: „Land/Vorlage“ aus den Ländern mit eigener Vorlage, freie Eingabe bleibt möglich
                 if doks::is_special(&t.id) && f.key == "Issuing State" { ef.list = 2; ef.label = ss(tr("countryTemplate")); }
                 // QR-Code mit der Kamera scannen oder aus einem Bild (Bildschirmfoto) lesen
-                if (t.id == "wifi" && f.key == "SSID") || (t.id == "payment_service" && f.key == "Receive QR") { ef.choose = ss(tr("qrFromImage")); ef.scan = ss(tr("qrCamera")); }
+                if (t.id == "wifi" && f.key == "SSID") || (t.id == "payment_service" && f.key == "Receive QR") || (t.id == "frequent_flyer" && f.key == "Barcode Value") { ef.choose = ss(tr("qrFromImage")); ef.scan = ss(tr("qrCamera")); }
             }
         }
         ef.header = ss(header);
@@ -1113,7 +1113,7 @@ fn ed_choose(i: usize) {
     let Some(was) = with_st(|s| {
         let f = ed_field_def(s, i)?;
         let t = ed_type(s);
-        if f.key == "SSID" || f.key == "Receive QR" { return Some(Was::Bild(f.key)); }
+        if f.key == "SSID" || f.key == "Receive QR" || (f.key == "Barcode Value" && t.id == "frequent_flyer") { return Some(Was::Bild(f.key)); }
         if f.key == "Provider" && t.id == "payment_service" { return Some(Was::Anbieter); }
         if f.key == "Issuer" && t.is_payment_card { return Some(Was::Bank(bank::bankzeilen(s))); }
         let (titel, rows) = bank::feldliste(s, &t, &f)?;
@@ -1233,6 +1233,17 @@ pub(crate) fn qr_anwenden(key: &str, codes: Vec<String>) -> Result<(), String> {
             let Some(w) = codes.iter().find_map(|c| sonder::parse_wifi_qr(c)) else { return Err(tr("wlNoQr")) };
             sonder::wifi_fill(&mut ed.work, &w);
             if ed.title.is_empty() { if let Some(win) = s.w.upgrade() { win.set_ed_entry_title(ss(&w.ssid)); } }
+        } else if key == "Barcode Value" && ed.work.type_id == "frequent_flyer" {
+            // Flying-Blue-Karte: alle Felder aus dem Code; sonst nur den Code übernehmen
+            if !codes.iter().any(|c| crate::vielflieger::qr_fuellen(&mut ed.work, c)) {
+                let Some(c) = codes.first() else { return Err(tr("qrNone")) };
+                ed.work.set("Barcode Value", c);
+                ed.work.set("Barcode Format", "qr");
+            }
+            if ed.title.is_empty() && !ed.work.title.is_empty() {
+                ed.title = ed.work.title.clone();
+                if let Some(win) = s.w.upgrade() { win.set_ed_entry_title(ss(&ed.title)); }
+            }
         } else {
             let Some(c) = codes.into_iter().next() else { return Err(tr("qrNone")) };
             ed.work.set(key, &c);
@@ -1426,6 +1437,10 @@ fn ed_save() {
         let land = bank::land(s);
         let w = s.w();
         let ed = s.ed.as_mut().unwrap();
+        // Vielfliegerkonto: Anmeldeseite des Programms als Webadresse, solange keine eingetragen ist
+        if t.id == "frequent_flyer" && ed.work.get("URL").is_none() {
+            if let Some(u) = ed.work.get("Program").and_then(crate::vielflieger::login_url) { ed.work.set("URL", &u); }
+        }
         for f in t.fields.iter().chain(ed.custom.iter()) {
             if f.kind == "expiry" {
                 if let Some(v) = ed.work.get(&f.key).map(String::from) {

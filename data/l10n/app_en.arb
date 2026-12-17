@@ -1216,5 +1216,6 @@
   "ffUnsure": "Details for this tier are not yet confirmed.",
   "ffBenefitsAsOf": "{tier} benefits – as of {date}",
   "catFlyer": "Frequent flyer",
-  "ffDataLabel": "Data as of"
+  "ffDataLabel": "Data as of",
+  "cardDesign_original": "Like the real card (Flying Blue, LATAM Pass)"
 }

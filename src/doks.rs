@@ -738,8 +738,10 @@ fn mask_tail(s: &str) -> String {
 /// Was die Vielfliegerkarte über Programm und Stufe weiß (aus `vielflieger.rs`, aufbereitet in main.rs).
 #[derive(Clone, Default)]
 pub struct Flyer {
-    /// 0 Statuskarte in Stufenfarbe, 1 Programmfarbe mit Stufenband, 2 Bordkarten-Stil
+    /// 0 Statuskarte in Stufenfarbe, 1 Programmfarbe mit Stufenband, 2 Bordkarten-Stil, 3 wie die echte Karte
     pub design: u8,
+    /// Kennung aus vielflieger.json (z. B. „flying-blue“); entscheidet, welche echte Karte nachgebildet wird.
+    pub programm_id: String,
     pub programm: String,
     pub stufe: String,
     pub stufenfarbe: u32,
@@ -752,6 +754,9 @@ pub struct Flyer {
     pub vorteile: Vec<String>,
     pub waehrung: String,
     pub stand: String,
+    /// Service-Telefon und Webseite aus den Programmdaten (wenn der Eintrag selbst keine hat).
+    pub service: String,
+    pub website: String,
 }
 
 fn lum(c: u32) -> f64 { (0.2126 * ((c >> 16) & 0xff) as f64 + 0.7152 * ((c >> 8) & 0xff) as f64 + 0.0722 * (c & 0xff) as f64) / 255.0 }
@@ -831,8 +836,124 @@ fn flyer_code(d: &mut Doc, v: &Values, x: f64, y: f64, w: f64, h: f64, quer: boo
     match crate::strichcode::svg(x, y, w, h, &fmt, &wert) { Some(g) => { d.body.push_str(&g); true } None => false }
 }
 
+/// „31.07.2027“ → „07/2027“ (bzw. „07/27“ mit `kurz_jahr`); anderes bleibt, wie es ist.
+fn monat_jahr(datum: &str, kurz_jahr: bool) -> String {
+    let t: Vec<&str> = datum.trim().split('.').collect();
+    match t.as_slice() {
+        [_, m, j] if j.len() == 4 => format!("{:0>2}/{}", m, if kurz_jahr { &j[2..] } else { j }),
+        _ => datum.trim().to_string(),
+    }
+}
+
+/// Flying Blue wie die echte Karte: Stufenfarbe, großer Schriftzug „flying blue“ als Umriss, Stufe in der Mitte,
+/// unten Name, Nummer (4-3-3) und Ablauf MM/JJJJ; Rückseite: QR-Code auf weißem Feld.
+fn flyer_flying_blue(d: &mut Doc, v: &Values, f: &Flyer, masked: bool, back: bool) {
+    let (w, h) = (CARD_W, CARD_H);
+    let c = f.stufenfarbe & 0xFFFFFF;
+    d.rect(0.0, 0.0, w, h, &hex(c), "");
+    let ink = if lum(c) > 0.72 { "#1b1b1b" } else { "#ffffff" };
+    if back {
+        let s = 37.0;
+        let (x, y) = ((w - s) / 2.0, 5.0);
+        d.rect(x, y, s, s, "#ffffff", "");
+        if !masked { flyer_code(d, v, x + 3.6, y + 3.6, s - 7.2, s - 7.2, false); }
+        let klein = flyer_kleingedruckt(v, f);
+        if !klein.is_empty() { d.text(w / 2.0, h - 6.0, 1.5, 500, ink, &kurz(&klein, 90), "text-anchor=\"middle\" opacity=\"0.85\""); }
+        return;
+    }
+    // Umrissschrift im Hintergrund (an den Rändern angeschnitten wie auf der Karte)
+    let umriss = format!("stroke=\"{ink}\" stroke-opacity=\"0.42\" stroke-width=\"0.28\" font-family=\"Manrope\" letter-spacing=\"-0.6\"");
+    d.text(-5.6, 25.6, 35.0, 500, "none", "flying", &umriss);
+    d.text(-3.4, 61.0, 35.0, 500, "none", "blue", &umriss);
+    match &f.logo {
+        Some(_) => flyer_logo(d, f, 2.6, 2.6, 26.0, 6.0, if ink == "#ffffff" { 0xFFFFFF } else { 0x1B1B1B }, ink),
+        None => d.text(2.6, 7.4, 5.3, 600, ink, "flyingblue", "font-family=\"Manrope\" letter-spacing=\"-0.15\""),
+    }
+    let stufe = f.stufe.to_uppercase();
+    let size = if stufe.chars().count() > 9 { 6.8 } else { 9.6 };
+    d.text(w / 2.0, 29.4, size, 400, ink, &stufe, "text-anchor=\"middle\" font-family=\"Manrope\" letter-spacing=\"0.7\"");
+    let name = v.s("Cardholder").to_uppercase().replace(' ', "  ");
+    d.text(6.2, 45.4, 3.5, 400, ink, &kurz(&name, 30), "font-family=\"Manrope\" letter-spacing=\"0.2\" opacity=\"0.92\"");
+    let nummer = nummer_gruppiert(&v.s("Member Number"));
+    let nummer = if masked { mask_tail(&nummer) } else { nummer };
+    d.text(6.2, 49.6, 4.1, 300, ink, &nummer, "font-family=\"Manrope\" letter-spacing=\"0.15\" opacity=\"0.92\"");
+    let bis = monat_jahr(&v.s("Valid Until"), false);
+    if !bis.is_empty() { d.text(51.6, 49.6, 4.1, 300, ink, &bis, "font-family=\"Manrope\" letter-spacing=\"0.15\" opacity=\"0.92\""); }
+}
+
+/// Grundfarbe und Lichtschein der LATAM-Pass-Karten je Stufe.
+fn latam_farben(stufe: &str) -> (u32, u32, u32, Option<u32>) {
+    // (Grund, Licht, zweites Licht, Farbpunkt unter dem oneworld-Zeichen)
+    match stufe.to_lowercase().as_str() {
+        "gold" => (0x2A0D1C, 0xF0A858, 0xB03A6A, Some(0xD8345F)),
+        "platinum" => (0x55606A, 0xC8D2D8, 0x7E8C96, Some(0x1F7FD0)),
+        "black" => (0x2B2727, 0xD8B49A, 0x6A5550, Some(0x1FA34A)),
+        "black signature" => (0x0B0B14, 0x5A3A8C, 0x1E6A7A, Some(0x1FA34A)),
+        _ => (0x14105A, 0x3A55FF, 0xB0309A, None),
+    }
+}
+
+/// LATAM Pass wie die echte Karte: dunkle Fläche mit Lichtschein und feinen schrägen Rillen, Logo oben links,
+/// Stufe oben rechts, oneworld-Zeichen mit Farbpunkt, Name und Nummer geprägt; Rückseite wie die übrigen Designs.
+fn flyer_latam(d: &mut Doc, v: &Values, f: &Flyer, masked: bool) {
+    let (w, h) = (CARD_W, CARD_H);
+    let (grund, licht, licht2, punkt) = latam_farben(&f.stufe);
+    d.rect(0.0, 0.0, w, h, &hex(grund), "");
+    let (g1, g2, rillen) = (d.id(), d.id(), d.id());
+    let _ = write!(d.defs, "<radialGradient id=\"{g1}\" cx=\"0.62\" cy=\"0.55\" r=\"0.55\"><stop offset=\"0\" stop-color=\"{}\" stop-opacity=\"0.85\"/><stop offset=\"1\" stop-color=\"{}\" stop-opacity=\"0\"/></radialGradient>", hex(licht), hex(licht));
+    let _ = write!(d.defs, "<radialGradient id=\"{g2}\" cx=\"0.25\" cy=\"0.85\" r=\"0.5\"><stop offset=\"0\" stop-color=\"{}\" stop-opacity=\"0.55\"/><stop offset=\"1\" stop-color=\"{}\" stop-opacity=\"0\"/></radialGradient>", hex(licht2), hex(licht2));
+    let _ = write!(d.defs, "<pattern id=\"{rillen}\" width=\"1.7\" height=\"1.7\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(-17)\"><rect width=\"1.7\" height=\"0.62\" fill=\"#000000\" fill-opacity=\"0.5\"/><rect y=\"0.62\" width=\"1.7\" height=\"0.16\" fill=\"#ffffff\" fill-opacity=\"0.16\"/></pattern>");
+    let _ = write!(d.body, "<rect width=\"{w}\" height=\"{h}\" fill=\"url(#{g2})\"/><rect width=\"{w}\" height=\"{h}\" fill=\"url(#{g1})\"/><rect width=\"{w}\" height=\"{h}\" fill=\"url(#{rillen})\"/>");
+    match &f.logo {
+        Some(_) => flyer_logo(d, f, 4.4, 4.0, 30.0, 8.6, 0xFFFFFF, "#ffffff"),
+        None => d.text(4.4, 10.0, 5.6, 800, "#ffffff", "LATAM", "letter-spacing=\"0.3\""),
+    }
+    // Stufe oben rechts, „Black Signature“ zweizeilig
+    let teile: Vec<&str> = f.stufe.split_whitespace().collect();
+    if !f.stufe.is_empty() && !f.stufe.eq_ignore_ascii_case("latam") && !f.stufe.eq_ignore_ascii_case("latam pass") {
+        if teile.len() == 2 && f.stufe.chars().count() > 10 {
+            d.text(w - 4.4, 6.6, 3.5, 400, "#ffffff", teile[0], "text-anchor=\"end\" font-family=\"Manrope\"");
+            d.text(w - 4.4, 10.4, 3.5, 400, "#ffffff", teile[1], "text-anchor=\"end\" font-family=\"Manrope\"");
+        } else {
+            d.text(w - 4.4, 7.0, 3.5, 400, "#ffffff", &f.stufe, "text-anchor=\"end\" font-family=\"Manrope\"");
+        }
+    }
+    // oneworld-Zeichen mit Farbpunkt der Stufe
+    let (cx, cy) = (w - 8.4, h - 11.4);
+    let ow = d.id();
+    let _ = write!(d.defs, "<radialGradient id=\"{ow}\" cx=\"0.4\" cy=\"0.3\" r=\"0.75\"><stop offset=\"0\" stop-color=\"#6a6fd8\"/><stop offset=\"1\" stop-color=\"#23246e\"/></radialGradient>");
+    let _ = write!(d.body, "<circle cx=\"{cx:.2}\" cy=\"{cy:.2}\" r=\"3.4\" fill=\"url(#{ow})\" stroke=\"#ffffff\" stroke-opacity=\"0.5\" stroke-width=\"0.15\"/>");
+    d.text(cx, cy + 0.5, 1.25, 700, "#ffffff", "oneworld", "text-anchor=\"middle\"");
+    if let Some(p) = punkt { let _ = write!(d.body, "<ellipse cx=\"{cx:.2}\" cy=\"{:.2}\" rx=\"3.0\" ry=\"1.0\" fill=\"{}\" stroke=\"#ffffff\" stroke-opacity=\"0.4\" stroke-width=\"0.12\"/>", cy + 5.2, hex(p)); }
+    // Geprägt: Schatten unten rechts, Fläche hell-gold
+    let praegen = |d: &mut Doc, x: f64, y: f64, size: f64, s: &str| {
+        d.text(x + 0.16, y + 0.18, size, 400, "#000000", s, "font-family=\"Kredit\" opacity=\"0.65\" letter-spacing=\"0.35\"");
+        d.text(x, y, size, 400, "#e9dcb8", s, "font-family=\"Kredit\" letter-spacing=\"0.35\"");
+    };
+    let name = v.s("Cardholder").to_uppercase();
+    praegen(d, 4.4, h - 8.6, 3.2, &kurz(&name, 22));
+    let nummer = v.s("Member Number").trim().to_string();
+    let nummer = if masked { mask_tail(&nummer) } else { nummer };
+    praegen(d, 4.4, h - 4.0, 3.2, &nummer);
+    let bis = monat_jahr(&v.s("Valid Until"), true);
+    if !bis.is_empty() { praegen(d, 41.6, h - 4.0, 3.2, &bis); }
+}
+
+/// Kleingedrucktes der Vielfliegerkarte: Service-Telefon und Webseite (ohne „https://“).
+fn flyer_kleingedruckt(v: &Values, f: &Flyer) -> String {
+    let tel = v.s("Service Phone");
+    let tel = if tel.trim().is_empty() { f.service.clone() } else { tel };
+    let url = v.s("URL");
+    let url = if url.trim().is_empty() { f.website.clone() } else { url };
+    let url = url.trim().trim_start_matches("https://").trim_start_matches("http://").trim_end_matches('/').to_string();
+    [(!tel.trim().is_empty()).then(|| format!("Service {}", tel.trim())), (!url.is_empty()).then_some(url)].into_iter().flatten().collect::<Vec<_>>().join(" · ")
+}
+
 fn flyer(v: &Values, f: &Flyer, labels: &dyn Fn(&str) -> String, masked: bool, back: bool) -> String {
     let mut d = Doc::new(CARD_W, CARD_H);
+    // Design „wie die echte Karte“ (nur für nachgebildete Programme, sonst Statuskarte)
+    if f.design == 3 && f.programm_id == "flying-blue" { flyer_flying_blue(&mut d, v, f, masked, back); return d.finish(); }
+    if f.design == 3 && f.programm_id == "latam-pass" && !back { flyer_latam(&mut d, v, f, masked); return d.finish(); }
     let (w, h) = (CARD_W, CARD_H);
     let stufe_c = f.stufenfarbe & 0xFFFFFF;
     let marke = f.markenfarbe & 0xFFFFFF;
@@ -880,8 +1001,8 @@ fn flyer(v: &Values, f: &Flyer, labels: &dyn Fn(&str) -> String, masked: bool, b
             if y > h - 6.0 { break; }
             d.text(vx, y, 2.05, 600, &ink, &format!("• {}", kurz(b, if vx > 10.0 { 44 } else { 70 })), "");
         }
-        let tel = v.s("Service Phone");
-        let fuss = [ (!tel.is_empty()).then(|| format!("Service {tel}")), (!f.stufe.is_empty()).then(|| labels("ffBenefitsAsOf").replace("{tier}", &f.stufe).replace("{date}", &f.stand)) ]
+        let klein = flyer_kleingedruckt(v, f);
+        let fuss = [ (!klein.is_empty()).then_some(klein), (!f.stufe.is_empty()).then(|| labels("ffBenefitsAsOf").replace("{tier}", &f.stufe).replace("{date}", &f.stand)) ]
             .into_iter().flatten().collect::<Vec<_>>().join(" · ");
         d.text(4.4, h - 2.8, 1.6, 500, &ink, &kurz(&fuss, 92), "opacity=\"0.8\"");
         return d.finish();

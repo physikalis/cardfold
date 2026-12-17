@@ -293,6 +293,9 @@ export component AppWindow inherits Window {
     // Vollbild der Karte (gedreht) und großer QR-Code
     in-out property <bool> zoom-open;
     in property <image> zoom-img;
+    in property <image> zoom-img-back;
+    in property <bool> zoom-quer;
+    in property <bool> zoom-quer-back;
     in property <bool> zoom-back;
     callback zoom-flip();
     callback zoom-close();
@@ -893,7 +896,7 @@ export component AppWindow inherits Window {
                     if root.d-banner-action != "": HorizontalLayout { alignment: start;
                         Btn { text: root.d-banner-action; icon: Ic.inventory-2-outlined; kind: "tonal"; clicked => { root.d-archive(); } }
                     }
-                    // Karte: Antippen zeigt sie im Vollbild quer; Umdrehen über den Knopf darunter.
+                    // Karte: Antippen dreht sie um (animiert); die Lupe in der Ecke zeigt sie im Vollbild quer.
                     if root.d-is-card: HorizontalLayout {
                         alignment: center;
                         Rectangle {
@@ -908,7 +911,12 @@ export component AppWindow inherits Window {
                                 y: (parent.height - self.height) / 2;
                                 image-fit: fill;
                             }
-                            TouchArea { clicked => { root.d-card-tap(); } }
+                            TouchArea { clicked => { root.d-flip(); } }
+                            Rectangle {
+                                x: parent.width - 22px; y: -12px; width: 34px; height: 34px; border-radius: 17px; background: #00000070;
+                                Icon { icon: Ic.zoom-in; font-size: 20px; color: #ffffff; }
+                                TouchArea { clicked => { root.d-card-tap(); } }
+                            }
                         }
                     }
                     if root.d-is-card || root.d-qr != "" || root.d-has-app: HorizontalLayout {
@@ -1441,10 +1449,22 @@ export component AppWindow inherits Window {
     }
 
     // ---- Vollbild der Karte (quer gedreht) und großer QR-Code ----
-    if zoom-open: Rectangle {
+    if zoom-open: zr := Rectangle {
         background: #000000;
+        // Umdrehen animiert (400 ms) um die lange Kartenachse; ab 90° die andere Seite. Quer gezeigte Karten
+        // liegen gedreht, ihre senkrechte Kartenachse ist dann die waagerechte Bildschirmachse.
+        property <angle> zt: root.zoom-back ? 180deg : 0deg;
+        animate zt { duration: 400ms; easing: ease-in-out; }
+        property <image> bild: zt < 90deg ? root.zoom-img : root.zoom-img-back;
+        property <bool> quer: zt < 90deg ? root.zoom-quer : root.zoom-quer-back;
+        property <float> ar: bild.height == 0 ? 1 : bild.width / bild.height;
+        property <length> bw: min(self.width, self.height * ar);
+        property <length> bh: bw / ar;
         TouchArea { clicked => { root.zoom-flip(); } }
-        Image { width: parent.width; height: parent.height; source: root.zoom-img; image-fit: contain; }
+        Image { source: zr.bild; image-fit: fill;
+            width: zr.bw * (zr.quer ? 1 : max(0.002, abs(cos(zr.zt))));
+            height: zr.bh * (zr.quer ? max(0.002, abs(cos(zr.zt))) : 1);
+            x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; }
         IconBtn { x: parent.width - 56px; y: root.top-inset; icon: Ic.close; tip: "Schließen"; ink: #ffffff; size: 26px; width: 48px; height: 48px; clicked => { root.zoom-close(); } }
         Text { y: parent.height - root.bottom-inset - 28px; width: parent.width; horizontal-alignment: center; font-size: 12px; color: #ffffffaa;
                text: (root.zoom-back ? "Rückseite" : "Vorderseite") + " · Tippen dreht die Karte · Zurück schließt"; }

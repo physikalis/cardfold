@@ -977,7 +977,8 @@
     "options": [
      "status",
      "brand",
-     "boarding"
+     "boarding",
+     "original"
     ],
     "defaultValue": "status"
    },

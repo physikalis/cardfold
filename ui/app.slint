@@ -182,6 +182,7 @@ component DCard inherits VerticalLayout {
     in property <bool> back;
     in property <[DField]> card-fields;
     callback zoom;
+    callback flip;
     callback copy(int);
     // Umdrehen: 400 ms, ease-in-out, um die senkrechte Achse; ab 90° die andere Seite.
     property <angle> turn: back ? 180deg : 0deg;
@@ -208,11 +209,15 @@ component DCard inherits VerticalLayout {
             background: #00000001;
             Image { width: 100%; height: 100%; source: root.turn < 90deg ? root.card : root.card-back-img; image-fit: fill; }
         }
-        cta := TouchArea { mouse-cursor: pointer; clicked => { root.zoom(); } }
-        // Lupe beim Überfahren: Klick vergrößert
-        if cta.has-hover: Rectangle {
-            x: parent.width - 42px; y: 8px; width: 34px; height: 34px; border-radius: 17px; background: #00000080;
-            Icon { icon: Ic.zoom-in; font-size: 22px; color: #ffffff; }
+        // Klick auf die Karte dreht sie um (animiert); die Lupe in der Ecke vergrößert.
+        cta := TouchArea { mouse-cursor: pointer; clicked => { root.flip(); } }
+        // Auf der Ecke statt in der Karte: verdeckt keine Angaben (z. B. die Stufe oben rechts).
+        Rectangle {
+            x: parent.width - 18px; y: -12px; width: 30px; height: 30px; border-radius: 15px;
+            background: lupe.has-hover ? #000000b0 : #00000070;
+            opacity: cta.has-hover || lupe.has-hover ? 1 : 0.75;
+            Icon { icon: Ic.zoom-in; font-size: 19px; color: #ffffff; }
+            lupe := TouchArea { mouse-cursor: pointer; clicked => { root.zoom(); } }
         }
     }
     // Kopierknöpfe für die Werte auf der Karte, zwei Spalten
@@ -573,7 +578,7 @@ component Detail inherits Rectangle {
             alignment: start;
             if wide: HorizontalLayout { spacing: 22px; alignment: start;
                 if show-card: DCard { card-width: root.cw; card: root.card; card-back-img: root.card-back-img; card-portrait: root.card-portrait; card-portrait-back: root.card-portrait-back;
-                    card-frames: root.card-frames; back: root.back; card-fields: root.card-fields; zoom => { root.zoom(); } copy(i) => { root.copy(i); } }
+                    card-frames: root.card-frames; back: root.back; card-fields: root.card-fields; zoom => { root.zoom(); } flip => { root.flip(); } copy(i) => { root.copy(i); } }
                 DInfo { horizontal-stretch: 1; title: root.title; favorite: root.favorite; type-name: root.type-name; folder-name: root.folder-name; banner: root.banner; banner-error: root.banner-error;
                     show-card: root.show-card; back: root.back; can-autotype: root.can-autotype; has-qr: root.has-qr; is-wifi: root.is-wifi; can-giro: root.can-giro; has-mrz: root.has-mrz;
                     is-passport: root.is-passport; has-app: root.has-app; banner-action: root.banner-action; act(k) => { root.act(k); }
@@ -583,7 +588,7 @@ component Detail inherits Rectangle {
             }
             if !wide: VerticalLayout { spacing: 12px;
                 if show-card: DCard { card-width: root.cw; card: root.card; card-back-img: root.card-back-img; card-portrait: root.card-portrait; card-portrait-back: root.card-portrait-back;
-                    card-frames: root.card-frames; back: root.back; card-fields: root.card-fields; zoom => { root.zoom(); } copy(i) => { root.copy(i); } }
+                    card-frames: root.card-frames; back: root.back; card-fields: root.card-fields; zoom => { root.zoom(); } flip => { root.flip(); } copy(i) => { root.copy(i); } }
                 DInfo { title: root.title; favorite: root.favorite; type-name: root.type-name; folder-name: root.folder-name; banner: root.banner; banner-error: root.banner-error;
                     show-card: root.show-card; back: root.back; can-autotype: root.can-autotype; has-qr: root.has-qr; is-wifi: root.is-wifi; can-giro: root.can-giro; has-mrz: root.has-mrz;
                     is-passport: root.is-passport; has-app: root.has-app; banner-action: root.banner-action; act(k) => { root.act(k); }
@@ -2571,7 +2576,10 @@ export component AppWindow inherits Window {
         width: 100%; height: 100%;
         background: #0a1012f0;
         property <length> zw: max(320px, min(root.zoom-w, root.width - 170px, (root.height - 230px) * 1.5858));
-        property <bool> portrait: d-back ? zoom-portrait-back : zoom-portrait;
+        // Umdrehen wie in der Detailansicht: 400 ms um die senkrechte Achse, ab 90° die Rückseite
+        property <angle> zturn: d-back ? 180deg : 0deg;
+        animate zturn { duration: 400ms; easing: ease-in-out; }
+        property <bool> portrait: zturn >= 90deg ? zoom-portrait-back : zoom-portrait;
         TouchArea {
             clicked => { root.zoom-open = false; }
             scroll-event(e) => {
@@ -2612,13 +2620,17 @@ export component AppWindow inherits Window {
                     Rectangle {
                         width: zov.zw; height: zov.zw / 1.5858;
                         Rectangle {
-                            width: zov.portrait ? self.height / 1.5858 : parent.width; height: parent.height;
-                            border-radius: self.width * 3.18 / 85.6;
+                            property <length> full: zov.portrait ? parent.height / 1.5858 : parent.width;
+                            width: self.full * max(0.002, abs(cos(zov.zturn)));
+                            height: parent.height * (1 + 0.05 * sin(zov.zturn));
+                            x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+                            border-radius: self.full * 3.18 / 85.6;
                             drop-shadow-blur: 24px; drop-shadow-color: #000000a0;
                             background: #00000001;
-                            Image { width: 100%; height: 100%; source: d-back ? zoom-back : zoom-front; image-fit: fill; }
+                            Image { width: 100%; height: 100%; source: zov.zturn < 90deg ? zoom-front : zoom-back; image-fit: fill; }
                         }
-                        TouchArea { double-clicked => { root.zoom-open = false; } }
+                        // Klick dreht die Karte um
+                        TouchArea { mouse-cursor: pointer; clicked => { root.d-flip(); zfs.focus(); } }
                     }
                 }
                 VerticalLayout { alignment: center;

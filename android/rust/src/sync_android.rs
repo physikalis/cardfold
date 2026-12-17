@@ -139,7 +139,8 @@ fn on_event(ev: Event) {
         Event::Joined { group, members, vault_name, host_name, me, bytes, pw } => {
             w.set_pair_busy(false);
             w.set_pair_mode(ss(""));
-            let new = with_st(|s| std::mem::take(&mut s.sync.join_new)).unwrap_or(true);
+            // Ohne geöffneten Tresor (Entsperrseite) immer als neuen Tresor übernehmen.
+            let new = with_st(|s| std::mem::take(&mut s.sync.join_new) || s.vault.is_none()).unwrap_or(true);
             if new {
                 with_st(|s| s.sync.adopt = Some(Adopt { group, members, me, bytes, pw }));
                 w.set_adopt_info(ss(format!("Von {host_name} empfangen: {vault_name}. Auf diesem Gerät bekommt der Tresor ein eigenes Hauptpasswort.")));
@@ -248,7 +249,8 @@ pub fn sync_add() {
 }
 
 pub fn open_join(new: bool) {
-    if engine().is_none() { return; }
+    // Die Kopplungsansicht immer zeigen: scheitert der Netzdienst, steht der Grund dort (vorher blieb der Knopf scheinbar ohne Wirkung).
+    let netz = engine().is_some();
     with_st(|s| {
         s.sync.join_new = new;
         s.sync.found.clear();
@@ -257,7 +259,7 @@ pub fn open_join(new: bool) {
         w.set_pair_found_index(-1);
         w.set_pair_code_input(ss(""));
         w.set_pair_addr_input(ss(""));
-        w.set_pair_status(ss(if sync::local_addrs().is_empty() { "Kein WLAN gefunden. Ist das Handy im WLAN?" } else { "" }));
+        if netz { w.set_pair_status(ss(if sync::local_addrs().is_empty() { "Kein WLAN gefunden. Ist das Handy im WLAN?" } else { "" })); }
         w.set_pair_busy(false);
         w.set_pair_mode(ss("join"));
     });

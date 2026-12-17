@@ -343,6 +343,11 @@ fn drehbuch(b: &Buehne) {
             ("Valid Until", "28.02.2027"), ("Miles Balance", "112.400"), ("Balance Date", "16.12.2026"), ("Barcode Value", "1234567890"), ("Barcode Format", "qr")][..]),
         ("milesmore", "Miles & More", "boarding", &[("Program", "miles-more"), ("Status Level", "Senator"), ("Member Number", "992000123456789"), ("Cardholder", "Erika Musterfrau"),
             ("Valid Until", "28.02.2028"), ("Miles Balance", "76.910"), ("Balance Date", "16.12.2026"), ("Barcode Value", "992000123456789"), ("Barcode Format", "code128")][..]),
+        // Wie die echte Karte; der QR-Inhalt hat das Format der Flying-Blue-Karte (Musterdaten)
+        ("flyingblue_echt", "Flying Blue Silver", "original", &[("Program", "flying-blue"), ("Status Level", "Silver"), ("Member Number", "1234567890"), ("Cardholder", "Erika Musterfrau"),
+            ("Valid Until", "31.07.2027"), ("Barcode Value", "FPAFR1234567890          MUSTERFRAU          ERIKA               FLYING BLUE SILVER                      120270731                                        00000000-0000-0000-0000-000000000000           "), ("Barcode Format", "qr")][..]),
+        ("latam_echt", "LATAM Pass Gold", "original", &[("Program", "latam-pass"), ("Status Level", "Gold"), ("Member Number", "123456789100"), ("Cardholder", "Erika Musterfrau"),
+            ("Valid Until", "31.03.2028"), ("Barcode Value", "123456789100"), ("Barcode Format", "code128")][..]),
     ];
     let mut flieger_ids = vec![];
     for (n, titel, design, felder) in flieger {
