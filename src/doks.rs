@@ -466,20 +466,139 @@ const PASS_H: f64 = 88.0;
 const PASS_PAD: f64 = (PASS_H * 1.5858 - PASS_W) / 2.0;
 
 
-/// Passumschlag (diskrete Kachel): Staat oben, Kreis, Titel, Biometrie-Zeichen; Maße für die Seite d.w × d.h.
-pub(crate) fn cover_page(d: &mut Doc, cover: u32, cover_ink: u32, state: &str, title: &str) {
+/// Ordner mit Logos und Wappen („wappen <MRZ-Kode>.svg“, lokal, nicht im Repository); setzt jede App beim Start.
+pub static LOGO_DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+
+/// Wappen eines Landes für den Passumschlag (Datei im Logo-Ordner), falls vorhanden.
+fn wappen(code: &str) -> Option<String> {
+    let p = LOGO_DIR.get()?.join(format!("wappen {code}.svg"));
+    p.exists().then(|| p.to_string_lossy().into_owned())
+}
+
+/// Sprache der Umschlagbeschriftung nach Land (für Staatenbund und Passart).
+fn umschlag_sprache(code: &str) -> &'static str {
+    match code {
+        "D" | "AUT" | "CHE" | "LIE" => "de",
+        "ESP" | "ARG" | "BOL" | "CHL" | "COL" | "CRI" | "CUB" | "DOM" | "ECU" | "GTM" | "HND" | "MEX" | "NIC" | "PAN" | "PER" | "PRY" | "SLV" | "URY" | "VEN" => "es",
+        "FRA" | "BEL" | "LUX" | "HTI" => "fr",
+        "ITA" => "it",
+        "PRT" | "BRA" => "pt",
+        _ => "en",
+    }
+}
+
+/// Zeile über dem Staat: Staatenbund in der Sprache des Umschlags (nur, wo sicher bekannt).
+fn staatenbund(code: &str) -> &'static str {
+    match code {
+        "D" | "AUT" => "EUROPÄISCHE UNION",
+        "ESP" => "UNIÓN EUROPEA",
+        "FRA" | "BEL" | "LUX" => "UNION EUROPÉENNE",
+        "ITA" => "UNIONE EUROPEA",
+        "PRT" => "UNIÃO EUROPEIA",
+        "NLD" => "EUROPESE UNIE",
+        "POL" => "UNIA EUROPEJSKA",
+        "SWE" => "EUROPEISKA UNIONEN",
+        "DNK" => "DEN EUROPÆISKE UNION",
+        "FIN" => "EUROOPAN UNIONI",
+        "CZE" => "EVROPSKÁ UNIE",
+        "SVK" => "EURÓPSKA ÚNIA",
+        "HUN" => "EURÓPAI UNIÓ",
+        "ROU" => "UNIUNEA EUROPEANĂ",
+        "HRV" => "EUROPSKA UNIJA",
+        "SVN" => "EVROPSKA UNIJA",
+        "EST" => "EUROOPA LIIT",
+        "LVA" => "EIROPAS SAVIENĪBA",
+        "LTU" => "EUROPOS SĄJUNGA",
+        "GRC" | "CYP" => "ΕΥΡΩΠΑΪΚΗ ΕΝΩΣΗ",
+        "BGR" => "ЕВРОПЕЙСКИ СЪЮЗ",
+        "MLT" => "UNJONI EWROPEA",
+        "IRL" => "AN tAONTAS EORPACH",
+        "PER" | "BOL" | "COL" | "ECU" => "COMUNIDAD ANDINA",
+        "ARG" | "PRY" | "URY" | "VEN" => "MERCOSUR",
+        "BRA" => "MERCOSUL",
+        "GTM" | "HND" | "NIC" | "SLV" => "CENTROAMÉRICA",
+        "HTI" => "COMMUNAUTÉ CARIBÉENNE",
+        _ => "",
+    }
+}
+
+/// Passart auf dem Umschlag: Dienst- und Diplomatenpass statt des Vorlagentitels.
+pub(crate) fn pass_titel(code: &str, doktyp: &str, vorgabe: &str) -> String { pass_titel_in(umschlag_sprache(code), doktyp, vorgabe) }
+
+/// Übersetzungszeile des Titels („PASSPORT“, „PASSEPORT“ …) passend zur Passart; Sprache am Wort erkannt.
+pub(crate) fn pass_titel_uebersetzt(doktyp: &str, vorgabe: &str) -> String {
+    let sprache = match vorgabe.trim() { "PASSPORT" => "en", "PASSEPORT" => "fr", "PASAPORTE" => "es", "PASSAPORTO" => "it", "PASSAPORTE" => "pt", "REISEPASS" => "de", _ => return vorgabe.to_string() };
+    pass_titel_in(sprache, doktyp, vorgabe)
+}
+
+fn pass_titel_in(sprache: &str, doktyp: &str, vorgabe: &str) -> String {
+    let t = match (doktyp, sprache) {
+        ("service_passport", "de") => "DIENSTPASS",
+        ("diplomatic_passport", "de") => "DIPLOMATENPASS",
+        ("temporary_passport", "de") => "VORLÄUFIGER REISEPASS",
+        ("child_passport", "de") => "KINDERREISEPASS",
+        ("service_passport", "es") => "PASAPORTE ESPECIAL",
+        ("diplomatic_passport", "es") => "PASAPORTE DIPLOMÁTICO",
+        ("service_passport", "fr") => "PASSEPORT DE SERVICE",
+        ("diplomatic_passport", "fr") => "PASSEPORT DIPLOMATIQUE",
+        ("service_passport", "it") => "PASSAPORTO DI SERVIZIO",
+        ("diplomatic_passport", "it") => "PASSAPORTO DIPLOMATICO",
+        ("service_passport", "pt") => "PASSAPORTE OFICIAL",
+        ("diplomatic_passport", "pt") => "PASSAPORTE DIPLOMÁTICO",
+        ("service_passport", _) => "SERVICE PASSPORT",
+        ("diplomatic_passport", _) => "DIPLOMATIC PASSPORT",
+        _ => return vorgabe.to_string(),
+    };
+    t.to_string()
+}
+
+/// Passumschlag (diskrete Kachel), hochkant wie ein echter Pass (88 × 125 mm) mittig in der Kachel, aufgebaut
+/// wie die Vorbilder: Staatenbund, Staat (lang: zwei Zeilen), Wappen als Goldstrichzeichnung, Passart groß
+/// mit den Übersetzungen klein darunter, Biometrie-Zeichen. Ohne Wappendatei ein schlichter Doppelkreis.
+pub(crate) fn cover_page(d: &mut Doc, cover: u32, cover_ink: u32, code: &str, state: &str, titel: &[String]) {
     let (w, h) = (d.w, d.h);
-    let bg = d.gradient(&[cover, darker(cover, 0.75)], 120.0);
-    d.rect(0.0, 0.0, w, h, &bg, "");
-    let ink = hex(cover_ink);
     let s = h / PASS_H;
-    let fs = |x: f64| format!("{:.2}", x * s);
-    d.text(w / 2.0, 16.0 * s, 4.2 * s, 700, &ink, state, &format!("text-anchor=\"middle\" letter-spacing=\"{}\"", fs(0.4)));
-    let _ = write!(d.body, "<circle cx=\"{:.1}\" cy=\"{:.1}\" r=\"{}\" fill=\"none\" stroke=\"{ink}\" stroke-width=\"{}\"/><circle cx=\"{:.1}\" cy=\"{:.1}\" r=\"{}\" fill=\"none\" stroke=\"{ink}\" stroke-width=\"{}\"/>",
-        w / 2.0, 43.0 * s, fs(13.0), fs(0.8), w / 2.0, 43.0 * s, fs(10.5), fs(0.35));
-    d.text(w / 2.0, 70.0 * s, 5.2 * s, 700, &ink, title, &format!("text-anchor=\"middle\" letter-spacing=\"{}\"", fs(0.8)));
+    let cw = h * 88.0 / 125.0;
+    let x0 = (w - cw) / 2.0;
+    let bg = d.gradient(&[cover, darker(cover, 0.75)], 120.0);
+    let _ = write!(d.body, "<rect x=\"{x0:.2}\" y=\"0\" width=\"{cw:.2}\" height=\"{h:.2}\" rx=\"{:.2}\" fill=\"{bg}\"/>", 2.5 * s);
+    let ink = hex(cover_ink);
+    let mitte = w / 2.0;
+    // Schriftgröße so, dass die Zeile in den Umschlag passt (Großbuchstaben, fett ≈ 0,68 em je Zeichen)
+    let zeile = |d: &mut Doc, y: f64, t: &str, max: f64, gew: u32| {
+        if t.is_empty() { return; }
+        let n = t.chars().count().max(1) as f64;
+        let fs = (cw * 0.84 / (n * 0.68)).min(max * s);
+        d.text(mitte, y * s, fs, gew, &ink, t, &format!("text-anchor=\"middle\" letter-spacing=\"{:.2}\"", fs * 0.08));
+    };
+    zeile(d, 9.5, staatenbund(code), 2.6, 500);
+    // Langer Staatsname auf zwei Zeilen, an der Leerstelle nahe der Mitte getrennt (BUNDESREPUBLIK / DEUTSCHLAND)
+    let n = state.chars().count();
+    let teilung = (n > 18).then(|| state.match_indices(' ').map(|(i, _)| i).min_by_key(|i| (*i as i64 - state.len() as i64 / 2).abs())).flatten();
+    match teilung {
+        Some(i) => { zeile(d, 15.0, &state[..i], 3.2, 700); zeile(d, 19.5, state[i..].trim(), 3.2, 700); }
+        None => zeile(d, 17.0, state, 3.6, 700),
+    }
+    // Wappen bzw. Ersatz
+    let (ey, eh) = (25.0 * s, 31.0 * s);
+    match wappen(code) {
+        Some(src) => {
+            let f = einfarbig(d, cover_ink);
+            let ew = cw * 0.6;
+            let _ = write!(d.body, "<image x=\"{:.2}\" y=\"{ey:.2}\" width=\"{ew:.2}\" height=\"{eh:.2}\" preserveAspectRatio=\"xMidYMid meet\" filter=\"url(#{f})\" xlink:href=\"{}\"/>", mitte - ew / 2.0, esc(&src));
+        }
+        None => {
+            let _ = write!(d.body, "<circle cx=\"{mitte:.1}\" cy=\"{:.1}\" r=\"{:.2}\" fill=\"none\" stroke=\"{ink}\" stroke-width=\"{:.2}\"/><circle cx=\"{mitte:.1}\" cy=\"{:.1}\" r=\"{:.2}\" fill=\"none\" stroke=\"{ink}\" stroke-width=\"{:.2}\"/>",
+                ey + eh / 2.0, 13.0 * s, 0.8 * s, ey + eh / 2.0, 10.5 * s, 0.35 * s);
+        }
+    }
+    // Passart groß, Übersetzungen klein darunter
+    let mut y = 66.0;
+    for (i, t) in titel.iter().filter(|t| !t.trim().is_empty()).take(3).enumerate() {
+        if i == 0 { zeile(d, y, t.trim(), 4.4, 700); y += 4.2; } else { zeile(d, y, t.trim(), 2.4, 500); y += 3.0; }
+    }
     // Biometrie-Zeichen (Chip im Pass)
-    let _ = write!(d.body, "<g fill=\"none\" stroke=\"{ink}\" stroke-width=\"0.6\" transform=\"translate({:.1} {:.1}) scale({:.3})\"><rect x=\"-4\" y=\"0\" width=\"8\" height=\"5\" rx=\"0.4\"/><circle cx=\"0\" cy=\"2.5\" r=\"1.6\"/><line x1=\"-4\" y1=\"2.5\" x2=\"-1.6\" y2=\"2.5\"/><line x1=\"1.6\" y1=\"2.5\" x2=\"4\" y2=\"2.5\"/></g>", w / 2.0, 75.0 * s, s);
+    let _ = write!(d.body, "<g fill=\"none\" stroke=\"{ink}\" stroke-width=\"0.6\" transform=\"translate({mitte:.1} {:.1}) scale({:.3})\"><rect x=\"-4\" y=\"0\" width=\"8\" height=\"5\" rx=\"0.4\"/><circle cx=\"0\" cy=\"2.5\" r=\"1.6\"/><line x1=\"-4\" y1=\"2.5\" x2=\"-1.6\" y2=\"2.5\"/><line x1=\"1.6\" y1=\"2.5\" x2=\"4\" y2=\"2.5\"/></g>", 78.5 * s, s);
 }
 
 fn darker(c: u32, f: f64) -> u32 {
@@ -1161,7 +1280,11 @@ mod vorschau {
             "Linked Account" => "BCP Ahorros •• 4321", _ => return None,
         }.to_string());
         let peru = |k: &str| match k { "Issuing State" => Some("PER".to_string()), "Nationality" => Some("PERUANA".into()), "Surname" => Some("Pérez Muñoz".into()), _ => pass(k) };
+        let dienst = |k: &str| if k == "Document Type" { Some("service_passport".to_string()) } else { pass(k) };
+        let m = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        if let Some(l) = [m.join("data/logos"), m.join("../../data/logos")].into_iter().find(|p| p.is_dir()) { let _ = LOGO_DIR.set(l); }
         let v = Values { get: &pass };
+        let vd = Values { get: &dienst };
         let vp = Values { get: &peru };
         let lab = |k: &str| k.to_string();
         let look = || Look { base: vec![], text: 0xFFFFFFFF, logo: None };
@@ -1169,6 +1292,8 @@ mod vorschau {
         let cases: Vec<(&str, String)> = vec![
             ("pass", special_svg(&Special::Doc { kind: DocKind::Passport, photo: None }, &v, &lab, false, false)),
             ("pass umschlag", special_svg(&Special::Doc { kind: DocKind::Passport, photo: None }, &v, &lab, false, true)),
+            ("dienstpass umschlag", special_svg(&Special::Doc { kind: DocKind::Passport, photo: None }, &vd, &lab, false, true)),
+            ("pasaporte umschlag", special_svg(&Special::Doc { kind: DocKind::Passport, photo: None }, &vp, &lab, false, true)),
             ("pasaporte peru", special_svg(&Special::Doc { kind: DocKind::Passport, photo: None }, &vp, &lab, false, false)),
             ("ausweis vorn", special_svg(&Special::Doc { kind: DocKind::IdCard, photo: None }, &v, &lab, false, false)),
             ("ausweis hinten", special_svg(&Special::Doc { kind: DocKind::IdCard, photo: None }, &v, &lab, true, false)),
@@ -1244,7 +1369,9 @@ mod vorlagen_gleich {
     /// Länder, deren Führerschein eine eigene Vorlage hat (14.21) und deshalb anders aussieht als früher.
     const FUEHRERSCHEIN_NEU: &[&str] = &["USA", "CAN", "AUS", "MEX", "BRA", "ARG", "PER", "CHL", "COL", "GBR", "CHE"];
     /// Bewusst geänderte Seiten: der lange Staatsname des Vereinigten Königreichs lief in den Titel hinein.
-    const BEWUSST_GEAENDERT: &[&str] = &["GBR ausweis vorn", "GBR ausweis diskret", "GBR aufenthaltstitel vorn"];
+    const BEWUSST_GEAENDERT: &[&str] = &["GBR ausweis vorn", "GBR ausweis diskret", "GBR aufenthaltstitel vorn",
+        // Umschlagfarbe nach Fotos echter Pässe korrigiert (hellrot mit weißer Prägung)
+        "NOR umschlag"];
 
     #[test]
     fn wie_vorher() {

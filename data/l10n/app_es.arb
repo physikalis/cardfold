@@ -1149,7 +1149,7 @@
   "chipHint": "Coloque el móvil plano sobre el pasaporte (página de datos o tapa con el chip) y no lo mueva",
   "chipReading": "Leyendo el chip … no mueva el móvil",
   "nfcMissing": "Este dispositivo no tiene NFC.",
-  "nfcOff": "El NFC está desactivado. Actívelo en los ajustes de Android.",
+  "nfcOff": "El NFC está desactivado. Actívelo y vuelva; Cardfold leerá entonces el chip.",
   "chipNeedsMrz": "Para el chip se necesitan el número de pasaporte, la fecha de nacimiento y la fecha de caducidad. Introdúzcalos primero o lea la MRZ con la cámara.",
   "chipErrLink": "Se perdió la conexión con el chip. Deje el pasaporte quieto junto al móvil e inténtelo de nuevo.",
   "chipErrNoPassport": "Este chip no tiene aplicación de pasaporte.",

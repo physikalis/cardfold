@@ -419,7 +419,11 @@ pub fn render(t: &Vorlage, w: &Werte, o: Optionen) -> String {
     if t.kachel == "umschlag" && (o.diskret || (o.hinten && t.hinten.is_none())) {
         let staat = if t.staat.is_empty() { (w.get)("State") } else { t.staat.clone() };
         let titel = if t.titel.is_empty() { (w.get)("Title") } else { t.titel.clone() };
-        doks::cover_page(&mut d, t.umschlag, t.umschlag_schrift, &staat, titel.split(" · ").next().unwrap_or(""));
+        // Passart: Dienst-/Diplomatenpass ersetzt die erste Zeile; Übersetzungen („PASSPORT · PASSEPORT“) bleiben
+        let mut zeilen: Vec<String> = titel.split(" · ").map(String::from).collect();
+        let art = (w.get)("Document Type");
+        for (i, z) in zeilen.iter_mut().enumerate() { *z = if i == 0 { doks::pass_titel(&t.land, &art, z) } else { doks::pass_titel_uebersetzt(&art, z) }; }
+        doks::cover_page(&mut d, t.umschlag, t.umschlag_schrift, &t.land, &staat, &zeilen);
         return d.finish();
     }
     let seite = t.seite(o.hinten);

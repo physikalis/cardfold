@@ -295,6 +295,7 @@ export component AppWindow inherits Window {
     in property <image> zoom-img;
     in property <image> zoom-img-back;
     in property <bool> zoom-quer;
+    callback zoom-resize();
     in property <bool> zoom-quer-back;
     in property <bool> zoom-back;
     callback zoom-flip();
@@ -1017,8 +1018,11 @@ export component AppWindow inherits Window {
                 Btn { text: "Speichern"; icon: Ic.check; enabled: !root.ed-saving; height: 40px; clicked => { root.ed-save(); } }
             }
         }
-        if root.ed-error != "": Text { text: root.ed-error; color: Th.error; wrap: word-wrap; horizontal-alignment: center; }
-        if root.status != "": Text { text: root.status; color: Th.primary; horizontal-alignment: center; wrap: word-wrap; }
+        // Meldungen mit Rand und fester Mindesthöhe je Zeile, sonst schneidet die Liste darunter lange Texte ab
+        if root.ed-error != "": VerticalLayout { padding-left: 16px; padding-right: 16px; padding-bottom: 4px;
+            Text { text: root.ed-error; color: Th.error; wrap: word-wrap; horizontal-alignment: center; vertical-stretch: 0; min-height: self.preferred-height; } }
+        if root.status != "": VerticalLayout { padding-left: 16px; padding-right: 16px; padding-bottom: 4px;
+            Text { text: root.status; color: Th.primary; horizontal-alignment: center; wrap: word-wrap; vertical-stretch: 0; min-height: self.preferred-height; } }
         Flickable {
             VerticalLayout {
                 padding-left: 16px; padding-right: 16px; padding-top: 4px; padding-bottom: 24px;
@@ -1041,11 +1045,12 @@ export component AppWindow inherits Window {
                     Image { x: 8px; y: 8px; width: parent.width - 16px; height: parent.height - 16px; source: root.ed-mrz; image-fit: contain; }
                 }
                 // Einlesen: MRZ mit der Kamera bzw. aus einem Foto; „Chip lesen“ nur bei Reisepässen und mit NFC
-                if root.ed-is-doc: HorizontalLayout { alignment: start; spacing: 8px;
+                // Untereinander und volle Breite: nebeneinander passte die Beschriftung auf schmalen Handys (Wiko) nicht hinein.
+                if root.ed-is-doc: VerticalLayout { spacing: 8px;
                     Btn { text: root.tx-mrz-camera; icon: Ic.badge-outlined; kind: "tonal"; clicked => { root.ed-mrz-camera(); } }
                     Btn { text: root.tx-mrz-photo; icon: Ic.photo-library-outlined; kind: "outlined"; clicked => { root.ed-mrz-photo(); } }
                 }
-                if root.ed-chip-show: HorizontalLayout { alignment: start;
+                if root.ed-chip-show: VerticalLayout {
                     Btn { text: root.tx-chip; icon: Ic.smartphone; kind: "tonal"; clicked => { root.ed-chip(); } }
                 }
                 if root.ed-page-photo != "": HorizontalLayout { alignment: start;
@@ -1415,13 +1420,16 @@ export component AppWindow inherits Window {
         property <image> bild: zt < 90deg ? root.zoom-img : root.zoom-img-back;
         property <bool> quer: zt < 90deg ? root.zoom-quer : root.zoom-quer-back;
         property <float> ar: bild.height == 0 ? 1 : bild.width / bild.height;
-        property <length> bw: min(self.width, self.height * ar);
+        // Unten Platz für die Hinweiszeile lassen, damit sie nicht über der Karte liegt
+        property <length> frei-h: self.height - root.top-inset - root.bottom-inset - 40px;
+        property <length> bw: min(self.width - 16px, frei-h * ar);
         property <length> bh: bw / ar;
+        changed width => { root.zoom-resize(); }
         TouchArea { clicked => { root.zoom-flip(); } }
         Image { source: zr.bild; image-fit: fill;
             width: zr.bw * (zr.quer ? 1 : max(0.002, abs(cos(zr.zt))));
             height: zr.bh * (zr.quer ? max(0.002, abs(cos(zr.zt))) : 1);
-            x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; }
+            x: (parent.width - self.width) / 2; y: root.top-inset + 4px + (zr.frei-h - self.height) / 2; }
         IconBtn { x: parent.width - 56px; y: root.top-inset; icon: Ic.close; tip: "Schließen"; ink: #ffffff; size: 26px; width: 48px; height: 48px; clicked => { root.zoom-close(); } }
         Text { y: parent.height - root.bottom-inset - 28px; width: parent.width; horizontal-alignment: center; font-size: 12px; color: #ffffffaa;
                text: (root.zoom-back ? "Rückseite" : "Vorderseite") + " · Tippen dreht die Karte · Zurück schließt"; }

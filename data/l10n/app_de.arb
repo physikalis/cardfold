@@ -1338,7 +1338,7 @@
   "chipHint": "Handy flach auf den Pass legen (Datenseite bzw. Umschlag mit dem Chip) und ruhig halten",
   "chipReading": "Chip wird gelesen … Handy nicht bewegen",
   "nfcMissing": "Dieses Gerät hat kein NFC.",
-  "nfcOff": "NFC ist ausgeschaltet. Bitte in den Android-Einstellungen einschalten.",
+  "nfcOff": "NFC ist ausgeschaltet. Bitte NFC einschalten und zurückkehren, dann liest Cardfold den Chip.",
   "chipNeedsMrz": "Für den Chip werden Passnummer, Geburtsdatum und Ablaufdatum gebraucht. Bitte zuerst eintragen oder die MRZ mit der Kamera lesen.",
   "chipErrLink": "Die Verbindung zum Chip ist abgerissen. Den Pass ruhig am Handy liegen lassen und erneut versuchen.",
   "chipErrNoPassport": "Auf diesem Chip ist keine Reisepass-Anwendung.",

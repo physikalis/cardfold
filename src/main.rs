@@ -3432,7 +3432,7 @@ fn main() {
     let (daten, daten_bisher) = bankdaten_ui::starten();
     let app = App {
         daten, daten_bisher, wahl: None, laedt: false,
-        w: w.as_weak(), st, lang, tpl: Templates::load(), logo_dir: logo_dir(), vaults: vec![], target: Target::Settings, nav_acts: vec![], nav_sub_acts: vec![], query: String::new(),
+        w: w.as_weak(), st, lang, tpl: Templates::load(), logo_dir: logo_dir().inspect(|d| { let _ = doks::LOGO_DIR.set(d.clone()); }), vaults: vec![], target: Target::Settings, nav_acts: vec![], nav_sub_acts: vec![], query: String::new(),
         items: vec![], selected: None, back: false, detail_back: false, revealed: HashSet::new(), detail_copy: vec![], tile_w: 312.0, cache: HashMap::new(),
         tiles, rows, unlock_path: None, hello_available: false, nv_folder: None, ed: None, de: None, color_target: String::new(), te: None, types_vault: 0, confirm: None,
         input: None, list: None, fo: None, ed_folder_ids: vec![], gen_target: None, pw_vault: 0, snack_act: None, snack_timer: Timer::default(), clip_timer: Timer::default(), clip_value: None, clip_once: false, hidden_since: None, opened_at: Instant::now(),

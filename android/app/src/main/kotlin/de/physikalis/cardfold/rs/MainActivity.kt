@@ -192,6 +192,17 @@ class MainActivity : NativeActivity() {
         return if (a.isEnabled) 2 else 1
     }
 
+    /** NFC-Einstellung öffnen („Chip lesen“ bei ausgeschaltetem NFC). Bei der Rückkehr meldet sich die App mit Modus „nfc“. */
+    fun openNfcSettings() = runOnUiThread {
+        scanning = true  // nicht sperren, während die Einstellung offen ist
+        scanMode = "nfc"
+        val ziele = listOf(android.provider.Settings.ACTION_NFC_SETTINGS, android.provider.Settings.ACTION_WIRELESS_SETTINGS)
+        val ok = ziele.any { a ->
+            try { @Suppress("DEPRECATION") startActivityForResult(Intent(a), KAMERA); true } catch (_: Exception) { false }
+        }
+        if (!ok) scanning = false
+    }
+
     /** Bild aus der Android-Auswahl holen (keine Kamera, keine Berechtigung nötig). */
     fun pickImage() = runOnUiThread {
         scanning = true  // nicht sperren, während die Auswahl offen ist

@@ -7,7 +7,7 @@
   "kachel": "umschlag",
   "aktiv": true,
   "format": {"b": 125, "h": 88},
-  "farben": {"hintergrund": ["#e5ebf5", "#f3e7e7", "#eeeef0"], "winkel": 135, "schrift": "#1d2842", "umschlag": "#1b2a4e", "umschlag_schrift": "#e2c77a"},
+  "farben": {"hintergrund": ["#e5ebf5", "#f3e7e7", "#eeeef0"], "winkel": 135, "schrift": "#1d2842", "umschlag": "#1c2a86", "umschlag_schrift": "#d9d9d9"},
   "staat": "REPÚBLICA DE PANAMÁ",
   "titel": "PASAPORTE · PASSPORT",
   "vorderseite": {

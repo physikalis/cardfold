@@ -1203,9 +1203,12 @@ fn zoom_render() {
     }).flatten() else { return };
     let size = w.window().size();
     let (sw, sh) = (size.width as f64, size.height as f64);
+    // Nur bei hochkant gehaltenem Handy quer liegende Karten drehen; hält man es quer, steht die Karte gerade und groß.
+    let hochkant = sh >= sw;
+    let drehen = |b: &sonder::Bild| hochkant && !b.portrait;
     w.set_zoom_back(back);
-    w.set_zoom_quer(!seiten[0].portrait);
-    w.set_zoom_quer_back(!seiten[1].portrait);
+    w.set_zoom_quer(drehen(&seiten[0]));
+    w.set_zoom_quer_back(drehen(&seiten[1]));
     w.set_zoom_open(true);
     // Beide Seiten vorab zeichnen: Umdrehen ist dann eine Animation ohne Warten.
     std::thread::spawn(move || {
@@ -1213,6 +1216,9 @@ fn zoom_render() {
         let zeichne = |bild: &sonder::Bild| if bild.portrait {
             let px = (sh * 0.92 / card::ASPECT).min(sw * 0.92 * card::ASPECT);
             bild.raster(px)
+        } else if !hochkant {
+            // Handy quer: Karte ungedreht, so breit wie möglich
+            bild.raster((sw * 0.92).min(sh * 0.92 * card::ASPECT))
         } else {
             let px = (sh * 0.92).min(sw * 0.92 * card::ASPECT);
             bild.raster(px).map(|b| sonder::drehen(&b))
@@ -1575,6 +1581,7 @@ fn android_main(app: slint::android::AndroidApp) {
     let data_dir = app.internal_data_path().unwrap_or_else(|| PathBuf::from("/data/data/de.physikalis.cardfold.rs/files"));
     absturz_protokoll(data_dir.clone());
     unpack_logos(&data_dir);
+    let _ = doks::LOGO_DIR.set(data_dir.join("logos"));
     let _ = APP.set(app.clone());
     slint::android::init(app).expect("Slint-Android");
     let w = AppWindow::new().expect("Fenster");
@@ -1635,6 +1642,8 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     w.on_l_up(|| { folder_up(); });
     w.on_d_close(|| { with_st(|s| s.close_detail()); });
     w.on_d_card_tap(zoom_open);
+    // Handy im Vollbild gedreht: neu zeichnen (gerade bzw. gedreht passend zur Haltung)
+    w.on_zoom_resize(|| { if with_st(|s| s.w().get_zoom_open()).unwrap_or(false) { zoom_render(); } });
     w.on_d_flip(d_flip);
     w.on_zoom_flip(zoom_flip);
     w.on_zoom_close(zoom_close);

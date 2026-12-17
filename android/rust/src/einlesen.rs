@@ -223,7 +223,12 @@ pub fn chip_zugang(work: &vault::Entry) -> Option<String> {
 pub fn chip_lesen() {
     match nfc_zustand() {
         0 => { flash(tr("nfcMissing")); return; }
-        1 => { flash(tr("nfcOff")); return; }
+        // NFC aus: gleich die Einstellung öffnen; nach der Rückkehr geht es von selbst weiter (Modus „nfc“).
+        1 => {
+            flash(tr("nfcOff"));
+            if NFC_TEST.with(|c| c.get()).is_none() { with_activity(|env, act| { env.call_method(act, "openNfcSettings", "()V", &[])?; Ok(()) }); }
+            return;
+        }
         _ => {}
     }
     let Some(zugang) = with_st(|s| s.ed.as_ref().and_then(|e| chip_zugang(&e.work))).flatten() else { flash(tr("chipNeedsMrz")); return };
@@ -235,6 +240,11 @@ pub fn chip_lesen() {
 
 /// Ergebnis der ScanActivity (über MainActivity.nativeCameraResult).
 pub fn kamera_ergebnis(modus: &str, text: Option<String>, fehler: Option<String>) {
+    // Zurück aus der NFC-Einstellung: jetzt an → Chip lesen, sonst Hinweis
+    if modus == "nfc" {
+        if nfc_zustand() == 2 { chip_lesen() } else { flash(tr("nfcOff")) }
+        return;
+    }
     if let Some(f) = fehler.filter(|f| !f.is_empty()) { flash(f); return; }
     let Some(text) = text.filter(|t| !t.is_empty()) else {
         with_st(|s| { if let Some(ed) = s.ed.as_mut() { ed.bild_fuer = None; } });
@@ -284,10 +294,41 @@ pub fn chip_json(text: &str) {
             }
             Err(_) => (None, None, tr("chipPhotoBroken")),
         },
-        (Some(_), "jp2") => (None, None, tr("chipPhotoJp2")),
+        // JPEG 2000 (viele Pässe): rein in Rust dekodieren und als JPEG ablegen, damit jedes Gerät es anzeigen kann
+        (Some(b), "jp2") => match jp2_zu_jpeg(&b) {
+            Some((jpeg, rgba)) => {
+                let buf = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(rgba.as_raw(), rgba.width(), rgba.height());
+                (Some(jpeg), Some(Image::from_rgba8(buf)), tr("chipPhotoSaved"))
+            }
+            None => (None, None, tr("chipPhotoJp2")),
+        },
         _ => (None, None, trf("chipPhotoMissing", &[("detail", j.get("fotoFehler").and_then(|d| d.as_str()).unwrap_or(""))])),
     };
     oeffnen(Quelle::Chip, format, &zeilen, foto, bild, hinweis);
+}
+
+/// Lichtbild im Format JPEG 2000 (DG2) in JPEG umwandeln; Graustufen und RGB, Alphakanal wird verworfen.
+pub fn jp2_zu_jpeg(daten: &[u8]) -> Option<(Vec<u8>, image::RgbaImage)> {
+    use hayro_jpeg2000::{ColorSpace, DecodeSettings, DecoderContext, Image as J2};
+    let bild = J2::new(daten, &DecodeSettings::default()).map_err(|e| log::warn!("JPEG 2000: {e:?}")).ok()?;
+    let (w, h, alpha) = (bild.width(), bild.height(), bild.has_alpha());
+    let kanaele = match bild.color_space() {
+        ColorSpace::Gray => 1,
+        ColorSpace::RGB => 3,
+        ColorSpace::Icc { num_channels, .. } | ColorSpace::Unknown { num_channels } if *num_channels == 1 || *num_channels == 3 => *num_channels as usize,
+        cs => { log::warn!("JPEG 2000: Farbraum {cs:?} nicht unterstützt"); return None; }
+    };
+    let mut ctx = DecoderContext::default();
+    let roh = bild.decode(&mut ctx).map_err(|e| log::warn!("JPEG 2000: {e:?}")).ok()?.data_u8().ok()?;
+    let schritt = kanaele + alpha as usize;
+    if w == 0 || h == 0 || roh.len() != w as usize * h as usize * schritt { return None; }
+    let mut rgba = image::RgbaImage::new(w, h);
+    for (px, q) in rgba.pixels_mut().zip(roh.chunks_exact(schritt)) {
+        *px = if kanaele == 1 { image::Rgba([q[0], q[0], q[0], 255]) } else { image::Rgba([q[0], q[1], q[2], 255]) };
+    }
+    let mut jpeg = Vec::new();
+    image::DynamicImage::ImageRgba8(rgba.clone()).to_rgb8().write_with_encoder(image::codecs::jpeg::JpegEncoder::new_with_quality(&mut jpeg, 92)).ok()?;
+    Some((jpeg, rgba))
 }
 
 /// Ergebnis von `pass_chip::lies_pass` als JSON für den Weg über Kotlin zurück in die Oberfläche.
@@ -339,6 +380,7 @@ pub extern "system" fn Java_de_physikalis_cardfold_rs_Native_readChip<'l>(mut en
         let mut leser = IsoDepLeser { env: &mut env, tag: &tag };
         let r = pass_chip::lies_pass(&mut leser, teile[0], teile[1], teile[2]);
         log::info!("Chip gelesen in {} ms: {}", t0.elapsed().as_millis(), match &r { Ok(d) => format!("DG1 {} Zeilen, Foto {:?}", d.mrz.len(), d.foto.as_ref().map(|f| (f.art, f.daten.len()))), Err(e) => e.to_string() });
+        log::info!("Chip-Ablauf: {}", pass_chip::DIAGNOSE.lock().map(|d| d.clone()).unwrap_or_default());
         chip_ergebnis_json(r)
     };
     env.new_string(out).map(|s| s.into_raw()).unwrap_or(std::ptr::null_mut())
@@ -433,6 +475,20 @@ mod tests {
         assert!(!chip_moeglich("identity_card", Some("residence_permit")));
         assert!(chip_moeglich("identity_card", Some("passport")));
         assert!(!chip_moeglich("visa", None));
+    }
+
+    #[test]
+    fn jpeg2000_lichtbild_wird_jpeg() {
+        let pfad = |n: &str| std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdaten").join(n);
+        for (datei, grau) in [("Lichtbild Muster.jp2", false), ("Lichtbild Muster grau.j2k", true)] {
+            let (jpeg, rgba) = jp2_zu_jpeg(&std::fs::read(pfad(datei)).unwrap()).unwrap_or_else(|| panic!("{datei} nicht dekodiert"));
+            assert_eq!((rgba.width(), rgba.height()), (120, 160), "{datei}");
+            assert_eq!(&jpeg[..2], &[0xFF, 0xD8], "{datei}: kein JPEG");
+            let p = rgba.get_pixel(100, 10).0;
+            if grau { assert!(p[0] == p[1] && p[1] == p[2], "{datei}: {p:?}"); }
+            else { assert!(p[0] > 150 && p[2] < 140, "{datei}: Farben vertauscht? {p:?}"); }
+        }
+        assert!(jp2_zu_jpeg(b"kein Bild").is_none());
     }
 
     #[test]

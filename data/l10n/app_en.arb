@@ -1149,7 +1149,7 @@
   "chipHint": "Place the phone flat on the passport (data page or cover with the chip) and keep it still",
   "chipReading": "Reading chip … do not move the phone",
   "nfcMissing": "This device has no NFC.",
-  "nfcOff": "NFC is switched off. Please switch it on in the Android settings.",
+  "nfcOff": "NFC is switched off. Please switch NFC on and come back; Cardfold then reads the chip.",
   "chipNeedsMrz": "The chip needs the passport number, date of birth and expiry date. Please enter them first or read the MRZ with the camera.",
   "chipErrLink": "The connection to the chip was lost. Keep the passport still on the phone and try again.",
   "chipErrNoPassport": "This chip has no passport application.",

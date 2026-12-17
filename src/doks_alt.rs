@@ -228,8 +228,8 @@ pub(super) fn passport_alt(v: &Values, photo: Option<&str>, cover: bool) -> Stri
     let mut d = Doc::new(PASS_W, PASS_H);
     if cover {
         let state = if c.state.is_empty() { v.s("Issuing State").to_uppercase() } else { c.state.to_string() };
-        let title = titles(DocKind::Passport, &c).split(" · ").next().unwrap_or("PASSPORT");
-        cover_page(&mut d, c.cover, c.cover_ink, &state, title);
+        let title: Vec<String> = titles(DocKind::Passport, &c).split(" · ").map(String::from).collect();
+        cover_page(&mut d, c.cover, c.cover_ink, c.code, &state, &title);
         d.pad_x = PASS_PAD;
         return d.finish();
     }

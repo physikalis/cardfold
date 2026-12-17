@@ -258,6 +258,11 @@ pub struct Sitzung {
     pub ssc: u64,
 }
 
+/// Letzter Ablauf als Diagnose ohne Personendaten (Schritt, Statuswort, PACE angeboten), fürs Protokoll.
+pub static DIAGNOSE: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+
+fn notiz(t: String) { if let Ok(mut d) = DIAGNOSE.lock() { if !d.is_empty() { d.push_str(" · "); } d.push_str(&t); } }
+
 fn senden(l: &mut dyn Kartenleser, apdu: &[u8]) -> Result<Vec<u8>, ChipFehler> {
     let r = l.uebertragen(apdu).map_err(ChipFehler::Verbindung)?;
     if r.len() < 2 { return Err(ChipFehler::Verbindung("Antwort ohne Statuswort".into())); }
@@ -267,7 +272,7 @@ fn senden(l: &mut dyn Kartenleser, apdu: &[u8]) -> Result<Vec<u8>, ChipFehler> {
 /// Gegenseitige Authentisierung nach Teil 11, 4.3 (BAC); `rnd_ifd` und `k_ifd` sind Zufallszahlen des Lesegeräts.
 pub fn bac(l: &mut dyn Kartenleser, k_enc: &[u8; 16], k_mac: &[u8; 16], rnd_ifd: [u8; 8], k_ifd: [u8; 16]) -> Result<Sitzung, ChipFehler> {
     let r = senden(l, &[0x00, 0x84, 0x00, 0x00, 0x08])?;
-    if sw_von(&r) != 0x9000 || r.len() != 10 { return Err(ChipFehler::Zugang); }
+    if sw_von(&r) != 0x9000 || r.len() != 10 { notiz(format!("GET CHALLENGE SW {:04X}, {} Byte", sw_von(&r), r.len())); return Err(ChipFehler::Zugang); }
     let mut rnd_ic = [0u8; 8];
     rnd_ic.copy_from_slice(&r[..8]);
     let mut s = Vec::with_capacity(32);
@@ -281,11 +286,11 @@ pub fn bac(l: &mut dyn Kartenleser, k_enc: &[u8; 16], k_mac: &[u8; 16], rnd_ifd:
     apdu.extend_from_slice(&m_ifd);
     apdu.push(0x28);
     let r = senden(l, &apdu)?;
-    if sw_von(&r) != 0x9000 || r.len() != 42 { return Err(ChipFehler::Zugang); }
+    if sw_von(&r) != 0x9000 || r.len() != 42 { notiz(format!("EXTERNAL AUTHENTICATE SW {:04X}, {} Byte", sw_von(&r), r.len())); return Err(ChipFehler::Zugang); }
     let (e_ic, m_ic) = (&r[..32], &r[32..40]);
-    if retail_mac(k_mac, &polster(e_ic)) != m_ic { return Err(ChipFehler::Zugang); }
+    if retail_mac(k_mac, &polster(e_ic)) != m_ic { notiz("MAC der Chip-Antwort falsch".into()); return Err(ChipFehler::Zugang); }
     let klar = tdes_cbc(k_enc, e_ic, false);
-    if klar[..8] != rnd_ic || klar[8..16] != rnd_ifd { return Err(ChipFehler::Zugang); }
+    if klar[..8] != rnd_ic || klar[8..16] != rnd_ifd { notiz("Zufallszahlen passen nicht".into()); return Err(ChipFehler::Zugang); }
     let mut seed = [0u8; 16];
     for i in 0..16 { seed[i] = k_ifd[i] ^ klar[16 + i]; }
     let mut ssc = [0u8; 8];
@@ -439,6 +444,11 @@ pub fn lies_pass(l: &mut dyn Kartenleser, nummer: &str, geburt_jjmmtt: &str, abl
 
 /// Wie [`lies_pass`], mit vorgegebenen Zufallszahlen (für Tests).
 pub fn lies_pass_mit(l: &mut dyn Kartenleser, nummer: &str, geburt: &str, ablauf: &str, rnd_ifd: [u8; 8], k_ifd: [u8; 16]) -> Result<ChipDaten, ChipFehler> {
+    if let Ok(mut d) = DIAGNOSE.lock() { d.clear(); }
+    // Nur zur Diagnose: EF.CardAccess (011C) im MF vorhanden = Chip bietet PACE an
+    if let Ok(r) = senden(l, &[0x00, 0xA4, 0x02, 0x0C, 0x02, 0x01, 0x1C]) {
+        notiz(if sw_von(&r) == 0x9000 { "EF.CardAccess vorhanden (PACE angeboten)".into() } else { format!("kein EF.CardAccess (SW {:04X})", sw_von(&r)) });
+    }
     // eMRTD-Anwendung (AID A0 00 00 02 47 10 01)
     let r = senden(l, &[0x00, 0xA4, 0x04, 0x0C, 0x07, 0xA0, 0x00, 0x00, 0x02, 0x47, 0x10, 0x01])?;
     if sw_von(&r) != 0x9000 { return Err(ChipFehler::KeinPass); }
