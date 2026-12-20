@@ -31,6 +31,8 @@ mod autofill;
 mod einlesen;
 // Konto-Karte mit GiroCode, Visa-Tabelle, Foto der Datenseite, Feldnummern (auch vom Leser eingebunden)
 mod gemeinsam;
+mod orte;
+mod tresore;
 #[cfg(test)]
 mod oberflaeche_test;
 
@@ -413,7 +415,7 @@ fn pick_vault(i: usize) {
 fn open_new_vault() {
     let Some(w) = with_st(|s| { s.sync.adopt = None; s.w() }) else { return };
     w.set_adopt_new(true);
-    w.set_adopt_info(ss("Der Tresor liegt nur auf diesem Gerät, im geschützten App-Speicher. Den Fingerabdruck richtest du danach in den Einstellungen ein; mit anderen Geräten verbindest du ihn unter „Synchronisation“."));
+    w.set_adopt_info(ss("Der Tresor liegt zuerst im geschützten App-Speicher. Einen anderen Speicherort (Ordner, SD-Karte, Cloud) wählst du danach unter „Tresore verwalten“. Den Fingerabdruck richtest du danach in den Einstellungen ein; mit anderen Geräten verbindest du ihn unter „Synchronisation“."));
     // Namen vorschlagen (änderbar): „Mein Tresor“, sonst „Mein Tresor 2“ …
     let dir = with_st(|s| s.data_dir.clone()).unwrap_or_default();
     let name = (1..100).map(|n| if n == 1 { "Mein Tresor".to_string() } else { format!("Mein Tresor {n}") })
@@ -726,10 +728,21 @@ fn start_unlock(pw: String) {
     w.set_status(ss(""));
     std::thread::spawn(move || {
         let t0 = Instant::now();
-        let r = vault::Vault::open(&path, &pw);
+        // Gewählter Speicherort (Cloud-Ordner o. Ä.): neuere Fassung holen, sonst die Kopie auf dem Gerät.
+        let g = orte::holen(&dir, &path);
+        let mut r = vault::Vault::open(&path, &pw);
+        let mut hinweis = g.hinweis;
+        if let (Ok(v), Some(fern)) = (r.as_mut(), g.zusammenfuehren.as_ref()) {
+            match v.merge_transfer(fern, &pw) {
+                Ok(_) => { let _ = v.save(); }
+                Err(e) => hinweis = format!("Die Fassung am Speicherort ließ sich nicht einarbeiten ({e}); geöffnet ist die Kopie auf diesem Gerät. Hat sie ein anderes Hauptpasswort?"),
+            }
+        } else if r.is_ok() && g.hochladen {
+            if let Err(f) = orte::hochladen(&dir, &path) { hinweis = f; }
+        }
         let ms = t0.elapsed().as_millis();
         log::info!("Entsperren: {ms} ms");
-        let _ = slint::invoke_from_event_loop(move || opened(r, pw, ms));
+        let _ = slint::invoke_from_event_loop(move || { let ok = r.is_ok(); opened(r, pw, ms); if ok && !hinweis.is_empty() { flash(hinweis); } });
     });
 }
 
@@ -1537,6 +1550,7 @@ fn back() -> bool {
         "pwchange" | "help" => { w.set_screen(ss("settings")); true }
         "settings" => { with_st(|s| s.w().set_screen(ss(if s.vault.is_some() { "list" } else { "unlock" }))); true }
         "adopt" => { with_st(|s| { s.sync.adopt = None; s.w().set_screen(ss("unlock")); }); true }
+        "vaults" => { if w.get_vlt_confirm() >= 0 { w.set_vlt_confirm(-1); } else { tresore::schliessen(); } true }
         _ => false,
     }
 }
@@ -1582,6 +1596,7 @@ fn android_main(app: slint::android::AndroidApp) {
     absturz_protokoll(data_dir.clone());
     unpack_logos(&data_dir);
     let _ = doks::LOGO_DIR.set(data_dir.join("logos"));
+    let _ = vault::NACH_SPEICHERN.set(orte::nach_speichern);
     let _ = APP.set(app.clone());
     slint::android::init(app).expect("Slint-Android");
     let w = AppWindow::new().expect("Fenster");
@@ -1621,6 +1636,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     });
     w.on_pick_vault(|i| pick_vault(i as usize));
     w.on_new_vault(open_new_vault);
+    tresore::verbinden(&w);
     w.on_lock(|| { with_st(|s| s.lock()); });
     w.on_back(back);
     w.on_open_sync(sync_android::open_sync);

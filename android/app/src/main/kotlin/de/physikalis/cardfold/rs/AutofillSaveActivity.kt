@@ -98,6 +98,8 @@ class AutofillSaveActivity : Activity() {
         Toast.makeText(this, "Cardfold: speichere …", Toast.LENGTH_SHORT).show()
         Thread {
             val r = JSONObject(Native.saveCommit(filesDir.absolutePath, pw, data))
+            // Gewählter Speicherort (Cloud-Ordner o. Ä.): dorthin nachschreiben.
+            if (r.optBoolean("ok")) Ort.nachAutofill(this, filesDir)
             runOnUiThread {
                 if (r.optBoolean("ok")) done(if (action == "update") "„${r.optString("title")}“ aktualisiert" else "„${r.optString("title")}“ gespeichert")
                 else done("Speichern fehlgeschlagen: ${r.optString("error")}")

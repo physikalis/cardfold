@@ -247,6 +247,12 @@ impl Vault {
     // ---- Speichern -----------------------------------------------------------------
 
     pub fn save(&mut self) -> Result<(), VaultError> {
+        self.save_lokal()?;
+        if let Some(f) = NACH_SPEICHERN.get() { f(&self.path); }
+        Ok(())
+    }
+
+    fn save_lokal(&mut self) -> Result<(), VaultError> {
         // Die Bibliothek schreibt nur KDBX 4.1; ältere 4.x-Dateien (z. B. aus der Flutter-Fassung) werden angehoben.
         let _ = self.db.upgrade();
         let mut bytes = Vec::new();
@@ -1110,6 +1116,10 @@ fn prune(dir: &Path) {
 
 /// Kopie der bisherigen Datei vor dem Überschreiben; Rückgabe: Problem mit der lokalen Sicherung.
 /// Der zweite Sicherungsort (oft ein Netzlaufwerk) wird im Hintergrund beschrieben, damit Speichern nie hängt.
+/// Wird nach jedem erfolgreichen Speichern mit dem Pfad der Tresordatei aufgerufen (Android: an den
+/// gewählten Speicherort hochladen). Die PC-Fassung setzt nichts.
+pub static NACH_SPEICHERN: std::sync::OnceLock<fn(&Path)> = std::sync::OnceLock::new();
+
 fn backup_before_save(vault: &Path) -> Option<String> {
     if !vault.exists() { return None; }
     let st = stamp();

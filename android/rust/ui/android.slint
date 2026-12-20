@@ -56,6 +56,9 @@ export struct Tpl { id: string, name: string, img: image, selected: bool, header
 export struct UeRow { key: string, label: string, value: string, old: string, badge: string, on: bool }
 // Typauswahl, Papierkorb
 export struct TypeItem { name: string, icon: string }
+// Tresore verwalten: ein Tresor auf dem Gerät mit Speicherort.
+export struct VaultRow { name: string, ort: string, stand: string, warn: bool, linked: bool, current: bool, open: bool }
+
 export struct TrashItem { title: string, sub: string, icon: string }
 // Auswahlliste: Zeile mit Untertitel, Überschrift (head) oder gewählter Eintrag (on)
 export struct PickRow { title: string, sub: string, head: string, on: bool }
@@ -196,6 +199,19 @@ export component AppWindow inherits Window {
     in property <int> vault-index;
     callback pick-vault(int);
     callback new-vault();
+    // Bildschirm „Tresore verwalten“ (Speicherort frei wählbar, auch Cloud-Ordner)
+    in property <[VaultRow]> vlt-rows;
+    in-out property <int> vlt-confirm: -1;
+    callback vlt-show();
+    callback vlt-close();
+    callback vlt-new();
+    callback vlt-open-file();
+    callback vlt-select(int);
+    callback vlt-place(int);
+    callback vlt-copy(int);
+    callback vlt-unlink(int);
+    callback vlt-remove(int);
+    callback vlt-sync(int);
     // Formular „adopt“ dient auch zum Anlegen eines neuen Tresors.
     in property <bool> adopt-new;
     in property <string> status;
@@ -572,7 +588,7 @@ export component AppWindow inherits Window {
             enabled: !root.busy && root.bio-available;
             clicked => { root.bio-unlock(); }
         }
-        Btn { text: "Neuen Tresor anlegen"; icon: Ic.add; kind: "text"; height: 44px; enabled: !root.busy; clicked => { root.new-vault(); } }
+        Btn { text: "Tresore verwalten"; icon: Ic.folder-open; kind: "text"; height: 44px; enabled: !root.busy; clicked => { root.vlt-show(); } }
         Btn { text: "Von anderem Gerät übernehmen"; icon: Ic.devices; kind: "text"; height: 44px; enabled: !root.busy; clicked => { root.start-from-device(); } }
         Text { text: root.status; color: Th.error; wrap: word-wrap; horizontal-alignment: center; }
         Text { text: root.info; color: Th.on-surface-variant; font-size: 12px; wrap: word-wrap; horizontal-alignment: center; }
@@ -600,6 +616,57 @@ export component AppWindow inherits Window {
             Btn { text: root.busy ? "Speichere …" : root.adopt-new ? "Anlegen" : "Übernehmen"; icon: Ic.check; height: 44px; enabled: !root.busy; clicked => { root.adopt(root.adopt-name, a1.text, a2.text); } }
         }
     } } }
+
+    // Tresore verwalten: Liste mit Speicherort, Aktionen je Tresor; Zurück führt zum Sperrbildschirm bzw. zu den Einstellungen.
+    if screen == "vaults": VerticalLayout {
+        padding-top: root.top-inset;
+        padding-bottom: root.bottom-inset;
+        HorizontalLayout {
+            padding-left: 4px; padding-right: 8px; height: 56px; spacing: 4px;
+            IconBtn { icon: Ic.arrow-back; tip: "Zurück"; size: 24px; width: 48px; height: 48px; clicked => { root.vlt-close(); } }
+            Text { text: "Tresore verwalten"; font-size: 20px; font-weight: 600; color: Th.on-surface; vertical-alignment: center; overflow: elide; }
+        }
+        Flickable { VerticalLayout {
+            padding: 16px; spacing: 12px; alignment: start;
+            Text { text: "Jeder Tresor hat eine Arbeitskopie im geschützten App-Speicher. Mit „Speicherort wählen“ legst du ihn zusätzlich in einen Ordner deiner Wahl, auf die SD-Karte oder in einen Cloud-Speicher (Google Drive, Nextcloud, OneDrive …). Dort finden ihn auch andere Programme wie KeePassDX oder Cardfold am PC; jede Änderung wird dorthin geschrieben und beim Entsperren abgeglichen."; wrap: word-wrap; font-size: 13px; color: Th.on-surface-variant; }
+            if root.status != "": Text { text: root.status; color: Th.primary; wrap: word-wrap; }
+            for v[i] in root.vlt-rows: Rectangle {
+                border-radius: 12px; background: v.current ? Th.primary-container.with-alpha(0.35) : Th.container-low; border-width: 1px; border-color: Th.outline-variant;
+                VerticalLayout { padding: 12px; spacing: 6px;
+                    HorizontalLayout { spacing: 10px;
+                        Icon { icon: v.linked ? Ic.folder-open : Ic.smartphone; width: 24px; color: Th.primary; }
+                        VerticalLayout { alignment: center; horizontal-stretch: 1;
+                            Text { text: v.name + (v.open ? " · geöffnet" : ""); font-weight: 600; color: Th.on-surface; overflow: elide; }
+                            Text { text: v.ort; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                            if v.stand != "": Text { text: v.stand; font-size: 12px; color: v.warn ? Th.error : Th.on-surface-variant; wrap: word-wrap; }
+                        }
+                    }
+                    if root.vlt-confirm != i: HorizontalLayout { spacing: 4px; alignment: start;
+                        if !root.vault-open: Btn { text: "Entsperren"; kind: "tonal"; height: 40px; enabled: !root.busy; clicked => { root.vlt-select(i); } }
+                        Btn { text: v.linked ? "Anderer Ort" : "Speicherort wählen"; kind: "text"; height: 40px; enabled: !root.busy; clicked => { root.vlt-place(i); } }
+                        if v.linked: Btn { text: "Abgleichen"; kind: "text"; height: 40px; enabled: !root.busy; clicked => { root.vlt-sync(i); } }
+                    }
+                    if root.vlt-confirm != i: HorizontalLayout { spacing: 4px; alignment: start;
+                        Btn { text: "Kopie speichern"; kind: "text"; height: 40px; enabled: !root.busy; clicked => { root.vlt-copy(i); } }
+                        if v.linked: Btn { text: "Nur hier"; kind: "text"; height: 40px; enabled: !root.busy; clicked => { root.vlt-unlink(i); } }
+                        if !v.open: Btn { text: "Entfernen"; kind: "text"; height: 40px; enabled: !root.busy; clicked => { root.vlt-confirm = i; } }
+                    }
+                    if root.vlt-confirm == i: VerticalLayout { spacing: 6px;
+                        Text { text: v.linked ? "Vom Gerät entfernen? Die Datei am Speicherort bleibt erhalten." : "Tresor endgültig löschen? Er liegt nur auf diesem Gerät; ohne Kopie sind die Einträge verloren."; wrap: word-wrap; color: Th.error; }
+                        HorizontalLayout { spacing: 8px; alignment: end;
+                            Btn { text: "Abbrechen"; kind: "text"; height: 40px; clicked => { root.vlt-confirm = -1; } }
+                            Btn { text: v.linked ? "Entfernen" : "Löschen"; kind: "tonal"; height: 40px; clicked => { root.vlt-remove(i); } }
+                        }
+                    }
+                }
+            }
+            if root.vlt-rows.length == 0: Text { text: "Noch kein Tresor auf diesem Gerät."; color: Th.on-surface-variant; }
+            Btn { text: "Tresordatei öffnen …"; icon: Ic.folder-open; kind: "tonal"; height: 48px; enabled: !root.busy; clicked => { root.vlt-open-file(); } }
+            Text { text: "Öffnet eine .kdbx-Datei aus einem Ordner oder Cloud-Speicher und arbeitet direkt mit ihr."; wrap: word-wrap; font-size: 12px; color: Th.on-surface-variant; }
+            if !root.vault-open: Btn { text: "Neuen Tresor anlegen"; icon: Ic.add; kind: "outlined"; height: 48px; enabled: !root.busy; clicked => { root.vlt-new(); } }
+            if !root.vault-open: Btn { text: "Von anderem Gerät übernehmen"; icon: Ic.devices; kind: "text"; height: 44px; enabled: !root.busy; clicked => { root.start-from-device(); } }
+        } }
+    }
 
     // Zurück-Taste führt zur Liste (sonst schließt Android die ganze App).
     if screen == "sync": FocusScope {
@@ -1320,6 +1387,7 @@ export component AppWindow inherits Window {
                         LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; text <=> root.st-vault-name; }
                         Btn { text: "Umbenennen"; kind: "tonal"; clicked => { root.st-rename(root.st-vault-name); } }
                     }
+                    if root.vault-open: HorizontalLayout { alignment: start; Btn { text: "Speicherort und Tresore"; icon: Ic.folder-open; kind: "outlined"; clicked => { root.vlt-show(); } } }
                     if root.vault-open: HorizontalLayout { alignment: start; Btn { text: "Hauptpasswort ändern"; icon: Ic.password-outlined; kind: "outlined"; clicked => { root.open-pwchange(); } } }
                     if root.vault-open: Rectangle { height: 8px; }
                     SectionHeader { text: "Darstellung"; }

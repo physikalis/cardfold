@@ -229,6 +229,23 @@ fn oberflaeche_handy() {
     w.set_bottom_inset(16.0);
     b.bild("01_entsperren");
 
+    use slint::Model;
+    // Tresore verwalten: einer verknüpft (ausgedachter Speicherort), einer nur auf dem Gerät
+    std::fs::copy(daten.join("Probe.kdbx"), daten.join("Zweiter Tresor.kdbx")).unwrap();
+    crate::orte::verknuepfen(&daten, &daten.join("Probe.kdbx"), "content://beispiel/tresor", "Google Drive · Probe.kdbx", "");
+    w.invoke_vlt_show();
+    assert_eq!(w.get_screen(), "vaults");
+    assert_eq!(w.get_vlt_rows().row_count(), 2);
+    b.bild("01b_tresore_verwalten");
+    w.set_vlt_confirm(1);
+    b.bild("01c_tresor_entfernen_fragen");
+    w.invoke_vlt_remove(1);
+    assert_eq!(w.get_vlt_rows().row_count(), 1, "„Zweiter Tresor“ nicht entfernt");
+    assert!(!daten.join("Zweiter Tresor.kdbx").exists());
+    w.invoke_vlt_close();
+    assert_eq!(w.get_screen(), "unlock");
+    crate::orte::loesen(&daten, &daten.join("Probe.kdbx"));
+
     // Entsperren
     w.invoke_unlock(PW.into());
     for _ in 0..200 { if w.get_screen() == "list" { break; } b.warten(); }

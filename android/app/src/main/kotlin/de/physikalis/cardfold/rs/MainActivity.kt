@@ -26,6 +26,7 @@ class MainActivity : NativeActivity() {
         private const val SCAN = 7
         private const val BILD = 9
         private const val KAMERA = 11
+        private const val ORT = 13
     }
 
     external fun nativeBioResult(ok: Boolean, msg: String, pw: String?)
@@ -37,6 +38,9 @@ class MainActivity : NativeActivity() {
     external fun nativeCameraResult(mode: String, text: String?, error: String?)
     /** Gewähltes Bild (QR-Code aus Bildschirmfoto, MRZ aus Foto der Datenseite); null = abgebrochen. */
     external fun nativeImagePicked(bytes: ByteArray?, name: String)
+    /** Ergebnis der Dateiauswahl für Tresore: Modus „oeffnen“, „ort“ oder „kopie“; uri null = abgebrochen. */
+    external fun nativeOrtGewaehlt(mode: String, uri: String?, label: String)
+    private var ortModus = ""
 
     private var mcLock: WifiManager.MulticastLock? = null
 
@@ -213,6 +217,23 @@ class MainActivity : NativeActivity() {
         } catch (_: Exception) { scanning = false; nativeImagePicked(null, "") }
     }
 
+    /** Speicherort eines Tresors: Datei öffnen („oeffnen“), neuen Ort anlegen („ort“) oder Kopie speichern („kopie“). */
+    fun ortWaehlen(mode: String, name: String) = runOnUiThread {
+        scanning = true  // nicht sperren, während die Auswahl offen ist
+        ortModus = mode
+        val i = if (mode == "oeffnen") Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+        else Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, name)
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(i, ORT)
+        } catch (_: Exception) { scanning = false; nativeOrtGewaehlt(mode, null, "") }
+    }
+
+    fun ortLesen(uri: String): ByteArray? = Ort.read(this, uri)
+    fun ortSchreiben(uri: String, b: ByteArray): Boolean = Ort.write(this, uri, b)
+    fun ortFreigeben(uri: String) = Ort.release(this, uri)
+
     @Deprecated("Activity-Ergebnis der Scan-Ansicht bzw. der Bildauswahl")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION")
@@ -222,6 +243,14 @@ class MainActivity : NativeActivity() {
         if (requestCode == KAMERA) {
             scanning = false
             nativeCameraResult(scanMode, data?.getStringExtra("text"), data?.getStringExtra("error"))
+        }
+        if (requestCode == ORT) {
+            scanning = false
+            val uri = data?.data
+            if (resultCode != RESULT_OK || uri == null) { nativeOrtGewaehlt(ortModus, null, ""); return }
+            // Für „oeffnen“ und „ort“ dauerhaft merken (auch nach Neustart); eine Kopie braucht das nicht.
+            if (ortModus != "kopie") Ort.take(this, uri)
+            nativeOrtGewaehlt(ortModus, uri.toString(), Ort.label(this, uri))
         }
         if (requestCode == BILD) {
             scanning = false
