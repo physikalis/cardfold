@@ -3,8 +3,11 @@ samt Wächter und in dist/netcup/ den zweiten Wächter. Anleitung: „Anleitung 
 
 Ablauf: cargo (wasm32) → wasm-bindgen (no-modules) → alles inline in index.html, dazu SHA256SUMS.txt (mit GPG,
 Schlüssel github@physikalis.de, unterschreiben). Eine eigene Download-Datei wird nicht mehr veröffentlicht.
-Aufruf: python bauen.py            öffentliche Fassung ohne Marken-Logos → dist/
-        python bauen.py --mit-logos  nur für mich: eine Datei mit Bank-/Kartennetz-Logos → dist-privat/
+Aufruf: python bauen.py            öffentliche Fassung → dist/, nur Logos/Wappen mit freiem Urheberrecht
+                                     (laut data/logo-lizenzen.json "frei": true, Nachweis in LIZENZEN.txt)
+        python bauen.py --mit-logos  nur für mich: eine Datei mit allen Bank-/Kartennetz-Logos → dist-privat/
+Logo-Ordner: Umgebungsvariable CARDFOLD_LOGOS, sonst ../data/logos (z. B. CARDFOLD_LOGOS auf den Hauptordner
+setzen, wenn in einem Worktree gebaut wird).
 """
 import base64, hashlib, json, os, subprocess, sys, urllib.parse
 from pathlib import Path
@@ -20,8 +23,11 @@ env = dict(os.environ)
 env["PATH"] = r"C:\Apps\x64\Rust\cargo\bin" + os.pathsep + env["PATH"]
 env["RUSTUP_HOME"] = r"C:\Apps\x64\Rust\rustup"
 env["CARGO_HOME"] = r"C:\Apps\x64\Rust\cargo"
-if MIT_LOGOS: env.pop("CARDFOLD_OHNE_LOGOS", None)
-else: env["CARDFOLD_OHNE_LOGOS"] = "1"
+env.pop("CARDFOLD_OHNE_LOGOS", None)
+if MIT_LOGOS: env.pop("CARDFOLD_NUR_FREIE_LOGOS", None)
+else: env["CARDFOLD_NUR_FREIE_LOGOS"] = "1"   # build.rs bettet dann nur Dateien mit "frei": true ein
+LOGO_ORDNER = Path(env.get("CARDFOLD_LOGOS") or WURZEL / "data" / "logos")
+LOGO_LIZENZEN = json.loads((WURZEL / "data" / "logo-lizenzen.json").read_text(encoding="utf-8"))
 
 def lauf(*cmd):
     print("»", " ".join(map(str, cmd)))
@@ -143,8 +149,29 @@ lizenz = ["Cardfold Reader – Lizenzen", "=========================", "",
           "  DejaVu Sans Mono – Bitstream Vera Fonts License, DejaVu-Änderungen gemeinfrei",
           "  Material Icons (Auszug) – Google, Apache License 2.0", "",
           "Rust-Bibliotheken (Name Version – Lizenz):"] + ["  " + z.replace("\t", " – ") for z in zeilen]
-if not MIT_LOGOS:
-    lizenz += ["", "Marken-Logos von Banken und Kartennetzen sind in dieser Fassung nicht enthalten."]
+# Logos und Wappen: Nachweis aller eingebetteten freien Dateien (dieselbe Auswahl wie in build.rs)
+freie = sorted(n for n, e in LOGO_LIZENZEN.items() if e.get("frei") and (LOGO_ORDNER / n).is_file())
+lizenz += ["", "Logos und Wappen", "----------------",
+           "In dieser Datei sind nur Logos und Wappen mit freiem Urheberrecht eingebettet (gemeinfrei, CC0, CC BY oder",
+           "CC BY-SA), jeweils aus Wikimedia Commons. Bearbeitete Fassungen (umgefärbt, zugeschnitten, als Prägung",
+           "umgezeichnet) stehen unter derselben Lizenz wie die Vorlage.",
+           "Die Logos sind Marken der jeweiligen Inhaber. Sie dienen nur dazu, die eigene Karte des Nutzers zu",
+           "kennzeichnen; eine Verbindung zu den Inhabern oder deren Zustimmung besteht nicht. Staatswappen sind",
+           "Hoheitszeichen; sie zeigen nur, zu welchem Staat ein eigenes Dokument gehört, und sind kein amtliches Zeichen.",
+           ""]
+for n in freie:
+    e = LOGO_LIZENZEN[n]
+    lizenz.append(f"  {n}")
+    if e.get("commons"):
+        lizenz.append("    Quelle: https://commons.wikimedia.org/wiki/" + urllib.parse.quote(e["commons"].replace(" ", "_"), safe=":/()',"))
+    lizenz.append(f"    Urheber: {e.get('autor') or 'unbekannt'}")
+    lizenz.append(f"    Lizenz: {e.get('lizenz') or 'gemeinfrei'}" + (f" – {e['lizenz_url']}" if e.get("lizenz_url") else ""))
+    if e.get("bearbeitet"):
+        lizenz.append(f"    Bearbeitung: {e['bearbeitet']}")
+if MIT_LOGOS:
+    lizenz += ["", "Diese private Fassung enthält zusätzlich Logos ohne freie Lizenz; sie darf nicht weitergegeben werden."]
+else:
+    lizenz += ["", "Weitere Marken-Logos von Banken und Kartennetzen sind in dieser Fassung nicht enthalten."]
 lizenztext = ("\n".join(lizenz) + "\n").encode("utf-8")
 if MIT_LOGOS:
     ziel = DIST / NAME
@@ -153,7 +180,7 @@ if MIT_LOGOS:
     (DIST / "SHA256SUMS.txt").write_text("".join(f"{hashlib.sha256((DIST / n).read_bytes()).hexdigest()}  {n}\n"
                                                  for n in (NAME, "LIZENZEN.txt")), encoding="utf-8", newline="\n")
 # ---- Online-Fassung (installierbare App) für GitHub Pages, mit Wächtern
-# Nie mit Marken-Logos: die bleiben lokal und dürfen nicht veröffentlicht werden.
+# Nur mit freien Logos (data/logo-lizenzen.json); alle übrigen Marken-Logos bleiben lokal und dürfen nicht veröffentlicht werden.
 if not MIT_LOGOS:
     seiten = DIST / "github"
     (seiten / ".github" / "workflows").mkdir(parents=True, exist_ok=True)
