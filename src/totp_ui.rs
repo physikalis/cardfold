@@ -155,7 +155,7 @@ impl App {
         let Some(st) = self.ga.take() else { return };
         let w = self.w();
         if st.plan.angehakt() == 0 { self.ga = Some(st); return; }
-        if !st.sammlung.vollstaendig() && w.get_im_error() != self.t("gaIncomplete") {
+        if !st.sammlung.vollstaendig() && w.get_im_error().as_str() != self.t("gaIncomplete") {
             // Erst nachfragen (zweiter Klick übernimmt trotzdem): fehlende QR-Codes gehen sonst verloren.
             w.set_im_error(ss(self.t("gaIncomplete")));
             self.ga = Some(st);
@@ -177,10 +177,5 @@ impl App {
             let msg = format!("{msg} {}", self.t("gaImagesDelete"));
             self.snack(msg, Some(SnackAct::TrashFile(st.dateien.clone())));
         }
-    }
-
-    pub(crate) fn ga_cancel(&mut self) {
-        self.ga = None;
-        self.w().set_im_open(false);
     }
 }

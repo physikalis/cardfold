@@ -23,7 +23,6 @@ pub struct UPlan { pub zeilen: Vec<UZeile> }
 impl UPlan {
     pub fn angehakt(&self) -> usize { self.zeilen.iter().filter(|z| z.take && z.moeglich()).count() }
     pub fn hotp(&self) -> usize { self.zeilen.iter().filter(|z| z.konto.art == MigArt::Hotp).count() }
-    pub fn nicht_unterstuetzt(&self) -> usize { self.zeilen.iter().filter(|z| z.ziel == Ziel::NichtUnterstuetzt).count() }
     pub fn vorhanden(&self) -> usize { self.zeilen.iter().filter(|z| matches!(z.ziel, Ziel::Vorhanden(..))).count() }
     pub fn neu(&self) -> usize { self.zeilen.iter().filter(|z| z.ziel == Ziel::Neu).count() }
     pub fn ergaenzt(&self) -> usize { self.zeilen.iter().filter(|z| matches!(z.ziel, Ziel::Eintrag(..))).count() }

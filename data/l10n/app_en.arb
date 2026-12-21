@@ -1661,7 +1661,7 @@
   "totpHead": "Two-factor",
   "totpCurrent": "Valid, current code: {code}",
   "totpInvalid": "Not a valid two-factor secret. Expected the key as Base32 text (letters A–Z, digits 2–7) or an otpauth:// address.",
-  "totpMigration": "This is a bulk export from Google Authenticator with several accounts. Please read it with “Import from Google Authenticator” (PC: vault settings, phone: list menu).",
+  "totpMigration": "This is a bulk export from Google Authenticator with several accounts. Please read it on the PC via the vault settings (“Import from Google Authenticator”) or on the phone via the list menu (“From Google Authenticator”).",
   "totpQrPc": "Read QR code from clipboard or image",
   "totpQrHandy": "Read QR code from image",
   "totpNoQr": "No two-factor QR code (otpauth://) found.",
@@ -1701,14 +1701,15 @@
   "gaStUnsupported": "algorithm not supported",
   "gaComplete": "All QR codes read ({n}).",
   "gaProgress": "{read} of {total} QR codes read, still missing: no. {missing}.",
-  "gaHotpNote": "Cardfold cannot generate {n} counter-based accounts (HOTP); they stay in Google Authenticator.",
-  "gaRun": "Import {n} accounts",
+  "gaHotpNote": "{n, plural, =1{Cardfold cannot generate one counter-based account (HOTP); it stays in Google Authenticator.} other{Cardfold cannot generate {n} counter-based accounts (HOTP); they stay in Google Authenticator.}}",
+  "gaRun": "{n, plural, =0{Nothing selected} =1{Import one account} other{Import {n} accounts}}",
   "gaIncomplete": "QR codes of the export are still missing; their accounts would be lost. Confirm again to import without them.",
-  "gaDone": "Two-factor codes imported: {new} new logins, {upd} entries extended.",
+  "gaDone": "Two-factor codes imported – new logins: {new}, extended entries: {upd}.",
   "gaImagesDelete": "The pictures contain all secrets, please delete them.",
   "gaScan": "Scan with camera",
   "gaScanFirst": "Hold the QR code from Google Authenticator in the frame",
   "gaScanNext": "Hold QR code {n} of {total} in the frame",
   "andKtOtpCopied": "Two-factor code copied – paste it on the next page",
-  "andKtNoOtp": "No entry with a two-factor code in the vault"
+  "andKtNoOtp": "No entry with a two-factor code in the vault",
+  "gaMenu": "From Google Authenticator"
 }

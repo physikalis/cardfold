@@ -1850,7 +1850,7 @@
   "totpHead": "Zwei-Faktor",
   "totpCurrent": "Gültig, aktueller Code: {code}",
   "totpInvalid": "Kein gültiges Zwei-Faktor-Geheimnis. Erwartet wird der Schlüssel als Base32-Text (Buchstaben A–Z, Ziffern 2–7) oder eine otpauth://-Adresse.",
-  "totpMigration": "Das ist ein Sammelexport aus Google Authenticator mit mehreren Konten. Bitte mit „Aus Google Authenticator übernehmen“ einlesen (PC: Einstellungen des Tresors, Handy: Menü der Liste).",
+  "totpMigration": "Das ist ein Sammelexport aus Google Authenticator mit mehreren Konten. Bitte am PC über die Einstellungen des Tresors („Aus Google Authenticator übernehmen“) bzw. am Handy über das Menü der Liste („Aus Google Authenticator“) einlesen.",
   "totpQrPc": "QR-Code aus Zwischenablage oder Bild lesen",
   "totpQrHandy": "QR-Code aus Bild lesen",
   "totpNoQr": "Kein Zwei-Faktor-QR-Code (otpauth://) gefunden.",
@@ -1890,14 +1890,15 @@
   "gaStUnsupported": "Verfahren nicht unterstützt",
   "gaComplete": "Alle QR-Codes gelesen ({n}).",
   "gaProgress": "{read} von {total} QR-Codes gelesen, es fehlen noch: Nr. {missing}.",
-  "gaHotpNote": "{n} zählerbasierte Konten (HOTP) kann Cardfold nicht erzeugen; sie bleiben in Google Authenticator.",
-  "gaRun": "{n} Konten übernehmen",
+  "gaHotpNote": "{n, plural, =1{Ein zählerbasiertes Konto (HOTP) kann Cardfold nicht erzeugen; es bleibt in Google Authenticator.} other{{n} zählerbasierte Konten (HOTP) kann Cardfold nicht erzeugen; sie bleiben in Google Authenticator.}}",
+  "gaRun": "{n, plural, =0{Nichts gewählt} =1{Ein Konto übernehmen} other{{n} Konten übernehmen}}",
   "gaIncomplete": "Es fehlen noch QR-Codes des Exports, deren Konten gingen verloren. Zum Übernehmen ohne sie noch einmal bestätigen.",
-  "gaDone": "Zwei-Faktor-Codes übernommen: {new} neue Zugänge, {upd} Einträge ergänzt.",
+  "gaDone": "Zwei-Faktor-Codes übernommen – neue Zugänge: {new}, ergänzte Einträge: {upd}.",
   "gaImagesDelete": "Die Bilder enthalten alle Geheimnisse, bitte löschen.",
   "gaScan": "Mit der Kamera lesen",
   "gaScanFirst": "QR-Code aus Google Authenticator in den Rahmen halten",
   "gaScanNext": "QR-Code {n} von {total} in den Rahmen halten",
   "andKtOtpCopied": "Zwei-Faktor-Code kopiert – auf der nächsten Seite einfügen",
-  "andKtNoOtp": "Kein Eintrag mit Zwei-Faktor-Code im Tresor"
+  "andKtNoOtp": "Kein Eintrag mit Zwei-Faktor-Code im Tresor",
+  "gaMenu": "Aus Google Authenticator"
 }

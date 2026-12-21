@@ -944,7 +944,7 @@ export component AppWindow inherits Window {
                     MenuRow { icon: Ic.create-new-folder; text: L.t("newFolder"); clicked => { root.l-menu = false; root.new-folder(); } }
                     MenuRow { icon: Ic.add; text: L.t("newEntry"); clicked => { root.l-menu = false; root.new-entry(); } }
                     MenuRow { icon: Ic.delete-outline; text: L.t("trash"); clicked => { root.l-menu = false; root.open-trash(); } }
-                    MenuRow { icon: Ic.password-outlined; text: L.t("gaButton"); clicked => { root.l-menu = false; root.ga-open(); } }
+                    MenuRow { icon: Ic.password-outlined; text: L.t("gaMenu"); clicked => { root.l-menu = false; root.ga-open(); } }
                 }
             }
         }
@@ -1349,7 +1349,7 @@ export component AppWindow inherits Window {
     if screen == "gauth": VerticalLayout {
         padding-top: root.top-inset;
         padding-bottom: root.bottom-inset;
-        Bar { title: L.t("gaTitle"); icon: Ic.close; back => { root.ga-cancel(); } }
+        Bar { title: L.t("gaMenu"); icon: Ic.close; back => { root.ga-cancel(); } }
         Flickable {
             VerticalLayout {
                 padding-left: 16px; padding-right: 16px; padding-top: 4px; padding-bottom: 16px;
