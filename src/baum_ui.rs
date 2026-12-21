@@ -406,6 +406,7 @@ impl App {
             "templates" => self.go(Target::Templates),
             "settings" => self.go(Target::Settings),
             "help" => self.go(Target::Help),
+            "safety" => self.go(Target::Sicherheit),
             "another" => {
                 let w = self.w();
                 w.set_start_as_route(true);

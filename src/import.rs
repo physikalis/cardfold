@@ -1,6 +1,7 @@
-//! Import von Browser-Passwörtern (Firefox-CSV, auch Chrome/Edge-CSV), dublettenfrei.
+//! Import von Passwörtern (Firefox-CSV; weitere Formate liest `import_formate`), dublettenfrei.
 //!
-//! Schlüssel einer Anmeldung = Website (ohne „www.“) + Benutzername (ohne Groß/klein).
+//! Schlüssel einer Anmeldung = Website (ohne „www.“) + Benutzername (ohne Groß/klein);
+//! ohne Website zählt der Titel statt der Website.
 //! Webzugänge von Karten (Kreditkarte, Konto, Versicherung …) haben Vorrang:
 //! Passt eine Anmeldung zu einer Karte, wird sie nur dort eingetragen.
 
@@ -8,7 +9,7 @@ use crate::vault::{Entry, ImportOp, Vault};
 use chrono::{DateTime, NaiveDateTime};
 use std::collections::HashMap;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub struct Login {
     pub url: String,
     pub host: String,
@@ -18,6 +19,32 @@ pub struct Login {
     pub changed: Option<NaiveDateTime>,
     /// Ältere Passwörter derselben Anmeldung aus der Datei (älteste zuerst).
     pub older: Vec<String>,
+    /// Titel aus dem anderen Programm (leer = Website).
+    pub title: String,
+    pub notes: String,
+    /// Einmalkennwort wie bei KeePassXC (`otpauth://…`).
+    pub otp: String,
+    /// Ordner bzw. Gruppe im anderen Programm (Teile des Pfads).
+    pub group: Vec<String>,
+    /// Weitere Felder: (Name, Wert, geschützt).
+    pub extra: Vec<(String, String, bool)>,
+    pub favorite: bool,
+    pub tags: Vec<String>,
+}
+
+/// Ein Eintrag ohne Anmeldung aus einem anderen Programm (Karte, Notiz, Identität …), wird nur neu angelegt.
+#[derive(Clone, Debug, Default)]
+pub struct Other {
+    pub type_id: String,
+    pub title: String,
+    /// Felder des Cardfold-Typs; das erste dient zum Erkennen schon vorhandener Einträge.
+    pub values: Vec<(String, String)>,
+    /// Weitere Felder: (Name, Wert, geschützt).
+    pub extra: Vec<(String, String, bool)>,
+    pub group: Vec<String>,
+    pub created: Option<NaiveDateTime>,
+    pub favorite: bool,
+    pub tags: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -43,6 +70,8 @@ pub struct Row {
 #[derive(Default, Debug)]
 pub struct Plan {
     pub rows: Vec<Row>,
+    /// Einträge ohne Anmeldung: (Eintrag, schon vorhanden).
+    pub others: Vec<(Other, bool)>,
     /// Zeilen in der Datei (ohne Kopfzeile).
     pub lines: usize,
     /// In der Datei selbst doppelt (zusammengefasst).
@@ -53,8 +82,10 @@ pub struct Plan {
 
 impl Plan {
     pub fn count(&self, f: impl Fn(&Row) -> bool) -> usize { self.rows.iter().filter(|r| f(r)).count() }
-    pub fn new_count(&self) -> usize { self.count(|r| r.m == Match::New) }
-    pub fn same_count(&self) -> usize { self.count(|r| matches!(r.m, Match::Same { .. })) }
+    pub fn new_count(&self) -> usize { self.count(|r| r.m == Match::New) + self.others.iter().filter(|o| !o.1).count() }
+    pub fn same_count(&self) -> usize { self.count(|r| matches!(r.m, Match::Same { .. })) + self.others.iter().filter(|o| o.1).count() }
+    /// Neue Einträge ohne Anmeldung (Karten, Notizen …).
+    pub fn other_new(&self) -> usize { self.others.iter().filter(|o| !o.1).count() }
     pub fn differs_count(&self) -> usize { self.count(|r| matches!(r.m, Match::Differs { .. })) }
     pub fn card_count(&self) -> usize { self.count(|r| matches!(r.m, Match::Same { card: true, .. } | Match::Differs { card: true, .. })) }
 }
@@ -112,12 +143,12 @@ pub fn read_logins(text: &str) -> Result<(Vec<Login>, usize, usize), String> {
         if url.is_empty() || password.is_empty() || host.is_empty() || is_internal(&url) { skipped += 1; continue; }
         let changed = ms_time(&get(r, cch));
         let created = ms_time(&get(r, cc));
-        out.push(Login { url, host, user: get(r, Some(cn)), password, created, changed: changed.or(created), older: vec![] });
+        out.push(Login { url, host, user: get(r, Some(cn)), password, created, changed: changed.or(created), ..Default::default() });
     }
     Ok((out, body.len(), skipped))
 }
 
-fn is_internal(url: &str) -> bool {
+pub fn is_internal(url: &str) -> bool {
     let u = url.to_lowercase();
     u.starts_with("chrome://") || u.starts_with("about:") || u.starts_with("moz-extension://") || u.starts_with("chrome-extension://")
 }
@@ -146,6 +177,12 @@ pub fn base_domain(host: &str) -> String {
 
 fn norm_user(u: &str) -> String { u.trim().to_lowercase() }
 
+/// Schlüssel einer Anmeldung: Website (ohne Website: „#“ + Titel) und Benutzername.
+fn login_key(l: &Login) -> (String, String) {
+    let site = if l.host.is_empty() { format!("#{}", l.title.trim().to_lowercase()) } else { l.host.clone() };
+    (site, norm_user(&l.user))
+}
+
 // ---- Plan ---------------------------------------------------------------------------------
 
 /// Gleiche Anmeldung mehrfach in der Datei → die zuletzt geänderte gilt, ältere Passwörter in den Verlauf.
@@ -153,7 +190,7 @@ pub fn dedupe(list: Vec<Login>) -> (Vec<Login>, usize) {
     let mut by_key: HashMap<(String, String), Vec<Login>> = HashMap::new();
     let mut order = vec![];
     for l in list {
-        let k = (l.host.clone(), norm_user(&l.user));
+        let k = login_key(&l);
         if !by_key.contains_key(&k) { order.push(k.clone()); }
         by_key.entry(k).or_default().push(l);
     }
@@ -174,7 +211,15 @@ pub fn dedupe(list: Vec<Login>) -> (Vec<Login>, usize) {
 /// Ordnet jede Anmeldung einem vorhandenen Eintrag zu. `is_card` sagt, ob ein Eintrag eine Karte
 /// (kein reiner Login) ist. Karten zuerst, genaue Website vor gleicher Domain (nur bei Karten).
 pub fn plan(logins: Vec<Login>, lines: usize, skipped: usize, entries: &[Entry], is_card: impl Fn(&Entry) -> bool) -> Plan {
+    plan_mit(logins, vec![], lines, skipped, entries, is_card)
+}
+
+/// Wie `plan`, dazu Einträge ohne Anmeldung (gleicher Typ, Titel und erstes Feld = schon vorhanden).
+pub fn plan_mit(logins: Vec<Login>, others: Vec<Other>, lines: usize, skipped: usize, entries: &[Entry], is_card: impl Fn(&Entry) -> bool) -> Plan {
     let (logins, merged) = dedupe(logins);
+    // Anmeldungen ohne Website: gleicher Titel und Benutzername bei einem Eintrag ohne Website
+    let ohne_url: Vec<(&Entry, String, String)> = entries.iter().filter(|e| e.get("URL").is_none_or(|u| host_of(u).is_empty()) && e.get("Password").is_some())
+        .map(|e| (e, e.title.trim().to_lowercase(), norm_user(e.get("UserName").unwrap_or("")))).collect();
     struct Cand<'a> { e: &'a Entry, host: String, base: String, user: String, card: bool }
     let cands: Vec<Cand> = entries.iter().filter_map(|e| {
         let url = e.get("URL")?;
@@ -186,29 +231,82 @@ pub fn plan(logins: Vec<Login>, lines: usize, skipped: usize, entries: &[Entry],
     let rows = logins.into_iter().map(|l| {
         let u = norm_user(&l.user);
         let base = base_domain(&l.host);
-        let found = cands.iter().find(|c| c.card && c.host == l.host && c.user == u)
-            .or_else(|| cands.iter().find(|c| !c.card && c.host == l.host && c.user == u))
-            .or_else(|| cands.iter().find(|c| c.card && c.base == base && c.user == u));
+        let found: Option<(&Entry, bool)> = if l.host.is_empty() {
+            let t = l.title.trim().to_lowercase();
+            ohne_url.iter().find(|(_, et, eu)| !t.is_empty() && *et == t && *eu == u).map(|(e, _, _)| (*e, is_card(e)))
+        } else {
+            cands.iter().find(|c| c.card && c.host == l.host && c.user == u)
+                .or_else(|| cands.iter().find(|c| !c.card && c.host == l.host && c.user == u))
+                .or_else(|| cands.iter().find(|c| c.card && c.base == base && c.user == u)).map(|c| (c.e, c.card))
+        };
         let (m, take_browser, undecided) = match found {
             None => (Match::New, true, false),
-            Some(c) if c.e.get("Password") == Some(l.password.as_str()) => (Match::Same { uuid: c.e.uuid.clone(), card: c.card }, false, false),
-            Some(c) => {
-                let mine = c.e.modified;
+            Some((e, card)) if e.get("Password") == Some(l.password.as_str()) => (Match::Same { uuid: e.uuid.clone(), card }, false, false),
+            Some((e, card)) => {
+                let mine = e.modified;
                 let (take, open) = match l.changed {
                     Some(t) if t.date() == mine.date() => (false, true),
                     Some(t) => (t > mine, false),
                     None => (false, true),
                 };
-                (Match::Differs { uuid: c.e.uuid.clone(), card: c.card, title: c.e.title.clone(), modified: mine }, take, open)
+                (Match::Differs { uuid: e.uuid.clone(), card, title: e.title.clone(), modified: mine }, take, open)
             }
         };
         Row { login: l, m, take_browser, undecided }
     }).collect();
-    Plan { rows, lines, merged, skipped }
+    let others = others.into_iter().map(|o| {
+        let t = o.title.trim().to_lowercase();
+        let erstes = o.values.first().cloned();
+        let da = entries.iter().any(|e| e.type_id == o.type_id && e.title.trim().to_lowercase() == t
+            && erstes.as_ref().is_none_or(|(k, v)| e.get(k).map(str::trim) == Some(v.trim())));
+        (o, da)
+    }).collect();
+    Plan { rows, others, lines, merged, skipped }
+}
+
+/// Weitere Felder als eigene Felder des Eintrags (Cardfold Fields), geschützte als „geheim“.
+fn put_extra(e: &mut Entry, extra: &[(String, String, bool)]) {
+    if extra.is_empty() { return; }
+    let mut defs: Vec<crate::types::FieldDef> = crate::types::parse_extra_fields(e.values.get(crate::types::EXTRA_FIELDS_KEY).map(String::as_str));
+    for (k, v, geheim) in extra {
+        if v.trim().is_empty() || ["Title", "UserName", "Password", "URL", "Notes"].contains(&k.as_str()) { continue; }
+        let mut key = k.trim().to_string();
+        if key.is_empty() { continue; }
+        // gleicher Name schon belegt: Nummer anhängen
+        let mut n = 2;
+        while e.values.contains_key(&key) { key = format!("{} {n}", k.trim()); n += 1; }
+        e.set(&key, v);
+        if !defs.iter().any(|d| d.key == key) {
+            let kind = if *geheim { "secret" } else if v.contains('\n') { "multiline" } else { "text" };
+            defs.push(crate::types::FieldDef::custom(&key, kind));
+        }
+    }
+    if !defs.is_empty() {
+        let json = serde_json::Value::Array(defs.iter().map(crate::types::FieldDef::to_json).collect()).to_string();
+        e.set(crate::types::EXTRA_FIELDS_KEY, &json);
+    }
+}
+
+/// Einmalkennwort als Feld „otp“ (wie KeePassXC), geschützt.
+fn put_otp(e: &mut Entry, otp: &str) {
+    if otp.trim().is_empty() { return; }
+    e.set("otp", otp.trim());
+    let mut defs = crate::types::parse_extra_fields(e.values.get(crate::types::EXTRA_FIELDS_KEY).map(String::as_str));
+    if !defs.iter().any(|d| d.key == "otp") {
+        let mut f = crate::types::FieldDef::custom("otp", "secret");
+        f.custom_label = Some("TOTP".into());
+        defs.push(f);
+        e.set(crate::types::EXTRA_FIELDS_KEY, &serde_json::Value::Array(defs.iter().map(crate::types::FieldDef::to_json).collect()).to_string());
+    }
 }
 
 /// Änderungen für den Tresor: (Schritte, neu, aktualisiert, behalten).
 pub fn build_ops(plan: &Plan, v: &mut Vault, live: &[Entry], folder: &str) -> (Vec<ImportOp>, usize, usize, usize) {
+    build_ops_mit(plan, v, live, |_, _| folder.to_string())
+}
+
+/// Wie `build_ops`; `ordner` liefert den Zielordner zum Gruppenpfad des anderen Programms.
+pub fn build_ops_mit(plan: &Plan, v: &mut Vault, live: &[Entry], mut ordner: impl FnMut(&mut Vault, &[String]) -> String) -> (Vec<ImportOp>, usize, usize, usize) {
     let mut ops = vec![];
     let (mut created, mut updated, mut kept) = (0, 0, 0);
     for r in &plan.rows {
@@ -217,11 +315,16 @@ pub fn build_ops(plan: &Plan, v: &mut Vault, live: &[Entry], folder: &str) -> (V
             Match::Same { .. } => {}
             Match::New => {
                 let mut e = v.new_entry("login");
-                e.title = l.host.clone();
+                e.title = if l.title.trim().is_empty() { l.host.clone() } else { l.title.trim().to_string() };
                 e.set("URL", &l.url);
                 e.set("UserName", &l.user);
                 e.set("Password", &l.password);
-                e.folder = folder.to_string();
+                e.set("Notes", &l.notes);
+                put_otp(&mut e, &l.otp);
+                put_extra(&mut e, &l.extra);
+                e.favorite = l.favorite;
+                e.tags = l.tags.clone();
+                e.folder = ordner(v, &l.group);
                 if let Some(c) = l.created { e.created = c; }
                 ops.push(ImportOp { entry: e, write: true, snapshot: false, old_passwords: l.older.clone() });
                 created += 1;
@@ -241,6 +344,19 @@ pub fn build_ops(plan: &Plan, v: &mut Vault, live: &[Entry], folder: &str) -> (V
                 }
             }
         }
+    }
+    for (o, da) in &plan.others {
+        if *da { continue; }
+        let mut e = v.new_entry(&o.type_id);
+        e.title = o.title.trim().to_string();
+        for (k, val) in &o.values { e.set(k, val); }
+        put_extra(&mut e, &o.extra);
+        e.favorite = o.favorite;
+        e.tags = o.tags.clone();
+        e.folder = ordner(v, &o.group);
+        if let Some(c) = o.created { e.created = c; }
+        ops.push(ImportOp { entry: e, write: true, snapshot: false, old_passwords: vec![] });
+        created += 1;
     }
     (ops, created, updated, kept)
 }

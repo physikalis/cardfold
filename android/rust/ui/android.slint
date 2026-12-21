@@ -6,7 +6,8 @@ import { Th, Icon, IconBtn, Btn, Seg, SectionHeader, DialogFrame } from "../../.
 import { Ic } from "../../../ui/icons.slint";
 // Übersetzungen wie am PC (L.t(schlüssel), Sprache L.lang); LF für Texte mit Platzhalter.
 import { L } from "../../../ui/l10n.slint";
-export { L }
+import { SiSeite, SiKachel, SiZeile } from "../../../ui/sicherheit.slint";
+export { L, SiKachel, SiZeile }
 import "../../../ui/fonts/MaterialIcons-Cardfold.otf";
 // Manrope mit zusätzlichem ● (U+25CF) für die Punkte im Passwortfeld; Android hat für Slint keine Ersatzschrift.
 import "fonts/Manrope-Variable.ttf";
@@ -539,6 +540,18 @@ export component AppWindow inherits Window {
     callback open-help();
     callback help-close();
     callback open-settings();
+    // Sicherheitsübersicht (Bildschirm „sicherheit“)
+    in property <[SiKachel]> si-kacheln;
+    in property <[SiZeile]> si-zeilen;
+    in property <int> si-filter: -1;
+    in property <[string]> si-alt-optionen;
+    in property <int> si-alt;
+    in property <string> si-zusammenfassung;
+    in property <string> si-leer;
+    callback open-sicherheit();
+    callback si-waehlen(int);
+    callback si-oeffnen(int);
+    callback si-alt-geaendert(int);
     callback settings-close();
     callback st-changed(string, int);
     changed st-theme => { Palette.color-scheme = st-theme == 1 ? ColorScheme.light : st-theme == 2 ? ColorScheme.dark : ColorScheme.unknown; }
@@ -911,6 +924,7 @@ export component AppWindow inherits Window {
                     MenuRow { icon: Ic.create-new-folder; text: L.t("newFolder"); clicked => { root.l-menu = false; root.new-folder(); } }
                     MenuRow { icon: Ic.add; text: L.t("newEntry"); clicked => { root.l-menu = false; root.new-entry(); } }
                     MenuRow { icon: Ic.delete-outline; text: L.t("trash"); clicked => { root.l-menu = false; root.open-trash(); } }
+                    MenuRow { icon: Ic.shield-outlined; text: L.t("siTitle"); clicked => { root.l-menu = false; root.open-sicherheit(); } }
                 }
             }
         }
@@ -1329,6 +1343,21 @@ export component AppWindow inherits Window {
                 }
                 Rectangle { height: 1px; background: Th.outline-variant; }
             }
+        }
+    }
+
+    // ---- Sicherheitsübersicht ----
+    if screen == "sicherheit": VerticalLayout {
+        padding-top: root.top-inset;
+        padding-bottom: root.bottom-inset;
+        Bar { title: L.t("siTitle"); back => { root.screen = "list"; } }
+        SiSeite {
+            vertical-stretch: 1;
+            kacheln: root.si-kacheln; zeilen: root.si-zeilen; filter: root.si-filter; alt-optionen: root.si-alt-optionen; alt: root.si-alt;
+            zusammenfassung: root.si-zusammenfassung; leer: root.si-leer; spalten: 2; kopf: false; rand: 16px;
+            waehlen(i) => { root.si-waehlen(i); }
+            oeffnen(i) => { root.si-oeffnen(i); }
+            alt-geaendert(i) => { root.si-alt-geaendert(i); }
         }
     }
 

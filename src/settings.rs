@@ -57,6 +57,8 @@ pub struct Settings {
     pub notify_names: bool,
     /// Android: Benachrichtigung auch bei gesperrtem Tresor.
     pub notify_locked: bool,
+    /// Sicherheitsübersicht: Passwörter gelten ab so vielen Tagen als sehr alt (0 = nicht prüfen).
+    pub pw_old_days: i64,
     /// Land für Bankdaten (Kürzel); None = aus der Spracheinstellung des Systems.
     pub land: Option<String>,
 }
@@ -103,6 +105,7 @@ impl Settings {
             unlock_notice: j.get("expiry.unlockNotice").and_then(Value::as_bool).unwrap_or(true),
             notify_names: j.get("expiry.notifyNames").and_then(Value::as_bool).unwrap_or(false),
             notify_locked: j.get("expiry.notifyLocked").and_then(Value::as_bool).unwrap_or(true),
+            pw_old_days: j.get("security.oldDays").and_then(Value::as_i64).filter(|d| crate::sicherheit::ALT_TAGE.contains(d)).unwrap_or(crate::sicherheit::ALT_VORGABE),
             land: j.get("bank.land").and_then(Value::as_str).map(String::from),
         }
     }
@@ -155,6 +158,7 @@ impl Settings {
             "expiry.unlockNotice": self.unlock_notice,
             "expiry.notifyNames": self.notify_names,
             "expiry.notifyLocked": self.notify_locked,
+            "security.oldDays": self.pw_old_days,
         });
         let o = j.as_object_mut().unwrap();
         if let Some(e) = self.global_embossed { o.insert("design.globalTextStyle".into(), json!(if e { "embossed" } else { "printed" })); }

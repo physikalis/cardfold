@@ -702,6 +702,46 @@ fn angleich_szenen(b: &Buehne, u: &HashMap<&'static str, String>) {
     w.invoke_open_sync();
     assert_eq!(w.get_screen(), "sync");
     b.bild("53_synchronisation");
+    w.set_screen("list".into());
+    sicherheit(&b, &w);
+}
+
+/// Sicherheitsübersicht: Kacheln, Filter, Sprung zum Eintrag und zurück (nur Musterdaten).
+fn sicherheit(b: &Buehne, w: &AppWindow) {
+    use slint::Model;
+    let tag = |y: i32, m: u32, d: u32| chrono::NaiveDate::from_ymd_opt(y, m, d).unwrap().and_hms_opt(12, 0, 0).unwrap();
+    st(|s| {
+        let v = s.vault.as_mut().unwrap();
+        eintrag(v, "login", "Muster-Shop A", "", &[("UserName", "erika"), ("Password", "k8#Lm2pQ-vX7!rT9"), ("URL", "https://a.example.com")]);
+        eintrag(v, "login", "Muster-Shop B", "", &[("UserName", "erika"), ("Password", "k8#Lm2pQ-vX7!rT9"), ("URL", "https://b.example.com")]);
+        let alt = eintrag(v, "login", "Muster-Altkonto", "", &[("UserName", "erika"), ("Password", "Zq7&uLp3^Vn8*Ks1"), ("URL", "https://alt.example.net")]);
+        let ab = eintrag(v, "login", "Muster-Abgelaufen", "", &[("UserName", "erika"), ("Password", "tKw9-mZp4-Ld7x-QrA2"), ("URL", "https://ab.example.net")]);
+        v.test_zeiten(&alt, None, Some(tag(2020, 1, 15)));
+        v.test_zeiten(&ab, Some(tag(2026, 1, 1)), None);
+    });
+    w.set_l_menu(true);
+    b.bild("54_menue_sicherheit");
+    w.set_l_menu(false);
+    w.invoke_open_sicherheit();
+    assert_eq!(w.get_screen(), "sicherheit");
+    let n: Vec<i32> = w.get_si_kacheln().iter().map(|k| k.n).collect();
+    assert!(n[0] >= 1 && n[1] >= 2 && n[2] >= 1 && n[3] >= 1, "Kacheln: {n:?}");
+    let alles: String = w.get_si_zeilen().iter().map(|z| format!("{} {} {}", z.title, z.sub, z.info)).collect();
+    assert!(!alles.contains("test1234") && !alles.contains("k8#Lm2pQ"), "Passwort in der Übersicht");
+    b.bild_lang("55_sicherheit", 1500.0);
+    w.invoke_si_waehlen(1);
+    b.warten();
+    assert!(w.get_si_zeilen().iter().all(|z| z.art == 1) && w.get_si_zeilen().row_count() >= 2, "Filter „mehrfach“");
+    b.bild("56_sicherheit_mehrfach");
+    w.invoke_si_oeffnen(0);
+    b.warten();
+    assert_eq!(w.get_screen(), "detail");
+    w.invoke_d_close();
+    b.warten();
+    assert_eq!(w.get_screen(), "sicherheit", "Schließen führt nicht zur Übersicht zurück");
+    // Zurück-Taste: zur Liste
+    w.invoke_back();
+    assert_eq!(w.get_screen(), "list");
 }
 
 /// Erster Eintrag einer Auswahl („keine Angabe“) wie im Editor.

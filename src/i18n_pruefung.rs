@@ -156,6 +156,7 @@ const RUST_OHNE_PRUEFUNG: &[(&str, &str)] = &[
     ("doks_alt.rs", "Ausweis- und Passvorlagen: Aufdruck in der Sprache des ausstellenden Staates (Daten)"),
     ("vorlagen.rs", "Schlüsselnamen des Vorlagenformats (JSON) und Aufdrucke der Vorlagen (Daten)"),
     ("bankdaten.rs", "Ländernamen der Bankdatenliste (Daten, Anzeige über design_country_…) und Hinweistexte der Liste"),
+    ("staerke.rs", "Wörterbuch der Stärkeschätzung: häufige Passwörter, Wörter und Vornamen (Daten, keine Anzeige)"),
 ];
 
 #[test]

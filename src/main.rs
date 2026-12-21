@@ -28,6 +28,7 @@ mod browser_ui;
 mod ewallet;
 mod import;
 mod import_ui;
+mod import_formate;
 #[cfg(windows)]
 mod clip_win;
 #[cfg(windows)]
@@ -52,6 +53,9 @@ mod sync_ui;
 mod templates;
 mod types;
 mod vault;
+mod staerke;
+mod sicherheit;
+mod sicherheit_ui;
 mod wlan;
 mod vielflieger;
 mod baum_ui;
@@ -350,7 +354,7 @@ impl OV {
 }
 
 #[derive(Clone, PartialEq)]
-enum Target { Section(PathBuf, String), Trash(PathBuf), Sync(PathBuf), Types, Templates, Settings, Help }
+enum Target { Section(PathBuf, String), Trash(PathBuf), Sync(PathBuf), Types, Templates, Settings, Help, Sicherheit }
 
 #[derive(Clone)]
 enum NavAct { None, Go(Target), Folder(usize, String), Entry(usize, String), Cats(usize), NewFolder(usize) }
@@ -991,7 +995,7 @@ impl App {
 
     fn effective_target(&mut self) -> Target {
         let ok = match &self.target {
-            Target::Types | Target::Templates | Target::Settings | Target::Help => true,
+            Target::Types | Target::Templates | Target::Settings | Target::Help | Target::Sicherheit => true,
             Target::Section(p, _) | Target::Trash(p) | Target::Sync(p) => self.vault_index(p).is_some(),
         };
         if !ok { self.target = Target::Section(self.vaults[0].v.path.clone(), CARDS.into()); }
@@ -1000,6 +1004,7 @@ impl App {
 
 
     fn go(&mut self, t: Target) {
+        sicherheit_ui::rueckweg_loeschen();
         self.target = t;
         self.query.clear();
         self.selected = None;
@@ -1049,6 +1054,7 @@ impl App {
             (Target::Templates, _) => "templates",
             (Target::Settings, _) => "settings",
             (Target::Help, _) => "help",
+            (Target::Sicherheit, _) => "safety",
         };
         w.set_content(ss(content));
         match content {
@@ -1057,6 +1063,7 @@ impl App {
             "types" => self.refresh_types(),
             "templates" => self.vorlagen_refresh(),
             "sync" => self.refresh_sync(),
+            "safety" => self.si_refresh(),
             "help" => {}
             _ => self.refresh_settings(),
         }
@@ -1293,6 +1300,7 @@ impl App {
         w.set_d_folder_name(ss(&folder_path));
         // Rückweg „← Ordner“ bzw. „← Kategorie“
         let back = match &self.target {
+            _ if sicherheit_ui::aus_uebersicht() => self.t("siTitle"),
             Target::Section(_, sid) if sid.starts_with(baum_ui::FOLDER_SEC) || !self.query.trim().is_empty() => {
                 if !self.query.trim().is_empty() { self.t("searchResults") }
                 else if e.folder.is_empty() { self.t("folderTop") }
@@ -1485,6 +1493,8 @@ impl App {
         self.w().set_zoom_open(false);
         self.rebuild_nav();
         self.refresh_detail();
+        // Aus der Sicherheitsübersicht geöffnet: dorthin zurück
+        if sicherheit_ui::aus_uebersicht() { self.go(Target::Sicherheit); }
     }
 
     fn d_reveal(&mut self, i: usize) {
@@ -3701,6 +3711,9 @@ fn main() {
     on!(on_st_import, |i| |a: &mut App| a.im_open(i.max(0) as usize));
     on!(on_st_import_ewallet, |i| |a: &mut App| a.ew_open(i.max(0) as usize));
     on!(on_st_import_wlan, |i| |a: &mut App| a.wl_open(i.max(0) as usize));
+    on!(on_si_waehlen, |i| |a: &mut App| a.si_waehlen(i));
+    on!(on_si_oeffnen, |i| |a: &mut App| a.si_oeffnen(i));
+    on!(on_si_alt_geaendert, |i| |a: &mut App| a.si_alt(i));
     on!(on_d_qr_big, | | |a: &mut App| a.qr_big());
     on!(on_ed_field_left, |i| |a: &mut App| a.ed_field_left(i.max(0) as usize));
     on!(on_d_guest_card, | | |a: &mut App| a.guest_card());
