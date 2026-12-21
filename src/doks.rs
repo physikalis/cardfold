@@ -387,10 +387,11 @@ pub fn mrz_strip_svg(lines: &[String], green: &str, ink: &str) -> String {
 pub const CARD_W: f64 = 85.6;
 pub const CARD_H: f64 = 53.98;
 
+pub(crate) fn esc_attr(s: &str) -> String { esc(s) }
 fn esc(s: &str) -> String { s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;") }
 pub(crate) fn hex(c: u32) -> String { format!("#{:06x}", c & 0xFFFFFF) }
 
-pub(crate) struct Doc { w: f64, h: f64, defs: String, pub(crate) body: String, n: u32, pub(crate) pad_x: f64 }
+pub(crate) struct Doc { pub(crate) w: f64, pub(crate) h: f64, pub(crate) defs: String, pub(crate) body: String, n: u32, pub(crate) pad_x: f64 }
 
 impl Doc {
     pub(crate) fn new(w: f64, h: f64) -> Self { Doc { w, h, defs: String::new(), body: String::new(), n: 0, pad_x: 0.0 } }
@@ -466,23 +467,142 @@ const PASS_H: f64 = 88.0;
 const PASS_PAD: f64 = (PASS_H * 1.5858 - PASS_W) / 2.0;
 
 
-/// Passumschlag (diskrete Kachel): Staat oben, Kreis, Titel, Biometrie-Zeichen; Maße für die Seite d.w × d.h.
-pub(crate) fn cover_page(d: &mut Doc, cover: u32, cover_ink: u32, state: &str, title: &str) {
-    let (w, h) = (d.w, d.h);
-    let bg = d.gradient(&[cover, darker(cover, 0.75)], 120.0);
-    d.rect(0.0, 0.0, w, h, &bg, "");
-    let ink = hex(cover_ink);
-    let s = h / PASS_H;
-    let fs = |x: f64| format!("{:.2}", x * s);
-    d.text(w / 2.0, 16.0 * s, 4.2 * s, 700, &ink, state, &format!("text-anchor=\"middle\" letter-spacing=\"{}\"", fs(0.4)));
-    let _ = write!(d.body, "<circle cx=\"{:.1}\" cy=\"{:.1}\" r=\"{}\" fill=\"none\" stroke=\"{ink}\" stroke-width=\"{}\"/><circle cx=\"{:.1}\" cy=\"{:.1}\" r=\"{}\" fill=\"none\" stroke=\"{ink}\" stroke-width=\"{}\"/>",
-        w / 2.0, 43.0 * s, fs(13.0), fs(0.8), w / 2.0, 43.0 * s, fs(10.5), fs(0.35));
-    d.text(w / 2.0, 70.0 * s, 5.2 * s, 700, &ink, title, &format!("text-anchor=\"middle\" letter-spacing=\"{}\"", fs(0.8)));
-    // Biometrie-Zeichen (Chip im Pass)
-    let _ = write!(d.body, "<g fill=\"none\" stroke=\"{ink}\" stroke-width=\"0.6\" transform=\"translate({:.1} {:.1}) scale({:.3})\"><rect x=\"-4\" y=\"0\" width=\"8\" height=\"5\" rx=\"0.4\"/><circle cx=\"0\" cy=\"2.5\" r=\"1.6\"/><line x1=\"-4\" y1=\"2.5\" x2=\"-1.6\" y2=\"2.5\"/><line x1=\"1.6\" y1=\"2.5\" x2=\"4\" y2=\"2.5\"/></g>", w / 2.0, 75.0 * s, s);
+/// Ordner mit Logos und Wappen („wappen <MRZ-Kode>.svg“, lokal, nicht im Repository); setzt jede App beim Start.
+pub static LOGO_DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+
+/// Wappen eines Landes für den Passumschlag (Datei im Logo-Ordner), falls vorhanden.
+pub(crate) fn wappen(code: &str) -> Option<String> {
+    let p = LOGO_DIR.get()?.join(format!("wappen {code}.svg"));
+    p.exists().then(|| p.to_string_lossy().into_owned())
 }
 
-fn darker(c: u32, f: f64) -> u32 {
+/// Sprache der Umschlagbeschriftung nach Land (für Staatenbund und Passart).
+fn umschlag_sprache(code: &str) -> &'static str {
+    match code {
+        "D" | "AUT" | "CHE" | "LIE" => "de",
+        "ESP" | "ARG" | "BOL" | "CHL" | "COL" | "CRI" | "CUB" | "DOM" | "ECU" | "GTM" | "HND" | "MEX" | "NIC" | "PAN" | "PER" | "PRY" | "SLV" | "URY" | "VEN" => "es",
+        "FRA" | "BEL" | "LUX" | "HTI" => "fr",
+        "ITA" => "it",
+        "PRT" | "BRA" => "pt",
+        _ => "en",
+    }
+}
+
+/// Zeile über dem Staat: Staatenbund in der Sprache des Umschlags (nur, wo sicher bekannt).
+fn staatenbund(code: &str) -> &'static str {
+    match code {
+        "D" | "AUT" => "EUROPÄISCHE UNION",
+        "ESP" => "UNIÓN EUROPEA",
+        "FRA" | "BEL" | "LUX" => "UNION EUROPÉENNE",
+        "ITA" => "UNIONE EUROPEA",
+        "PRT" => "UNIÃO EUROPEIA",
+        "NLD" => "EUROPESE UNIE",
+        "POL" => "UNIA EUROPEJSKA",
+        "SWE" => "EUROPEISKA UNIONEN",
+        "DNK" => "DEN EUROPÆISKE UNION",
+        "FIN" => "EUROOPAN UNIONI",
+        "CZE" => "EVROPSKÁ UNIE",
+        "SVK" => "EURÓPSKA ÚNIA",
+        "HUN" => "EURÓPAI UNIÓ",
+        "ROU" => "UNIUNEA EUROPEANĂ",
+        "HRV" => "EUROPSKA UNIJA",
+        "SVN" => "EVROPSKA UNIJA",
+        "EST" => "EUROOPA LIIT",
+        "LVA" => "EIROPAS SAVIENĪBA",
+        "LTU" => "EUROPOS SĄJUNGA",
+        "GRC" | "CYP" => "ΕΥΡΩΠΑΪΚΗ ΕΝΩΣΗ",
+        "BGR" => "ЕВРОПЕЙСКИ СЪЮЗ",
+        "MLT" => "UNJONI EWROPEA",
+        "IRL" => "AN tAONTAS EORPACH",
+        "PER" | "BOL" | "COL" | "ECU" => "COMUNIDAD ANDINA",
+        "ARG" | "PRY" | "URY" | "VEN" => "MERCOSUR",
+        "BRA" => "MERCOSUL",
+        "GTM" | "HND" | "NIC" | "SLV" => "CENTROAMÉRICA",
+        "HTI" => "COMMUNAUTÉ CARIBÉENNE",
+        _ => "",
+    }
+}
+
+/// Passart auf dem Umschlag: Dienst- und Diplomatenpass statt des Vorlagentitels.
+pub(crate) fn pass_titel(code: &str, doktyp: &str, vorgabe: &str) -> String { pass_titel_in(umschlag_sprache(code), doktyp, vorgabe) }
+
+/// Übersetzungszeile des Titels („PASSPORT“, „PASSEPORT“ …) passend zur Passart; Sprache am Wort erkannt.
+pub(crate) fn pass_titel_uebersetzt(doktyp: &str, vorgabe: &str) -> String {
+    let sprache = match vorgabe.trim() { "PASSPORT" => "en", "PASSEPORT" => "fr", "PASAPORTE" => "es", "PASSAPORTO" => "it", "PASSAPORTE" => "pt", "REISEPASS" => "de", _ => return vorgabe.to_string() };
+    pass_titel_in(sprache, doktyp, vorgabe)
+}
+
+fn pass_titel_in(sprache: &str, doktyp: &str, vorgabe: &str) -> String {
+    let t = match (doktyp, sprache) {
+        ("service_passport", "de") => "DIENSTPASS",
+        ("diplomatic_passport", "de") => "DIPLOMATENPASS",
+        ("temporary_passport", "de") => "VORLÄUFIGER REISEPASS",
+        ("child_passport", "de") => "KINDERREISEPASS",
+        ("service_passport", "es") => "PASAPORTE ESPECIAL",
+        ("diplomatic_passport", "es") => "PASAPORTE DIPLOMÁTICO",
+        ("service_passport", "fr") => "PASSEPORT DE SERVICE",
+        ("diplomatic_passport", "fr") => "PASSEPORT DIPLOMATIQUE",
+        ("service_passport", "it") => "PASSAPORTO DI SERVIZIO",
+        ("diplomatic_passport", "it") => "PASSAPORTO DIPLOMATICO",
+        ("service_passport", "pt") => "PASSAPORTE OFICIAL",
+        ("diplomatic_passport", "pt") => "PASSAPORTE DIPLOMÁTICO",
+        ("service_passport", _) => "SERVICE PASSPORT",
+        ("diplomatic_passport", _) => "DIPLOMATIC PASSPORT",
+        _ => return vorgabe.to_string(),
+    };
+    t.to_string()
+}
+
+/// Passumschlag (diskrete Kachel), hochkant wie ein echter Pass (88 × 125 mm) mittig in der Kachel, aufgebaut
+/// wie die Vorbilder: Staatenbund, Staat (lang: zwei Zeilen), Wappen als Goldstrichzeichnung, Passart groß
+/// mit den Übersetzungen klein darunter, Biometrie-Zeichen. Ohne Wappendatei ein schlichter Doppelkreis.
+pub(crate) fn cover_page(d: &mut Doc, cover: u32, cover_ink: u32, code: &str, state: &str, titel: &[String]) {
+    let (w, h) = (d.w, d.h);
+    let s = h / PASS_H;
+    let cw = h * 88.0 / 125.0;
+    let x0 = (w - cw) / 2.0;
+    let bg = d.gradient(&[cover, darker(cover, 0.75)], 120.0);
+    let _ = write!(d.body, "<rect x=\"{x0:.2}\" y=\"0\" width=\"{cw:.2}\" height=\"{h:.2}\" rx=\"{:.2}\" fill=\"{bg}\"/>", 2.5 * s);
+    let ink = hex(cover_ink);
+    let mitte = w / 2.0;
+    // Schriftgröße so, dass die Zeile in den Umschlag passt (Großbuchstaben, fett ≈ 0,68 em je Zeichen)
+    let zeile = |d: &mut Doc, y: f64, t: &str, max: f64, gew: u32| {
+        if t.is_empty() { return; }
+        let n = t.chars().count().max(1) as f64;
+        let fs = (cw * 0.84 / (n * 0.68)).min(max * s);
+        d.text(mitte, y * s, fs, gew, &ink, t, &format!("text-anchor=\"middle\" letter-spacing=\"{:.2}\"", fs * 0.08));
+    };
+    zeile(d, 9.5, staatenbund(code), 2.6, 500);
+    // Langer Staatsname auf zwei Zeilen, an der Leerstelle nahe der Mitte getrennt (BUNDESREPUBLIK / DEUTSCHLAND)
+    let n = state.chars().count();
+    let teilung = (n > 18).then(|| state.match_indices(' ').map(|(i, _)| i).min_by_key(|i| (*i as i64 - state.len() as i64 / 2).abs())).flatten();
+    match teilung {
+        Some(i) => { zeile(d, 15.0, &state[..i], 3.2, 700); zeile(d, 19.5, state[i..].trim(), 3.2, 700); }
+        None => zeile(d, 17.0, state, 3.6, 700),
+    }
+    // Wappen bzw. Ersatz
+    let (ey, eh) = (25.0 * s, 31.0 * s);
+    match wappen(code) {
+        Some(src) => {
+            let f = einfarbig(d, cover_ink);
+            let ew = cw * 0.6;
+            let _ = write!(d.body, "<image x=\"{:.2}\" y=\"{ey:.2}\" width=\"{ew:.2}\" height=\"{eh:.2}\" preserveAspectRatio=\"xMidYMid meet\" filter=\"url(#{f})\" xlink:href=\"{}\"/>", mitte - ew / 2.0, esc(&src));
+        }
+        None => {
+            let _ = write!(d.body, "<circle cx=\"{mitte:.1}\" cy=\"{:.1}\" r=\"{:.2}\" fill=\"none\" stroke=\"{ink}\" stroke-width=\"{:.2}\"/><circle cx=\"{mitte:.1}\" cy=\"{:.1}\" r=\"{:.2}\" fill=\"none\" stroke=\"{ink}\" stroke-width=\"{:.2}\"/>",
+                ey + eh / 2.0, 13.0 * s, 0.8 * s, ey + eh / 2.0, 10.5 * s, 0.35 * s);
+        }
+    }
+    // Passart groß, Übersetzungen klein darunter
+    let mut y = 66.0;
+    for (i, t) in titel.iter().filter(|t| !t.trim().is_empty()).take(3).enumerate() {
+        if i == 0 { zeile(d, y, t.trim(), 4.4, 700); y += 4.2; } else { zeile(d, y, t.trim(), 2.4, 500); y += 3.0; }
+    }
+    // Biometrie-Zeichen (Chip im Pass)
+    let _ = write!(d.body, "<g fill=\"none\" stroke=\"{ink}\" stroke-width=\"0.6\" transform=\"translate({mitte:.1} {:.1}) scale({:.3})\"><rect x=\"-4\" y=\"0\" width=\"8\" height=\"5\" rx=\"0.4\"/><circle cx=\"0\" cy=\"2.5\" r=\"1.6\"/><line x1=\"-4\" y1=\"2.5\" x2=\"-1.6\" y2=\"2.5\"/><line x1=\"1.6\" y1=\"2.5\" x2=\"4\" y2=\"2.5\"/></g>", 78.5 * s, s);
+}
+
+pub(crate) fn darker(c: u32, f: f64) -> u32 {
     let ch = |s: u32| (((c >> s) & 0xFF) as f64 * f).round() as u32;
     (ch(16) << 16) | (ch(8) << 8) | ch(0)
 }
@@ -564,7 +684,8 @@ fn qr(d: &mut Doc, x: f64, y: f64, size: f64, data: &str) -> bool {
     let Ok(code) = qrcode::QrCode::with_error_correction_level(data.as_bytes(), qrcode::EcLevel::M) else { return false };
     let n = code.width();
     let colors = code.to_colors();
-    let quiet = 2.0;
+    // Ruhezone 4 Module rundum (ISO/IEC 18004); früher 2, das lasen manche Kassenscanner nicht.
+    let quiet = 4.0;
     let m = size / (n as f64 + 2.0 * quiet);
     d.rect(x, y, size, size, "#ffffff", "rx=\"1\"");
     let mut p = String::new();
@@ -582,7 +703,23 @@ fn wifi_escape(s: &str) -> String {
     s.chars().flat_map(|c| if matches!(c, '\\' | ';' | ',' | ':' | '"') { vec!['\\', c] } else { vec![c] }).collect()
 }
 
+/// Felder, die nur Firmennetze (WPA2-/WPA3-Enterprise, 802.1X) brauchen.
+pub const WIFI_EAP_FIELDS: [&str; 4] = ["Identity", "EAP Method", "Phase 2", "Anonymous Identity"];
+
+/// Firmennetz (802.1X mit Benutzeranmeldung)? Werte des Felds „WiFi Security“.
+pub fn wifi_enterprise(security: &str) -> bool { matches!(security, "wpa2-enterprise" | "wpa3-enterprise") }
+
+/// Anzeige der Sicherheitsart (ohne „none“, das übersetzt der Aufrufer).
+pub fn wifi_security_label(security: &str) -> String {
+    match security { "wpa2-enterprise" => "WPA2-Enterprise".into(), "wpa3-enterprise" => "WPA3-Enterprise".into(), s => s.to_uppercase() }
+}
+
+/// Anzeige des Verfahrens der inneren Authentifizierung (Phase 2; ohne „none“, das übersetzt der Aufrufer).
+pub fn wifi_phase2_label(v: &str) -> String { if v == "mschapv2" { "MSCHAPv2".into() } else { v.to_uppercase() } }
+
 /// Inhalt des WLAN-QR-Codes (Format, das Android und iOS beim Scannen erkennen).
+/// Für Firmennetze gibt es keinen genormten Inhalt (`T:WPA2-EAP` lesen iPhones nicht): Aufrufer prüfen vorher
+/// [`wifi_enterprise`] und zeigen dann keinen QR-Code.
 pub fn wifi_qr(ssid: &str, password: &str, security: &str, hidden: bool) -> String {
     let t = match security { "none" => "nopass", "wep" => "WEP", _ => "WPA" };
     let mut s = format!("WIFI:T:{t};S:{};", wifi_escape(ssid));
@@ -613,6 +750,7 @@ fn base(d: &mut Doc, look: &Look) {
 }
 
 /// WLAN-Karte: links Netzname, Kennwort, Sicherheit; rechts der QR-Code zum Verbinden.
+/// Firmennetze: rechts statt des QR-Codes der Benutzername (Identität), unten zusätzlich das EAP-Verfahren.
 fn wifi(v: &Values, look: &Look, labels: &dyn Fn(&str) -> String, masked: bool, back: bool) -> String {
     let mut d = Doc::new(CARD_W, CARD_H);
     base(&mut d, look);
@@ -635,9 +773,25 @@ fn wifi(v: &Values, look: &Look, labels: &dyn Fn(&str) -> String, masked: bool, 
     let shown = if masked { "••••••••".to_string() } else { pw.clone() };
     d.text(5.0, 37.0, if shown.chars().count() > 20 { 2.3 } else { 3.0 }, 700, &ink, &shown, "font-family=\"DejaVu Sans Mono\"");
     let sec = v.s("WiFi Security");
-    let sec_l = if sec.is_empty() || sec == "none" { String::new() } else { sec.to_uppercase() };
+    let firma = wifi_enterprise(&sec);
+    let mut sec_l = if sec.is_empty() || sec == "none" { String::new() } else { wifi_security_label(&sec) };
+    if firma {
+        let eap = v.s("EAP Method").to_uppercase();
+        let p2 = v.s("Phase 2");
+        let p2 = if p2.is_empty() || p2 == "none" { String::new() } else { wifi_phase2_label(&p2) };
+        for t in [eap, p2].into_iter().filter(|t| !t.is_empty()) { sec_l = format!("{sec_l} · {t}"); }
+    }
     d.text(5.0, 47.0, 2.0, 600, &ink, &sec_l, "opacity=\"0.8\"");
-    if !masked && !ssid.is_empty() {
+    if firma {
+        // Kein QR-Code: WIFI:T:WPA2-EAP ist nicht genormt. Rechts der Benutzername, so breit wie der Platz erlaubt.
+        let id = v.s("Identity");
+        if !id.is_empty() {
+            let x = CARD_W - 36.0;
+            d.text(x, 33.0, 1.6, 500, &ink, &labels("Identity"), "opacity=\"0.75\"");
+            let size = (32.0 / (id.chars().count() as f64 * 0.62)).clamp(1.8, 3.0);
+            d.text(x, 37.0, size, 700, &ink, &id, "");
+        }
+    } else if !masked && !ssid.is_empty() {
         let data = wifi_qr(&ssid, &pw, if sec.is_empty() { "wpa2" } else { &sec }, v.s("Hidden Network") == "true");
         qr(&mut d, CARD_W - 33.0, 14.0, 29.0, &data);
     } else if !ssid.is_empty() {
@@ -655,7 +809,7 @@ fn general(title: &str, rows: &[(String, String)], code: Option<&(String, String
     // Strichcode (Code 128, EAN-13) als Streifen unten auf der Vorderseite, QR-Code unten rechts in der Ecke.
     let code = code.filter(|(_, v)| !v.trim().is_empty());
     let fmt = code.map(|(f, _)| if f.is_empty() { "qr" } else { f.as_str() }).unwrap_or("none");
-    let strip = if !back && matches!(fmt, "code128" | "ean13") { code.and_then(|(_, v)| crate::strichcode::svg(5.0, CARD_H - 15.0, CARD_W - 10.0, 12.0, fmt, v)) } else { None };
+    let strip = if !back && crate::strichcode::FORMATE_1D.contains(&fmt) { code.and_then(|(_, v)| crate::strichcode::svg(5.0, CARD_H - 15.0, CARD_W - 10.0, 12.0, fmt, v)) } else { None };
     let qr_data = if fmt == "qr" { code.map(|(_, v)| v.as_str()) } else { None };
     let bottom = if strip.is_some() { 16.0 } else { 4.0 };
     let front_max = if strip.is_some() { 4 } else { 8 };
@@ -733,6 +887,355 @@ fn mask_tail(s: &str) -> String {
     format!("•••• {keep}")
 }
 
+// ---- Vielfliegerkonto -------------------------------------------------------------------------------
+
+/// Was die Vielfliegerkarte über Programm und Stufe weiß (aus `vielflieger.rs`, aufbereitet in main.rs).
+#[derive(Clone, Default)]
+pub struct Flyer {
+    /// 0 Statuskarte in Stufenfarbe, 1 Programmfarbe mit Stufenband, 2 Bordkarten-Stil, 3 wie die echte Karte
+    pub design: u8,
+    /// Kennung aus vielflieger.json (z. B. „flying-blue“); entscheidet, welche echte Karte nachgebildet wird.
+    pub programm_id: String,
+    pub programm: String,
+    pub stufe: String,
+    pub stufenfarbe: u32,
+    pub markenfarbe: u32,
+    pub allianz: String,
+    pub allianzstufe: String,
+    /// Programmlogo (Datei oder data:-URI); wird einfarbig gezeichnet.
+    pub logo: Option<String>,
+    pub airlines: Vec<String>,
+    pub vorteile: Vec<String>,
+    pub waehrung: String,
+    pub stand: String,
+    /// Service-Telefon und Webseite aus den Programmdaten (wenn der Eintrag selbst keine hat).
+    pub service: String,
+    pub website: String,
+}
+
+pub(crate) fn lum(c: u32) -> f64 { (0.2126 * ((c >> 16) & 0xff) as f64 + 0.7152 * ((c >> 8) & 0xff) as f64 + 0.0722 * (c & 0xff) as f64) / 255.0 }
+
+pub(crate) fn lighter(c: u32, f: f64) -> u32 {
+    let ch = |s: u32| { let v = ((c >> s) & 0xFF) as f64; (v + (255.0 - v) * f).round() as u32 };
+    (ch(16) << 16) | (ch(8) << 8) | ch(0)
+}
+
+/// Metallischer Verlauf aus einer Stufenfarbe.
+fn metall(d: &mut Doc, c: u32) -> String {
+    let c = c & 0xFFFFFF;
+    let dunkel = if lum(c) < 0.12 { lighter(c, 0.18) } else { darker(c, 0.68) };
+    d.gradient(&[lighter(c, 0.12), dunkel, c, darker(c, 0.8), lighter(c, 0.08)], 125.0)
+}
+
+/// Filter, der ein Logo einfarbig (Farbe `c`) macht; liefert die Filter-ID.
+pub(crate) fn einfarbig(d: &mut Doc, c: u32) -> String {
+    let id = d.id();
+    let (r, g, b) = (((c >> 16) & 0xff) as f64 / 255.0, ((c >> 8) & 0xff) as f64 / 255.0, (c & 0xff) as f64 / 255.0);
+    let _ = write!(d.defs, "<filter id=\"{id}\" color-interpolation-filters=\"sRGB\"><feColorMatrix type=\"matrix\" values=\"0 0 0 0 {r:.3} 0 0 0 0 {g:.3} 0 0 0 0 {b:.3} 0 0 0 1 0\"/></filter>");
+    id
+}
+
+fn flyer_logo(d: &mut Doc, f: &Flyer, x: f64, y: f64, w: f64, h: f64, farbe: u32, ink: &str) {
+    match &f.logo {
+        Some(src) => {
+            let id = einfarbig(d, farbe);
+            let _ = write!(d.body, "<image x=\"{x:.2}\" y=\"{y:.2}\" width=\"{w:.2}\" height=\"{h:.2}\" preserveAspectRatio=\"xMinYMid meet\" filter=\"url(#{id})\" xlink:href=\"{}\"/>", esc(src));
+        }
+        None => {
+            let size = if f.programm.chars().count() > 16 { h * 0.55 } else { h * 0.72 };
+            d.text(x, y + h * 0.78, size, 800, ink, &f.programm, "");
+        }
+    }
+}
+
+/// Nummer gut lesbar gruppieren (12 Ziffern → 4-4-4, 10 → 4-3-3, 15 → 3-3-3-3-3), sonst wie eingegeben.
+fn nummer_gruppiert(s: &str) -> String {
+    let t = s.trim();
+    if t.contains(' ') || !t.chars().all(|c| c.is_ascii_alphanumeric()) { return t.to_string(); }
+    let n = t.chars().count();
+    let teile: &[usize] = match n { 9 => &[3, 3, 3], 10 => &[4, 3, 3], 11 => &[4, 4, 3], 12 => &[4, 4, 4], 13 => &[4, 4, 5], 15 => &[3, 3, 3, 3, 3], 16 => &[4, 4, 4, 4], _ => return t.to_string() };
+    let mut out = String::new();
+    let mut it = t.chars();
+    for (i, k) in teile.iter().enumerate() { if i > 0 { out.push(' '); } out.extend(it.by_ref().take(*k)); }
+    out
+}
+
+fn kurz(s: &str, n: usize) -> String {
+    if s.chars().count() <= n { return s.to_string(); }
+    let mut k: String = s.chars().take(n - 1).collect();
+    while k.ends_with(' ') || k.ends_with(',') { k.pop(); }
+    k.push('…');
+    k
+}
+
+/// Strichcode oder QR-Code in ein Feld; `false`, wenn nichts gezeichnet werden konnte.
+fn flyer_code(d: &mut Doc, v: &Values, x: f64, y: f64, w: f64, h: f64, quer: bool) -> bool {
+    let wert = v.s("Barcode Value");
+    if wert.trim().is_empty() { return false; }
+    let fmt = v.s("Barcode Format");
+    let fmt = if fmt.is_empty() || fmt == "none" { "code128".to_string() } else { fmt };
+    if matches!(fmt.as_str(), "qr" | "aztec" | "datamatrix" | "pdf417") {
+        let s = w.min(h);
+        return qr(d, x + (w - s) / 2.0, y + (h - s) / 2.0, s, &wert);
+    }
+    if quer {
+        // senkrecht im Abschnitt der Bordkarte: um die Mitte drehen
+        let (cx, cy) = (x + w / 2.0, y + h / 2.0);
+        if let Some(g) = crate::strichcode::svg(cx - h / 2.0, cy - w / 2.0, h, w, &fmt, &wert) {
+            let _ = write!(d.body, "<g transform=\"rotate(90 {cx:.2} {cy:.2})\">{g}</g>");
+            return true;
+        }
+        return false;
+    }
+    match crate::strichcode::svg(x, y, w, h, &fmt, &wert) { Some(g) => { d.body.push_str(&g); true } None => false }
+}
+
+/// „31.07.2027“ → „07/2027“ (bzw. „07/27“ mit `kurz_jahr`); anderes bleibt, wie es ist.
+fn monat_jahr(datum: &str, kurz_jahr: bool) -> String {
+    let t: Vec<&str> = datum.trim().split('.').collect();
+    match t.as_slice() {
+        [_, m, j] if j.len() == 4 => format!("{:0>2}/{}", m, if kurz_jahr { &j[2..] } else { j }),
+        _ => datum.trim().to_string(),
+    }
+}
+
+/// Flying Blue wie die echte Karte: Stufenfarbe, großer Schriftzug „flying blue“ als Umriss, Stufe in der Mitte,
+/// unten Name, Nummer (4-3-3) und Ablauf MM/JJJJ; Rückseite: QR-Code auf weißem Feld.
+fn flyer_flying_blue(d: &mut Doc, v: &Values, f: &Flyer, masked: bool, back: bool) {
+    let (w, h) = (CARD_W, CARD_H);
+    let c = f.stufenfarbe & 0xFFFFFF;
+    d.rect(0.0, 0.0, w, h, &hex(c), "");
+    let ink = if lum(c) > 0.72 { "#1b1b1b" } else { "#ffffff" };
+    if back {
+        let s = 37.0;
+        let (x, y) = ((w - s) / 2.0, 5.0);
+        d.rect(x, y, s, s, "#ffffff", "");
+        if !masked { flyer_code(d, v, x + 3.6, y + 3.6, s - 7.2, s - 7.2, false); }
+        let klein = flyer_kleingedruckt(v, f);
+        if !klein.is_empty() { d.text(w / 2.0, h - 6.0, 1.5, 500, ink, &kurz(&klein, 90), "text-anchor=\"middle\" opacity=\"0.85\""); }
+        return;
+    }
+    // Umrissschrift im Hintergrund (an den Rändern angeschnitten wie auf der Karte)
+    let umriss = format!("stroke=\"{ink}\" stroke-opacity=\"0.42\" stroke-width=\"0.28\" font-family=\"Manrope\" letter-spacing=\"-0.6\"");
+    d.text(-5.6, 25.6, 35.0, 500, "none", "flying", &umriss);
+    d.text(-3.4, 61.0, 35.0, 500, "none", "blue", &umriss);
+    match &f.logo {
+        Some(_) => flyer_logo(d, f, 2.6, 2.6, 26.0, 6.0, if ink == "#ffffff" { 0xFFFFFF } else { 0x1B1B1B }, ink),
+        None => d.text(2.6, 7.4, 5.3, 600, ink, "flyingblue", "font-family=\"Manrope\" letter-spacing=\"-0.15\""),
+    }
+    let stufe = f.stufe.to_uppercase();
+    let size = if stufe.chars().count() > 9 { 6.8 } else { 9.6 };
+    d.text(w / 2.0, 29.4, size, 400, ink, &stufe, "text-anchor=\"middle\" font-family=\"Manrope\" letter-spacing=\"0.7\"");
+    let name = v.s("Cardholder").to_uppercase().replace(' ', "  ");
+    d.text(6.2, 45.4, 3.5, 400, ink, &kurz(&name, 30), "font-family=\"Manrope\" letter-spacing=\"0.2\" opacity=\"0.92\"");
+    let nummer = nummer_gruppiert(&v.s("Member Number"));
+    let nummer = if masked { mask_tail(&nummer) } else { nummer };
+    d.text(6.2, 49.6, 4.1, 300, ink, &nummer, "font-family=\"Manrope\" letter-spacing=\"0.15\" opacity=\"0.92\"");
+    let bis = monat_jahr(&v.s("Valid Until"), false);
+    if !bis.is_empty() { d.text(51.6, 49.6, 4.1, 300, ink, &bis, "font-family=\"Manrope\" letter-spacing=\"0.15\" opacity=\"0.92\""); }
+}
+
+/// Grundfarbe und Lichtschein der LATAM-Pass-Karten je Stufe.
+fn latam_farben(stufe: &str) -> (u32, u32, u32, Option<u32>) {
+    // (Grund, Licht, zweites Licht, Farbpunkt unter dem oneworld-Zeichen)
+    match stufe.to_lowercase().as_str() {
+        "gold" => (0x2A0D1C, 0xF0A858, 0xB03A6A, Some(0xD8345F)),
+        "platinum" => (0x55606A, 0xC8D2D8, 0x7E8C96, Some(0x1F7FD0)),
+        "black" => (0x2B2727, 0xD8B49A, 0x6A5550, Some(0x1FA34A)),
+        "black signature" => (0x0B0B14, 0x5A3A8C, 0x1E6A7A, Some(0x1FA34A)),
+        _ => (0x14105A, 0x3A55FF, 0xB0309A, None),
+    }
+}
+
+/// LATAM Pass wie die echte Karte: dunkle Fläche mit Lichtschein und feinen schrägen Rillen, Logo oben links,
+/// Stufe oben rechts, oneworld-Zeichen mit Farbpunkt, Name und Nummer geprägt; Rückseite wie die übrigen Designs.
+fn flyer_latam(d: &mut Doc, v: &Values, f: &Flyer, masked: bool) {
+    let (w, h) = (CARD_W, CARD_H);
+    let (grund, licht, licht2, punkt) = latam_farben(&f.stufe);
+    d.rect(0.0, 0.0, w, h, &hex(grund), "");
+    let (g1, g2, rillen) = (d.id(), d.id(), d.id());
+    let _ = write!(d.defs, "<radialGradient id=\"{g1}\" cx=\"0.62\" cy=\"0.55\" r=\"0.55\"><stop offset=\"0\" stop-color=\"{}\" stop-opacity=\"0.85\"/><stop offset=\"1\" stop-color=\"{}\" stop-opacity=\"0\"/></radialGradient>", hex(licht), hex(licht));
+    let _ = write!(d.defs, "<radialGradient id=\"{g2}\" cx=\"0.25\" cy=\"0.85\" r=\"0.5\"><stop offset=\"0\" stop-color=\"{}\" stop-opacity=\"0.55\"/><stop offset=\"1\" stop-color=\"{}\" stop-opacity=\"0\"/></radialGradient>", hex(licht2), hex(licht2));
+    let _ = write!(d.defs, "<pattern id=\"{rillen}\" width=\"1.7\" height=\"1.7\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(-17)\"><rect width=\"1.7\" height=\"0.62\" fill=\"#000000\" fill-opacity=\"0.5\"/><rect y=\"0.62\" width=\"1.7\" height=\"0.16\" fill=\"#ffffff\" fill-opacity=\"0.16\"/></pattern>");
+    let _ = write!(d.body, "<rect width=\"{w}\" height=\"{h}\" fill=\"url(#{g2})\"/><rect width=\"{w}\" height=\"{h}\" fill=\"url(#{g1})\"/><rect width=\"{w}\" height=\"{h}\" fill=\"url(#{rillen})\"/>");
+    match &f.logo {
+        Some(_) => flyer_logo(d, f, 4.4, 4.0, 30.0, 8.6, 0xFFFFFF, "#ffffff"),
+        None => d.text(4.4, 10.0, 5.6, 800, "#ffffff", "LATAM", "letter-spacing=\"0.3\""),
+    }
+    // Stufe oben rechts, „Black Signature“ zweizeilig
+    let teile: Vec<&str> = f.stufe.split_whitespace().collect();
+    if !f.stufe.is_empty() && !f.stufe.eq_ignore_ascii_case("latam") && !f.stufe.eq_ignore_ascii_case("latam pass") {
+        if teile.len() == 2 && f.stufe.chars().count() > 10 {
+            d.text(w - 4.4, 6.6, 3.5, 400, "#ffffff", teile[0], "text-anchor=\"end\" font-family=\"Manrope\"");
+            d.text(w - 4.4, 10.4, 3.5, 400, "#ffffff", teile[1], "text-anchor=\"end\" font-family=\"Manrope\"");
+        } else {
+            d.text(w - 4.4, 7.0, 3.5, 400, "#ffffff", &f.stufe, "text-anchor=\"end\" font-family=\"Manrope\"");
+        }
+    }
+    // oneworld-Zeichen mit Farbpunkt der Stufe
+    let (cx, cy) = (w - 8.4, h - 11.4);
+    let ow = d.id();
+    let _ = write!(d.defs, "<radialGradient id=\"{ow}\" cx=\"0.4\" cy=\"0.3\" r=\"0.75\"><stop offset=\"0\" stop-color=\"#6a6fd8\"/><stop offset=\"1\" stop-color=\"#23246e\"/></radialGradient>");
+    let _ = write!(d.body, "<circle cx=\"{cx:.2}\" cy=\"{cy:.2}\" r=\"3.4\" fill=\"url(#{ow})\" stroke=\"#ffffff\" stroke-opacity=\"0.5\" stroke-width=\"0.15\"/>");
+    d.text(cx, cy + 0.5, 1.25, 700, "#ffffff", "oneworld", "text-anchor=\"middle\"");
+    if let Some(p) = punkt { let _ = write!(d.body, "<ellipse cx=\"{cx:.2}\" cy=\"{:.2}\" rx=\"3.0\" ry=\"1.0\" fill=\"{}\" stroke=\"#ffffff\" stroke-opacity=\"0.4\" stroke-width=\"0.12\"/>", cy + 5.2, hex(p)); }
+    // Geprägt: Schatten unten rechts, Fläche hell-gold
+    let praegen = |d: &mut Doc, x: f64, y: f64, size: f64, s: &str| {
+        d.text(x + 0.16, y + 0.18, size, 400, "#000000", s, "font-family=\"Kredit\" opacity=\"0.65\" letter-spacing=\"0.35\"");
+        d.text(x, y, size, 400, "#e9dcb8", s, "font-family=\"Kredit\" letter-spacing=\"0.35\"");
+    };
+    let name = v.s("Cardholder").to_uppercase();
+    praegen(d, 4.4, h - 8.6, 3.2, &kurz(&name, 22));
+    let nummer = v.s("Member Number").trim().to_string();
+    let nummer = if masked { mask_tail(&nummer) } else { nummer };
+    praegen(d, 4.4, h - 4.0, 3.2, &nummer);
+    let bis = monat_jahr(&v.s("Valid Until"), true);
+    if !bis.is_empty() { praegen(d, 41.6, h - 4.0, 3.2, &bis); }
+}
+
+/// Kleingedrucktes der Vielfliegerkarte: Service-Telefon und Webseite (ohne „https://“).
+fn flyer_kleingedruckt(v: &Values, f: &Flyer) -> String {
+    let tel = v.s("Service Phone");
+    let tel = if tel.trim().is_empty() { f.service.clone() } else { tel };
+    let url = v.s("URL");
+    let url = if url.trim().is_empty() { f.website.clone() } else { url };
+    let url = url.trim().trim_start_matches("https://").trim_start_matches("http://").trim_end_matches('/').to_string();
+    [(!tel.trim().is_empty()).then(|| format!("Service {}", tel.trim())), (!url.is_empty()).then_some(url)].into_iter().flatten().collect::<Vec<_>>().join(" · ")
+}
+
+fn flyer(v: &Values, f: &Flyer, labels: &dyn Fn(&str) -> String, masked: bool, back: bool) -> String {
+    let mut d = Doc::new(CARD_W, CARD_H);
+    // Design „wie die echte Karte“ (nur für nachgebildete Programme, sonst Statuskarte)
+    if f.design == 3 && f.programm_id == "flying-blue" { flyer_flying_blue(&mut d, v, f, masked, back); return d.finish(); }
+    if f.design == 3 && f.programm_id == "latam-pass" && !back { flyer_latam(&mut d, v, f, masked); return d.finish(); }
+    let (w, h) = (CARD_W, CARD_H);
+    let stufe_c = f.stufenfarbe & 0xFFFFFF;
+    let marke = f.markenfarbe & 0xFFFFFF;
+    // Hintergrund und Schriftfarbe je Design
+    let (bg, ink_c) = match f.design {
+        1 => (hex(marke), if lum(marke) > 0.6 { 0x1B1B1B } else { 0xFFFFFF }),
+        2 => ("#f7f7f4".to_string(), 0x1B1B1B),
+        _ => (metall(&mut d, stufe_c), if lum(stufe_c) > 0.7 { 0x1B1B1B } else { 0xFFFFFF }),
+    };
+    d.rect(0.0, 0.0, w, h, &bg, "");
+    let ink = hex(ink_c);
+    let nummer = nummer_gruppiert(&v.s("Member Number"));
+    let nummer_zeige = if masked { mask_tail(&nummer) } else { nummer.clone() };
+    let name = v.s("Cardholder").to_uppercase();
+    let bis = v.s("Valid Until");
+    let stufe = f.stufe.to_uppercase();
+    let allianz = (!f.allianz.is_empty()).then(|| (f.allianz.clone(), f.allianzstufe.clone()));
+
+    if back {
+        let mut oben = 4.0;
+        if !masked {
+            let panel_h = 21.0;
+            d.rect(4.0, 3.6, w - 8.0, panel_h, "#ffffff", "rx=\"1.6\"");
+            let gezeichnet = flyer_code(&mut d, v, 7.0, 5.0, w - 14.0, panel_h - 6.2, false);
+            if gezeichnet {
+                let fmt = v.s("Barcode Format");
+                if matches!(fmt.as_str(), "qr" | "aztec" | "datamatrix" | "pdf417") { d.text(w / 2.0, 3.6 + panel_h - 1.4, 2.0, 600, "#111111", &nummer, "text-anchor=\"middle\" font-family=\"DejaVu Sans Mono\""); }
+            } else {
+                d.text(w / 2.0, 3.6 + panel_h / 2.0 + 1.6, 4.4, 700, "#111111", &nummer, "text-anchor=\"middle\" font-family=\"DejaVu Sans Mono\"");
+            }
+            oben = 3.6 + panel_h + 4.2;
+        }
+        let meilen = v.s("Miles Balance");
+        let einheit = if f.waehrung.is_empty() { labels("ffMiles") } else { f.waehrung.clone() };
+        if !meilen.is_empty() {
+            let datum = v.s("Balance Date");
+            d.text(4.4, oben, 1.6, 600, &ink, &format!("{} {}", kurz(&einheit.to_uppercase(), 18), labels("ffBalance")), "opacity=\"0.8\"");
+            if !datum.is_empty() { d.text(4.4, oben + 2.2, 1.5, 500, &ink, &datum, "opacity=\"0.7\""); }
+            d.text(4.4, oben + 7.0, 4.2, 800, &ink, &if masked { "••••".to_string() } else { meilen }, "");
+        }
+        let vx = if v.s("Miles Balance").is_empty() { 4.4 } else { 34.0 };
+        let max = if masked { 8 } else { 4 };
+        for (i, b) in f.vorteile.iter().take(max).enumerate() {
+            let y = oben + i as f64 * 3.3;
+            if y > h - 6.0 { break; }
+            d.text(vx, y, 2.05, 600, &ink, &format!("• {}", kurz(b, if vx > 10.0 { 44 } else { 70 })), "");
+        }
+        let klein = flyer_kleingedruckt(v, f);
+        let fuss = [ (!klein.is_empty()).then_some(klein), (!f.stufe.is_empty()).then(|| labels("ffBenefitsAsOf").replace("{tier}", &f.stufe).replace("{date}", &f.stand)) ]
+            .into_iter().flatten().collect::<Vec<_>>().join(" · ");
+        d.text(4.4, h - 2.8, 1.6, 500, &ink, &kurz(&fuss, 92), "opacity=\"0.8\"");
+        return d.finish();
+    }
+
+    match f.design {
+        // B: Programmfarbe, rechts Band in Stufenfarbe mit senkrechtem Stufennamen
+        1 => {
+            let band = 12.4;
+            let g = metall(&mut d, stufe_c);
+            d.rect(w - band, 0.0, band, h, &g, "");
+            let band_ink = if lum(stufe_c) > 0.7 { "#1b1b1b" } else { "#ffffff" };
+            let size = if stufe.chars().count() > 12 { 2.6 } else { 3.8 };
+            d.text(w - band / 2.0, h / 2.0, size, 800, band_ink, &stufe, &format!("text-anchor=\"middle\" dominant-baseline=\"central\" letter-spacing=\"0.7\" transform=\"rotate(-90 {:.2} {:.2})\"", w - band / 2.0, h / 2.0));
+            flyer_logo(&mut d, f, 4.8, 3.8, 36.0, 6.4, ink_c, &ink);
+            if let Some((a, s)) = &allianz {
+                d.text(w - band - 3.4, 6.6, 1.8, 600, &ink, a, "text-anchor=\"end\" opacity=\"0.85\"");
+                d.text(w - band - 3.4, 9.4, 2.3, 800, &ink, s, "text-anchor=\"end\"");
+            }
+            d.text(4.8, 22.6, 1.6, 600, &ink, &labels("ffMemberNo"), "opacity=\"0.7\" letter-spacing=\"0.2\"");
+            d.text(4.8, 28.4, if nummer_zeige.chars().count() > 16 { 3.8 } else { 4.6 }, 700, &ink, &nummer_zeige, "font-family=\"DejaVu Sans Mono\" letter-spacing=\"0.3\"");
+            d.text(4.8, 35.4, 2.8, 700, &ink, &kurz(&name, 30), "letter-spacing=\"0.25\"");
+            let mut x = 4.8;
+            for a in f.airlines.iter().take(3) {
+                let id = einfarbig(&mut d, ink_c);
+                let _ = write!(d.body, "<image x=\"{x:.2}\" y=\"{:.2}\" width=\"14\" height=\"3\" preserveAspectRatio=\"xMinYMid meet\" filter=\"url(#{id})\" opacity=\"0.85\" xlink:href=\"{}\"/>", h - 7.6, esc(a));
+                x += 16.0;
+            }
+            if !bis.is_empty() {
+                d.text(w - band - 3.4, h - 7.4, 1.5, 600, &ink, &labels("ffCardUntil"), "text-anchor=\"end\" opacity=\"0.8\"");
+                d.text(w - band - 3.4, h - 4.2, 2.6, 800, &ink, &bis, "text-anchor=\"end\"");
+            }
+        }
+        // C: Bordkarte, Kopfleiste in Stufenfarbe, Code im abgetrennten Abschnitt
+        2 => {
+            let kopf = 9.2;
+            let g = metall(&mut d, stufe_c);
+            d.rect(0.0, 0.0, w, kopf, &g, "");
+            let kopf_ink = if lum(stufe_c) > 0.7 { "#1b1b1b" } else { "#ffffff" };
+            d.text(4.4, 6.2, 3.2, 800, kopf_ink, &stufe, "letter-spacing=\"0.6\"");
+            if let Some((a, s)) = &allianz { d.text(w - 4.4, 5.9, 2.1, 700, kopf_ink, &format!("{a} {s}"), "text-anchor=\"end\""); }
+            let marke_dunkel = if lum(marke) > 0.5 { 0x1B1B1B } else { marke };
+            flyer_logo(&mut d, f, 4.4, 11.6, 34.0, 5.6, marke_dunkel, &hex(marke_dunkel));
+            let stub = 24.4;
+            d.text(4.4, 23.6, 1.6, 600, "#666666", &labels("ffMemberNo"), "letter-spacing=\"0.2\"");
+            d.text(4.4, 28.6, if nummer_zeige.chars().count() > 16 { 3.3 } else { 4.0 }, 700, &ink, &nummer_zeige, "font-family=\"DejaVu Sans Mono\" letter-spacing=\"0.25\"");
+            d.text(4.4, 35.4, 2.6, 700, &ink, &kurz(&name, 26), "letter-spacing=\"0.2\"");
+            let mut unten = vec![];
+            if !bis.is_empty() { unten.push(format!("{} {bis}", labels("ffCardUntil"))); }
+            let meilen = v.s("Miles Balance");
+            if !meilen.is_empty() && !masked { unten.push(format!("{} {meilen}", if f.waehrung.is_empty() { labels("ffMiles") } else { kurz(&f.waehrung, 14) })); }
+            d.text(4.4, h - 3.6, 1.9, 700, &ink, &unten.join(" · "), "");
+            let _ = write!(d.body, "<line x1=\"{x:.2}\" y1=\"{:.2}\" x2=\"{x:.2}\" y2=\"{:.2}\" stroke=\"#c8c8c2\" stroke-width=\"0.4\" stroke-dasharray=\"1.2 0.9\"/>", kopf + 2.4, h - 2.4, x = w - stub);
+            let gezeichnet = !masked && flyer_code(&mut d, v, w - stub + 2.2, kopf + 3.0, stub - 4.4, h - kopf - 5.6, true);
+            if !gezeichnet {
+                let (cx, cy) = (w - stub / 2.0, (kopf + h) / 2.0);
+                d.text(cx, cy, 3.0, 800, &hex(marke_dunkel), &kurz(&f.programm.to_uppercase(), 18), &format!("text-anchor=\"middle\" dominant-baseline=\"central\" letter-spacing=\"0.5\" opacity=\"0.5\" transform=\"rotate(90 {cx:.2} {cy:.2})\""));
+            }
+        }
+        // A: ganze Karte in Stufenfarbe
+        _ => {
+            flyer_logo(&mut d, f, 4.8, 3.8, 40.0, 6.4, ink_c, &ink);
+            let size = if stufe.chars().count() > 12 { 3.0 } else { 5.0 };
+            d.text(w - 4.8, 9.2, size, 800, &ink, &stufe, "text-anchor=\"end\" letter-spacing=\"0.6\"");
+            if let Some((a, s)) = &allianz {
+                d.text(w - 4.8, 13.0, 1.8, 600, &ink, a, "text-anchor=\"end\" opacity=\"0.85\"");
+                d.text(w - 4.8, 15.8, 2.3, 800, &ink, s, "text-anchor=\"end\"");
+            }
+            d.text(4.8, 30.0, if nummer_zeige.chars().count() > 16 { 4.4 } else { 5.2 }, 700, &ink, &nummer_zeige, "font-family=\"DejaVu Sans Mono\" letter-spacing=\"0.35\"");
+            d.text(4.8, h - 5.0, 2.9, 700, &ink, &kurz(&name, 28), "letter-spacing=\"0.3\"");
+            if !bis.is_empty() {
+                d.text(w - 4.8, h - 8.2, 1.5, 600, &ink, &labels("ffCardUntil"), "text-anchor=\"end\" opacity=\"0.85\"");
+                d.text(w - 4.8, h - 5.0, 2.9, 800, &ink, &bis, "text-anchor=\"end\"");
+            }
+        }
+    }
+    d.finish()
+}
+
 // ---- Einstieg ---------------------------------------------------------------------------------------
 
 /// Was für eine Sonderkarte ein Kartentyp zeichnet.
@@ -741,9 +1244,14 @@ pub enum Special<'a> {
     Wifi { look: Look },
     General { title: String, rows: Vec<(String, String)>, code: Option<(String, String)>, look: Look, cols: u8 },
     Payment { look: Look },
+    Flyer { flyer: Flyer },
+    /// Kunden- und Mitgliedskarte mit QR- oder Strichcode (codekarte.rs)
+    Code { daten: crate::codekarte::Daten },
 }
 
-pub fn is_special(type_id: &str) -> bool { matches!(type_id, "passport" | "identity_card" | "wifi" | "general_card" | "payment_service") }
+pub fn is_special(type_id: &str) -> bool {
+    matches!(type_id, "passport" | "identity_card" | "wifi" | "general_card" | "payment_service" | "frequent_flyer") || crate::codekarte::ist_codekarte(type_id)
+}
 
 /// SVG einer Sonderkarte; `masked` = diskrete Kachel (Pass zeigt den Umschlag, Werte als Punkte, QR aus).
 pub fn special_svg(s: &Special, v: &Values, labels: &dyn Fn(&str) -> String, back: bool, masked: bool) -> String {
@@ -755,6 +1263,8 @@ pub fn special_svg(s: &Special, v: &Values, labels: &dyn Fn(&str) -> String, bac
             general(title, &rows, if masked { None } else { code.as_ref() }, look, back, *cols)
         }
         Special::Payment { look } => payment(v, labels, look, masked, back),
+        Special::Flyer { flyer: f } => flyer(v, f, labels, masked, back),
+        Special::Code { daten } => crate::codekarte::svg(daten, back, masked),
     }
 }
 
@@ -769,6 +1279,29 @@ mod tests {
     fn wlan_qr_inhalt() {
         assert_eq!(wifi_qr("Muster;Netz", "ab:c", "wpa2", false), "WIFI:T:WPA;S:Muster\\;Netz;P:ab\\:c;;");
         assert_eq!(wifi_qr("Gast", "", "none", true), "WIFI:T:nopass;S:Gast;H:true;;");
+        assert!(wifi_enterprise("wpa2-enterprise") && wifi_enterprise("wpa3-enterprise") && !wifi_enterprise("wpa2"));
+        assert_eq!(wifi_security_label("wpa3-enterprise"), "WPA3-Enterprise");
+        assert_eq!(wifi_security_label("wpa2"), "WPA2");
+        assert_eq!(wifi_phase2_label("mschapv2"), "MSCHAPv2");
+    }
+
+    /// Firmennetz-Karte: kein QR-Code (auch nicht im Klartext-Modus), Benutzername und EAP-Verfahren sichtbar.
+    #[test]
+    fn wlan_karte_firmennetz() {
+        let werte = |k: &str| Some(match k {
+            "SSID" => "Beispiel-Enterprise", "WiFi Security" => "wpa2-enterprise", "EAP Method" => "peap", "Phase 2" => "mschapv2",
+            "Identity" => "erika.muster@example.org", "Password" => "Test-Kennwort 1", _ => return None,
+        }.to_string());
+        let v = Values { get: &werte };
+        let lab = |k: &str| k.to_string();
+        let look = Look { base: vec![0xFF0F5E63], text: 0xFFFFFFFF, logo: None };
+        let svg = special_svg(&Special::Wifi { look }, &v, &lab, false, false);
+        assert!(!svg.contains("crispEdges"), "Firmennetz darf keinen QR-Code bekommen");
+        assert!(svg.contains("erika.muster@example.org") && svg.contains("WPA2-Enterprise · PEAP · MSCHAPv2"));
+        // Privates Netz: QR-Code bleibt
+        let privat = |k: &str| if k == "WiFi Security" { Some("wpa2".to_string()) } else { werte(k) };
+        let look = Look { base: vec![0xFF0F5E63], text: 0xFFFFFFFF, logo: None };
+        assert!(special_svg(&Special::Wifi { look }, &Values { get: &privat }, &lab, false, false).contains("crispEdges"));
     }
 
     #[test]
@@ -810,7 +1343,11 @@ mod vorschau {
             "Linked Account" => "BCP Ahorros •• 4321", _ => return None,
         }.to_string());
         let peru = |k: &str| match k { "Issuing State" => Some("PER".to_string()), "Nationality" => Some("PERUANA".into()), "Surname" => Some("Pérez Muñoz".into()), _ => pass(k) };
+        let dienst = |k: &str| if k == "Document Type" { Some("service_passport".to_string()) } else { pass(k) };
+        let m = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        if let Some(l) = [m.join("data/logos"), m.join("../../data/logos")].into_iter().find(|p| p.is_dir()) { let _ = LOGO_DIR.set(l); }
         let v = Values { get: &pass };
+        let vd = Values { get: &dienst };
         let vp = Values { get: &peru };
         let lab = |k: &str| k.to_string();
         let look = || Look { base: vec![], text: 0xFFFFFFFF, logo: None };
@@ -818,6 +1355,8 @@ mod vorschau {
         let cases: Vec<(&str, String)> = vec![
             ("pass", special_svg(&Special::Doc { kind: DocKind::Passport, photo: None }, &v, &lab, false, false)),
             ("pass umschlag", special_svg(&Special::Doc { kind: DocKind::Passport, photo: None }, &v, &lab, false, true)),
+            ("dienstpass umschlag", special_svg(&Special::Doc { kind: DocKind::Passport, photo: None }, &vd, &lab, false, true)),
+            ("pasaporte umschlag", special_svg(&Special::Doc { kind: DocKind::Passport, photo: None }, &vp, &lab, false, true)),
             ("pasaporte peru", special_svg(&Special::Doc { kind: DocKind::Passport, photo: None }, &vp, &lab, false, false)),
             ("ausweis vorn", special_svg(&Special::Doc { kind: DocKind::IdCard, photo: None }, &v, &lab, false, false)),
             ("ausweis hinten", special_svg(&Special::Doc { kind: DocKind::IdCard, photo: None }, &v, &lab, true, false)),
@@ -842,6 +1381,8 @@ mod vorschau {
     #[ignore]
     fn laender_uebersicht() {
         let Ok(dir) = std::env::var("CARDFOLD_LAENDER_PNG") else { return };
+        let m = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
+        if let Some(l) = [m.join("data/logos"), m.join("../../data/logos")].into_iter().find(|p| p.is_dir()) { let _ = LOGO_DIR.set(l); }
         use crate::vorlagen::Optionen;
         for t in crate::vorlagen::alle() {
             let mut seiten = vec![("1 vorn", Optionen::default())];
@@ -858,6 +1399,11 @@ mod vorschau {
 #[cfg(test)]
 #[path = "doks_alt.rs"]
 mod alt;
+
+/// Entwürfe für Karten mit QR- oder Strichcode (Vorschaubilder zur Freigabe, nur von Hand).
+#[cfg(test)]
+#[path = "code_karten_entwurf.rs"]
+mod code_karten_entwurf;
 
 /// Die JSON-Vorlagen zeichnen dieselben Seiten wie der bisherige Code (Vorher/Nachher-Vergleich in Pixeln).
 /// Mit CARDFOLD_DOKS_PNG=<Ordner> werden beide Fassungen zusätzlich als PNG abgelegt.
@@ -893,7 +1439,9 @@ mod vorlagen_gleich {
     /// Länder, deren Führerschein eine eigene Vorlage hat (14.21) und deshalb anders aussieht als früher.
     const FUEHRERSCHEIN_NEU: &[&str] = &["USA", "CAN", "AUS", "MEX", "BRA", "ARG", "PER", "CHL", "COL", "GBR", "CHE"];
     /// Bewusst geänderte Seiten: der lange Staatsname des Vereinigten Königreichs lief in den Titel hinein.
-    const BEWUSST_GEAENDERT: &[&str] = &["GBR ausweis vorn", "GBR ausweis diskret", "GBR aufenthaltstitel vorn"];
+    const BEWUSST_GEAENDERT: &[&str] = &["GBR ausweis vorn", "GBR ausweis diskret", "GBR aufenthaltstitel vorn",
+        // Umschlagfarbe nach Fotos echter Pässe korrigiert (hellrot mit weißer Prägung)
+        "NOR umschlag"];
 
     #[test]
     fn wie_vorher() {

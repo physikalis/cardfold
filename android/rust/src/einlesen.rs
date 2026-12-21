@@ -7,7 +7,7 @@
 
 use crate::*;
 use crate::edit::{ed_rebuild, ed_type};
-use crate::mrz_lesen::{self, MrzFelder, MrzFormat};
+use crate::mrz_lesen::{self, MrzFormat};
 use crate::pass_chip;
 use base64::Engine;
 use std::sync::Mutex;
@@ -28,39 +28,10 @@ pub const FOTO_ANHANG: &str = "foto.jpg";
 
 // ---- Felder aus der MRZ ------------------------------------------------------------------------
 
-/// Editorfelder aus den MRZ-Feldern: (Schlüssel, Wert). Datum als TT.MM.JJJJ, Geschlecht W/M/X.
-pub fn mrz_werte(f: &MrzFelder, format: MrzFormat, jahr: u32) -> Vec<(&'static str, String)> {
-    let staat = |c: &str| c.trim_matches('<').trim().to_string();
-    let mut v: Vec<(&'static str, String)> = vec![
-        ("Document Number", f.nummer.trim().to_string()),
-        ("Surname", f.name.trim().to_string()),
-        ("Given Names", f.vornamen.trim().to_string()),
-        ("Issuing State", staat(&f.ausstellerstaat)),
-        ("Nationality", staat(&f.staatsangehoerigkeit)),
-        ("MRZ Type", f.dokumenttyp.trim().to_string()),
-    ];
-    if let Some(d) = mrz_lesen::datum_lesbar(&f.geburtsdatum, false, jahr) { v.push(("Date of Birth", d)); }
-    v.push(("Sex", match f.geschlecht.as_str() { "F" => "W", "M" => "M", _ => "X" }.to_string()));
-    if let Some(d) = mrz_lesen::datum_lesbar(&f.ablaufdatum, true, jahr) { v.push(("Expiry Date", d)); }
-    if format == MrzFormat::Td3 { v.push(("Personal Number", f.optionale_daten.trim().to_string())); }
-    v.retain(|(_, w)| !w.is_empty());
-    v
-}
-
-/// Format aus Zeilenzahl, Länge und erstem Zeichen; `None`, wenn die Prüfziffern nicht stimmen.
-pub fn format_von(zeilen: &[String]) -> Option<MrzFormat> {
-    let n = zeilen.first()?.len();
-    if zeilen.iter().any(|z| z.len() != n) { return None; }
-    let visum = zeilen[0].starts_with('V');
-    let f = match (zeilen.len(), n) {
-        (3, 30) => MrzFormat::Td1,
-        (2, 44) => if visum { MrzFormat::MrvA } else { MrzFormat::Td3 },
-        (2, 36) => if visum { MrzFormat::MrvB } else { MrzFormat::Td2 },
-        _ => return None,
-    };
-    let refs: Vec<&str> = zeilen.iter().map(String::as_str).collect();
-    mrz_lesen::pruefe(f, &refs).then_some(f)
-}
+// Gemeinsam mit dem PC (Übernahme aus MRZ und Chip): src/mrz_lesen.rs
+pub use crate::mrz_lesen::{format_von, mrz_werte};
+#[cfg(test)]
+use crate::mrz_lesen::geschlecht;
 
 fn jahr() -> u32 { use chrono::Datelike; ablauf::today().year() as u32 }
 
@@ -143,8 +114,13 @@ pub fn ue_apply() {
             ed.pending.push((FOTO_ANHANG.to_string(), f));
         }
         ed.dirty = true;
+        let ohne_anschrift = ue.quelle == Quelle::Chip && ed.work.type_id == "identity_card" && ed.work.get("Address").is_none();
         s.w().set_screen(ss("editor"));
-        Some(trf(if ue.quelle == Quelle::Chip { "chipTaken" } else { "mrzTaken" }, &[("n", &n.to_string())]))
+        let mut m = trf(if ue.quelle == Quelle::Chip { "chipTaken" } else { "mrzTaken" }, &[("n", &n.to_string())]);
+        if ohne_anschrift {
+            m = format!("{m} {}", tr("chipAddressHint"));
+        }
+        Some(m)
     }).flatten();
     ed_rebuild(true);
     if let Some(m) = msg { flash(m); }
@@ -160,7 +136,7 @@ pub fn ue_cancel() {
 // ---- Kamera und Chip starten -------------------------------------------------------------------
 
 /// ScanActivity starten: Modus „qr“, „mrz“ oder „chip“, Hinweistexte, Zusatz (QR: Präfix, Chip: Zugangsdaten).
-fn scan_start(modus: &str, hinweis: &str, hinweis2: &str, extra: &str) -> bool {
+pub(crate) fn scan_start(modus: &str, hinweis: &str, hinweis2: &str, extra: &str) -> bool {
     // Fehlertext, falls Kamera bzw. NFC fehlt oder die Kamera nicht erlaubt wird
     let fehler = tr(if modus == "chip" { "nfcMissing" } else { "cameraDenied" });
     with_activity(|env, act| {
@@ -183,15 +159,7 @@ pub fn nfc_zustand() -> i32 {
     with_activity(|env, act| env.call_method(act, "nfcState", "()I", &[])?.i()).unwrap_or(0)
 }
 
-/// „Chip lesen“ nur bei Reisepässen (auch Dienst- und Diplomatenpass), nicht bei vorläufigen und Kinderreisepässen
-/// (in Deutschland ohne Chip) und nie bei Personalausweis bzw. eAT.
-pub fn chip_moeglich(type_id: &str, dokumenttyp: Option<&str>) -> bool {
-    match (type_id, dokumenttyp.unwrap_or("")) {
-        ("passport", "" | "passport" | "service_passport" | "diplomatic_passport") => true,
-        ("identity_card", "passport") => true,
-        _ => false,
-    }
-}
+pub use crate::pass_chip::chip_moeglich;
 
 fn gestartet(modus: &str, ok: bool) {
     LETZTER_SCAN.with(|l| *l.borrow_mut() = modus.to_string());
@@ -206,24 +174,33 @@ pub fn mrz_kamera() {
 
 /// QR-Code eines Felds (WLAN: nur „WIFI:“-Codes) mit der Kamera lesen.
 pub fn feld_scannen(key: String) {
+    // Kunden- und Mitgliedskarten: QR- und Strichcodes (Modus „code“)
+    if key == "Barcode Value" && with_st(|s| s.ed.as_ref().is_some_and(|e| crate::codekarte::ist_codekarte(&e.work.type_id))).unwrap_or(false) {
+        crate::codezeigen::scannen();
+        return;
+    }
     let praefix = if key == "SSID" { "WIFI:" } else { "" };
     with_st(|s| { if let Some(ed) = s.ed.as_mut() { ed.bild_fuer = Some(key.clone()); } });
     let ok = scan_start("qr", &tr("scanHintQr"), "", praefix);
     gestartet("qr", ok);
 }
 
-/// Zugangsdaten aus dem Editor (Passnummer, Geburtsdatum, Ablaufdatum) als „Nummer|JJMMTT|JJMMTT“.
+/// Zugangsdaten aus dem Editor: Passnummer, Geburtsdatum, Ablaufdatum als „Nummer|JJMMTT|JJMMTT“, sonst die
+/// Zugangsnummer (CAN) als „CAN|123456“.
 pub fn chip_zugang(work: &vault::Entry) -> Option<String> {
-    let nummer: String = work.get("Document Number")?.trim().to_uppercase().chars().filter(|c| c.is_ascii_alphanumeric()).collect();
-    let geburt = pass_chip::jjmmtt(work.get("Date of Birth")?)?;
-    let ablauf = pass_chip::jjmmtt(work.get("Expiry Date")?)?;
-    (!nummer.is_empty()).then(|| format!("{nummer}|{geburt}|{ablauf}"))
+    let get = |k: &str| work.get(k).map(String::from);
+    pass_chip::zugang_text(&pass_chip::zugangsfelder(&get))
 }
 
 pub fn chip_lesen() {
     match nfc_zustand() {
         0 => { flash(tr("nfcMissing")); return; }
-        1 => { flash(tr("nfcOff")); return; }
+        // NFC aus: gleich die Einstellung öffnen; nach der Rückkehr geht es von selbst weiter (Modus „nfc“).
+        1 => {
+            flash(tr("nfcOff"));
+            if NFC_TEST.with(|c| c.get()).is_none() { with_activity(|env, act| { env.call_method(act, "openNfcSettings", "()V", &[])?; Ok(()) }); }
+            return;
+        }
         _ => {}
     }
     let Some(zugang) = with_st(|s| s.ed.as_ref().and_then(|e| chip_zugang(&e.work))).flatten() else { flash(tr("chipNeedsMrz")); return };
@@ -235,6 +212,13 @@ pub fn chip_lesen() {
 
 /// Ergebnis der ScanActivity (über MainActivity.nativeCameraResult).
 pub fn kamera_ergebnis(modus: &str, text: Option<String>, fehler: Option<String>) {
+    // Chip für einen gekoppelten PC gelesen (Anfrage über das Netz): Ergebnis geht dorthin, nicht in den Editor
+    if modus == "chip" && crate::chip_handy::scan_ergebnis(text.clone(), fehler.clone()) { return; }
+    // Zurück aus der NFC-Einstellung: jetzt an → Chip lesen, sonst Hinweis
+    if modus == "nfc" {
+        if nfc_zustand() == 2 { chip_lesen() } else { flash(tr("nfcOff")) }
+        return;
+    }
     if let Some(f) = fehler.filter(|f| !f.is_empty()) { flash(f); return; }
     let Some(text) = text.filter(|t| !t.is_empty()) else {
         with_st(|s| { if let Some(ed) = s.ed.as_mut() { ed.bild_fuer = None; } });
@@ -247,6 +231,7 @@ pub fn kamera_ergebnis(modus: &str, text: Option<String>, fehler: Option<String>
             ed_rebuild(true);
             flash(msg);
         }
+        "code" => crate::codezeigen::kamera_text(&text),
         "mrz" => mrz_text(&text),
         "chip" => chip_json(&text),
         _ => {}
@@ -284,25 +269,45 @@ pub fn chip_json(text: &str) {
             }
             Err(_) => (None, None, tr("chipPhotoBroken")),
         },
-        (Some(_), "jp2") => (None, None, tr("chipPhotoJp2")),
+        // JPEG 2000 (viele Pässe): rein in Rust dekodieren und als JPEG ablegen, damit jedes Gerät es anzeigen kann
+        (Some(b), "jp2") => match jp2_zu_jpeg(&b) {
+            Some((jpeg, rgba)) => {
+                let buf = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(rgba.as_raw(), rgba.width(), rgba.height());
+                (Some(jpeg), Some(Image::from_rgba8(buf)), tr("chipPhotoSaved"))
+            }
+            None => (None, None, tr("chipPhotoJp2")),
+        },
         _ => (None, None, trf("chipPhotoMissing", &[("detail", j.get("fotoFehler").and_then(|d| d.as_str()).unwrap_or(""))])),
     };
     oeffnen(Quelle::Chip, format, &zeilen, foto, bild, hinweis);
 }
 
-/// Ergebnis von `pass_chip::lies_pass` als JSON für den Weg über Kotlin zurück in die Oberfläche.
-pub fn chip_ergebnis_json(r: Result<pass_chip::ChipDaten, pass_chip::ChipFehler>) -> String {
-    match r {
-        Ok(d) => {
-            let (foto, art) = match &d.foto {
-                Some(f) => (base64::engine::general_purpose::STANDARD.encode(&f.daten), if f.art == pass_chip::BildArt::Jpeg { "jpeg" } else { "jp2" }),
-                None => (String::new(), ""),
-            };
-            serde_json::json!({"mrz": d.mrz, "foto": foto, "art": art, "fotoFehler": d.foto_fehler.unwrap_or_default()}).to_string()
-        }
-        Err(e) => serde_json::json!({"error": e.schluessel(), "detail": e.to_string()}).to_string(),
+/// Lichtbild im Format JPEG 2000 (DG2) in JPEG umwandeln; Graustufen und RGB, Alphakanal wird verworfen.
+pub fn jp2_zu_jpeg(daten: &[u8]) -> Option<(Vec<u8>, image::RgbaImage)> {
+    use hayro_jpeg2000::{ColorSpace, DecodeSettings, DecoderContext, Image as J2};
+    let bild = J2::new(daten, &DecodeSettings::default()).map_err(|e| log::warn!("JPEG 2000: {e:?}")).ok()?;
+    let (w, h, alpha) = (bild.width(), bild.height(), bild.has_alpha());
+    let kanaele = match bild.color_space() {
+        ColorSpace::Gray => 1,
+        ColorSpace::RGB => 3,
+        ColorSpace::Icc { num_channels, .. } | ColorSpace::Unknown { num_channels } if *num_channels == 1 || *num_channels == 3 => *num_channels as usize,
+        cs => { log::warn!("JPEG 2000: Farbraum {cs:?} nicht unterstützt"); return None; }
+    };
+    let mut ctx = DecoderContext::default();
+    let roh = bild.decode(&mut ctx).map_err(|e| log::warn!("JPEG 2000: {e:?}")).ok()?.data_u8().ok()?;
+    let schritt = kanaele + alpha as usize;
+    if w == 0 || h == 0 || roh.len() != w as usize * h as usize * schritt { return None; }
+    let mut rgba = image::RgbaImage::new(w, h);
+    for (px, q) in rgba.pixels_mut().zip(roh.chunks_exact(schritt)) {
+        *px = if kanaele == 1 { image::Rgba([q[0], q[0], q[0], 255]) } else { image::Rgba([q[0], q[1], q[2], 255]) };
     }
+    let mut jpeg = Vec::new();
+    image::DynamicImage::ImageRgba8(rgba.clone()).to_rgb8().write_with_encoder(image::codecs::jpeg::JpegEncoder::new_with_quality(&mut jpeg, 92)).ok()?;
+    Some((jpeg, rgba))
 }
+
+/// Ergebnis von `pass_chip::lies_pass` als JSON für den Weg über Kotlin zurück in die Oberfläche.
+pub fn chip_ergebnis_json(r: Result<pass_chip::ChipDaten, pass_chip::ChipFehler>) -> String { pass_chip::ergebnis_json(r) }
 
 // ---- JNI ---------------------------------------------------------------------------------------
 
@@ -319,7 +324,7 @@ impl pass_chip::Kartenleser for IsoDepLeser<'_, '_> {
             return Err("transceive".into());
         }
         let obj = r.and_then(|v| v.l()).map_err(|e| e.to_string())?;
-        if obj.is_null() { return Err("leere Antwort".into()); }
+        if obj.is_null() { return Err(tr("andChipEmptyReply")); }
         let arr = JByteArray::from(obj);
         let out = self.env.convert_byte_array(&arr).map_err(|e| e.to_string());
         let _ = self.env.delete_local_ref(arr);
@@ -327,18 +332,16 @@ impl pass_chip::Kartenleser for IsoDepLeser<'_, '_> {
     }
 }
 
-/// Chip lesen (läuft im NFC-Faden der ScanActivity): `zugang` = „Nummer|JJMMTT|JJMMTT“; Antwort JSON.
+/// Chip lesen (läuft im NFC-Faden der ScanActivity): `zugang` = „Nummer|JJMMTT|JJMMTT“ oder „CAN|123456“; Antwort JSON.
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_de_physikalis_cardfold_rs_Native_readChip<'l>(mut env: JNIEnv<'l>, _c: JClass<'l>, tag: JObject<'l>, zugang: JString<'l>) -> jstring {
     let z = jstr(&mut env, &zugang).unwrap_or_default();
-    let teile: Vec<&str> = z.split('|').collect();
-    let out = if teile.len() != 3 {
-        chip_ergebnis_json(Err(pass_chip::ChipFehler::Zugang))
-    } else {
+    let out = {
         let t0 = Instant::now();
         let mut leser = IsoDepLeser { env: &mut env, tag: &tag };
-        let r = pass_chip::lies_pass(&mut leser, teile[0], teile[1], teile[2]);
+        let r = pass_chip::lies_zugang(&mut leser, &z);
         log::info!("Chip gelesen in {} ms: {}", t0.elapsed().as_millis(), match &r { Ok(d) => format!("DG1 {} Zeilen, Foto {:?}", d.mrz.len(), d.foto.as_ref().map(|f| (f.art, f.daten.len()))), Err(e) => e.to_string() });
+        log::info!("Chip-Ablauf: {}", pass_chip::DIAGNOSE.lock().map(|d| d.clone()).unwrap_or_default());
         chip_ergebnis_json(r)
     };
     env.new_string(out).map(|s| s.into_raw()).unwrap_or(std::ptr::null_mut())
@@ -422,17 +425,43 @@ mod tests {
         assert_eq!(format_von(&zeilen), Some(MrzFormat::Td3));
     }
 
+    /// Deutscher Personalausweis: Geschlecht steht weder auf der Karte noch in der MRZ („<“) – kein „divers“.
     #[test]
-    fn chip_nur_bei_reisepaessen() {
+    fn personalausweis_ohne_geschlecht() {
+        let z = ["IDD<<T220001293<<<<<<<<<<<<<<<", "6408125<2010315D<<<<<<<<<<<<<4", "MUSTERMANN<<ERIKA<<<<<<<<<<<<<"];
+        let w = mrz_werte(&mrz_lesen::felder(MrzFormat::Td1, &z), MrzFormat::Td1, 2026);
+        assert!(w.iter().all(|(k, _)| *k != "Sex"), "{w:?}");
+        assert_eq!((geschlecht("F"), geschlecht("M"), geschlecht("X"), geschlecht("")), ("W", "M", "X", ""));
+    }
+
+    #[test]
+    fn chip_bei_paessen_und_ausweisen() {
         assert!(chip_moeglich("passport", Some("passport")));
         assert!(chip_moeglich("passport", Some("service_passport")));
         assert!(chip_moeglich("passport", Some("diplomatic_passport")));
         assert!(chip_moeglich("passport", None));
         assert!(!chip_moeglich("passport", Some("child_passport")));
-        assert!(!chip_moeglich("identity_card", Some("id_card")));
-        assert!(!chip_moeglich("identity_card", Some("residence_permit")));
+        assert!(chip_moeglich("identity_card", Some("id_card")));
+        assert!(chip_moeglich("identity_card", None));
+        assert!(chip_moeglich("identity_card", Some("residence_permit")));
         assert!(chip_moeglich("identity_card", Some("passport")));
+        assert!(!chip_moeglich("identity_card", Some("driving_licence")));
+        assert!(!chip_moeglich("identity_card", Some("other")));
         assert!(!chip_moeglich("visa", None));
+    }
+
+    #[test]
+    fn jpeg2000_lichtbild_wird_jpeg() {
+        let pfad = |n: &str| std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdaten").join(n);
+        for (datei, grau) in [("Lichtbild Muster.jp2", false), ("Lichtbild Muster grau.j2k", true)] {
+            let (jpeg, rgba) = jp2_zu_jpeg(&std::fs::read(pfad(datei)).unwrap()).unwrap_or_else(|| panic!("{datei} nicht dekodiert"));
+            assert_eq!((rgba.width(), rgba.height()), (120, 160), "{datei}");
+            assert_eq!(&jpeg[..2], &[0xFF, 0xD8], "{datei}: kein JPEG");
+            let p = rgba.get_pixel(100, 10).0;
+            if grau { assert!(p[0] == p[1] && p[1] == p[2], "{datei}: {p:?}"); }
+            else { assert!(p[0] > 150 && p[2] < 140, "{datei}: Farben vertauscht? {p:?}"); }
+        }
+        assert!(jp2_zu_jpeg(b"kein Bild").is_none());
     }
 
     #[test]

@@ -7,7 +7,7 @@
   "kachel": "umschlag",
   "aktiv": true,
   "format": {"b": 125, "h": 88},
-  "farben": {"hintergrund": ["#f4efd8", "#e4eaf5", "#f3e4e4"], "winkel": 135, "schrift": "#2e2a18", "umschlag": "#6e1023", "umschlag_schrift": "#e8c66d"},
+  "farben": {"hintergrund": ["#f4efd8", "#e4eaf5", "#f3e4e4"], "winkel": 135, "schrift": "#2e2a18", "umschlag": "#1b2350", "umschlag_schrift": "#e2c77a"},
   "staat": "REPÚBLICA BOLIVARIANA DE VENEZUELA",
   "titel": "PASAPORTE · PASSPORT",
   "vorderseite": {

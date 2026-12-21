@@ -3,6 +3,7 @@
 //! (ERIKA MUSTERFRAU, offizielle Testkartennummern), Testpasswort „Test-Passwort 123!“.
 //!
 //! Bash: `CARDFOLD_PROBE=<leerer Ordner> cargo test --lib -j 2 -- --ignored oberflaeche`
+//! Andere Sprache (Systemsprache am PC): zusätzlich `CARDFOLD_LANG=en` bzw. `CARDFOLD_LANG=es`.
 
 use super::*;
 use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
@@ -14,6 +15,9 @@ const BREIT: f32 = 412.0;
 const HOCH: f32 = 900.0;
 const MASS: f32 = 2.0;
 const PW: &str = "Test-Passwort 123!";
+
+/// Prüfungen deutscher Anzeigetexte nur im deutschen Lauf; mit `CARDFOLD_LANG=en` bzw. `es` entstehen nur die Bilder.
+macro_rules! nur_de { ($($t:tt)*) => { if crate::sprache::aktuell() == 0 { $($t)*; } } }
 
 type Auftraege = Arc<Mutex<Vec<Box<dyn FnOnce() + Send>>>>;
 
@@ -129,8 +133,12 @@ fn musterdaten(pfad: &Path) -> HashMap<&'static str, String> {
     u.insert("wlan", eintrag(&mut v, "wifi", "Hotel Muster", &reisen, &[("SSID", "Musternetz-5G"), ("Password", "Test-Kennwort 123"),
         ("WiFi Security", "wpa2"), ("Valid Until", &tag(-10))]));
     u.insert("yape", eintrag(&mut v, "payment_service", "Yape", "", &[("Provider", "yape"), ("Phone", "987 654 321"), ("Account Holder", "Erika Musterfrau")]));
-    u.insert("kunde", eintrag(&mut v, "membership", "Bonuskarte", "", &[("Issuer", "Muster-Markt"), ("Member Number", "123456789"),
-        ("Barcode Value", "4006381333931"), ("Barcode Format", "ean13")]));
+    u.insert("kunde", eintrag(&mut v, "customer_card", "Bonuskarte", "", &[("Issuer", "Mustermarkt"), ("Product", "Bonuskarte"), ("Cardholder", "ERIKA MUSTERFRAU"),
+        ("Customer Number", "2401778831052"), ("Barcode Value", "2401778831052"), ("Barcode Format", "ean13"), ("Code Design", "customer")]));
+    u.insert("mitglied", eintrag(&mut v, "membership", "Sportverein", "", &[("Issuer", "TSV Musterstadt 1898 e. V."), ("Cardholder", "ERIKA MUSTERFRAU"),
+        ("Member Number", "M-2026-0471"), ("Expiry", "12/2027"), ("Barcode Value", "TSV*M-2026-0471"), ("Barcode Format", "qr")]));
+    u.insert("appcode", eintrag(&mut v, "customer_card", "Kaffeekarte", "", &[("Issuer", "Musterkaffee"), ("Cardholder", "ERIKA MUSTERFRAU"),
+        ("Customer Number", "0471 2026 1898"), ("Barcode Value", "MK*047120261898"), ("Barcode Format", "qr"), ("Code Design", "app"), ("Brand Color", "brown")]));
     u.insert("allzweck", eintrag(&mut v, "general_card", "Bibliotheksausweis", "", &[("Barcode Value", "MUSTER-0815"), ("Barcode Format", "code128")]));
     u.insert("zugang", eintrag(&mut v, "login", "Muster-Webmail", "", &[("UserName", "erika@example.com"), ("Password", "test1234"),
         ("URL", "https://mail.example.com"), ("Notes", "Nur Musterdaten.")]));
@@ -143,6 +151,9 @@ fn musterdaten(pfad: &Path) -> HashMap<&'static str, String> {
     v.save().unwrap();
     u
 }
+
+/// Position eines Kategorie-Chips über die Kennung (die Namen sind übersetzt).
+fn kat(id: &str) -> usize { st(|s| s.cats.iter().filter(|c| !c.hidden).position(|c| c.id == id)).unwrap_or_else(|| panic!("Kategorie {id} fehlt")) }
 
 fn zeile_von(titel: &str) -> usize {
     fenster().get_items().iter().position(|i| i.title == titel).unwrap_or_else(|| panic!("{titel} fehlt in der Liste"))
@@ -229,6 +240,23 @@ fn oberflaeche_handy() {
     w.set_bottom_inset(16.0);
     b.bild("01_entsperren");
 
+    use slint::Model;
+    // Tresore verwalten: einer verknüpft (ausgedachter Speicherort), einer nur auf dem Gerät
+    std::fs::copy(daten.join("Probe.kdbx"), daten.join("Zweiter Tresor.kdbx")).unwrap();
+    crate::orte::verknuepfen(&daten, &daten.join("Probe.kdbx"), "content://beispiel/tresor", "Google Drive · Probe.kdbx", "");
+    w.invoke_vlt_show();
+    assert_eq!(w.get_screen(), "vaults");
+    assert_eq!(w.get_vlt_rows().row_count(), 2);
+    b.bild("01b_tresore_verwalten");
+    w.set_vlt_confirm(1);
+    b.bild("01c_tresor_entfernen_fragen");
+    w.invoke_vlt_remove(1);
+    assert_eq!(w.get_vlt_rows().row_count(), 1, "„Zweiter Tresor“ nicht entfernt");
+    assert!(!daten.join("Zweiter Tresor.kdbx").exists());
+    w.invoke_vlt_close();
+    assert_eq!(w.get_screen(), "unlock");
+    crate::orte::loesen(&daten, &daten.join("Probe.kdbx"));
+
     // Entsperren
     w.invoke_unlock(PW.into());
     for _ in 0..200 { if w.get_screen() == "list" { break; } b.warten(); }
@@ -236,7 +264,7 @@ fn oberflaeche_handy() {
     w.set_info("".into());
     b.bild("02_startseite");
     let chips: Vec<String> = w.get_cats().iter().map(|c| c.name.to_string()).collect();
-    assert!(chips.iter().any(|c| c.starts_with("Läuft ab")), "Kategorie „Läuft ab“ fehlt: {chips:?}");
+    nur_de!(assert!(chips.iter().any(|c| c.starts_with("Läuft ab")), "Kategorie „Läuft ab“ fehlt: {chips:?}"));
     // Ordner „Reisen“ trägt die rote Marke (abgelaufenes Hotel-WLAN), „Archiv“ keine
     let reisen = w.get_items().iter().find(|i| i.title == "Reisen").unwrap();
     assert_eq!(reisen.warn, 2, "Reisen ohne rote Marke");
@@ -244,10 +272,10 @@ fn oberflaeche_handy() {
     assert_eq!(archiv.warn, 0, "Archivordner meldet Ablauf");
 
     // Kategorien
-    let k = w.get_cats().iter().position(|c| c.name.starts_with("Läuft ab")).unwrap();
+    let k = kat(ablauf::EXPIRING);
     w.invoke_cat_pick(k as i32);
     b.bild("03_laeuft_ab");
-    let k = w.get_cats().iter().position(|c| c.name == "Ausweise").unwrap();
+    let k = kat("_ids");
     w.invoke_cat_pick(k as i32);
     b.bild("04_ausweise");
     w.invoke_cat_pick(0);
@@ -278,7 +306,7 @@ fn oberflaeche_handy() {
     // Pass: Umschlag in der Liste, Datenseite im Detail, MRZ, 6-Monats-Hinweis, Visum
     open_uuid(&u["pass"]);
     assert!(w.get_d_mrz_show(), "MRZ fehlt");
-    assert!(w.get_d_banner().contains("6 Monate"), "Pass ohne 6-Monats-Hinweis: {}", w.get_d_banner());
+    nur_de!(assert!(w.get_d_banner().contains("6 Monate"), "Pass ohne 6-Monats-Hinweis: {}", w.get_d_banner()));
     assert!(w.get_d_visa_show() && w.get_d_visas().row_count() == 2, "Visa-Tabelle fehlt beim Pass");
     b.bild("09_pass");
     b.bild_lang("09b_pass_ganz", 1900.0);
@@ -304,8 +332,41 @@ fn oberflaeche_handy() {
     assert!(w.get_d_has_app(), "Yape ohne „App öffnen“");
     b.bild("15_yape");
     open_uuid(&u["kunde"]);
+    assert!(w.get_d_code(), "Kundenkarte ohne „Code abspielen“");
+    b.bild("16_kundenkarte");
     w.invoke_d_flip();
     b.bild("16_kundenkarte_rueck");
+    w.invoke_code_show();
+    assert!(w.get_code_open(), "Code abspielen öffnet nicht");
+    b.bild("16b_code_abspielen_ean");
+    w.invoke_code_close();
+    assert!(!w.get_code_open());
+    open_uuid(&u["mitglied"]);
+    b.bild("16c_mitgliedsausweis");
+    w.invoke_code_show();
+    b.bild("16d_code_abspielen_qr");
+    w.invoke_code_close();
+    open_uuid(&u["appcode"]);
+    assert!(w.get_d_portrait(), "App-Code-Karte nicht hochkant");
+    b.bild("16e_app_code");
+    // Kundenkarte bearbeiten: Code scannen bzw. aus Bild, Prüfziffer, Foto-Knopf, Ergebnis der Kamera übernehmen
+    open_uuid(&u["kunde"]);
+    w.invoke_d_edit();
+    let code = w.get_ed_fields().row_data(ed_zeile("Barcode Value") as usize).unwrap();
+    assert!(!code.scan.is_empty() && !code.choose.is_empty(), "Code ohne Kamera bzw. Bild");
+    assert!(!w.get_ed_code_photo().is_empty(), "Foto-Knopf fehlt");
+    let i = ed_zeile("Barcode Value");
+    w.invoke_ed_field_edited(i, "2401778831053".into());
+    w.invoke_ed_field_left(i);
+    assert!(!w.get_ed_fields().row_data(i as usize).unwrap().error.is_empty(), "falsche EAN-Prüfziffer ohne Fehler");
+    b.bild_lang("16f_kundenkarte_bearbeiten", 2200.0);
+    w.invoke_ed_field_scan(i);
+    assert_eq!(einlesen::LETZTER_SCAN.with(|l| l.borrow().clone()), "code");
+    einlesen::kamera_ergebnis("code", Some("ean8\n96385074".into()), None);
+    assert_eq!(ed_wert("Barcode Value"), "96385074");
+    assert_eq!(ed_wert("Barcode Format"), "ean8");
+    b.bild_lang("16g_code_gescannt", 2200.0);
+    verwerfen(&b);
     open_uuid(&u["allzweck"]);
     b.bild("17_allzweck");
     open_uuid(&u["zugang"]);
@@ -314,7 +375,7 @@ fn oberflaeche_handy() {
 
     // Bearbeiten: neue Bankkarte, Nummer → Vorbelegung, Marken, Bankliste
     w.invoke_new_entry();
-    let n = w.get_nt_types().iter().position(|t| t.name.contains("Kredit") || t.name.contains("Bankkarte")).unwrap();
+    let n = w.get_nt_types().iter().position(|t| t.name == tr("type_credit_card")).unwrap();
     w.invoke_nt_pick(n as i32);
     assert_eq!(w.get_screen(), "editor");
     b.bild("19_neue_karte");
@@ -345,7 +406,7 @@ fn oberflaeche_handy() {
     open_uuid(&u["pass"]);
     w.invoke_d_edit();
     assert!(w.get_ed_is_doc() && w.get_ed_chip_show(), "Pass ohne „MRZ mit Kamera lesen“ bzw. „Chip lesen“");
-    assert_eq!(w.get_tx_chip(), "Chip lesen");
+    nur_de!(assert_eq!(w.get_tx_chip(), "Chip lesen"));
     b.bild("27_pass_bearbeiten_knoepfe");
     // „MRZ mit Kamera lesen“: am PC ohne Activity nur der Hinweis; das Ergebnis der Kamera kommt wie vom Handy
     einlesen::mrz_kamera();
@@ -355,7 +416,7 @@ fn oberflaeche_handy() {
     einlesen::kamera_ergebnis("mrz", Some(format!("{}\n{}", MUSTER_MRZ[0], MUSTER_MRZ[1])), None);
     assert_eq!(w.get_screen(), "einlesen");
     let rows: Vec<UeRow> = w.get_ue_rows().iter().collect();
-    assert!(rows.iter().all(|r| r.badge == "aus MRZ"), "Marke „aus MRZ“ fehlt");
+    assert!(rows.iter().all(|r| tr("badgeFromMrz") == r.badge.as_str()), "Marke „aus MRZ“ fehlt");
     assert!(rows.iter().any(|r| r.key == "Date of Birth" && r.value == "12.08.1964" && r.old.contains("12.08.1983")), "Geburtsdatum/bisher fehlt: {:?}", rows.iter().map(|r| (r.key.to_string(), r.value.to_string(), r.old.to_string())).collect::<Vec<_>>());
     b.bild_lang("28_mrz_uebernehmen", 1300.0);
     // Vornamen nicht übernehmen
@@ -367,7 +428,7 @@ fn oberflaeche_handy() {
     assert_eq!(ed_wert("Date of Birth"), "12.08.1964");
     assert_eq!(ed_wert("Given Names"), "Erika", "abgewählter Wert überschrieben");
     let marke = |k: &str| fenster().get_ed_fields().iter().find(|f| f.key == k).map(|f| f.badge.to_string()).unwrap_or_default();
-    assert_eq!(marke("Date of Birth"), "aus MRZ");
+    assert_eq!(marke("Date of Birth"), tr("badgeFromMrz"));
     assert_eq!(marke("Given Names"), "");
     b.bild_lang("29_pass_marken_mrz", 2400.0);
 
@@ -384,11 +445,11 @@ fn oberflaeche_handy() {
     einlesen::kamera_ergebnis("chip", Some(json), None);
     assert_eq!(w.get_screen(), "einlesen", "Chip-Ergebnis ohne Übernehmen-Bildschirm: {}", w.get_status());
     assert!(w.get_ue_has_photo(), "Lichtbild aus DG2 fehlt");
-    assert!(w.get_ue_rows().iter().all(|r| r.badge == "Chip"));
+    assert!(w.get_ue_rows().iter().all(|r| tr("badgeFromChip") == r.badge.as_str()));
     b.bild_lang("30_chip_uebernehmen", 1400.0);
     w.invoke_ue_apply();
-    assert_eq!(marke("Surname"), "Chip");
-    assert_eq!(marke("Date of Birth"), "Chip", "Marke „Chip“ ersetzt „aus MRZ“ nicht");
+    assert_eq!(marke("Surname"), tr("badgeFromChip"));
+    assert_eq!(marke("Date of Birth"), tr("badgeFromChip"), "Marke „Chip“ ersetzt „aus MRZ“ nicht");
     assert_eq!(ed_wert("Given Names"), "ERIKA");
     assert!(st(|s| s.ed.as_ref().unwrap().pending.iter().any(|(n, _)| n == einlesen::FOTO_ANHANG)), "Lichtbild nicht vorgemerkt");
     b.bild_lang("31_pass_marken_chip", 2400.0);
@@ -397,7 +458,7 @@ fn oberflaeche_handy() {
     let json = einlesen::chip_ergebnis_json(pass_chip::lies_pass(&mut chip, z[0], "640813", z[2]));
     einlesen::kamera_ergebnis("chip", Some(json), None);
     assert_eq!(w.get_screen(), "editor");
-    assert!(w.get_status().contains("Zugang abgelehnt"), "keine Meldung: {}", w.get_status());
+    nur_de!(assert!(w.get_status().contains("Zugang abgelehnt"), "keine Meldung: {}", w.get_status()));
     b.bild("32_chip_zugang_abgelehnt");
     // JPEG 2000: nur DG1, klar vermerkt
     let mut jp2 = vec![0, 0, 0, 0x0C, 0x6A, 0x50, 0x20, 0x20, 0x0D, 0x0A, 0x87, 0x0A];
@@ -417,11 +478,11 @@ fn oberflaeche_handy() {
     assert_eq!(anhang.as_deref(), Some(&foto[..]), "Lichtbild nicht gespeichert");
     w.invoke_d_close();
 
-    // Personalausweis: MRZ-Kamera ja, „Chip lesen“ nie (PAuswG); Reisepass bleibt der einzige Fall
+    // Personalausweis: MRZ-Kamera und „Chip lesen“ wie beim Reisepass (ICAO-Anwendung, PACE mit der MRZ)
     open_uuid(&u["ausweis"]);
     w.invoke_d_edit();
-    assert!(w.get_ed_is_doc() && !w.get_ed_chip_show(), "Personalausweis bietet „Chip lesen“ an");
-    b.bild("34_ausweis_ohne_chip");
+    assert!(w.get_ed_is_doc() && w.get_ed_chip_show(), "Personalausweis ohne „Chip lesen“");
+    b.bild("34_ausweis_mit_chip");
     verwerfen(&b);
     w.invoke_d_close();
     // Ohne NFC kein „Chip lesen“
@@ -437,20 +498,20 @@ fn oberflaeche_handy() {
     open_uuid(&u["wlan"]);
     w.invoke_d_edit();
     let i = ed_zeile("SSID");
-    assert_eq!(w.get_ed_fields().row_data(i as usize).unwrap().scan, "Mit Kamera scannen");
+    nur_de!(assert_eq!(w.get_ed_fields().row_data(i as usize).unwrap().scan, "Mit Kamera scannen"));
     w.invoke_ed_field_scan(i);
     assert_eq!(einlesen::LETZTER_SCAN.with(|l| l.borrow().clone()), "qr");
     einlesen::kamera_ergebnis("qr", Some("WIFI:T:WPA;S:Musternetz-Gast;P:Test-Kennwort 456;;".into()), None);
     assert_eq!(ed_wert("SSID"), "Musternetz-Gast");
     assert_eq!(ed_wert("Password"), "Test-Kennwort 456");
-    assert_eq!(marke("SSID"), "aus QR");
+    assert_eq!(marke("SSID"), tr("badgeFromQr"));
     b.bild_lang("35_wlan_qr_kamera", 1500.0);
     verwerfen(&b);
     w.invoke_d_close();
 
     // Bezahldienst: Anbieterauswahl, Felder je Anbieter
     w.invoke_new_entry();
-    let n = w.get_nt_types().iter().position(|t| t.name.contains("Bezahl")).unwrap();
+    let n = w.get_nt_types().iter().position(|t| t.name == tr("type_payment_service")).unwrap();
     w.invoke_nt_pick(n as i32);
     w.invoke_ed_field_choose(ed_zeile("Provider"));
     assert!(w.get_pick_open(), "Anbieterauswahl öffnet nicht");
@@ -491,9 +552,9 @@ fn angleich_szenen(b: &Buehne, u: &HashMap<&'static str, String>) {
     let visa: Vec<VisaRow> = w.get_d_visas().iter().collect();
     assert_eq!(visa.len(), 2);
     assert!(visa[0].titel.starts_with("PER") && !visa[0].abgelaufen, "{:?}", visa[0].titel);
-    assert!(visa[1].abgelaufen && visa[1].foto && visa[1].gueltig.contains("abgelaufen") && visa[1].mehr.contains("S. 12"), "{:?} {:?}", visa[1].gueltig, visa[1].mehr);
-    assert_eq!(w.get_d_page_photo_label(), "GESPEICHERTES FOTO DER DATENSEITE");
-    assert!(w.get_d_lines().iter().any(|l| l.label == "1. Name"), "Feldnummer 1. fehlt in den Details");
+    nur_de!(assert!(visa[1].abgelaufen && visa[1].foto && visa[1].gueltig.contains("abgelaufen") && visa[1].mehr.contains("S. 12"), "{:?} {:?}", visa[1].gueltig, visa[1].mehr));
+    nur_de!(assert_eq!(w.get_d_page_photo_label(), "GESPEICHERTES FOTO DER DATENSEITE"));
+    nur_de!(assert!(w.get_d_lines().iter().any(|l| l.label == "1. Name"), "Feldnummer 1. fehlt in den Details"));
     assert!(w.get_d_lines().iter().any(|l| l.label.starts_with("7. ")), "Feldnummer 7. fehlt in den Details");
     b.bild_lang("36_pass_visa_foto", 2300.0);
     w.invoke_d_visa("page".into());
@@ -504,13 +565,13 @@ fn angleich_szenen(b: &Buehne, u: &HashMap<&'static str, String>) {
     assert!(!w.get_photo_open());
     w.invoke_d_visa("photo:1".into());
     b.warten();
-    assert!(w.get_photo_title().contains("Visumseite"), "{}", w.get_photo_title());
+    nur_de!(assert!(w.get_photo_title().contains("Visumseite"), "{}", w.get_photo_title()));
     b.bild("38_visumseite_gross");
     w.invoke_photo_close();
     // Visum öffnen: Foto der Visumseite in den Details
     w.invoke_d_visa("open:1".into());
     assert_eq!(w.get_d_title(), "Visum USA");
-    assert_eq!(w.get_d_page_photo_label(), "GESPEICHERTES FOTO DER VISUMSEITE");
+    nur_de!(assert_eq!(w.get_d_page_photo_label(), "GESPEICHERTES FOTO DER VISUMSEITE"));
     b.bild_lang("39_visum_details", 1500.0);
 
     // „Visum eintragen“ aus den Details: neues Visum mit der Passnummer
@@ -528,9 +589,9 @@ fn angleich_szenen(b: &Buehne, u: &HashMap<&'static str, String>) {
     assert!(w.get_ed_visa_show() && w.get_ed_visas().row_count() == 2);
     assert!(!w.get_ed_fields().iter().any(|f| f.key == "Visas"), "leeres Feld „Eingetragene Visa“ im Editor");
     let label = |k: &str| fenster().get_ed_fields().iter().find(|f| f.key == k).map(|f| f.label.to_string()).unwrap_or_default();
-    assert_eq!(label("Surname"), "1. Name");
+    nur_de!(assert_eq!(label("Surname"), "1. Name"));
     assert_eq!(label("Issuing Authority").split(' ').next(), Some("7."));
-    assert_eq!(w.get_ed_page_photo(), "Foto der Datenseite");
+    nur_de!(assert_eq!(w.get_ed_page_photo(), "Foto der Datenseite"));
     b.bild_lang("41_pass_bearbeiten_visa", 3000.0);
     // Foto der Visumseite anhängen (das Bild kommt wie von der Android-Auswahl)
     w.invoke_ed_visa("photo:0".into());
@@ -571,9 +632,9 @@ fn angleich_szenen(b: &Buehne, u: &HashMap<&'static str, String>) {
     w.invoke_d_giro();
     b.warten();
     assert_eq!(w.get_screen(), "detail");
-    assert!(w.get_d_title().starts_with("Bankkonto"), "Konto-Karte nicht gezeigt: {}", w.get_d_title());
+    nur_de!(assert!(w.get_d_title().starts_with("Bankkonto"), "Konto-Karte nicht gezeigt: {}", w.get_d_title()));
     assert!(w.get_d_is_card() && w.get_d_card().size().width > 0, "Konto-Karte nicht als Karte");
-    assert!(w.get_d_lines().iter().any(|l| l.kind == "entry" && l.label == "Bankkarte" && l.value == "Musterbank Visa"), "Chip „Bankkarte“ fehlt");
+    nur_de!(assert!(w.get_d_lines().iter().any(|l| l.kind == "entry" && l.label == "Bankkarte" && l.value == "Musterbank Visa"), "Chip „Bankkarte“ fehlt"));
     assert!(!w.get_d_can_giro());
     b.bild_lang("45_girocode_karte", 1500.0);
     w.invoke_d_card_tap();
@@ -585,7 +646,7 @@ fn angleich_szenen(b: &Buehne, u: &HashMap<&'static str, String>) {
     assert!(!w.get_d_can_giro(), "Knopf trotz Konto-Karte");
     let lines: Vec<DLine> = w.get_d_lines().iter().collect();
     let iban = lines.iter().position(|l| l.label.contains("IBAN")).expect("IBAN-Zeile");
-    assert!(lines[iban + 1].kind == "entry" && lines[iban + 1].label == "GiroCode-Karte", "Chip nicht hinter der IBAN");
+    nur_de!(assert!(lines[iban + 1].kind == "entry" && lines[iban + 1].label == "GiroCode-Karte", "Chip nicht hinter der IBAN"));
     b.bild_lang("47_bankkarte_chip", 2000.0);
     // Liste: Konto-Karte als Miniatur
     st(|s| { s.cur_folder.clear(); s.apply_filter(""); });
@@ -599,7 +660,7 @@ fn angleich_szenen(b: &Buehne, u: &HashMap<&'static str, String>) {
     w.invoke_d_edit();
     let keys: Vec<String> = w.get_ed_fields().iter().map(|f| if f.kind == "_title" { String::new() } else { f.key.to_string() }).collect();
     assert_eq!(keys[..8], ["Card Number", "Issuer", "Product", "", "Card Kind", "Network", "Network 2", "Cardholder"], "{keys:?}");
-    assert_eq!(label("Issuer"), "Bank");
+    nur_de!(assert_eq!(label("Issuer"), "Bank"));
     b.bild_lang("49_bankkarte_bearbeiten", 3200.0);
     // 7.10: eigenes Feld als Auswahlliste
     w.invoke_ed_add_field();
@@ -636,7 +697,12 @@ fn angleich_szenen(b: &Buehne, u: &HashMap<&'static str, String>) {
     assert!(w.get_d_lines().iter().any(|l| l.label == "Filiale" && l.value == "Nord"));
     b.bild_lang("52_auswahllisten_details", 2200.0);
     w.invoke_d_close();
+
+    // Synchronisation: nur die Ansicht (der Netzdienst startet erst mit „Gerät hinzufügen“ bzw. „Beitreten“)
+    w.invoke_open_sync();
+    assert_eq!(w.get_screen(), "sync");
+    b.bild("53_synchronisation");
 }
 
 /// Erster Eintrag einer Auswahl („keine Angabe“) wie im Editor.
-fn edit_keine() -> String { i18n::tr("none", 0) }
+fn edit_keine() -> String { i18n::tr("none", sprache::aktuell()) }

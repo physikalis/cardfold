@@ -4,6 +4,9 @@
 import { LineEdit, TextEdit, ListView, Palette, ComboBox, CheckBox, Switch, Slider } from "std-widgets.slint";
 import { Th, Icon, IconBtn, Btn, Seg, SectionHeader, DialogFrame } from "../../../ui/theme.slint";
 import { Ic } from "../../../ui/icons.slint";
+// Übersetzungen wie am PC (L.t(schlüssel), Sprache L.lang); LF für Texte mit Platzhalter.
+import { L } from "../../../ui/l10n.slint";
+export { L }
 import "../../../ui/fonts/MaterialIcons-Cardfold.otf";
 // Manrope mit zusätzlichem ● (U+25CF) für die Punkte im Passwortfeld; Android hat für Slint keine Ersatzschrift.
 import "fonts/Manrope-Variable.ttf";
@@ -56,11 +59,19 @@ export struct Tpl { id: string, name: string, img: image, selected: bool, header
 export struct UeRow { key: string, label: string, value: string, old: string, badge: string, on: bool }
 // Typauswahl, Papierkorb
 export struct TypeItem { name: string, icon: string }
+// Tresore verwalten: ein Tresor auf dem Gerät mit Speicherort.
+export struct VaultRow { name: string, ort: string, stand: string, warn: bool, linked: bool, current: bool, open: bool }
+
 export struct TrashItem { title: string, sub: string, icon: string }
 // Auswahlliste: Zeile mit Untertitel, Überschrift (head) oder gewählter Eintrag (on)
 export struct PickRow { title: string, sub: string, head: string, on: bool }
 // Reisepass: Visum der Tabelle, schmal (Land · Art; Gültigkeit; Seite und Einreisen), abgelaufene rot
 export struct VisaRow { titel: string, gueltig: string, mehr: string, foto: bool, abgelaufen: bool, warn: string }
+
+// Text mit einem Platzhalter (ICU, auch Mehrzahl): f(schlüssel, name, wert, Sprache); Rust übersetzt.
+export global LF {
+    pure callback f(string, string, string, int) -> string;
+}
 
 // Eingetragene Visa (14.6): auf dem Handy je Visum eine Zeile untereinander statt der Tabelle am PC.
 // Bildsymbol zeigt das Foto der Visumseite (im Bearbeiten: hängt es an), Pfeil öffnet das Visum.
@@ -71,8 +82,8 @@ component VisaListe inherits VerticalLayout {
     callback photo(int);
     callback add();
     spacing: 6px;
-    Text { text: "EINGETRAGENE VISA"; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: Th.primary; height: 28px; vertical-alignment: bottom; }
-    if rows.length == 0: Text { text: "Noch keine Visa eingetragen."; font-size: 13px; color: Th.on-surface-variant; }
+    Text { text: L.t("passportVisas").to-uppercase(); font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: Th.primary; height: 28px; vertical-alignment: bottom; }
+    if rows.length == 0: Text { text: L.t("visaNone"); font-size: 13px; color: Th.on-surface-variant; }
     for r[i] in rows: Rectangle {
         border-radius: 12px; border-width: 1px; border-color: r.abgelaufen ? Th.error : Th.outline-variant;
         TouchArea { clicked => { root.open(i); } }
@@ -85,16 +96,16 @@ component VisaListe inherits VerticalLayout {
                 if r.mehr != "": Text { text: r.mehr; font-size: 12px; wrap: word-wrap; color: Th.on-surface-variant; }
             }
             if r.foto || root.editor: VerticalLayout { alignment: center;
-                IconBtn { icon: Ic.image-outlined; tip: r.foto && !root.editor ? "Foto der Visumseite zeigen" : "Foto der Visumseite anhängen";
+                IconBtn { icon: Ic.image-outlined; tip: r.foto && !root.editor ? L.t("visaPhotoShow") : L.t("visaPhotoAttach");
                     ink: r.foto ? Th.primary : Th.on-surface-variant; size: 22px; width: 44px; height: 44px; clicked => { root.photo(i); } } }
             VerticalLayout { alignment: center;
-                IconBtn { icon: Ic.chevron-right; tip: "Visum öffnen"; size: 22px; width: 40px; height: 44px; clicked => { root.open(i); } } }
+                IconBtn { icon: Ic.chevron-right; tip: L.t("visaOpen"); size: 22px; width: 40px; height: 44px; clicked => { root.open(i); } } }
         }
     }
     HorizontalLayout { alignment: start;
-        Btn { text: "Visum eintragen"; icon: Ic.add; kind: "outlined"; clicked => { root.add(); } }
+        Btn { text: L.t("visaAdd"); icon: Ic.add; kind: "outlined"; clicked => { root.add(); } }
     }
-    if root.editor: Text { text: "Eintragen und Öffnen speichern zuerst den Pass."; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+    if root.editor: Text { text: L.t("visaSavesPassport"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
 }
 
 // Gespeichertes Foto der Datenseite bzw. Visumseite (14.17); Antippen vergrößert.
@@ -118,7 +129,7 @@ component Seitenfoto inherits VerticalLayout {
                 Icon { icon: Ic.zoom-in; font-size: 18px; color: #ffffff; } }
         }
     }
-    Text { text: "Antippen vergrößert"; font-size: 12px; color: Th.on-surface-variant; }
+    Text { text: L.t("andTapToEnlarge"); font-size: 12px; color: Th.on-surface-variant; }
 }
 
 // Ablaufmarke wie WarnDot am PC: rundes „!“, gelb bzw. rot.
@@ -181,7 +192,7 @@ component Bar inherits HorizontalLayout {
     in property <string> icon: Ic.arrow-back;
     callback back;
     padding-left: 4px; padding-right: 8px; height: 56px; spacing: 4px;
-    IconBtn { icon: root.icon; tip: "Zurück"; size: 24px; width: 48px; height: 48px; clicked => { root.back(); } }
+    IconBtn { icon: root.icon; tip: L.t("back"); size: 24px; width: 48px; height: 48px; clicked => { root.back(); } }
     Text { text: root.title; font-size: 20px; font-weight: 600; color: Th.on-surface; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
     @children
 }
@@ -196,6 +207,19 @@ export component AppWindow inherits Window {
     in property <int> vault-index;
     callback pick-vault(int);
     callback new-vault();
+    // Bildschirm „Tresore verwalten“ (Speicherort frei wählbar, auch Cloud-Ordner)
+    in property <[VaultRow]> vlt-rows;
+    in-out property <int> vlt-confirm: -1;
+    callback vlt-show();
+    callback vlt-close();
+    callback vlt-new();
+    callback vlt-open-file();
+    callback vlt-select(int);
+    callback vlt-place(int);
+    callback vlt-copy(int);
+    callback vlt-unlink(int);
+    callback vlt-remove(int);
+    callback vlt-sync(int);
     // Formular „adopt“ dient auch zum Anlegen eines neuen Tresors.
     in property <bool> adopt-new;
     in property <string> status;
@@ -293,6 +317,10 @@ export component AppWindow inherits Window {
     // Vollbild der Karte (gedreht) und großer QR-Code
     in-out property <bool> zoom-open;
     in property <image> zoom-img;
+    in property <image> zoom-img-back;
+    in property <bool> zoom-quer;
+    callback zoom-resize();
+    in property <bool> zoom-quer-back;
     in property <bool> zoom-back;
     callback zoom-flip();
     callback zoom-close();
@@ -301,6 +329,21 @@ export component AppWindow inherits Window {
     in property <string> qr-title;
     callback qr-show();
     callback qr-close();
+    // Code abspielen (Kunden- und Mitgliedskarten): Code maximal groß auf weißem Grund, Helligkeit auf Maximum
+    in property <bool> d-code;
+    in-out property <bool> code-open;
+    in property <image> code-img;
+    in property <float> code-ratio: 1;
+    in property <string> code-title;
+    in property <string> code-sub;
+    in property <string> code-name;
+    in property <string> code-number;
+    in property <string> tx-code-play;
+    in property <string> tx-code-hint;
+    in property <string> tx-code-bright;
+    in property <string> tx-code-close;
+    callback code-show();
+    callback code-close();
     callback d-favorite-toggle();
     callback d-edit();
     callback d-move();
@@ -343,11 +386,14 @@ export component AppWindow inherits Window {
     // Foto der Datenseite bzw. Visumseite anhängen (Text des Knopfs, leer = keiner)
     in property <string> ed-page-photo;
     callback ed-page-photo-pick();
+    // Kunden- und Mitgliedskarten: Foto für den Ausweis (Anhang „foto.…“)
+    in property <string> ed-code-photo;
+    callback ed-code-photo-pick();
     // Reisepass: Visa-Tabelle mit „Visum eintragen“ (14.6)
     in property <bool> ed-visa-show;
     in property <[VisaRow]> ed-visas;
     callback ed-visa(string);
-    // Einlesen (Android): MRZ mit der Kamera, Chip per NFC (nur Reisepässe), QR-Code mit der Kamera
+    // Einlesen (Android): MRZ mit der Kamera, Chip per NFC (Pässe und Ausweise), QR-Code mit der Kamera
     in property <bool> ed-chip-show;
     in property <string> tx-mrz-camera;
     in property <string> tx-mrz-photo;
@@ -423,6 +469,13 @@ export component AppWindow inherits Window {
     callback pick-chosen(int);
 
     // Rückfrage
+    // Chip-Anfrage eines gekoppelten PCs (Texte aus Rust, übersetzt)
+    in-out property <bool> chipreq-open;
+    in property <string> chipreq-title;
+    in property <string> chipreq-text;
+    in property <string> chipreq-tx-accept;
+    in property <string> chipreq-tx-decline;
+    callback chipreq-result(bool);
     in-out property <bool> confirm-open;
     in property <string> confirm-title;
     in property <string> confirm-text;
@@ -481,6 +534,11 @@ export component AppWindow inherits Window {
     in property <bool> st-notify-locked: true;
     in property <bool> st-notify-names;
     in property <[HelpPara]> help-items;
+    // Sprache: Auswahl („Wie das System“, dann alle Sprachen), Sprachdatei laden, Vorlage speichern
+    in property <[string]> st-lang-items;
+    in property <int> st-lang;
+    callback st-lang-load();
+    callback st-lang-template();
     in-out property <string> st-vault-name;
     callback st-rename(string);
     callback open-pwchange();
@@ -528,6 +586,7 @@ export component AppWindow inherits Window {
     // Nach Bildschirmwechsel und geschlossenen Dialogen den Fokus zurückholen, damit „Zurück“ ankommt.
     changed screen => { keys.focus(); root.bio-arm(screen == "unlock"); }
     changed confirm-open => { if !confirm-open { keys.focus(); } }
+    changed chipreq-open => { if !chipreq-open { keys.focus(); } }
     changed pick-open => { if !pick-open { keys.focus(); } }
     changed zoom-open => { if !zoom-open { keys.focus(); } }
     changed qr-open => { if !qr-open { keys.focus(); } }
@@ -553,29 +612,29 @@ export component AppWindow inherits Window {
             selected => { root.pick-vault(self.current-index); }
         }
         pwf := LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false };
-            placeholder-text: "Hauptpasswort";
+            placeholder-text: L.t("masterPassword");
             input-type: password;
             text <=> root.pw;
             enabled: !root.busy;
             accepted => { root.unlock(self.text); }
         }
-        Btn { text: root.busy ? "Entsperre …" : "Entsperren"; icon: Ic.lock-open-outlined; enabled: !root.busy; height: 48px; clicked => { root.unlock(root.pw); } }
+        Btn { text: root.busy ? L.t("andUnlocking") : L.t("unlockButton"); icon: Ic.lock-open-outlined; enabled: !root.busy; height: 48px; clicked => { root.unlock(root.pw); } }
         // Schmale Bildschirme (Wiko): Text bricht um, statt das ganze Fenster zu verbreitern.
         if root.bio-enrolled && root.bio-listening: HorizontalLayout { spacing: 10px; min-height: 48px; padding-left: 8px; padding-right: 8px;
             Icon { icon: Ic.fingerprint; font-size: 30px; color: Th.primary; vertical-alignment: center; }
-            Text { text: "Finger auflegen oder Passwort eingeben"; color: Th.on-surface-variant; vertical-alignment: center;
+            Text { text: L.t("andBioOrPassword"); color: Th.on-surface-variant; vertical-alignment: center;
                    wrap: word-wrap; horizontal-stretch: 1; min-width: 0px; }
         }
         if root.bio-enrolled && !root.bio-listening: Btn {
-            text: "Mit Fingerabdruck";
+            text: L.t("andWithFingerprint");
             icon: Ic.fingerprint;
             kind: "tonal";
             height: 48px;
             enabled: !root.busy && root.bio-available;
             clicked => { root.bio-unlock(); }
         }
-        Btn { text: "Neuen Tresor anlegen"; icon: Ic.add; kind: "text"; height: 44px; enabled: !root.busy; clicked => { root.new-vault(); } }
-        Btn { text: "Von anderem Gerät übernehmen"; icon: Ic.devices; kind: "text"; height: 44px; enabled: !root.busy; clicked => { root.start-from-device(); } }
+        Btn { text: L.t("andManageVaults"); icon: Ic.folder-open; kind: "text"; height: 44px; enabled: !root.busy; clicked => { root.vlt-show(); } }
+        Btn { text: L.t("startFromDevice"); icon: Ic.devices; kind: "text"; height: 44px; enabled: !root.busy; clicked => { root.start-from-device(); } }
         Text { text: root.status; color: Th.error; wrap: word-wrap; horizontal-alignment: center; }
         Text { text: root.info; color: Th.on-surface-variant; font-size: 12px; wrap: word-wrap; horizontal-alignment: center; }
     } }
@@ -589,51 +648,102 @@ export component AppWindow inherits Window {
         padding-top: root.top-inset + 24px;
         spacing: 14px;
         alignment: start;
-        Text { text: root.adopt-new ? "Neuer Tresor" : "Tresor übernehmen"; font-size: 24px; font-weight: 700; color: Th.on-surface; }
+        Text { text: root.adopt-new ? L.t("newVaultTitle") : L.t("adoptTitle"); font-size: 24px; font-weight: 700; color: Th.on-surface; }
         Text { text: root.adopt-info; wrap: word-wrap; color: Th.primary; }
-        Text { text: "Name"; font-size: 12px; color: Th.on-surface-variant; }
+        Text { text: L.t("folderName"); font-size: 12px; color: Th.on-surface-variant; }
         LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; text <=> root.adopt-name; }
-        a1 := LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: root.adopt-new ? "Hauptpasswort (mindestens 8 Zeichen)" : "Hauptpasswort für dieses Gerät"; input-type: password; }
-        a2 := LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: "Hauptpasswort wiederholen"; input-type: password; }
-        Text { text: root.adopt-new ? "Das Hauptpasswort lässt sich nicht wiederherstellen." : "Das Hauptpasswort lässt sich nicht wiederherstellen. Es darf ein anderes sein als auf dem anderen Gerät."; wrap: word-wrap; font-size: 12px; color: Th.tertiary; }
+        a1 := LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: root.adopt-new ? L.t("andMasterPwMin8") : L.t("andMasterPwThisDevice"); input-type: password; }
+        a2 := LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: L.t("masterPasswordRepeat"); input-type: password; }
+        Text { text: root.adopt-new ? L.t("andMasterPwNoRecovery") : L.t("andMasterPwNoRecoveryOther"); wrap: word-wrap; font-size: 12px; color: Th.tertiary; }
         if root.adopt-error != "": Text { text: root.adopt-error; color: Th.error; wrap: word-wrap; }
         HorizontalLayout { spacing: 8px; alignment: end;
-            Btn { text: "Abbrechen"; kind: "text"; height: 44px; clicked => { root.adopt-cancel(); } }
-            Btn { text: root.busy ? "Speichere …" : root.adopt-new ? "Anlegen" : "Übernehmen"; icon: Ic.check; height: 44px; enabled: !root.busy; clicked => { root.adopt(root.adopt-name, a1.text, a2.text); } }
+            Btn { text: L.t("cancel"); kind: "text"; height: 44px; clicked => { root.adopt-cancel(); } }
+            Btn { text: root.busy ? L.t("andSaving") : root.adopt-new ? L.t("create") : L.t("ueApply"); icon: Ic.check; height: 44px; enabled: !root.busy; clicked => { root.adopt(root.adopt-name, a1.text, a2.text); } }
         }
     } } }
+
+    // Tresore verwalten: Liste mit Speicherort, Aktionen je Tresor; Zurück führt zum Sperrbildschirm bzw. zu den Einstellungen.
+    if screen == "vaults": VerticalLayout {
+        padding-top: root.top-inset;
+        padding-bottom: root.bottom-inset;
+        HorizontalLayout {
+            padding-left: 4px; padding-right: 8px; height: 56px; spacing: 4px;
+            IconBtn { icon: Ic.arrow-back; tip: L.t("back"); size: 24px; width: 48px; height: 48px; clicked => { root.vlt-close(); } }
+            Text { text: L.t("andManageVaults"); font-size: 20px; font-weight: 600; color: Th.on-surface; vertical-alignment: center; overflow: elide; }
+        }
+        Flickable { VerticalLayout {
+            padding: 16px; spacing: 12px; alignment: start;
+            Text { text: L.t("andVaultsIntro"); wrap: word-wrap; font-size: 13px; color: Th.on-surface-variant; }
+            if root.status != "": Text { text: root.status; color: Th.primary; wrap: word-wrap; }
+            for v[i] in root.vlt-rows: Rectangle {
+                border-radius: 12px; background: v.current ? Th.primary-container.with-alpha(0.35) : Th.container-low; border-width: 1px; border-color: Th.outline-variant;
+                VerticalLayout { padding: 12px; spacing: 6px;
+                    HorizontalLayout { spacing: 10px;
+                        Icon { icon: v.linked ? Ic.folder-open : Ic.smartphone; width: 24px; color: Th.primary; }
+                        VerticalLayout { alignment: center; horizontal-stretch: 1;
+                            Text { text: v.name + (v.open ? " · " + L.t("andVaultOpenTag") : ""); font-weight: 600; color: Th.on-surface; overflow: elide; }
+                            Text { text: v.ort; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                            if v.stand != "": Text { text: v.stand; font-size: 12px; color: v.warn ? Th.error : Th.on-surface-variant; wrap: word-wrap; }
+                        }
+                    }
+                    if root.vlt-confirm != i: HorizontalLayout { spacing: 4px; alignment: start;
+                        if !root.vault-open: Btn { text: L.t("unlockButton"); kind: "tonal"; height: 40px; enabled: !root.busy; clicked => { root.vlt-select(i); } }
+                        Btn { text: v.linked ? L.t("andOtherPlace") : L.t("andChoosePlace"); kind: "text"; height: 40px; enabled: !root.busy; clicked => { root.vlt-place(i); } }
+                        if v.linked: Btn { text: L.t("andReconcile"); kind: "text"; height: 40px; enabled: !root.busy; clicked => { root.vlt-sync(i); } }
+                    }
+                    if root.vlt-confirm != i: HorizontalLayout { spacing: 4px; alignment: start;
+                        Btn { text: L.t("andSaveCopy"); kind: "text"; height: 40px; enabled: !root.busy; clicked => { root.vlt-copy(i); } }
+                        if v.linked: Btn { text: L.t("andOnlyHere"); kind: "text"; height: 40px; enabled: !root.busy; clicked => { root.vlt-unlink(i); } }
+                        if !v.open: Btn { text: L.t("remove"); kind: "text"; height: 40px; enabled: !root.busy; clicked => { root.vlt-confirm = i; } }
+                    }
+                    if root.vlt-confirm == i: VerticalLayout { spacing: 6px;
+                        Text { text: v.linked ? L.t("andRemoveLinkedConfirm") : L.t("andDeleteLocalConfirm"); wrap: word-wrap; color: Th.error; }
+                        HorizontalLayout { spacing: 8px; alignment: end;
+                            Btn { text: L.t("cancel"); kind: "text"; height: 40px; clicked => { root.vlt-confirm = -1; } }
+                            Btn { text: v.linked ? L.t("remove") : L.t("delete"); kind: "tonal"; height: 40px; clicked => { root.vlt-remove(i); } }
+                        }
+                    }
+                }
+            }
+            if root.vlt-rows.length == 0: Text { text: L.t("andNoVaultOnDevice"); color: Th.on-surface-variant; }
+            Btn { text: L.t("andOpenVaultFile"); icon: Ic.folder-open; kind: "tonal"; height: 48px; enabled: !root.busy; clicked => { root.vlt-open-file(); } }
+            Text { text: L.t("andOpenVaultFileHint"); wrap: word-wrap; font-size: 12px; color: Th.on-surface-variant; }
+            if !root.vault-open: Btn { text: L.t("andCreateVault"); icon: Ic.add; kind: "outlined"; height: 48px; enabled: !root.busy; clicked => { root.vlt-new(); } }
+            if !root.vault-open: Btn { text: L.t("startFromDevice"); icon: Ic.devices; kind: "text"; height: 44px; enabled: !root.busy; clicked => { root.start-from-device(); } }
+        } }
+    }
 
     // Zurück-Taste führt zur Liste (sonst schließt Android die ganze App).
     if screen == "sync": FocusScope {
         init => { self.focus(); }
-        key-pressed(e) => { if e.text == Key.Back || e.text == Key.Escape { root.screen = "list"; return accept; } reject }
+        key-pressed(e) => { if e.text == Key.Back || e.text == Key.Escape { if root.pair-mode != "" { root.pair-cancel(); } else { root.screen = "list"; } return accept; } reject }
         VerticalLayout {
         padding-top: root.top-inset;
         padding-bottom: root.bottom-inset;
         HorizontalLayout {
             padding-left: 4px; padding-right: 8px; height: 56px; spacing: 4px;
-            IconBtn { icon: Ic.arrow-back; tip: "Zurück"; size: 24px; width: 48px; height: 48px; clicked => { root.screen = "list"; } }
-            Text { text: "Synchronisation · " + root.vault-name; font-size: 20px; font-weight: 600; color: Th.on-surface; vertical-alignment: center; overflow: elide; }
+            IconBtn { icon: Ic.arrow-back; tip: L.t("back"); size: 24px; width: 48px; height: 48px; clicked => { root.screen = "list"; } }
+            Text { text: L.t("sync") + " · " + root.vault-name; font-size: 20px; font-weight: 600; color: Th.on-surface; vertical-alignment: center; overflow: elide; }
         }
         Flickable {
             VerticalLayout {
                 padding: 16px; spacing: 12px; alignment: start;
-                Text { text: "Geräte synchronisieren sich direkt im eigenen WLAN, ohne Internet und ohne Server, solange der Tresor auf beiden geöffnet ist."; wrap: word-wrap; font-size: 13px; color: Th.on-surface-variant; }
+                Text { text: L.t("andSyncIntro"); wrap: word-wrap; font-size: 13px; color: Th.on-surface-variant; }
                 Rectangle {
                     border-radius: 12px; background: Th.container-low; border-width: 1px; border-color: Th.outline-variant;
                     HorizontalLayout { padding: 12px; spacing: 12px;
                         Icon { icon: Ic.smartphone; width: 24px; color: Th.primary; }
                         VerticalLayout { alignment: center;
-                            Text { text: "Dieses Gerät: " + root.sync-me; color: Th.on-surface; overflow: elide; }
+                            Text { text: L.t("syncThisDevice") + ": " + root.sync-me; color: Th.on-surface; overflow: elide; }
                             Text { text: root.sync-status; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                         }
                     }
                 }
-                Btn { text: "Jetzt synchronisieren"; icon: Ic.sync; height: 48px; clicked => { root.sync-now(); } }
-                Btn { text: "Mit Gerät koppeln"; icon: Ic.qr-code; kind: "tonal"; height: 48px; clicked => { root.sync-join(); } }
-                Btn { text: "Gerät hinzufügen"; icon: Ic.devices; kind: "outlined"; height: 48px; clicked => { root.sync-add(); } }
-                Text { text: "Gekoppelte Geräte"; font-size: 13px; font-weight: 600; color: Th.primary; }
-                if root.sync-devices.length <= 1: Text { text: "Noch kein anderes Gerät gekoppelt."; color: Th.on-surface-variant; }
+                Btn { text: L.t("syncNow"); icon: Ic.sync; height: 48px; clicked => { root.sync-now(); } }
+                Btn { text: L.t("syncJoin"); icon: Ic.qr-code; kind: "tonal"; height: 48px; clicked => { root.sync-join(); } }
+                Btn { text: L.t("syncAddDevice"); icon: Ic.devices; kind: "outlined"; height: 48px; clicked => { root.sync-add(); } }
+                Text { text: L.t("syncDevices"); font-size: 13px; font-weight: 600; color: Th.primary; }
+                if root.sync-devices.length <= 1: Text { text: L.t("syncNoDevices"); color: Th.on-surface-variant; }
                 for d[i] in root.sync-devices: HorizontalLayout {
                     height: 56px; spacing: 12px;
                     Icon { icon: d.phone ? Ic.smartphone : Ic.computer; width: 24px; color: d.this ? Th.primary : Th.on-surface-variant; }
@@ -641,55 +751,12 @@ export component AppWindow inherits Window {
                         Text { text: d.name; color: Th.on-surface; overflow: elide; }
                         Text { text: d.sub; font-size: 12px; color: Th.on-surface-variant; overflow: elide; }
                     }
-                    if !d.this: IconBtn { icon: Ic.delete-outline; tip: "Entfernen"; ink: Th.error; width: 44px; height: 44px; clicked => { root.sync-remove(i); } }
+                    if !d.this: IconBtn { icon: Ic.delete-outline; tip: L.t("remove"); ink: Th.error; width: 44px; height: 44px; clicked => { root.sync-remove(i); } }
                 }
             }
         }
     }
-
-    if pair-mode != "": Rectangle {
-        background: Th.surface;
-        TouchArea { }
-        VerticalLayout {
-            padding: 20px;
-            padding-top: root.top-inset + 16px;
-            padding-bottom: root.bottom-inset + 8px;
-            spacing: 12px;
-            alignment: start;
-            Text { text: root.pair-mode == "host" ? "Gerät hinzufügen" : "Mit Gerät koppeln"; font-size: 22px; font-weight: 700; color: Th.on-surface; }
-            if root.pair-mode == "host": VerticalLayout { spacing: 12px;
-                Text { text: "Auf dem anderen Gerät „Mit Gerät koppeln“ wählen und den QR-Code scannen oder den Code eingeben."; wrap: word-wrap; color: Th.on-surface-variant; }
-                HorizontalLayout { alignment: center;
-                    Rectangle { width: 248px; height: 248px; background: #ffffff; border-radius: 8px;
-                        Image { source: root.pair-qr; width: 232px; height: 232px; image-rendering: pixelated; }
-                    }
-                }
-                Text { text: root.pair-code; font-size: 34px; font-weight: 700; letter-spacing: 3px; color: Th.on-surface; horizontal-alignment: center; }
-                Text { text: root.pair-addrs; font-size: 12px; color: Th.on-surface-variant; horizontal-alignment: center; wrap: word-wrap; }
-            }
-            if root.pair-mode == "join": VerticalLayout { spacing: 10px;
-                Text { text: "Auf dem anderen Gerät „Gerät hinzufügen“ wählen. Dann den QR-Code scannen oder das gefundene Gerät antippen und den Code eingeben."; wrap: word-wrap; color: Th.on-surface-variant; }
-                Btn { text: "QR-Code scannen"; icon: Ic.qr-code; height: 48px; enabled: !root.pair-busy; clicked => { root.pair-scan(); } }
-                Text { text: root.pair-found.length == 0 ? "Suche Geräte im Netz …" : "Gefundene Geräte"; font-size: 12px; color: Th.on-surface-variant; }
-                for f[i] in root.pair-found: Rectangle {
-                    height: 48px; border-radius: 10px;
-                    background: i == root.pair-found-index ? Th.primary-container : Th.container-low;
-                    HorizontalLayout { padding-left: 12px; spacing: 10px;
-                        Icon { icon: i == root.pair-found-index ? Ic.check : Ic.computer; width: 22px; }
-                        Text { text: f; vertical-alignment: center; color: Th.on-surface; overflow: elide; }
-                    }
-                    TouchArea { clicked => { root.pair-found-index = i; } }
-                }
-                LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: "Code (8 Ziffern)"; input-type: number; text <=> root.pair-code-input; }
-                LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: "Adresse, falls nichts gefunden wird"; text <=> root.pair-addr-input; }
-            }
-            Text { text: root.pair-status; color: Th.primary; wrap: word-wrap; horizontal-alignment: center; }
-            HorizontalLayout { spacing: 8px; alignment: end;
-                Btn { text: "Abbrechen"; kind: "text"; height: 44px; clicked => { root.pair-cancel(); } }
-                if root.pair-mode == "join": Btn { text: root.pair-busy ? "Kopple …" : "Koppeln"; icon: Ic.check; height: 44px; enabled: !root.pair-busy; clicked => { root.pair-start(root.pair-code-input, root.pair-addr-input, root.pair-found-index); } }
-            }
-        }
-    } }
+    }
 
     // ---- Startseite (1.12): Kategorien als Chips, darunter Ordner, Einträge ohne Ordner und Favoriten; „+“ unten rechts ----
     if screen == "list": Rectangle {
@@ -703,32 +770,32 @@ export component AppWindow inherits Window {
                 height: 56px;
                 spacing: 0px;
                 Text { text: root.vault-name; font-size: 22px; font-weight: 600; color: Th.on-surface; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
-                IconBtn { icon: Ic.sync; tip: "Synchronisation"; size: 24px; width: 44px; height: 48px; clicked => { root.open-sync(); } }
-                IconBtn { icon: Ic.settings-outlined; tip: "Einstellungen"; size: 24px; width: 44px; height: 48px; clicked => { root.open-settings(); } }
-                if root.bio-available && !root.bio-enrolled: IconBtn { icon: Ic.fingerprint; tip: "Fingerabdruck einrichten"; ink: Th.primary; size: 24px; width: 44px; height: 48px; clicked => { root.bio-enroll(); } }
-                IconBtn { icon: Ic.lock-outline; tip: "Sperren"; size: 24px; width: 44px; height: 48px; clicked => { root.lock(); } }
-                IconBtn { icon: Ic.more-vert; tip: "Mehr"; size: 24px; width: 44px; height: 48px; clicked => { root.l-menu = true; } }
+                IconBtn { icon: Ic.sync; tip: L.t("sync"); size: 24px; width: 44px; height: 48px; clicked => { root.open-sync(); } }
+                IconBtn { icon: Ic.settings-outlined; tip: L.t("settings"); size: 24px; width: 44px; height: 48px; clicked => { root.open-settings(); } }
+                if root.bio-available && !root.bio-enrolled: IconBtn { icon: Ic.fingerprint; tip: L.t("andKtBioSetupTitle"); ink: Th.primary; size: 24px; width: 44px; height: 48px; clicked => { root.bio-enroll(); } }
+                IconBtn { icon: Ic.lock-outline; tip: L.t("lockNow"); size: 24px; width: 44px; height: 48px; clicked => { root.lock(); } }
+                IconBtn { icon: Ic.more-vert; tip: L.t("more"); size: 24px; width: 44px; height: 48px; clicked => { root.l-menu = true; } }
             }
             if root.l-folder != "": HorizontalLayout {
                 padding-left: 4px;
                 padding-right: 4px;
                 height: 56px;
                 spacing: 0px;
-                IconBtn { icon: Ic.arrow-back; tip: "Zurück"; size: 24px; width: 48px; height: 48px; clicked => { root.l-up(); } }
+                IconBtn { icon: Ic.arrow-back; tip: L.t("back"); size: 24px; width: 48px; height: 48px; clicked => { root.l-up(); } }
                 VerticalLayout { alignment: center; horizontal-stretch: 1;
                     Text { text: root.l-folder; font-size: 20px; font-weight: 600; color: Th.on-surface; overflow: elide; }
                     if root.l-folder-path != "": Text { text: root.l-folder-path; font-size: 12px; color: Th.on-surface-variant; overflow: elide; }
                 }
-                IconBtn { icon: Ic.edit-outlined; tip: "Ordner bearbeiten"; size: 24px; width: 44px; height: 48px; clicked => { root.folder-edit(-1); } }
-                IconBtn { icon: Ic.lock-outline; tip: "Sperren"; size: 24px; width: 44px; height: 48px; clicked => { root.lock(); } }
-                IconBtn { icon: Ic.more-vert; tip: "Mehr"; size: 24px; width: 44px; height: 48px; clicked => { root.l-menu = true; } }
+                IconBtn { icon: Ic.edit-outlined; tip: L.t("editFolder"); size: 24px; width: 44px; height: 48px; clicked => { root.folder-edit(-1); } }
+                IconBtn { icon: Ic.lock-outline; tip: L.t("lockNow"); size: 24px; width: 44px; height: 48px; clicked => { root.lock(); } }
+                IconBtn { icon: Ic.more-vert; tip: L.t("more"); size: 24px; width: 44px; height: 48px; clicked => { root.l-menu = true; } }
             }
             HorizontalLayout {
                 padding-left: 16px;
                 padding-right: 16px;
                 padding-bottom: 6px;
                 LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false };
-                    placeholder-text: "Suchen";
+                    placeholder-text: L.t("andSearch");
                     text <=> root.query;
                     edited(t) => { root.search(t); }
                 }
@@ -777,7 +844,7 @@ export component AppWindow inherits Window {
                             }
                             VerticalLayout { alignment: center; horizontal-stretch: 1;
                                 Text { text: it.title; font-size: 16px; font-weight: 600; color: Th.on-surface; overflow: elide; }
-                                Text { text: it.count < 0 ? "Unterordner" : it.count == 0 ? "leer" : it.count == 1 ? "1 Eintrag" : it.count + " Einträge"; font-size: 13px; color: Th.on-surface-variant; overflow: elide; }
+                                Text { text: it.count < 0 ? L.t("andSubfolders") : LF.f("andEntryCount", "n", it.count, L.lang); font-size: 13px; color: Th.on-surface-variant; overflow: elide; }
                             }
                             VerticalLayout { alignment: center; WarnDot { level: it.warn; } }
                             Icon { icon: Ic.chevron-right; width: 24px; font-size: 24px; color: Th.on-surface-variant; }
@@ -818,9 +885,9 @@ export component AppWindow inherits Window {
                             TouchArea { clicked => { root.open-entry(i); } }
                         }
                         if it.warn > 0: VerticalLayout { alignment: center; padding-right: 4px; WarnDot { level: it.warn; } }
-                        if it.has-number: IconBtn { icon: Ic.numbers; tip: "Nummer kopieren"; width: 44px; height: 44px; clicked => { root.copy(i, "Card Number"); } }
-                        if it.has-user: IconBtn { icon: Ic.person-outline; tip: "Benutzer kopieren"; width: 44px; height: 44px; clicked => { root.copy(i, "UserName"); } }
-                        if it.has-pw: IconBtn { icon: Ic.key; tip: "Passwort kopieren"; width: 44px; height: 44px; clicked => { root.copy(i, "Password"); } }
+                        if it.has-number: IconBtn { icon: Ic.numbers; tip: L.t("andCopyNumber"); width: 44px; height: 44px; clicked => { root.copy(i, "Card Number"); } }
+                        if it.has-user: IconBtn { icon: Ic.person-outline; tip: L.t("andCopyUser"); width: 44px; height: 44px; clicked => { root.copy(i, "UserName"); } }
+                        if it.has-pw: IconBtn { icon: Ic.key; tip: L.t("andCopyPassword"); width: 44px; height: 44px; clicked => { root.copy(i, "Password"); } }
                     }
                     if it.header == "": Rectangle { height: 1px; background: Th.outline-variant.with-alpha(0.6); }
                 }
@@ -847,9 +914,9 @@ export component AppWindow inherits Window {
                 background: Th.container-high; border-radius: 8px;
                 drop-shadow-blur: 12px; drop-shadow-color: #00000055;
                 lm := VerticalLayout { padding-top: 6px; padding-bottom: 6px;
-                    MenuRow { icon: Ic.create-new-folder; text: "Neuer Ordner"; clicked => { root.l-menu = false; root.new-folder(); } }
-                    MenuRow { icon: Ic.add; text: "Neuer Eintrag"; clicked => { root.l-menu = false; root.new-entry(); } }
-                    MenuRow { icon: Ic.delete-outline; text: "Papierkorb"; clicked => { root.l-menu = false; root.open-trash(); } }
+                    MenuRow { icon: Ic.create-new-folder; text: L.t("newFolder"); clicked => { root.l-menu = false; root.new-folder(); } }
+                    MenuRow { icon: Ic.add; text: L.t("newEntry"); clicked => { root.l-menu = false; root.new-entry(); } }
+                    MenuRow { icon: Ic.delete-outline; text: L.t("trash"); clicked => { root.l-menu = false; root.open-trash(); } }
                 }
             }
         }
@@ -864,16 +931,16 @@ export component AppWindow inherits Window {
                 padding-right: 4px;
                 height: 56px;
                 spacing: 0px;
-                IconBtn { icon: Ic.arrow-back; tip: "Zurück"; size: 24px; width: 48px; height: 48px; clicked => { root.d-close(); } }
+                IconBtn { icon: Ic.arrow-back; tip: L.t("back"); size: 24px; width: 48px; height: 48px; clicked => { root.d-close(); } }
                 VerticalLayout {
                     alignment: center;
                     horizontal-stretch: 1;
                     Text { text: root.d-title; font-size: 20px; font-weight: 600; color: Th.on-surface; overflow: elide; }
                     if root.d-path != "": Text { text: root.d-path; font-size: 12px; color: Th.on-surface-variant; overflow: elide; }
                 }
-                IconBtn { icon: root.d-favorite ? Ic.star : Ic.star-outline; tip: "Favorit"; ink: root.d-favorite ? Th.primary : Th.on-surface-variant; size: 24px; width: 44px; height: 48px; clicked => { root.d-favorite-toggle(); } }
-                IconBtn { icon: Ic.edit-outlined; tip: "Bearbeiten"; size: 24px; width: 44px; height: 48px; clicked => { root.d-edit(); } }
-                IconBtn { icon: Ic.more-vert; tip: "Mehr"; size: 24px; width: 44px; height: 48px; clicked => { root.d-menu = true; } }
+                IconBtn { icon: root.d-favorite ? Ic.star : Ic.star-outline; tip: L.t("favorite"); ink: root.d-favorite ? Th.primary : Th.on-surface-variant; size: 24px; width: 44px; height: 48px; clicked => { root.d-favorite-toggle(); } }
+                IconBtn { icon: Ic.edit-outlined; tip: L.t("edit"); size: 24px; width: 44px; height: 48px; clicked => { root.d-edit(); } }
+                IconBtn { icon: Ic.more-vert; tip: L.t("more"); size: 24px; width: 44px; height: 48px; clicked => { root.d-menu = true; } }
             }
             if root.status != "": Text { text: root.status; color: Th.primary; horizontal-alignment: center; wrap: word-wrap; }
             Flickable {
@@ -899,7 +966,7 @@ export component AppWindow inherits Window {
                     if root.d-banner-action != "": HorizontalLayout { alignment: start;
                         Btn { text: root.d-banner-action; icon: Ic.inventory-2-outlined; kind: "tonal"; clicked => { root.d-archive(); } }
                     }
-                    // Karte: Antippen zeigt sie im Vollbild quer; Umdrehen über den Knopf darunter.
+                    // Karte: Antippen dreht sie um (animiert); die Lupe in der Ecke zeigt sie im Vollbild quer.
                     if root.d-is-card: HorizontalLayout {
                         alignment: center;
                         Rectangle {
@@ -914,15 +981,21 @@ export component AppWindow inherits Window {
                                 y: (parent.height - self.height) / 2;
                                 image-fit: fill;
                             }
-                            TouchArea { clicked => { root.d-card-tap(); } }
+                            TouchArea { clicked => { root.d-flip(); } }
+                            Rectangle {
+                                x: parent.width - 22px; y: -12px; width: 34px; height: 34px; border-radius: 17px; background: #00000070;
+                                Icon { icon: Ic.zoom-in; font-size: 20px; color: #ffffff; }
+                                TouchArea { clicked => { root.d-card-tap(); } }
+                            }
                         }
                     }
                     if root.d-is-card || root.d-qr != "" || root.d-has-app: HorizontalLayout {
                         alignment: center; spacing: 4px;
-                        if root.d-is-card: Btn { text: root.d-back ? "Vorderseite" : "Rückseite"; icon: Ic.flip; kind: "text"; clicked => { root.d-flip(); } }
-                        if root.d-is-card: Btn { text: "Vollbild"; icon: Ic.zoom-in; kind: "text"; clicked => { root.d-card-tap(); } }
-                        if root.d-qr != "": Btn { text: "QR-Code"; icon: Ic.qr-code; kind: "text"; clicked => { root.qr-show(); } }
-                        if root.d-has-app: Btn { text: "App öffnen"; icon: Ic.link; kind: "text"; clicked => { root.d-app(); } }
+                        if root.d-is-card: Btn { text: root.d-back ? L.t("frontSide") : L.t("backSide"); icon: Ic.flip; kind: "text"; clicked => { root.d-flip(); } }
+                        if root.d-is-card: Btn { text: L.t("readerFullscreen"); icon: Ic.zoom-in; kind: "text"; clicked => { root.d-card-tap(); } }
+                        if root.d-qr != "": Btn { text: L.t("qrCode"); icon: Ic.qr-code; kind: "text"; clicked => { root.qr-show(); } }
+                        if root.d-code: Btn { text: L.t("codePlay"); icon: Ic.qr-code; kind: "tonal"; clicked => { root.code-show(); } }
+                        if root.d-has-app: Btn { text: L.t("openApp"); icon: Ic.link; kind: "text"; clicked => { root.d-app(); } }
                     }
                     // Kompakt: „Bezeichnung: Wert“; Tippen kopiert, Auge deckt auf, Pfeil öffnet.
                     if root.d-lines.length > 0 && root.st-detail-compact: Rectangle {
@@ -941,7 +1014,7 @@ export component AppWindow inherits Window {
                                         horizontal-stretch: 1;
                                         HorizontalLayout {
                                             spacing: 8px;
-                                            Text { text: l.label; width: 124px; font-size: 13px; color: Th.on-surface-variant; vertical-alignment: center; overflow: elide; }
+                                            Text { text: l.label; width: 124px; font-size: 13px; color: Th.on-surface-variant; vertical-alignment: center; wrap: word-wrap; }
                                             VerticalLayout { alignment: center; horizontal-stretch: 1;
                                                 Text { text: l.value; font-size: 14px; color: Th.on-surface; wrap: word-wrap; }
                                                 if l.warn != "": Text { text: l.warn; font-size: 12px; color: Th.error; wrap: word-wrap; }
@@ -949,9 +1022,9 @@ export component AppWindow inherits Window {
                                         }
                                         TouchArea { clicked => { root.d-tap(i); } }
                                     }
-                                    if l.secret: IconBtn { icon: l.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: "Zeigen"; size: 20px; width: 36px; height: 30px; clicked => { root.d-reveal(i); } }
-                                    if l.open: IconBtn { icon: l.kind == "entry" ? Ic.chevron-right : l.kind == "phone" ? Ic.call-outlined : l.kind == "email" ? Ic.mail-outline : Ic.link; tip: "Öffnen"; size: 20px; width: 36px; height: 30px; clicked => { root.d-open(i); } }
-                                    IconBtn { icon: Ic.copy-outlined; tip: "Kopieren"; size: 18px; width: 36px; height: 30px; clicked => { root.d-copy(i); } }
+                                    if l.secret: IconBtn { icon: l.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: L.t("catShow"); size: 20px; width: 36px; height: 30px; clicked => { root.d-reveal(i); } }
+                                    if l.open: IconBtn { icon: l.kind == "entry" ? Ic.chevron-right : l.kind == "phone" ? Ic.call-outlined : l.kind == "email" ? Ic.mail-outline : Ic.link; tip: L.t("openLink"); size: 20px; width: 36px; height: 30px; clicked => { root.d-open(i); } }
+                                    IconBtn { icon: Ic.copy-outlined; tip: L.t("copy"); size: 18px; width: 36px; height: 30px; clicked => { root.d-copy(i); } }
                                 }
                             }
                         }
@@ -973,15 +1046,15 @@ export component AppWindow inherits Window {
                                     }
                                     TouchArea { clicked => { root.d-tap(i); } }
                                 }
-                                if l.secret: IconBtn { icon: l.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: "Zeigen"; size: 22px; width: 44px; height: 44px; clicked => { root.d-reveal(i); } }
-                                if l.open: IconBtn { icon: l.kind == "entry" ? Ic.chevron-right : l.kind == "phone" ? Ic.call-outlined : l.kind == "email" ? Ic.mail-outline : Ic.link; tip: "Öffnen"; size: 22px; width: 44px; height: 44px; clicked => { root.d-open(i); } }
-                                IconBtn { icon: Ic.copy-outlined; tip: "Kopieren"; size: 20px; width: 44px; height: 44px; clicked => { root.d-copy(i); } }
+                                if l.secret: IconBtn { icon: l.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: L.t("catShow"); size: 22px; width: 44px; height: 44px; clicked => { root.d-reveal(i); } }
+                                if l.open: IconBtn { icon: l.kind == "entry" ? Ic.chevron-right : l.kind == "phone" ? Ic.call-outlined : l.kind == "email" ? Ic.mail-outline : Ic.link; tip: L.t("openLink"); size: 22px; width: 44px; height: 44px; clicked => { root.d-open(i); } }
+                                IconBtn { icon: Ic.copy-outlined; tip: L.t("copy"); size: 20px; width: 44px; height: 44px; clicked => { root.d-copy(i); } }
                             }
                             Rectangle { height: 1px; background: Th.outline-variant.with-alpha(0.6); }
                         }
                     }
                     if root.d-can-giro: HorizontalLayout { alignment: start;
-                        Btn { text: "GiroCode-Karte erstellen"; icon: Ic.qr-code; kind: "tonal"; clicked => { root.d-giro(); } }
+                        Btn { text: L.t("giroCreate"); icon: Ic.qr-code; kind: "tonal"; clicked => { root.d-giro(); } }
                     }
                     if root.d-visa-show: VisaListe { rows: root.d-visas; editor: false;
                         open(i) => { root.d-visa("open:" + i); } photo(i) => { root.d-visa("photo:" + i); } add => { root.d-visa("add"); } }
@@ -989,7 +1062,7 @@ export component AppWindow inherits Window {
                         zoom => { root.d-visa("page"); } }
                     // Maschinenlesbare Zone (aus den Feldern berechnet, mit Prüfziffern); Tippen kopiert.
                     if root.d-mrz-show: VerticalLayout { spacing: 4px;
-                        Text { text: "MASCHINENLESBARE ZONE"; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: Th.primary; height: 28px; vertical-alignment: bottom; }
+                        Text { text: L.t("mrzHead").to-uppercase(); font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: Th.primary; height: 28px; vertical-alignment: bottom; }
                         Rectangle {
                             border-radius: 8px; background: Th.container-low; border-width: 1px; border-color: Th.outline-variant;
                             height: (min(440px, root.width - 32px) - 16px) * root.d-mrz-ratio + 16px;
@@ -1000,12 +1073,12 @@ export component AppWindow inherits Window {
                     }
                     // Notizen eigener Block, darunter das Änderungsdatum
                     VerticalLayout { spacing: 4px;
-                        Text { text: "NOTIZEN"; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: Th.primary; height: 28px; vertical-alignment: bottom; }
-                        Text { text: root.d-notes != "" ? root.d-notes : "Keine Notizen"; wrap: word-wrap; font-size: 14px;
+                        Text { text: L.t("notesHead"); font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: Th.primary; height: 28px; vertical-alignment: bottom; }
+                        Text { text: root.d-notes != "" ? root.d-notes : L.t("noNotes"); wrap: word-wrap; font-size: 14px;
                                color: root.d-notes != "" ? Th.on-surface : Th.on-surface-variant; }
                         Text { text: root.d-modified; font-size: 12px; color: Th.on-surface-variant; }
                     }
-                    Text { text: "Zurück verbirgt die Daten"; font-size: 11px; color: Th.on-surface-variant; horizontal-alignment: center; wrap: word-wrap; }
+                    Text { text: L.t("andBackHides"); font-size: 11px; color: Th.on-surface-variant; horizontal-alignment: center; wrap: word-wrap; }
                 }
             }
         }
@@ -1019,10 +1092,10 @@ export component AppWindow inherits Window {
                 background: Th.container-high; border-radius: 8px;
                 drop-shadow-blur: 12px; drop-shadow-color: #00000055;
                 dm := VerticalLayout { padding-top: 6px; padding-bottom: 6px;
-                    MenuRow { icon: Ic.drive-file-move; text: "Verschieben nach …"; clicked => { root.d-menu = false; root.d-move(); } }
-                    MenuRow { icon: Ic.inventory-2-outlined; text: "Ins Archiv verschieben"; clicked => { root.d-menu = false; root.d-archive(); } }
-                    MenuRow { icon: Ic.lock-outline; text: "Sperren"; clicked => { root.d-menu = false; root.lock(); } }
-                    MenuRow { icon: Ic.delete-outline; text: "In den Papierkorb"; ink: Th.error; clicked => { root.d-menu = false; root.d-trash(); } }
+                    MenuRow { icon: Ic.drive-file-move; text: L.t("moveTo"); clicked => { root.d-menu = false; root.d-move(); } }
+                    MenuRow { icon: Ic.inventory-2-outlined; text: L.t("moveToArchive"); clicked => { root.d-menu = false; root.d-archive(); } }
+                    MenuRow { icon: Ic.lock-outline; text: L.t("lockNow"); clicked => { root.d-menu = false; root.lock(); } }
+                    MenuRow { icon: Ic.delete-outline; text: L.t("moveToTrash"); ink: Th.error; clicked => { root.d-menu = false; root.d-trash(); } }
                 }
             }
         }
@@ -1032,9 +1105,9 @@ export component AppWindow inherits Window {
     if screen == "newtype": VerticalLayout {
         padding-top: root.top-inset;
         padding-bottom: root.bottom-inset;
-        Bar { title: "Neuer Eintrag"; back => { root.screen = "list"; } }
+        Bar { title: L.t("newEntry"); back => { root.screen = "list"; } }
         HorizontalLayout { padding-left: 16px; padding-right: 16px; padding-bottom: 6px;
-            Text { text: "Welche Art von Eintrag?"; font-size: 13px; color: Th.on-surface-variant; }
+            Text { text: L.t("andWhichKind"); font-size: 13px; color: Th.on-surface-variant; }
         }
         ListView {
             for t[i] in root.nt-types: Rectangle {
@@ -1055,11 +1128,14 @@ export component AppWindow inherits Window {
         padding-bottom: root.bottom-inset;
         Bar { title: root.ed-heading; icon: Ic.close; back => { root.ed-cancel(); }
             VerticalLayout { alignment: center;
-                Btn { text: "Speichern"; icon: Ic.check; enabled: !root.ed-saving; height: 40px; clicked => { root.ed-save(); } }
+                Btn { text: L.t("save"); icon: Ic.check; enabled: !root.ed-saving; height: 40px; clicked => { root.ed-save(); } }
             }
         }
-        if root.ed-error != "": Text { text: root.ed-error; color: Th.error; wrap: word-wrap; horizontal-alignment: center; }
-        if root.status != "": Text { text: root.status; color: Th.primary; horizontal-alignment: center; wrap: word-wrap; }
+        // Meldungen mit Rand und fester Mindesthöhe je Zeile, sonst schneidet die Liste darunter lange Texte ab
+        if root.ed-error != "": VerticalLayout { padding-left: 16px; padding-right: 16px; padding-bottom: 4px;
+            Text { text: root.ed-error; color: Th.error; wrap: word-wrap; horizontal-alignment: center; vertical-stretch: 0; min-height: self.preferred-height; } }
+        if root.status != "": VerticalLayout { padding-left: 16px; padding-right: 16px; padding-bottom: 4px;
+            Text { text: root.status; color: Th.primary; horizontal-alignment: center; wrap: word-wrap; vertical-stretch: 0; min-height: self.preferred-height; } }
         Flickable {
             VerticalLayout {
                 padding-left: 16px; padding-right: 16px; padding-top: 4px; padding-bottom: 24px;
@@ -1074,27 +1150,31 @@ export component AppWindow inherits Window {
                         TouchArea { clicked => { root.ed-flip(); } }
                     }
                 }
-                if root.ed-show-card: Text { text: "Vorschau · Tippen dreht die Karte"; font-size: 12px; color: Th.on-surface-variant; horizontal-alignment: center; }
+                if root.ed-show-card: Text { text: L.t("andPreviewTapFlips"); font-size: 12px; color: Th.on-surface-variant; horizontal-alignment: center; }
                 // Ausweise und Pässe: MRZ live aus den Feldern, Prüfziffern farbig; MRZ aus einem Foto der Datenseite lesen
                 if root.ed-mrz-show: Rectangle {
                     border-radius: 8px; background: Th.container-low; border-width: 1px; border-color: Th.outline-variant;
                     height: (root.width - 48px) * root.ed-mrz-ratio + 16px;
                     Image { x: 8px; y: 8px; width: parent.width - 16px; height: parent.height - 16px; source: root.ed-mrz; image-fit: contain; }
                 }
-                // Einlesen: MRZ mit der Kamera bzw. aus einem Foto; „Chip lesen“ nur bei Reisepässen und mit NFC
-                if root.ed-is-doc: HorizontalLayout { alignment: start; spacing: 8px;
+                // Einlesen: MRZ mit der Kamera bzw. aus einem Foto; „Chip lesen“ bei Pässen und Ausweisen mit NFC
+                // Untereinander und volle Breite: nebeneinander passte die Beschriftung auf schmalen Handys (Wiko) nicht hinein.
+                if root.ed-is-doc: VerticalLayout { spacing: 8px;
                     Btn { text: root.tx-mrz-camera; icon: Ic.badge-outlined; kind: "tonal"; clicked => { root.ed-mrz-camera(); } }
                     Btn { text: root.tx-mrz-photo; icon: Ic.photo-library-outlined; kind: "outlined"; clicked => { root.ed-mrz-photo(); } }
                 }
-                if root.ed-chip-show: HorizontalLayout { alignment: start;
+                if root.ed-chip-show: VerticalLayout {
                     Btn { text: root.tx-chip; icon: Ic.smartphone; kind: "tonal"; clicked => { root.ed-chip(); } }
+                }
+                if root.ed-code-photo != "": HorizontalLayout { alignment: start;
+                    Btn { text: root.ed-code-photo; icon: Ic.image-outlined; kind: "outlined"; clicked => { root.ed-code-photo-pick(); } }
                 }
                 if root.ed-page-photo != "": HorizontalLayout { alignment: start;
                     Btn { text: root.ed-page-photo; icon: Ic.image-outlined; kind: "outlined"; clicked => { root.ed-page-photo-pick(); } }
                 }
-                Text { text: "Art"; font-size: 12px; color: Th.on-surface-variant; }
+                Text { text: L.t("andEntryKind"); font-size: 12px; color: Th.on-surface-variant; }
                 ComboBox { min-height: 44px; model: root.ed-types; current-index: root.ed-type-index; selected => { root.ed-type-changed(self.current-index); } }
-                Text { text: "Ordner"; font-size: 12px; color: Th.on-surface-variant; }
+                Text { text: L.t("folderField"); font-size: 12px; color: Th.on-surface-variant; }
                 ComboBox { min-height: 44px; model: root.ed-folders; current-index: root.ed-folder-index; selected => { root.ed-folder-changed(self.current-index); } }
                 for f[i] in root.ed-fields: VerticalLayout {
                     spacing: 4px;
@@ -1107,18 +1187,18 @@ export component AppWindow inherits Window {
                         if root.ed-recognized != "": Text { text: root.ed-recognized; font-size: 12px; color: Th.primary; wrap: word-wrap; }
                     }
                     if f.kind == "_design": VerticalLayout { spacing: 8px;
-                        Text { text: "Schrift auf der Karte"; font-size: 12px; color: Th.on-surface-variant; }
+                        Text { text: L.t("andCardText"); font-size: 12px; color: Th.on-surface-variant; }
                         HorizontalLayout { alignment: start;
-                            Seg { items: ["Geprägt", "Gedruckt"]; current: root.ed-style-index; changed(i) => { root.ed-style(i); } }
+                            Seg { items: [L.t("textStyleEmbossed"), L.t("textStylePrinted")]; current: root.ed-style-index; changed(i) => { root.ed-style(i); } }
                         }
                         if root.ed-style-note != "": Text { text: root.ed-style-note; font-size: 12px; color: Th.tertiary; wrap: word-wrap; }
                         TplStrip { items: root.ed-templates; chosen(id) => { root.ed-template(id); } }
                         HorizontalLayout { alignment: start;
-                            Btn { text: root.ed-more ? "Weniger Vorlagen" : "Weitere Vorlagen (alle Banken)"; icon: root.ed-more ? Ic.expand-less : Ic.expand-more; kind: "text"; clicked => { root.ed-toggle-more(); } }
+                            Btn { text: root.ed-more ? L.t("andFewerTemplates") : L.t("andMoreTemplates"); icon: root.ed-more ? Ic.expand-less : Ic.expand-more; kind: "text"; clicked => { root.ed-toggle-more(); } }
                         }
                     }
                     if f.kind == "_add": HorizontalLayout { alignment: start;
-                        Btn { text: "Eigenes Feld hinzufügen"; icon: Ic.add; kind: "outlined"; clicked => { root.ed-add-field(); } }
+                        Btn { text: L.t("addCustomField"); icon: Ic.add; kind: "outlined"; clicked => { root.ed-add-field(); } }
                     }
                     if f.kind != "_title" && f.kind != "_design" && f.kind != "_add": VerticalLayout {
                         spacing: 2px;
@@ -1134,7 +1214,7 @@ export component AppWindow inherits Window {
                                 // Anbieter der Bezahldienste: eigene Auswahl mit Regionen (Knopf daneben bzw. Antippen)
                                 if f.list == 3: Rectangle {
                                     height: 44px; border-radius: 4px; border-width: 1px; border-color: Th.outline;
-                                    Text { x: 14px; text: f.idx > 0 ? f.options[f.idx] : "Anbieter wählen …"; vertical-alignment: center; height: parent.height;
+                                    Text { x: 14px; text: f.idx > 0 ? f.options[f.idx] : L.t("andChooseProvider"); vertical-alignment: center; height: parent.height;
                                            color: f.idx > 0 ? Th.on-surface : Th.on-surface-variant; }
                                     TouchArea { clicked => { root.ed-field-choose(i); } }
                                 }
@@ -1152,18 +1232,18 @@ export component AppWindow inherits Window {
                                     input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false };
                                     text: f.value;
                                     input-type: f.secret && !f.revealed ? InputType.password : (f.kind == "date" || f.kind == "pan") ? InputType.number : InputType.text;
-                                    placeholder-text: f.kind == "expiry" ? "MM/JJ" : f.kind == "date" ? "TT.MM.JJJJ" : "";
+                                    placeholder-text: f.kind == "expiry" ? L.t("expiryFormat") : f.kind == "date" ? L.t("andDateFormat") : "";
                                     edited(t) => { root.ed-field-edited(i, t); }
                                     changed has-focus => { if !self.has-focus { root.ed-field-left(i); } }
                                 }
                             }
                             // Auswahl: Bankliste, Liste mit Freitext, Anbieter
                             if f.list > 0: IconBtn { icon: f.list == 1 ? Ic.account-balance : f.list == 3 ? Ic.apps : Ic.expand-more;
-                                tip: "Auswählen"; size: 22px; width: 44px; height: 44px; clicked => { root.ed-field-choose(i); } }
-                            if f.reset: IconBtn { icon: Ic.refresh; tip: "Zurücksetzen"; size: 22px; width: 44px; height: 44px; clicked => { root.ed-field-reset(i); } }
-                            if f.secret && f.kind == "multiline": IconBtn { icon: f.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: f.revealed ? "Verbergen" : "Anzeigen"; width: 40px; height: 44px; clicked => { root.ed-field-reveal(i); } }
-                            if f.generator: IconBtn { icon: Ic.auto-awesome-outlined; tip: "Passwort erzeugen"; width: 40px; height: 44px; clicked => { root.ed-field-generate(i); } }
-                            if f.custom: IconBtn { icon: Ic.remove-circle-outline; tip: "Feld entfernen"; width: 40px; height: 44px; clicked => { root.ed-field-remove(i); } }
+                                tip: L.t("andChoose"); size: 22px; width: 44px; height: 44px; clicked => { root.ed-field-choose(i); } }
+                            if f.reset: IconBtn { icon: Ic.refresh; tip: L.t("andReset"); size: 22px; width: 44px; height: 44px; clicked => { root.ed-field-reset(i); } }
+                            if f.secret && f.kind == "multiline": IconBtn { icon: f.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: f.revealed ? L.t("hide") : L.t("show"); width: 40px; height: 44px; clicked => { root.ed-field-reveal(i); } }
+                            if f.generator: IconBtn { icon: Ic.auto-awesome-outlined; tip: L.t("generatePassword"); width: 40px; height: 44px; clicked => { root.ed-field-generate(i); } }
+                            if f.custom: IconBtn { icon: Ic.remove-circle-outline; tip: L.t("removeField"); width: 40px; height: 44px; clicked => { root.ed-field-remove(i); } }
                         }
                         if f.choose != "" || f.scan != "": HorizontalLayout { alignment: start; spacing: 4px;
                             if f.scan != "": Btn { text: f.scan; icon: Ic.qr-code; kind: "text"; height: 36px; clicked => { root.ed-field-scan(i); } }
@@ -1232,14 +1312,14 @@ export component AppWindow inherits Window {
     if screen == "trash": VerticalLayout {
         padding-top: root.top-inset;
         padding-bottom: root.bottom-inset;
-        Bar { title: "Papierkorb"; back => { root.screen = "list"; }
+        Bar { title: L.t("trash"); back => { root.screen = "list"; }
             if root.trash-items.length > 0: VerticalLayout { alignment: center;
-                Btn { text: "Leeren"; icon: Ic.delete-forever-outlined; kind: "text"; clicked => { root.trash-empty(); } }
+                Btn { text: L.t("andEmptyTrash"); icon: Ic.delete-forever-outlined; kind: "text"; clicked => { root.trash-empty(); } }
             }
         }
         if root.status != "": Text { text: root.status; color: Th.primary; horizontal-alignment: center; wrap: word-wrap; }
         HorizontalLayout { padding-left: 16px; padding-right: 16px; padding-bottom: 6px;
-            Text { text: root.trash-items.length == 0 ? "Der Papierkorb ist leer." : "Einträge im Papierkorb werden nach 30 Tagen endgültig gelöscht."; font-size: 13px; color: Th.on-surface-variant; wrap: word-wrap; }
+            Text { text: root.trash-items.length == 0 ? L.t("trashEmpty") : L.t("trashHint"); font-size: 13px; color: Th.on-surface-variant; wrap: word-wrap; }
         }
         ListView {
             for t[i] in root.trash-items: VerticalLayout {
@@ -1250,8 +1330,8 @@ export component AppWindow inherits Window {
                         Text { text: t.title; font-size: 16px; font-weight: 600; color: Th.on-surface; overflow: elide; }
                         Text { text: t.sub; font-size: 12px; color: Th.on-surface-variant; overflow: elide; }
                     }
-                    IconBtn { icon: Ic.restore-from-trash-outlined; tip: "Wiederherstellen"; ink: Th.primary; size: 24px; width: 48px; height: 48px; clicked => { root.trash-restore(i); } }
-                    IconBtn { icon: Ic.delete-forever-outlined; tip: "Endgültig löschen"; ink: Th.error; size: 24px; width: 48px; height: 48px; clicked => { root.trash-delete(i); } }
+                    IconBtn { icon: Ic.restore-from-trash-outlined; tip: L.t("restore"); ink: Th.primary; size: 24px; width: 48px; height: 48px; clicked => { root.trash-restore(i); } }
+                    IconBtn { icon: Ic.delete-forever-outlined; tip: L.t("deletePermanently"); ink: Th.error; size: 24px; width: 48px; height: 48px; clicked => { root.trash-delete(i); } }
                 }
                 Rectangle { height: 1px; background: Th.outline-variant; }
             }
@@ -1262,18 +1342,18 @@ export component AppWindow inherits Window {
     if screen == "folder": VerticalLayout {
         padding-top: root.top-inset;
         padding-bottom: root.bottom-inset;
-        Bar { title: root.fe-new ? "Neuer Ordner" : "Ordner bearbeiten"; icon: Ic.close; back => { root.screen = "list"; }
-            VerticalLayout { alignment: center; Btn { text: "Speichern"; icon: Ic.check; height: 40px; clicked => { root.fe-save(); } } }
+        Bar { title: root.fe-new ? L.t("newFolder") : L.t("editFolder"); icon: Ic.close; back => { root.screen = "list"; }
+            VerticalLayout { alignment: center; Btn { text: L.t("save"); icon: Ic.check; height: 40px; clicked => { root.fe-save(); } } }
         }
         Flickable {
             VerticalLayout {
                 padding: 16px; spacing: 10px; alignment: start;
-                Text { text: "Name"; font-size: 12px; color: Th.on-surface-variant; }
-                LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; text <=> root.fe-name; placeholder-text: "z. B. Sparkasse"; }
+                Text { text: L.t("folderName"); font-size: 12px; color: Th.on-surface-variant; }
+                LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; text <=> root.fe-name; placeholder-text: L.t("andFolderNameHint"); }
                 if root.fe-error != "": Text { text: root.fe-error; color: Th.error; wrap: word-wrap; }
-                Text { text: "Liegt in"; font-size: 12px; color: Th.on-surface-variant; }
+                Text { text: L.t("folderParent"); font-size: 12px; color: Th.on-surface-variant; }
                 ComboBox { model: root.fe-parents; current-index: root.fe-parent-index; selected => { root.fe-parent-index = self.current-index; } }
-                Text { text: "Symbol"; font-size: 12px; color: Th.on-surface-variant; }
+                Text { text: L.t("folderIcon"); font-size: 12px; color: Th.on-surface-variant; }
                 HorizontalLayout { spacing: 12px; height: 48px;
                     Rectangle { width: 64px; border-radius: 10px; background: Th.container-high;
                         if root.fe-icon-img.width > 0 && root.fe-icon-tint: Image { source: root.fe-icon-img; colorize: Th.on-surface-variant; width: 54px; height: 32px; image-fit: contain; }
@@ -1283,7 +1363,7 @@ export component AppWindow inherits Window {
                     Text { text: root.fe-icon-text; vertical-alignment: center; color: Th.on-surface; wrap: word-wrap; horizontal-stretch: 1; }
                 }
                 HorizontalLayout { alignment: start;
-                    Btn { text: "Banklogo wählen …"; icon: Ic.account-balance; kind: "outlined"; clicked => { root.fe-bank(); } }
+                    Btn { text: L.t("andChooseBankLogo"); icon: Ic.account-balance; kind: "outlined"; clicked => { root.fe-bank(); } }
                 }
                 // Symbole als Raster (52 px je Feld)
                 grid := Rectangle {
@@ -1302,16 +1382,16 @@ export component AppWindow inherits Window {
                 Rectangle { height: 4px; }
                 HorizontalLayout { spacing: 12px;
                     VerticalLayout { horizontal-stretch: 1; alignment: center;
-                        Text { text: "Archivordner"; color: Th.on-surface; }
-                        Text { text: "Einträge hier melden keinen Ablauf mehr (abgelaufene Karten, alte Hotel-WLANs)."; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                        Text { text: L.t("folderArchive"); color: Th.on-surface; }
+                        Text { text: L.t("andArchiveFolderHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                     }
                     VerticalLayout { alignment: center; Switch { checked <=> root.fe-archive; } }
                 }
                 if !root.fe-new: Rectangle { height: 8px; }
                 if !root.fe-new: HorizontalLayout { alignment: start;
-                    Btn { text: "Ordner auflösen"; icon: Ic.delete-outline; kind: "danger"; clicked => { root.fe-dissolve(); } }
+                    Btn { text: L.t("folderDelete"); icon: Ic.delete-outline; kind: "danger"; clicked => { root.fe-dissolve(); } }
                 }
-                if !root.fe-new: Text { text: "Beim Auflösen rutschen Einträge und Unterordner eine Ebene nach oben; nichts wird gelöscht."; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                if !root.fe-new: Text { text: L.t("andDissolveHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
             }
         }
     }
@@ -1320,18 +1400,18 @@ export component AppWindow inherits Window {
     if screen == "pwchange": VerticalLayout {
         padding-top: root.top-inset;
         padding-bottom: root.bottom-inset;
-        Bar { title: "Hauptpasswort ändern"; back => { root.screen = "settings"; } }
+        Bar { title: L.t("changeMasterPassword"); back => { root.screen = "settings"; } }
         Flickable { VerticalLayout {
             padding: 16px; spacing: 12px; alignment: start;
             Text { text: root.vault-name; color: Th.on-surface-variant; }
-            p1 := LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: "Bisheriges Hauptpasswort"; input-type: password; }
-            p2 := LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: "Neues Hauptpasswort (mindestens 8 Zeichen)"; input-type: password; }
-            p3 := LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: "Neues Hauptpasswort wiederholen"; input-type: password; }
-            Text { text: "Das Hauptpasswort lässt sich nicht wiederherstellen. Andere Geräte behalten ihr eigenes Hauptpasswort. Ein eingerichteter Fingerabdruck wird danach neu eingerichtet."; wrap: word-wrap; font-size: 12px; color: Th.tertiary; }
+            p1 := LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: L.t("currentPassword"); input-type: password; }
+            p2 := LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: L.t("andNewMasterPwMin8"); input-type: password; }
+            p3 := LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: L.t("newPasswordRepeat"); input-type: password; }
+            Text { text: L.t("andPwChangeHint"); wrap: word-wrap; font-size: 12px; color: Th.tertiary; }
             if root.pc-error != "": Text { text: root.pc-error; color: Th.error; wrap: word-wrap; }
             HorizontalLayout { spacing: 8px; alignment: end;
-                Btn { text: "Abbrechen"; kind: "text"; height: 44px; clicked => { root.screen = "settings"; } }
-                Btn { text: root.pc-busy ? "Speichere …" : "Ändern"; icon: Ic.check; height: 44px; enabled: !root.pc-busy; clicked => { root.pc-submit(p1.text, p2.text, p3.text); } }
+                Btn { text: L.t("cancel"); kind: "text"; height: 44px; clicked => { root.screen = "settings"; } }
+                Btn { text: root.pc-busy ? L.t("andSaving") : L.t("andChange"); icon: Ic.check; height: 44px; enabled: !root.pc-busy; clicked => { root.pc-submit(p1.text, p2.text, p3.text); } }
             }
         } }
     }
@@ -1344,77 +1424,84 @@ export component AppWindow inherits Window {
             padding-bottom: root.bottom-inset;
             HorizontalLayout {
                 padding-left: 4px; padding-right: 8px; height: 56px; spacing: 4px;
-                IconBtn { icon: Ic.arrow-back; tip: "Zurück"; size: 24px; width: 48px; height: 48px; clicked => { root.settings-close(); } }
-                Text { text: "Einstellungen"; font-size: 20px; font-weight: 600; color: Th.on-surface; vertical-alignment: center; }
+                IconBtn { icon: Ic.arrow-back; tip: L.t("back"); size: 24px; width: 48px; height: 48px; clicked => { root.settings-close(); } }
+                Text { text: L.t("settings"); font-size: 20px; font-weight: 600; color: Th.on-surface; vertical-alignment: center; }
             }
             Flickable {
                 VerticalLayout {
                     padding-left: 16px; padding-right: 16px; padding-bottom: 16px; spacing: 8px;
-                    if root.vault-open: SectionHeader { text: "Tresor"; }
-                    if root.vault-open: Text { text: "Name des Tresors"; color: Th.on-surface; }
+                    if root.vault-open: SectionHeader { text: L.t("vault"); }
+                    if root.vault-open: Text { text: L.t("vaultName"); color: Th.on-surface; }
                     if root.vault-open: HorizontalLayout { spacing: 8px;
                         LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; text <=> root.st-vault-name; }
-                        Btn { text: "Umbenennen"; kind: "tonal"; clicked => { root.st-rename(root.st-vault-name); } }
+                        Btn { text: L.t("renameField"); kind: "tonal"; clicked => { root.st-rename(root.st-vault-name); } }
                     }
-                    if root.vault-open: HorizontalLayout { alignment: start; Btn { text: "Hauptpasswort ändern"; icon: Ic.password-outlined; kind: "outlined"; clicked => { root.open-pwchange(); } } }
+                    if root.vault-open: HorizontalLayout { alignment: start; Btn { text: L.t("andPlaceAndVaults"); icon: Ic.folder-open; kind: "outlined"; clicked => { root.vlt-show(); } } }
+                    if root.vault-open: HorizontalLayout { alignment: start; Btn { text: L.t("changeMasterPassword"); icon: Ic.password-outlined; kind: "outlined"; clicked => { root.open-pwchange(); } } }
                     if root.vault-open: Rectangle { height: 8px; }
-                    SectionHeader { text: "Darstellung"; }
-                    Text { text: "Hintergrund"; color: Th.on-surface; }
-                    HorizontalLayout { alignment: start; Seg { items: ["Wie das System", "Hell", "Dunkel"]; current: root.st-theme; changed(i) => { root.st-changed("theme", i); } } }
-                    Text { text: "Liste"; color: Th.on-surface; }
-                    HorizontalLayout { alignment: start; Seg { items: ["Mit Kartenbild", "Nur Namen"]; current: root.st-list-icons ? 0 : 1; changed(i) => { root.st-changed("icons", i); } } }
-                    if root.st-list-icons: Text { text: "Größe der Kartenbilder"; color: Th.on-surface; }
-                    if root.st-list-icons: HorizontalLayout { alignment: start; Seg { items: ["Klein", "Groß"]; current: root.st-icons-large ? 1 : 0; changed(i) => { root.st-changed("iconsize", i); } } }
-                    Text { text: "Details"; color: Th.on-surface; }
-                    HorizontalLayout { alignment: start; Seg { items: ["Kompaktes Textfeld", "Tabelle"]; current: root.st-detail-compact ? 0 : 1; changed(i) => { root.st-changed("detail", i); } } }
-                    Text { text: "Schrift auf den Karten"; color: Th.on-surface; }
-                    ComboBox { model: ["Wie bei jeder Karte eingestellt", "Alle geprägt", "Alle gedruckt"]; current-index: root.st-text; selected => { root.st-changed("text", self.current-index); } }
-                    Text { text: "Verdeckte Ziffern in der Liste"; color: Th.on-surface; }
+                    SectionHeader { text: L.t("settingsLanguage"); }
+                    ComboBox { model: root.st-lang-items; current-index: root.st-lang; selected => { root.st-changed("lang", self.current-index); } }
+                    Text { text: L.t("langFilesHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                    HorizontalLayout { alignment: start; Btn { text: L.t("langLoad"); icon: Ic.upload-file; kind: "outlined"; clicked => { root.st-lang-load(); } } }
+                    HorizontalLayout { alignment: start; Btn { text: L.t("langTemplate"); icon: Ic.download; kind: "text"; clicked => { root.st-lang-template(); } } }
+                    Rectangle { height: 8px; }
+                    SectionHeader { text: L.t("settingsAppearance"); }
+                    Text { text: L.t("appearanceTheme"); color: Th.on-surface; }
+                    HorizontalLayout { alignment: start; Seg { items: [L.t("andThemeSystem"), L.t("themeLight"), L.t("themeDark")]; current: root.st-theme; changed(i) => { root.st-changed("theme", i); } } }
+                    Text { text: L.t("appearanceList"); color: Th.on-surface; }
+                    HorizontalLayout { alignment: start; Seg { items: [L.t("andWithCardImage"), L.t("listWithoutIcons")]; current: root.st-list-icons ? 0 : 1; changed(i) => { root.st-changed("icons", i); } } }
+                    if root.st-list-icons: Text { text: L.t("andCardImageSize"); color: Th.on-surface; }
+                    if root.st-list-icons: HorizontalLayout { alignment: start; Seg { items: [L.t("iconsSmall"), L.t("iconsLarge")]; current: root.st-icons-large ? 1 : 0; changed(i) => { root.st-changed("iconsize", i); } } }
+                    Text { text: L.t("appearanceDetails"); color: Th.on-surface; }
+                    HorizontalLayout { alignment: start; Seg { items: [L.t("detailsCompact"), L.t("detailsTable")]; current: root.st-detail-compact ? 0 : 1; changed(i) => { root.st-changed("detail", i); } } }
+                    Text { text: L.t("settingsCardText"); color: Th.on-surface; }
+                    ComboBox { model: [L.t("cardTextPerCard"), L.t("cardTextAllEmbossed"), L.t("cardTextAllPrinted")]; current-index: root.st-text; selected => { root.st-changed("text", self.current-index); } }
+                    Text { text: L.t("andMaskedDigits"); color: Th.on-surface; }
                     HorizontalLayout { alignment: start; Seg { items: ["•••• 5556", "0000 5556"]; current: root.st-mask-zero ? 1 : 0; changed(i) => { root.st-changed("maskzero", i); } } }
                     Rectangle { height: 8px; }
-                    SectionHeader { text: "Ablaufhinweise"; }
-                    Text { text: "Wie lange vor dem Ablauf eine Karte als „läuft bald ab“ gilt (gelbe Marke, Kategorie „Läuft ab“)."; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                    SectionHeader { text: L.t("settingsExpiry"); }
+                    Text { text: L.t("andExpiryHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                     for lab[k] in root.st-warn-labels: HorizontalLayout { spacing: 8px;
                         Text { text: lab; color: Th.on-surface; vertical-alignment: center; width: 40%; wrap: word-wrap; }
                         ComboBox { horizontal-stretch: 1; model: root.st-warn-items; current-index: root.st-warn[k]; selected => { root.st-changed("warn" + k, self.current-index); } }
                     }
                     Rectangle { height: 8px; }
-                    SectionHeader { text: "Benachrichtigen"; }
+                    SectionHeader { text: L.t("notifyHead"); }
                     HorizontalLayout { spacing: 12px;
-                        Text { text: "Archivordner melden nie"; color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
+                        Text { text: L.t("notifyArchive"); color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
                         Switch { checked: root.st-archive-silent; toggled => { root.st-changed("archsilent", self.checked ? 1 : 0); } }
                     }
                     HorizontalLayout { spacing: 12px;
-                        Text { text: "Android-Benachrichtigung, auch wenn der Tresor gesperrt ist"; color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
+                        Text { text: L.t("andNotifyLocked"); color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
                         Switch { checked: root.st-notify-locked; toggled => { root.st-changed("notifylocked", self.checked ? 1 : 0); } }
                     }
-                    Text { text: "Einmal täglich. Dafür liegen nur die Ablaufdaten unverschlüsselt in der App; Karteninhalte nie."; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                    Text { text: L.t("andNotifyLockedHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                     if root.st-notify-locked: HorizontalLayout { spacing: 12px;
-                        Text { text: "Namen der Karten in der Benachrichtigung zeigen"; color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
+                        Text { text: L.t("andNotifyNames"); color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
                         Switch { checked: root.st-notify-names; toggled => { root.st-changed("notifynames", self.checked ? 1 : 0); } }
                     }
-                    if root.st-notify-locked: Text { text: "Aus: „Eine Karte läuft bald ab“ ohne Namen; dann liegt auch kein Name unverschlüsselt auf dem Gerät."; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                    if root.st-notify-locked: Text { text: L.t("andNotifyNamesHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                     Rectangle { height: 8px; }
-                    SectionHeader { text: "Zwischenablage"; }
-                    Text { text: "Kopierte Daten löschen nach"; color: Th.on-surface; }
+                    SectionHeader { text: L.t("andKtClipChannel"); }
+                    Text { text: L.t("andClipDeleteAfter"); color: Th.on-surface; }
                     ComboBox { model: root.st-clip-items; current-index: root.st-clip; selected => { root.st-changed("clip", self.current-index); } }
                     Text {
-                        text: root.st-clip <= 1 ? "Kurz: die Zwischenablage ist schnell wieder leer."
-                            : "Solange die Daten in der Zwischenablage liegen, steht oben eine feste Benachrichtigung mit „Vergessen“.";
+                        text: root.st-clip <= 1 ? L.t("andClipShortHint")
+                            : L.t("andClipLongHint");
                         font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap;
                     }
                     if root.old-android: Text {
-                        text: "Unter Android 9 dürfen auch Apps im Hintergrund die Zwischenablage lesen. Empfehlung: 10–30 s.";
+                        text: L.t("andAndroid9Hint");
                         font-size: 12px; font-weight: 600; color: Th.primary; wrap: word-wrap;
                     }
                     Rectangle { height: 8px; }
-                    SectionHeader { text: "Automatische Sperre"; }
-                    Text { text: "Nach Verlassen der App"; color: Th.on-surface; }
+                    SectionHeader { text: L.t("settingsLock"); }
+                    Text { text: L.t("lockLeaveApp"); color: Th.on-surface; }
                     ComboBox { model: root.st-lock-items; current-index: root.st-lock; selected => { root.st-changed("lock", self.current-index); } }
-                    Text { text: "Beim Ausschalten des Bildschirms"; color: Th.on-surface; }
-                    HorizontalLayout { alignment: start; Seg { items: ["Sperren", "Offen lassen"]; current: root.st-lock-screen-off ? 0 : 1; changed(i) => { root.st-changed("screenoff", i); } } }
+                    Text { text: L.t("lockScreenOff"); color: Th.on-surface; }
+                    HorizontalLayout { alignment: start; Seg { items: [L.t("lockScreenOffYes"), L.t("lockScreenOffNo")]; current: root.st-lock-screen-off ? 0 : 1; changed(i) => { root.st-changed("screenoff", i); } } }
                     Rectangle { height: 8px; }
-                    HorizontalLayout { alignment: start; Btn { text: "Vor- und Nachteile"; icon: Ic.help-outline; kind: "tonal"; clicked => { root.open-help(); } } }
+                    HorizontalLayout { alignment: start; Btn { text: L.t("helpProsCons"); icon: Ic.help-outline; kind: "tonal"; clicked => { root.open-help(); } } }
                 }
             }
         }
@@ -1428,8 +1515,8 @@ export component AppWindow inherits Window {
             padding-bottom: root.bottom-inset;
             HorizontalLayout {
                 padding-left: 4px; padding-right: 8px; height: 56px; spacing: 4px;
-                IconBtn { icon: Ic.arrow-back; tip: "Zurück"; size: 24px; width: 48px; height: 48px; clicked => { root.help-close(); } }
-                Text { text: "Hilfe"; font-size: 20px; font-weight: 600; color: Th.on-surface; vertical-alignment: center; }
+                IconBtn { icon: Ic.arrow-back; tip: L.t("back"); size: 24px; width: 48px; height: 48px; clicked => { root.help-close(); } }
+                Text { text: L.t("help"); font-size: 20px; font-weight: 600; color: Th.on-surface; vertical-alignment: center; }
             }
             Flickable {
                 VerticalLayout {
@@ -1447,13 +1534,28 @@ export component AppWindow inherits Window {
     }
 
     // ---- Vollbild der Karte (quer gedreht) und großer QR-Code ----
-    if zoom-open: Rectangle {
+    if zoom-open: zr := Rectangle {
         background: #000000;
+        // Umdrehen animiert (400 ms) um die lange Kartenachse; ab 90° die andere Seite. Quer gezeigte Karten
+        // liegen gedreht, ihre senkrechte Kartenachse ist dann die waagerechte Bildschirmachse.
+        property <angle> zt: root.zoom-back ? 180deg : 0deg;
+        animate zt { duration: 400ms; easing: ease-in-out; }
+        property <image> bild: zt < 90deg ? root.zoom-img : root.zoom-img-back;
+        property <bool> quer: zt < 90deg ? root.zoom-quer : root.zoom-quer-back;
+        property <float> ar: bild.height == 0 ? 1 : bild.width / bild.height;
+        // Unten Platz für die Hinweiszeile lassen, damit sie nicht über der Karte liegt
+        property <length> frei-h: self.height - root.top-inset - root.bottom-inset - 40px;
+        property <length> bw: min(self.width - 16px, frei-h * ar);
+        property <length> bh: bw / ar;
+        changed width => { root.zoom-resize(); }
         TouchArea { clicked => { root.zoom-flip(); } }
-        Image { width: parent.width; height: parent.height; source: root.zoom-img; image-fit: contain; }
-        IconBtn { x: parent.width - 56px; y: root.top-inset; icon: Ic.close; tip: "Schließen"; ink: #ffffff; size: 26px; width: 48px; height: 48px; clicked => { root.zoom-close(); } }
+        Image { source: zr.bild; image-fit: fill;
+            width: zr.bw * (zr.quer ? 1 : max(0.002, abs(cos(zr.zt))));
+            height: zr.bh * (zr.quer ? max(0.002, abs(cos(zr.zt))) : 1);
+            x: (parent.width - self.width) / 2; y: root.top-inset + 4px + (zr.frei-h - self.height) / 2; }
+        IconBtn { x: parent.width - 56px; y: root.top-inset; icon: Ic.close; tip: L.t("close"); ink: #ffffff; size: 26px; width: 48px; height: 48px; clicked => { root.zoom-close(); } }
         Text { y: parent.height - root.bottom-inset - 28px; width: parent.width; horizontal-alignment: center; font-size: 12px; color: #ffffffaa;
-               text: (root.zoom-back ? "Rückseite" : "Vorderseite") + " · Tippen dreht die Karte · Zurück schließt"; }
+               text: (root.zoom-back ? L.t("backSide") : L.t("frontSide")) + " · " + L.t("andZoomHint"); }
     }
     if qr-open: Rectangle {
         background: #ffffff;
@@ -1464,7 +1566,31 @@ export component AppWindow inherits Window {
             HorizontalLayout { alignment: center;
                 Image { source: root.qr-img; width: min(root.width, root.height) * 0.86; height: self.width; image-fit: contain; image-rendering: pixelated; }
             }
-            Text { text: "Bildschirm auf volle Helligkeit gestellt · Tippen schließt"; color: #555f5f; font-size: 13px; horizontal-alignment: center; wrap: word-wrap; }
+            Text { text: L.t("andQrHint"); color: #555f5f; font-size: 13px; horizontal-alignment: center; wrap: word-wrap; }
+        }
+    }
+
+    // ---- Code abspielen: weißer Grund, Code so groß wie möglich, Module 1 : 1 (Antippen oder Zurück schließt) ----
+    if code-open: cov := Rectangle {
+        background: #ffffff;
+        property <length> cw: min(root.width - 40px, root.height * 0.55 / max(0.05, root.code-ratio));
+        TouchArea { clicked => { root.code-close(); } }
+        VerticalLayout {
+            padding: 20px; padding-top: root.top-inset + 12px; padding-bottom: root.bottom-inset + 12px; spacing: 10px; alignment: center;
+            Text { text: root.code-title; color: #1b1f23; font-size: 24px; font-weight: 800; horizontal-alignment: center; wrap: word-wrap; }
+            if root.code-sub != "": Text { text: root.code-sub; color: #5f6b76; font-size: 14px; horizontal-alignment: center; wrap: word-wrap; }
+            HorizontalLayout { alignment: center;
+                Rectangle { height: 30px; width: bt.preferred-width + 28px; border-radius: 15px; background: #fff3d1;
+                    bt := Text { text: "☀ " + L.t("codeBrightness"); color: #6b4500; font-size: 13px; font-weight: 700; }
+                }
+            }
+            HorizontalLayout { alignment: center; padding-top: 6px; padding-bottom: 6px;
+                Image { source: root.code-img; width: cov.cw; height: cov.cw * root.code-ratio; image-fit: fill; image-rendering: pixelated; }
+            }
+            if root.code-name != "": Text { text: root.code-name; color: #1b1f23; font-size: 20px; font-weight: 800; horizontal-alignment: center; wrap: word-wrap; }
+            if root.code-number != "": Text { text: root.code-number; color: #2f3a44; font-size: 22px; letter-spacing: 2px; horizontal-alignment: center; wrap: word-wrap; }
+            Text { text: L.t("codePlayHint"); color: #5f6b76; font-size: 14px; horizontal-alignment: center; wrap: word-wrap; }
+            Text { text: L.t("codeCloseTap"); color: #8a949c; font-size: 12px; horizontal-alignment: center; }
         }
     }
 
@@ -1476,17 +1602,17 @@ export component AppWindow inherits Window {
             padding: 12px; padding-top: root.top-inset + 4px; padding-bottom: root.bottom-inset + 8px; spacing: 8px;
             HorizontalLayout { spacing: 4px;
                 Text { text: root.photo-title; color: #ffffff; font-size: 17px; font-weight: 600; wrap: word-wrap; vertical-alignment: center; horizontal-stretch: 1; }
-                IconBtn { icon: Ic.close; tip: "Schließen"; ink: #ffffff; size: 26px; width: 48px; height: 48px; clicked => { root.photo-close(); } }
+                IconBtn { icon: Ic.close; tip: L.t("close"); ink: #ffffff; size: 26px; width: 48px; height: 48px; clicked => { root.photo-close(); } }
             }
             Image { vertical-stretch: 1; source: root.photo-img; image-fit: contain; }
-            Text { text: "Antippen oder Zurück schließt"; color: #ffffffaa; font-size: 12px; horizontal-alignment: center; }
+            Text { text: L.t("andPhotoHint"); color: #ffffffaa; font-size: 12px; horizontal-alignment: center; }
         }
     }
 
     // ---- Dialoge über allen Bildschirmen ----
 
     if gen-open: DialogFrame {
-        title: "Passwort erzeugen";
+        title: L.t("generatePassword");
         dialog-width: 420px;
         dismissed => { root.gen-open = false; }
         FocusScope {
@@ -1495,60 +1621,61 @@ export component AppWindow inherits Window {
             VerticalLayout { spacing: 8px;
                 HorizontalLayout { spacing: 4px;
                     Text { text: root.gen-value; font-size: 16px; color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
-                    IconBtn { icon: Ic.refresh; tip: "Neu erzeugen"; width: 44px; height: 44px; clicked => { root.gen-refresh(); } }
+                    IconBtn { icon: Ic.refresh; tip: L.t("generatorRegenerate"); width: 44px; height: 44px; clicked => { root.gen-refresh(); } }
                 }
                 HorizontalLayout { spacing: 4px; height: 6px;
                     for k in 5: Rectangle { border-radius: 3px; background: k <= root.gen-level ? (root.gen-level <= 1 ? Th.error : root.gen-level == 2 ? #c99a00 : Th.primary) : Th.outline-variant; }
                 }
                 Text { text: root.gen-strength; font-size: 12px; color: Th.on-surface-variant; }
-                CheckBox { text: "Wörter statt Zeichen"; checked <=> root.gen-words; toggled => { root.gen-refresh(); } }
+                CheckBox { text: L.t("generatorWords"); checked <=> root.gen-words; toggled => { root.gen-refresh(); } }
                 if !root.gen-words: HorizontalLayout { spacing: 8px;
-                    Text { text: "Länge: " + round(root.gen-length); width: 80px; vertical-alignment: center; color: Th.on-surface; }
+                    Text { text: LF.f("generatorLength", "length", round(root.gen-length), L.lang); width: 100px; vertical-alignment: center; color: Th.on-surface; }
                     Slider { minimum: 8; maximum: 64; value: root.gen-length; changed(v) => { root.gen-length = round(v); root.gen-refresh(); } horizontal-stretch: 1; }
                 }
-                if !root.gen-words: CheckBox { text: "Kleinbuchstaben"; checked <=> root.gen-lower; toggled => { root.gen-refresh(); } }
-                if !root.gen-words: CheckBox { text: "Großbuchstaben"; checked <=> root.gen-upper; toggled => { root.gen-refresh(); } }
-                if !root.gen-words: CheckBox { text: "Ziffern"; checked <=> root.gen-digits; toggled => { root.gen-refresh(); } }
-                if !root.gen-words: CheckBox { text: "Sonderzeichen"; checked <=> root.gen-symbols; toggled => { root.gen-refresh(); } }
-                if !root.gen-words: CheckBox { text: "Verwechselbare Zeichen vermeiden"; checked <=> root.gen-ambiguous; toggled => { root.gen-refresh(); } }
+                if !root.gen-words: CheckBox { text: L.t("generatorLowercase"); checked <=> root.gen-lower; toggled => { root.gen-refresh(); } }
+                if !root.gen-words: CheckBox { text: L.t("generatorUppercase"); checked <=> root.gen-upper; toggled => { root.gen-refresh(); } }
+                if !root.gen-words: CheckBox { text: L.t("generatorDigits"); checked <=> root.gen-digits; toggled => { root.gen-refresh(); } }
+                if !root.gen-words: CheckBox { text: L.t("generatorSymbols"); checked <=> root.gen-symbols; toggled => { root.gen-refresh(); } }
+                if !root.gen-words: CheckBox { text: L.t("generatorAvoidAmbiguous"); checked <=> root.gen-ambiguous; toggled => { root.gen-refresh(); } }
                 if root.gen-words: HorizontalLayout { spacing: 8px;
-                    Text { text: "Wörter: " + round(root.gen-word-count); width: 80px; vertical-alignment: center; color: Th.on-surface; }
+                    Text { text: L.t("generatorWordCount"); width: 100px; vertical-alignment: center; color: Th.on-surface; }
                     Slider { minimum: 3; maximum: 10; value: root.gen-word-count; changed(v) => { if round(v) != root.gen-word-count { root.gen-word-count = round(v); root.gen-refresh(); } } horizontal-stretch: 1; }
+                    Text { text: round(root.gen-word-count); width: 28px; vertical-alignment: center; horizontal-alignment: right; color: Th.on-surface-variant; }
                 }
                 if root.gen-words: HorizontalLayout { spacing: 8px;
-                    Text { text: "Trennzeichen"; width: 110px; vertical-alignment: center; color: Th.on-surface; }
+                    Text { text: L.t("generatorSeparator"); width: 110px; vertical-alignment: center; color: Th.on-surface; }
                     LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; text <=> root.gen-separator; width: 72px; edited => { root.gen-refresh(); } }
                     Rectangle { horizontal-stretch: 1; }
                 }
-                if root.gen-words: CheckBox { text: "Großbuchstaben am Wortanfang"; checked <=> root.gen-capitalize; toggled => { root.gen-refresh(); } }
-                if root.gen-words: CheckBox { text: "Ziffer anhängen"; checked <=> root.gen-digit; toggled => { root.gen-refresh(); } }
+                if root.gen-words: CheckBox { text: L.t("generatorCapitalize"); checked <=> root.gen-capitalize; toggled => { root.gen-refresh(); } }
+                if root.gen-words: CheckBox { text: L.t("generatorAddDigit"); checked <=> root.gen-digit; toggled => { root.gen-refresh(); } }
                 HorizontalLayout { spacing: 8px; alignment: end;
-                    Btn { text: "Abbrechen"; kind: "text"; clicked => { root.gen-open = false; } }
-                    Btn { text: "Übernehmen"; icon: Ic.check; clicked => { root.gen-apply(); } }
+                    Btn { text: L.t("cancel"); kind: "text"; clicked => { root.gen-open = false; } }
+                    Btn { text: L.t("apply"); icon: Ic.check; clicked => { root.gen-apply(); } }
                 }
             }
         }
     }
 
     if af-open: DialogFrame {
-        title: "Eigenes Feld hinzufügen";
+        title: L.t("addCustomField");
         dismissed => { root.af-open = false; }
         FocusScope {
             init => { self.focus(); }
             key-pressed(e) => { if e.text == Key.Back || e.text == Key.Escape { root.af-open = false; return accept; } reject }
             VerticalLayout { spacing: 8px;
-                Text { text: "Feldname"; font-size: 12px; color: Th.on-surface-variant; }
+                Text { text: L.t("fieldName"); font-size: 12px; color: Th.on-surface-variant; }
                 LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; text <=> root.af-name; }
-                Text { text: "Feldart"; font-size: 12px; color: Th.on-surface-variant; }
+                Text { text: L.t("andFieldKind"); font-size: 12px; color: Th.on-surface-variant; }
                 ComboBox { model: root.af-kinds; current-index: root.af-kind; selected => { root.af-kind = self.current-index; } }
-                if root.af-kind >= root.af-select-from: Text { text: "Einträge der Liste (durch Komma getrennt, in dieser Reihenfolge)"; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                if root.af-kind >= root.af-select-from: Text { text: L.t("optionsLabel"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                 if root.af-kind >= root.af-select-from: LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false };
-                    text <=> root.af-options; placeholder-text: "z. B. Gold, Silber, Bronze"; }
-                CheckBox { text: "Geheim (verdeckt anzeigen)"; checked <=> root.af-protected; }
+                    text <=> root.af-options; placeholder-text: L.t("optionsHint"); }
+                CheckBox { text: L.t("andSecretField"); checked <=> root.af-protected; }
                 if root.af-error != "": Text { text: root.af-error; color: Th.error; wrap: word-wrap; }
                 HorizontalLayout { spacing: 8px; alignment: end;
-                    Btn { text: "Abbrechen"; kind: "text"; clicked => { root.af-open = false; } }
-                    Btn { text: "Hinzufügen"; icon: Ic.check; clicked => { root.af-ok(); } }
+                    Btn { text: L.t("cancel"); kind: "text"; clicked => { root.af-open = false; } }
+                    Btn { text: L.t("add"); icon: Ic.check; clicked => { root.af-ok(); } }
                 }
             }
         }
@@ -1563,7 +1690,7 @@ export component AppWindow inherits Window {
             VerticalLayout { spacing: 8px;
                 if root.pick-filterable: LineEdit {
                     input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false };
-                    placeholder-text: "Suchen"; text <=> root.pick-filter; edited(t) => { root.pick-filter-changed(t); } }
+                    placeholder-text: L.t("andSearch"); text <=> root.pick-filter; edited(t) => { root.pick-filter-changed(t); } }
                 ListView {
                     height: min(root.height - 300px, max(48px, root.pick-items.length * 52px));
                     for p[i] in root.pick-items: Rectangle {
@@ -1581,7 +1708,71 @@ export component AppWindow inherits Window {
                     }
                 }
                 HorizontalLayout { alignment: end;
-                    Btn { text: "Abbrechen"; kind: "text"; clicked => { root.pick-open = false; } }
+                    Btn { text: L.t("cancel"); kind: "text"; clicked => { root.pick-open = false; } }
+                }
+            }
+        }
+    }
+
+    // Kopplung über allen Bildschirmen: „Mit Gerät koppeln“ (Synchronisation) und „Von anderem Gerät übernehmen“ (Startseite).
+    if pair-mode != "": Rectangle {
+        background: Th.surface;
+        TouchArea { }
+        VerticalLayout {
+            padding: 20px;
+            padding-top: root.top-inset + 16px;
+            padding-bottom: root.bottom-inset + 8px;
+            spacing: 12px;
+            alignment: start;
+            Text { text: root.pair-mode == "host" ? L.t("syncAddDevice") : L.t("syncJoin"); font-size: 22px; font-weight: 700; color: Th.on-surface; }
+            if root.pair-mode == "host": VerticalLayout { spacing: 12px;
+                Text { text: L.t("andPairHostHint"); wrap: word-wrap; color: Th.on-surface-variant; }
+                HorizontalLayout { alignment: center;
+                    Rectangle { width: 248px; height: 248px; background: #ffffff; border-radius: 8px;
+                        Image { source: root.pair-qr; width: 232px; height: 232px; image-rendering: pixelated; }
+                    }
+                }
+                Text { text: root.pair-code; font-size: 34px; font-weight: 700; letter-spacing: 3px; color: Th.on-surface; horizontal-alignment: center; }
+                Text { text: root.pair-addrs; font-size: 12px; color: Th.on-surface-variant; horizontal-alignment: center; wrap: word-wrap; }
+            }
+            if root.pair-mode == "join": VerticalLayout { spacing: 10px;
+                Text { text: L.t("andPairJoinHint"); wrap: word-wrap; color: Th.on-surface-variant; }
+                Btn { text: L.t("andScanQr"); icon: Ic.qr-code; height: 48px; enabled: !root.pair-busy; clicked => { root.pair-scan(); } }
+                Text { text: root.pair-found.length == 0 ? L.t("syncRunning") : L.t("syncFound"); font-size: 12px; color: Th.on-surface-variant; }
+                for f[i] in root.pair-found: Rectangle {
+                    height: 48px; border-radius: 10px;
+                    background: i == root.pair-found-index ? Th.primary-container : Th.container-low;
+                    HorizontalLayout { padding-left: 12px; spacing: 10px;
+                        Icon { icon: i == root.pair-found-index ? Ic.check : Ic.computer; width: 22px; }
+                        Text { text: f; vertical-alignment: center; color: Th.on-surface; overflow: elide; }
+                    }
+                    TouchArea { clicked => { root.pair-found-index = i; } }
+                }
+                LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: L.t("andPairCode"); input-type: number; text <=> root.pair-code-input; }
+                LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: L.t("andPairAddress"); text <=> root.pair-addr-input; }
+            }
+            Text { text: root.pair-status; color: Th.primary; wrap: word-wrap; horizontal-alignment: center; }
+            HorizontalLayout { spacing: 8px; alignment: end;
+                Btn { text: L.t("cancel"); kind: "text"; height: 44px; clicked => { root.pair-cancel(); } }
+                if root.pair-mode == "join": Btn { text: root.pair-busy ? L.t("syncPairing") : L.t("syncPair"); icon: Ic.check; height: 44px; enabled: !root.pair-busy; clicked => { root.pair-start(root.pair-code-input, root.pair-addr-input, root.pair-found-index); } }
+            }
+        }
+    }
+
+    // Nur über die Knöpfe bzw. Zurück (= Ablehnen) schließen, nicht durch Tippen daneben.
+    if chipreq-open: DialogFrame {
+        title: root.chipreq-title;
+        FocusScope {
+            init => { self.focus(); }
+            key-pressed(e) => { if e.text == Key.Back || e.text == Key.Escape { root.chipreq-result(false); return accept; } reject }
+            VerticalLayout { spacing: 16px;
+                HorizontalLayout { spacing: 12px;
+                    Icon { icon: Ic.smartphone; font-size: 26px; color: Th.primary; }
+                    Text { text: root.chipreq-text; wrap: word-wrap; color: Th.on-surface-variant; horizontal-stretch: 1; }
+                }
+                HorizontalLayout { spacing: 8px; alignment: end;
+                    Btn { text: root.chipreq-tx-decline; kind: "text"; clicked => { root.chipreq-result(false); } }
+                    Btn { text: root.chipreq-tx-accept; icon: Ic.check; clicked => { root.chipreq-result(true); } }
                 }
             }
         }
@@ -1596,7 +1787,7 @@ export component AppWindow inherits Window {
             VerticalLayout { spacing: 16px;
                 Text { text: root.confirm-text; wrap: word-wrap; color: Th.on-surface-variant; }
                 HorizontalLayout { spacing: 8px; alignment: end;
-                    Btn { text: "Abbrechen"; kind: "text"; clicked => { root.confirm-result(false); } }
+                    Btn { text: L.t("cancel"); kind: "text"; clicked => { root.confirm-result(false); } }
                     Btn { text: root.confirm-label; kind: root.confirm-danger ? "danger" : "filled"; clicked => { root.confirm-result(true); } }
                 }
             }

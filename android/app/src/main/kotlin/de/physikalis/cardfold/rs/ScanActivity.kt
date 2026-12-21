@@ -33,10 +33,13 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Modus (Intent-Extra „mode“):
  *  - „pair“ (Standard): QR-Code der Kopplung (cardfold-pair:…), Antwort über nativeScanResult;
  *  - „qr“: beliebiger QR-Code (WLAN-Teilen-QR, Empfangs-QR), optional nur mit Präfix „extra“ (z. B. „WIFI:“);
+ *  - „code“: QR- oder Strichcode einer Kunden- bzw. Mitgliedskarte (EAN, UPC, Code 128, Code 39); Antwort
+ *    „Art\nInhalt“, erkannt im Rust-Kern (rxing), EAN/UPC nur mit stimmender Prüfziffer;
  *  - „mrz“: maschinenlesbare Zone; jedes Bild (Y-Ebene) geht an den Rust-Kern, der erst antwortet, wenn
  *    mehrere Bilder übereinstimmen und alle Prüfziffern stimmen;
- *  - „chip“: Reisepass per NFC (IsoDep); „extra“ = „Nummer|JJMMTT|JJMMTT“. Kotlin reicht nur die APDUs durch,
- *    BAC und Secure Messaging rechnet der Rust-Kern (src/pass_chip.rs).
+ *  - „chip“: Pass bzw. Ausweis per NFC (IsoDep); „extra“ = „Nummer|JJMMTT|JJMMTT“ oder „CAN|123456“ (auch für
+ *    Anfragen eines gekoppelten PCs). Kotlin reicht nur die APDUs durch, PACE/BAC und Secure Messaging rechnet
+ *    der Rust-Kern (src/pass_chip.rs).
  * Hinweistexte kommen übersetzt aus dem Rust-Kern („hint“, „hint2“, „err“).
  */
 class ScanActivity : Activity(), NfcAdapter.ReaderCallback {
@@ -63,7 +66,7 @@ class ScanActivity : Activity(), NfcAdapter.ReaderCallback {
         errText = intent.getStringExtra("err") ?: ""
         val root = FrameLayout(this)
         hint = TextView(this).apply {
-            text = intent.getStringExtra("hint") ?: "QR-Code vom anderen Gerät in den Rahmen halten"
+            text = intent.getStringExtra("hint") ?: T.t(this@ScanActivity, "andKtScanPairHint")
             setTextColor(Color.WHITE); setBackgroundColor(0x99000000.toInt()); textSize = 16f
             setPadding(32, 24, 32, 24); gravity = Gravity.CENTER
         }
@@ -75,7 +78,7 @@ class ScanActivity : Activity(), NfcAdapter.ReaderCallback {
             root.addView(hint, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
             setContentView(root)
             nfc = NfcAdapter.getDefaultAdapter(this)
-            if (nfc == null) finishWith(null, errText.ifEmpty { "NFC fehlt" })
+            if (nfc == null) finishWith(null, errText.ifEmpty { T.t(this, "andKtNfcMissing") })
             return
         }
         preview = TextureView(this)
@@ -129,7 +132,7 @@ class ScanActivity : Activity(), NfcAdapter.ReaderCallback {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) waitForSurface()
-        else finishWith(null, errText.ifEmpty { "Ohne Kamera bitte den Code eintippen." })
+        else finishWith(null, errText.ifEmpty { T.t(this, "andKtCameraDeniedCode") })
     }
 
     private fun waitForSurface() {
@@ -146,6 +149,7 @@ class ScanActivity : Activity(), NfcAdapter.ReaderCallback {
     private fun decode(bytes: ByteArray, w: Int, h: Int, stride: Int): String? = when (mode) {
         "mrz" -> Native.readMrz(bytes, w, h, stride)
         "qr" -> Native.decodeQr(bytes, w, h, stride)?.takeIf { extra.isEmpty() || it.startsWith(extra, ignoreCase = true) }
+        "code" -> Native.decodeCode(bytes, w, h, stride)
         else -> Native.decodeQr(bytes, w, h, stride)?.takeIf { it.startsWith("cardfold-pair:") }
     }
 
@@ -153,7 +157,7 @@ class ScanActivity : Activity(), NfcAdapter.ReaderCallback {
     private fun open() {
         val cm = getSystemService(CameraManager::class.java)
         val id = cm.cameraIdList.firstOrNull { cm.getCameraCharacteristics(it).get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_BACK }
-            ?: cm.cameraIdList.firstOrNull() ?: return finishWith(null, errText.ifEmpty { "Keine Kamera gefunden" })
+            ?: cm.cameraIdList.firstOrNull() ?: return finishWith(null, errText.ifEmpty { T.t(this, "andKtNoCamera") })
         val (w, h) = 1280 to 720
         reader = ImageReader.newInstance(w, h, ImageFormat.YUV_420_888, 2).apply {
             setOnImageAvailableListener({ r ->
@@ -184,11 +188,11 @@ class ScanActivity : Activity(), NfcAdapter.ReaderCallback {
                         }.build()
                         s.setRepeatingRequest(req, null, handler)
                     }
-                    override fun onConfigureFailed(s: CameraCaptureSession) { finishWith(null, errText.ifEmpty { "Kamera ließ sich nicht starten" }) }
+                    override fun onConfigureFailed(s: CameraCaptureSession) { finishWith(null, errText.ifEmpty { T.t(this@ScanActivity, "andKtCameraStartFailed") }) }
                 }, handler)
             }
             override fun onDisconnected(c: CameraDevice) { c.close() }
-            override fun onError(c: CameraDevice, e: Int) { c.close(); runOnUiThread { finishWith(null, errText.ifEmpty { "Kamerafehler $e" }) } }
+            override fun onError(c: CameraDevice, e: Int) { c.close(); runOnUiThread { finishWith(null, errText.ifEmpty { T.t(this@ScanActivity, "andKtCameraError", "code" to e) }) } }
         }, handler)
     }
 

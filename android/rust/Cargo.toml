@@ -27,6 +27,9 @@ socket2 = "0.5"
 if-addrs = "0.13"
 qrcode = { version = "0.14", default-features = false }
 rqrr = "0.9"
+# Kunden- und Mitgliedskarten: Strichcodes (EAN, UPC, Code 128, Code 39) aus Kamera bzw. Bild lesen (Apache-2.0);
+# ohne Zeichensatztabellen (deren Lizenzen sind nicht MIT/Apache), QR-Codes liest weiter rqrr
+rxing = { version = "0.9", default-features = false, features = ["decoders", "oned", "no_character_set_support"] }
 # Bankdaten-Liste (gemeinsam mit der PC-Fassung, src/bankdaten.rs)
 minisign-verify = "0.3.2"
 # QR-Code bzw. MRZ aus einem gewählten Bild lesen (Bildschirmfoto, Foto der Datenseite)
@@ -34,6 +37,11 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg"]
 # Pass-Chip per NFC (src/pass_chip.rs): BAC und Secure Messaging nach ICAO 9303, reines Rust
 des = "0.8"
 sha1 = "0.10"
+# PACE (ECDH Generic Mapping, AES-Secure-Messaging, CMAC)
+aes = "0.8"
+num-bigint = "0.4"
+sha2 = "0.10"
+hayro-jpeg2000 = { version = "0.6", default-features = false, features = ["std", "simd"] }
 
 # Nur auf dem Handy: Android-Anbindung. Auf dem PC baut die Bibliothek ohne sie, damit der
 # Oberflächentest (src/oberflaeche_test.rs) die Handy-Oberfläche im Speicher bedienen kann.

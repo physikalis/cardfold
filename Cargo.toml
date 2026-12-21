@@ -22,6 +22,9 @@ socket2 = "0.5"
 if-addrs = "0.13"
 qrcode = { version = "0.14", default-features = false }
 rqrr = "0.9"
+# Kunden- und Mitgliedskarten: Strichcodes (EAN, UPC, Code 128, Code 39) aus Kamera bzw. Bild lesen (Apache-2.0);
+# ohne Zeichensatztabellen (deren Lizenzen sind nicht MIT/Apache), QR-Codes liest weiter rqrr
+rxing = { version = "0.9", default-features = false, features = ["decoders", "oned", "no_character_set_support"] }
 chacha20poly1305 = "0.10"
 sha2 = "0.10"
 crypto_box = "0.9"
@@ -33,6 +36,9 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg"]
 # Pass-Chip (src/pass_chip.rs): BAC und Secure Messaging nach ICAO 9303 (3DES, Retail-MAC, SHA-1), reines Rust
 des = "0.8"
 sha1 = "0.10"
+# PACE (ECDH Generic Mapping, AES-Secure-Messaging, CMAC): AES und große Ganzzahlen für die Kurvenrechnung
+aes = "0.8"
+num-bigint = "0.4"
 
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.62", features = ["Foundation", "Security_Credentials", "Security_Cryptography", "Storage_Streams", "ApplicationModel_DataTransfer", "Win32_UI_Shell", "Win32_Foundation"] }

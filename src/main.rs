@@ -8,6 +8,8 @@ mod bankdaten_ui;
 mod vorbelegung;
 #[cfg(test)]
 mod oberflaeche_test;
+#[cfg(test)]
+mod i18n_pruefung;
 mod card;
 mod datenort;
 mod design;
@@ -16,6 +18,7 @@ mod mrz_lesen;
 #[allow(dead_code)]
 mod pass_chip;
 mod mrz_ui;
+mod chip_handy_ui;
 mod share;
 mod doks;
 #[allow(dead_code)] // MRZ-Erkennung für den Ausweis-Scan; die Oberfläche baut der Hauptchat
@@ -52,8 +55,11 @@ mod vault;
 mod verweise;
 mod passphrase;
 mod wlan;
+mod vielflieger;
 mod baum_ui;
 mod strichcode;
+mod codekarte;
+mod code_lesen;
 mod qr_ui;
 mod vorlagen;
 mod generator_ui;
@@ -156,6 +162,22 @@ fn ss(s: impl AsRef<str>) -> SharedString { s.as_ref().into() }
 fn model<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> { ModelRc::new(VecModel::from(v)) }
 fn smodel(v: Vec<String>) -> ModelRc<SharedString> { model(v.into_iter().map(SharedString::from).collect()) }
 fn col(c: u32) -> Color { Color::from_argb_encoded(c) }
+/// Bricht einen Text an Wortgrenzen in Zeilen von höchstens `max` Zeichen um (Folgezeilen ohne Aufzählungspunkt eingerückt).
+fn umbrechen(text: &str, max: usize) -> Vec<String> {
+    let mut out: Vec<String> = vec![];
+    let mut zeile = String::new();
+    for wort in text.split_whitespace() {
+        if !zeile.is_empty() && zeile.chars().count() + 1 + wort.chars().count() > max {
+            out.push(std::mem::take(&mut zeile));
+            if text.starts_with("• ") { zeile.push_str("   "); }
+        }
+        if !zeile.is_empty() && !zeile.ends_with("   ") { zeile.push(' '); }
+        zeile.push_str(wort);
+    }
+    if !zeile.trim().is_empty() { out.push(zeile); }
+    out
+}
+
 fn argb(c: Color) -> u32 { c.as_argb_encoded() }
 
 fn type_icon(name: &str) -> &'static str {
@@ -358,6 +380,8 @@ struct Ed {
     /// Aus einem QR-Code übernommene Felder (Marke „aus QR“).
     from_mrz: HashSet<String>,
     from_qr: HashSet<String>,
+    /// Über das gekoppelte Handy aus dem Ausweis-Chip übernommene Felder (Marke „Chip“).
+    from_chip: HashSet<String>,
 }
 
 struct De { design: CardDesign, shape: usize, preview_w: f32, face: Face, background: Option<String>, logos: Logos,
@@ -463,6 +487,7 @@ impl App {
         if let Some(c) = t.custom_name.as_deref().filter(|c| !c.trim().is_empty()) { return c.to_string(); }
         t.id.clone()
     }
+    fn country_name(&self, code: &str) -> String { country_code_key(code).map_or_else(|| code.to_string(), |k| self.t(&k)) }
     fn section_name(&self, t: &CardType) -> String { let k = format!("section_{}", t.id); if i18n::has(&k) { self.t(&k) } else { self.type_name(t) } }
     fn network_label(&self, id: &str) -> String { self.t_or(&format!("network_{id}"), id) }
     fn option_label(&self, f: &FieldDef, v: &str) -> String {
@@ -471,12 +496,19 @@ impl App {
             "Card Kind" => self.t_or(&format!("cardKind_{v}"), v),
             "Document Type" => self.t_or(&format!("docType_{v}"), v),
             "Account Type" => self.t_or(&format!("accountType_{v}"), v),
-            "WiFi Security" => if v == "none" { self.t("wifiSecurity_none") } else { v.to_uppercase() },
+            "WiFi Security" => if v == "none" { self.t("wifiSecurity_none") } else { doks::wifi_security_label(v) },
+            "EAP Method" => v.to_uppercase(),
+            "Phase 2" => if v == "none" { self.t("wifiPhase2_none") } else { doks::wifi_phase2_label(v) },
             "Barcode Format" => match v {
-                "none" => self.t("barcode_none"), "code128" => "Code 128".into(), "ean13" => "EAN-13".into(), "qr" => "QR".into(),
-                "pdf417" => "PDF417".into(), "aztec" => "Aztec".into(), "datamatrix" => "Data Matrix".into(), _ => v.into(),
+                "none" => self.t("barcode_none"),
+                _ => { let n = strichcode::format_name(v); if n.is_empty() { v.into() } else { n.into() } }
             },
+            "Code Design" => self.t_or(&format!("codeDesign_{v}"), v),
+            "Brand Color" => self.t_or(&format!("brandColor_{v}"), v),
             "Provider" => doks::provider(v).map(|p| p.1.to_string()).unwrap_or_else(|| self.t_or(&format!("provider_{v}"), v)),
+            "Program" => vielflieger::programm(v).map(|p| p.name.clone()).unwrap_or_else(|| if v == "other" { self.t("program_other") } else { v.to_string() }),
+            "Card Design" => self.t_or(&format!("cardDesign_{v}"), v),
+            "Seat Preference" => self.t_or(&format!("seat_{v}"), v),
             "Sex" => self.t_or(&format!("sex_{v}"), v),
             "Entries" => self.t_or(&format!("entries_{v}"), v),
             "Billing Cycle" => self.t_or(&format!("billing_{v}"), v),
@@ -536,8 +568,9 @@ impl App {
         Face { issuer: plain("Issuer"), product: plain("Product"), number: on_card("Card Number"), holder: on_card("Cardholder"),
                expiry: on_card("Expiry"), valid_from: on_card("Valid From"), cvv: on_card("CVV"), network: plain("Network"), masked,
                iban: on_card("IBAN"), phone: plain("Service Phone"),
+               sperre: plain("Block Hotline Domestic"), sperre_ausland: plain("Block Hotline International"), web: plain("URL"),
                barcode: plain("Barcode Value").map(|v| (e.get("Barcode Format").unwrap_or("code128").to_string(), v))
-                   .filter(|(f, _)| matches!(f.as_str(), "code128" | "ean13")) }
+                   .filter(|(f, _)| strichcode::FORMATE_1D.contains(&f.as_str())) }
     }
 
     fn background_of(&self, vi: usize, uuid: &str, d: &CardDesign, pending: &[(String, Vec<u8>)]) -> Option<String> {
@@ -602,9 +635,17 @@ impl App {
             let h = (px / 1.5858).round();
             return card::rasterize(&svg, px.round() as u32, h as u32).map(slint::Image::from_rgba8_premultiplied);
         }
+        if codekarte::ist_codekarte(&t.id) {
+            let daten = codekarte::daten(e, t, &look(), photo(), &labels);
+            let svg = doks::special_svg(&doks::Special::Code { daten }, &v, &labels, back, masked);
+            let h = (px / 1.5858).round();
+            let w = if codekarte::hochkant(e, t) { (h / 1.5858).round() } else { px.round() };
+            return card::rasterize(&svg, w as u32, h as u32).map(slint::Image::from_rgba8_premultiplied);
+        }
         let special = match t.id.as_str() {
             "wifi" => doks::Special::Wifi { look: look() },
             "payment_service" => doks::Special::Payment { look: look() },
+            "frequent_flyer" => doks::Special::Flyer { flyer: self.flyer_of(e) },
             "general_card" => {
                 let (off, cols) = types::general_layout(e.get(types::F_LAYOUT));
                 let rows = all_fields(e, t).into_iter()
@@ -932,7 +973,7 @@ impl App {
             else if t.id == "passport" || (t.id == "identity_card" && doc == Some("passport")) { 1 }
             else if t.id == "identity_card" || t.id == "visa" { 2 }
             else if t.id == "subscription" { 4 }
-            else if matches!(t.id.as_str(), "payment_service" | "membership" | "insurance_card") { 5 }
+            else if matches!(t.id.as_str(), "payment_service" | "membership" | "customer_card" | "insurance_card" | "frequent_flyer") { 5 }
             else if t.id == "software_license" { 6 } else { 3 }
     }
 
@@ -1103,6 +1144,30 @@ impl App {
         Some((vi, self.vaults[vi].entry(u)?.clone()))
     }
 
+    /// Auswahllisten des Vielfliegerkontos: Programme (nach Name), Stufen des gewählten Programms.
+    fn ff_options(&self, key: &str) -> Option<Vec<String>> {
+        vielflieger::optionen(key, self.ed.as_ref().and_then(|ed| ed.work.get("Program")))
+    }
+
+    /// Logo-Datei unter einem der Namen (erste vorhandene).
+    fn logo_file(&self, names: &[String]) -> Option<String> {
+        let dir = self.logo_dir.as_ref()?;
+        names.iter().map(|n| dir.join(format!("{n}.svg"))).find(|p| p.exists()).map(|p| p.to_string_lossy().replace('\\', "/"))
+    }
+
+    /// Daten für die Vielfliegerkarte (gemeinsam mit Android in vielflieger.rs).
+    fn flyer_of(&self, e: &Entry) -> doks::Flyer {
+        let get = |k: &str| e.get(k).map(String::from);
+        let name = if e.title.trim().is_empty() { self.t("type_frequentFlyer") } else { e.title.clone() };
+        vielflieger::karte(&get, &name, &|n: &[String]| self.logo_file(n))
+    }
+
+    /// Zeilen „Vorteile“ in der Detailansicht eines Vielfliegerkontos.
+    fn ff_rows(&self, e: &Entry) -> Vec<(String, String)> {
+        let get = |k: &str| e.get(k).map(String::from);
+        vielflieger::vorteil_zeilen(&get, &|k: &str, a: &[(&str, &str)]| self.tf(k, a))
+    }
+
     fn refresh_detail(&mut self) {
         let w = self.w();
         let Some((vi, roh)) = self.selected_entry() else { w.set_has_detail(false); w.set_detail_page(false); return };
@@ -1136,10 +1201,15 @@ impl App {
                 let display = if secret && !revealed { "••••••••".to_string() } else {
                     match f.kind.as_str() {
                         "pan" => card::format_pan(raw),
-                        "select" => self.option_label(f, raw),
+                        "select" | "select_free" => self.option_label(f, raw),
                         "boolean" => if raw == "true" { self.t("yes") } else { self.t("no") },
                         // Ältere Einträge: Datum einheitlich TT.MM.JJJJ zeigen (gespeichert bleibt, was da steht).
                         "date" => normalize_date(raw, &f.key).unwrap_or_else(|| raw.to_string()),
+                        // Lange Maschinendaten (z. B. Inhalt des Flying-Blue-QR-Codes) einzeilig und gekürzt; kopiert wird alles.
+                        _ if f.key == "Barcode Value" && raw.chars().count() > 60 => {
+                            let k: String = raw.split_whitespace().collect::<Vec<_>>().join(" ");
+                            if k.chars().count() > 60 { format!("{} …", k.chars().take(60).collect::<String>().trim_end()) } else { k }
+                        }
                         _ => raw.to_string(),
                     }
                 };
@@ -1203,6 +1273,22 @@ impl App {
                 copy.push((l, v));
             }
         }
+        // Vielfliegerkonto: Vorteile der Stufe, bei Partnern, Allianz, nächste Stufe (aus den eingebauten Programmdaten).
+        if t.id == "frequent_flyer" {
+            // Jede Listenzeile (Vorteil) als eigene Detailzeile: mehrzeilige Werte würden sonst unten abgeschnitten.
+            let mut n = 0;
+            for (label, value) in self.ff_rows(&e) {
+                // Lange Fließtexte (Gültigkeit, Verfall, Fluggesellschaften) vorher umbrechen: umbrochener Text lässt die Zeile nicht wachsen.
+                let zeilen: Vec<String> = value.split('\n').filter(|z| !z.trim().is_empty()).flat_map(|z| umbrechen(z, 88)).collect();
+                for (j, zeile) in zeilen.iter().map(String::as_str).enumerate() {
+                    let header = if n == 0 { self.t("ffBenefitsHead").to_uppercase() } else { String::new() };
+                    let l = if j == 0 { label.clone() } else { String::new() };
+                    rows.push(DField { header: ss(header), key: ss(format!("ff:{n}")), label: ss(&l), value: ss(zeile), secret: false, revealed: false, kind: ss("text"), warn: ss("") });
+                    copy.push((label.clone(), zeile.trim_start_matches("• ").to_string()));
+                    n += 1;
+                }
+            }
+        }
         // Kopierknöpfe unter der Karte zuerst, dann die Tabelle (Indizes laufen über beide), zuletzt die Notizen.
         let n_card = on_card.len() as i32;
         copy.push((self.t("field_notes"), notes.clone()));
@@ -1239,6 +1325,7 @@ impl App {
         w.set_d_favorite(e.favorite);
         w.set_d_can_autotype(cfg!(windows) && e.get("Password").is_some());
         w.set_d_has_qr(self.qr_of(&e, &t).is_some());
+        w.set_d_is_code(self.code_zeigbar(&e, &t).is_some());
         w.set_d_has_app(t.id == "payment_service" && self.app_url(&e).is_some());
         w.set_d_back_hint(ss(if self.st.discreet_secs == 0 || self.st.discreet_secs == NEVER { self.t("backHintEscOnly") }
             else { self.tf("backHint", &[("time", &self.duration_label(self.st.discreet_secs))]) }));
@@ -1252,8 +1339,8 @@ impl App {
         w.set_d_show_card(t.show_as_card);
         if t.show_as_card {
             let d = self.design_for(&e, &t);
-            w.set_d_portrait(d.orientation == Orientation::Portrait && !sonderkarte(&t.id));
-            w.set_d_portrait_back(d.side_orientation(true) == Orientation::Portrait && !sonderkarte(&t.id));
+            w.set_d_portrait(hochkant_bild(&e, &t, &d, false));
+            w.set_d_portrait_back(hochkant_bild(&e, &t, &d, true));
             // Beide Seiten bereitstellen; die Oberfläche dreht animiert zwischen ihnen.
             let front = self.card_image(vi, &e, false, true, CARD_DETAIL_W);
             let back = self.card_image(vi, &e, true, true, CARD_DETAIL_W);
@@ -1721,7 +1808,7 @@ impl App {
         let custom = parse_extra_fields(work.values.get(EXTRA_FIELDS_KEY).map(String::as_str));
         let bm = self.bm_neu(&work, &self.vaults[vi].type_of(&work.type_id), is_new);
         let ed = Ed { vi, is_new, title: work.title.clone(), work, custom, pending: vec![], bank: None, bank_manual: false, bm, dirty: false,
-                      back: false, more: false, revealed: HashSet::new(), rows: vec![], preview_w: 388.0, tpl: vec![], from_qr: HashSet::new(), from_mrz: HashSet::new() };
+                      back: false, more: false, revealed: HashSet::new(), rows: vec![], preview_w: 388.0, tpl: vec![], from_qr: HashSet::new(), from_mrz: HashSet::new(), from_chip: HashSet::new() };
         self.ed = Some(ed);
         self.ed_folders_init();
         let w = self.w();
@@ -1772,9 +1859,14 @@ impl App {
         // Reisepass: das frühere Textfeld „Eingetragene Visa“ nur noch, wenn darin etwas steht (sonst Visa-Tabelle)
         let visas_leer = self.ed.as_ref().unwrap().work.get("Visas").is_none_or(|v| v.trim().is_empty());
         let passt = |f: &FieldDef| passt(f) && !(f.key == "Visas" && visas_leer);
+        // WLAN: Benutzername, EAP-Verfahren usw. nur bei Firmennetzen (oder wenn schon etwas darin steht)
+        let wl_firma = doks::wifi_enterprise(self.ed.as_ref().unwrap().work.get("WiFi Security").unwrap_or(""));
+        let wl_gefuellt = |k: &str| self.ed.as_ref().unwrap().work.get(k).is_some_and(|v| !v.trim().is_empty());
+        let passt = |f: &FieldDef| passt(f) && (t.id != "wifi" || !doks::WIFI_EAP_FIELDS.contains(&f.key.as_str()) || wl_firma || wl_gefuellt(&f.key));
         rows.extend(Self::ed_rows_of_type(&t, &passt));
         for r in rows.iter_mut() {
             if let EdRow::Field(f, _) = r { if t.id == "payment_service" && f.key == "Provider" { f.options = self.provider_order(&f.options); } }
+            if let EdRow::Field(f, _) = r { if t.id == "frequent_flyer" { if let Some(o) = self.ff_options(&f.key) { f.options = o; } } }
         }
         // Kategorien (Tags) vor den Notizen, sonst am Ende
         let notes_at = rows.iter().position(|r| matches!(r, EdRow::Field(f, _) if f.key == "Notes")).unwrap_or(rows.len());
@@ -1823,7 +1915,7 @@ impl App {
                         ef.kindtext = ss(self.kind_label(&f.kind, &f.key));
                     }
                     let gefuellt = ed.work.get(&f.key).is_some_and(|v| !v.is_empty());
-                    let marke = if ed.from_mrz.contains(&f.key) && gefuellt { "badgeFromMrz" } else if ed.from_qr.contains(&f.key) && gefuellt { "badgeFromQr" } else { ed.bm.marke(&ed.work, &f.key) };
+                    let marke = if ed.from_chip.contains(&f.key) && gefuellt { "badgeFromChip" } else if ed.from_mrz.contains(&f.key) && gefuellt { "badgeFromMrz" } else if ed.from_qr.contains(&f.key) && gefuellt { if crate::codekarte::ist_codekarte(&t.id) { "badgeFromCode" } else { "badgeFromQr" } } else { ed.bm.marke(&ed.work, &f.key) };
                     if !marke.is_empty() { ef.badge = ss(self.t(marke)); }
                     ef.reset = ed.bm.herkunft.zurueck(&ed.work, &f.key).is_some();
                     ef.key = ss(&f.key);
@@ -1880,9 +1972,19 @@ impl App {
                     if t.id == "payment_service" && f.key == "Provider" { ef.list = 2; }
                     // Ausweise: „Land/Vorlage“ aus den Ländern mit eigener Vorlage, freie Eingabe bleibt möglich
                     if doks::is_special(&t.id) && f.key == "Issuing State" { ef.list = 2; ef.label = ss(self.t("countryTemplate")); }
-                    if (t.id == "wifi" && f.key == "SSID") || (t.id == "payment_service" && f.key == "Receive QR") {
+                    if (t.id == "wifi" && f.key == "SSID") || (t.id == "payment_service" && f.key == "Receive QR") || (t.id == "frequent_flyer" && f.key == "Barcode Value") {
                         ef.choose = ss(self.t("qrFromImage"));
                     }
+                    // Kunden- und Mitgliedskarten: Code aus einem Bild lesen, EAN-/UPC-Prüfziffer prüfen
+                    if codekarte::ist_codekarte(&t.id) && f.key == "Barcode Value" {
+                        ef.choose = ss(self.t("codeFromImage"));
+                        let fmt = ed.work.get("Barcode Format").unwrap_or("qr");
+                        if !v.trim().is_empty() && fmt != "none" && !codekarte::abspielbar(fmt, &v) {
+                            ef.error = ss(if !strichcode::pruefziffer_ok(fmt, &v) { self.t("codeCheckDigit") }
+                                else { self.tf("codeNotEncodable", &[("format", strichcode::format_name(fmt))]) });
+                        }
+                    }
+                    if codekarte::ist_codekarte(&t.id) && f.key == "Brand Color" { ef.hint = ss(self.t("brandColorHint")); }
                 }
             }
             ef.header = ss(header);
@@ -1955,8 +2057,10 @@ impl App {
         w.set_ed_show_card(t.show_as_card);
         w.set_ed_is_general(t.id == "general_card");
         w.set_ed_gen_cols(gen_cols as i32);
-        if t.id == "general_card" { self.ed_gen_state(); }
+        w.set_ed_is_code(codekarte::ist_codekarte(&t.id));
+        if t.id == "general_card" || codekarte::ist_codekarte(&t.id) { self.ed_gen_state(); }
         w.set_ed_is_doc(matches!(t.id.as_str(), "identity_card" | "passport" | "visa"));
+        w.set_ed_chip_phone_ok(self.ed_chip_handy_moeglich());
         w.set_ed_can_save_type(t.id == "general_card" || !self.ed.as_ref().unwrap().custom.is_empty());
         w.set_ed_title_hint(ss(self.auto_title()));
         w.set_ed_type_line(ss(format!("{} · {}", self.type_name(&t), self.vaults[self.ed.as_ref().unwrap().vi].v.name())));
@@ -2001,7 +2105,7 @@ impl App {
         let px = (ed.preview_w * self.scale()).round() as f64;
         if let Some(img) = self.special_image(ed.vi, &ed.work, &self.ed_type(), ed.back, false, px.max(64.0), &ed.pending) {
             let w = self.w();
-            w.set_ed_portrait(false);
+            w.set_ed_portrait(codekarte::hochkant(&ed.work, &self.ed_type()));
             w.set_ed_preview(img);
             return;
         }
@@ -2045,7 +2149,7 @@ impl App {
         let face = { let mut f = self.ed_face(true); if f.number.is_none() { f.number = Some("4111111111111111".into()); f.masked = true; } f };
         let bank = ed.bank.as_deref().and_then(|b| self.tpl.bank(b));
         let mut list: Vec<(CardDesign, String, String, Face)> = vec![];
-        let head = match bank { Some(b) => format!("Vorschläge für {}", b.name), None => "Vorschläge".into() };
+        let head = match bank { Some(b) => self.tf("andSuggestionsFor", &[("name", &b.name)]), None => self.t("design_suggestions") };
         if let Some(b) = bank {
             for (i, p) in b.products.iter().enumerate() {
                 let f = Face { issuer: Some(b.name.clone()), product: Some(p.product.clone()), network: p.network.clone().or(face.network.clone()), ..face.clone() };
@@ -2056,14 +2160,14 @@ impl App {
         }
         if ed.more {
             if bank.is_some() {
-                for (i, d) in self.tpl.base.iter().enumerate() { list.push((d.clone(), d.name.clone(), if i == 0 { "Grundmuster".into() } else { String::new() }, face.clone())); }
+                for (i, d) in self.tpl.base.iter().enumerate() { list.push((d.clone(), d.name.clone(), if i == 0 { self.t("design_basePatterns") } else { String::new() }, face.clone())); }
             }
             let mut banks: Vec<&templates::BankProfile> = self.tpl.banks.iter().filter(|b| Some(b.id.as_str()) != ed.bank.as_deref() && !b.products.is_empty()).collect();
             banks.sort_by(|a, b| a.country.cmp(&b.country).then(a.name.to_lowercase().cmp(&b.name.to_lowercase())));
             for b in banks {
                 for (i, p) in b.products.iter().enumerate() {
                     let f = Face { issuer: Some(b.name.clone()), product: Some(p.product.clone()), network: p.network.clone().or(face.network.clone()), ..face.clone() };
-                    list.push((p.design.clone(), p.product.clone(), if i == 0 { format!("{} · {}", country_name(&b.country), b.name) } else { String::new() }, f));
+                    list.push((p.design.clone(), p.product.clone(), if i == 0 { format!("{} · {}", self.country_name(&b.country), b.name) } else { String::new() }, f));
                 }
             }
         }
@@ -2508,6 +2612,10 @@ impl App {
         let auto = self.auto_title();
         let w = self.w();
         let ed = self.ed.as_mut().unwrap();
+        // Vielfliegerkonto: Anmeldeseite des Programms als Webadresse, solange keine eingetragen ist
+        if t.id == "frequent_flyer" && ed.work.get("URL").is_none() {
+            if let Some(u) = ed.work.get("Program").and_then(crate::vielflieger::login_url) { ed.work.set("URL", &u); }
+        }
         for f in t.fields.iter().chain(ed.custom.iter()) {
             if f.kind == "expiry" {
                 if let Some(v) = ed.work.get(&f.key).map(String::from) {
@@ -2716,7 +2824,7 @@ impl App {
 
     fn de_export(&mut self) {
         let Some(de) = self.de.as_ref() else { return };
-        let name = format!("{}.svg", if de.design.name.is_empty() { "Karte" } else { &de.design.name });
+        let name = format!("{}.svg", if de.design.name.is_empty() { self.t("group_card") } else { de.design.name.clone() });
         let Some(p) = rfd::FileDialog::new().set_file_name(&name).add_filter("SVG", &["svg"]).save_file() else { return };
         let svg = card::design_to_svg(&de.design, &Face { masked: true, ..de.face.clone() }, false, self.style(), &de.logos, de.background.as_deref());
         if let Err(e) = std::fs::write(&p, svg) { self.snack(self.tf("saveFailed", &[("error", &e.to_string())]), None); }
@@ -2848,12 +2956,12 @@ impl App {
     /// (PayPal, Wise, Revolut), dann die Region, dann der Rest, „Eigener Anbieter“ zuletzt.
     fn provider_order(&self, opts: &[String]) -> Vec<String> {
         let land = self.land().unwrap_or_default().to_uppercase();
-        let sprache = i18n::LANGS.get(self.lang).copied().unwrap_or("de");
+        let sprache = i18n::code(self.lang);
         let land_eigen: &[&str] = match land.as_str() {
             "PE" => &["yape", "plin", "bim", "tunki"], "BR" => &["pix", "mercadopago"], "CO" => &["nequi", "daviplata"], "MX" => &["codi", "mercadopago"],
             "AR" | "CL" | "UY" => &["mercadopago"], "ES" => &["bizum"], "PT" => &["mbway"], "CH" => &["twint"], "SE" => &["swish"],
             "NO" | "DK" | "FI" => &["vipps"], "DE" | "FR" | "BE" | "NL" | "LU" | "AT" => &["wero"], "US" => &["zelle", "venmo", "cashapp"],
-            "IN" => &["upi"], "CN" => &["alipay", "wechatpay"], _ => if sprache == "es" { &["bizum", "mercadopago"] } else { &[] },
+            "IN" => &["upi"], "CN" => &["alipay", "wechatpay"], _ => if sprache == "es" || sprache.starts_with("es-") || sprache.starts_with("es_") { &["bizum", "mercadopago"] } else { &[] },
         };
         let allgemein = ["paypal", "wise", "revolut"];
         let region: &[&str] = match land.as_str() {
@@ -3100,9 +3208,9 @@ impl App {
     fn refresh_settings(&mut self) {
         let w = self.w();
         // Menü: „Wie das System“, dann jede Sprache in ihrem eigenen Namen.
-        let lang = self.st.locale.as_deref().and_then(|l| i18n::LANGS.iter().position(|c| l.starts_with(c))).map_or(0, |i| i + 1);
+        let lang = self.st.locale.as_deref().and_then(i18n::index).map_or(0, |i| i + 1);
         let mut items = vec![self.t("languageSystem")];
-        items.extend(i18n::LANG_NAMES.iter().map(|s| s.to_string()));
+        items.extend(i18n::namen());
         w.set_st_lang_items(smodel(items));
         w.set_st_lang(lang as i32);
         w.set_st_text(match self.st.global_embossed { None => 0, Some(true) => 1, Some(false) => 2 });
@@ -3139,9 +3247,8 @@ impl App {
         let i = i.max(0) as usize;
         match what {
             "lang" => {
-                self.st.locale = i.checked_sub(1).and_then(|k| i18n::LANGS.get(k)).map(|s| s.to_string());
-                self.lang = self.st.lang_index();
-                self.w().global::<L>().set_lang(self.lang as i32);
+                self.st.locale = i.checked_sub(1).filter(|k| *k < i18n::anzahl()).map(i18n::code);
+                self.sprache_setzen(self.st.lang_index());
             }
             "text" => { self.st.global_embossed = [None, Some(true), Some(false)][i.min(2)]; self.cache.clear(); }
             "idle" => self.st.idle_secs = IDLE_SECS[i.min(IDLE_SECS.len() - 1)],
@@ -3166,6 +3273,46 @@ impl App {
         }
         self.st.save();
         if what == "lang" || what == "text" || what == "iconsize" || what == "maskzero" || what == "archsilent" || what.starts_with("warn") { self.refresh_all(); } else { self.refresh_settings(); }
+    }
+
+    /// Sprache umschalten: Rust-Texte, Kleingedrucktes der Karten und Slint (über -1, damit Slint auch nach
+    /// dem Nachladen von Texten derselben Sprache neu auswertet).
+    fn sprache_setzen(&mut self, lang: usize) {
+        self.lang = lang;
+        i18n::SPRACHE.store(lang, std::sync::atomic::Ordering::Relaxed);
+        let w = self.w();
+        let l = w.global::<L>();
+        l.set_lang(-1);
+        l.set_lang(lang as i32);
+    }
+
+    /// „Sprachdatei laden …“: ARB-Datei prüfen, in den Datenordner (`sprachen`) übernehmen und auf die Sprache umschalten.
+    fn st_lang_load(&mut self) {
+        let Some(p) = rfd::FileDialog::new().set_title(self.t("langLoad")).add_filter(self.t("langFileFilter"), &["arb", "json"]).pick_file() else { return };
+        let text = match std::fs::metadata(&p) {
+            Ok(m) if m.len() as usize > i18n::MAX_BYTES => Err(i18n::Fehler::neu("langErrTooLarge", format!("{} KB", i18n::MAX_BYTES / 1024))),
+            _ => std::fs::read_to_string(&p).map_err(|e| i18n::Fehler::neu("langErrRead", e.to_string())),
+        };
+        match text.and_then(|t| i18n::laden_und_merken(&t, &settings::config_dir().join(i18n::ORDNER))) {
+            Ok((i, n)) => {
+                self.st.locale = Some(i18n::code(i));
+                self.st.save();
+                self.sprache_setzen(i);
+                self.refresh_all();
+                let name = i18n::namen().get(i).cloned().unwrap_or_default();
+                self.snack(self.tf("langLoaded", &[("name", &name), ("count", &n.to_string())]), None);
+            }
+            Err(e) => self.snack(e.text(self.lang), None),
+        }
+    }
+
+    /// „Vorlage zum Übersetzen speichern …“: alle Schlüssel mit englischem und deutschem Text als ARB.
+    fn st_lang_template(&mut self) {
+        let Some(p) = rfd::FileDialog::new().set_title(self.t("langTemplate")).set_file_name("cardfold-vorlage.arb").add_filter(self.t("langFileFilter"), &["arb"]).save_file() else { return };
+        match std::fs::write(&p, i18n::vorlage()) {
+            Ok(()) => self.snack(self.tf("langTemplateSaved", &[("path", &p.display().to_string())]), None),
+            Err(e) => self.snack(self.tf("saveFailed", &[("error", &e.to_string())]), None),
+        }
     }
 
     fn st_choose_backup(&mut self) {
@@ -3294,11 +3441,13 @@ fn parse_key(k: &str) -> (usize, String) {
     (a.parse().unwrap_or(0), b.to_string())
 }
 
-fn country_name(code: &str) -> String {
+/// Land einer Bank für Überschriften (eingebaute Länder übersetzt, sonst das Kürzel).
+fn country_code_key(code: &str) -> Option<String> {
     match code.to_uppercase().as_str() {
-        "DE" => "Deutschland", "AT" => "Österreich", "CH" => "Schweiz", "PE" => "Peru", "ES" => "Spanien", "FR" => "Frankreich", "IT" => "Italien",
-        "NL" => "Niederlande", "PL" => "Polen", "PT" => "Portugal", "GB" | "UK" => "Vereinigtes Königreich", "US" => "USA", "" => "Ohne Land", c => return c.to_string(),
-    }.into()
+        "" => Some("design_unknownCountry".into()),
+        "UK" => Some("design_country_GB".into()),
+        c => { let k = format!("design_country_{c}"); i18n::has(&k).then_some(k) }
+    }
 }
 
 /// Felder des Typs, eigene Zusatzfelder und übrige Werte ohne Definition.
@@ -3315,6 +3464,12 @@ fn all_fields(e: &Entry, t: &CardType) -> Vec<FieldDef> {
 /// Zeichnet Cardfold diesen Typ selbst (Ausweise, WLAN, Allzweck, Bezahldienste, Konto-Karte mit GiroCode)
 /// statt als Bankkarte mit Design?
 pub(crate) fn sonderkarte(type_id: &str) -> bool { doks::is_special(type_id) || type_id == "bank_account" }
+
+/// Kartenbild hochkant? Sonderkarten sind quer, außer der App-Code-Karte; sonst entscheidet das Design.
+pub(crate) fn hochkant_bild(e: &Entry, t: &CardType, d: &CardDesign, back: bool) -> bool {
+    if codekarte::ist_codekarte(&t.id) { return codekarte::hochkant(e, t); }
+    !sonderkarte(&t.id) && d.side_orientation(back) == Orientation::Portrait
+}
 
 fn forget_once() {
     #[cfg(windows)]
@@ -3360,10 +3515,25 @@ fn window_visible(x: i64, y: i64, w: i64, h: i64) -> bool {
     { let _ = (x, y, w, h); true }
 }
 
+/// Panik (auch in Hintergrundfäden) mit Ort und Zeit in „absturz.txt“ festhalten; Werte aus dem Tresor stehen nicht darin.
+fn absturz_protokoll(dir: PathBuf) {
+    let vorher = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        let ort = info.location().map(|l| format!("{}:{}", l.file(), l.line())).unwrap_or_default();
+        let text = info.payload().downcast_ref::<&str>().map(|s| s.to_string()).or_else(|| info.payload().downcast_ref::<String>().cloned()).unwrap_or_default();
+        let faden = std::thread::current().name().unwrap_or("?").to_string();
+        let zeile = format!("{} Version {} · Faden {faden} · {ort} · {text}\n", chrono::Local::now().format("%d.%m.%Y %H:%M:%S"), env!("CARGO_PKG_VERSION"));
+        let _ = std::fs::create_dir_all(&dir);
+        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(dir.join("absturz.txt")) { use std::io::Write; let _ = f.write_all(zeile.as_bytes()); }
+        vorher(info);
+    }));
+}
+
 fn main() {
     // Aufruf durch die Deinstallation: Spuren entfernen, kein Fenster.
     #[cfg(windows)]
     if std::env::args_os().nth(1).is_some_and(|a| a == "--aufraeumen") { aufraeumen::run(); return; }
+    absturz_protokoll(settings::config_dir());
     let t0 = Instant::now();
     // Reste eines früheren Notfallblatts (z. B. nach Absturz) aus dem Temp-Ordner entfernen.
     if let Ok(rd) = std::fs::read_dir(std::env::temp_dir()) {
@@ -3372,11 +3542,16 @@ fn main() {
             if n.starts_with("Cardfold Notfallblatt ") && n.ends_with(".html") { let _ = import::wipe_file(&e.path()); }
         }
     }
+    // Nachgeladene Sprachen vor der Sprachwahl laden (ungültige Dateien werden übergangen).
+    for (datei, r) in i18n::ordner_laden(&settings::config_dir().join(i18n::ORDNER)) {
+        if let Err(e) = r { eprintln!("Sprachdatei {datei} übergangen: {}", e.text(0)); }
+    }
     let st = Settings::load();
     *vault::secondary_backup_dir().lock().unwrap() = st.second_backup.clone();
     let w = AppWindow::new().expect("Fenster");
     w.set_build_info(build_info().into());
     let lang = st.lang_index();
+    i18n::SPRACHE.store(lang, std::sync::atomic::Ordering::Relaxed);
     w.global::<L>().on_tr(|k, l| ss(i18n::tr(&k, l.max(0) as usize)));
     w.global::<L>().set_lang(lang as i32);
     w.set_version(ss(env!("CARGO_PKG_VERSION")));
@@ -3391,7 +3566,7 @@ fn main() {
     let (daten, daten_bisher) = bankdaten_ui::starten();
     let app = App {
         daten, daten_bisher, wahl: None, laedt: false,
-        w: w.as_weak(), st, lang, tpl: Templates::load(), logo_dir: logo_dir(), vaults: vec![], target: Target::Settings, nav_acts: vec![], nav_sub_acts: vec![], query: String::new(),
+        w: w.as_weak(), st, lang, tpl: Templates::load(), logo_dir: logo_dir().inspect(|d| { let _ = doks::LOGO_DIR.set(d.clone()); }), vaults: vec![], target: Target::Settings, nav_acts: vec![], nav_sub_acts: vec![], query: String::new(),
         items: vec![], selected: None, back: false, detail_back: false, revealed: HashSet::new(), detail_copy: vec![], tile_w: 312.0, cache: HashMap::new(),
         tiles, rows, unlock_path: None, hello_available: false, nv_folder: None, ed: None, de: None, color_target: String::new(), te: None, types_vault: 0, confirm: None,
         input: None, list: None, fo: None, ed_folder_ids: vec![], gen_target: None, pw_vault: 0, snack_act: None, snack_timer: Timer::default(), clip_timer: Timer::default(), clip_value: None, clip_once: false, hidden_since: None, opened_at: Instant::now(),
@@ -3444,6 +3619,8 @@ fn main() {
     on!(on_d_close, | | |a: &mut App| a.d_close());
     on!(on_d_zoom, | | |a: &mut App| a.zoom_open());
     on!(on_ed_mrz_foto, | | |a: &mut App| a.ed_mrz_foto());
+    on!(on_ed_chip_phone, | | |a: &mut App| a.ed_chip_handy());
+    on!(on_chip_wait_cancel, | | |a: &mut App| a.chip_handy_abbrechen());
     on!(on_ed_oncard, |i, on| |a: &mut App| a.ed_oncard(i as usize, on));
     on!(on_ed_gen, |act, v| |a: &mut App| a.ed_gen(&act, v));
     on!(on_ed_doc_photo, |k| |a: &mut App| a.ed_doc_photo(&k));
@@ -3563,6 +3740,8 @@ fn main() {
     on!(on_te_close, | | |a: &mut App| { a.te = None; a.w().set_te_open(false); });
     on!(on_st_changed, |k, i| |a: &mut App| a.st_changed(&k, i));
     on!(on_st_choose_backup, | | |a: &mut App| a.st_choose_backup());
+    on!(on_st_lang_load, | | |a: &mut App| a.st_lang_load());
+    on!(on_st_lang_template, | | |a: &mut App| a.st_lang_template());
     on!(on_st_remove_backup, | | |a: &mut App| a.st_remove_backup());
     on!(on_st_change_password, |i| |a: &mut App| a.open_pw(i.max(0) as usize, "change"));
     on!(on_st_emergency, |i| |a: &mut App| a.st_emergency(i.max(0) as usize));
@@ -3578,6 +3757,8 @@ fn main() {
     on!(on_st_export_firefox, |i| |a: &mut App| a.fx_export(i.max(0) as usize));
     on!(on_im_choose, | | |a: &mut App| a.im_choose());
     on!(on_im_choice, |i, c| |a: &mut App| a.im_choice(i, c));
+    on!(on_im_wl_toggle, |i, on| |a: &mut App| a.im_wl_toggle(i, on));
+    on!(on_im_wl_all, |on| |a: &mut App| a.im_wl_all(on));
     on!(on_im_run, | | |a: &mut App| a.im_run());
     on!(on_im_cancel, | | |a: &mut App| a.im_cancel());
     on!(on_unlock_choose_keyfile, | | |a: &mut App| a.unlock_choose_keyfile());

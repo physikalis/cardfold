@@ -22,8 +22,8 @@ pub const EXPIRING: &str = "_expiring";
 const KEY_CATS: &str = "cardfold.categories";
 const KEY_ARCHIVE: &str = "cardfold.archiveFolders";
 
-fn tr(k: &str) -> String { i18n::tr(k, 0) }
-fn trf(k: &str, a: &[(&str, &str)]) -> String { i18n::trf(k, 0, a) }
+fn tr(k: &str) -> String { i18n::tr(k, crate::sprache::aktuell()) }
+fn trf(k: &str, a: &[(&str, &str)]) -> String { i18n::trf(k, crate::sprache::aktuell(), a) }
 
 pub fn today() -> chrono::NaiveDate { chrono::Local::now().date_naive() }
 
@@ -69,7 +69,7 @@ pub fn warn_kind(t: &CardType, doc: Option<&str>) -> usize {
         else if t.id == "passport" || (t.id == "identity_card" && doc == Some("passport")) { 1 }
         else if t.id == "identity_card" || t.id == "visa" { 2 }
         else if t.id == "subscription" { 4 }
-        else if matches!(t.id.as_str(), "payment_service" | "membership" | "insurance_card") { 5 }
+        else if matches!(t.id.as_str(), "payment_service" | "membership" | "customer_card" | "insurance_card" | "frequent_flyer") { 5 }
         else if t.id == "software_license" { 6 } else { 3 }
 }
 
@@ -208,6 +208,7 @@ pub fn default_cats() -> Vec<Cat> {
         c("_ids", "badge_outlined", "ids", ""),
         c("_logins", "key", "type:login", ""),
         c("_wifi", "wifi", "type:wifi", ""),
+        c("_flyer", "flight", "type:frequent_flyer", ""),
         c(EXPIRING, "schedule", "expiring", ""),
     ]
 }
@@ -225,7 +226,7 @@ pub fn cat_name(c: &Cat) -> String {
     if !c.name.trim().is_empty() { return c.name.clone(); }
     tr(match c.id.as_str() {
         ALL => "sectionAll", FAVS => "sectionFavorites", CARDS => "catBank", "_pay" => "catPay", "_ids" => "catIds",
-        "_logins" => "catLogins", "_wifi" => "catWifi", EXPIRING => "sectionExpiring", _ => "untitled",
+        "_logins" => "catLogins", "_wifi" => "catWifi", "_flyer" => "catFlyer", EXPIRING => "sectionExpiring", _ => "untitled",
     })
 }
 

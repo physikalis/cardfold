@@ -4,6 +4,9 @@
 #[path = "../../../src/design.rs"] #[allow(dead_code)] mod design;
 #[path = "../../../src/card.rs"] #[allow(dead_code)] mod card;
 #[path = "../../../src/strichcode.rs"] #[allow(dead_code)] mod strichcode;
+// Kunden- und Mitgliedskarten mit QR- bzw. Strichcode (Zeichnen) und Code-Erkennung (rxing), wie am PC
+#[path = "../../../src/codekarte.rs"] #[allow(dead_code)] mod codekarte;
+#[path = "../../../src/code_lesen.rs"] #[allow(dead_code)] mod code_lesen;
 #[path = "../../../src/templates.rs"] #[allow(dead_code)] mod templates;
 #[path = "../../../src/types.rs"] #[allow(dead_code)] mod types;
 #[path = "../../../src/vault.rs"] #[allow(dead_code)] mod vault;
@@ -14,6 +17,7 @@
 #[path = "../../../src/icons.rs"] #[allow(dead_code)] mod icons;
 // Sonderkarten (Ausweise, Pass, WLAN, Bezahldienst, Allzweckkarte), Strichcodes, Bankdaten, MRZ – wie am PC.
 #[path = "../../../src/doks.rs"] #[allow(dead_code)] mod doks;
+#[path = "../../../src/vielflieger.rs"] #[allow(dead_code)] mod vielflieger;
 #[path = "../../../src/vorlagen.rs"] #[allow(dead_code)] mod vorlagen;
 #[path = "../../../src/bankdaten.rs"] #[allow(dead_code)] mod bankdaten;
 #[path = "../../../src/vorbelegung.rs"] #[allow(dead_code)] mod vorbelegung;
@@ -31,8 +35,14 @@ mod pwgen;
 mod edit;
 mod autofill;
 mod einlesen;
+mod chip_handy;
+mod codezeigen;
 // Konto-Karte mit GiroCode, Visa-Tabelle, Foto der Datenseite, Feldnummern (auch vom Leser eingebunden)
 mod gemeinsam;
+mod orte;
+mod tresore;
+// Sprache der App: Wahl, Systemsprache, nachgeladene Dateien, Übersetzungen für Kotlin
+mod sprache;
 #[cfg(test)]
 mod oberflaeche_test;
 
@@ -112,10 +122,11 @@ fn copy_to_clipboard(label: &str, text: &str, secs: u32) {
 
 /// Löschzeiten der Zwischenablage in Sekunden; 0 = erst auf „Vergessen“.
 const CLIP_SECS: [u32; 6] = [10, 30, 120, 600, 3600, 0];
-const CLIP_LABELS: [&str; 6] = ["10 s", "30 s", "2 min", "10 min", "1 h", "Nur auf „Vergessen“"];
+/// Bezeichnungen der Löschzeiten (Einheiten wie am PC; die letzte übersetzt).
+fn clip_labels() -> Vec<String> { let mut v: Vec<String> = ["10 s", "30 s", "2 min", "10 min", "1 h"].map(String::from).to_vec(); v.push(tr("clipForgetOnly")); v }
 /// Sperre nach Verlassen der App in Sekunden; -1 = nie.
 const LOCK_SECS: [i32; 6] = [0, 30, 120, 600, 3600, -1];
-const LOCK_LABELS: [&str; 6] = ["Sofort", "30 s", "2 min", "10 min", "1 h", "Nie"];
+fn lock_labels() -> Vec<String> { vec![tr("durationImmediately"), "30 s".into(), "2 min".into(), "10 min".into(), "1 h".into(), tr("durationNever")] }
 
 #[derive(Clone)]
 struct Cfg { theme: usize, list_icons: bool, icons_large: bool, detail_compact: bool, clip_secs: u32, lock_secs: i32, lock_screen_off: bool,
@@ -129,11 +140,13 @@ struct Cfg { theme: usize, list_icons: bool, icons_large: bool, detail_compact: 
              archive_silent: bool,
              /// Benachrichtigung auch bei gesperrtem Tresor; Namen darin zeigen
              notify_locked: bool,
-             notify_names: bool }
+             notify_names: bool,
+             /// Sprachkürzel der Oberfläche; `None` = wie das System
+             sprache: Option<String> }
 
 impl Default for Cfg {
     fn default() -> Self { Cfg { theme: 0, list_icons: true, icons_large: false, detail_compact: true, clip_secs: 30, lock_secs: 120, lock_screen_off: true, text_style: 0,
-                                 warn_days: ablauf::WARN_DEFAULT, mask_zero: false, archive_silent: true, notify_locked: true, notify_names: false } }
+                                 warn_days: ablauf::WARN_DEFAULT, mask_zero: false, archive_silent: true, notify_locked: true, notify_names: false, sprache: None } }
 }
 
 impl Cfg {
@@ -154,18 +167,25 @@ impl Cfg {
               lock_screen_off: b("lockScreenOff", d.lock_screen_off),
               text_style: n("textStyle").map_or(0, |x| x.clamp(0, 2) as usize),
               warn_days: warn, mask_zero: b("maskZero", d.mask_zero), archive_silent: b("archiveSilent", d.archive_silent),
-              notify_locked: b("notifyLocked", d.notify_locked), notify_names: b("notifyNames", d.notify_names) }
+              notify_locked: b("notifyLocked", d.notify_locked), notify_names: b("notifyNames", d.notify_names),
+              sprache: j.get("sprache").and_then(|x| x.as_str()).map(str::trim).filter(|s| !s.is_empty()).map(String::from) }
     }
     fn save(&self, dir: &Path) {
         let j = serde_json::json!({ "theme": self.theme, "listIcons": self.list_icons, "iconsLarge": self.icons_large, "detailCompact": self.detail_compact,
                                     "clipSecs": self.clip_secs, "lockSecs": self.lock_secs, "lockScreenOff": self.lock_screen_off, "textStyle": self.text_style,
                                     "warnDays": self.warn_days, "maskZero": self.mask_zero, "archiveSilent": self.archive_silent,
-                                    "notifyLocked": self.notify_locked, "notifyNames": self.notify_names });
+                                    "notifyLocked": self.notify_locked, "notifyNames": self.notify_names, "sprache": self.sprache });
         let _ = std::fs::write(dir.join("einstellungen.json"), j.to_string());
     }
     fn clip_secs(&self) -> u32 { self.clip_secs }
-    fn clip_hint(&self) -> String {
-        match self.clip_secs { 0 => "bleibt bis „Vergessen“ (Benachrichtigung oben)".into(), s if s < 60 => format!("wird nach {s} s gelöscht"), 3600 => "wird nach 1 h gelöscht".into(), s => format!("wird nach {} min gelöscht", s / 60) }
+    /// Hinweis nach dem Kopieren: „{label} kopiert – wird nach … gelöscht“.
+    fn copied_text(&self, label: &str) -> String {
+        match self.clip_secs {
+            0 => trf("andCopiedForget", &[("label", label)]),
+            s if s < 60 => trf("andCopiedSecs", &[("label", label), ("n", &s.to_string())]),
+            3600 => trf("andCopiedHour", &[("label", label)]),
+            s => trf("andCopiedMin", &[("label", label), ("n", &(s / 60).to_string())]),
+        }
     }
     /// Einheitliche Schrift für alle Karten (None = wie bei jeder Karte eingestellt).
     fn style(&self) -> Option<design::TextStyleKind> {
@@ -178,9 +198,9 @@ impl Cfg {
     }
 }
 
-/// Hilfe: Absätze aus den gemeinsamen Übersetzungen (Deutsch), mit Art für die Darstellung.
+/// Hilfe: Absätze aus den gemeinsamen Übersetzungen, mit Art für die Darstellung.
 fn help_items() -> Vec<HelpPara> {
-    let p = |kind: &str, key: &str| HelpPara { kind: ss(kind), text: ss(i18n::tr(key, 0)) };
+    let p = |kind: &str, key: &str| HelpPara { kind: ss(kind), text: ss(tr(key)) };
     let mut v = vec![p("text", "helpIntro"),
          p("title", "helpClipTitle"), p("sub", "helpClipShort"), p("text", "helpClipShortPro"), p("text", "helpClipShortCon"),
          p("sub", "helpClipLong"), p("text", "helpClipLongPro"), p("text", "helpClipLongCon"),
@@ -190,7 +210,7 @@ fn help_items() -> Vec<HelpPara> {
          p("tip", "helpRecommendation")];
     // ANDROID9: vor Android 10 darf jede App im Hintergrund die Zwischenablage lesen.
     if (1..29).contains(&sdk_int()) {
-        v.insert(2, HelpPara { kind: ss("tip"), text: ss("Dieses Gerät hat Android 9 oder älter. Dort dürfen auch Apps im Hintergrund die Zwischenablage lesen, nicht nur die App im Vordergrund. Lange Zeiten sind hier deutlich riskanter; empfohlen sind 10–30 s. Außerdem bekommt das System keine Sicherheitsupdates mehr – kurze Sperrzeiten sind sinnvoll.") });
+        v.insert(2, HelpPara { kind: ss("tip"), text: ss(tr("andHelpAndroid9")) });
     }
     v
 }
@@ -304,6 +324,8 @@ struct Detail {
     svg: Option<(sonder::Bild, sonder::Bild)>,
     mrz: Vec<String>,
     qr: Option<(String, String)>,
+    /// Kunden- bzw. Mitgliedskarte: Code zum Abspielen
+    code: Option<codezeigen::Zeigen>,
     app_url: Option<String>,
     /// Reisepass: Kennungen der Visa in der Tabelle (Reihenfolge der Zeilen)
     visas: Vec<String>,
@@ -378,7 +400,7 @@ fn refresh_vaults(w: &AppWindow) {
     let stem = |p: &PathBuf| p.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
     w.set_vault_list(Rc::new(VecModel::from(files.iter().map(|p| ss(stem(p))).collect::<Vec<_>>())).into());
     w.set_vault_index(cur.as_ref().and_then(|c| files.iter().position(|p| p == c)).unwrap_or(0) as i32);
-    w.set_vault_name(ss(cur.as_ref().map(stem).unwrap_or_else(|| "Kein Tresor".into())));
+    w.set_vault_name(ss(cur.as_ref().map(stem).unwrap_or_else(|| tr("andNoVault"))));
 }
 
 /// Fingerabdruck gilt für den Tresor, für den er eingerichtet wurde (Datei „bio_tresor“).
@@ -415,10 +437,10 @@ fn pick_vault(i: usize) {
 fn open_new_vault() {
     let Some(w) = with_st(|s| { s.sync.adopt = None; s.w() }) else { return };
     w.set_adopt_new(true);
-    w.set_adopt_info(ss("Der Tresor liegt nur auf diesem Gerät, im geschützten App-Speicher. Den Fingerabdruck richtest du danach in den Einstellungen ein; mit anderen Geräten verbindest du ihn unter „Synchronisation“."));
+    w.set_adopt_info(ss(tr("andNewVaultInfo")));
     // Namen vorschlagen (änderbar): „Mein Tresor“, sonst „Mein Tresor 2“ …
     let dir = with_st(|s| s.data_dir.clone()).unwrap_or_default();
-    let name = (1..100).map(|n| if n == 1 { "Mein Tresor".to_string() } else { format!("Mein Tresor {n}") })
+    let name = (1..100).map(|n| if n == 1 { tr("andMyVault") } else { trf("andMyVaultN", &[("n", &n.to_string())]) })
         .find(|n| !dir.join(format!("{n}.kdbx")).exists()).unwrap_or_default();
     w.set_adopt_name(ss(name));
     w.set_adopt_error(ss(""));
@@ -429,12 +451,12 @@ fn open_new_vault() {
 fn create_vault(name: &str, p1: &str, p2: &str) {
     let Some((w, dir)) = with_st(|s| (s.w(), s.data_dir.clone())) else { return };
     let name = name.trim().to_string();
-    if name.is_empty() { w.set_adopt_error(ss("Bitte einen Namen eingeben.")); return; }
-    if p1.chars().count() < 8 { w.set_adopt_error(ss("Das Hauptpasswort braucht mindestens 8 Zeichen.")); return; }
-    if p1 != p2 { w.set_adopt_error(ss("Die Passwörter stimmen nicht überein.")); return; }
+    if name.is_empty() { w.set_adopt_error(ss(tr("andNameRequired"))); return; }
+    if p1.chars().count() < 8 { w.set_adopt_error(ss(tr("andMasterPwTooShort"))); return; }
+    if p1 != p2 { w.set_adopt_error(ss(tr("passwordsDoNotMatch"))); return; }
     let file: String = name.chars().map(|c| if "<>:\"/\\|?*".contains(c) { '_' } else { c }).collect();
     let path = dir.join(format!("{file}.kdbx"));
-    if path.exists() { w.set_adopt_error(ss("Ein Tresor mit diesem Namen liegt schon auf dem Gerät.")); return; }
+    if path.exists() { w.set_adopt_error(ss(tr("andVaultNameTaken"))); return; }
     let pw = p1.to_string();
     w.set_busy(true);
     w.set_adopt_error(ss(""));
@@ -443,15 +465,16 @@ fn create_vault(name: &str, p1: &str, p2: &str) {
         if r.is_ok() { let _ = std::fs::write(path.parent().unwrap().join("aktuell"), path.file_name().unwrap().to_string_lossy().as_bytes()); }
         let _ = slint::invoke_from_event_loop(move || {
             let Some(w) = with_st(|s| s.w()) else { return };
-            if let Err(e) = &r { w.set_busy(false); w.set_adopt_error(ss(format!("Anlegen fehlgeschlagen: {e}"))); return; }
+            if let Err(e) = &r { w.set_busy(false); w.set_adopt_error(ss(trf("andCreateFailed", &[("error", &e.to_string())]))); return; }
             w.set_screen(ss("unlock"));
             opened(r, pw, 0);
         });
     });
 }
 
-fn tr(k: &str) -> String { i18n::tr(k, 0) }
-fn trf(k: &str, a: &[(&str, &str)]) -> String { i18n::trf(k, 0, a) }
+/// Übersetzung in der Sprache der App (siehe sprache.rs).
+fn tr(k: &str) -> String { i18n::tr(k, sprache::aktuell()) }
+fn trf(k: &str, a: &[(&str, &str)]) -> String { i18n::trf(k, sprache::aktuell(), a) }
 fn t_or(k: &str, fallback: &str) -> String { if i18n::has(k) { tr(k) } else { fallback.to_string() } }
 fn type_name(t: &types::CardType) -> String { edit::type_name(t) }
 
@@ -480,6 +503,12 @@ impl St {
         w.set_zoom_img(Image::default());
         w.set_qr_open(false);
         w.set_qr_img(Image::default());
+        if w.get_code_open() {
+            w.set_code_open(false);
+            with_activity(|env, act| { env.call_method(act, "setBrightness", "(Z)V", &[JValue::Bool(0)])?; Ok(()) });
+        }
+        w.set_code_img(Image::default());
+        w.set_d_code(false);
         w.set_d_visas(Rc::new(VecModel::<VisaRow>::default()).into());
         w.set_d_page_photo(Image::default());
         w.set_d_page_photo_label(ss(""));
@@ -506,6 +535,7 @@ impl St {
         w.set_st_notify_names(c.notify_names);
         w.set_vault_open(self.vault.is_some());
         w.set_st_vault_name(ss(self.vault.as_ref().map(|v| v.name()).unwrap_or_default()));
+        sprache::auswahl(&w, c.sprache.as_deref());
     }
 
     fn show_detail(&self) {
@@ -615,7 +645,7 @@ impl St {
             if cur.is_empty() {
                 if !subs.is_empty() { vis.push((Vis::Header(tr("folders").to_uppercase()), false)); }
                 for k in subs { vis.push((Vis::Folder(k), false)); }
-                if !entries.is_empty() { vis.push((Vis::Header("OHNE ORDNER".into()), false)); }
+                if !entries.is_empty() { vis.push((Vis::Header(tr("noFolder").to_uppercase()), false)); }
                 for i in entries { vis.push((Vis::Entry(i), false)); }
                 let favs: Vec<usize> = self.rows.iter().enumerate().filter(|(_, r)| r.favorite).map(|(i, _)| i).collect();
                 if !favs.is_empty() { vis.push((Vis::Header(tr("sectionFavorites").to_uppercase()), false)); }
@@ -639,7 +669,7 @@ impl St {
             p
         }).unwrap_or_default()));
         w.set_l_empty(ss(if self.model.row_count() > 0 { String::new() }
-            else if !q.is_empty() { "Nichts gefunden.".to_string() } else if self.cat == ablauf::EXPIRING { "Nichts läuft in der Vorwarnzeit ab.".to_string() } else { tr("noEntries") }));
+            else if !q.is_empty() { tr("readerEmpty") } else if self.cat == ablauf::EXPIRING { tr("readerNoneExpiring") } else { tr("noEntries") }));
         self.show_cats();
     }
 
@@ -697,8 +727,9 @@ fn face_of(e: &vault::Entry, t: &types::CardType, masked: bool) -> card::Face {
     card::Face { issuer: plain("Issuer"), product: plain("Product"), number: on_card("Card Number"), holder: on_card("Cardholder"),
                  expiry: on_card("Expiry"), valid_from: on_card("Valid From"), cvv: on_card("CVV"), network: plain("Network"), masked,
                  iban: on_card("IBAN"), phone: plain("Service Phone"),
+               sperre: plain("Block Hotline Domestic"), sperre_ausland: plain("Block Hotline International"), web: plain("URL"),
                  barcode: plain("Barcode Value").map(|v| (e.get("Barcode Format").unwrap_or("code128").to_string(), v))
-                     .filter(|(f, _)| matches!(f.as_str(), "code128" | "ean13")) }
+                     .filter(|(f, _)| strichcode::FORMATE_1D.contains(&f.as_str())) }
 }
 
 fn data_uri(name: &str, bytes: &[u8]) -> String {
@@ -720,17 +751,28 @@ fn png_image(png: &[u8], w: u32, h: u32) -> Option<slint::SharedPixelBuffer<slin
 fn start_unlock(pw: String) {
     let Some((dir, w)) = with_st(|s| (s.data_dir.clone(), s.w())) else { return };
     let Some(path) = vault_path(&dir) else {
-        w.set_status(ss(format!("Kein Tresor in {}", dir.display())));
+        w.set_status(ss(trf("andNoVaultIn", &[("path", &dir.display().to_string())])));
         return;
     };
     w.set_busy(true);
     w.set_status(ss(""));
     std::thread::spawn(move || {
         let t0 = Instant::now();
-        let r = vault::Vault::open(&path, &pw);
+        // Gewählter Speicherort (Cloud-Ordner o. Ä.): neuere Fassung holen, sonst die Kopie auf dem Gerät.
+        let g = orte::holen(&dir, &path);
+        let mut r = vault::Vault::open(&path, &pw);
+        let mut hinweis = g.hinweis;
+        if let (Ok(v), Some(fern)) = (r.as_mut(), g.zusammenfuehren.as_ref()) {
+            match v.merge_transfer(fern, &pw) {
+                Ok(_) => { let _ = v.save(); }
+                Err(e) => hinweis = trf("andMergeFailed", &[("error", &e.to_string())]),
+            }
+        } else if r.is_ok() && g.hochladen {
+            if let Err(f) = orte::hochladen(&dir, &path) { hinweis = f; }
+        }
         let ms = t0.elapsed().as_millis();
         log::info!("Entsperren: {ms} ms");
-        let _ = slint::invoke_from_event_loop(move || opened(r, pw, ms));
+        let _ = slint::invoke_from_event_loop(move || { let ok = r.is_ok(); opened(r, pw, ms); if ok && !hinweis.is_empty() { flash(hinweis); } });
     });
 }
 
@@ -746,8 +788,8 @@ fn opened(r: Result<vault::Vault, vault::VaultError>, pw: String, unlock_ms: u12
     w.set_busy(false);
     let mut v = match r {
         Ok(v) => v,
-        Err(vault::VaultError::WrongPassword) => { w.set_status(ss("Falsches Passwort")); return; }
-        Err(e) => { w.set_status(ss(format!("Fehler: {e}"))); return; }
+        Err(vault::VaultError::WrongPassword) => { w.set_status(ss(tr("andWrongPassword"))); return; }
+        Err(e) => { w.set_status(ss(trf("andKtError", &[("error", &e.to_string())]))); return; }
     };
     let t0 = Instant::now();
     let (mut live, _) = v.entries();
@@ -790,9 +832,11 @@ fn opened(r: Result<vault::Vault, vault::VaultError>, pw: String, unlock_ms: u12
             let is_card = t.show_as_card || e.design.is_some();
             let st = ablauf::status(&s.cfg, &t, e, &archive);
             // Diskret: Karten ohne Nummer, nur Name und Miniatur; Zugänge mit Benutzername.
-            let sub = if is_card { String::new() } else { verweise::feld(&live, e, "UserName") };
+            // KeePass-Feldverweise aufgelöst: Untertitel, Suche und Schnellkopie zeigen den echten Wert.
+            let werte = verweise::aufgeloest(&live, e).0;
+            let sub = if is_card { String::new() } else { werte.get("UserName").unwrap_or("").to_string() };
             let cats = s.cats.iter().filter(|c| ablauf::cat_matches(c, e, &t, st)).map(|c| c.id.clone()).collect();
-            let mut row = Row { title: if e.title.is_empty() { tr("untitled") } else { e.title.clone() }, sub, is_card, uuid: e.uuid.clone(), values: e.values.clone(),
+            let mut row = Row { title: if werte.title.is_empty() { tr("untitled") } else { werte.title.clone() }, sub, is_card, uuid: e.uuid.clone(), values: werte.values,
                                 folder: e.folder.clone(), favorite: e.favorite, icon: sym(&t.icon), thumb: Image::default(), portrait: false,
                                 level: ablauf::level(st), badge: ablauf::badge(e, st), cats };
             if is_card {
@@ -827,7 +871,7 @@ fn opened(r: Result<vault::Vault, vault::VaultError>, pw: String, unlock_ms: u12
     sync_android::after_unlock();
     let scr = w.get_screen();
     if scr == "unlock" || scr == "adopt" { w.set_screen(ss("list")); }
-    if unlock_ms > 0 { w.set_info(ss(format!("Entsperren {unlock_ms} ms · Liste {list_ms} ms"))); }
+    if unlock_ms > 0 { w.set_info(ss(trf("andTimingInfo", &[("unlock", &unlock_ms.to_string()), ("list", &list_ms.to_string())]))); }
     let n = jobs.len();
     std::thread::spawn(move || {
         let t0 = Instant::now();
@@ -889,24 +933,31 @@ fn design_of(s: &St, e: &vault::Entry, t: &types::CardType) -> design::CardDesig
 }
 
 fn field_label(f: &types::FieldDef) -> String {
-    if let Some(k) = f.label_key.as_deref().filter(|k| i18n::has(k)) { return i18n::tr(k, 0); }
+    if let Some(k) = f.label_key.as_deref().filter(|k| i18n::has(k)) { return tr(k); }
     if let Some(c) = f.custom_label.as_deref().filter(|c| !c.trim().is_empty()) { return c.to_string(); }
     f.key.clone()
 }
 
 fn option_label(f: &types::FieldDef, v: &str) -> String {
-    let t_or = |k: String| if i18n::has(&k) { i18n::tr(&k, 0) } else { v.to_string() };
+    let t_or = |k: String| if i18n::has(&k) { tr(&k) } else { v.to_string() };
     match f.key.as_str() {
         "Network" | "Network 2" => t_or(format!("network_{v}")),
         "Card Kind" => t_or(format!("cardKind_{v}")),
         "Document Type" => t_or(format!("docType_{v}")),
         "Account Type" => t_or(format!("accountType_{v}")),
-        "WiFi Security" => if v == "none" { i18n::tr("wifiSecurity_none", 0) } else { v.to_uppercase() },
+        "WiFi Security" => if v == "none" { tr("wifiSecurity_none") } else { doks::wifi_security_label(v) },
+        "EAP Method" => v.to_uppercase(),
+        "Phase 2" => if v == "none" { tr("wifiPhase2_none") } else { doks::wifi_phase2_label(v) },
         "Barcode Format" => match v {
-            "none" => i18n::tr("barcode_none", 0), "code128" => "Code 128".into(), "ean13" => "EAN-13".into(), "qr" => "QR".into(),
-            "pdf417" => "PDF417".into(), "aztec" => "Aztec".into(), "datamatrix" => "Data Matrix".into(), _ => v.into(),
+            "none" => tr("barcode_none"),
+            _ => { let n = strichcode::format_name(v); if n.is_empty() { v.into() } else { n.into() } }
         },
+        "Code Design" => t_or(format!("codeDesign_{v}")),
+        "Brand Color" => t_or(format!("brandColor_{v}")),
         "Provider" => doks::provider(v).map(|p| p.1.to_string()).unwrap_or_else(|| t_or(format!("provider_{v}"))),
+        "Program" => vielflieger::programm(v).map(|p| p.name.clone()).unwrap_or_else(|| if v == "other" { tr("program_other") } else { v.to_string() }),
+        "Card Design" => t_or(format!("cardDesign_{v}")),
+        "Seat Preference" => t_or(format!("seat_{v}")),
         "Sex" => t_or(format!("sex_{v}")),
         "Entries" => t_or(format!("entries_{v}")),
         "Billing Cycle" => t_or(format!("billing_{v}")),
@@ -925,9 +976,9 @@ fn flash(msg: impl Into<String>) {
 
 /// Kopieren mit Hinweis oben in der App; die Löschzeit kommt aus den Einstellungen.
 fn copy_value(label: &str, value: &str) {
-    let Some((secs, hint)) = with_st(|s| (s.cfg.clip_secs(), s.cfg.clip_hint())) else { return };
+    let Some((secs, text)) = with_st(|s| (s.cfg.clip_secs(), s.cfg.copied_text(label))) else { return };
     copy_to_clipboard(label, value, secs);
-    flash(format!("{label} kopiert – {hint}"));
+    flash(text);
 }
 
 /// Zeile in der Liste angetippt: Ordner öffnen, Eintrag öffnen.
@@ -1029,6 +1080,20 @@ fn open_uuid_ex(uuid: &str, show: bool) {
             let value = if user.is_empty() { trf("passkeyFor", &[("site", &site)]) } else { trf("passkeyForUser", &[("site", &site), ("user", &user)]) };
             rows.push(DRow { header: tr("passkey").to_uppercase(), label: tr("passkey"), value: value.clone(), kind: "text".into(), copy: value, key: "Passkey".into(), ..Default::default() });
         }
+        // Vielfliegerkonto: Vorteile der Stufe, bei Partnern, Allianz, nächste Stufe (eingebaute Programmdaten).
+        if t.id == "frequent_flyer" {
+            let get = |k: &str| e.get(k).map(String::from);
+            // Jede Listenzeile (Vorteil) als eigene Zeile, wie unter Windows.
+            let mut n = 0;
+            for (label, value) in vielflieger::vorteil_zeilen(&get, &|k: &str, a: &[(&str, &str)]| trf(k, a)) {
+                for (j, zeile) in value.split('\n').filter(|z| !z.trim().is_empty()).enumerate() {
+                    let header = if n == 0 { tr("ffBenefitsHead").to_uppercase() } else { String::new() };
+                    let l = if j == 0 { label.clone() } else { String::new() };
+                    rows.push(DRow { header, label: l, value: zeile.to_string(), kind: "text".into(), copy: zeile.trim_start_matches("• ").to_string(), key: format!("ff:{n}"), ..Default::default() });
+                    n += 1;
+                }
+            }
+        }
         // Bankkarte ↔ Konto-Karte mit GiroCode (gleiche IBAN): Verknüpfung als Zeile direkt hinter der IBAN (13.2).
         let v = s.vault.as_ref()?;
         let links = gemeinsam::giro_links(&live, &e, &t, &|id| typ(v, id).is_payment_card);
@@ -1041,7 +1106,7 @@ fn open_uuid_ex(uuid: &str, show: bool) {
         }
         // Reisepass: eingetragene Visa als Tabelle (14.6), auf dem Handy je Visum eine Zeile untereinander.
         let pass = gemeinsam::ist_pass(&t, &e);
-        let visa = if pass { gemeinsam::visa_zeilen(&live, e.get("Document Number").unwrap_or(""), 0) } else { vec![] };
+        let visa = if pass { gemeinsam::visa_zeilen(&live, e.get("Document Number").unwrap_or(""), sprache::aktuell()) } else { vec![] };
         let visa_rows: Vec<VisaRow> = visa.iter().map(|(z, x)| {
             let warn = if z.abgelaufen { String::new() } else { ablauf::badge(x, ablauf::status(&s.cfg, &typ(v, &x.type_id), x, &archive)) };
             visa_row(z, warn)
@@ -1068,7 +1133,9 @@ fn open_uuid_ex(uuid: &str, show: bool) {
         let mrz = sonder::mrz_of(&e, &t);
         let keep = s.detail.as_ref().filter(|d| d.uuid == uuid);
         let (back_shown, revealed) = keep.map(|d| (d.back_shown, d.revealed.clone())).unwrap_or_default();
-        let qr = sonder::qr_of(&e, &t);
+        let code = codezeigen::code_of(&e, &t);
+        // Code-Karten: „Code abspielen“ statt des QR-Knopfs
+        let qr = if code.is_some() { None } else { sonder::qr_of(&e, &t) };
         let app_url = (t.id == "payment_service").then(|| e.get("URL").filter(|u| !u.trim().is_empty()).map(String::from)
             .or_else(|| sonder::provider_web(e.get("Provider").unwrap_or("")).map(String::from))).flatten();
         // Bilder der Karte (unmaskiert); gerastert wird im Hintergrund.
@@ -1080,7 +1147,7 @@ fn open_uuid_ex(uuid: &str, show: bool) {
         });
         let portraits = svg.as_ref().map(|(f, b)| (f.portrait, b.portrait)).unwrap_or_default();
         let jobs = svg.as_ref().map(|(f, b)| (f.svg.clone(), f.portrait, b.svg.clone(), b.portrait));
-        s.detail = Some(Detail { uuid: uuid.to_string(), front: Image::default(), back: Image::default(), back_shown, rows, revealed, svg, mrz: mrz.clone(), qr: qr.clone(), app_url: app_url.clone(), visas: visa_ids });
+        s.detail = Some(Detail { uuid: uuid.to_string(), front: Image::default(), back: Image::default(), back_shown, rows, revealed, svg, mrz: mrz.clone(), qr: qr.clone(), code: code.clone(), app_url: app_url.clone(), visas: visa_ids });
         w.set_d_title(ss(if e.title.is_empty() { tr("untitled") } else { e.title.clone() }));
         w.set_d_sub(ss(if is_card { String::new() } else { e.get("UserName").unwrap_or("").to_string() }));
         let path = folder_path(&s.folders, &e.folder);
@@ -1097,6 +1164,7 @@ fn open_uuid_ex(uuid: &str, show: bool) {
         w.set_d_notes(ss(&notes));
         w.set_d_modified(ss(trf("modifiedOn", &[("date", &chrono::Local.from_utc_datetime(&e.modified).format("%d.%m.%Y").to_string())])));
         w.set_d_qr(ss(qr.as_ref().map(|q| q.0.clone()).unwrap_or_default()));
+        w.set_d_code(code.is_some());
         w.set_d_has_app(app_url.is_some());
         // Ausweise und Pässe: MRZ aus den Feldern berechnet, mit Prüfung der Prüfziffern.
         let refs: Vec<&str> = mrz.iter().map(String::as_str).collect();
@@ -1189,37 +1257,50 @@ fn zoom_open() {
 }
 
 fn zoom_render() {
-    let Some((w, bild, back)) = with_st(|s| {
+    let Some((w, seiten, back)) = with_st(|s| {
         let d = s.detail.as_ref()?;
         let (f, b) = d.svg.as_ref()?;
-        let side = if s.zoom_back { b } else { f };
-        Some((s.w(), sonder::Bild { svg: side.svg.clone(), portrait: side.portrait }, s.zoom_back))
+        let bild = |x: &sonder::Bild| sonder::Bild { svg: x.svg.clone(), portrait: x.portrait };
+        Some((s.w(), [bild(f), bild(b)], s.zoom_back))
     }).flatten() else { return };
     let size = w.window().size();
     let (sw, sh) = (size.width as f64, size.height as f64);
+    // Nur bei hochkant gehaltenem Handy quer liegende Karten drehen; hält man es quer, steht die Karte gerade und groß.
+    let hochkant = sh >= sw;
+    let drehen = |b: &sonder::Bild| hochkant && !b.portrait;
     w.set_zoom_back(back);
+    w.set_zoom_quer(drehen(&seiten[0]));
+    w.set_zoom_quer_back(drehen(&seiten[1]));
     w.set_zoom_open(true);
+    // Beide Seiten vorab zeichnen: Umdrehen ist dann eine Animation ohne Warten.
     std::thread::spawn(move || {
         // Querformat: lange Kartenseite entlang der Bildschirmhöhe, dann um 90° drehen. Hochformat bleibt stehen.
-        let buf = if bild.portrait {
+        let zeichne = |bild: &sonder::Bild| if bild.portrait {
             let px = (sh * 0.92 / card::ASPECT).min(sw * 0.92 * card::ASPECT);
             bild.raster(px)
+        } else if !hochkant {
+            // Handy quer: Karte ungedreht, so breit wie möglich
+            bild.raster((sw * 0.92).min(sh * 0.92 * card::ASPECT))
         } else {
             let px = (sh * 0.92).min(sw * 0.92 * card::ASPECT);
             bild.raster(px).map(|b| sonder::drehen(&b))
         };
-        let Some(buf) = buf else { return };
-        let _ = slint::invoke_from_event_loop(move || { with_st(|s| { if s.detail.is_some() { s.w().set_zoom_img(Image::from_rgba8_premultiplied(buf)); } }); });
+        let (vorn, hinten) = (zeichne(&seiten[0]), zeichne(&seiten[1]));
+        let _ = slint::invoke_from_event_loop(move || { with_st(|s| { if s.detail.is_some() {
+            let w = s.w();
+            if let Some(b) = vorn { w.set_zoom_img(Image::from_rgba8_premultiplied(b)); }
+            if let Some(b) = hinten { w.set_zoom_img_back(Image::from_rgba8_premultiplied(b)); }
+        } }); });
     });
 }
 
 fn zoom_flip() {
-    with_st(|s| s.zoom_back = !s.zoom_back);
-    zoom_render();
+    // Nur die Seite wechseln; beide Bilder sind schon gezeichnet, die Oberfläche dreht animiert.
+    with_st(|s| { s.zoom_back = !s.zoom_back; let b = s.zoom_back; s.w().set_zoom_back(b); });
 }
 
 fn zoom_close() {
-    with_st(|s| { let w = s.w(); w.set_zoom_open(false); w.set_zoom_img(Image::default()); });
+    with_st(|s| { let w = s.w(); w.set_zoom_open(false); w.set_zoom_img(Image::default()); w.set_zoom_img_back(Image::default()); });
 }
 
 /// „QR-Code groß zeigen“ (12.4): weiß auf ganzer Breite, Bildschirm auf volle Helligkeit.
@@ -1333,7 +1414,7 @@ fn d_giro() {
             return Some((Ok(()), have.uuid.clone(), tr("giroExists")));
         }
         let mut k = v.new_entry("bank_account");
-        gemeinsam::giro_konto(&mut k, e, 0);
+        gemeinsam::giro_konto(&mut k, e, sprache::aktuell());
         let r = v.upsert(&k);
         Some((r, k.uuid.clone(), tr("giroCreated")))
     }).flatten();
@@ -1426,6 +1507,7 @@ pub extern "system" fn Java_de_physikalis_cardfold_rs_Native_findLogins<'l>(mut 
     let pw = jstr(&mut env, &pw).unwrap_or_default();
     let pkg = jstr(&mut env, &pkg).unwrap_or_default();
     let domain = jstr(&mut env, &domain).unwrap_or_default();
+    sprache::kotlin_sprache(&mut env, Path::new(&dir));
     let out = find_logins(Path::new(&dir), &pw, &pkg, &domain);
     env.new_string(out).map(|s| s.into_raw()).unwrap_or(std::ptr::null_mut())
 }
@@ -1442,8 +1524,9 @@ fn url_score(url: &str, pkg: &str, want_host: &str) -> u8 {
 
 fn find_logins(dir: &Path, pw: &str, pkg: &str, domain: &str) -> String {
     let t0 = Instant::now();
-    let Some(path) = vault_path(dir) else { return serde_json::json!({"error": "kein Tresor"}).to_string() };
-    let mut v = match vault::Vault::open(&path, pw) { Ok(v) => v, Err(e) => return serde_json::json!({"error": e.to_string()}).to_string() };
+    let Some(path) = vault_path(dir) else { return serde_json::json!({"error": sprache::kt("andAfNoVault")}).to_string() };
+    let mut v = match vault::Vault::open(&path, pw) { Ok(v) => v, Err(vault::VaultError::WrongPassword) => return serde_json::json!({"error": sprache::kt("andWrongPassword")}).to_string(),
+        Err(e) => return serde_json::json!({"error": e.to_string()}).to_string() };
     let (live, _) = v.entries();
     let want_host = import::host_of(domain);
     let mut scored = vec![];
@@ -1490,11 +1573,13 @@ pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeImagePi
 /// `false` = nicht behandelt (Android darf die App dann in den Hintergrund legen).
 fn back() -> bool {
     let Some(w) = with_st(|s| s.w()) else { return false };
+    if w.get_chipreq_open() { chip_handy::dialog_ergebnis(false); return true; }
     if w.get_confirm_open() { edit::confirm_result(false); return true; }
     if w.get_gen_open() { w.set_gen_open(false); return true; }
     if w.get_af_open() { w.set_af_open(false); return true; }
     if w.get_pick_open() { w.set_pick_open(false); with_st(|s| s.pick = None); return true; }
     if w.get_qr_open() { qr_close(); return true; }
+    if w.get_code_open() { codezeigen::code_close(); return true; }
     if w.get_photo_open() { photo_close(); return true; }
     if w.get_zoom_open() { zoom_close(); return true; }
     if w.get_l_menu() { w.set_l_menu(false); return true; }
@@ -1520,6 +1605,7 @@ fn back() -> bool {
         "pwchange" | "help" => { w.set_screen(ss("settings")); true }
         "settings" => { with_st(|s| s.w().set_screen(ss(if s.vault.is_some() { "list" } else { "unlock" }))); true }
         "adopt" => { with_st(|s| { s.sync.adopt = None; s.w().set_screen(ss("unlock")); }); true }
+        "vaults" => { if w.get_vlt_confirm() >= 0 { w.set_vlt_confirm(-1); } else { tresore::schliessen(); } true }
         _ => false,
     }
 }
@@ -1540,8 +1626,43 @@ fn unpack_logos(data_dir: &Path) {
     if n > 0 { log::info!("cardfold: {n} Logos ausgepackt"); }
 }
 
+/// Von Rust gefüllte Auswahllisten und die Hilfe in der aktuellen Sprache setzen.
+fn listen_texte(w: &AppWindow) {
+    w.set_st_clip_items(Rc::new(VecModel::from(clip_labels().iter().map(ss).collect::<Vec<_>>())).into());
+    w.set_st_lock_items(Rc::new(VecModel::from(lock_labels().iter().map(ss).collect::<Vec<_>>())).into());
+    w.set_st_warn_items(Rc::new(VecModel::from(warn_items())).into());
+    w.set_st_warn_labels(Rc::new(VecModel::from(ablauf::WARN_KIND_KEYS.iter().map(|k| ss(tr(k))).collect::<Vec<_>>())).into());
+    w.set_help_items(Rc::new(VecModel::from(help_items())).into());
+}
+
+/// Nach einem Sprachwechsel: alle Texte, die Rust in die Oberfläche legt, neu aufbauen
+/// (Auswahllisten, Tresorname, Liste mit Kategorien und Überschriften, offene Detailansicht).
+fn texte_neu(w: &AppWindow) {
+    listen_texte(w);
+    refresh_vaults(w);
+    let offen = with_st(|s| { s.show_cfg(); s.vault.is_some() }).unwrap_or(false);
+    if offen {
+        let scr = w.get_screen();
+        reload_list();
+        w.set_screen(scr);
+    }
+}
+
 /// Bezeichnung einer Vorwarnzeit für die Auswahl in den Einstellungen.
 fn warn_items() -> Vec<SharedString> { ablauf::WARN_DAYS.iter().map(|d| ss(ablauf::warn_label(*d))).collect() }
+
+/// Panik (auch in Hintergrundfäden) mit Ort und Zeit in „absturz.txt“ im App-Speicher und im Systemprotokoll festhalten.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+fn absturz_protokoll(dir: PathBuf) {
+    std::panic::set_hook(Box::new(move |info| {
+        let ort = info.location().map(|l| format!("{}:{}", l.file(), l.line())).unwrap_or_default();
+        let text = info.payload().downcast_ref::<&str>().map(|s| s.to_string()).or_else(|| info.payload().downcast_ref::<String>().cloned()).unwrap_or_default();
+        let faden = std::thread::current().name().unwrap_or("?").to_string();
+        let zeile = format!("{} · Faden {faden} · {ort} · {text}\n", chrono::Local::now().format("%d.%m.%Y %H:%M:%S"));
+        log::error!("Absturz: {zeile}");
+        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(dir.join("absturz.txt")) { use std::io::Write; let _ = f.write_all(zeile.as_bytes()); }
+    }));
+}
 
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
@@ -1549,12 +1670,15 @@ fn android_main(app: slint::android::AndroidApp) {
     android_logger::init_once(android_logger::Config::default().with_max_level(log::LevelFilter::Info).with_tag("cardfold"));
     let t0 = Instant::now();
     let data_dir = app.internal_data_path().unwrap_or_else(|| PathBuf::from("/data/data/de.physikalis.cardfold.rs/files"));
+    absturz_protokoll(data_dir.clone());
     unpack_logos(&data_dir);
+    let _ = doks::LOGO_DIR.set(data_dir.join("logos"));
+    let _ = vault::NACH_SPEICHERN.set(orte::nach_speichern);
     let _ = APP.set(app.clone());
     slint::android::init(app).expect("Slint-Android");
     let w = AppWindow::new().expect("Fenster");
     start(&w, data_dir);
-    w.set_info(ss(format!("Oberfläche bereit nach {} ms (ab Rust-Start)", t0.elapsed().as_millis())));
+    w.set_info(ss(trf("andUiReady", &[("ms", &t0.elapsed().as_millis().to_string())])));
     log::info!("Oberfläche bereit: {} ms", t0.elapsed().as_millis());
     w.run().expect("Ereignisschleife");
 }
@@ -1562,15 +1686,20 @@ fn android_main(app: slint::android::AndroidApp) {
 /// Zustand anlegen und alle Rückrufe verbinden (auf dem Handy aus `android_main`, am PC aus dem Oberflächentest).
 fn start(w: &AppWindow, data_dir: PathBuf) {
     datenort::setzen(data_dir.clone());
+    let cfg = Cfg::load(&data_dir);
+    // Sprache vor allen übersetzten Texten bestimmen: nachgeladene Dateien, dann Wahl bzw. Systemsprache.
+    let lang = sprache::start(&data_dir, cfg.sprache.as_deref());
+    w.global::<L>().on_tr(|k, l| ss(i18n::tr(&k, l.max(0) as usize)));
+    w.global::<LF>().on_f(|k, n, v, l| ss(i18n::trf(&k, l.max(0) as usize, &[(n.as_str(), v.as_str())])));
+    w.global::<L>().set_lang(lang as i32);
     let model = Rc::new(VecModel::<Item>::default());
     w.set_items(model.clone().into());
     let tpl_model = Rc::new(VecModel::<Tpl>::default());
     w.set_ed_templates(tpl_model.clone().into());
     let tpl = Rc::new(templates::Templates::load());
-    let name = vault_path(&data_dir).and_then(|p| p.file_stem().map(|s| s.to_string_lossy().into_owned())).unwrap_or_else(|| "Kein Tresor".into());
+    let name = vault_path(&data_dir).and_then(|p| p.file_stem().map(|s| s.to_string_lossy().into_owned())).unwrap_or_else(|| tr("andNoVault"));
     w.set_vault_name(ss(&name));
     let install_id = sync_android::install_id(&data_dir);
-    let cfg = Cfg::load(&data_dir);
     let land = with_activity(|env, act| { let o = env.call_method(act, "country", "()Ljava/lang/String;", &[])?.l()?; Ok(jstr(env, &JString::from(o))) }).flatten()
         .map(|c| c.to_uppercase()).filter(|c| c.len() == 2);
     ST.with(|s| *s.borrow_mut() = Some(St { w: w.as_weak(), data_dir, vault: None, password: String::new(), rows: vec![], visible: vec![], model, tpl, generation: 0,
@@ -1589,6 +1718,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     });
     w.on_pick_vault(|i| pick_vault(i as usize));
     w.on_new_vault(open_new_vault);
+    tresore::verbinden(&w);
     w.on_lock(|| { with_st(|s| s.lock()); });
     w.on_back(back);
     w.on_open_sync(sync_android::open_sync);
@@ -1597,6 +1727,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     w.on_sync_join(|| sync_android::open_join(false));
     w.on_sync_remove(|i| sync_android::sync_remove(i as usize));
     w.on_pair_cancel(sync_android::pair_cancel);
+    w.on_chipreq_result(chip_handy::dialog_ergebnis);
     w.on_pair_start(|c, a, i| sync_android::pair_start(&c, &a, i, vec![]));
     w.on_pair_scan(|| { with_activity(|env, act| { env.call_method(act, "scanQr", "()V", &[])?; Ok(()) }); });
     w.on_start_from_device(|| { with_st(|s| s.w().set_adopt_new(false)); sync_android::open_join(true) });
@@ -1610,6 +1741,8 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     w.on_l_up(|| { folder_up(); });
     w.on_d_close(|| { with_st(|s| s.close_detail()); });
     w.on_d_card_tap(zoom_open);
+    // Handy im Vollbild gedreht: neu zeichnen (gerade bzw. gedreht passend zur Haltung)
+    w.on_zoom_resize(|| { if with_st(|s| s.w().get_zoom_open()).unwrap_or(false) { zoom_render(); } });
     w.on_d_flip(d_flip);
     w.on_zoom_flip(zoom_flip);
     w.on_zoom_close(zoom_close);
@@ -1621,11 +1754,9 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     w.on_d_app(d_app);
     w.on_d_mrz_copy(d_mrz_copy);
     w.on_open_settings(|| { with_st(|s| { s.show_cfg(); s.w().set_screen(ss("settings")); }); });
-    w.set_st_clip_items(Rc::new(VecModel::from(CLIP_LABELS.iter().map(ss).collect::<Vec<_>>())).into());
-    w.set_st_lock_items(Rc::new(VecModel::from(LOCK_LABELS.iter().map(ss).collect::<Vec<_>>())).into());
-    w.set_st_warn_items(Rc::new(VecModel::from(warn_items())).into());
-    w.set_st_warn_labels(Rc::new(VecModel::from(ablauf::WARN_KIND_KEYS.iter().map(|k| ss(tr(k))).collect::<Vec<_>>())).into());
-    w.set_help_items(Rc::new(VecModel::from(help_items())).into());
+    listen_texte(w);
+    w.on_st_lang_load(sprache::laden_waehlen);
+    w.on_st_lang_template(sprache::vorlage_speichern);
     w.set_old_android((1..29).contains(&sdk_int())); // ANDROID9
     w.on_open_help(|| { with_st(|s| s.w().set_screen(ss("help"))); });
     w.on_help_close(|| { with_st(|s| s.w().set_screen(ss("settings"))); });
@@ -1647,6 +1778,8 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
                 "archsilent" => { c.archive_silent = i == 1; true }
                 "notifylocked" => { c.notify_locked = i == 1; true }
                 "notifynames" => { c.notify_names = i == 1; true }
+                // Sprache: eigener Weg (speichert selbst und baut die Texte neu auf)
+                "lang" => { return None; }
                 w if w.starts_with("warn") => {
                     let kind: usize = w[4..].parse().unwrap_or(3);
                     c.warn_days[kind.min(6)] = ablauf::WARN_DAYS[i.min(ablauf::WARN_DAYS.len() - 1)];
@@ -1657,8 +1790,9 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
             s.cfg.save(&s.data_dir);
             s.cfg.apply_lock();
             s.show_cfg();
-            relist
-        }).unwrap_or(false);
+            Some(relist)
+        }).flatten();
+        let Some(relist) = relist else { if k == "lang" { sprache::waehlen(i); } return; };
         if k == "clip" && with_st(|s| s.cfg.clip_secs() == 0 || s.cfg.clip_secs() > 30).unwrap_or(false) { call_void("askNotify"); }
         if k == "notifylocked" && i == 1 { call_void("askNotify"); }
         if relist && with_st(|s| s.vault.is_some()).unwrap_or(false) { reload_list(); with_st(|s| s.w().set_screen(ss("settings"))); }
@@ -1671,11 +1805,12 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
         let r = with_st(|s| match s.visible.get(p as usize) { Some((Vis::Entry(i), _)) => s.rows[*i].values.get(key.as_str()).cloned(), _ => None });
         if let Some(v) = r.flatten() {
             let v: String = if key == "Card Number" { v.chars().filter(|c| !c.is_whitespace()).collect() } else { v };
-            let label = match key.as_str() { "Card Number" => "Kartennummer", "UserName" => "Benutzername", "Password" => "Passwort", k => k };
-            copy_value(label, &v);
+            let label = match key.as_str() { "Card Number" => tr("field_cardNumber"), "UserName" => tr("field_userName"), "Password" => tr("field_password"), k => k.to_string() };
+            copy_value(&label, &v);
         }
     });
     edit::connect(w);
+    codezeigen::connect(w);
     with_st(|s| { s.show_cfg(); s.cfg.apply_lock(); });
     w.set_bio_available(call_bool("bioAvailable"));
     // Übergang: Fingerabdruck aus einer älteren Version gehört zum bisher aktuellen Tresor.

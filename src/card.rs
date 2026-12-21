@@ -678,6 +678,41 @@ pub struct Face {
     pub phone: Option<String>,
     /// Kunden- und Mitgliedskarten: Strichcode (Format, Inhalt) als Streifen auf der Rückseite.
     pub barcode: Option<(String, String)>,
+    /// Kleingedrucktes der Rückseite: Sperrnummer (Inland, Ausland) und Webseite der Bank.
+    pub sperre: Option<String>,
+    pub sperre_ausland: Option<String>,
+    pub web: Option<String>,
+}
+
+/// Sprache des Kleingedruckten: dieselbe wie die der App (siehe `i18n::SPRACHE`); die App setzt sie beim Sprachwechsel.
+#[allow(unused_imports)]
+pub use crate::i18n::SPRACHE;
+
+fn klein_text(k: usize) -> String {
+    crate::i18n::t(["cardSmallBlock", "cardSmallAbroad", "cardSmallService"][k])
+}
+
+/// Webadresse ohne „https://“, „www.“ bleibt (wie auf Karten gedruckt).
+fn web_kurz(u: &str) -> String {
+    let u = u.trim();
+    let u = u.strip_prefix("https://").or_else(|| u.strip_prefix("http://")).unwrap_or(u);
+    u.trim_end_matches('/').to_string()
+}
+
+/// Zeilen des Kleingedruckten auf der Rückseite: Sperren (Inland, Ausland), Service-Telefon und Webseite.
+pub fn kleingedruckt(f: &Face) -> Vec<String> {
+    let wert = |v: &Option<String>| v.as_deref().map(str::trim).filter(|s| !s.is_empty()).map(String::from);
+    let mut out = vec![];
+    if let Some(s) = wert(&f.sperre) {
+        let mut z = format!("{}: {s}", klein_text(0));
+        if let Some(a) = wert(&f.sperre_ausland).filter(|a| *a != s) { z.push_str(&format!(", {}: {a}", klein_text(1))); }
+        out.push(z);
+    }
+    let mut z = vec![];
+    if let Some(p) = wert(&f.phone) { z.push(format!("{} {p}", klein_text(2))); }
+    if let Some(w) = wert(&f.web) { z.push(web_kurz(&w)); }
+    if !z.is_empty() { out.push(z.join(" · ")); }
+    out
 }
 
 fn has(v: &Option<String>) -> bool { v.as_deref().is_some_and(|s| !s.trim().is_empty()) }
@@ -774,7 +809,18 @@ impl Planner<'_> {
             self.runs.push(Run::new(f.issuer.clone().unwrap(), l.back_text_x, l.back_footer_baseline, 2.1).w(600).max(mw).op(0.75));
         }
         if with_network && !l.hides(HIDE_NETWORK) { self.wordmark(l.back_footer_baseline, 0.6, l.network_max_width); }
-        if let Some(t) = phone_text(f).filter(|_| !l.hides(HIDE_PHONE)) {
+        // Kleingedrucktes wie auf echten Karten (Sperren, Service, Webseite) im freien Feld unter dem Unterschriftsfeld;
+        // ist dieses Feld belegt (Nummer/Name hinten, Strichcode), bleibt es bei der Telefonzeile unten.
+        let klein = kleingedruckt(f);
+        let frei = d.number_placement == NumberPlacement::Front && l.holder_at.is_none() && f.barcode.is_none();
+        if !klein.is_empty() && frei && !l.hides(HIDE_PHONE) {
+            let y0 = sp.bottom() + if l.hides(HIDE_SIGNATURE) { 2.4 } else { 4.6 };
+            for (i, z) in klein.iter().enumerate() {
+                let mut r = Run::new(z.clone(), l.back_text_x, y0 + i as f64 * 2.0, 1.35).w(500).max(l.back_text_max_width).op(0.8);
+                if z.contains(f.phone.as_deref().unwrap_or("\u{0}")) { r = r.k("Service Phone"); }
+                self.runs.push(r);
+            }
+        } else if let Some(t) = phone_text(f).filter(|_| !l.hides(HIDE_PHONE)) {
             self.runs.push(Run::new(t, l.back_text_x, l.height - 1.7, 1.5).w(600).max(l.back_text_max_width).op(0.75).k("Service Phone"));
         }
     }

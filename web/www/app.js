@@ -1,88 +1,21 @@
 // Cardfold Reader – Oberfläche. Läuft vollständig lokal; Netzwerkzugriffe verbietet die CSP der Seite.
 "use strict";
 (() => {
-const T = {
-  de: { title: "Cardfold Reader", sub: "Nur lesen · alles bleibt in diesem Browserfenster",
-    warnHead: "Bitte zuerst lesen", warn: [
-      "Diese Seite entschlüsselt deinen Tresor ausschließlich in diesem Browserfenster. Sie sendet nichts weg: Die Seite verbietet sich selbst jede Netzwerkverbindung (Content-Security-Policy).",
-      "Aber: Auch ich als Entwickler kann nicht garantieren, dass niemand diese Datei auf dem Server oder unterwegs verändert und Codezeilen ausgetauscht hat. Eine veränderte Seite könnte dein Hauptpasswort mitlesen.",
-      "Sicherer Weg: Datei herunterladen, Prüfsumme und Signatur kontrollieren (Anleitung unten) und die geprüfte Datei offline von der eigenen Festplatte öffnen.",
-      "Nutze die Seite nur auf eigenen, vertrauenswürdigen Geräten, nie an fremden oder öffentlichen Rechnern."],
-    understood: "Verstanden", file: "Tresordatei (.kdbx)", chooseFile: "Datei wählen …", drop: "oder hierher ziehen",
-    pw: "Hauptpasswort", keyfile: "Schlüsseldatei (falls genutzt)", open: "Öffnen", opening: "Entschlüssele …",
-    wrong: "Hauptpasswort oder Schlüsseldatei passt nicht.", failed: "Öffnen fehlgeschlagen: ", noFile: "Bitte zuerst eine Tresordatei wählen.",
-    search: "Suchen", lock: "Sperren", back: "Zurück", noneExpiring: "Nichts läuft in der Vorwarnzeit ab.", prevCard: "Vorige Karte (←)", nextCard: "Nächste Karte (→)",
-    zoomHint: "← → vorige/nächste Karte · Klick auf die Karte oder Leertaste: umdrehen · Esc oder Klick daneben: schließen",
-    empty: "Nichts gefunden.",
-    pick: "Wähle einen Eintrag.", copy: "Kopieren", copied: "Kopiert – wird nach 30 s aus der Zwischenablage gelöscht.",
-    show: "Zeigen", hide: "Verbergen", flip: "Rückseite", front: "Vorderseite", reveal: "Nummer zeigen", changed: "Geändert am",
-    readonly: "Nur lesen – Änderungen bitte in Cardfold, KeePassXC oder KeePassDX.", autolock: "Automatisch gesperrt (5 Minuten ohne Eingabe).",
-    attachments: "Anhänge", verifyHead: "Echtheit prüfen", lang: "Sprache",
-    iosHint: "iPhone und iPad: in Safari auf „Teilen“ tippen, dann „Zum Home-Bildschirm“. Danach immer über das Symbol starten.",
-    fsOn: "Vollbild", fsOff: "Vollbild beenden", install: "Als App installieren",
-    update: "Der Server liefert eine neue Fassung.", updateNow: "Neu laden", footerOnline: "Online-Fassung: Du vertraust dabei dem Server.",
-    warnOnline: [
-      "Diese Fassung kommt von einem Server. Dein Tresor wird nur in diesem Browser entschlüsselt und nirgends hochgeladen.",
-      "Du vertraust dabei dem Server, auch bei jeder späteren Aktualisierung, ebenso wenn die Seite als App installiert ist. Wurde er manipuliert, kann eine veränderte Fassung dein Hauptpasswort und den ganzen Tresor mitlesen. Weder die Seite noch du kannst das beim Benutzen erkennen.",
-      "Nutzung auf eigene Gefahr: ohne Gewähr und, soweit gesetzlich zulässig, ohne Haftung. Nur auf eigenen, vertrauenswürdigen Geräten verwenden.",
-      "Für wichtige Zugangsdaten nimm besser geprüfte Programme, die fest auf deinem Gerät installiert sind:"],
-    verifyOnline: "Diese Online-Fassung kannst du nicht selbst zuverlässig prüfen.\n\nWenn du prüfen willst, lade index.html, SHA256SUMS.txt und SHA256SUMS.txt.asc von github.com/physikalis/cardfold-reader herunter, prüfe sie mit GnuPG und öffne index.html von der eigenen Festplatte." },
-  en: { title: "Cardfold Reader", sub: "Read only · everything stays in this browser window",
-    warnHead: "Please read first", warn: [
-      "This page decrypts your vault only inside this browser window. It sends nothing anywhere: the page forbids itself any network connection (Content Security Policy).",
-      "However: not even I, the developer, can guarantee that nobody has altered this file on the server or in transit and swapped lines of code. A modified page could read your master password.",
-      "Safer way: download the file, check checksum and signature (see below) and open the verified file offline from your own disk.",
-      "Use it only on your own trusted devices, never on shared or public computers."],
-    understood: "Understood", file: "Vault file (.kdbx)", chooseFile: "Choose file …", drop: "or drop it here",
-    pw: "Master password", keyfile: "Key file (if used)", open: "Open", opening: "Decrypting …",
-    wrong: "Master password or key file does not match.", failed: "Opening failed: ", noFile: "Please choose a vault file first.",
-    search: "Search", lock: "Lock", back: "Back", noneExpiring: "Nothing expires within the warning period.", prevCard: "Previous card (←)", nextCard: "Next card (→)",
-    zoomHint: "← → previous/next card · click the card or space: flip · Esc or click outside: close",
-    empty: "Nothing found.",
-    pick: "Choose an entry.", copy: "Copy", copied: "Copied – cleared from the clipboard after 30 s.",
-    show: "Show", hide: "Hide", flip: "Back", front: "Front", reveal: "Show number", changed: "Changed on",
-    readonly: "Read only – please make changes in Cardfold, KeePassXC or KeePassDX.", autolock: "Locked automatically (5 minutes without input).",
-    attachments: "Attachments", verifyHead: "Check authenticity", lang: "Language",
-    iosHint: "iPhone and iPad: tap “Share” in Safari, then “Add to Home Screen”. After that, always start from the icon.",
-    fsOn: "Full screen", fsOff: "Exit full screen", install: "Install as app",
-    update: "The server offers a new version.", updateNow: "Reload", footerOnline: "Online version: you are trusting the server.",
-    warnOnline: [
-      "This version comes from a server. Your vault is decrypted only in this browser and is not uploaded anywhere.",
-      "You are trusting the server, also with every later update, even if the page is installed as an app. If it has been tampered with, a modified version can read your master password and the whole vault. Neither the page nor you can notice this while using it.",
-      "Use at your own risk: no warranty and, as far as permitted by law, no liability. Use only on your own trusted devices.",
-      "For important credentials, better use audited programs that are installed on your device:"],
-    verifyOnline: "You cannot reliably verify this online version yourself.\n\nTo verify, download index.html, SHA256SUMS.txt and SHA256SUMS.txt.asc from github.com/physikalis/cardfold-reader, check them with GnuPG and open index.html from your own disk." },
-  es: { title: "Cardfold Reader", sub: "Solo lectura · todo se queda en esta ventana",
-    warnHead: "Lee esto primero", warn: [
-      "Esta página descifra tu caja fuerte solo dentro de esta ventana del navegador. No envía nada: la página se prohíbe a sí misma cualquier conexión de red (Content Security Policy).",
-      "Pero: ni siquiera yo, el desarrollador, puedo garantizar que nadie haya modificado este archivo en el servidor o en el camino y cambiado líneas de código. Una página modificada podría leer tu contraseña maestra.",
-      "Camino más seguro: descarga el archivo, comprueba la suma y la firma (ver abajo) y abre el archivo verificado sin conexión desde tu propio disco.",
-      "Úsala solo en tus propios dispositivos de confianza, nunca en ordenadores compartidos o públicos."],
-    understood: "Entendido", file: "Archivo (.kdbx)", chooseFile: "Elegir archivo …", drop: "o arrástralo aquí",
-    pw: "Contraseña maestra", keyfile: "Archivo de clave (si lo usas)", open: "Abrir", opening: "Descifrando …",
-    wrong: "La contraseña maestra o el archivo de clave no coinciden.", failed: "No se pudo abrir: ", noFile: "Elige primero un archivo.",
-    search: "Buscar", lock: "Bloquear", back: "Atrás", noneExpiring: "Nada vence dentro del plazo de aviso.", prevCard: "Tarjeta anterior (←)", nextCard: "Tarjeta siguiente (→)",
-    zoomHint: "← → tarjeta anterior/siguiente · clic en la tarjeta o espacio: voltear · Esc o clic fuera: cerrar",
-    empty: "No hay resultados.",
-    pick: "Elige una entrada.", copy: "Copiar", copied: "Copiado – se borra del portapapeles en 30 s.",
-    show: "Mostrar", hide: "Ocultar", flip: "Reverso", front: "Anverso", reveal: "Mostrar número", changed: "Modificado el",
-    readonly: "Solo lectura – haz los cambios en Cardfold, KeePassXC o KeePassDX.", autolock: "Bloqueado automáticamente (5 minutos sin actividad).",
-    attachments: "Adjuntos", verifyHead: "Comprobar autenticidad", lang: "Idioma",
-    iosHint: "iPhone y iPad: en Safari toca «Compartir» y luego «Añadir a pantalla de inicio». Después, ábrela siempre desde el icono.",
-    fsOn: "Pantalla completa", fsOff: "Salir de pantalla completa", install: "Instalar como app",
-    update: "El servidor ofrece una versión nueva.", updateNow: "Recargar", footerOnline: "Versión en línea: estás confiando en el servidor.",
-    warnOnline: [
-      "Esta versión viene de un servidor. Tu caja fuerte se descifra solo en este navegador y no se sube a ningún sitio.",
-      "Confías en el servidor, también en cada actualización posterior, aunque la página esté instalada como app. Si ha sido manipulado, una versión alterada puede leer tu contraseña maestra y toda la caja fuerte. Ni la página ni tú podéis notarlo durante el uso.",
-      "Uso bajo tu propia responsabilidad: sin garantía y, en la medida en que la ley lo permita, sin responsabilidad. Úsala solo en tus propios dispositivos de confianza.",
-      "Para datos de acceso importantes, usa mejor programas auditados instalados en tu dispositivo:"],
-    verifyOnline: "No puedes comprobar de forma fiable esta versión en línea.\n\nPara comprobarla, descarga index.html, SHA256SUMS.txt y SHA256SUMS.txt.asc de github.com/physikalis/cardfold-reader, verifícalos con GnuPG y abre index.html desde tu propio disco." },
-};
-const LANGS = ["de", "en", "es"];
-let lang = LANGS.indexOf((localStorage.getItem("cf.lang") || navigator.language || "en").slice(0, 2));
-if (lang < 0) lang = 1;
-const L = () => T[LANGS[lang]];
+// Alle Texte kommen aus den Cardfold-Sprachdateien (data/l10n/app_*.arb, im wasm-Modul eingebaut) bzw. aus vom Nutzer
+// nachgeladenen ARB-Dateien. Solche Texte sind fremde Daten: Sie werden nur als Textknoten (el(), textContent) oder
+// über setAttribute eingesetzt, nie als HTML. innerHTML bekommt ausschließlich SVG, das das wasm-Modul erzeugt
+// (Beschriftungen dort XML-maskiert).
+// Ausnahme: Texte, die gebraucht werden, wenn das wasm-Modul nicht geladen ist (Startfehler unten, Aktualisierung einer
+// Fassung, die nicht startet) – dann nur Englisch. NOTFALL muss mit app_en.arb übereinstimmen (Test in web/src/lib.rs).
+const NOTFALL = {"readerUpdate": "The server offers a new version.", "readerUpdateNow": "Reload"};
+let lang = 1;          // Sprachindex wie in W.lang_list() (0 de, 1 en, 2 es, danach nachgeladene); gemerkt wird das Kürzel
+const R = k => W ? W.tr(k, lang) : NOTFALL[k] || k;                          // Text
+const RF = (k, args) => W.trf(k, lang, JSON.stringify(args));                // Text mit Platzhaltern {name}
+let langList = null;                                                         // zwischengespeichert, nach dem Nachladen neu
+const langs = () => langList ??= JSON.parse(W.lang_list());                  // [{code, name}], Position = Index
+const langCode = () => langs()[lang]?.code || "en";
 const $ = (s, r = document) => r.querySelector(s);
+// Baut ein Element. Kinder (auch übersetzte Texte) werden Textknoten, Attribute gehen über setAttribute.
 const el = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -101,13 +34,13 @@ const PWA = ONLINE && !!$('link[rel="manifest"]');                              
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const STANDALONE = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
 // Das iPhone hat keinen Installieren-Knopf, nur den Weg über „Teilen“.
-const iosHint = () => PWA && IOS && !STANDALONE ? el("p", { class: "note ios" }, L().iosHint) : null;
+const iosHint = () => PWA && IOS && !STANDALONE ? el("p", { class: "note ios" }, R("readerIosHint")) : null;
 const svgIcon = d => {
   const ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path");
   s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.setAttribute("class", "svgic"); p.setAttribute("d", d); s.append(p); return s;
 };
 const fsIcon = () => svgIcon(document.fullscreenElement ? "M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z" : "M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z");
-const fsTitle = () => document.fullscreenElement ? L().fsOff : L().fsOn;
+const fsTitle = () => document.fullscreenElement ? R("readerFullscreenExit") : R("readerFullscreen");
 function fsButton() {
   if (!document.fullscreenEnabled) return null;   // z. B. iPhone-Safari kann das nicht
   return el("button", { type: "button", class: "icon fs", title: fsTitle(), "aria-label": fsTitle(),
@@ -121,7 +54,7 @@ function installButton() {
     const ev = installEvent; if (!ev) return;
     installEvent = null; document.querySelectorAll(".install").forEach(b => b.hidden = true);
     await ev.prompt();
-  } }, L().install);
+  } }, R("readerInstall"));
 }
 addEventListener("beforeinstallprompt", e => { if (!PWA) return; e.preventDefault(); installEvent = e; document.querySelectorAll(".install").forEach(b => b.hidden = false); });
 
@@ -132,8 +65,8 @@ function startWorker() {
   let reload = false;
   const offer = w => {
     if (!navigator.serviceWorker.controller || $("#update")) return;   // erste Installation: nichts zu melden
-    document.body.append(el("div", { class: "update", id: "update" }, el("span", {}, L().update),
-      el("button", { class: "btn", onclick: () => { reload = true; w.postMessage("skipWaiting"); } }, L().updateNow)));
+    document.body.append(el("div", { class: "update", id: "update" }, el("span", {}, R("readerUpdate")),
+      el("button", { class: "btn", onclick: () => { reload = true; w.postMessage("skipWaiting"); } }, R("readerUpdateNow"))));
   };
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (reload) location.reload(); });
   navigator.serviceWorker.register("sw.js").then(reg => {
@@ -150,72 +83,152 @@ let fileBytes = null, fileName = "", keyBytes = null;
 
 // ---------------------------------------------------------------- Start
 async function boot() {
-  W = wasm_bindgen;
   await wasm_bindgen({ module_or_path: Uint8Array.from(atob(window.CF_WASM), c => c.charCodeAt(0)) });
   window.CF_WASM = null;
+  W = wasm_bindgen;
+  // Nachgeladene Sprachen vor der ersten Darstellung wieder einlesen, dann die gemerkte Sprache (Kürzel) wählen
+  const verworfen = storedLangsLoad();
+  const i = W.lang_index(localStorage.getItem("cf.lang") || navigator.language || "en");
+  lang = i ?? 1;
+  render();
+  for (const [code, r] of verworfen) toast(RF("readerLangDropped", { name: code, error: W.trf(r.key || "langErrJson", lang, JSON.stringify({ detail: r.detail || "" })) }), 8000);
+}
+
+// ---------------------------------------------------------------- Sprachen
+// Nachgeladene Sprachdateien stehen als Text in localStorage „cf.sprachen“ (Objekt Kürzel → Dateiinhalt) und werden bei
+// jedem Start erneut geprüft. Die gewählte Sprache steht als Kürzel in „cf.lang“, denn Indizes können sich ändern.
+const MAX_LANG_BYTES = 1024 * 1024;   // wie i18n::MAX_BYTES
+function storedLangs() {
+  try { const o = JSON.parse(localStorage.getItem("cf.sprachen") || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch { return {}; }
+}
+function storeLangs(o) {
+  try { if (Object.keys(o).length) localStorage.setItem("cf.sprachen", JSON.stringify(o)); else localStorage.removeItem("cf.sprachen"); return true; } catch { return false; }
+}
+// Lädt die gemerkten Sprachdateien; ungültig gewordene (z. B. nach einer neuen Fassung) fallen heraus. Ergebnis: [[Kürzel, Fehler]]
+function storedLangsLoad() {
+  const o = storedLangs(), weg = [];
+  for (const [code, text] of Object.entries(o)) {
+    const r = typeof text === "string" ? JSON.parse(W.load_lang(text, 1)) : { error: "" };
+    if (r.error != null) { delete o[code]; weg.push([code, r]); }
+  }
+  langList = null;
+  if (weg.length) storeLangs(o);
+  return weg;
+}
+
+function pickLang(i) {
+  lang = i;
+  localStorage.setItem("cf.lang", langCode());
+  if (data) { data = JSON.parse(W.relabel(lang)); thumbs.clear(); zoomClose(); }
   render();
 }
 
+async function langFile(f) {
+  if (!f) return;
+  if (f.size > MAX_LANG_BYTES) { toast(RF("langErrTooLarge", { detail: MAX_LANG_BYTES / 1024 + " KB" }), 8000); return; }
+  let text;
+  try { text = await f.text(); } catch (e) { toast(RF("langErrRead", { detail: String(e) }), 8000); return; }
+  const r = JSON.parse(W.load_lang(text, lang));
+  if (r.error != null) { toast(r.error, 8000); return; }
+  langList = null;
+  const o = storedLangs(); o[r.code] = text;
+  const stored = storeLangs(o);
+  pickLang(r.index);
+  toast(RF("langLoaded", { name: r.name, count: r.count }) + (stored ? "" : " " + R("readerLangStoreFailed")), stored ? 3500 : 8000);
+}
+
+// Vorlage zum Übersetzen als Datei (alle Schlüssel, englischer Text als Wert, deutscher als Beschreibung)
+function saveTemplate() {
+  const url = URL.createObjectURL(new Blob([W.template()], { type: "application/json" }));
+  const a = el("a", { href: url, download: "cardfold-vorlage.arb", hidden: true });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+// Nachgeladene Sprachen vergessen: nur im Start- und Hinweisfenster (kein Tresor offen), danach neu laden
+function removeLangs() { storeLangs({}); location.reload(); }
+
+let langBoxOpen = false;
+function langBox() {
+  const inp = el("input", { type: "file", hidden: true, accept: IOS ? false : ".arb,.json", onchange: e => { const f = e.target.files[0]; e.target.value = ""; langFile(f); } });
+  const list = langs(), added = Object.keys(storedLangs()).map(c => list[W.lang_index(c) ?? -1]?.name || c);
+  return el("details", { class: "verify langbox", open: langBoxOpen, ontoggle: e => { langBoxOpen = e.target.open; } },
+    el("summary", {}, R("settingsLanguage")),
+    el("p", { class: "note" }, R("langFilesHint")),
+    el("div", { class: "row wrap" },
+      el("button", { type: "button", class: "btn tonal", onclick: () => inp.click() }, glyph(G("upload_file")), " ", R("langLoad")),
+      el("button", { type: "button", class: "btn text", onclick: saveTemplate }, glyph(G("download")), " ", R("langTemplate")), inp),
+    added.length ? el("div", { class: "row wrap" }, el("span", { class: "note" }, RF("readerLangAdded", { list: added.join(", ") })),
+      el("button", { type: "button", class: "btn text", onclick: removeLangs }, glyph(G("delete_outline")), " ", R("readerLangRemove"))) : null);
+}
+
 function render() {
-  document.documentElement.lang = LANGS[lang];
-  document.title = L().title;
+  document.documentElement.lang = langCode();
+  document.title = R("readerTitle");
   const root = $("#app"), oben = $("#list")?.scrollTop;
   root.replaceChildren(data ? mainView() : (sessionStorage.getItem("cf.warned") ? startView() : warnView()));
   if (oben && $("#list")) $("#list").scrollTop = oben;
   const pw = $("#pw"); if (pw) pw.focus();
 }
 
+// Kürzel-Knöpfe; bei mehr als vier Sprachen (nachgeladene) eine Auswahlliste, damit die Kopfzeile bedienbar bleibt
 function langSwitch() {
-  return el("div", { class: "langs", role: "group", "aria-label": L().lang },
-    LANGS.map((l, i) => el("button", { class: i === lang ? "on" : "", onclick: () => { lang = i; localStorage.setItem("cf.lang", l); if (data) { data = JSON.parse(W.relabel(lang)); thumbs.clear(); zoomClose(); } render(); } }, l.toUpperCase())));
+  const list = langs();
+  if (list.length > 4) return el("select", { class: "langsel", title: R("settingsLanguage"), "aria-label": R("settingsLanguage"), onchange: e => pickLang(Number(e.target.value)) },
+    list.map((l, i) => el("option", { value: String(i), lang: l.code, selected: i === lang }, l.code.toUpperCase() + " · " + l.name)));
+  return el("div", { class: "langs", role: "group", "aria-label": R("settingsLanguage") },
+    list.map((l, i) => el("button", { type: "button", class: i === lang ? "on" : "", title: l.name, lang: l.code, "aria-pressed": String(i === lang), onclick: () => pickLang(i) }, l.code.toUpperCase())));
 }
 
 function brand() {
-  return el("div", { class: "brand" }, el("span", { class: "logo" }, glyph(G("credit_card"))), el("div", {}, el("h1", {}, L().title), el("p", {}, L().sub)), el("div", { class: "tools" }, fsButton(), langSwitch()));
+  return el("div", { class: "brand" }, el("span", { class: "logo" }, glyph(G("credit_card"))), el("div", {}, el("h1", {}, R("readerTitle")), el("p", {}, R("readerSub"))), el("div", { class: "tools" }, fsButton(), langSwitch()));
 }
 
 function warnView() {
   return el("div", { class: "center" }, el("div", { class: "panel" }, brand(),
-    el("div", { class: "warn" }, el("h2", {}, glyph(G("warning_amber_rounded")), " ", L().warnHead), (ONLINE ? L().warnOnline : L().warn).map(p => el("p", {}, p)),
+    el("div", { class: "warn" }, el("h2", {}, glyph(G("warning_amber_rounded")), " ", R("readerWarnHead")), (ONLINE ? [R("readerWarnOnline1"), R("readerWarnOnline2"), R("readerWarnOnline3"), R("readerWarnOnline4")] : [R("readerWarn1"), R("readerWarn2"), R("readerWarn3"), R("readerWarn4")]).map(t => el("p", {}, t)),
       ONLINE ? el("p", {}, ext("https://keepassium.com", "KeePassium (iPhone)"), " · ", ext("https://www.keepassdx.com", "KeePassDX (Android)"), " · ", ext("https://keepassxc.org", "KeePassXC (PC)")) : null), iosHint(),
-    el("div", { class: "row end" }, el("button", { class: "btn", onclick: () => { sessionStorage.setItem("cf.warned", "1"); render(); } }, L().understood))));
+    el("div", { class: "row end" }, el("button", { class: "btn", onclick: () => { sessionStorage.setItem("cf.warned", "1"); render(); } }, R("readerUnderstood"))), langBox()));
 }
 
 const ext = (href, name) => el("a", { href, target: "_blank", rel: "noopener noreferrer" }, name);
 
 function startView() {
-  const fileLabel = el("span", { class: "fname" }, fileName || L().drop);
+  const fileLabel = el("span", { class: "fname" }, fileName || R("readerDrop"));
   const input = el("input", { type: "file", id: "vault", accept: IOS ? false : ".kdbx", hidden: true, onchange: e => takeFile(e.target.files[0]) });
   const kin = el("input", { type: "file", hidden: true, onchange: async e => { const f = e.target.files[0]; keyBytes = f ? new Uint8Array(await f.arrayBuffer()) : null; $("#kname").textContent = f ? f.name : ""; } });
   async function takeFile(f) { if (!f) return; fileBytes = new Uint8Array(await f.arrayBuffer()); fileName = f.name; fileLabel.textContent = f.name; $("#pw").focus(); }
   const drop = el("div", { class: "drop", ondragover: e => { e.preventDefault(); drop.classList.add("over"); }, ondragleave: () => drop.classList.remove("over"),
     ondrop: e => { e.preventDefault(); drop.classList.remove("over"); takeFile(e.dataTransfer.files[0]); } },
-    glyph(G("upload_file"), "big"), el("div", {}, el("button", { class: "btn tonal", onclick: () => input.click() }, L().chooseFile), " ", fileLabel), input);
+    glyph(G("upload_file"), "big"), el("div", {}, el("button", { type: "button", class: "btn tonal", onclick: () => input.click() }, R("importOtherFile")), " ", fileLabel), input);
   const msg = el("p", { class: "err", id: "msg" });
   const form = el("form", { onsubmit: e => { e.preventDefault(); doOpen(); } },
-    el("label", {}, L().file), drop,
-    el("label", { for: "pw" }, L().pw), el("input", { id: "pw", type: "password", autocomplete: "off", spellcheck: "false" }),
-    el("label", {}, L().keyfile), el("div", { class: "row" }, el("button", { type: "button", class: "btn text", onclick: () => kin.click() }, glyph(G("vpn_key_outlined")), " …"), el("span", { id: "kname", class: "fname" }), kin),
-    msg, el("div", { class: "row end" }, el("button", { class: "btn", id: "go", type: "submit" }, glyph(G("lock_open_outlined")), " ", L().open)));
-  return el("div", { class: "center" }, el("div", { class: "panel" }, brand(), el("p", { class: "note" }, glyph(G("info_outline")), " ", L().readonly), iosHint(), form, verifyBox(), PWA ? el("div", { class: "row end" }, installButton()) : null));
+    el("label", {}, R("readerFile")), drop,
+    el("label", { for: "pw" }, R("masterPassword")), el("input", { id: "pw", type: "password", autocomplete: "off", spellcheck: "false" }),
+    el("label", {}, R("readerKeyfile")), el("div", { class: "row" }, el("button", { type: "button", class: "btn text", title: R("keyfileChoose"), "aria-label": R("keyfileChoose"), onclick: () => kin.click() }, glyph(G("vpn_key_outlined")), " …"), el("span", { id: "kname", class: "fname" }), kin),
+    msg, el("div", { class: "row end" }, el("button", { class: "btn", id: "go", type: "submit" }, glyph(G("lock_open_outlined")), " ", R("readerOpen"))));
+  return el("div", { class: "center" }, el("div", { class: "panel" }, brand(), el("p", { class: "note" }, glyph(G("info_outline")), " ", R("readerReadonly")), iosHint(), form, verifyBox(), langBox(), PWA ? el("div", { class: "row end" }, installButton()) : null));
 }
 
+// Anleitung zur Echtheitsprüfung: je Sprache fest von bauen.py eingebaut (mit Dateiname, Fassung, Fingerabdruck), damit
+// eine nachgeladene Sprachdatei sie nicht verändern kann. Nachgeladene Sprachen: Grundsprache („es-PE“ → es), sonst Englisch.
 function verifyBox() {
-  return el("details", { class: "verify" }, el("summary", {}, L().verifyHead), el("pre", {}, ONLINE ? L().verifyOnline : (window.CF_VERIFY || {})[LANGS[lang]] || ""));
+  const v = window.CF_VERIFY || {}, c = langCode();
+  return el("details", { class: "verify" }, el("summary", {}, R("readerVerifyHead")), el("pre", {}, ONLINE ? R("readerVerifyOnline") : v[c] || v[c.split(/[-_]/)[0]] || v.en || ""));
 }
 
 async function doOpen() {
   const msg = $("#msg"), go = $("#go"), pw = $("#pw");
-  if (!fileBytes) { msg.textContent = L().noFile; return; }
-  go.disabled = true; go.textContent = L().opening; msg.textContent = "";
+  if (!fileBytes) { msg.textContent = R("readerNoFile"); return; }
+  go.disabled = true; go.textContent = R("readerOpening"); msg.textContent = "";
   await new Promise(r => setTimeout(r, 30));
   try {
     data = JSON.parse(W.open(fileName, fileBytes, pw.value, keyBytes, lang));
     pw.value = ""; fileBytes = null; keyBytes = null; sel = null; query = ""; cat = "_all"; opened.clear(); thumbs.clear();
     armAutolock(); render();
   } catch (e) {
-    go.disabled = false; go.replaceChildren(glyph(G("lock_open_outlined")), " ", L().open);
-    msg.textContent = String(e) === "wrong-password" ? L().wrong : L().failed + e;
+    go.disabled = false; go.replaceChildren(glyph(G("lock_open_outlined")), " ", R("readerOpen"));
+    msg.textContent = String(e) === "wrong-password" ? R("wrongPasswordOrKeyfile") : RF("readerOpenFailed", { error: String(e) });
   }
 }
 
@@ -228,13 +241,12 @@ function lock(reason) {
 }
 
 let lockTimer = 0;
-function armAutolock() { clearTimeout(lockTimer); if (data) lockTimer = setTimeout(() => lock(L().autolock), 5 * 60 * 1000); }
+function armAutolock() { clearTimeout(lockTimer); if (data) lockTimer = setTimeout(() => lock(R("readerAutolock")), 5 * 60 * 1000); }
 ["pointerdown", "keydown", "wheel"].forEach(ev => addEventListener(ev, armAutolock, { passive: true }));
 
 // ---------------------------------------------------------------- Hauptansicht
 // Aufbau wie am Handy und am PC: oben die Kategorien als Chips, darunter Ordner (mit Ablaufmarken), Einträge
 // ohne Ordner und die Favoriten; rechts bzw. am Handy als eigene Seite der Eintrag mit Karte, Details und Notizen.
-const R = k => W.tr(k, lang);                       // Texte aus den Cardfold-Sprachdateien
 const ALL = "_all", EXPIRING = "_expiring";
 const byId = id => data.entries.find(x => x.uuid === id);
 // „Öffnen“ (open_in_new): fehlt in MaterialIcons-Cardfold.otf, daher als SVG-Pfad (Material Icons, Apache 2.0)
@@ -252,15 +264,15 @@ function matches(e) {
 const warnDot = (level, title) => level ? el("span", { class: "dot " + (level === 2 ? "red" : "yellow"), title: title || false, "aria-label": title || (level === 2 ? R("expired") : R("sectionExpiring")) }, "!") : null;
 
 function mainView() {
-  const search = el("input", { type: "search", placeholder: L().search, value: query, oninput: e => { query = e.target.value; $("#list").replaceChildren(...listRows()); } });
+  const search = el("input", { type: "search", placeholder: R("readerSearch"), value: query, oninput: e => { query = e.target.value; $("#list").replaceChildren(...listRows()); } });
   const top = el("header", { class: "top" }, el("span", { class: "logo" }, glyph(G("credit_card"))), el("strong", {}, data.name),
-    el("div", { class: "search" }, glyph(G("search")), search), fsButton(), langSwitch(), el("button", { class: "btn text", title: L().lock, "aria-label": L().lock, onclick: () => lock() }, glyph(G("lock_outline")), el("span", { class: "lbl" }, " ", L().lock)));
+    el("div", { class: "search" }, glyph(G("search")), search), fsButton(), langSwitch(), el("button", { class: "btn text", title: R("lockNow"), "aria-label": R("lockNow"), onclick: () => lock() }, glyph(G("lock_outline")), el("span", { class: "lbl" }, " ", R("lockNow"))));
   const chips = el("nav", { class: "cats", "aria-label": R("categories") }, data.cats.map(c =>
     el("button", { class: "chip" + (cat === c.id && !query ? " on" : ""), "aria-pressed": String(cat === c.id), onclick: () => { cat = c.id; query = ""; sel = narrow() ? null : sel; render(); } },
       glyph(c.glyph), el("span", {}, c.id === EXPIRING && c.count ? `${c.name} (${c.count})` : c.name), warnDot(c.warn))));
   return el("div", { class: "main" + (sel ? " has-sel" : "") }, top, el("div", { class: "cols" },
     el("aside", {}, chips, el("div", { id: "list" }, listRows())),
-    el("section", { id: "detail" }, detail())), el("footer", {}, glyph(G("info_outline")), " ", L().readonly, ONLINE ? " " + L().footerOnline : ""));
+    el("section", { id: "detail" }, detail())), el("footer", {}, glyph(G("info_outline")), " ", R("readerReadonly"), ONLINE ? " " + R("readerFooterOnline") : ""));
 }
 
 // Miniaturen diskret (Nummern verdeckt, Pass als Umschlag, QR-Codes weg); einmal gezeichnet je geöffnetem Tresor
@@ -289,14 +301,16 @@ function openEntry(uuid) {
 }
 
 const head = t => el("div", { class: "lhead" }, t);
-const sorted = a => a.slice().sort((x, y) => (y.favorite - x.favorite) || x.title.localeCompare(y.title, LANGS[lang]));
+// Sortierung nach der gewählten Sprache; ein Kürzel aus einer Sprachdatei, das Intl nicht kennt, sortiert nach Browserstandard
+const sortLocale = () => { try { return Intl.getCanonicalLocales(langCode().replace(/_/g, "-"))[0]; } catch { return undefined; } };
+const sorted = a => { const loc = sortLocale(); return a.slice().sort((x, y) => (y.favorite - x.favorite) || x.title.localeCompare(y.title, loc)); };
 
 function listRows() {
   shownCards = [];
   // Suche und Kategorien: flache Liste mit Ordnerpfad
   if (query || cat !== ALL) {
     const items = sorted(data.entries.filter(e => query ? matches(e) : e.cats.includes(cat)));
-    if (!items.length) return [el("p", { class: "muted pad" }, !query && cat === EXPIRING ? L().noneExpiring : L().empty)];
+    if (!items.length) return [el("p", { class: "muted pad" }, !query && cat === EXPIRING ? R("readerNoneExpiring") : R("readerEmpty"))];
     return items.map(e => entryRow(e, 0, true));
   }
   // Startseite: Ordner als Baum, Einträge ohne Ordner, Favoriten
@@ -343,10 +357,10 @@ function cardView(e) {
     onkeydown: ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); turn(); } } }, flipper);
   const flipBtn = el("button", { class: "btn text", onclick: () => turn() });
   const eyeBtn = e.hasNumber ? el("button", { class: "btn text", onclick: () => { revealed = !revealed; render(); } },
-    glyph(revealed ? G("visibility_off_outlined") : G("visibility_outlined")), " ", revealed ? L().hide : L().reveal) : null;
+    glyph(revealed ? G("visibility_off_outlined") : G("visibility_outlined")), " ", revealed ? R("hide") : R("readerReveal")) : null;
   const zoomBtn = el("button", { class: "btn text", onclick: () => zoomOpen(e.uuid) }, glyph(G("zoom_in")), " ", R("zoomCard"));
   function update() {
-    const label = back ? L().front : L().flip;
+    const label = back ? R("frontSide") : R("backSide");
     holder.title = label; holder.setAttribute("aria-label", label);
     flipBtn.replaceChildren(glyph(G("flip")), " ", label);
     if (eyeBtn) eyeBtn.hidden = back;
@@ -365,6 +379,7 @@ function cardView(e) {
 // Weitere Aktionen: QR-Code groß, MRZ kopieren, App des Bezahldienstes öffnen
 function extraActions(e) {
   const b = [];
+  if (e.code) b.push(el("button", { class: "btn", onclick: () => codeOpen(e) }, glyph(G("qr_code")), " ", e.code.label));
   if (e.qr) b.push(el("button", { class: "btn tonal", onclick: () => qrOpen(e) }, glyph(G("qr_code")), " ", R("qrBig")));
   if (e.mrz) b.push(el("button", { class: "btn tonal", onclick: () => copy(e.mrz, "MRZ") }, glyph(G("copy_outlined")), " ", R("mrzCopy")));
   if (e.app) b.push(el("a", { class: "btn tonal", href: e.app, target: "_blank", rel: "noopener noreferrer" }, openIcon(), " ", R("openApp")));
@@ -384,10 +399,10 @@ function fieldRow(f) {
   const linky = ["url", "email", "phone", "entry"].includes(f.kind);
   const val = el("span", { class: "v" + (f.secret ? " secret" : "") + (f.kind === "multiline" ? " multi" : "") + (f.mono ? " mono" : "") + (linky ? " link" : "") }, f.secret ? hidden : f.shown);
   let shown = false;
-  const toggle = () => { shown = !shown; val.textContent = shown ? f.shown : hidden; val.classList.toggle("secret", !shown); eye.replaceChildren(glyph(G(shown ? "visibility_off_outlined" : "visibility_outlined"))); eye.title = shown ? L().hide : L().show; };
-  const eye = f.secret ? el("button", { class: "icon", title: L().show, onclick: ev => { ev.stopPropagation(); toggle(); } }, glyph(G("visibility_outlined"))) : null;
+  const toggle = () => { shown = !shown; val.textContent = shown ? f.shown : hidden; val.classList.toggle("secret", !shown); eye.replaceChildren(glyph(G(shown ? "visibility_off_outlined" : "visibility_outlined"))); eye.title = shown ? R("hide") : R("readerShow"); };
+  const eye = f.secret ? el("button", { class: "icon", title: R("readerShow"), onclick: ev => { ev.stopPropagation(); toggle(); } }, glyph(G("visibility_outlined"))) : null;
   const open = linky ? el("button", { class: "icon", title: R("openLink"), onclick: ev => { ev.stopPropagation(); openTarget(f); } }, f.kind === "entry" ? glyph(G("chevron_right")) : openIcon()) : null;
-  const cp = el("button", { class: "icon", title: L().copy, onclick: ev => { ev.stopPropagation(); copy(f.kind === "entry" ? f.shown : f.value, f.label); } }, glyph(G("copy_outlined")));
+  const cp = el("button", { class: "icon", title: R("copy"), onclick: ev => { ev.stopPropagation(); copy(f.kind === "entry" ? f.shown : f.value, f.label); } }, glyph(G("copy_outlined")));
   // Klick auf die Zeile deckt Geheimes auf (wie am PC)
   return el("div", { class: "f" + (f.secret ? " tap" : ""), onclick: f.secret ? toggle : null },
     el("span", { class: "k" }, f.label), el("span", { class: "vw" }, val, f.warn ? el("small", { class: "fwarn" }, f.warn) : null), el("span", { class: "fa" }, eye, cp, open));
@@ -395,9 +410,9 @@ function fieldRow(f) {
 
 function detail() {
   const e = byId(sel);
-  if (!e) return el("div", { class: "pick muted" }, glyph(G("touch_app_outlined"), "big"), el("p", {}, L().pick));
+  if (!e) return el("div", { class: "pick muted" }, glyph(G("touch_app_outlined"), "big"), el("p", {}, R("readerPick")));
   const title = el("div", { class: "dhead" },
-    el("button", { class: "icon backbtn", title: L().back, "aria-label": L().back, onclick: () => { sel = null; render(); } }, glyph(G("arrow_back"))),
+    el("button", { class: "icon backbtn", title: R("back"), "aria-label": R("back"), onclick: () => { sel = null; render(); } }, glyph(G("arrow_back"))),
     el("div", {}, el("h2", {}, e.title, e.favorite ? glyph(G("star"), "fav") : null), el("p", { class: "muted" }, [e.typeName, e.path].filter(Boolean).join(" · ")),
       e.banner ? el("div", { class: "banner " + (e.bannerRed ? "red" : "yellow") }, warnDot(e.bannerRed ? 2 : 1), el("span", {}, e.banner)) : null));
   const top = el("div", { class: "dtop" + (e.isCard ? " with-card" : "") }, title, e.isCard ? el("div", { class: "cardcol" }, cardView(e), extraActions(e)) : extraActions(e));
@@ -417,7 +432,7 @@ function detail() {
   if (!e.fields.length && !e.isPassport && !e.pagePhoto && !e.mrzSvg) det.append(el("p", { class: "muted" }, "—"));
   const notes = el("div", { class: "ncol" }, el("h3", { class: "sec" }, R("notesHead")),
     e.notes ? el("p", { class: "notes" }, e.notes) : el("p", { class: "muted" }, R("noNotes")));
-  if (e.attachments.length) notes.append(el("h4", {}, L().attachments), el("div", { class: "row wrap" }, e.attachments.map(n =>
+  if (e.attachments.length) notes.append(el("h4", {}, R("attachments")), el("div", { class: "row wrap" }, e.attachments.map(n =>
     el("a", { class: "btn tonal", download: n, href: W.attachment(e.uuid, n) || "#" }, glyph(G("attach_file")), " ", n))));
   notes.append(el("p", { class: "muted small" }, e.modified));
   return [top, el("div", { class: "dgrid" }, det, notes)];
@@ -428,7 +443,7 @@ function detail() {
 function visaTable(e) {
   const box = el("div", { class: "visas" }, el("h4", {}, R("passportVisas")));
   if (!e.visas.length) { box.append(el("p", { class: "muted small" }, R("visaNone"))); return box; }
-  const cols = ["visaColCountry", "visaColType", "visaColValid", "visaColPage", "visaColEntries"].map(R);
+  const cols = [R("visaColCountry"), R("visaColType"), R("visaColValid"), R("visaColPage"), R("visaColEntries")];
   const cell = (i, ...kids) => el("span", { class: "vc", "data-k": cols[i] }, ...kids);
   const head = el("div", { class: "vrow vhead" }, cols.map(c => el("span", { class: "vc" }, c)));
   const rows = e.visas.map(x => {
@@ -468,7 +483,7 @@ function photoOpen(uuid, name, title) {
 // Dunkle Schicht über allem, Karte groß; am hochkant gehaltenen Handy quer gedreht (wie am Handy „Vollbild quer“).
 let zoom = null;   // {uuid, back}
 function zoomOpen(uuid) { zoom = { uuid, back }; zoomRender(); }
-function zoomClose() { zoom = null; $("#zoom")?.remove(); }
+function zoomClose() { if (zoom?.code) codeClose(); zoom = null; $("#zoom")?.remove(); }
 function zoomStep(d) {
   const list = shownCards.includes(zoom.uuid) ? shownCards : [zoom.uuid];
   const i = (list.indexOf(zoom.uuid) + d + list.length) % list.length;
@@ -477,16 +492,16 @@ function zoomStep(d) {
 }
 function zoomRender() {
   const e = byId(zoom.uuid); if (!e) return zoomClose();
-  const card = el("div", { class: "zc" + (e.portrait ? " portrait" : ""), title: zoom.back ? L().front : L().flip, onclick: ev => { ev.stopPropagation(); zoom.back = !zoom.back; zoomRender(); } });
+  const card = el("div", { class: "zc" + (e.portrait ? " portrait" : ""), title: zoom.back ? R("frontSide") : R("backSide"), onclick: ev => { ev.stopPropagation(); zoom.back = !zoom.back; zoomRender(); } });
   card.innerHTML = inlineSvg(W.card_svg(e.uuid, zoom.back, cardMode(e)) || "");
   const many = shownCards.length > 1 && shownCards.includes(e.uuid);
   const arrow = (d, g, t) => many ? el("button", { class: "zarrow", title: t, "aria-label": t, onclick: ev => { ev.stopPropagation(); zoomStep(d); } }, glyph(G(g))) : null;
   const layer = el("div", { class: "zoom", id: "zoom", role: "dialog", "aria-modal": "true", "aria-label": e.title, onclick: zoomClose },
     el("div", { class: "zhead", onclick: ev => ev.stopPropagation() }, el("div", {}, el("strong", {}, e.title), el("small", {}, [e.typeName, e.path].filter(Boolean).join(" · "))),
-      el("button", { class: "btn tonal", onclick: () => { zoom.back = !zoom.back; zoomRender(); } }, glyph(G("flip")), " ", zoom.back ? L().front : L().flip),
+      el("button", { class: "btn tonal", onclick: () => { zoom.back = !zoom.back; zoomRender(); } }, glyph(G("flip")), " ", zoom.back ? R("frontSide") : R("backSide")),
       el("button", { class: "btn tonal", onclick: zoomClose }, glyph(G("close")), " ", R("closeEsc"))),
-    el("div", { class: "zbody" }, arrow(-1, "chevron_left", L().prevCard), card, arrow(1, "chevron_right", L().nextCard)),
-    el("p", { class: "zhint" }, L().zoomHint));
+    el("div", { class: "zbody" }, arrow(-1, "chevron_left", R("readerPrevCard")), card, arrow(1, "chevron_right", R("readerNextCard"))),
+    el("p", { class: "zhint" }, R("readerZoomHint")));
   $("#zoom")?.remove();
   document.body.append(layer);
 }
@@ -503,6 +518,35 @@ function qrOpen(e) {
   document.body.append(layer);
 }
 
+// Code abspielen (Kunden- und Mitgliedskarten): weißer Grund, Code so groß wie möglich (Module auf ganze
+// Bildpunkte), Vollbild und Bildschirm wach halten, solange er gezeigt wird. Helligkeit kann ein Browser nicht stellen.
+let wachhalten = null;
+function codeOpen(e) {
+  const c = e.code;
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.round(Math.min(innerWidth - 32, 1100) * dpr);
+  const h = Math.round(Math.max(innerHeight * 0.55, 120) * dpr);
+  const box = el("div", { class: "codebox" });
+  box.innerHTML = W.code_svg(e.uuid, w, h) || "";
+  const svg = box.querySelector("svg");
+  if (svg) { svg.style.width = (svg.width.baseVal.value / dpr) + "px"; svg.style.height = (svg.height.baseVal.value / dpr) + "px"; }
+  const layer = el("div", { class: "zoom code", id: "zoom", role: "dialog", "aria-modal": "true", "aria-label": c.label, onclick: zoomClose },
+    el("div", { class: "codeinfo" }, el("strong", {}, c.title), c.sub ? el("small", {}, c.sub) : null),
+    el("div", { class: "zbody" }, box),
+    el("div", { class: "codeinfo" }, c.name ? el("strong", {}, c.name) : null, c.number ? el("span", { class: "mono" }, c.number) : null,
+      el("small", {}, c.hint), el("small", { class: "leise" }, c.close)));
+  zoom = { uuid: e.uuid, back: false, qr: true, code: true };
+  $("#zoom")?.remove();
+  document.body.append(layer);
+  layer.requestFullscreen?.().catch(() => {});
+  navigator.wakeLock?.request("screen").then(l => { wachhalten = l; }).catch(() => {});
+}
+function codeClose() {
+  if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  wachhalten?.release?.().catch(() => {});
+  wachhalten = null;
+}
+
 addEventListener("keydown", ev => {
   if (zoom) {
     if (ev.key === "Escape") zoomClose();
@@ -517,17 +561,18 @@ addEventListener("keydown", ev => {
 let clipTimer = 0;
 async function copy(v, label) {
   try { await navigator.clipboard.writeText(v); } catch { return; }
-  toast(label ? label + ": " + L().copied : L().copied);
+  toast(label ? label + ": " + R("readerCopied") : R("readerCopied"));
   clearTimeout(clipTimer);
   clipTimer = setTimeout(async () => { try { if ((await navigator.clipboard.readText()) === v) await navigator.clipboard.writeText(""); } catch { try { await navigator.clipboard.writeText(""); } catch {} } }, 30000);
 }
 
-function toast(t) {
-  const d = el("div", { class: "toast" }, t); document.body.append(d);
-  setTimeout(() => d.remove(), 3500);
+function toast(t, ms = 3500) {
+  const d = el("div", { class: "toast", role: "status" }, t); document.body.append(d);
+  setTimeout(() => d.remove(), ms);
 }
 
+// Eingebettet in fremde Seiten: Abbruch vor dem Laden des wasm-Moduls, daher fester englischer Text (Ausnahme)
 if (ONLINE && window.top !== window.self) { document.body.textContent = "Cardfold Reader does not run embedded in another page."; return; }
-startWorker();
-boot().catch(e => { document.body.textContent = "Cardfold Reader could not start: " + e; });
+// Startfehler: wasm-Modul nicht verfügbar, daher fester englischer Text (Ausnahme, siehe NOTFALL oben)
+boot().catch(e => { W = null; document.body.textContent = "Cardfold Reader could not start: " + e; }).finally(startWorker);
 })();

@@ -213,7 +213,7 @@ impl App {
         d.set_sel(sel.map(|i| i as i32).unwrap_or(-1));
         let Some(k) = k else { d.set_sel_title(ss(self.t("genNoSelection"))); return };
         let name = { let b = self.dg_box(&k); b.label.to_string() };
-        d.set_sel_title(ss(format!("{} „{}“", self.t("genSelected"), name).to_uppercase()));
+        d.set_sel_title(ss(self.tf("genSelectedName", &[("name", &name)]).to_uppercase()));
         let fi = match FELDER.iter().position(|f| f.0 == k.feld) {
             Some(i) => i,
             None => { let mut n: Vec<String> = FELDER.iter().map(|f| self.t(f.1)).collect(); n.push(k.feld.clone()); d.set_fields(smodel(n)); FELDER.len() }
@@ -297,7 +297,7 @@ impl App {
         if let Some(i) = mit_gen(|g| g.sel).flatten() { self.gen_zeile(i); }
         if key == "label" {
             let t = mit_gen(|g| g.sel.and_then(|i| g.t.seite(g.hinten).kaesten.get(i).cloned())).flatten();
-            if let Some(k) = t { let b = self.dg_box(&k); self.w().global::<Dg>().set_sel_title(ss(format!("{} „{}“", self.t("genSelected"), b.label).to_uppercase())); }
+            if let Some(k) = t { let b = self.dg_box(&k); self.w().global::<Dg>().set_sel_title(ss(self.tf("genSelectedName", &[("name", b.label.as_str())]).to_uppercase())); }
         }
         self.gen_vorschau();
     }

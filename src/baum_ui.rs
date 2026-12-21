@@ -35,6 +35,7 @@ pub fn default_cats() -> Vec<Cat> {
         c("_ids", "badge_outlined", "ids", ""),
         c("_logins", "key", "type:login", ""),
         c("_wifi", "wifi", "type:wifi", ""),
+        c("_flyer", "flight", "type:frequent_flyer", ""),
         c(EXPIRING, "schedule", "expiring", ""),
     ]
 }
@@ -77,7 +78,7 @@ impl App {
         if !c.name.trim().is_empty() { return c.name.clone(); }
         self.t(match c.id.as_str() {
             ALL => "sectionAll", FAVS => "sectionFavorites", CARDS => "catBank", "_pay" => "catPay", "_ids" => "catIds",
-            "_logins" => "catLogins", "_wifi" => "catWifi", EXPIRING => "sectionExpiring", _ => "untitled",
+            "_logins" => "catLogins", "_wifi" => "catWifi", "_flyer" => "catFlyer", EXPIRING => "sectionExpiring", _ => "untitled",
         })
     }
 
@@ -449,6 +450,7 @@ impl App {
         let w = self.w();
         let mut subs: Vec<Tile> = vec![];
         let (mut icon, mut logo, mut img, mut sub, mut fkey) = (String::new(), Image::default(), Image::default(), String::new(), String::new());
+        let mut wlan_vi: i32 = -1;
         let entries_word = |a: &App, n: usize| if n == 1 { a.t("oneEntry") } else { a.tf("nEntries", &[("n", &n.to_string())]) };
         match (self.query.trim().is_empty(), self.target.clone()) {
             (false, _) => { icon = icons::icon("search").into(); sub = entries_word(self, n); }
@@ -467,6 +469,7 @@ impl App {
                         let arch = self.archive_folders(vi).contains(&f.uuid);
                         sub = format!("{} · {}{}", chain.join(" › "), entries_word(self, n), if arch { format!(" · {}", self.t("archive")) } else { String::new() });
                         fkey = format!("F{vi}::{}", f.uuid);
+                        if f.parent.is_empty() && f.name == crate::import_ui::WLAN_FOLDER { wlan_vi = vi as i32; }
                     } else {
                         icon = icons::icon("folder_outlined").into();
                         sub = entries_word(self, n);
@@ -480,6 +483,8 @@ impl App {
                 } else {
                     let cats = self.categories(vi);
                     if let Some(c) = cats.iter().find(|c| c.id == sid) { icon = icons::icon(&c.icon).into(); }
+                    // WLAN-Kategorie: Übernahme aus Windows direkt im Kopf anbieten
+                    if cfg!(windows) && sid == "_wifi" { wlan_vi = vi as i32; }
                     sub = entries_word(self, n);
                 }
             }
@@ -490,6 +495,7 @@ impl App {
         w.set_fh_img(img);
         w.set_fh_sub(ss(sub));
         w.set_fh_key(ss(fkey));
+        w.set_fh_wlan(wlan_vi);
         w.set_subfolders(model(subs));
         w.set_mask_zero(self.st.mask_zero);
     }
@@ -522,10 +528,8 @@ impl App {
                 portrait: false, portrait_back: false, frames: model(vec![]), icon: ss(type_icon(&t.icon)), favorite: e.favorite, warn: ss(warn), warn_error: err,
                 selected: false, logo: Image::default(), depth: 0, folder: false, expanded: false, count: ss("") };
             if t.show_as_card {
-                if !crate::sonderkarte(&t.id) {
-                    let d = self.design_for(&e, &t);
-                    tile.portrait = d.orientation == Orientation::Portrait;
-                }
+                let d = self.design_for(&e, &t);
+                tile.portrait = crate::hochkant_bild(&e, &t, &d, false);
                 tile.img = self.card_image(vi, &e, false, false, self.tile_w);
             } else {
                 tile.logo = self.logo_image(&e, &t);
@@ -561,7 +565,7 @@ impl App {
         let w = self.w();
         let front = self.card_image(vi, &e, false, true, 1100.0);
         let back = self.card_image(vi, &e, true, true, 1100.0);
-        let portrait = |b: bool| if crate::sonderkarte(&t.id) { false } else { self.design_for(&e, &t).side_orientation(b) == Orientation::Portrait };
+        let portrait = |b: bool| crate::hochkant_bild(&e, &t, &self.design_for(&e, &t), b);
         w.set_zoom_front(front);
         w.set_zoom_back(back);
         w.set_zoom_portrait(portrait(false));

@@ -7,7 +7,7 @@
   "kachel": "umschlag",
   "aktiv": true,
   "format": {"b": 125, "h": 88},
-  "farben": {"hintergrund": ["#e4eaf5", "#f3e6e6", "#eeeef0"], "winkel": 135, "schrift": "#1c2846", "umschlag": "#2a3a5c", "umschlag_schrift": "#e2c77a"},
+  "farben": {"hintergrund": ["#e4eaf5", "#f3e6e6", "#eeeef0"], "winkel": 135, "schrift": "#1c2846", "umschlag": "#1f3a8f", "umschlag_schrift": "#e2c77a"},
   "staat": "REPÚBLICA DE CUBA",
   "titel": "PASAPORTE · PASSPORT",
   "vorderseite": {

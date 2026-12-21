@@ -1,6 +1,7 @@
 //! Rendert Material für die Übersichts-Varianten (diskrete Ansicht): je Karte eine neutrale Kachel
 //! (Design + Logos, ohne Nummer/Inhaber/Datum), eine offene Vorderseite und das Banklogo klein.
 //! Aufruf: uebersicht <tresor.kdbx> <ausgabeordner>, Passwort in CARDFOLD_PW, Logos in CARDFOLD_LOGOS.
+#[path = "../i18n.rs"] #[allow(dead_code)] mod i18n;
 #[path = "../design.rs"] #[allow(dead_code)] mod design;
 #[path = "../card.rs"] #[allow(dead_code)] mod card;
 #[path = "../strichcode.rs"] #[allow(dead_code)] mod strichcode;
@@ -8,7 +9,6 @@
 #[path = "../types.rs"] #[allow(dead_code)] mod types;
 #[path = "../vault.rs"] #[allow(dead_code)] mod vault;
 #[path = "../sync.rs"] #[allow(dead_code)] mod sync;
-#[path = "../i18n.rs"] #[allow(dead_code)] mod i18n;
 
 use std::path::Path;
 

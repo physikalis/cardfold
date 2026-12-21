@@ -141,7 +141,7 @@ pub enum VaultError { WrongPassword, Io(String), Other(String) }
 
 impl std::fmt::Display for VaultError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self { VaultError::WrongPassword => write!(f, "falsches Passwort"), VaultError::Io(s) | VaultError::Other(s) => write!(f, "{s}") }
+        match self { VaultError::WrongPassword => write!(f, "{}", crate::i18n::t("errVaultWrongPassword")), VaultError::Io(s) | VaultError::Other(s) => write!(f, "{s}") }
     }
 }
 
@@ -149,7 +149,7 @@ impl std::fmt::Display for VaultError {
 fn make_key(password: &str, keyfile: Option<&[u8]>) -> Result<DatabaseKey, VaultError> {
     let k = DatabaseKey::new().with_password(password);
     match keyfile {
-        Some(b) => k.with_keyfile(&mut &b[..]).map_err(|e| VaultError::Other(format!("Schlüsseldatei: {e}"))),
+        Some(b) => k.with_keyfile(&mut &b[..]).map_err(|e| VaultError::Other(format!("{}: {e}", crate::i18n::t("keyfile")))),
         None => Ok(k),
     }
 }
@@ -250,6 +250,12 @@ impl Vault {
     // ---- Speichern -----------------------------------------------------------------
 
     pub fn save(&mut self) -> Result<(), VaultError> {
+        self.save_lokal()?;
+        if let Some(f) = NACH_SPEICHERN.get() { f(&self.path); }
+        Ok(())
+    }
+
+    fn save_lokal(&mut self) -> Result<(), VaultError> {
         // Die Bibliothek schreibt nur KDBX 4.1; ältere 4.x-Dateien (z. B. aus der Flutter-Fassung) werden angehoben.
         let _ = self.db.upgrade();
         let mut bytes = Vec::new();
@@ -412,7 +418,7 @@ impl Vault {
         let id = match self.find(&c.uuid) {
             Some(id) => id,
             None => {
-                let id = self.pending.remove(&c.uuid).ok_or_else(|| VaultError::Other("Unbekannter Eintrag".into()))?;
+                let id = self.pending.remove(&c.uuid).ok_or_else(|| VaultError::Other(crate::i18n::t("errVaultUnknownEntry")))?;
                 let target = self.folder_gid(&c.folder).unwrap_or_else(|| self.db.root().id());
                 let mut g = self.db.group_mut(target).unwrap();
                 let mut e = g.add_entry_with_id(id).map_err(|e| VaultError::Other(e.to_string()))?;
@@ -606,7 +612,7 @@ impl Vault {
 
     /// Name, Symbol und Elternordner ändern.
     pub fn update_folder(&mut self, uuid: &str, name: &str, parent: &str, icon: &str, icon_png: Option<Vec<u8>>) -> Result<(), VaultError> {
-        let Some(id) = self.folder_gid(uuid) else { return Err(VaultError::Other("Ordner nicht gefunden".into())) };
+        let Some(id) = self.folder_gid(uuid) else { return Err(VaultError::Other(crate::i18n::t("errVaultFolderNotFound"))) };
         { let mut g = self.db.group_mut(id).unwrap(); g.name = name.trim().to_string(); }
         self.style_folder(id, icon, icon_png);
         let target = self.folder_gid(parent).unwrap_or_else(|| self.db.root().id());
@@ -748,7 +754,7 @@ impl Vault {
         if !list.iter().any(|t| t.id == id) { return Ok(()); }
         if builtin_type(id).is_none() {
             let (a, b) = self.entries();
-            if a.iter().chain(&b).any(|e| e.type_id == id) { return Err(VaultError::Other("Der Typ wird noch von Einträgen verwendet.".into())); }
+            if a.iter().chain(&b).any(|e| e.type_id == id) { return Err(VaultError::Other(crate::i18n::t("errVaultTypeInUse"))); }
         }
         list.retain(|t| t.id != id);
         self.write_types(&list)
@@ -764,7 +770,7 @@ impl Vault {
     }
 
     pub fn learn_bin(&mut self, prefix: &str, bank_id: &str) -> Result<(), VaultError> {
-        if !crate::templates::is_valid_bin_prefix(prefix) { return Err(VaultError::Other("Nummernanfang muss 6 bis 8 Ziffern haben".into())); }
+        if !crate::templates::is_valid_bin_prefix(prefix) { return Err(VaultError::Other(crate::i18n::t("errVaultBinPrefix"))); }
         let mut m = self.learned_bins();
         if bank_id.is_empty() { m.remove(prefix); } else { m.insert(prefix.into(), bank_id.into()); }
         let s = serde_json::to_string(&m).unwrap();
@@ -782,7 +788,7 @@ impl Vault {
     }
 
     pub fn add_attachment(&mut self, uuid: &str, name: &str, bytes: Vec<u8>) -> Result<(), VaultError> {
-        let id = self.find(uuid).ok_or_else(|| VaultError::Other("Eintrag nicht gefunden".into()))?;
+        let id = self.find(uuid).ok_or_else(|| VaultError::Other(crate::i18n::t("errVaultEntryNotFound")))?;
         let mut e = self.db.entry_mut(id).unwrap();
         e.remove_attachment_by_name(name);
         e.add_attachment(name, Value::unprotected(bytes));
@@ -875,7 +881,22 @@ impl Vault {
         let local: Vec<(String, CustomDataItem)> = self.db.meta.custom_data.iter().filter(|(k, _)| k.starts_with(SYNC_LOCAL_PREFIX)).map(|(k, v)| (k.clone(), v.clone())).collect();
         let mine = self.meta_text(KEY_SYNC_DEVICES);
         let theirs = cd_text(other.meta.custom_data.get(KEY_SYNC_DEVICES).and_then(|c| c.value.as_ref()));
-        let log = self.db.merge(&other).map_err(|e| VaultError::Other(e.to_string()))?;
+        // Getrennt angelegte Tresore haben verschiedene Wurzel- und Papierkorbgruppen; daran bricht die
+        // KeePass-Zusammenführung mit einer Panik ab („cannot re-add root“). Deshalb vorher umhängen und
+        // die fremde Wurzel für die Dauer der Zusammenführung als gelöscht führen.
+        let temp = rebase(&mut other, &self.db);
+        let mut db = self.db.clone();
+        let added: Vec<_> = temp.into_iter().map(|g| g.uuid()).filter(|u| !db.deleted_objects.contains_key(u)).collect();
+        for u in &added { db.deleted_objects.insert(*u, Some(NaiveDateTime::MAX)); }
+        // Auf einer Kopie zusammenführen: bricht die Bibliothek trotzdem ab, bleibt der Tresor unverändert und die App läuft weiter.
+        let merged = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| db.merge(&other).map(|l| (db, l))));
+        let (mut db, log) = match merged {
+            Ok(Ok(x)) => x,
+            Ok(Err(e)) => return Err(VaultError::Other(e.to_string())),
+            Err(p) => return Err(VaultError::Other(crate::i18n::tf("errVaultMergeFailed", &[("error", &panic_text(&p))]))),
+        };
+        for u in &added { db.deleted_objects.remove(u); }
+        self.db = db;
         for (k, v) in local { self.db.meta.custom_data.insert(k, v); }
         let union = union_devices(mine.as_deref(), theirs.as_deref());
         if union.is_some() && union != self.meta_text(KEY_SYNC_DEVICES) {
@@ -949,12 +970,16 @@ impl Vault {
     pub fn fingerprint_lines(&self) -> Vec<String> {
         let t = |x: Option<NaiveDateTime>| x.map(|d| d.and_utc().timestamp()).unwrap_or(0);
         let mut lines: Vec<String> = vec![];
+        // Wurzel und Papierkorb zählen nur als Rolle: getrennt angelegte, gekoppelte Tresore haben dafür verschiedene Kennungen.
+        let (root, bin) = (self.db.root().id(), self.db.meta.recyclebin_uuid.map(GroupId::from_uuid));
+        let rolle = |g: GroupId| if g == root { "R".to_string() } else if Some(g) == bin { "B".to_string() } else { g.uuid().to_string() };
         for e in self.db.iter_all_entries() {
             // Verlauf zählt nicht: die KeePass-Zusammenführung legt ihn je nach Richtung unterschiedlich an.
-            lines.push(format!("e{}|{}|{}|{}", e.id().uuid(), t(e.times.last_modification), t(e.times.location_changed), e.parent().id().uuid()));
+            lines.push(format!("e{}|{}|{}|{}", e.id().uuid(), t(e.times.last_modification), t(e.times.location_changed), rolle(e.parent().id())));
         }
         for g in self.db.iter_all_groups() {
-            let p = g.parent().map(|p| p.id().uuid().to_string()).unwrap_or_default();
+            if g.id() == root || Some(g.id()) == bin { continue; }
+            let p = g.parent().map(|p| rolle(p.id())).unwrap_or_default();
             lines.push(format!("g{}|{}|{}|{}|{}", g.id().uuid(), g.name, t(g.times.last_modification), t(g.times.location_changed), p));
         }
         for u in self.db.deleted_objects.keys() { lines.push(format!("d{u}")); }
@@ -962,10 +987,67 @@ impl Vault {
             if k.starts_with(SYNC_LOCAL_PREFIX) { continue; }
             lines.push(format!("m{k}={}", cd_text(v.value.as_ref()).unwrap_or_default()));
         }
-        lines.push(format!("n{}", self.db.meta.database_name.clone().unwrap_or_default()));
+        // Name nur mit Änderungszeitpunkt: getrennt angelegte, gekoppelte Tresore behalten ihren Namen (KeePass gleicht
+        // ihn ohne Zeitpunkt nie an); eine Umbenennung hat einen Zeitpunkt und wird übertragen.
+        if let Some(c) = self.db.meta.database_name_changed {
+            lines.push(format!("n{}|{}", self.db.meta.database_name.clone().unwrap_or_default(), t(Some(c))));
+        }
         lines.sort();
         lines
     }
+}
+
+/// Text einer abgefangenen Panik.
+pub fn panic_text(p: &Box<dyn std::any::Any + Send>) -> String {
+    p.downcast_ref::<&str>().map(|s| s.to_string()).or_else(|| p.downcast_ref::<String>().cloned()).unwrap_or_else(|| crate::i18n::t("errUnknown"))
+}
+
+/// Fremde Wurzel- und Papierkorbgruppe in `other` auf die Kennungen von `me` umhängen. Rückgabe: Kennungen der
+/// fremden Gruppen, die beim Zusammenführen nicht übernommen werden dürfen (vorübergehend als gelöscht führen).
+fn rebase(other: &mut Database, me: &Database) -> Vec<GroupId> {
+    let mut skip = vec![];
+    let (my_root, their_root) = (me.root().id(), other.root().id());
+    if my_root != their_root && other.group(my_root).is_none() {
+        let mine = me.root();
+        if let Ok(mut g) = other.root_mut().add_group_with_id(my_root) {
+            g.name = mine.name.clone();
+            g.times = mine.times.clone();
+            g.notes = mine.notes.clone();
+        }
+        let (entries, groups): (Vec<EntryId>, Vec<GroupId>) = {
+            let r = other.root();
+            (r.entry_ids().collect(), r.group_ids().filter(|g| *g != my_root).collect())
+        };
+        for e in entries { if let Some(mut x) = other.entry_mut(e) { let _ = x.move_to(my_root); } }
+        for k in groups { if let Some(mut x) = other.group_mut(k) { let _ = x.move_to(my_root); } }
+        skip.push(their_root);
+    }
+    if let (Some(mb), Some(tb)) = (me.meta.recyclebin_uuid, other.meta.recyclebin_uuid) {
+        let (mb, tb) = (GroupId::from_uuid(mb), GroupId::from_uuid(tb));
+        let parent = me.group(mb).and_then(|g| g.parent().map(|p| p.id()));
+        if mb != tb && other.group(tb).is_some() && other.group(mb).is_none() {
+            if let (Some(p), Some(mine)) = (parent.filter(|p| other.group(*p).is_some()), me.group(mb)) {
+                let ok = match other.group_mut(p) {
+                    Some(mut pg) => match pg.add_group_with_id(mb) {
+                        Ok(mut g) => { g.name = mine.name.clone(); g.times = mine.times.clone(); true }
+                        Err(_) => false,
+                    },
+                    None => false,
+                };
+                if ok {
+                    let (entries, groups): (Vec<EntryId>, Vec<GroupId>) = {
+                        let b = other.group(tb).expect("Papierkorb");
+                        (b.entry_ids().collect(), b.group_ids().collect())
+                    };
+                    for e in entries { if let Some(mut x) = other.entry_mut(e) { let _ = x.move_to(mb); } }
+                    for k in groups { if let Some(mut x) = other.group_mut(k) { let _ = x.move_to(mb); } }
+                    other.meta.recyclebin_uuid = Some(mb.uuid());
+                    skip.push(tb);
+                }
+            }
+        }
+    }
+    skip
 }
 
 pub const SYNC_LOCAL_PREFIX: &str = "cardfold.sync.local";
@@ -1044,18 +1126,22 @@ fn prune(dir: &Path) {
 
 /// Kopie der bisherigen Datei vor dem Überschreiben; Rückgabe: Problem mit der lokalen Sicherung.
 /// Der zweite Sicherungsort (oft ein Netzlaufwerk) wird im Hintergrund beschrieben, damit Speichern nie hängt.
+/// Wird nach jedem erfolgreichen Speichern mit dem Pfad der Tresordatei aufgerufen (Android: an den
+/// gewählten Speicherort hochladen). Die PC-Fassung setzt nichts.
+pub static NACH_SPEICHERN: std::sync::OnceLock<fn(&Path)> = std::sync::OnceLock::new();
+
 fn backup_before_save(vault: &Path) -> Option<String> {
     if !vault.exists() { return None; }
     let st = stamp();
     let mut issue = None;
     let d = backup_dir_for(vault, None);
-    if let Err(e) = copy_into(vault, &d, &st) { issue = Some(format!("Sicherung fehlgeschlagen: {e}")); } else { prune(&d); }
+    if let Err(e) = copy_into(vault, &d, &st) { issue = Some(crate::i18n::tf("errBackupFailed", &[("error", &e.to_string())])); } else { prune(&d); }
     let second = secondary_backup_dir().lock().unwrap().clone();
     if let Some(s) = second.filter(|s| !s.trim().is_empty()) {
         // Den alten Stand jetzt lesen (lokal, schnell); geschrieben wird er im Hintergrund.
         match std::fs::read(vault) {
             Ok(bytes) => second_queue(SecondJob { vault: vault.to_path_buf(), base: PathBuf::from(s), stamp: st, bytes }),
-            Err(e) => issue = Some(format!("Sicherung am zweiten Ort fehlgeschlagen: {e}")),
+            Err(e) => issue = Some(crate::i18n::tf("errBackupSecondFailed", &[("error", &e.to_string())])),
         }
     }
     issue
@@ -1085,7 +1171,7 @@ fn second_queue(job: SecondJob) {
 }
 
 fn second_write(j: &SecondJob) -> Result<(), String> {
-    if !j.base.is_dir() { return Err(format!("Zweiter Sicherungsort ist nicht erreichbar: {}", j.base.display())); }
+    if !j.base.is_dir() { return Err(crate::i18n::tf("errBackupSecondUnreachable", &[("path", &j.base.display().to_string())])); }
     let dir = backup_dir_for(&j.vault, Some(&j.base));
     let res = (|| -> std::io::Result<()> {
         std::fs::create_dir_all(&dir)?;
@@ -1096,7 +1182,7 @@ fn second_write(j: &SecondJob) -> Result<(), String> {
         std::fs::write(&tmp, &j.bytes)?;
         std::fs::rename(&tmp, &target)
     })();
-    res.map_err(|e| format!("Sicherung am zweiten Ort fehlgeschlagen: {e}"))?;
+    res.map_err(|e| crate::i18n::tf("errBackupSecondFailed", &[("error", &e.to_string())]))?;
     prune(&dir);
     Ok(())
 }
@@ -1504,6 +1590,72 @@ mod keepass_erhalt_tests {
         let r = find("Sparkasse Zweitzugang");
         assert!(s(&r, "UserName").unwrap().0.starts_with("{REF:U@I:"), "Rohtext des Verweises bleibt gespeichert");
         assert_eq!(s(&r, "Password"), Some(("{REF:P@T:Sparkasse}".into(), true)));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+#[cfg(test)]
+mod kopplung_tests {
+    use super::*;
+
+    fn tresor(dir: &Path, name: &str, karte: &str, ordner: &str, weg: &str) -> Vault {
+        let mut v = Vault::create(&dir.join(format!("{name}.kdbx")), "pw", name).unwrap();
+        let f = v.create_folder(ordner, "", "", None).unwrap();
+        let mut e = v.new_entry("credit_card");
+        e.title = karte.into();
+        e.folder = f;
+        v.upsert(&e).unwrap();
+        let mut d = v.new_entry("login");
+        d.title = weg.into();
+        v.upsert(&d).unwrap();
+        v.move_to_trash(&d.uuid).unwrap();
+        v
+    }
+
+    fn titel(v: &mut Vault) -> (Vec<String>, Vec<String>) {
+        let (live, bin) = v.entries();
+        let mut a: Vec<String> = live.into_iter().map(|e| e.title).collect();
+        let mut b: Vec<String> = bin.into_iter().map(|e| e.title).collect();
+        a.sort(); b.sort();
+        (a, b)
+    }
+
+    /// Zwei getrennt angelegte Tresore koppeln: früher Panik „cannot re-add root“ (Absturz beider Apps).
+    #[test]
+    fn getrennte_tresore_zusammenfuehren() {
+        let dir = std::env::temp_dir().join(format!("cf-kopplung-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut pc = tresor(&dir, "PC", "Visa PC", "Banken", "Alt PC");
+        let mut handy = tresor(&dir, "Handy", "Amex Handy", "Reisen", "Alt Handy");
+        assert_ne!(pc.db.root().id(), handy.db.root().id());
+        for _ in 0..3 {
+            let (b, p) = pc.transfer().unwrap();
+            handy.merge_transfer(&b, &p).unwrap();
+            let (b, p) = handy.transfer().unwrap();
+            pc.merge_transfer(&b, &p).unwrap();
+        }
+        for v in [&mut pc, &mut handy] {
+            let (live, bin) = titel(v);
+            assert_eq!(live, vec!["Amex Handy", "Visa PC"]);
+            assert_eq!(bin, vec!["Alt Handy", "Alt PC"]);
+            let mut f: Vec<String> = v.folders().into_iter().map(|f| f.name).collect();
+            f.sort();
+            assert_eq!(f, vec!["Banken", "Reisen"], "keine fremde Wurzel und kein zweiter Papierkorb als Ordner");
+        }
+        let (la, lb) = (pc.fingerprint_lines(), handy.fingerprint_lines());
+        for l in la.iter().filter(|l| !lb.contains(l)) { println!("nur PC:    {l}"); }
+        for l in lb.iter().filter(|l| !la.contains(l)) { println!("nur Handy: {l}"); }
+        assert_eq!(pc.fingerprint(), handy.fingerprint(), "gleicher Stand, sonst gleichen die Geräte endlos ab");
+        // Umbenennen auf einem Gerät kommt beim anderen an.
+        pc.rename("Gemeinsam").unwrap();
+        let (b, p) = pc.transfer().unwrap();
+        handy.merge_transfer(&b, &p).unwrap();
+        assert_eq!(handy.name(), "Gemeinsam");
+        assert_eq!(pc.fingerprint(), handy.fingerprint());
+        // Gespeicherte Datei ist wieder lesbar und enthält alles.
+        let mut neu = Vault::open(&pc.path.clone(), "pw").unwrap();
+        assert_eq!(titel(&mut neu).0.len(), 2);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

@@ -128,7 +128,7 @@ class CardfoldAutofillService : AutofillService() {
         if (pkg == packageName) { callback.onSuccess(null); return }
         val f = fields(st)
         val rv = RemoteViews(packageName, android.R.layout.simple_list_item_1).apply {
-            setTextViewText(android.R.id.text1, "Cardfold entsperren")
+            setTextViewText(android.R.id.text1, T.t(this@CardfoldAutofillService, "biometricReason"))
         }
         // Anmeldung und Karte auf einem Bildschirm: das angetippte Feld entscheidet.
         // ANDROID9: FillContext.focusedId gibt es erst ab Android 10; vorher das fokussierte Feld selbst suchen.

@@ -90,11 +90,11 @@ fn raise_dialog() {
 
 fn status_text(s: KeyCredentialStatus) -> String {
     match s {
-        KeyCredentialStatus::UserCanceled => "abgebrochen".into(),
-        KeyCredentialStatus::NotFound => "kein Hello-Schlüssel vorhanden".into(),
-        KeyCredentialStatus::UserPrefersPassword => "Passwort gewählt".into(),
-        KeyCredentialStatus::SecurityDeviceLocked => "Sicherheitschip gesperrt".into(),
-        _ => "nicht möglich".into(),
+        KeyCredentialStatus::UserCanceled => crate::i18n::t("errHelloCanceled"),
+        KeyCredentialStatus::NotFound => crate::i18n::t("errHelloNoKey"),
+        KeyCredentialStatus::UserPrefersPassword => crate::i18n::t("errHelloPassword"),
+        KeyCredentialStatus::SecurityDeviceLocked => crate::i18n::t("errHelloLocked"),
+        _ => crate::i18n::t("errHelloNotPossible"),
     }
 }
 
@@ -133,7 +133,7 @@ pub fn enroll(p: &Path, password: &str) -> Result<(), String> {
     getrandom::fill(&mut nonce).map_err(|e| e.to_string())?;
     let k = derive(&challenge, true)?;
     let ct = ChaCha20Poly1305::new(Key::from_slice(&k)).encrypt(Nonce::from_slice(&nonce), password.as_bytes())
-        .map_err(|_| "Verschlüsseln fehlgeschlagen".to_string())?;
+        .map_err(|_| crate::i18n::t("errHelloEncrypt"))?;
     let mut m = load();
     m.insert(key_of(p), serde_json::json!({ "challenge": B64.encode(challenge), "nonce": B64.encode(nonce), "ct": B64.encode(ct) }));
     store(&m)
@@ -142,12 +142,12 @@ pub fn enroll(p: &Path, password: &str) -> Result<(), String> {
 /// Hauptpasswort per Hello zurückholen. Blockiert: nur in einem eigenen Thread aufrufen.
 pub fn unlock(p: &Path) -> Result<String, String> {
     let m = load();
-    let e = m.get(&key_of(p)).ok_or("Windows Hello ist für diesen Tresor nicht eingerichtet")?;
-    let get = |k: &str| e.get(k).and_then(|v| v.as_str()).and_then(|s| B64.decode(s).ok()).ok_or("hello.json beschädigt");
+    let e = m.get(&key_of(p)).ok_or_else(|| crate::i18n::t("errHelloNotSetUp"))?;
+    let get = |k: &str| e.get(k).and_then(|v| v.as_str()).and_then(|s| B64.decode(s).ok()).ok_or_else(|| crate::i18n::t("errHelloDamaged"));
     let (challenge, nonce, ct) = (get("challenge")?, get("nonce")?, get("ct")?);
-    if nonce.len() != 12 { return Err("hello.json beschädigt".into()); }
+    if nonce.len() != 12 { return Err(crate::i18n::t("errHelloDamaged")); }
     let k = derive(&challenge, false)?;
     let pw = ChaCha20Poly1305::new(Key::from_slice(&k)).decrypt(Nonce::from_slice(&nonce), ct.as_ref())
-        .map_err(|_| "Der Hello-Schlüssel passt nicht mehr – bitte mit Passwort entsperren und Hello neu einschalten".to_string())?;
-    String::from_utf8(pw).map_err(|_| "hello.json beschädigt".into())
+        .map_err(|_| crate::i18n::t("errHelloKeyChanged"))?;
+    String::from_utf8(pw).map_err(|_| crate::i18n::t("errHelloDamaged"))
 }

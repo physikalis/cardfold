@@ -34,6 +34,9 @@ input:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
 .drop.over { border-color: var(--primary); background: var(--sec-c); } .fname { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; min-width: 0; }
 .err { color: var(--error); min-height: 1.2em; margin: 4px 0 0; } .note { margin: 0; font-size: 13px; color: var(--muted); }
 .verify summary { cursor: pointer; color: var(--primary); } .verify pre { white-space: pre-wrap; font-size: 12px; background: var(--surface); padding: 12px; border-radius: 12px; }
+/* Sprachauswahl bei mehr als vier Sprachen; Bereich „Sprache“ (Sprachdatei laden, Vorlage) */
+.langsel { border: 1px solid var(--outline); border-radius: 20px; background: var(--surface); padding: 4px 10px; font: inherit; font-size: 12px; color: inherit; max-width: 180px; }
+.langbox > .note, .langbox > .row { margin-top: 8px; } .langbox > .row { gap: 4px 8px; }
 /* Am PC füllt die Ansicht das Fenster, Liste und Eintrag scrollen getrennt. Am Handy scrollt die ganze Seite. */
 @media (min-width: 761px) { #app { height: 100%; } }
 .main { height: 100%; display: grid; grid-template-rows: auto 1fr auto; }
@@ -105,6 +108,11 @@ h3.sec { font-size: 12px; color: var(--primary); margin: 14px 0 2px; text-transf
 .zarrow .ic { font-size: 30px; vertical-align: 0; } .zarrow:hover { background: #ffffff33; }
 .zhint { text-align: center; font-size: 12px; opacity: .7; margin: 0; padding: 8px 16px 14px; }
 .qrbox { background: #fff; border-radius: 16px; padding: 14px; width: min(78vmin, 520px); } .qrbox svg { width: 100%; height: auto; display: block; }
+.zoom.code { background: #fff; color: #1b1f23; grid-template-rows: auto 1fr auto; }
+.codeinfo { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 16px 8px; text-align: center; }
+.codeinfo strong { font-size: 24px; font-weight: 800; } .codeinfo small { color: #5f6b76; font-size: 14px; } .codeinfo small.leise { color: #8a949c; font-size: 12px; }
+.codeinfo .mono { font-family: "DejaVu Sans Mono", ui-monospace, monospace; font-size: 22px; letter-spacing: 2px; color: #2f3a44; }
+.codebox svg { display: block; image-rendering: pixelated; }
 button.icon { border: 0; background: none; cursor: pointer; padding: 6px; border-radius: 50%; color: var(--muted); } button.icon:hover { background: color-mix(in srgb, var(--on-surface) 8%, transparent); }
 footer { padding: 6px 18px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--outline); }
 [hidden] { display: none !important; }

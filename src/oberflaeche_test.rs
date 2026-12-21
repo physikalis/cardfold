@@ -288,7 +288,34 @@ fn drehbuch(b: &Buehne) {
     let _allz = anlegen("general_card", "Packstation", &[("Kundennummer", "123456789"), ("Barcode Value", "123456789"), ("Barcode Format", "code128")]);
 
     // 9. Diskrete Kacheln einer Kategorie, große Ansicht, Zoom
+    // WLAN-Kategorie: Knopf „WLAN aus Windows übernehmen“ im Kopf, in anderen Kategorien nicht
+    app(|a| { let p = a.vaults[0].v.path.clone(); a.go(Target::Section(p, "_wifi".into())); });
+    b.bild("13f_wlan_kategorie");
+    assert_eq!(fenster().get_fh_wlan(), 0, "WLAN-Kategorie ohne Knopf „Aus Windows übernehmen“");
+    // WLAN-Übernahme mit Musternetzen (nicht die echten Profile des Rechners): Auswahl zum An- und Abhaken
+    app(|a| {
+        let w = a.w(); w.set_im_kind(2); w.set_im_open(true); a.im_vi = 0;
+        let netz = |n: &str, pw: Option<&str>, sec: &str| crate::wlan::Wlan { ssid: n.into(), password: pw.map(Into::into), security: sec.into(), hidden: false, ..Default::default() };
+        let liste = vec![netz("Musternetz-5G", Some("Test-Kennwort 123"), "wpa2"), netz("Muster-Gast", None, "none"),
+            netz("Muster-Buero", None, "wpa2"), netz("Muster-Cafe", Some("Test-Kennwort 9"), "wpa2"), netz("Muster-Hotel", Some("Test-Kennwort 7"), "wpa2")];
+        a.wl_plan(liste, PathBuf::new());
+    });
+    b.bild("13g_wlan_auswahl");
+    let zeilen = fenster().get_im_wl_rows();
+    assert_eq!(zeilen.row_count(), 5, "WLAN-Auswahl: nicht alle Netze gelistet");
+    app(|a| a.im_wl_all(false));
+    assert!(fenster().get_im_wl_rows().iter().all(|r| !r.checked), "„Alle abwählen“ wirkt nicht");
+    assert!(fenster().get_im_button().contains('0'), "Knopf zählt nach „Alle abwählen“ nicht 0");
+    app(|a| a.im_wl_all(true));
+    let ziel = fenster().get_im_wl_rows().iter().position(|r| r.ssid == "Muster-Cafe").unwrap() as i32;
+    app(|a| a.im_wl_toggle(ziel, false));
+    b.bild("13h_wlan_auswahl_teil");
+    app(|a| a.im_run());
+    let wlan_titel: Vec<String> = app(|a| a.vaults[0].live.iter().filter(|e| e.type_id == "wifi").map(|e| e.title.clone()).collect());
+    assert!(wlan_titel.iter().any(|t| t == "Muster-Hotel") && !wlan_titel.iter().any(|t| t == "Muster-Cafe") && !wlan_titel.iter().any(|t| t == "Muster-Buero"),
+        "WLAN-Übernahme hält sich nicht an die Haken: {wlan_titel:?}");
     app(|a| { let p = a.vaults[0].v.path.clone(); a.go(Target::Section(p, CARDS.into())); });
+    assert_eq!(fenster().get_fh_wlan(), -1, "Knopf „Aus Windows übernehmen“ außerhalb von WLAN");
     b.bild("14_kacheln");
     app(|a| a.tile_clicked(&pass));
     b.bild("15_pass_gross");
@@ -302,17 +329,94 @@ fn drehbuch(b: &Buehne) {
     app(|a| a.tile_clicked(&yape));
     assert!(fenster().get_d_has_app(), "Yape ohne „App öffnen“");
     // Kundenkarte mit Strichcode (EAN-13-Beispielnummer) auf der Rückseite
-    let kunde = anlegen("membership", "Bonuskarte", &[("Issuer", "Muster-Markt"), ("Member Number", "123456789"),
-        ("Barcode Value", "4006381333931"), ("Barcode Format", "ean13")]);
+    let kunde = anlegen("customer_card", "Bonuskarte", &[("Issuer", "Mustermarkt"), ("Product", "Bonuskarte"), ("Cardholder", "ERIKA MUSTERFRAU"),
+        ("Customer Number", "2401778831052"), ("Barcode Value", "2401778831052"), ("Barcode Format", "ean13")]);
     app(|a| a.tile_clicked(&kunde));
+    assert!(fenster().get_d_is_code(), "Kundenkarte ohne „Code abspielen“");
+    b.bild("17a_kundenkarte");
     fenster().invoke_d_flip();
     b.bild("17b_kundenkarte_rueck");
+    app(|a| a.qr_big());
+    assert!(fenster().get_code_open(), "Code abspielen öffnet nicht");
+    b.bild("17c_code_abspielen");
+    fenster().set_code_open(false);
+    let mitglied = anlegen("membership", "Sportverein", &[("Issuer", "TSV Musterstadt 1898 e. V."), ("Cardholder", "ERIKA MUSTERFRAU"),
+        ("Member Number", "M-2026-0471"), ("Expiry", "12/2027"), ("Barcode Value", "TSV*M-2026-0471"), ("Barcode Format", "qr")]);
+    app(|a| a.tile_clicked(&mitglied));
+    b.bild("17d_mitgliedsausweis");
+    let appcode = anlegen("customer_card", "Kaffeekarte", &[("Issuer", "Musterkaffee"), ("Cardholder", "ERIKA MUSTERFRAU"),
+        ("Customer Number", "0471 2026 1898"), ("Barcode Value", "MK*047120261898"), ("Barcode Format", "qr"), ("Code Design", "app"), ("Brand Color", "brown")]);
+    app(|a| a.tile_clicked(&appcode));
+    assert!(fenster().get_d_portrait(), "App-Code-Karte nicht hochkant");
+    b.bild("17e_app_code");
+    // Bearbeiten: Hausfarbe als Auswahl (gespeichert wird die Bezeichnung), Foto- und Logo-Knöpfe
+    fenster().invoke_d_edit();
+    assert!(fenster().get_ed_is_code(), "Foto/Logo-Knöpfe fehlen");
+    fenster().invoke_ed_field_choose(zeile("Brand Color"));
+    b.warten();
+    let farben: Vec<String> = fenster().get_wahl_zeilen().iter().map(|z| z.titel.to_string()).collect();
+    let blau_text = i18n::t("brandColor_blue");
+    let blau = farben.iter().position(|f| *f == blau_text).expect("Hausfarbe „Blau“ fehlt");
+    fenster().invoke_wahl_gewaehlt(blau as i32);
+    b.warten();
+    assert_eq!(app(|a| a.ed.as_ref().unwrap().work.get("Brand Color").unwrap_or("").to_string()), blau_text);
+    b.bild("17g_app_code_bearbeiten");
+    app(|a| a.close_editor());
+    // Vielfliegerkonten in den drei Designs (Musterdaten), Rückseite mit Code und Vorteilen, Vorteilsliste in den Details
+    let flieger = [
+        ("latam", "LATAM Pass", "status", &[("Program", "latam-pass"), ("Status Level", "Gold"), ("Member Number", "123456789012"), ("Cardholder", "Erika Musterfrau"),
+            ("Valid Until", "31.03.2028"), ("Miles Balance", "48.230"), ("Balance Date", "16.12.2026"), ("Barcode Value", "123456789012"), ("Barcode Format", "code128"),
+            ("Service Phone", "+00 000 000 000")][..]),
+        ("flyingblue", "Flying Blue", "brand", &[("Program", "flying-blue"), ("Status Level", "Platinum"), ("Member Number", "1234567890"), ("Cardholder", "Erika Musterfrau"),
+            ("Valid Until", "28.02.2027"), ("Miles Balance", "112.400"), ("Balance Date", "16.12.2026"), ("Barcode Value", "1234567890"), ("Barcode Format", "qr")][..]),
+        ("milesmore", "Miles & More", "boarding", &[("Program", "miles-more"), ("Status Level", "Senator"), ("Member Number", "992000123456789"), ("Cardholder", "Erika Musterfrau"),
+            ("Valid Until", "28.02.2028"), ("Miles Balance", "76.910"), ("Balance Date", "16.12.2026"), ("Barcode Value", "992000123456789"), ("Barcode Format", "code128")][..]),
+        // Wie die echte Karte; der QR-Inhalt hat das Format der Flying-Blue-Karte (Musterdaten)
+        ("flyingblue_echt", "Flying Blue Silver", "original", &[("Program", "flying-blue"), ("Status Level", "Silver"), ("Member Number", "1234567890"), ("Cardholder", "Erika Musterfrau"),
+            ("Valid Until", "31.07.2027"), ("Barcode Value", "FPAFR1234567890          MUSTERFRAU          ERIKA               FLYING BLUE SILVER                      120270731                                        00000000-0000-0000-0000-000000000000           "), ("Barcode Format", "qr")][..]),
+        ("latam_echt", "LATAM Pass Gold", "original", &[("Program", "latam-pass"), ("Status Level", "Gold"), ("Member Number", "123456789100"), ("Cardholder", "Erika Musterfrau"),
+            ("Valid Until", "31.03.2028"), ("Barcode Value", "123456789100"), ("Barcode Format", "code128")][..]),
+    ];
+    let mut flieger_ids = vec![];
+    for (n, titel, design, felder) in flieger {
+        let mut f: Vec<(&str, &str)> = felder.to_vec();
+        f.push(("Card Design", design));
+        let id = anlegen("frequent_flyer", titel, &f);
+        app(|a| { a.detail_back = false; a.tile_clicked(&id); });
+        b.bild(&format!("17c_vielflieger_{n}_vorn"));
+        let felder_d: Vec<String> = fenster().get_d_fields().iter().map(|f| f.label.to_string()).collect();
+        assert!(!nur_de() || felder_d.iter().any(|l| l.starts_with("Vorteile ")), "{n}: keine Vorteile in den Details: {felder_d:?}");
+        assert!(!nur_de() || felder_d.iter().any(|l| l.starts_with("Nächste Stufe")), "{n}: keine nächste Stufe: {felder_d:?}");
+        fenster().invoke_d_flip();
+        b.bild(&format!("17d_vielflieger_{n}_rueck"));
+        fenster().invoke_d_flip();
+        flieger_ids.push(id);
+    }
+    // Bearbeiten: Programm als Auswahl, Stufen des Programms als Liste
+    app(|a| a.tile_clicked(&flieger_ids[0]));
+    fenster().invoke_d_edit();
+    b.bild("17e_vielflieger_bearbeiten");
+    let stufe = fenster().get_ed_fields().row_data(zeile("Status Level") as usize).unwrap();
+    assert_eq!(stufe.list, 2, "Stufe ohne Auswahlliste");
+    // Die Vorschläge einer Freitext-Auswahl stehen im Auswahldialog, nicht in der Feldzeile.
+    fenster().invoke_ed_field_choose(zeile("Status Level"));
+    b.warten();
+    b.bild("17f_vielflieger_stufen");
+    let stufen: Vec<String> = fenster().get_wahl_zeilen().iter().map(|z| z.titel.to_string()).collect();
+    assert!(stufen.iter().any(|s| s == "Gold") && stufen.iter().any(|s| s == "Platinum"), "Stufen von LATAM Pass fehlen: {stufen:?}");
+    let platin = stufen.iter().position(|s| s == "Platinum").unwrap();
+    fenster().invoke_wahl_gewaehlt(platin as i32);
+    b.warten();
+    assert_eq!(wert("Status Level"), "Platinum", "Stufe nicht übernommen");
+    let prog = fenster().get_ed_fields().row_data(zeile("Program") as usize).unwrap();
+    assert!(prog.options.iter().any(|o| o.as_str() == "Flying Blue"), "Programme fehlen in der Auswahl");
+    app(|a| a.close_editor());
 
     // 10. Bearbeiten: Pass mit MRZ live, Allzweckkarte mit GESTALTUNG, Bezahldienst mit Anbieterdialog
     app(|a| a.tile_clicked(&pass));
     fenster().invoke_d_edit();
     b.bild("18_pass_bearbeiten");
-    assert!(fenster().get_ed_fields().iter().any(|f| f.label.as_str() == "1. Name"), "Passfelder nicht nummeriert");
+    assert!(!nur_de() || fenster().get_ed_fields().iter().any(|f| f.label.as_str() == "1. Name"), "Passfelder nicht nummeriert");
     let typ = fenster().get_ed_fields().row_data(zeile("MRZ Type") as usize).unwrap();
     assert_eq!(typ.list, 2, "Typ (MRZ) ohne Auswahlliste");
     app(|a| a.close_editor());
@@ -352,10 +456,10 @@ fn drehbuch(b: &Buehne) {
     let w = fenster();
     assert_eq!(w.get_d_visas().row_count(), 2, "Visa-Tabelle unvollständig");
     let v0 = w.get_d_visas().row_data(0).unwrap();
-    assert_eq!((v0.land.as_str(), v0.art.as_str(), v0.seite.as_str(), v0.foto), ("USA", "B1/B2", "S. 12", true));
-    assert_eq!(v0.gueltig.as_str(), "01.05.2024 – 30.04.2034");
+    if nur_de() { assert_eq!((v0.land.as_str(), v0.art.as_str(), v0.seite.as_str(), v0.foto), ("USA", "B1/B2", "S. 12", true)); }
+    if nur_de() { assert_eq!(v0.gueltig.as_str(), "01.05.2024 – 30.04.2034"); }
     assert!(w.get_d_visas().row_data(1).unwrap().abgelaufen, "abgelaufenes Visum nicht markiert");
-    assert_eq!(w.get_d_page_photo_label().as_str(), "Gespeichertes Foto der Datenseite");
+    if nur_de() { assert_eq!(w.get_d_page_photo_label().as_str(), "Gespeichertes Foto der Datenseite"); }
     w.invoke_d_act("page-photo".into());
     assert!(fenster().get_photo_open(), "Foto der Datenseite lässt sich nicht vergrößern");
     b.bild("25_datenseite_gross");
@@ -366,8 +470,8 @@ fn drehbuch(b: &Buehne) {
     fenster().set_photo_open(false);
     fenster().invoke_d_act("visa-open:0".into());
     b.warten();
-    assert_eq!(app(|a| a.selected_entry().unwrap().1.title), "Visum USA");
-    assert_eq!(fenster().get_d_page_photo_label().as_str(), "Gespeichertes Foto der Visumseite");
+    if nur_de() { assert_eq!(app(|a| a.selected_entry().unwrap().1.title), "Visum USA"); }
+    if nur_de() { assert_eq!(fenster().get_d_page_photo_label().as_str(), "Gespeichertes Foto der Visumseite"); }
     b.bild("27_visum_details");
     app(|a| a.tile_clicked(&pass));
     fenster().invoke_d_edit();
@@ -581,6 +685,9 @@ fn drehbuch(b: &Buehne) {
     app(|a| a.close_editor());
 }
 
+/// Prüfungen auf deutsche Texte nur im deutschen Lauf (CARDFOLD_LANG=en/es für Stichproben).
+fn nur_de() -> bool { i18n::SPRACHE.load(std::sync::atomic::Ordering::Relaxed) == 0 }
+
 #[test]
 #[ignore]
 fn oberflaeche_im_speicher() {
@@ -597,6 +704,10 @@ fn oberflaeche_im_speicher() {
         std::env::set_var("CARDFOLD_OPEN", &tresor);
         std::env::set_var("CARDFOLD_PW", "nur-zum-testen-1");
     }
+    // Andere Sprache für Stichproben: CARDFOLD_LANG=en bzw. es (Standard Deutsch, die Prüfungen erwarten deutsche Texte).
+    let sprache = std::env::var("CARDFOLD_LANG").unwrap_or_else(|_| "de".into());
+    std::fs::create_dir_all(lauf.join("Cardfold")).unwrap();
+    std::fs::write(lauf.join("Cardfold").join("einstellungen.json"), serde_json::json!({ "ui.locale": sprache }).to_string()).unwrap();
     let fenster = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
     fenster.set_size(slint::PhysicalSize::new(BREIT, HOCH));
     let buehne = Buehne { fenster, post: Arc::default(), start: Instant::now(), bilder: ordner };

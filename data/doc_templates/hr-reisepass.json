@@ -7,7 +7,7 @@
   "kachel": "umschlag",
   "aktiv": true,
   "format": {"b": 125, "h": 88},
-  "farben": {"hintergrund": ["#f3e6e6", "#eef0f5", "#e6eaf4"], "winkel": 135, "schrift": "#2a2040", "umschlag": "#7a1424", "umschlag_schrift": "#f0d58a"},
+  "farben": {"hintergrund": ["#f3e6e6", "#eef0f5", "#e6eaf4"], "winkel": 135, "schrift": "#2a2040", "umschlag": "#151b2b", "umschlag_schrift": "#d9d9d9"},
   "staat": "REPUBLIKA HRVATSKA · REPUBLIC OF CROATIA",
   "titel": "PUTOVNICA · PASSPORT",
   "vorderseite": {
