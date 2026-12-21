@@ -1336,6 +1336,11 @@ mod vorschau {
 #[path = "doks_alt.rs"]
 mod alt;
 
+/// Entwürfe für Karten mit QR- oder Strichcode (Vorschaubilder zur Freigabe, nur von Hand).
+#[cfg(test)]
+#[path = "code_karten_entwurf.rs"]
+mod code_karten_entwurf;
+
 /// Die JSON-Vorlagen zeichnen dieselben Seiten wie der bisherige Code (Vorher/Nachher-Vergleich in Pixeln).
 /// Mit CARDFOLD_DOKS_PNG=<Ordner> werden beide Fassungen zusätzlich als PNG abgelegt.
 #[cfg(test)]
