@@ -247,6 +247,8 @@ impl App {
     fn wl_rows(&self, pl: &WPlan) -> Vec<WlRow> {
         pl.rows.iter().map(|r| {
             let (status, enabled) = match &r.m {
+                // Firmennetz: Anmeldedaten gibt Windows nicht heraus, der Benutzer trägt sie selbst ein.
+                WMatch::New if crate::doks::wifi_enterprise(&r.w.security) => (self.t("wlStEnterprise"), true),
                 WMatch::New => (self.t("importNew"), true),
                 WMatch::Differs { .. } => (self.t("wlStDiffers"), true),
                 WMatch::Same => (self.t("importSame"), false),

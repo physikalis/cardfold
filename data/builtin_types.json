@@ -1632,6 +1632,14 @@
     "showOnCard": true
    },
    {
+    "key": "Identity",
+    "kind": "username",
+    "group": "login",
+    "labelKey": "field_wifiIdentity",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
     "key": "Password",
     "kind": "password",
     "group": "login",
@@ -1651,9 +1659,47 @@
      "wpa2",
      "wpa",
      "wep",
-     "none"
+     "none",
+     "wpa2-enterprise",
+     "wpa3-enterprise"
     ],
     "defaultValue": "wpa2"
+   },
+   {
+    "key": "EAP Method",
+    "kind": "select",
+    "group": "login",
+    "labelKey": "field_eapMethod",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "peap",
+     "ttls",
+     "tls",
+     "pwd"
+    ]
+   },
+   {
+    "key": "Phase 2",
+    "kind": "select",
+    "group": "login",
+    "labelKey": "field_phase2",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "mschapv2",
+     "pap",
+     "gtc",
+     "none"
+    ]
+   },
+   {
+    "key": "Anonymous Identity",
+    "kind": "text",
+    "group": "login",
+    "labelKey": "field_anonymousIdentity",
+    "protected": false,
+    "showOnCard": false
    },
    {
     "key": "Hidden Network",

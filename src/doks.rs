@@ -702,7 +702,23 @@ fn wifi_escape(s: &str) -> String {
     s.chars().flat_map(|c| if matches!(c, '\\' | ';' | ',' | ':' | '"') { vec!['\\', c] } else { vec![c] }).collect()
 }
 
+/// Felder, die nur Firmennetze (WPA2-/WPA3-Enterprise, 802.1X) brauchen.
+pub const WIFI_EAP_FIELDS: [&str; 4] = ["Identity", "EAP Method", "Phase 2", "Anonymous Identity"];
+
+/// Firmennetz (802.1X mit Benutzeranmeldung)? Werte des Felds „WiFi Security“.
+pub fn wifi_enterprise(security: &str) -> bool { matches!(security, "wpa2-enterprise" | "wpa3-enterprise") }
+
+/// Anzeige der Sicherheitsart (ohne „none“, das übersetzt der Aufrufer).
+pub fn wifi_security_label(security: &str) -> String {
+    match security { "wpa2-enterprise" => "WPA2-Enterprise".into(), "wpa3-enterprise" => "WPA3-Enterprise".into(), s => s.to_uppercase() }
+}
+
+/// Anzeige des Verfahrens der inneren Authentifizierung (Phase 2; ohne „none“, das übersetzt der Aufrufer).
+pub fn wifi_phase2_label(v: &str) -> String { if v == "mschapv2" { "MSCHAPv2".into() } else { v.to_uppercase() } }
+
 /// Inhalt des WLAN-QR-Codes (Format, das Android und iOS beim Scannen erkennen).
+/// Für Firmennetze gibt es keinen genormten Inhalt (`T:WPA2-EAP` lesen iPhones nicht): Aufrufer prüfen vorher
+/// [`wifi_enterprise`] und zeigen dann keinen QR-Code.
 pub fn wifi_qr(ssid: &str, password: &str, security: &str, hidden: bool) -> String {
     let t = match security { "none" => "nopass", "wep" => "WEP", _ => "WPA" };
     let mut s = format!("WIFI:T:{t};S:{};", wifi_escape(ssid));
@@ -733,6 +749,7 @@ fn base(d: &mut Doc, look: &Look) {
 }
 
 /// WLAN-Karte: links Netzname, Kennwort, Sicherheit; rechts der QR-Code zum Verbinden.
+/// Firmennetze: rechts statt des QR-Codes der Benutzername (Identität), unten zusätzlich das EAP-Verfahren.
 fn wifi(v: &Values, look: &Look, labels: &dyn Fn(&str) -> String, masked: bool, back: bool) -> String {
     let mut d = Doc::new(CARD_W, CARD_H);
     base(&mut d, look);
@@ -755,9 +772,25 @@ fn wifi(v: &Values, look: &Look, labels: &dyn Fn(&str) -> String, masked: bool, 
     let shown = if masked { "••••••••".to_string() } else { pw.clone() };
     d.text(5.0, 37.0, if shown.chars().count() > 20 { 2.3 } else { 3.0 }, 700, &ink, &shown, "font-family=\"DejaVu Sans Mono\"");
     let sec = v.s("WiFi Security");
-    let sec_l = if sec.is_empty() || sec == "none" { String::new() } else { sec.to_uppercase() };
+    let firma = wifi_enterprise(&sec);
+    let mut sec_l = if sec.is_empty() || sec == "none" { String::new() } else { wifi_security_label(&sec) };
+    if firma {
+        let eap = v.s("EAP Method").to_uppercase();
+        let p2 = v.s("Phase 2");
+        let p2 = if p2.is_empty() || p2 == "none" { String::new() } else { wifi_phase2_label(&p2) };
+        for t in [eap, p2].into_iter().filter(|t| !t.is_empty()) { sec_l = format!("{sec_l} · {t}"); }
+    }
     d.text(5.0, 47.0, 2.0, 600, &ink, &sec_l, "opacity=\"0.8\"");
-    if !masked && !ssid.is_empty() {
+    if firma {
+        // Kein QR-Code: WIFI:T:WPA2-EAP ist nicht genormt. Rechts der Benutzername, so breit wie der Platz erlaubt.
+        let id = v.s("Identity");
+        if !id.is_empty() {
+            let x = CARD_W - 36.0;
+            d.text(x, 33.0, 1.6, 500, &ink, &labels("Identity"), "opacity=\"0.75\"");
+            let size = (32.0 / (id.chars().count() as f64 * 0.62)).clamp(1.8, 3.0);
+            d.text(x, 37.0, size, 700, &ink, &id, "");
+        }
+    } else if !masked && !ssid.is_empty() {
         let data = wifi_qr(&ssid, &pw, if sec.is_empty() { "wpa2" } else { &sec }, v.s("Hidden Network") == "true");
         qr(&mut d, CARD_W - 33.0, 14.0, 29.0, &data);
     } else if !ssid.is_empty() {
@@ -1240,6 +1273,29 @@ mod tests {
     fn wlan_qr_inhalt() {
         assert_eq!(wifi_qr("Muster;Netz", "ab:c", "wpa2", false), "WIFI:T:WPA;S:Muster\\;Netz;P:ab\\:c;;");
         assert_eq!(wifi_qr("Gast", "", "none", true), "WIFI:T:nopass;S:Gast;H:true;;");
+        assert!(wifi_enterprise("wpa2-enterprise") && wifi_enterprise("wpa3-enterprise") && !wifi_enterprise("wpa2"));
+        assert_eq!(wifi_security_label("wpa3-enterprise"), "WPA3-Enterprise");
+        assert_eq!(wifi_security_label("wpa2"), "WPA2");
+        assert_eq!(wifi_phase2_label("mschapv2"), "MSCHAPv2");
+    }
+
+    /// Firmennetz-Karte: kein QR-Code (auch nicht im Klartext-Modus), Benutzername und EAP-Verfahren sichtbar.
+    #[test]
+    fn wlan_karte_firmennetz() {
+        let werte = |k: &str| Some(match k {
+            "SSID" => "Beispiel-Enterprise", "WiFi Security" => "wpa2-enterprise", "EAP Method" => "peap", "Phase 2" => "mschapv2",
+            "Identity" => "erika.muster@example.org", "Password" => "Test-Kennwort 1", _ => return None,
+        }.to_string());
+        let v = Values { get: &werte };
+        let lab = |k: &str| k.to_string();
+        let look = Look { base: vec![0xFF0F5E63], text: 0xFFFFFFFF, logo: None };
+        let svg = special_svg(&Special::Wifi { look }, &v, &lab, false, false);
+        assert!(!svg.contains("crispEdges"), "Firmennetz darf keinen QR-Code bekommen");
+        assert!(svg.contains("erika.muster@example.org") && svg.contains("WPA2-Enterprise · PEAP · MSCHAPv2"));
+        // Privates Netz: QR-Code bleibt
+        let privat = |k: &str| if k == "WiFi Security" { Some("wpa2".to_string()) } else { werte(k) };
+        let look = Look { base: vec![0xFF0F5E63], text: 0xFFFFFFFF, logo: None };
+        assert!(special_svg(&Special::Wifi { look }, &Values { get: &privat }, &lab, false, false).contains("crispEdges"));
     }
 
     #[test]
