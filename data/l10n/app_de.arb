@@ -1361,6 +1361,7 @@
   "ueOld": "bisher: {value}",
   "mrzTaken": "{n} Felder aus der MRZ übernommen; alle Prüfziffern stimmen.",
   "chipTaken": "{n} Felder aus dem Chip übernommen.",
+  "chipAddressHint": "Die Anschrift steht nicht im hier gelesenen Reisedokument-Teil des Chips, sondern nur im Bereich der Online-Ausweisfunktion, den allein Stellen mit Berechtigungszertifikat lesen dürfen. Sie lässt sich aus der Selbstauskunft der AusweisApp abschreiben.",
   "chipViaPhone": "Chip mit Handy lesen",
   "chipPhoneWaiting": "Bitte auf dem Handy bestätigen und dann das Dokument ans Handy halten …",
   "chipPhoneHold": "Dokument ans Handy „{name}“ halten und nicht bewegen …",

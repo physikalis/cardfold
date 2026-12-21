@@ -1172,6 +1172,7 @@
   "ueOld": "antes: {value}",
   "mrzTaken": "{n} campos tomados de la MRZ; todos los dígitos de control son correctos.",
   "chipTaken": "{n} campos tomados del chip.",
+  "chipAddressHint": "La dirección no está en la parte de documento de viaje del chip que se lee aquí, sino solo en el área de la función de identificación en línea, que solo pueden leer entidades con certificado de autorización. Puedes copiarla de la autoconsulta (Selbstauskunft) de la AusweisApp.",
   "chipViaPhone": "Leer chip con el móvil",
   "chipPhoneWaiting": "Confirme en el móvil y luego acerque el documento al móvil …",
   "chipPhoneHold": "Acerque el documento al móvil «{name}» y no lo mueva …",

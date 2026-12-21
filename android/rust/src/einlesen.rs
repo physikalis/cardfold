@@ -114,8 +114,13 @@ pub fn ue_apply() {
             ed.pending.push((FOTO_ANHANG.to_string(), f));
         }
         ed.dirty = true;
+        let ohne_anschrift = ue.quelle == Quelle::Chip && ed.work.type_id == "identity_card" && ed.work.get("Address").is_none();
         s.w().set_screen(ss("editor"));
-        Some(trf(if ue.quelle == Quelle::Chip { "chipTaken" } else { "mrzTaken" }, &[("n", &n.to_string())]))
+        let mut m = trf(if ue.quelle == Quelle::Chip { "chipTaken" } else { "mrzTaken" }, &[("n", &n.to_string())]);
+        if ohne_anschrift {
+            m = format!("{m} {}", tr("chipAddressHint"));
+        }
+        Some(m)
     }).flatten();
     ed_rebuild(true);
     if let Some(m) = msg { flash(m); }

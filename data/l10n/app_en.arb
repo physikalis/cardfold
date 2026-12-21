@@ -1172,6 +1172,7 @@
   "ueOld": "before: {value}",
   "mrzTaken": "{n} fields taken from the MRZ; all check digits are valid.",
   "chipTaken": "{n} fields taken from the chip.",
+  "chipAddressHint": "The address is not in the travel-document part of the chip read here, only in the online ID function area, which only services with an authorization certificate may read. You can copy it from the self-disclosure (Selbstauskunft) in the AusweisApp.",
   "chipViaPhone": "Read chip with phone",
   "chipPhoneWaiting": "Please confirm on the phone, then hold the document against the phone …",
   "chipPhoneHold": "Hold the document against the phone “{name}” and keep it still …",

@@ -132,7 +132,10 @@ impl App {
         self.ed_rebuild(true);
         self.ed_preview();
         self.ed_mrz();
-        let hinweis = self.tf(u.foto_hinweis.0, &[("detail", &u.foto_hinweis.1)]);
+        let mut hinweis = self.tf(u.foto_hinweis.0, &[("detail", &u.foto_hinweis.1)]);
+        if self.ed.as_ref().is_some_and(|e| e.work.type_id == "identity_card" && e.work.get("Address").is_none()) {
+            hinweis = format!("{hinweis} {}", self.t("chipAddressHint"));
+        }
         self.snack(format!("{} {hinweis}", self.tf("chipTaken", &[("n", &n.to_string())])), None);
     }
 }
