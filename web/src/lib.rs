@@ -18,6 +18,7 @@
 #[path = "../../android/rust/src/gemeinsam.rs"] #[allow(dead_code)] mod gemeinsam;
 mod datenort;
 mod ablauf;
+mod sprachen;
 
 mod logos { include!(concat!(env!("OUT_DIR"), "/logos.rs")); }
 
@@ -260,8 +261,14 @@ fn provider_web(id: &str) -> Option<&'static str> {
     })
 }
 
-fn err(e: VaultError) -> JsValue {
-    JsValue::from_str(&match e { VaultError::WrongPassword => "wrong-password".to_string(), VaultError::Io(s) | VaultError::Other(s) => s })
+/// Fehler beim Öffnen: „wrong-password“ als Kennung (die Oberfläche zeigt `wrongPasswordOrKeyfile`), sonst die Einzelheit.
+/// Meldungen der KeePass-Bibliothek sind englische Fachtexte; den deutschen Vorsatz „Schlüsseldatei: “ aus
+/// vault.rs übersetzen wir hier.
+fn err(e: VaultError, lang: usize) -> JsValue {
+    JsValue::from_str(&match e {
+        VaultError::WrongPassword => "wrong-password".to_string(),
+        VaultError::Io(s) | VaultError::Other(s) => match s.strip_prefix("Schlüsseldatei: ") { Some(rest) => format!("{}: {rest}", t("keyfile", lang)), None => s },
+    })
 }
 
 /// Typen nennen Symbole wie „login“, die es in der Schrift nicht gibt. Gleiche Übersetzung wie `type_icon` in src/main.rs.
@@ -297,13 +304,16 @@ fn type_icon(name: &str) -> &'static str {
 #[wasm_bindgen]
 pub fn open(name: &str, bytes: &[u8], password: &str, keyfile: Option<Vec<u8>>, lang: usize) -> Result<String, JsValue> {
     close();
-    let mut v = Vault::open_bytes_readonly(name, bytes, password, keyfile.filter(|k| !k.is_empty())).map_err(err)?;
+    let lang = sprachen::sprache(lang);
+    // Kleingedrucktes der Kartenbilder und Meldungen gemeinsamer Module in derselben Sprache
+    i18n::SPRACHE.store(lang, std::sync::atomic::Ordering::Relaxed);
+    let mut v = Vault::open_bytes_readonly(name, bytes, password, keyfile.filter(|k| !k.is_empty())).map_err(|e| err(e, lang))?;
     let (mut live, _) = v.entries();
     live.sort_by(|a, b| b.favorite.cmp(&a.favorite).then_with(|| a.title.to_lowercase().cmp(&b.title.to_lowercase())));
     let types: Vec<CardType> = v.types().into_iter().map(|t| gemeinsam::als_karte(&v, t)).collect();
     let folders = v.folders();
     let archive = ablauf::archive_folders(&v, &folders);
-    let o = Open { v, live, types, folders, archive, lang: lang.min(2) };
+    let o = Open { v, live, types, folders, archive, lang };
     let out = describe(&o);
     OPEN.with(|c| *c.borrow_mut() = Some(o));
     Ok(out)
@@ -313,10 +323,10 @@ pub fn open(name: &str, bytes: &[u8], password: &str, keyfile: Option<Vec<u8>>, 
 #[wasm_bindgen]
 pub fn close() { OPEN.with(|c| *c.borrow_mut() = None); }
 
-/// Sprache umstellen (0 = de, 1 = en, 2 = es); liefert die Beschreibung neu.
+/// Sprache umstellen (Index wie in `lang_list`: 0 = de, 1 = en, 2 = es, danach nachgeladene); liefert die Beschreibung neu.
 #[wasm_bindgen]
 pub fn relabel(lang: usize) -> Option<String> {
-    OPEN.with(|c| c.borrow_mut().as_mut().map(|o| { o.lang = lang.min(2); describe(o) }))
+    OPEN.with(|c| c.borrow_mut().as_mut().map(|o| { o.lang = sprachen::sprache(lang); i18n::SPRACHE.store(o.lang, std::sync::atomic::Ordering::Relaxed); describe(o) }))
 }
 
 fn describe(o: &Open) -> String {
@@ -484,10 +494,36 @@ pub fn attachment(uuid: &str, name: &str) -> Option<String> {
     OPEN.with(|c| c.borrow().as_ref()?.v.attachment(uuid, name).map(|b| data_uri(name, &b)))
 }
 
-/// Übersetzter Text aus den Cardfold-Sprachdateien.
+// ---------------------------------------------------------------- Sprachen
+// Eingebaut sind de, en, es (Index 0–2); weitere Sprachen lädt der Nutzer als ARB-Datei nach (Index ab 3).
+// Texte aus solchen Dateien sind fremde Daten: Die Oberfläche setzt sie nur als Text bzw. Attribut ein, nie als HTML.
+// Umsetzung in sprachen.rs (nativ prüfbar: tests/sprachen.rs).
+
+/// Übersetzter Text aus den Cardfold-Sprachdateien (Index wie in `lang_list`).
 #[wasm_bindgen]
-pub fn tr(key: &str, lang: usize) -> String { t(key, lang.min(2)) }
+pub fn tr(key: &str, lang: usize) -> String { t(key, sprachen::sprache(lang)) }
+
+/// Übersetzter Text mit Platzhaltern; `args` ist ein JSON-Objekt wie `{"name": "Français", "count": 12}`.
+#[wasm_bindgen]
+pub fn trf(key: &str, lang: usize, args: &str) -> String { sprachen::trf(key, lang, args) }
+
+/// Verfügbare Sprachen als JSON `[{"code": "de", "name": "Deutsch"}, …]`; die Position ist der Sprachindex.
+#[wasm_bindgen]
+pub fn lang_list() -> String { sprachen::liste() }
+
+/// Sprachindex zu einem Kürzel wie „es-PE“ (genau, sonst die Grundsprache); `undefined`, wenn es keine passende gibt.
+#[wasm_bindgen]
+pub fn lang_index(code: &str) -> Option<usize> { i18n::index(code) }
+
+/// Sprachdatei (ARB) prüfen und übernehmen; Ergebnis als JSON (siehe `sprachen::laden`).
+#[wasm_bindgen]
+pub fn load_lang(text: &str, lang: usize) -> String { sprachen::laden(text, lang) }
+
+/// Vorlage zum Übersetzen (ARB mit allen Schlüsseln, englischem Text als Wert und deutschem als Beschreibung).
+#[wasm_bindgen]
+pub fn template() -> String { i18n::vorlage() }
 
 /// Symbolzeichen (Material Icons, Cardfold-Auswahl) nach Namen.
 #[wasm_bindgen]
 pub fn glyph(name: &str) -> String { icons::icon(name).to_string() }
+
