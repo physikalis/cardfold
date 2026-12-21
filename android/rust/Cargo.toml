@@ -27,6 +27,9 @@ socket2 = "0.5"
 if-addrs = "0.13"
 qrcode = { version = "0.14", default-features = false }
 rqrr = "0.9"
+# Kunden- und Mitgliedskarten: Strichcodes (EAN, UPC, Code 128, Code 39) aus Kamera bzw. Bild lesen (Apache-2.0);
+# ohne Zeichensatztabellen (deren Lizenzen sind nicht MIT/Apache), QR-Codes liest weiter rqrr
+rxing = { version = "0.9", default-features = false, features = ["decoders", "oned", "no_character_set_support"] }
 # Bankdaten-Liste (gemeinsam mit der PC-Fassung, src/bankdaten.rs)
 minisign-verify = "0.3.2"
 # QR-Code bzw. MRZ aus einem gewählten Bild lesen (Bildschirmfoto, Foto der Datenseite)

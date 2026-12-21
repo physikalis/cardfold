@@ -528,10 +528,8 @@ impl App {
                 portrait: false, portrait_back: false, frames: model(vec![]), icon: ss(type_icon(&t.icon)), favorite: e.favorite, warn: ss(warn), warn_error: err,
                 selected: false, logo: Image::default(), depth: 0, folder: false, expanded: false, count: ss("") };
             if t.show_as_card {
-                if !crate::sonderkarte(&t.id) {
-                    let d = self.design_for(&e, &t);
-                    tile.portrait = d.orientation == Orientation::Portrait;
-                }
+                let d = self.design_for(&e, &t);
+                tile.portrait = crate::hochkant_bild(&e, &t, &d, false);
                 tile.img = self.card_image(vi, &e, false, false, self.tile_w);
             } else {
                 tile.logo = self.logo_image(&e, &t);
@@ -567,7 +565,7 @@ impl App {
         let w = self.w();
         let front = self.card_image(vi, &e, false, true, 1100.0);
         let back = self.card_image(vi, &e, true, true, 1100.0);
-        let portrait = |b: bool| if crate::sonderkarte(&t.id) { false } else { self.design_for(&e, &t).side_orientation(b) == Orientation::Portrait };
+        let portrait = |b: bool| crate::hochkant_bild(&e, &t, &self.design_for(&e, &t), b);
         w.set_zoom_front(front);
         w.set_zoom_back(back);
         w.set_zoom_portrait(portrait(false));

@@ -169,6 +169,11 @@ pub fn mrz_kamera() {
 
 /// QR-Code eines Felds (WLAN: nur „WIFI:“-Codes) mit der Kamera lesen.
 pub fn feld_scannen(key: String) {
+    // Kunden- und Mitgliedskarten: QR- und Strichcodes (Modus „code“)
+    if key == "Barcode Value" && with_st(|s| s.ed.as_ref().is_some_and(|e| crate::codekarte::ist_codekarte(&e.work.type_id))).unwrap_or(false) {
+        crate::codezeigen::scannen();
+        return;
+    }
     let praefix = if key == "SSID" { "WIFI:" } else { "" };
     with_st(|s| { if let Some(ed) = s.ed.as_mut() { ed.bild_fuer = Some(key.clone()); } });
     let ok = scan_start("qr", &tr("scanHintQr"), "", praefix);
@@ -221,6 +226,7 @@ pub fn kamera_ergebnis(modus: &str, text: Option<String>, fehler: Option<String>
             ed_rebuild(true);
             flash(msg);
         }
+        "code" => crate::codezeigen::kamera_text(&text),
         "mrz" => mrz_text(&text),
         "chip" => chip_json(&text),
         _ => {}

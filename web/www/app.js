@@ -365,6 +365,7 @@ function cardView(e) {
 // Weitere Aktionen: QR-Code groß, MRZ kopieren, App des Bezahldienstes öffnen
 function extraActions(e) {
   const b = [];
+  if (e.code) b.push(el("button", { class: "btn", onclick: () => codeOpen(e) }, glyph(G("qr_code")), " ", e.code.label));
   if (e.qr) b.push(el("button", { class: "btn tonal", onclick: () => qrOpen(e) }, glyph(G("qr_code")), " ", R("qrBig")));
   if (e.mrz) b.push(el("button", { class: "btn tonal", onclick: () => copy(e.mrz, "MRZ") }, glyph(G("copy_outlined")), " ", R("mrzCopy")));
   if (e.app) b.push(el("a", { class: "btn tonal", href: e.app, target: "_blank", rel: "noopener noreferrer" }, openIcon(), " ", R("openApp")));
@@ -468,7 +469,7 @@ function photoOpen(uuid, name, title) {
 // Dunkle Schicht über allem, Karte groß; am hochkant gehaltenen Handy quer gedreht (wie am Handy „Vollbild quer“).
 let zoom = null;   // {uuid, back}
 function zoomOpen(uuid) { zoom = { uuid, back }; zoomRender(); }
-function zoomClose() { zoom = null; $("#zoom")?.remove(); }
+function zoomClose() { if (zoom?.code) codeClose(); zoom = null; $("#zoom")?.remove(); }
 function zoomStep(d) {
   const list = shownCards.includes(zoom.uuid) ? shownCards : [zoom.uuid];
   const i = (list.indexOf(zoom.uuid) + d + list.length) % list.length;
@@ -501,6 +502,35 @@ function qrOpen(e) {
   zoom = { uuid: e.uuid, back: false, qr: true };
   $("#zoom")?.remove();
   document.body.append(layer);
+}
+
+// Code abspielen (Kunden- und Mitgliedskarten): weißer Grund, Code so groß wie möglich (Module auf ganze
+// Bildpunkte), Vollbild und Bildschirm wach halten, solange er gezeigt wird. Helligkeit kann ein Browser nicht stellen.
+let wachhalten = null;
+function codeOpen(e) {
+  const c = e.code;
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.round(Math.min(innerWidth - 32, 1100) * dpr);
+  const h = Math.round(Math.max(innerHeight * 0.55, 120) * dpr);
+  const box = el("div", { class: "codebox" });
+  box.innerHTML = W.code_svg(e.uuid, w, h) || "";
+  const svg = box.querySelector("svg");
+  if (svg) { svg.style.width = (svg.width.baseVal.value / dpr) + "px"; svg.style.height = (svg.height.baseVal.value / dpr) + "px"; }
+  const layer = el("div", { class: "zoom code", id: "zoom", role: "dialog", "aria-modal": "true", "aria-label": c.label, onclick: zoomClose },
+    el("div", { class: "codeinfo" }, el("strong", {}, c.title), c.sub ? el("small", {}, c.sub) : null),
+    el("div", { class: "zbody" }, box),
+    el("div", { class: "codeinfo" }, c.name ? el("strong", {}, c.name) : null, c.number ? el("span", { class: "mono" }, c.number) : null,
+      el("small", {}, c.hint), el("small", { class: "leise" }, c.close)));
+  zoom = { uuid: e.uuid, back: false, qr: true, code: true };
+  $("#zoom")?.remove();
+  document.body.append(layer);
+  layer.requestFullscreen?.().catch(() => {});
+  navigator.wakeLock?.request("screen").then(l => { wachhalten = l; }).catch(() => {});
+}
+function codeClose() {
+  if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  wachhalten?.release?.().catch(() => {});
+  wachhalten = null;
 }
 
 addEventListener("keydown", ev => {

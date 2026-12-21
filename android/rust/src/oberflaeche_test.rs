@@ -129,8 +129,12 @@ fn musterdaten(pfad: &Path) -> HashMap<&'static str, String> {
     u.insert("wlan", eintrag(&mut v, "wifi", "Hotel Muster", &reisen, &[("SSID", "Musternetz-5G"), ("Password", "Test-Kennwort 123"),
         ("WiFi Security", "wpa2"), ("Valid Until", &tag(-10))]));
     u.insert("yape", eintrag(&mut v, "payment_service", "Yape", "", &[("Provider", "yape"), ("Phone", "987 654 321"), ("Account Holder", "Erika Musterfrau")]));
-    u.insert("kunde", eintrag(&mut v, "membership", "Bonuskarte", "", &[("Issuer", "Muster-Markt"), ("Member Number", "123456789"),
-        ("Barcode Value", "4006381333931"), ("Barcode Format", "ean13")]));
+    u.insert("kunde", eintrag(&mut v, "customer_card", "Bonuskarte", "", &[("Issuer", "Mustermarkt"), ("Product", "Bonuskarte"), ("Cardholder", "ERIKA MUSTERFRAU"),
+        ("Customer Number", "2401778831052"), ("Barcode Value", "2401778831052"), ("Barcode Format", "ean13"), ("Code Design", "customer")]));
+    u.insert("mitglied", eintrag(&mut v, "membership", "Sportverein", "", &[("Issuer", "TSV Musterstadt 1898 e. V."), ("Cardholder", "ERIKA MUSTERFRAU"),
+        ("Member Number", "M-2026-0471"), ("Expiry", "12/2027"), ("Barcode Value", "TSV*M-2026-0471"), ("Barcode Format", "qr")]));
+    u.insert("appcode", eintrag(&mut v, "customer_card", "Kaffeekarte", "", &[("Issuer", "Musterkaffee"), ("Cardholder", "ERIKA MUSTERFRAU"),
+        ("Customer Number", "0471 2026 1898"), ("Barcode Value", "MK*047120261898"), ("Barcode Format", "qr"), ("Code Design", "app"), ("Brand Color", "brown")]));
     u.insert("allzweck", eintrag(&mut v, "general_card", "Bibliotheksausweis", "", &[("Barcode Value", "MUSTER-0815"), ("Barcode Format", "code128")]));
     u.insert("zugang", eintrag(&mut v, "login", "Muster-Webmail", "", &[("UserName", "erika@example.com"), ("Password", "test1234"),
         ("URL", "https://mail.example.com"), ("Notes", "Nur Musterdaten.")]));
@@ -321,8 +325,41 @@ fn oberflaeche_handy() {
     assert!(w.get_d_has_app(), "Yape ohne „App öffnen“");
     b.bild("15_yape");
     open_uuid(&u["kunde"]);
+    assert!(w.get_d_code(), "Kundenkarte ohne „Code abspielen“");
+    b.bild("16_kundenkarte");
     w.invoke_d_flip();
     b.bild("16_kundenkarte_rueck");
+    w.invoke_code_show();
+    assert!(w.get_code_open(), "Code abspielen öffnet nicht");
+    b.bild("16b_code_abspielen_ean");
+    w.invoke_code_close();
+    assert!(!w.get_code_open());
+    open_uuid(&u["mitglied"]);
+    b.bild("16c_mitgliedsausweis");
+    w.invoke_code_show();
+    b.bild("16d_code_abspielen_qr");
+    w.invoke_code_close();
+    open_uuid(&u["appcode"]);
+    assert!(w.get_d_portrait(), "App-Code-Karte nicht hochkant");
+    b.bild("16e_app_code");
+    // Kundenkarte bearbeiten: Code scannen bzw. aus Bild, Prüfziffer, Foto-Knopf, Ergebnis der Kamera übernehmen
+    open_uuid(&u["kunde"]);
+    w.invoke_d_edit();
+    let code = w.get_ed_fields().row_data(ed_zeile("Barcode Value") as usize).unwrap();
+    assert!(!code.scan.is_empty() && !code.choose.is_empty(), "Code ohne Kamera bzw. Bild");
+    assert!(!w.get_ed_code_photo().is_empty(), "Foto-Knopf fehlt");
+    let i = ed_zeile("Barcode Value");
+    w.invoke_ed_field_edited(i, "2401778831053".into());
+    w.invoke_ed_field_left(i);
+    assert!(!w.get_ed_fields().row_data(i as usize).unwrap().error.is_empty(), "falsche EAN-Prüfziffer ohne Fehler");
+    b.bild_lang("16f_kundenkarte_bearbeiten", 2200.0);
+    w.invoke_ed_field_scan(i);
+    assert_eq!(einlesen::LETZTER_SCAN.with(|l| l.borrow().clone()), "code");
+    einlesen::kamera_ergebnis("code", Some("ean8\n96385074".into()), None);
+    assert_eq!(ed_wert("Barcode Value"), "96385074");
+    assert_eq!(ed_wert("Barcode Format"), "ean8");
+    b.bild_lang("16g_code_gescannt", 2200.0);
+    verwerfen(&b);
     open_uuid(&u["allzweck"]);
     b.bild("17_allzweck");
     open_uuid(&u["zugang"]);
