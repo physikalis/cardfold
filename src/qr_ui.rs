@@ -58,7 +58,8 @@ impl App {
     pub(crate) fn qr_of(&self, e: &Entry, t: &CardType) -> Option<(String, String)> {
         let g = |k: &str| e.get(k).unwrap_or("").trim().to_string();
         match t.id.as_str() {
-            "wifi" if !g("SSID").is_empty() => Some((self.t("qrWifi"), doks::wifi_qr(&g("SSID"), &g("Password"), &g("WiFi Security"), g("Hidden Network") == "true"))),
+            // Firmennetze: kein QR-Code (WIFI:T:WPA2-EAP ist nicht genormt, iPhones lesen ihn nicht)
+            "wifi" if !g("SSID").is_empty() && !doks::wifi_enterprise(&g("WiFi Security")) => Some((self.t("qrWifi"), doks::wifi_qr(&g("SSID"), &g("Password"), &g("WiFi Security"), g("Hidden Network") == "true"))),
             "payment_service" if !g("Receive QR").is_empty() => Some((self.t("qrReceive"), g("Receive QR"))),
             "bank_account" => {
                 let name = [g("Account Holder"), e.title.clone()].into_iter().find(|s| !s.trim().is_empty()).unwrap_or_default();

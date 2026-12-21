@@ -486,7 +486,9 @@ impl App {
             "Card Kind" => self.t_or(&format!("cardKind_{v}"), v),
             "Document Type" => self.t_or(&format!("docType_{v}"), v),
             "Account Type" => self.t_or(&format!("accountType_{v}"), v),
-            "WiFi Security" => if v == "none" { self.t("wifiSecurity_none") } else { v.to_uppercase() },
+            "WiFi Security" => if v == "none" { self.t("wifiSecurity_none") } else { doks::wifi_security_label(v) },
+            "EAP Method" => v.to_uppercase(),
+            "Phase 2" => if v == "none" { self.t("wifiPhase2_none") } else { doks::wifi_phase2_label(v) },
             "Barcode Format" => match v {
                 "none" => self.t("barcode_none"), "code128" => "Code 128".into(), "ean13" => "EAN-13".into(), "qr" => "QR".into(),
                 "pdf417" => "PDF417".into(), "aztec" => "Aztec".into(), "datamatrix" => "Data Matrix".into(), _ => v.into(),
@@ -1811,6 +1813,10 @@ impl App {
         // Reisepass: das frühere Textfeld „Eingetragene Visa“ nur noch, wenn darin etwas steht (sonst Visa-Tabelle)
         let visas_leer = self.ed.as_ref().unwrap().work.get("Visas").is_none_or(|v| v.trim().is_empty());
         let passt = |f: &FieldDef| passt(f) && !(f.key == "Visas" && visas_leer);
+        // WLAN: Benutzername, EAP-Verfahren usw. nur bei Firmennetzen (oder wenn schon etwas darin steht)
+        let wl_firma = doks::wifi_enterprise(self.ed.as_ref().unwrap().work.get("WiFi Security").unwrap_or(""));
+        let wl_gefuellt = |k: &str| self.ed.as_ref().unwrap().work.get(k).is_some_and(|v| !v.trim().is_empty());
+        let passt = |f: &FieldDef| passt(f) && (t.id != "wifi" || !doks::WIFI_EAP_FIELDS.contains(&f.key.as_str()) || wl_firma || wl_gefuellt(&f.key));
         rows.extend(Self::ed_rows_of_type(&t, &passt));
         for r in rows.iter_mut() {
             if let EdRow::Field(f, _) = r { if t.id == "payment_service" && f.key == "Provider" { f.options = self.provider_order(&f.options); } }

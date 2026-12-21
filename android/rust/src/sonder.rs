@@ -145,7 +145,8 @@ pub fn special_svg(v: Option<&Vault>, logo_dir: &Path, e: &Entry, t: &CardType, 
 pub fn qr_of(e: &Entry, t: &CardType) -> Option<(String, String)> {
     let g = |k: &str| e.get(k).unwrap_or("").trim().to_string();
     match t.id.as_str() {
-        "wifi" if !g("SSID").is_empty() => Some((crate::tr("qrWifi"), doks::wifi_qr(&g("SSID"), &g("Password"), &g("WiFi Security"), g("Hidden Network") == "true"))),
+        // Firmennetze: kein QR-Code (WIFI:T:WPA2-EAP ist nicht genormt, iPhones lesen ihn nicht)
+        "wifi" if !g("SSID").is_empty() && !doks::wifi_enterprise(&g("WiFi Security")) => Some((crate::tr("qrWifi"), doks::wifi_qr(&g("SSID"), &g("Password"), &g("WiFi Security"), g("Hidden Network") == "true"))),
         "payment_service" if !g("Receive QR").is_empty() => Some((crate::tr("qrReceive"), g("Receive QR"))),
         "general_card" | "membership" | "frequent_flyer" if !g("Barcode Value").is_empty() && matches!(g("Barcode Format").as_str(), "" | "qr") => Some((crate::tr("qrCode"), g("Barcode Value"))),
         _ => None,

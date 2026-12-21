@@ -295,7 +295,7 @@ fn drehbuch(b: &Buehne) {
     // WLAN-Übernahme mit Musternetzen (nicht die echten Profile des Rechners): Auswahl zum An- und Abhaken
     app(|a| {
         let w = a.w(); w.set_im_kind(2); w.set_im_open(true); a.im_vi = 0;
-        let netz = |n: &str, pw: Option<&str>, sec: &str| crate::wlan::Wlan { ssid: n.into(), password: pw.map(Into::into), security: sec.into(), hidden: false };
+        let netz = |n: &str, pw: Option<&str>, sec: &str| crate::wlan::Wlan { ssid: n.into(), password: pw.map(Into::into), security: sec.into(), hidden: false, ..Default::default() };
         let liste = vec![netz("Musternetz-5G", Some("Test-Kennwort 123"), "wpa2"), netz("Muster-Gast", None, "none"),
             netz("Muster-Buero", None, "wpa2"), netz("Muster-Cafe", Some("Test-Kennwort 9"), "wpa2"), netz("Muster-Hotel", Some("Test-Kennwort 7"), "wpa2")];
         a.wl_plan(liste, PathBuf::new());

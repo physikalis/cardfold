@@ -682,6 +682,10 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
     // Reisepass: das frühere Textfeld „Eingetragene Visa“ nur noch, wenn darin etwas steht (sonst Visa-Tabelle)
     let visas_leer = s.ed.as_ref().unwrap().work.get("Visas").is_none_or(|v| v.trim().is_empty());
     let passt = |f: &FieldDef| passt(f) && !(f.key == "Visas" && visas_leer);
+    // WLAN: Benutzername, EAP-Verfahren usw. nur bei Firmennetzen (oder wenn schon etwas darin steht) – wie am PC
+    let wl_firma = crate::doks::wifi_enterprise(s.ed.as_ref().unwrap().work.get("WiFi Security").unwrap_or(""));
+    let wl_gefuellt = |k: &str| s.ed.as_ref().unwrap().work.get(k).is_some_and(|v| !v.trim().is_empty());
+    let passt = |f: &FieldDef| passt(f) && (t.id != "wifi" || !crate::doks::WIFI_EAP_FIELDS.contains(&f.key.as_str()) || wl_firma || wl_gefuellt(&f.key));
     // Reihenfolge des Kartentyps, auch bei Zahlkarten (5.10); die Bezeichnung hinter dem Produkt.
     rows.extend(ed_rows_of_type(&t, &passt));
     for r in rows.iter_mut() {

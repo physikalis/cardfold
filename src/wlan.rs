@@ -3,14 +3,18 @@
 
 use crate::vault::{Entry, ImportOp, Vault};
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Wlan {
     pub ssid: String,
-    /// Kennwort im Klartext; `None`, wenn Windows es nur verschlüsselt herausgibt.
+    /// Kennwort im Klartext; `None`, wenn Windows es nur verschlüsselt herausgibt (und immer bei Firmennetzen).
     pub password: Option<String>,
-    /// wpa3, wpa2, wpa, wep oder none (Werte des Felds „WiFi Security“).
+    /// wpa3, wpa2, wpa, wep, none, wpa2-enterprise oder wpa3-enterprise (Werte des Felds „WiFi Security“).
     pub security: String,
     pub hidden: bool,
+    /// Firmennetze: EAP-Verfahren (peap, ttls, tls, pwd; leer = unbekannt), Werte des Felds „EAP Method“.
+    pub eap: String,
+    /// Firmennetze: innere Authentifizierung (mschapv2, pap, gtc; leer = unbekannt), Werte des Felds „Phase 2“.
+    pub phase2: String,
 }
 
 // ---- QR-Code -------------------------------------------------------------------------------------
@@ -45,7 +49,7 @@ pub fn parse_qr(text: &str) -> Option<Wlan> {
     }.to_string();
     let password = get("P").filter(|_| security != "none");
     let hidden = get("H").map(|h| h.eq_ignore_ascii_case("true")).unwrap_or(false);
-    Some(Wlan { ssid, password, security, hidden })
+    Some(Wlan { ssid, password, security, hidden, ..Default::default() })
 }
 
 /// QR-Code aus einem Bild lesen (Graustufen, eine Zeile = `width` Bytes).
@@ -84,6 +88,39 @@ fn tag<'a>(xml: &'a str, name: &str) -> Option<&'a str> {
     Some(&xml[a..b])
 }
 
+/// Inhalte aller Elemente mit diesem lokalen Namen, gleich ob mit Namensraum-Präfix (`<eap:Type>`) oder
+/// Attributen (`<Type xmlns="…">`). `<VendorType>` zählt für `Type` nicht mit.
+fn tags_local<'a>(xml: &'a str, local: &str) -> Vec<&'a str> {
+    let mut out = vec![];
+    let mut rest = xml;
+    while let Some(i) = rest.find('<') {
+        rest = &rest[i + 1..];
+        let end = rest.find(|c: char| c == '>' || c.is_whitespace() || c == '/').unwrap_or(rest.len());
+        let name = &rest[..end];
+        let name = name.rsplit_once(':').map(|(_, n)| n).unwrap_or(name);
+        if name != local || rest.starts_with('/') { continue; }
+        let Some(gt) = rest.find('>') else { break };
+        if rest[..gt].ends_with('/') { continue; }
+        let body = &rest[gt + 1..];
+        out.push(&body[..body.find('<').unwrap_or(body.len())]);
+    }
+    out
+}
+
+/// EAP-Verfahren und innere Authentifizierung eines 802.1X-Profils (EAP-Typnummern nach IANA).
+fn eap_of(xml: &str) -> (String, String) {
+    let typen: Vec<u32> = tags_local(xml, "Type").iter().filter_map(|t| t.trim().parse().ok()).collect();
+    let eap = match typen.first() { Some(25) => "peap", Some(21) => "ttls", Some(13) => "tls", Some(52) => "pwd", _ => "" };
+    // PEAP: zweites EAP im Tunnel (26 = MSCHAPv2, 6 = GTC); TTLS: eigene Elemente für das Phase-2-Verfahren.
+    let phase2 = match eap {
+        "peap" => match typen.iter().skip(1).find(|t| **t != 25) { Some(26) => "mschapv2", Some(6) => "gtc", _ => "" },
+        "ttls" if xml.contains("MSCHAPv2Authentication") => "mschapv2",
+        "ttls" if xml.contains("PAPAuthentication") => "pap",
+        _ => "",
+    };
+    (eap.into(), phase2.into())
+}
+
 fn unxml(s: &str) -> String {
     s.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'").replace("&amp;", "&")
 }
@@ -93,11 +130,21 @@ fn hex_to_string(h: &str) -> Option<String> {
     String::from_utf8(b?).ok()
 }
 
-/// Ein WLAN-Profil (XML wie `netsh wlan export profile`) lesen. Firmennetze (802.1X) liefern `None`.
+/// Ein WLAN-Profil (XML wie `netsh wlan export profile`) lesen.
+/// Firmennetze (WPA2/WPA3-Enterprise, 802.1X) kommen ohne Kennwort zurück: Benutzername und Kennwort liegen
+/// verschlüsselt im Windows-Benutzerprofil und werden bewusst nicht ausgelesen – die trägt der Benutzer selbst ein.
+/// WPA-Enterprise (erste Fassung) und unbekannte Verfahren liefern `None`.
 pub fn parse_profile_xml(xml: &str) -> Option<Wlan> {
     let ssid_block = tag(xml, "SSID")?;
     let ssid = tag(ssid_block, "name").map(unxml).or_else(|| tag(ssid_block, "hex").and_then(hex_to_string))?;
     let auth = tag(xml, "authentication").unwrap_or("open").to_ascii_lowercase();
+    let hidden = tag(xml, "nonBroadcast").map(|v| v.trim() == "true").unwrap_or(false);
+    // Windows: WPA2 = WPA2-Enterprise, WPA3ENT/WPA3ENT192 (früher WPA3) = WPA3-Enterprise
+    let firma = match auth.as_str() { "wpa2" => Some("wpa2-enterprise"), "wpa3" | "wpa3ent" | "wpa3ent192" => Some("wpa3-enterprise"), _ => None };
+    if let Some(security) = firma {
+        let (eap, phase2) = eap_of(xml);
+        return Some(Wlan { ssid, password: None, security: security.into(), hidden, eap, phase2 });
+    }
     if auth.ends_with("psk") || auth == "open" || auth == "shared" || auth.starts_with("wpa3sae") || auth == "owe" {} else { return None; }
     let enc = tag(xml, "encryption").unwrap_or("none").to_ascii_lowercase();
     let security = if auth.starts_with("wpa3") { "wpa3" } else if auth == "wpa2psk" { "wpa2" } else if auth == "wpapsk" { "wpa" }
@@ -105,8 +152,7 @@ pub fn parse_profile_xml(xml: &str) -> Option<Wlan> {
     let protected = tag(xml, "protected").map(|p| p.trim() == "true").unwrap_or(false);
     let key = tag(xml, "keyMaterial").map(unxml);
     let password = if security == "none" { None } else if protected { None } else { key };
-    let hidden = tag(xml, "nonBroadcast").map(|v| v.trim() == "true").unwrap_or(false);
-    Some(Wlan { ssid, password, security, hidden })
+    Some(Wlan { ssid, password, security, hidden, ..Default::default() })
 }
 
 /// Profile mit gleicher SSID (z. B. von zwei WLAN-Adaptern) zusammenfassen; mit Kennwort gewinnt.
@@ -239,7 +285,11 @@ impl WPlan {
 pub fn plan(list: Vec<Wlan>, entries: &[Entry]) -> WPlan {
     let rows = list.into_iter().map(|w| {
         let have = entries.iter().find(|e| !e.in_trash && e.type_id == "wifi" && e.get("SSID").map(|s| s == w.ssid).unwrap_or(false));
+        let firma = crate::doks::wifi_enterprise(&w.security);
         let m = match (have, &w.password) {
+            // Firmennetz: übernehmen lässt sich die Verbindung (ohne Anmeldedaten); vorhandene Einträge bleiben unberührt.
+            (Some(_), _) if firma => WMatch::Same,
+            (None, _) if firma => WMatch::New,
             (_, None) if w.security != "none" => match have { Some(_) => WMatch::Same, None => WMatch::NoKey },
             (None, _) => WMatch::New,
             (Some(e), p) => if e.get("Password").unwrap_or_default() == p.clone().unwrap_or_default() { WMatch::Same }
@@ -257,6 +307,8 @@ pub fn fill(e: &mut Entry, w: &Wlan) {
     if let Some(p) = &w.password { e.set("Password", p); }
     e.set("WiFi Security", &w.security);
     e.set("Hidden Network", if w.hidden { "true" } else { "false" });
+    if !w.eap.is_empty() { e.set("EAP Method", &w.eap); }
+    if !w.phase2.is_empty() { e.set("Phase 2", &w.phase2); }
 }
 
 pub fn build_ops(plan: &WPlan, v: &mut Vault, live: &[Entry], folder: &str) -> (Vec<ImportOp>, usize, usize, usize) {
@@ -296,9 +348,9 @@ mod tests {
     fn nur_angehakte_netze_werden_uebernommen() {
         let p = std::env::temp_dir().join(format!("cardfold-wlan-auswahl-{}.kdbx", std::process::id()));
         let mut v = Vault::create(&p, "pw", "T").unwrap();
-        let netz = |n: &str| Wlan { ssid: n.into(), password: Some("Test-Kennwort 1".into()), security: "wpa2".into(), hidden: false };
-        let offen = Wlan { ssid: "Gast".into(), password: None, security: "none".into(), hidden: false };
-        let ohne = Wlan { ssid: "Firma".into(), password: None, security: "wpa2".into(), hidden: false };
+        let netz = |n: &str| Wlan { ssid: n.into(), password: Some("Test-Kennwort 1".into()), security: "wpa2".into(), ..Default::default() };
+        let offen = Wlan { ssid: "Gast".into(), password: None, security: "none".into(), ..Default::default() };
+        let ohne = Wlan { ssid: "Firma".into(), password: None, security: "wpa2".into(), ..Default::default() };
         let mut plan = plan(vec![netz("Muster-A"), netz("Muster-B"), offen, ohne], &[]);
         assert_eq!(plan.new_count(), 3);
         assert_eq!(plan.nokey_count(), 1);
@@ -315,7 +367,7 @@ mod tests {
     fn qr_hin_und_zurueck() {
         let s = crate::doks::wifi_qr("Muster;Netz", "ab:c\\d", "wpa2", true);
         let w = parse_qr(&s).unwrap();
-        assert_eq!(w, Wlan { ssid: "Muster;Netz".into(), password: Some("ab:c\\d".into()), security: "wpa2".into(), hidden: true });
+        assert_eq!(w, Wlan { ssid: "Muster;Netz".into(), password: Some("ab:c\\d".into()), security: "wpa2".into(), hidden: true, ..Default::default() });
         let g = parse_qr("WIFI:S:Gast;T:nopass;;").unwrap();
         assert_eq!(g.security, "none");
         assert_eq!(g.password, None);
@@ -335,8 +387,73 @@ mod tests {
         assert!(w.hidden);
         let p = x.replace("<protected>false</protected>", "<protected>true</protected>");
         assert_eq!(parse_profile_xml(&p).unwrap().password, None);
-        let ent = x.replace("WPA2PSK", "WPA2");
-        assert!(parse_profile_xml(&ent).is_none(), "802.1X-Netze ohne Kennwort überspringen");
+        // Firmennetz (802.1X): erscheint, aber nie mit Kennwort – auch wenn im XML etwas stünde
+        let ent = parse_profile_xml(&x.replace("WPA2PSK", "WPA2")).expect("802.1X-Netz fehlt");
+        assert_eq!((ent.security.as_str(), ent.password.as_deref()), ("wpa2-enterprise", None));
+        assert_eq!(parse_profile_xml(&x.replace("WPA2PSK", "WPA3ENT192")).unwrap().security, "wpa3-enterprise");
+        assert!(parse_profile_xml(&x.replace("WPA2PSK", "WPA")).is_none(), "WPA-Enterprise (erste Fassung) wird nicht angeboten");
+    }
+
+    /// Ausgedachtes Firmennetz wie `netsh wlan export profile` (PEAP mit MSCHAPv2, Benutzeranmeldung).
+    const ENTERPRISE_XML: &str = r#"<?xml version="1.0"?>
+<WLANProfile xmlns="http://www.microsoft.com/networking/WLAN/profile/v1">
+	<name>Beispiel-Enterprise</name>
+	<SSIDConfig><SSID><hex>426569737069656C2D456E7465727072697365</hex><name>Beispiel-Enterprise</name></SSID></SSIDConfig>
+	<connectionType>ESS</connectionType><connectionMode>auto</connectionMode>
+	<MSM><security>
+		<authEncryption><authentication>WPA2</authentication><encryption>AES</encryption><useOneX>true</useOneX></authEncryption>
+		<PMKCacheMode>enabled</PMKCacheMode>
+		<OneX xmlns="http://www.microsoft.com/networking/OneX/v1"><authMode>user</authMode><EAPConfig>
+		<EapHostConfig xmlns="http://www.microsoft.com/provisioning/EapHostConfig"><EapMethod>
+			<Type xmlns="http://www.microsoft.com/provisioning/EapCommon">25</Type>
+			<VendorId xmlns="http://www.microsoft.com/provisioning/EapCommon">0</VendorId>
+			<VendorType xmlns="http://www.microsoft.com/provisioning/EapCommon">0</VendorType>
+			<AuthorId xmlns="http://www.microsoft.com/provisioning/EapCommon">0</AuthorId>
+		</EapMethod>
+		<Config xmlns="http://www.microsoft.com/provisioning/EapHostConfig">
+			<Eap xmlns="http://www.microsoft.com/provisioning/BaseEapConnectionPropertiesV1"><Type>25</Type>
+			<EapType xmlns="http://www.microsoft.com/provisioning/MsPeapConnectionPropertiesV1">
+				<ServerValidation><DisableUserPromptForServerValidation>false</DisableUserPromptForServerValidation><ServerNames></ServerNames></ServerValidation>
+				<FastReconnect>true</FastReconnect><InnerEapOptional>false</InnerEapOptional>
+				<Eap xmlns="http://www.microsoft.com/provisioning/BaseEapConnectionPropertiesV1"><Type>26</Type>
+					<EapType xmlns="http://www.microsoft.com/provisioning/MsChapV2ConnectionPropertiesV1"><UseWinLogonCredentials>false</UseWinLogonCredentials></EapType>
+				</Eap>
+				<EnableQuarantineChecks>false</EnableQuarantineChecks><RequireCryptoBinding>false</RequireCryptoBinding>
+			</EapType></Eap>
+		</Config></EapHostConfig></EAPConfig></OneX>
+	</security></MSM>
+</WLANProfile>"#;
+
+    #[test]
+    fn firmennetz_aus_profil() {
+        let w = parse_profile_xml(ENTERPRISE_XML).expect("Firmennetz nicht erkannt");
+        assert_eq!(w, Wlan { ssid: "Beispiel-Enterprise".into(), password: None, security: "wpa2-enterprise".into(), hidden: false,
+            eap: "peap".into(), phase2: "mschapv2".into() });
+        // TTLS mit PAP, TLS ohne Phase 2
+        let ttls = ENTERPRISE_XML.replace(">25<", ">21<").replace("<UseWinLogonCredentials>", "<PAPAuthentication/><UseWinLogonCredentials>");
+        let t = parse_profile_xml(&ttls).unwrap();
+        assert_eq!((t.eap.as_str(), t.phase2.as_str()), ("ttls", "pap"));
+        let tls = parse_profile_xml(&ENTERPRISE_XML.replace(">25<", ">13<").replace("<Type>26</Type>", "")).unwrap();
+        assert_eq!((tls.eap.as_str(), tls.phase2.as_str()), ("tls", ""));
+        // Übernahme: neu und angehakt, Eintrag mit Sicherheitsart und EAP-Verfahren, ohne Kennwort
+        let p = std::env::temp_dir().join(format!("cardfold-wlan-firma-{}.kdbx", std::process::id()));
+        let mut v = Vault::create(&p, "pw", "T").unwrap();
+        let pl = plan(vec![w.clone()], &[]);
+        assert_eq!((pl.new_count(), pl.nokey_count()), (1, 0));
+        assert!(pl.rows[0].take);
+        let (ops, neu, _, _) = build_ops(&pl, &mut v, &[], "");
+        assert_eq!(neu, 1);
+        let e = &ops[0].entry;
+        assert_eq!((e.get("SSID"), e.get("WiFi Security"), e.get("EAP Method"), e.get("Phase 2")),
+            (Some("Beispiel-Enterprise"), Some("wpa2-enterprise"), Some("peap"), Some("mschapv2")));
+        assert_eq!(e.get("Password"), None);
+        // Schon im Tresor (mit selbst eingetragenem Kennwort): bleibt, wie es ist
+        let mut vorhanden = e.clone();
+        vorhanden.set("Password", "Test-Kennwort 1");
+        let pl = plan(vec![w], &[vorhanden]);
+        assert_eq!(pl.same_count(), 1);
+        drop(v);
+        let _ = std::fs::remove_file(&p);
     }
 
     #[test]

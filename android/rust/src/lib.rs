@@ -900,7 +900,9 @@ fn option_label(f: &types::FieldDef, v: &str) -> String {
         "Card Kind" => t_or(format!("cardKind_{v}")),
         "Document Type" => t_or(format!("docType_{v}")),
         "Account Type" => t_or(format!("accountType_{v}")),
-        "WiFi Security" => if v == "none" { i18n::tr("wifiSecurity_none", 0) } else { v.to_uppercase() },
+        "WiFi Security" => if v == "none" { i18n::tr("wifiSecurity_none", 0) } else { doks::wifi_security_label(v) },
+        "EAP Method" => v.to_uppercase(),
+        "Phase 2" => if v == "none" { i18n::tr("wifiPhase2_none", 0) } else { doks::wifi_phase2_label(v) },
         "Barcode Format" => match v {
             "none" => i18n::tr("barcode_none", 0), "code128" => "Code 128".into(), "ean13" => "EAN-13".into(), "qr" => "QR".into(),
             "pdf417" => "PDF417".into(), "aztec" => "Aztec".into(), "datamatrix" => "Data Matrix".into(), _ => v.into(),

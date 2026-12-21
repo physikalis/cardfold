@@ -2896,7 +2896,8 @@ export component AppWindow inherits Window {
                     HorizontalLayout { padding-left: 4px; padding-right: 8px; spacing: 10px;
                         CheckBox { checked: r.checked; enabled: r.enabled; horizontal-stretch: 0; toggled => { root.im-wl-toggle(i, self.checked); } }
                         Text { text: r.ssid; horizontal-alignment: left; color: r.enabled ? Th.on-surface : Th.on-surface-variant; overflow: elide; font-size: 13px; vertical-alignment: center; horizontal-stretch: 1; }
-                        Text { text: r.status; color: Th.on-surface-variant; overflow: elide; font-size: 12px; vertical-alignment: center; horizontal-alignment: right; width: 45%; }
+                        // Lange Hinweise (Firmennetz, anderes Kennwort) zweizeilig statt abgeschnitten
+                        Text { text: r.status; color: Th.on-surface-variant; wrap: word-wrap; overflow: elide; font-size: 12px; vertical-alignment: center; horizontal-alignment: right; width: 45%; }
                     }
                 }
             }
