@@ -29,6 +29,7 @@ mod pwgen;
 mod edit;
 mod autofill;
 mod einlesen;
+mod chip_handy;
 // Konto-Karte mit GiroCode, Visa-Tabelle, Foto der Datenseite, Feldnummern (auch vom Leser eingebunden)
 mod gemeinsam;
 mod orte;
@@ -1520,6 +1521,7 @@ pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeImagePi
 /// `false` = nicht behandelt (Android darf die App dann in den Hintergrund legen).
 fn back() -> bool {
     let Some(w) = with_st(|s| s.w()) else { return false };
+    if w.get_chipreq_open() { chip_handy::dialog_ergebnis(false); return true; }
     if w.get_confirm_open() { edit::confirm_result(false); return true; }
     if w.get_gen_open() { w.set_gen_open(false); return true; }
     if w.get_af_open() { w.set_af_open(false); return true; }
@@ -1645,6 +1647,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     w.on_sync_join(|| sync_android::open_join(false));
     w.on_sync_remove(|i| sync_android::sync_remove(i as usize));
     w.on_pair_cancel(sync_android::pair_cancel);
+    w.on_chipreq_result(chip_handy::dialog_ergebnis);
     w.on_pair_start(|c, a, i| sync_android::pair_start(&c, &a, i, vec![]));
     w.on_pair_scan(|| { with_activity(|env, act| { env.call_method(act, "scanQr", "()V", &[])?; Ok(()) }); });
     w.on_start_from_device(|| { with_st(|s| s.w().set_adopt_new(false)); sync_android::open_join(true) });

@@ -36,6 +36,7 @@ fn short(e: &Event) -> String {
         Event::PairFailed(s) => format!("Kopplung fehlgeschlagen: {s}"),
         Event::Found { label, addr } => format!("gefunden {label} {addr}"),
         Event::Error(s) => format!("Fehler: {s}"),
+        other => format!("{other:?}").chars().take(200).collect(),
     }
 }
 

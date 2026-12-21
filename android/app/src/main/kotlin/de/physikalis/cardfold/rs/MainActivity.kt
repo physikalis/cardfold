@@ -190,6 +190,10 @@ class MainActivity : NativeActivity() {
         startActivityForResult(i, KAMERA)
     }
 
+    /** Laufende Chip-Lesung beenden (der gekoppelte PC hat seine Anfrage abgebrochen oder die Frist ist um).
+     *  Das Ergebnis kommt dann wie bei „Zurück“ leer über nativeCameraResult. */
+    fun scanStop() = runOnUiThread { if (scanning && scanMode == "chip") finishActivity(KAMERA) }
+
     /** NFC: 0 = kein NFC, 1 = vorhanden, aber aus, 2 = an. */
     fun nfcState(): Int {
         val a = android.nfc.NfcAdapter.getDefaultAdapter(this) ?: return 0

@@ -7,7 +7,7 @@
 
 use crate::*;
 use crate::edit::{ed_rebuild, ed_type};
-use crate::mrz_lesen::{self, MrzFelder, MrzFormat};
+use crate::mrz_lesen::{self, MrzFormat};
 use crate::pass_chip;
 use base64::Engine;
 use std::sync::Mutex;
@@ -28,45 +28,10 @@ pub const FOTO_ANHANG: &str = "foto.jpg";
 
 // ---- Felder aus der MRZ ------------------------------------------------------------------------
 
-/// Editorfelder aus den MRZ-Feldern: (Schlüssel, Wert). Datum als TT.MM.JJJJ, Geschlecht W/M/X; „<“ (keine Angabe,
-/// z. B. beim deutschen Personalausweis) bleibt leer und überschreibt nichts.
-pub fn mrz_werte(f: &MrzFelder, format: MrzFormat, jahr: u32) -> Vec<(&'static str, String)> {
-    let staat = |c: &str| c.trim_matches('<').trim().to_string();
-    let mut v: Vec<(&'static str, String)> = vec![
-        ("Document Number", f.nummer.trim().to_string()),
-        ("Surname", f.name.trim().to_string()),
-        ("Given Names", f.vornamen.trim().to_string()),
-        ("Issuing State", staat(&f.ausstellerstaat)),
-        ("Nationality", staat(&f.staatsangehoerigkeit)),
-        ("MRZ Type", f.dokumenttyp.trim().to_string()),
-    ];
-    if let Some(d) = mrz_lesen::datum_lesbar(&f.geburtsdatum, false, jahr) { v.push(("Date of Birth", d)); }
-    v.push(("Sex", geschlecht(&f.geschlecht).to_string()));
-    if let Some(d) = mrz_lesen::datum_lesbar(&f.ablaufdatum, true, jahr) { v.push(("Expiry Date", d)); }
-    if format == MrzFormat::Td3 { v.push(("Personal Number", f.optionale_daten.trim().to_string())); }
-    v.retain(|(_, w)| !w.is_empty());
-    v
-}
-
-/// Geschlecht der MRZ als Feldwert: F → W, M → M, X → X (divers bzw. unbestimmt), „<“ → leer (keine Angabe).
-pub fn geschlecht(mrz: &str) -> &'static str {
-    match mrz { "F" => "W", "M" => "M", "X" => "X", _ => "" }
-}
-
-/// Format aus Zeilenzahl, Länge und erstem Zeichen; `None`, wenn die Prüfziffern nicht stimmen.
-pub fn format_von(zeilen: &[String]) -> Option<MrzFormat> {
-    let n = zeilen.first()?.len();
-    if zeilen.iter().any(|z| z.len() != n) { return None; }
-    let visum = zeilen[0].starts_with('V');
-    let f = match (zeilen.len(), n) {
-        (3, 30) => MrzFormat::Td1,
-        (2, 44) => if visum { MrzFormat::MrvA } else { MrzFormat::Td3 },
-        (2, 36) => if visum { MrzFormat::MrvB } else { MrzFormat::Td2 },
-        _ => return None,
-    };
-    let refs: Vec<&str> = zeilen.iter().map(String::as_str).collect();
-    mrz_lesen::pruefe(f, &refs).then_some(f)
-}
+// Gemeinsam mit dem PC (Übernahme aus MRZ und Chip): src/mrz_lesen.rs
+pub use crate::mrz_lesen::{format_von, mrz_werte};
+#[cfg(test)]
+use crate::mrz_lesen::geschlecht;
 
 fn jahr() -> u32 { use chrono::Datelike; ablauf::today().year() as u32 }
 
@@ -166,7 +131,7 @@ pub fn ue_cancel() {
 // ---- Kamera und Chip starten -------------------------------------------------------------------
 
 /// ScanActivity starten: Modus „qr“, „mrz“ oder „chip“, Hinweistexte, Zusatz (QR: Präfix, Chip: Zugangsdaten).
-fn scan_start(modus: &str, hinweis: &str, hinweis2: &str, extra: &str) -> bool {
+pub(crate) fn scan_start(modus: &str, hinweis: &str, hinweis2: &str, extra: &str) -> bool {
     // Fehlertext, falls Kamera bzw. NFC fehlt oder die Kamera nicht erlaubt wird
     let fehler = tr(if modus == "chip" { "nfcMissing" } else { "cameraDenied" });
     with_activity(|env, act| {
@@ -189,16 +154,7 @@ pub fn nfc_zustand() -> i32 {
     with_activity(|env, act| env.call_method(act, "nfcState", "()I", &[])?.i()).unwrap_or(0)
 }
 
-/// „Chip lesen“ bei Reisepässen (auch Dienst- und Diplomatenpass), Personalausweisen und Aufenthaltstiteln (eAT),
-/// jeweils über die ICAO-Anwendung mit dem Schlüssel aus der MRZ (PACE bzw. BAC). Nicht bei vorläufigen und
-/// Kinderreisepässen (in Deutschland ohne Chip) und nicht bei Führerscheinen (anderer Standard, ISO 18013).
-pub fn chip_moeglich(type_id: &str, dokumenttyp: Option<&str>) -> bool {
-    match (type_id, dokumenttyp.unwrap_or("")) {
-        ("passport", "" | "passport" | "service_passport" | "diplomatic_passport") => true,
-        ("identity_card", "" | "id_card" | "passport" | "residence_permit") => true,
-        _ => false,
-    }
-}
+pub use crate::pass_chip::chip_moeglich;
 
 fn gestartet(modus: &str, ok: bool) {
     LETZTER_SCAN.with(|l| *l.borrow_mut() = modus.to_string());
@@ -219,12 +175,11 @@ pub fn feld_scannen(key: String) {
     gestartet("qr", ok);
 }
 
-/// Zugangsdaten aus dem Editor (Passnummer, Geburtsdatum, Ablaufdatum) als „Nummer|JJMMTT|JJMMTT“.
+/// Zugangsdaten aus dem Editor: Passnummer, Geburtsdatum, Ablaufdatum als „Nummer|JJMMTT|JJMMTT“, sonst die
+/// Zugangsnummer (CAN) als „CAN|123456“.
 pub fn chip_zugang(work: &vault::Entry) -> Option<String> {
-    let nummer: String = work.get("Document Number")?.trim().to_uppercase().chars().filter(|c| c.is_ascii_alphanumeric()).collect();
-    let geburt = pass_chip::jjmmtt(work.get("Date of Birth")?)?;
-    let ablauf = pass_chip::jjmmtt(work.get("Expiry Date")?)?;
-    (!nummer.is_empty()).then(|| format!("{nummer}|{geburt}|{ablauf}"))
+    let get = |k: &str| work.get(k).map(String::from);
+    pass_chip::zugang_text(&pass_chip::zugangsfelder(&get))
 }
 
 pub fn chip_lesen() {
@@ -247,6 +202,8 @@ pub fn chip_lesen() {
 
 /// Ergebnis der ScanActivity (über MainActivity.nativeCameraResult).
 pub fn kamera_ergebnis(modus: &str, text: Option<String>, fehler: Option<String>) {
+    // Chip für einen gekoppelten PC gelesen (Anfrage über das Netz): Ergebnis geht dorthin, nicht in den Editor
+    if modus == "chip" && crate::chip_handy::scan_ergebnis(text.clone(), fehler.clone()) { return; }
     // Zurück aus der NFC-Einstellung: jetzt an → Chip lesen, sonst Hinweis
     if modus == "nfc" {
         if nfc_zustand() == 2 { chip_lesen() } else { flash(tr("nfcOff")) }
@@ -339,18 +296,7 @@ pub fn jp2_zu_jpeg(daten: &[u8]) -> Option<(Vec<u8>, image::RgbaImage)> {
 }
 
 /// Ergebnis von `pass_chip::lies_pass` als JSON für den Weg über Kotlin zurück in die Oberfläche.
-pub fn chip_ergebnis_json(r: Result<pass_chip::ChipDaten, pass_chip::ChipFehler>) -> String {
-    match r {
-        Ok(d) => {
-            let (foto, art) = match &d.foto {
-                Some(f) => (base64::engine::general_purpose::STANDARD.encode(&f.daten), if f.art == pass_chip::BildArt::Jpeg { "jpeg" } else { "jp2" }),
-                None => (String::new(), ""),
-            };
-            serde_json::json!({"mrz": d.mrz, "foto": foto, "art": art, "fotoFehler": d.foto_fehler.unwrap_or_default()}).to_string()
-        }
-        Err(e) => serde_json::json!({"error": e.schluessel(), "detail": e.to_string()}).to_string(),
-    }
-}
+pub fn chip_ergebnis_json(r: Result<pass_chip::ChipDaten, pass_chip::ChipFehler>) -> String { pass_chip::ergebnis_json(r) }
 
 // ---- JNI ---------------------------------------------------------------------------------------
 
@@ -375,17 +321,14 @@ impl pass_chip::Kartenleser for IsoDepLeser<'_, '_> {
     }
 }
 
-/// Chip lesen (läuft im NFC-Faden der ScanActivity): `zugang` = „Nummer|JJMMTT|JJMMTT“; Antwort JSON.
+/// Chip lesen (läuft im NFC-Faden der ScanActivity): `zugang` = „Nummer|JJMMTT|JJMMTT“ oder „CAN|123456“; Antwort JSON.
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_de_physikalis_cardfold_rs_Native_readChip<'l>(mut env: JNIEnv<'l>, _c: JClass<'l>, tag: JObject<'l>, zugang: JString<'l>) -> jstring {
     let z = jstr(&mut env, &zugang).unwrap_or_default();
-    let teile: Vec<&str> = z.split('|').collect();
-    let out = if teile.len() != 3 {
-        chip_ergebnis_json(Err(pass_chip::ChipFehler::Zugang))
-    } else {
+    let out = {
         let t0 = Instant::now();
         let mut leser = IsoDepLeser { env: &mut env, tag: &tag };
-        let r = pass_chip::lies_pass(&mut leser, teile[0], teile[1], teile[2]);
+        let r = pass_chip::lies_zugang(&mut leser, &z);
         log::info!("Chip gelesen in {} ms: {}", t0.elapsed().as_millis(), match &r { Ok(d) => format!("DG1 {} Zeilen, Foto {:?}", d.mrz.len(), d.foto.as_ref().map(|f| (f.art, f.daten.len()))), Err(e) => e.to_string() });
         log::info!("Chip-Ablauf: {}", pass_chip::DIAGNOSE.lock().map(|d| d.clone()).unwrap_or_default());
         chip_ergebnis_json(r)

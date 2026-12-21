@@ -35,8 +35,9 @@ import java.util.concurrent.atomic.AtomicBoolean
  *  - „qr“: beliebiger QR-Code (WLAN-Teilen-QR, Empfangs-QR), optional nur mit Präfix „extra“ (z. B. „WIFI:“);
  *  - „mrz“: maschinenlesbare Zone; jedes Bild (Y-Ebene) geht an den Rust-Kern, der erst antwortet, wenn
  *    mehrere Bilder übereinstimmen und alle Prüfziffern stimmen;
- *  - „chip“: Reisepass per NFC (IsoDep); „extra“ = „Nummer|JJMMTT|JJMMTT“. Kotlin reicht nur die APDUs durch,
- *    BAC und Secure Messaging rechnet der Rust-Kern (src/pass_chip.rs).
+ *  - „chip“: Pass bzw. Ausweis per NFC (IsoDep); „extra“ = „Nummer|JJMMTT|JJMMTT“ oder „CAN|123456“ (auch für
+ *    Anfragen eines gekoppelten PCs). Kotlin reicht nur die APDUs durch, PACE/BAC und Secure Messaging rechnet
+ *    der Rust-Kern (src/pass_chip.rs).
  * Hinweistexte kommen übersetzt aus dem Rust-Kern („hint“, „hint2“, „err“).
  */
 class ScanActivity : Activity(), NfcAdapter.ReaderCallback {

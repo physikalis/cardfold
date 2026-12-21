@@ -18,6 +18,8 @@ pub struct SyncSt {
     pub join_new: bool,
     pub adopt: Option<Adopt>,
     pub timer: Option<slint::Timer>,
+    /// Chip-Anfrage eines gekoppelten PCs (chip_handy.rs)
+    pub chip: Option<crate::chip_handy::Fern>,
 }
 
 fn hhmm() -> String { chrono::Local::now().format("%H:%M").to_string() }
@@ -66,6 +68,8 @@ pub fn engine() -> Option<Engine> {
         Ok(e) => {
             log::info!("Abgleich: TCP {}", e.port());
             multicast(true);
+            // Chip-Anfragen gekoppelter PCs nur mit NFC annehmen (sonst sagt der Dienst „kein Chipleser“)
+            e.set_chip_reader(crate::einlesen::nfc_zustand() > 0);
             with_st(|s| s.sync.engine = Some(e.clone()));
             Some(e)
         }
@@ -85,6 +89,7 @@ pub fn on_lock(s: &mut St) {
     s.sync.adopt = None;
     s.sync.join_new = false;
     s.sync.timer = None;
+    crate::chip_handy::bei_sperre(s);
     s.w().set_pair_mode(ss(""));
     multicast(false);
 }
@@ -172,6 +177,10 @@ fn on_event(ev: Event) {
             });
         }
         Event::Error(msg) => log::warn!("Abgleich: {msg}"),
+        Event::ChipGefragt { von, anfrage, .. } => crate::chip_handy::gefragt(von, anfrage),
+        Event::ChipEnde { id, .. } => crate::chip_handy::ende(&id),
+        // Das Handy fragt selbst keine Chips an.
+        Event::ChipAngenommen { .. } | Event::ChipErgebnis { .. } => {}
     }
     refresh_sync();
 }
