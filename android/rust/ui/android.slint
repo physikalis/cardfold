@@ -527,6 +527,7 @@ export component AppWindow inherits Window {
     in property <bool> st-archive-silent: true;
     in property <bool> st-notify-locked: true;
     in property <bool> st-notify-names;
+    in property <bool> st-screenshots-blocked: true;
     in property <[HelpPara]> help-items;
     // Sprache: Auswahl („Wie das System“, dann alle Sprachen), Sprachdatei laden, Vorlage speichern
     in property <[string]> st-lang-items;
@@ -1494,6 +1495,11 @@ export component AppWindow inherits Window {
                     ComboBox { model: root.st-lock-items; current-index: root.st-lock; selected => { root.st-changed("lock", self.current-index); } }
                     Text { text: L.t("lockScreenOff"); color: Th.on-surface; }
                     HorizontalLayout { alignment: start; Seg { items: [L.t("lockScreenOffYes"), L.t("lockScreenOffNo")]; current: root.st-lock-screen-off ? 0 : 1; changed(i) => { root.st-changed("screenoff", i); } } }
+                    HorizontalLayout { spacing: 12px;
+                        Text { text: L.t("andBlockScreenshots"); color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
+                        Switch { checked: root.st-screenshots-blocked; toggled => { root.st-changed("screenshots", self.checked ? 1 : 0); } }
+                    }
+                    Text { text: L.t("andBlockScreenshotsHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                     Rectangle { height: 8px; }
                     HorizontalLayout { alignment: start; Btn { text: L.t("helpProsCons"); icon: Ic.help-outline; kind: "tonal"; clicked => { root.open-help(); } } }
                 }

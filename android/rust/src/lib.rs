@@ -138,12 +138,14 @@ struct Cfg { theme: usize, list_icons: bool, icons_large: bool, detail_compact: 
              /// Benachrichtigung auch bei gesperrtem Tresor; Namen darin zeigen
              notify_locked: bool,
              notify_names: bool,
+             /// Bildschirmfotos und Vorschau in „Zuletzt verwendet“ sperren (FLAG_SECURE); abschaltbar.
+             screenshots_blocked: bool,
              /// Sprachkürzel der Oberfläche; `None` = wie das System
              sprache: Option<String> }
 
 impl Default for Cfg {
     fn default() -> Self { Cfg { theme: 0, list_icons: true, icons_large: false, detail_compact: true, clip_secs: 30, lock_secs: 120, lock_screen_off: true, text_style: 0,
-                                 warn_days: ablauf::WARN_DEFAULT, mask_zero: false, archive_silent: true, notify_locked: true, notify_names: false, sprache: None } }
+                                 warn_days: ablauf::WARN_DEFAULT, mask_zero: false, archive_silent: true, notify_locked: true, notify_names: false, screenshots_blocked: true, sprache: None } }
 }
 
 impl Cfg {
@@ -165,13 +167,14 @@ impl Cfg {
               text_style: n("textStyle").map_or(0, |x| x.clamp(0, 2) as usize),
               warn_days: warn, mask_zero: b("maskZero", d.mask_zero), archive_silent: b("archiveSilent", d.archive_silent),
               notify_locked: b("notifyLocked", d.notify_locked), notify_names: b("notifyNames", d.notify_names),
+              screenshots_blocked: b("screenshotsBlocked", d.screenshots_blocked),
               sprache: j.get("sprache").and_then(|x| x.as_str()).map(str::trim).filter(|s| !s.is_empty()).map(String::from) }
     }
     fn save(&self, dir: &Path) {
         let j = serde_json::json!({ "theme": self.theme, "listIcons": self.list_icons, "iconsLarge": self.icons_large, "detailCompact": self.detail_compact,
                                     "clipSecs": self.clip_secs, "lockSecs": self.lock_secs, "lockScreenOff": self.lock_screen_off, "textStyle": self.text_style,
                                     "warnDays": self.warn_days, "maskZero": self.mask_zero, "archiveSilent": self.archive_silent,
-                                    "notifyLocked": self.notify_locked, "notifyNames": self.notify_names, "sprache": self.sprache });
+                                    "notifyLocked": self.notify_locked, "notifyNames": self.notify_names, "screenshotsBlocked": self.screenshots_blocked, "sprache": self.sprache });
         let _ = std::fs::write(dir.join("einstellungen.json"), j.to_string());
     }
     fn clip_secs(&self) -> u32 { self.clip_secs }
@@ -530,6 +533,7 @@ impl St {
         w.set_st_archive_silent(c.archive_silent);
         w.set_st_notify_locked(c.notify_locked);
         w.set_st_notify_names(c.notify_names);
+        w.set_st_screenshots_blocked(c.screenshots_blocked);
         w.set_vault_open(self.vault.is_some());
         w.set_st_vault_name(ss(self.vault.as_ref().map(|v| v.name()).unwrap_or_default()));
         sprache::auswahl(&w, c.sprache.as_deref());
@@ -1761,6 +1765,13 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
                 "archsilent" => { c.archive_silent = i == 1; true }
                 "notifylocked" => { c.notify_locked = i == 1; true }
                 "notifynames" => { c.notify_names = i == 1; true }
+                "screenshots" => {
+                    c.screenshots_blocked = i == 1;
+                    // Merkdatei für den nächsten Start (MainActivity.onCreate liest sie vor dem ersten Bild).
+                    let m = s.data_dir.join("bildschirmfotos-erlaubt");
+                    if c.screenshots_blocked { let _ = std::fs::remove_file(&m); } else { let _ = std::fs::write(&m, b"1"); }
+                    false
+                }
                 // Sprache: eigener Weg (speichert selbst und baut die Texte neu auf)
                 "lang" => { return None; }
                 w if w.starts_with("warn") => {
@@ -1778,6 +1789,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
         let Some(relist) = relist else { if k == "lang" { sprache::waehlen(i); } return; };
         if k == "clip" && with_st(|s| s.cfg.clip_secs() == 0 || s.cfg.clip_secs() > 30).unwrap_or(false) { call_void("askNotify"); }
         if k == "notifylocked" && i == 1 { call_void("askNotify"); }
+        if k == "screenshots" { with_activity(|env, act| { env.call_method(act, "setSecure", "(Z)V", &[JValue::Bool((i == 1) as u8)])?; Ok(()) }); }
         if relist && with_st(|s| s.vault.is_some()).unwrap_or(false) { reload_list(); with_st(|s| s.w().set_screen(ss("settings"))); }
     });
     w.on_d_reveal(|i| d_reveal(i as usize));

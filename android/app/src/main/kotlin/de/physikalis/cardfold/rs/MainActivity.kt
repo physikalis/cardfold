@@ -71,8 +71,10 @@ class MainActivity : NativeActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Bildschirmfotos und Vorschau in „Zuletzt verwendet“ sperren; Testmodus (Datei „testmodus“) erlaubt sie für die Prüfung.
-        if (!File(filesDir, "testmodus").exists()) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        // Bildschirmfotos und Vorschau in „Zuletzt verwendet“ sperren (Standard). Abschaltbar in den Einstellungen
+        // (Merkdatei „bildschirmfotos-erlaubt“); die Datei „testmodus“ erlaubt sie ebenfalls.
+        if (!File(filesDir, "testmodus").exists() && !File(filesDir, "bildschirmfotos-erlaubt").exists())
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         super.onCreate(savedInstanceState)
         registerReceiver(screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF))
     }
@@ -325,6 +327,12 @@ class MainActivity : NativeActivity() {
     }
 
     /** Volle Helligkeit für den großen QR-Code (nur dieses Fenster, solange er offen ist). */
+    /** Bildschirmfoto-Sperre sofort an- oder ausschalten (Einstellung „Bildschirmfotos sperren“). */
+    fun setSecure(on: Boolean) = runOnUiThread {
+        if (on) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
+
     fun setBrightness(full: Boolean) = runOnUiThread {
         val lp = window.attributes
         lp.screenBrightness = if (full) 1f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE

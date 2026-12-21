@@ -1656,5 +1656,7 @@
   "design_country_SI": "Eslovenia",
   "design_country_SK": "Eslovaquia",
   "quoteOpen": "«",
-  "quoteClose": "»"
+  "quoteClose": "»",
+  "andBlockScreenshots": "Bloquear capturas de pantalla",
+  "andBlockScreenshotsHint": "Impide capturas y grabaciones de pantalla de Cardfold y oculta la app en la vista de apps recientes. Desactívalo solo si de verdad necesitas capturas."
 }

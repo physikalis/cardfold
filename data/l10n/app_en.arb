@@ -1656,5 +1656,7 @@
   "design_country_SI": "Slovenia",
   "design_country_SK": "Slovakia",
   "quoteOpen": "“",
-  "quoteClose": "”"
+  "quoteClose": "”",
+  "andBlockScreenshots": "Block screenshots",
+  "andBlockScreenshotsHint": "Prevents screenshots and screen recordings of Cardfold and hides the app in the recent-apps overview. Only turn this off if you really need screenshots."
 }

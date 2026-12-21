@@ -1845,5 +1845,7 @@
   "design_country_SI": "Slowenien",
   "design_country_SK": "Slowakei",
   "quoteOpen": "„",
-  "quoteClose": "“"
+  "quoteClose": "“",
+  "andBlockScreenshots": "Bildschirmfotos sperren",
+  "andBlockScreenshotsHint": "Verhindert Bildschirmfotos und Bildschirmaufnahmen von Cardfold und verdeckt die App in der Übersicht „Zuletzt verwendet“. Ausschalten nur, wenn du Bildschirmfotos wirklich brauchst."
 }
