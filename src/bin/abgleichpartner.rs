@@ -67,6 +67,7 @@ fn main() {
             Ok(Event::Error(s)) => log(format!("Fehler {s}")),
             Ok(Event::Found { label, addr }) => log(format!("gefunden {label} {addr}")),
             Ok(Event::Joined { .. }) => {}
+            Ok(other) => log(format!("{other:?}").chars().take(200).collect()),
             Err(_) => {}
         }
         if dir.join("aendern").exists() {

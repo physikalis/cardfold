@@ -16,6 +16,7 @@ mod mrz_lesen;
 #[allow(dead_code)]
 mod pass_chip;
 mod mrz_ui;
+mod chip_handy_ui;
 mod share;
 mod doks;
 #[allow(dead_code)] // MRZ-Erkennung für den Ausweis-Scan; die Oberfläche baut der Hauptchat
@@ -373,6 +374,8 @@ struct Ed {
     /// Aus einem QR-Code übernommene Felder (Marke „aus QR“).
     from_mrz: HashSet<String>,
     from_qr: HashSet<String>,
+    /// Über das gekoppelte Handy aus dem Ausweis-Chip übernommene Felder (Marke „Chip“).
+    from_chip: HashSet<String>,
 }
 
 struct De { design: CardDesign, shape: usize, preview_w: f32, face: Face, background: Option<String>, logos: Logos,
@@ -1762,7 +1765,7 @@ impl App {
         let custom = parse_extra_fields(work.values.get(EXTRA_FIELDS_KEY).map(String::as_str));
         let bm = self.bm_neu(&work, &self.vaults[vi].type_of(&work.type_id), is_new);
         let ed = Ed { vi, is_new, title: work.title.clone(), work, custom, pending: vec![], bank: None, bank_manual: false, bm, dirty: false,
-                      back: false, more: false, revealed: HashSet::new(), rows: vec![], preview_w: 388.0, tpl: vec![], from_qr: HashSet::new(), from_mrz: HashSet::new() };
+                      back: false, more: false, revealed: HashSet::new(), rows: vec![], preview_w: 388.0, tpl: vec![], from_qr: HashSet::new(), from_mrz: HashSet::new(), from_chip: HashSet::new() };
         self.ed = Some(ed);
         self.ed_folders_init();
         let w = self.w();
@@ -1868,7 +1871,7 @@ impl App {
                         ef.kindtext = ss(self.kind_label(&f.kind, &f.key));
                     }
                     let gefuellt = ed.work.get(&f.key).is_some_and(|v| !v.is_empty());
-                    let marke = if ed.from_mrz.contains(&f.key) && gefuellt { "badgeFromMrz" } else if ed.from_qr.contains(&f.key) && gefuellt { "badgeFromQr" } else { ed.bm.marke(&ed.work, &f.key) };
+                    let marke = if ed.from_chip.contains(&f.key) && gefuellt { "badgeFromChip" } else if ed.from_mrz.contains(&f.key) && gefuellt { "badgeFromMrz" } else if ed.from_qr.contains(&f.key) && gefuellt { "badgeFromQr" } else { ed.bm.marke(&ed.work, &f.key) };
                     if !marke.is_empty() { ef.badge = ss(self.t(marke)); }
                     ef.reset = ed.bm.herkunft.zurueck(&ed.work, &f.key).is_some();
                     ef.key = ss(&f.key);
@@ -1997,6 +2000,7 @@ impl App {
         w.set_ed_gen_cols(gen_cols as i32);
         if t.id == "general_card" { self.ed_gen_state(); }
         w.set_ed_is_doc(matches!(t.id.as_str(), "identity_card" | "passport" | "visa"));
+        w.set_ed_chip_phone_ok(self.ed_chip_handy_moeglich());
         w.set_ed_can_save_type(t.id == "general_card" || !self.ed.as_ref().unwrap().custom.is_empty());
         w.set_ed_title_hint(ss(self.auto_title()));
         w.set_ed_type_line(ss(format!("{} · {}", self.type_name(&t), self.vaults[self.ed.as_ref().unwrap().vi].v.name())));
@@ -3491,6 +3495,8 @@ fn main() {
     on!(on_d_close, | | |a: &mut App| a.d_close());
     on!(on_d_zoom, | | |a: &mut App| a.zoom_open());
     on!(on_ed_mrz_foto, | | |a: &mut App| a.ed_mrz_foto());
+    on!(on_ed_chip_phone, | | |a: &mut App| a.ed_chip_handy());
+    on!(on_chip_wait_cancel, | | |a: &mut App| a.chip_handy_abbrechen());
     on!(on_ed_oncard, |i, on| |a: &mut App| a.ed_oncard(i as usize, on));
     on!(on_ed_gen, |act, v| |a: &mut App| a.ed_gen(&act, v));
     on!(on_ed_doc_photo, |k| |a: &mut App| a.ed_doc_photo(&k));

@@ -21,6 +21,8 @@ pub struct SyncState {
     pub host: Option<PathBuf>,
     pub found: Vec<(String, SocketAddr)>,
     pub adopt: Option<Adopt>,
+    /// Laufende Chip-Anfrage an ein Handy (chip_handy_ui.rs)
+    pub chip: Option<crate::chip_handy_ui::ChipLauf>,
 }
 
 fn hhmm() -> String { chrono::Local::now().format("%H:%M").to_string() }
@@ -43,7 +45,7 @@ fn qr_image(data: &str) -> Image {
 }
 
 impl App {
-    fn sync_engine(&mut self) -> Option<Engine> {
+    pub(crate) fn sync_engine(&mut self) -> Option<Engine> {
         if self.sync.engine.is_none() {
             let cb = |e: Event| { let _ = slint::invoke_from_event_loop(move || with_app(move |a| a.sync_event(e))); };
             match Engine::start(IpAddr::V4(Ipv4Addr::UNSPECIFIED), sync::TCP_PORT, sync::UDP_PORT, cb) {
@@ -73,6 +75,7 @@ impl App {
     }
 
     pub fn sync_lock(&mut self) {
+        self.chip_handy_abbrechen();
         if let Some(e) = &self.sync.engine { e.clear(); }
         self.sync.pushed.clear();
         self.sync.join_target = None;
@@ -84,7 +87,7 @@ impl App {
     }
 
     /// Geänderte Stände an den Netzdienst geben (nach jedem Speichern).
-    fn sync_push(&mut self, kick: bool) {
+    pub(crate) fn sync_push(&mut self, kick: bool) {
         let Some(e) = self.sync.engine.clone() else { return };
         let iid = self.st.install_id();
         for o in &self.vaults {
@@ -179,6 +182,10 @@ impl App {
                 }
             }
             Event::Error(msg) => eprintln!("Abgleich: {msg}"),
+            Event::ChipAngenommen { id, handy } => self.chip_angenommen(&id, &handy),
+            Event::ChipErgebnis { id, handy, ergebnis } => self.chip_ergebnis(&id, &handy, ergebnis),
+            // Der PC liest keine Chips (kein Chipleser gemeldet): Anfragen kommen hier nicht an.
+            Event::ChipGefragt { .. } | Event::ChipEnde { .. } => {}
         }
         if w.get_page() == "home" && w.get_content() == "sync" { self.refresh_sync(); }
     }

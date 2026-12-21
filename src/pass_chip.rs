@@ -13,7 +13,7 @@
 //! Nicht umgesetzt: PACE mit DH-Gruppen, Integrated/Chip Authentication Mapping und eigenen Bereichsparametern
 //! (dann BAC), Passive Authentication (Signaturprüfung von EF.SOD) und Chip-/Active Authentication.
 //! Beim deutschen Personalausweis und beim eAT gibt der Chip ohne Berechtigungszertifikat nichts heraus;
-//! die Oberfläche bietet „Chip lesen“ deshalb nur bei Reisepässen an.
+//! andere Ausweiskarten (z. B. mit CAN über PACE) liefern DG1/DG2 wie Pässe.
 
 use des::cipher::generic_array::GenericArray;
 use des::cipher::{BlockDecrypt, BlockEncrypt, KeyInit};
@@ -657,27 +657,39 @@ fn general_authenticate(l: &mut dyn Kartenleser, daten: &[u8], letzter: bool, sc
     }
 }
 
+/// Passwort für PACE (Teil 11, 4.4.1 und 9.7.3): MRZ-Information (K = SHA-1(MRZ-Information), Referenz 1)
+/// oder Zugangsnummer CAN von der Kartenvorderseite (K = CAN als Zeichenfolge, Referenz 2).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Passwort { Mrz(String), Can(String) }
+
+impl Passwort {
+    fn schluessel(&self) -> Vec<u8> {
+        match self { Passwort::Mrz(info) => Sha1::digest(info.as_bytes()).to_vec(), Passwort::Can(can) => can.as_bytes().to_vec() }
+    }
+    fn referenz(&self) -> u8 { match self { Passwort::Mrz(_) => 0x01, Passwort::Can(_) => 0x02 } }
+}
+
 /// PACE mit zufälligen Schlüsseln.
-pub fn pace(l: &mut dyn Kartenleser, mrz_info: &str, oid: &[u8], param: u8) -> Result<Sitzung, ChipFehler> {
+pub fn pace(l: &mut dyn Kartenleser, pw: &Passwort, oid: &[u8], param: u8) -> Result<Sitzung, ChipFehler> {
     let k = kurve(param).ok_or(ChipFehler::Zugang)?;
     let (sk_map, sk_e) = (k.zufall()?, k.zufall()?);
-    pace_mit(l, mrz_info, oid, param, &sk_map, &sk_e)
+    pace_mit(l, pw, oid, param, &sk_map, &sk_e)
 }
 
 /// PACE nach Teil 11, 4.4.3 mit vorgegebenen geheimen Schlüsseln (für Tests):
 /// MSE:Set AT, verschlüsselte Zufallszahl s, Generic Mapping G̃ = s·G + H, Schlüsselaustausch auf G̃,
 /// Sitzungsschlüssel aus der x-Koordinate, gegenseitige Prüfung der Authentisierungsmarken.
-pub fn pace_mit(l: &mut dyn Kartenleser, mrz_info: &str, oid: &[u8], param: u8, sk_map: &BigUint, sk_e: &BigUint) -> Result<Sitzung, ChipFehler> {
+pub fn pace_mit(l: &mut dyn Kartenleser, pw: &Passwort, oid: &[u8], param: u8, sk_map: &BigUint, sk_e: &BigUint) -> Result<Sitzung, ChipFehler> {
     let kv = kurve(param).ok_or(ChipFehler::Zugang)?;
     let laenge = match oid.get(9) { Some(2) => 16, Some(3) => 24, _ => 32 };
-    // MSE:Set AT – Verfahren, Passwort = MRZ (1), Bereichsparameter
-    let d = [tlv(0x80, oid), tlv(0x83, &[0x01]), tlv(0x84, &[param])].concat();
+    // MSE:Set AT – Verfahren, Passwort (MRZ = 1, CAN = 2), Bereichsparameter
+    let d = [tlv(0x80, oid), tlv(0x83, &[pw.referenz()]), tlv(0x84, &[param])].concat();
     let mut a = vec![0x00, 0x22, 0xC1, 0xA4, d.len() as u8];
     a.extend(d);
     let r = senden(l, &a)?;
     if sw_von(&r) != 0x9000 && sw_von(&r) & 0xFFF0 != 0x63C0 { notiz(format!("PACE MSE: SW {:04X}", sw_von(&r))); return Err(ChipFehler::Zugang); }
-    // 1. verschlüsselte Zufallszahl, entschlüsselt mit K_π = KDF(SHA-1(MRZ-Information), 3)
-    let k_pi = kdf(&Sha1::digest(mrz_info.as_bytes()), 3, laenge);
+    // 1. verschlüsselte Zufallszahl, entschlüsselt mit K_π = KDF(K, 3), K aus MRZ-Information bzw. CAN
+    let k_pi = kdf(&pw.schluessel(), 3, laenge);
     let r = general_authenticate(l, &[], false, "Zufallszahl")?;
     let z = tlv_pfad(&r, &[0x80]).filter(|z| !z.is_empty() && z.len() % 16 == 0).ok_or(ChipFehler::Zugang)?;
     let s = BigUint::from_bytes_be(&aes_cbc(&k_pi, &[0u8; 16], z, false));
@@ -766,7 +778,7 @@ pub fn lies_pass_mit(l: &mut dyn Kartenleser, nummer: &str, geburt: &str, ablauf
     let mut gesichert = None;
     if let Some(ca) = card_access_lesen(l)? {
         if let Some((oid, param)) = pace_wahl(&ca) {
-            match pace(l, &info, &oid, param) {
+            match pace(l, &Passwort::Mrz(info.clone()), &oid, param) {
                 Ok(s) => gesichert = Some(s),
                 Err(e @ ChipFehler::Verbindung(_)) => return Err(e),
                 Err(_) => notiz("weiter mit BAC".into()),
@@ -787,6 +799,11 @@ pub fn lies_pass_mit(l: &mut dyn Kartenleser, nummer: &str, geburt: &str, ablauf
             bac(l, &k_enc, &k_mac, rnd_ifd, k_ifd)?
         }
     };
+    datengruppen(&mut s, l)
+}
+
+/// DG1 und DG2 über die gesicherte Sitzung lesen; ein fehlendes oder unlesbares DG2 ist kein Fehler.
+fn datengruppen(s: &mut Sitzung, l: &mut dyn Kartenleser) -> Result<ChipDaten, ChipFehler> {
     let mrz = dg1_mrz(&s.lies_datei(l, [0x01, 0x01])?)?;
     let (foto, foto_fehler) = match s.lies_datei(l, [0x01, 0x02]) {
         Ok(dg2) => match dg2_bild(&dg2) { Some(b) => (Some(b), None), None => (None, Some("DG2 ohne Bild".to_string())) },
@@ -794,6 +811,74 @@ pub fn lies_pass_mit(l: &mut dyn Kartenleser, nummer: &str, geburt: &str, ablauf
         Err(e) => (None, Some(e.to_string())),
     };
     Ok(ChipDaten { mrz, foto, foto_fehler })
+}
+
+/// Ganzer Ablauf mit der Zugangsnummer (CAN, sechs Ziffern auf der Vorderseite von Ausweiskarten): nur PACE,
+/// denn BAC kennt keine CAN. Ohne PACE-Angebot in EF.CardAccess lehnt Cardfold ab (`Zugang`).
+pub fn lies_mit_can(l: &mut dyn Kartenleser, can: &str) -> Result<ChipDaten, ChipFehler> {
+    if let Ok(mut d) = DIAGNOSE.lock() { d.clear(); }
+    const AID: [u8; 7] = [0xA0, 0x00, 0x00, 0x02, 0x47, 0x10, 0x01];
+    let ca = card_access_lesen(l)?.ok_or(ChipFehler::Zugang)?;
+    let (oid, param) = pace_wahl(&ca).ok_or(ChipFehler::Zugang)?;
+    let mut s = pace(l, &Passwort::Can(can.trim().to_string()), &oid, param)?;
+    let (_, sw) = s.befehl(l, 0xA4, 0x04, 0x0C, &AID, None)?;
+    if sw != 0x9000 { notiz(format!("Anwendung nach PACE (CAN): SW {sw:04X}")); return Err(ChipFehler::KeinPass); }
+    datengruppen(&mut s, l)
+}
+
+/// Zugangsdaten als Zeichenfolge, wie sie zwischen Oberfläche, Kotlin und Netz wandern:
+/// „Nummer|JJMMTT|JJMMTT“ (MRZ) oder „CAN|123456“.
+pub fn lies_zugang(l: &mut dyn Kartenleser, zugang: &str) -> Result<ChipDaten, ChipFehler> {
+    let teile: Vec<&str> = zugang.split('|').collect();
+    match teile.as_slice() {
+        ["CAN", can] if can.len() == 6 && can.bytes().all(|b| b.is_ascii_digit()) => lies_mit_can(l, can),
+        [nummer, geburt, ablauf] if !nummer.is_empty() && geburt.len() == 6 && ablauf.len() == 6 => lies_pass(l, nummer, geburt, ablauf),
+        _ => Err(ChipFehler::Zugang),
+    }
+}
+
+/// Zugangsdaten aus den Editorfeldern, normalisiert: [Dokumentnummer (Großbuchstaben, ohne Trennzeichen),
+/// Geburtsdatum JJMMTT, Ablaufdatum JJMMTT, CAN (sechs Ziffern)]; leer, was fehlt oder nicht passt.
+pub fn zugangsfelder(get: &dyn Fn(&str) -> Option<String>) -> [String; 4] {
+    let nummer: String = get("Document Number").unwrap_or_default().trim().to_uppercase().chars().filter(|c| c.is_ascii_alphanumeric()).collect();
+    let datum = |k: &str| get(k).and_then(|d| jjmmtt(&d)).filter(|d| d.len() == 6).unwrap_or_default();
+    let can: String = get("CAN").unwrap_or_default().chars().filter(|c| c.is_ascii_digit()).collect();
+    [nummer, datum("Date of Birth"), datum("Expiry Date"), if can.len() == 6 { can } else { String::new() }]
+}
+
+/// Zugangsdaten als Zeichenfolge für [`lies_zugang`]: MRZ-Angaben, wenn alle drei da sind, sonst die CAN.
+pub fn zugang_text(f: &[String; 4]) -> Option<String> {
+    if !f[0].is_empty() && !f[1].is_empty() && !f[2].is_empty() { Some(format!("{}|{}|{}", f[0], f[1], f[2])) }
+    else if !f[3].is_empty() { Some(format!("CAN|{}", f[3])) }
+    else { None }
+}
+
+/// „Chip lesen“ bei Reisepässen (auch Dienst- und Diplomatenpass), Personalausweisen und Aufenthaltstiteln (eAT),
+/// jeweils über die ICAO-Anwendung mit dem Schlüssel aus der MRZ (PACE bzw. BAC). Nicht bei vorläufigen und
+/// Kinderreisepässen (in Deutschland ohne Chip) und nicht bei Führerscheinen (anderer Standard, ISO 18013).
+/// Gilt für Handy (NFC) und PC (Lesen über das gekoppelte Handy).
+pub fn chip_moeglich(type_id: &str, dokumenttyp: Option<&str>) -> bool {
+    match (type_id, dokumenttyp.unwrap_or("")) {
+        ("passport", "" | "passport" | "service_passport" | "diplomatic_passport") => true,
+        ("identity_card", "" | "id_card" | "passport" | "residence_permit") => true,
+        _ => false,
+    }
+}
+
+/// Ergebnis von [`lies_pass`] als JSON (Weg über Kotlin in die Oberfläche und übers Netz zum PC):
+/// `{"mrz": [Zeilen], "foto": Base64, "art": "jpeg"|"jp2"|"", "fotoFehler": Text}` bzw. `{"error": Schlüssel, "detail": Text}`.
+pub fn ergebnis_json(r: Result<ChipDaten, ChipFehler>) -> String {
+    use base64::Engine as _;
+    match r {
+        Ok(d) => {
+            let (foto, art) = match &d.foto {
+                Some(f) => (base64::engine::general_purpose::STANDARD.encode(&f.daten), if f.art == BildArt::Jpeg { "jpeg" } else { "jp2" }),
+                None => (String::new(), ""),
+            };
+            serde_json::json!({"mrz": d.mrz, "foto": foto, "art": art, "fotoFehler": d.foto_fehler.unwrap_or_default()}).to_string()
+        }
+        Err(e) => serde_json::json!({"error": e.schluessel(), "detail": e.to_string()}).to_string(),
+    }
 }
 
 // ---- Chip-Simulation (Gegenstelle für Tests) ----------------------------------------------------
@@ -824,13 +909,15 @@ pub mod simulation {
         pub pace: Option<u8>,
         /// BAC ablehnen (6A88) wie Pässe, die nur PACE kennen
         pub nur_pace: bool,
+        /// Zugangsnummer (CAN) für PACE mit Passwortreferenz 2
+        pub can: Option<String>,
         mrz_info: String,
         mf_gewaehlt: bool,
         pace_lauf: Option<PaceLauf>,
     }
 
     /// Zustand des Chips während PACE.
-    struct PaceLauf { oid: Vec<u8>, kurve: Kurve, schritt: u8, s: BigUint, g_neu: Punkt, pk_chip_e: Punkt, pk_pcd_e: Punkt, ks: (Vec<u8>, Vec<u8>) }
+    struct PaceLauf { oid: Vec<u8>, kurve: Kurve, passwort: Passwort, schritt: u8, s: BigUint, g_neu: Punkt, pk_chip_e: Punkt, pk_pcd_e: Punkt, ks: (Vec<u8>, Vec<u8>) }
 
     impl ChipSim {
         pub fn neu(nummer: &str, geburt: &str, ablauf: &str, dateien: Vec<([u8; 2], Vec<u8>)>) -> Self {
@@ -838,7 +925,7 @@ pub mod simulation {
             ChipSim { k_enc, k_mac, rnd_ic: [0x46, 0x08, 0xF9, 0x19, 0x88, 0x70, 0x22, 0x12],
                 k_ic: [0x0B, 0x4F, 0x80, 0x32, 0x3E, 0xB3, 0x19, 0x1C, 0xB0, 0x49, 0x70, 0xCB, 0x40, 0x52, 0x79, 0x0B],
                 dateien, anwendung: false, challenge: None, sitzung: None, gewaehlt: None, abbruch_nach: None, mac_verfaelschen: false, apdus: 0,
-                pace: None, nur_pace: false, mrz_info: mrz_info(nummer, geburt, ablauf), mf_gewaehlt: false, pace_lauf: None }
+                pace: None, nur_pace: false, can: None, mrz_info: mrz_info(nummer, geburt, ablauf), mf_gewaehlt: false, pace_lauf: None }
         }
 
         /// EF.CardAccess mit einem PACEInfo (ECDH-GM, AES-128).
@@ -859,7 +946,7 @@ pub mod simulation {
             match lauf.schritt {
                 0 => {
                     lauf.s = BigUint::from_bytes_be(&[0x3F, 0x00, 0xC4, 0xD3, 0x9D, 0x15, 0x3F, 0x2B, 0x2A, 0x21, 0x4A, 0x07, 0x8D, 0x89, 0x9B, 0x22]);
-                    let k_pi = kdf(&Sha1::digest(self.mrz_info.as_bytes()), 3, laenge);
+                    let k_pi = kdf(&lauf.passwort.schluessel(), 3, laenge);
                     let mut s16 = lauf.s.to_bytes_be();
                     while s16.len() < 16 { s16.insert(0, 0); }
                     lauf.schritt = 1;
@@ -1000,7 +1087,12 @@ pub mod simulation {
                     let Some(oid) = tlv_pfad(teile, &[0x80]) else { return Ok(vec![0x6A, 0x80]) };
                     let param = tlv_pfad(teile, &[0x84]).and_then(|p| p.first().copied()).unwrap_or(0);
                     let Some(kv) = kurve(param) else { return Ok(vec![0x6A, 0x80]) };
-                    self.pace_lauf = Some(PaceLauf { oid: oid.to_vec(), kurve: kv, schritt: 0, s: BigUint::ZERO, g_neu: None, pk_chip_e: None, pk_pcd_e: None, ks: (vec![], vec![]) });
+                    let passwort = match tlv_pfad(teile, &[0x83]).and_then(|p| p.first().copied()) {
+                        Some(0x01) => Passwort::Mrz(self.mrz_info.clone()),
+                        Some(0x02) => match &self.can { Some(c) => Passwort::Can(c.clone()), None => return Ok(vec![0x6A, 0x80]) },
+                        _ => return Ok(vec![0x6A, 0x80]),
+                    };
+                    self.pace_lauf = Some(PaceLauf { oid: oid.to_vec(), kurve: kv, passwort, schritt: 0, s: BigUint::ZERO, g_neu: None, pk_chip_e: None, pk_pcd_e: None, ks: (vec![], vec![]) });
                     Ok(vec![0x90, 0x00])
                 }
                 (Some(0x00 | 0x10), Some(0x86)) => {
@@ -1275,6 +1367,38 @@ mod tests {
         let mut chip = ChipSim::neu("C01X00T47", "640812", "270228", ChipSim::musterpass(&MUSTER, &muster_jpeg()));
         chip.pace = Some(13);
         assert!(lies_pass(&mut chip, "C01X00T47", "640812", "270228").is_ok());
+    }
+
+    /// PACE mit der Zugangsnummer (CAN) wie bei Ausweiskarten; falsche CAN und Chip ohne PACE werden abgelehnt.
+    #[test]
+    fn simulation_can() {
+        let jpeg = muster_jpeg();
+        let mut chip = ChipSim::neu("C01X00T47", "640812", "270228", ChipSim::musterpass(&MUSTER, &jpeg));
+        chip.pace = Some(13);
+        chip.can = Some("123456".into());
+        let d = lies_zugang(&mut chip, "CAN|123456").unwrap();
+        assert_eq!(d.mrz, MUSTER.iter().map(|s| s.to_string()).collect::<Vec<_>>());
+        assert_eq!(d.foto.expect("Foto").daten, jpeg);
+        let mut chip = ChipSim::neu("C01X00T47", "640812", "270228", ChipSim::musterpass(&MUSTER, &jpeg));
+        chip.pace = Some(13);
+        chip.can = Some("123456".into());
+        assert_eq!(lies_zugang(&mut chip, "CAN|654321").unwrap_err(), ChipFehler::Zugang);
+        // ohne PACE (nur BAC): mit CAN kein Zugang, mit MRZ schon
+        let mut chip = ChipSim::neu("C01X00T47", "640812", "270228", ChipSim::musterpass(&MUSTER, &jpeg));
+        assert_eq!(lies_zugang(&mut chip, "CAN|123456").unwrap_err(), ChipFehler::Zugang);
+        let mut chip = ChipSim::neu("C01X00T47", "640812", "270228", ChipSim::musterpass(&MUSTER, &jpeg));
+        assert!(lies_zugang(&mut chip, "C01X00T47|640812|270228").is_ok());
+        assert_eq!(lies_zugang(&mut chip, "kaputt").unwrap_err(), ChipFehler::Zugang);
+    }
+
+    #[test]
+    fn chip_bei_paessen_und_ausweisen() {
+        assert!(chip_moeglich("passport", Some("passport")));
+        assert!(chip_moeglich("passport", None));
+        assert!(!chip_moeglich("passport", Some("child_passport")));
+        assert!(chip_moeglich("identity_card", Some("residence_permit")));
+        assert!(!chip_moeglich("identity_card", Some("driving_licence")));
+        assert!(!chip_moeglich("visa", None));
     }
 
     #[test]

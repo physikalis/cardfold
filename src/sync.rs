@@ -10,6 +10,8 @@
 //! - Inhalt: der ganze Tresor als KDBX (Einmalpasswort), Zusammenführen mit der KeePass-Logik
 //!   (`Database::merge`) auf dem Hauptthread.
 //! - Finden: UDP-Rundruf mit Prüfsumme über das gemeinsame Gruppengeheimnis.
+//! - Ausweis-Chip über das Handy: der PC bittet ein gekoppeltes Handy, einen Pass- bzw. Ausweis-Chip per NFC zu
+//!   lesen (eigene Verbindungsart „C“, siehe Abschnitt „Ausweis-Chip“ unten).
 
 use base64::Engine as _;
 use blake2::digest::{KeyInit, Mac};
@@ -17,7 +19,8 @@ use blake2::{Blake2s256, Blake2sMac256, Digest};
 use std::collections::{HashMap, HashSet};
 use std::io::{Read, Write};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener, TcpStream, UdpSocket};
-use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};
 
 pub const UDP_PORT: u16 = 47820;
@@ -26,6 +29,7 @@ const NOISE_SYNC: &str = "Noise_XX_25519_ChaChaPoly_BLAKE2s";
 const NOISE_PAIR: &str = "Noise_XXpsk3_25519_ChaChaPoly_BLAKE2s";
 const PROLOGUE_SYNC: &[u8] = b"cardfold-sync-1";
 const PROLOGUE_PAIR: &[u8] = b"cardfold-pair-1";
+const PROLOGUE_CHIP: &[u8] = b"cardfold-chip-1";
 const MAX_MSG: usize = 64 * 1024 * 1024;
 const AUTO_GAP: Duration = Duration::from_secs(20);
 const PAIR_TIME: Duration = Duration::from_secs(300);
@@ -133,6 +137,136 @@ pub fn members_to_json(m: &[Member]) -> String {
     serde_json::Value::Array(m.iter().map(Member::to_value).collect()).to_string()
 }
 
+// ---- Ausweis-Chip: Nachrichten ----------------------------------------------------------
+//
+// Verbindungsart „C“ (eine TCP-Verbindung je Anfrage, nur im eigenen Netz):
+//   PC → Handy   „C“, Protokollversion (1 Byte), Länge und Kennung der Abgleichsgruppe (wie beim Abgleich).
+//   Handy → PC   ein Statusbyte ohne Inhalt: O = weiter, G = Tresor gesperrt, T = Tresor dort nicht geöffnet,
+//                K = kein Chipleser (z. B. ein PC), B = schon eine Anfrage offen, V = Version unbekannt.
+//                Ein altes Cardfold kennt „C“ nicht und schließt die Verbindung (PC meldet „veraltet“).
+//   Danach Noise XX mit den Geräteschlüsseln des Tresors (Prolog „cardfold-chip-1“) und der Gruß wie beim
+//   Abgleich; beide Seiten nehmen nur gekoppelte, aktive Geräte mit passendem Schlüssel an. Alles Weitere
+//   ist verschlüsselt (JSON, Feld „v“ = Protokollversion):
+//   PC → Handy   {"typ":"chip-anfrage","v":1,"id","dokument","nummer","geburt","ablauf","can","frist"}
+//   Handy → PC   {"typ":"chip-angenommen","v":1,"id"} (wahlweise), dann genau eine Schlussnachricht:
+//                {"typ":"chip-antwort","v":1,"id","daten":{…JSON des Chips…}} oder
+//                {"typ":"chip-absage","v":1,"id","grund","text"}.
+//   Zeitlimit: „frist“ Sekunden (höchstens 120) ab Eingang; danach sagt das Handy mit „zeitlimit“ ab.
+//   Abbrechen: der PC schließt die Verbindung; das Handy bemerkt es und meldet `Event::ChipEnde`.
+
+pub const CHIP_VERSION: u8 = 1;
+/// Längste Wartezeit des Handys auf Annahme und Lesen (Sekunden).
+pub const CHIP_FRIST: u64 = 120;
+/// So lange sucht der PC ein gekoppeltes Handy im Netz (Handys rufen alle 15 s).
+const CHIP_SUCHE: Duration = Duration::from_secs(16);
+
+/// Gründe einer Absage (Feld „grund“); die Oberfläche übersetzt sie.
+pub mod grund {
+    pub const ABGELEHNT: &str = "abgelehnt";
+    pub const GESPERRT: &str = "gesperrt";
+    pub const ABBRUCH: &str = "abbruch";
+    pub const ZEITLIMIT: &str = "zeitlimit";
+    /// Lesefehler des Chips; „text“ = Übersetzungsschlüssel (chipErr…).
+    pub const CHIP: &str = "chip";
+    pub const FEHLER: &str = "fehler";
+    // nur am PC, ohne Antwort des Handys
+    pub const KEIN_HANDY: &str = "kein_handy";
+    pub const NICHT_ERREICHBAR: &str = "nicht_erreichbar";
+    pub const TRESOR_ZU: &str = "tresor_zu";
+    pub const KEIN_LESER: &str = "kein_leser";
+    pub const BESETZT: &str = "besetzt";
+    pub const VERSION: &str = "version";
+    pub const VERALTET: &str = "veraltet";
+}
+
+/// Anfrage des PCs: Zugangsdaten (MRZ-Angaben bzw. CAN), Dokumenttyp, Kennung, Frist in Sekunden.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ChipAnfrage { pub id: String, pub dokument: String, pub nummer: String, pub geburt: String, pub ablauf: String, pub can: String, pub frist: u64 }
+
+fn nur_ziffern(s: &str, n: usize) -> bool { s.len() == n && s.bytes().all(|b| b.is_ascii_digit()) }
+
+impl ChipAnfrage {
+    /// Neue Anfrage mit zufälliger Kennung; `f` = [Nummer, Geburtsdatum JJMMTT, Ablaufdatum JJMMTT, CAN].
+    pub fn neu(dokument: &str, f: [String; 4]) -> ChipAnfrage {
+        let [nummer, geburt, ablauf, can] = f;
+        ChipAnfrage { id: hex(&random::<8>()), dokument: dokument.into(), nummer, geburt, ablauf, can, frist: CHIP_FRIST }
+    }
+
+    /// Zugangsdaten für den Chip: „Nummer|JJMMTT|JJMMTT“, wenn alle MRZ-Angaben da sind, sonst „CAN|123456“.
+    pub fn zugang(&self) -> Option<String> {
+        if !self.nummer.is_empty() && nur_ziffern(&self.geburt, 6) && nur_ziffern(&self.ablauf, 6) { Some(format!("{}|{}|{}", self.nummer, self.geburt, self.ablauf)) }
+        else if nur_ziffern(&self.can, 6) { Some(format!("CAN|{}", self.can)) }
+        else { None }
+    }
+
+    pub fn to_json(&self) -> String {
+        serde_json::json!({"typ": "chip-anfrage", "v": CHIP_VERSION, "id": self.id, "dokument": self.dokument, "nummer": self.nummer,
+                           "geburt": self.geburt, "ablauf": self.ablauf, "can": self.can, "frist": self.frist}).to_string()
+    }
+
+    /// Prüft streng: bekannte Version, Kennung, nur gültige Zugangsdaten (sonst Fehler, die Anfrage wird verworfen).
+    pub fn from_json(b: &[u8]) -> Result<ChipAnfrage, String> {
+        let v: serde_json::Value = serde_json::from_slice(b).map_err(|e| e.to_string())?;
+        if v["typ"].as_str() != Some("chip-anfrage") { return Err("keine Chip-Anfrage".into()); }
+        if !v["v"].as_u64().is_some_and(|n| n >= 1 && n <= CHIP_VERSION as u64) { return Err("Protokollversion unbekannt".into()); }
+        let t = |k: &str| v[k].as_str().unwrap_or("").to_string();
+        let a = ChipAnfrage { id: t("id"), dokument: t("dokument"), nummer: t("nummer"), geburt: t("geburt"), ablauf: t("ablauf"), can: t("can"),
+                              frist: v["frist"].as_u64().unwrap_or(CHIP_FRIST) };
+        if a.id.is_empty() || a.id.len() > 64 || !a.id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-') { return Err("Kennung ungültig".into()); }
+        if a.dokument.len() > 40 || a.nummer.len() > 20 || !a.nummer.bytes().all(|b| b.is_ascii_uppercase() || b.is_ascii_digit()) { return Err("Dokumentdaten ungültig".into()); }
+        if (!a.geburt.is_empty() && !nur_ziffern(&a.geburt, 6)) || (!a.ablauf.is_empty() && !nur_ziffern(&a.ablauf, 6)) || (!a.can.is_empty() && !nur_ziffern(&a.can, 6)) {
+            return Err("Zugangsdaten ungültig".into());
+        }
+        if a.frist == 0 || a.frist > CHIP_FRIST { return Err("Frist ungültig".into()); }
+        if a.zugang().is_none() { return Err("Zugangsdaten fehlen".into()); }
+        Ok(a)
+    }
+}
+
+/// Absage mit Grund (siehe [`grund`]) und Zusatztext (Fehlermeldung bzw. Übersetzungsschlüssel).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ChipAbsage { pub grund: String, pub text: String }
+
+impl ChipAbsage {
+    pub fn neu(grund: &str, text: &str) -> ChipAbsage { ChipAbsage { grund: grund.into(), text: text.into() } }
+}
+
+/// Nachricht des Handys an den PC.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ChipAntwort {
+    /// Der Nutzer hat angenommen, das Handy liest.
+    Angenommen,
+    /// JSON des Chips (`pass_chip::ergebnis_json`, Lichtbild möglichst schon als JPEG).
+    Daten(String),
+    Absage(ChipAbsage),
+}
+
+pub fn chip_nachricht(id: &str, a: &ChipAntwort) -> String {
+    let v = match a {
+        ChipAntwort::Angenommen => serde_json::json!({"typ": "chip-angenommen", "v": CHIP_VERSION, "id": id}),
+        ChipAntwort::Daten(j) => match serde_json::from_str::<serde_json::Value>(j) {
+            Ok(d) if d.is_object() => serde_json::json!({"typ": "chip-antwort", "v": CHIP_VERSION, "id": id, "daten": d}),
+            _ => serde_json::json!({"typ": "chip-absage", "v": CHIP_VERSION, "id": id, "grund": grund::CHIP, "text": "chipErrData"}),
+        },
+        ChipAntwort::Absage(x) => serde_json::json!({"typ": "chip-absage", "v": CHIP_VERSION, "id": id, "grund": x.grund, "text": x.text}),
+    };
+    v.to_string()
+}
+
+/// Nachricht des Handys lesen: (Kennung, Inhalt). Unbekannte Arten oder Versionen sind Fehler, kein Absturz.
+pub fn chip_nachricht_lesen(b: &[u8]) -> Result<(String, ChipAntwort), String> {
+    let v: serde_json::Value = serde_json::from_slice(b).map_err(|e| e.to_string())?;
+    if !v["v"].as_u64().is_some_and(|n| n >= 1 && n <= CHIP_VERSION as u64) { return Err("Protokollversion unbekannt".into()); }
+    let id = v["id"].as_str().ok_or("Kennung fehlt")?.to_string();
+    let a = match v["typ"].as_str() {
+        Some("chip-angenommen") => ChipAntwort::Angenommen,
+        Some("chip-antwort") if v["daten"].is_object() => ChipAntwort::Daten(v["daten"].to_string()),
+        Some("chip-absage") => ChipAntwort::Absage(ChipAbsage::neu(v["grund"].as_str().unwrap_or(grund::FEHLER), v["text"].as_str().unwrap_or(""))),
+        _ => return Err("unbekannte Nachricht".into()),
+    };
+    Ok((id, a))
+}
+
 // ---- Laufzeit ---------------------------------------------------------------------------
 
 /// Stand eines geöffneten Tresors, den die Netzwerkfäden benutzen dürfen.
@@ -160,6 +294,14 @@ pub enum Event {
     /// Kopplungsangebot im Netz gefunden.
     Found { label: String, addr: SocketAddr },
     Error(String),
+    /// Handy: ein gekoppelter PC möchte einen Ausweis-Chip lesen lassen; Antwort mit [`Engine::chip_antworten`].
+    ChipGefragt { sync_id: String, von: String, anfrage: ChipAnfrage },
+    /// Handy: die offene Chip-Anfrage endete ohne Schlussantwort von hier (PC hat abgebrochen, Zeitlimit).
+    ChipEnde { id: String, grund: String },
+    /// PC: das Handy hat die eigene Anfrage angenommen und liest jetzt.
+    ChipAngenommen { id: String, handy: String },
+    /// PC: Ergebnis der eigenen Anfrage (JSON des Chips wie `pass_chip::ergebnis_json`) oder Absage.
+    ChipErgebnis { id: String, handy: String, ergebnis: Result<String, ChipAbsage> },
 }
 
 struct PairOffer { sync_id: String, code: String, until: Instant, failures: u32 }
@@ -175,6 +317,14 @@ struct Inner {
     udp_port: u16,
     udp: Option<UdpSocket>,
     cb: Box<dyn Fn(Event) + Send + Sync>,
+    /// Dieses Gerät nimmt Chip-Anfragen an (Handy mit NFC).
+    chip_leser: AtomicBool,
+    /// Gruppen, deren Tresor hier geöffnet war und jetzt gesperrt ist (Absagegrund „gesperrt“).
+    gesperrt: Mutex<HashSet<String>>,
+    /// Handy: offene Chip-Anfrage (Kennung, Kanal zum wartenden Verbindungsfaden); höchstens eine zugleich.
+    chip_offen: Mutex<Option<(String, mpsc::Sender<ChipAntwort>)>>,
+    /// PC: laufende eigene Chip-Anfragen mit der Verbindung zum Abbrechen.
+    chip_laeufe: Mutex<HashMap<String, Option<Arc<TcpStream>>>>,
 }
 
 #[derive(Clone)]
@@ -189,6 +339,7 @@ impl Engine {
         let inner = Arc::new(Inner {
             vaults: Mutex::new(HashMap::new()), peers: Mutex::new(HashMap::new()), busy: Mutex::new(HashSet::new()), last_auto: Mutex::new(HashMap::new()),
             offer: Mutex::new(None), announce_now: Mutex::new(false), tcp_port, udp_port, udp, cb: Box::new(cb),
+            chip_leser: AtomicBool::new(false), gesperrt: Mutex::new(HashSet::new()), chip_offen: Mutex::new(None), chip_laeufe: Mutex::new(HashMap::new()),
         });
         let e = Engine { inner };
         let a = e.clone();
@@ -210,13 +361,17 @@ impl Engine {
     pub fn port(&self) -> u16 { self.inner.tcp_port }
 
     pub fn set_vault(&self, s: Snapshot) {
+        self.inner.gesperrt.lock().unwrap().remove(&s.group.sync_id);
         self.inner.vaults.lock().unwrap().insert(s.group.sync_id.clone(), s);
         *self.inner.announce_now.lock().unwrap() = true;
     }
     pub fn remove_vault(&self, sync_id: &str) { self.inner.vaults.lock().unwrap().remove(sync_id); }
+    /// Sperren: alle Tresore aus dem Netzdienst nehmen; eine offene Chip-Anfrage wird mit „gesperrt“ beantwortet.
     pub fn clear(&self) {
-        self.inner.vaults.lock().unwrap().clear();
+        let ids: Vec<String> = self.inner.vaults.lock().unwrap().drain().map(|(k, _)| k).collect();
+        self.inner.gesperrt.lock().unwrap().extend(ids);
         *self.inner.offer.lock().unwrap() = None;
+        if let Some((_, tx)) = self.inner.chip_offen.lock().unwrap().as_ref() { let _ = tx.send(ChipAntwort::Absage(ChipAbsage::neu(grund::GESPERRT, ""))); }
     }
 
     pub fn peer_addr(&self, device_id: &str) -> Option<SocketAddr> { self.inner.peers.lock().unwrap().get(device_id).copied() }
@@ -321,6 +476,7 @@ impl Engine {
         let r = match &kind {
             b"S" => self.serve_sync(&mut s, peer_addr),
             b"P" => self.serve_pair(&mut s),
+            b"C" => self.serve_chip(&mut s),
             _ => Err("unbekannte Anfrage".into()),
         };
         if let Err(e) = r { (self.inner.cb)(Event::Error(format!("Anfrage von {}: {e}", peer_addr.ip()))); }
@@ -387,6 +543,183 @@ impl Engine {
         *self.inner.offer.lock().unwrap() = None;
         (self.inner.cb)(Event::PairedHost { sync_id, member });
         Ok(())
+    }
+
+    // ---- Ausweis-Chip über das Handy ----
+
+    /// Handy: Chip-Anfragen annehmen (nur mit NFC). Ohne das antwortet der Dienst „kein Chipleser“.
+    pub fn set_chip_reader(&self, on: bool) { self.inner.chip_leser.store(on, Ordering::SeqCst); }
+
+    /// Handy: Antwort auf die offene Anfrage `id` (Annahme, Daten oder Absage). `false`, wenn sie nicht mehr offen ist.
+    pub fn chip_antworten(&self, id: &str, a: ChipAntwort) -> bool {
+        match self.inner.chip_offen.lock().unwrap().as_ref() {
+            Some((offen, tx)) if offen == id => tx.send(a).is_ok(),
+            _ => false,
+        }
+    }
+
+    /// Handy: Kennung der offenen Anfrage, falls eine läuft.
+    pub fn chip_offen(&self) -> Option<String> { self.inner.chip_offen.lock().unwrap().as_ref().map(|(id, _)| id.clone()).filter(|id| !id.is_empty()) }
+
+    /// PC: ein gekoppeltes Handy dieses Tresors bitten, den Chip zu lesen. Ergebnis als `ChipErgebnis`
+    /// (vorher ggf. `ChipAngenommen`). Gesucht wird unter den aktiven Handys der Geräteliste, die im Netz bekannt sind;
+    /// ist noch keins bekannt, ruft der PC und wartet bis zu 16 s auf den Rundruf der Handys.
+    pub fn chip_anfragen(&self, sync_id: &str, anfrage: ChipAnfrage) {
+        let a = self.clone();
+        let sid = sync_id.to_string();
+        self.inner.chip_laeufe.lock().unwrap().insert(anfrage.id.clone(), None);
+        std::thread::spawn(move || {
+            let id = anfrage.id.clone();
+            let (handy, ergebnis) = a.chip_client(&sid, &anfrage);
+            let abgebrochen = a.inner.chip_laeufe.lock().unwrap().remove(&id).is_none();
+            let ergebnis = if abgebrochen { Err(ChipAbsage::neu(grund::ABBRUCH, "")) } else { ergebnis };
+            (a.inner.cb)(Event::ChipErgebnis { id, handy, ergebnis });
+        });
+    }
+
+    /// PC: eigene Anfrage abbrechen. Die Senderichtung wird geschlossen; das Handy bemerkt das Ende des Stroms,
+    /// beendet das Lesen und schließt seinerseits, worauf der wartende Faden hier mit „abgebrochen“ endet.
+    /// Dieselbe Verbindung (Arc), keine Kopie per `try_clone`: deren `shutdown` scheitert unter Windows mitunter (10057).
+    pub fn chip_abbrechen(&self, id: &str) {
+        if let Some(Some(s)) = self.inner.chip_laeufe.lock().unwrap().remove(id) { let _ = s.shutdown(std::net::Shutdown::Write); }
+    }
+
+    fn chip_abgebrochen(&self, id: &str) -> bool { !self.inner.chip_laeufe.lock().unwrap().contains_key(id) }
+
+    fn chip_client(&self, sync_id: &str, anfrage: &ChipAnfrage) -> (String, Result<String, ChipAbsage>) {
+        let Some(snap) = self.inner.vaults.lock().unwrap().get(sync_id).cloned() else { return (String::new(), Err(ChipAbsage::neu(grund::FEHLER, "Tresor nicht geöffnet"))) };
+        let handys: Vec<Member> = snap.members.iter().filter(|m| m.id != snap.me.device_id && m.active() && m.kind == "phone").cloned().collect();
+        if handys.is_empty() { return (String::new(), Err(ChipAbsage::neu(grund::KEIN_HANDY, ""))); }
+        let ende = Instant::now() + CHIP_SUCHE;
+        let mut versucht: HashSet<String> = HashSet::new();
+        let mut letzter = (String::new(), ChipAbsage::neu(grund::NICHT_ERREICHBAR, ""));
+        let mut gerufen = false;
+        loop {
+            if self.chip_abgebrochen(&anfrage.id) { return (String::new(), Err(ChipAbsage::neu(grund::ABBRUCH, ""))); }
+            for m in &handys {
+                if versucht.contains(&m.id) { continue; }
+                let Some(addr) = self.peer_addr(&m.id) else { continue };
+                versucht.insert(m.id.clone());
+                match self.chip_bei(&snap, m, addr, anfrage) {
+                    Ok(json) => return (m.name.clone(), Ok(json)),
+                    // Das Handy hatte die Anfrage: seine Antwort gilt (abgelehnt, Zeitlimit, Lesefehler …).
+                    Err((true, a)) => return (m.name.clone(), Err(a)),
+                    // Vor der Anfrage gescheitert: nächstes Handy; der aussagekräftigste Grund bleibt.
+                    Err((false, a)) => if a.grund != grund::NICHT_ERREICHBAR || letzter.1.grund == grund::NICHT_ERREICHBAR { letzter = (m.name.clone(), a); },
+                }
+            }
+            if versucht.len() == handys.len() || Instant::now() >= ende { break; }
+            if !gerufen { self.announce(true); gerufen = true; }
+            std::thread::sleep(Duration::from_millis(300));
+        }
+        (letzter.0, Err(letzter.1))
+    }
+
+    /// Eine Anfrage an ein Handy. Fehler: (endgültig?, Absage); endgültig = das Handy hatte die Anfrage schon.
+    fn chip_bei(&self, snap: &Snapshot, m: &Member, addr: SocketAddr, anfrage: &ChipAnfrage) -> Result<String, (bool, ChipAbsage)> {
+        let vorher = |g: &str, t: String| (false, ChipAbsage::neu(g, &t));
+        if !is_private(addr.ip()) { return Err(vorher(grund::NICHT_ERREICHBAR, format!("{addr}"))); }
+        let strom = Arc::new(TcpStream::connect_timeout(&addr, Duration::from_secs(4)).map_err(|e| vorher(grund::NICHT_ERREICHBAR, e.to_string()))?);
+        {
+            let mut l = self.inner.chip_laeufe.lock().unwrap();
+            match l.get_mut(&anfrage.id) {
+                Some(slot) => *slot = Some(strom.clone()),
+                None => return Err((true, ChipAbsage::neu(grund::ABBRUCH, ""))),
+            }
+        }
+        // `&TcpStream` liest und schreibt; so kann `chip_abbrechen` dieselbe Verbindung schließen.
+        let mut s: &TcpStream = &strom;
+        s.set_read_timeout(Some(Duration::from_secs(15))).ok();
+        let sid = snap.group.sync_id.as_bytes();
+        let mut head = vec![b'C', CHIP_VERSION, sid.len() as u8];
+        head.extend_from_slice(sid);
+        s.write_all(&head).map_err(|e| vorher(grund::NICHT_ERREICHBAR, e.to_string()))?;
+        // Statusbyte vor dem Handschlag; ein altes Cardfold kennt „C“ nicht und schließt die Verbindung.
+        let mut st = [0u8; 1];
+        if s.read_exact(&mut st).is_err() { return Err(vorher(grund::VERALTET, String::new())); }
+        match &st {
+            b"O" => {}
+            b"G" => return Err(vorher(grund::GESPERRT, String::new())),
+            b"T" => return Err(vorher(grund::TRESOR_ZU, String::new())),
+            b"K" => return Err(vorher(grund::KEIN_LESER, String::new())),
+            b"B" => return Err(vorher(grund::BESETZT, String::new())),
+            b"V" => return Err(vorher(grund::VERSION, String::new())),
+            _ => return Err(vorher(grund::VERALTET, String::new())),
+        }
+        let (mut t, remote) = handshake(&mut s, NOISE_SYNC, PROLOGUE_CHIP, &snap.me.private, None, true).map_err(|e| vorher(grund::FEHLER, e))?;
+        send(&mut s, &mut t, hello(snap, self.inner.tcp_port).as_bytes()).map_err(|e| vorher(grund::FEHLER, e))?;
+        let h: serde_json::Value = recv(&mut s, &mut t).and_then(|b| serde_json::from_slice(&b).map_err(|e| e.to_string())).map_err(|e| vorher(grund::FEHLER, e))?;
+        let peer = check_member(snap, &h, &remote).map_err(|e| vorher(grund::FEHLER, e))?;
+        if peer.id != m.id { return Err(vorher(grund::FEHLER, "anderes Gerät".into())); }
+        send(&mut s, &mut t, anfrage.to_json().as_bytes()).map_err(|e| vorher(grund::FEHLER, e))?;
+        // Ab hier hat das Handy die Anfrage: Fehler sind endgültig.
+        let frist = Duration::from_secs(anfrage.frist.clamp(1, CHIP_FRIST));
+        s.set_read_timeout(Some(frist + Duration::from_secs(15))).ok();
+        let t0 = Instant::now();
+        loop {
+            let b = recv(&mut s, &mut t).map_err(|e| (true, if t0.elapsed() >= frist { ChipAbsage::neu(grund::ZEITLIMIT, "") } else { ChipAbsage::neu(grund::FEHLER, &e) }))?;
+            let (id, a) = chip_nachricht_lesen(&b).map_err(|e| (true, ChipAbsage::neu(grund::FEHLER, &e)))?;
+            if id != anfrage.id { continue; }
+            match a {
+                ChipAntwort::Angenommen => (self.inner.cb)(Event::ChipAngenommen { id, handy: peer.name.clone() }),
+                ChipAntwort::Daten(j) => return Ok(j),
+                ChipAntwort::Absage(x) => return Err((true, x)),
+            }
+        }
+    }
+
+    /// Handy: eingehende Chip-Anfrage. Erst ein Statusbyte (ohne Inhalt), dann Noise XX mit den Geräteschlüsseln.
+    fn serve_chip(&self, s: &mut TcpStream) -> Result<(), String> {
+        let mut v = [0u8; 2];
+        s.read_exact(&mut v).map_err(io_text)?;
+        let mut sid = vec![0u8; v[1] as usize];
+        s.read_exact(&mut sid).map_err(io_text)?;
+        let sync_id = String::from_utf8_lossy(&sid).to_string();
+        let snap = self.inner.vaults.lock().unwrap().get(&sync_id).cloned();
+        let (tx, rx) = mpsc::channel();
+        let status = if v[0] == 0 || v[0] > CHIP_VERSION { b'V' }
+            else if !self.inner.chip_leser.load(Ordering::SeqCst) { b'K' }
+            else if snap.is_none() { if self.inner.gesperrt.lock().unwrap().contains(&sync_id) { b'G' } else { b'T' } }
+            else {
+                let mut o = self.inner.chip_offen.lock().unwrap();
+                if o.is_some() { b'B' } else { *o = Some((String::new(), tx)); b'O' }
+            };
+        let geschrieben = s.write_all(&[status]).map_err(|e| e.to_string());
+        let Some(snap) = snap.filter(|_| status == b'O') else { return geschrieben };
+        let r = geschrieben.and_then(|_| self.chip_dienst(s, &snap, rx));
+        *self.inner.chip_offen.lock().unwrap() = None;
+        r
+    }
+
+    fn chip_dienst(&self, s: &mut TcpStream, snap: &Snapshot, rx: mpsc::Receiver<ChipAntwort>) -> Result<(), String> {
+        let (mut t, remote) = handshake(s, NOISE_SYNC, PROLOGUE_CHIP, &snap.me.private, None, false)?;
+        let h: serde_json::Value = serde_json::from_slice(&recv(s, &mut t)?).map_err(|e| e.to_string())?;
+        // Nur gekoppelte, aktive Geräte mit passendem Schlüssel; sonst endet die Verbindung hier.
+        let peer = check_member(snap, &h, &remote)?;
+        send(s, &mut t, hello(snap, self.inner.tcp_port).as_bytes())?;
+        let anfrage = ChipAnfrage::from_json(&recv(s, &mut t)?)?;
+        let id = anfrage.id.clone();
+        if let Some(o) = self.inner.chip_offen.lock().unwrap().as_mut() { o.0 = id.clone(); }
+        let ende = Instant::now() + Duration::from_secs(anfrage.frist.clamp(1, CHIP_FRIST));
+        (self.inner.cb)(Event::ChipGefragt { sync_id: snap.group.sync_id.clone(), von: peer.name.clone(), anfrage });
+        loop {
+            match rx.recv_timeout(Duration::from_millis(200)) {
+                Ok(ChipAntwort::Angenommen) => send(s, &mut t, chip_nachricht(&id, &ChipAntwort::Angenommen).as_bytes())?,
+                Ok(a) => return send(s, &mut t, chip_nachricht(&id, &a).as_bytes()),
+                Err(mpsc::RecvTimeoutError::Timeout) => {
+                    if Instant::now() >= ende {
+                        let _ = send(s, &mut t, chip_nachricht(&id, &ChipAntwort::Absage(ChipAbsage::neu(grund::ZEITLIMIT, ""))).as_bytes());
+                        (self.inner.cb)(Event::ChipEnde { id, grund: grund::ZEITLIMIT.into() });
+                        return Ok(());
+                    }
+                    if gegenstelle_weg(s) {
+                        (self.inner.cb)(Event::ChipEnde { id, grund: grund::ABBRUCH.into() });
+                        return Ok(());
+                    }
+                }
+                Err(mpsc::RecvTimeoutError::Disconnected) => return Err("Chip-Anfrage ohne Antwortkanal".into()),
+            }
+        }
     }
 
     // ---- Rundruf ----
@@ -471,6 +804,15 @@ impl Engine {
     }
 }
 
+/// Hat die Gegenstelle die Verbindung geschlossen? Prüft ohne zu warten und ohne Daten zu verbrauchen.
+fn gegenstelle_weg(s: &TcpStream) -> bool {
+    if s.set_nonblocking(true).is_err() { return true; }
+    let mut b = [0u8; 1];
+    let r = s.peek(&mut b);
+    let _ = s.set_nonblocking(false);
+    match r { Ok(0) => true, Ok(_) => false, Err(e) => e.kind() != std::io::ErrorKind::WouldBlock }
+}
+
 fn udp_socket(port: u16) -> std::io::Result<UdpSocket> {
     use socket2::{Domain, Protocol, Socket, Type};
     let s = Socket::new(Domain::IPV4, Type::DGRAM, Some(Protocol::UDP))?;
@@ -513,15 +855,15 @@ fn split_transfer(b: &[u8]) -> Result<(String, Vec<u8>), String> {
 
 // ---- Rahmen und Handschlag ----------------------------------------------------------------
 
-fn write_u32(s: &mut TcpStream, n: u32) -> Result<(), String> { s.write_all(&n.to_be_bytes()).map_err(|e| e.to_string()) }
+fn write_u32<S: Write>(s: &mut S, n: u32) -> Result<(), String> { s.write_all(&n.to_be_bytes()).map_err(|e| e.to_string()) }
 /// Lesefehler verständlich: Ein vorzeitig geschlossener Strom heißt fast immer, dass die Gegenstelle ablehnt.
 fn io_text(e: std::io::Error) -> String {
     if e.kind() == std::io::ErrorKind::UnexpectedEof { "Gegenstelle hat die Verbindung beendet (Gerät dort nicht oder nicht mehr gekoppelt?)".into() } else { e.to_string() }
 }
 
-fn read_u32(s: &mut TcpStream) -> Result<u32, String> { let mut b = [0u8; 4]; s.read_exact(&mut b).map_err(io_text)?; Ok(u32::from_be_bytes(b)) }
-fn write_frame(s: &mut TcpStream, b: &[u8]) -> Result<(), String> { write_u32(s, b.len() as u32)?; s.write_all(b).map_err(|e| e.to_string()) }
-fn read_frame(s: &mut TcpStream, max: usize) -> Result<Vec<u8>, String> {
+fn read_u32<S: Read>(s: &mut S) -> Result<u32, String> { let mut b = [0u8; 4]; s.read_exact(&mut b).map_err(io_text)?; Ok(u32::from_be_bytes(b)) }
+fn write_frame<S: Write>(s: &mut S, b: &[u8]) -> Result<(), String> { write_u32(s, b.len() as u32)?; s.write_all(b).map_err(|e| e.to_string()) }
+fn read_frame<S: Read>(s: &mut S, max: usize) -> Result<Vec<u8>, String> {
     let n = read_u32(s)? as usize;
     if n > max { return Err("Nachricht zu groß".into()); }
     let mut b = vec![0u8; n];
@@ -530,7 +872,7 @@ fn read_frame(s: &mut TcpStream, max: usize) -> Result<Vec<u8>, String> {
 }
 
 /// SPAKE2 mit dem Kopplungscode; Ergebnis: 32 Byte für Noise-psk.
-fn spake(s: &mut TcpStream, code: &str) -> Result<[u8; 32], String> {
+fn spake<S: Read + Write>(s: &mut S, code: &str) -> Result<[u8; 32], String> {
     use spake2::{Ed25519Group, Identity as SpId, Password, Spake2};
     let (st, out) = Spake2::<Ed25519Group>::start_symmetric(&Password::new(code.as_bytes()), &SpId::new(b"cardfold-pair-1"));
     write_frame(s, &out)?;
@@ -541,7 +883,7 @@ fn spake(s: &mut TcpStream, code: &str) -> Result<[u8; 32], String> {
     Ok(k)
 }
 
-fn handshake(s: &mut TcpStream, pattern: &str, prologue: &[u8], private: &[u8], psk: Option<&[u8; 32]>, initiator: bool) -> Result<(snow::TransportState, Vec<u8>), String> {
+fn handshake<S: Read + Write>(s: &mut S, pattern: &str, prologue: &[u8], private: &[u8], psk: Option<&[u8; 32]>, initiator: bool) -> Result<(snow::TransportState, Vec<u8>), String> {
     let mut b = snow::Builder::new(pattern.parse().map_err(|e| format!("{e:?}"))?).local_private_key(private).prologue(prologue);
     if let Some(k) = psk { b = b.psk(3, k); }
     let mut hs = if initiator { b.build_initiator() } else { b.build_responder() }.map_err(|e| e.to_string())?;
@@ -561,7 +903,7 @@ fn handshake(s: &mut TcpStream, pattern: &str, prologue: &[u8], private: &[u8], 
     Ok((hs.into_transport_mode().map_err(|e| e.to_string())?, remote))
 }
 
-fn send(s: &mut TcpStream, t: &mut snow::TransportState, data: &[u8]) -> Result<(), String> {
+fn send<S: Write>(s: &mut S, t: &mut snow::TransportState, data: &[u8]) -> Result<(), String> {
     write_u32(s, data.len() as u32)?;
     let mut buf = vec![0u8; 65535];
     for chunk in data.chunks(65000) {
@@ -571,7 +913,7 @@ fn send(s: &mut TcpStream, t: &mut snow::TransportState, data: &[u8]) -> Result<
     s.flush().map_err(|e| e.to_string())
 }
 
-fn recv(s: &mut TcpStream, t: &mut snow::TransportState) -> Result<Vec<u8>, String> {
+fn recv<S: Read>(s: &mut S, t: &mut snow::TransportState) -> Result<Vec<u8>, String> {
     let total = read_u32(s)? as usize;
     if total > MAX_MSG { return Err("Nachricht zu groß".into()); }
     let mut out = Vec::with_capacity(total);
@@ -582,4 +924,219 @@ fn recv(s: &mut TcpStream, t: &mut snow::TransportState) -> Result<Vec<u8>, Stri
         out.extend_from_slice(&buf[..n]);
     }
     Ok(out)
+}
+
+#[cfg(test)]
+pub mod chip_tests {
+    //! Chip-Anfrage über das Netz: Kodierung, Ablauf zwischen zwei Diensten auf 127.0.0.1, Zeitlimit,
+    //! Abbruch, gesperrtes Handy und Ablehnung nicht gekoppelter Geräte. Nur Musterdaten (ICAO/BSI).
+    use super::*;
+
+    const LO: IpAddr = IpAddr::V4(Ipv4Addr::LOCALHOST);
+
+    pub fn muster_anfrage() -> ChipAnfrage {
+        ChipAnfrage::neu("passport", ["C01X00T47".into(), "640812".into(), "270228".into(), String::new()])
+    }
+
+    /// Zwei Geräte derselben Gruppe: PC und Handy (oder ein fremdes Gerät mit eigener, nicht gekoppelter Identität).
+    pub struct Paar { pub pc: Engine, pub handy: Engine, pub ev_pc: mpsc::Receiver<Event>, pub ev_handy: mpsc::Receiver<Event>, pub sid: String, pub handy_id: String }
+
+    fn snapshot(g: &Group, me: &Identity, members: &[Member]) -> Snapshot {
+        Snapshot { group: g.clone(), me: me.clone(), members: members.to_vec(), vault_name: "Muster".into(), fingerprint: "fp".into(), transfer: Arc::new((vec![], String::new())) }
+    }
+
+    /// `gekoppelt = false`: das Handy kennt den PC nicht (eigene Identität des PCs fehlt in seiner Geräteliste).
+    pub fn paar(gekoppelt: bool) -> Paar {
+        let g = Group::generate();
+        let pc = Identity::generate("Laptop", "a");
+        let handy = Identity::generate("Handy", "b");
+        let mut m_handy = handy.as_member();
+        m_handy.kind = "phone".into();
+        let mut m_pc = pc.as_member();
+        m_pc.kind = "pc".into();
+        let alle = vec![m_pc.clone(), m_handy.clone()];
+        let (tp, ev_pc) = mpsc::channel();
+        let (th, ev_handy) = mpsc::channel();
+        let e_pc = Engine::start(LO, 0, 0, move |e| { let _ = tp.send(e); }).unwrap();
+        let e_handy = Engine::start(LO, 0, 0, move |e| { let _ = th.send(e); }).unwrap();
+        e_pc.set_vault(snapshot(&g, &pc, &alle));
+        e_handy.set_vault(snapshot(&g, &handy, if gekoppelt { &alle[..] } else { std::slice::from_ref(&m_handy) }));
+        e_handy.set_chip_reader(true);
+        e_pc.remember_peer(&handy.device_id, SocketAddr::new(LO, e_handy.port()));
+        Paar { pc: e_pc, handy: e_handy, ev_pc, ev_handy, sid: g.sync_id, handy_id: handy.device_id }
+    }
+
+    pub fn warte<T>(rx: &mpsc::Receiver<Event>, secs: u64, f: impl Fn(Event) -> Option<T>) -> Option<T> {
+        let ende = Instant::now() + Duration::from_secs(secs);
+        while let Some(rest) = ende.checked_duration_since(Instant::now()) {
+            match rx.recv_timeout(rest) { Ok(e) => if let Some(x) = f(e) { return Some(x); }, Err(_) => return None }
+        }
+        None
+    }
+
+    pub fn ergebnis(rx: &mpsc::Receiver<Event>, secs: u64) -> Option<Result<String, ChipAbsage>> {
+        warte(rx, secs, |e| if let Event::ChipErgebnis { ergebnis, .. } = e { Some(ergebnis) } else { None })
+    }
+
+    #[test]
+    fn anfrage_kodierung() {
+        let a = muster_anfrage();
+        assert_eq!(a.id.len(), 16);
+        let b = ChipAnfrage::from_json(a.to_json().as_bytes()).unwrap();
+        assert_eq!(a, b);
+        assert_eq!(b.zugang().as_deref(), Some("C01X00T47|640812|270228"));
+        // nur CAN
+        let c = ChipAnfrage::neu("identity_card", [String::new(), String::new(), String::new(), "123456".into()]);
+        assert_eq!(ChipAnfrage::from_json(c.to_json().as_bytes()).unwrap().zugang().as_deref(), Some("CAN|123456"));
+        // MRZ hat Vorrang vor der CAN
+        let d = ChipAnfrage::neu("identity_card", ["T22000129".into(), "640812".into(), "310201".into(), "123456".into()]);
+        assert_eq!(d.zugang().as_deref(), Some("T22000129|640812|310201"));
+        // ungültig: keine Zugangsdaten, kaputte Daten, fremde Art, neuere Version, Frist zu lang, Kennung
+        let schlecht = |f: &dyn Fn(&mut serde_json::Value)| { let mut v: serde_json::Value = serde_json::from_str(&a.to_json()).unwrap(); f(&mut v); ChipAnfrage::from_json(v.to_string().as_bytes()).is_err() };
+        assert!(schlecht(&|v| { v["nummer"] = "".into(); }));
+        assert!(schlecht(&|v| { v["geburt"] = "64081".into(); }));
+        assert!(schlecht(&|v| { v["nummer"] = "c01x<00".into(); }));
+        assert!(schlecht(&|v| { v["can"] = "12".into(); }));
+        assert!(schlecht(&|v| { v["typ"] = "chip-antwort".into(); }));
+        assert!(schlecht(&|v| { v["v"] = 2.into(); }));
+        assert!(schlecht(&|v| { v["frist"] = 600.into(); }));
+        assert!(schlecht(&|v| { v["id"] = "a b".into(); }));
+        assert!(ChipAnfrage::from_json(b"kein JSON").is_err());
+    }
+
+    #[test]
+    fn nachrichten_kodierung() {
+        let daten = r#"{"mrz":["P<D<<MUSTERMANN<<ERIKA"],"foto":"AQI=","art":"jpeg","fotoFehler":""}"#;
+        for a in [ChipAntwort::Angenommen, ChipAntwort::Daten(daten.into()), ChipAntwort::Absage(ChipAbsage::neu(grund::CHIP, "chipErrAccess"))] {
+            let (id, b) = chip_nachricht_lesen(chip_nachricht("abc", &a).as_bytes()).unwrap();
+            assert_eq!(id, "abc");
+            match (&a, &b) {
+                (ChipAntwort::Daten(x), ChipAntwort::Daten(y)) => assert_eq!(serde_json::from_str::<serde_json::Value>(x).unwrap(), serde_json::from_str::<serde_json::Value>(y).unwrap()),
+                _ => assert_eq!(a, b),
+            }
+        }
+        // kaputtes Chip-JSON wird zur Absage, nicht zum Absturz
+        let (_, b) = chip_nachricht_lesen(chip_nachricht("x", &ChipAntwort::Daten("kaputt".into())).as_bytes()).unwrap();
+        assert_eq!(b, ChipAntwort::Absage(ChipAbsage::neu(grund::CHIP, "chipErrData")));
+        // unbekannte Art, neuere Version, fehlende Kennung
+        assert!(chip_nachricht_lesen(br#"{"typ":"chip-neu","v":1,"id":"x"}"#).is_err());
+        assert!(chip_nachricht_lesen(br#"{"typ":"chip-angenommen","v":9,"id":"x"}"#).is_err());
+        assert!(chip_nachricht_lesen(br#"{"typ":"chip-angenommen","v":1}"#).is_err());
+    }
+
+    /// Ganzer Weg: Anfrage, Annahme am Handy, Daten zurück.
+    #[test]
+    fn anfrage_ueber_netz() {
+        let p = paar(true);
+        let a = muster_anfrage();
+        p.pc.chip_anfragen(&p.sid, a.clone());
+        let (von, erhalten) = warte(&p.ev_handy, 10, |e| if let Event::ChipGefragt { von, anfrage, .. } = e { Some((von, anfrage)) } else { None }).expect("Handy bekam keine Anfrage");
+        assert_eq!((von.as_str(), &erhalten), ("Laptop", &a));
+        assert_eq!(p.handy.chip_offen().as_deref(), Some(a.id.as_str()));
+        assert!(p.handy.chip_antworten(&a.id, ChipAntwort::Angenommen));
+        assert!(warte(&p.ev_pc, 10, |e| matches!(e, Event::ChipAngenommen { .. }).then_some(())).is_some(), "keine Annahme am PC");
+        let daten = r#"{"mrz":["P<D<<MUSTERMANN<<ERIKA<<<<<<<<<<<<<<<<<<<<<<","C01X00T478D<<6408125F2702283<<<<<<<<<<<<<<<4"],"foto":"","art":"","fotoFehler":""}"#;
+        assert!(p.handy.chip_antworten(&a.id, ChipAntwort::Daten(daten.into())));
+        let r = ergebnis(&p.ev_pc, 10).expect("kein Ergebnis").expect("Absage statt Daten");
+        assert_eq!(serde_json::from_str::<serde_json::Value>(&r).unwrap(), serde_json::from_str::<serde_json::Value>(daten).unwrap());
+        // danach ist nichts mehr offen; eine zweite Antwort geht ins Leere
+        std::thread::sleep(Duration::from_millis(300));
+        assert!(p.handy.chip_offen().is_none());
+        assert!(!p.handy.chip_antworten(&a.id, ChipAntwort::Angenommen));
+    }
+
+    #[test]
+    fn ablehnen_am_handy() {
+        let p = paar(true);
+        let a = muster_anfrage();
+        p.pc.chip_anfragen(&p.sid, a.clone());
+        warte(&p.ev_handy, 10, |e| matches!(e, Event::ChipGefragt { .. }).then_some(())).expect("keine Anfrage");
+        p.handy.chip_antworten(&a.id, ChipAntwort::Absage(ChipAbsage::neu(grund::ABGELEHNT, "")));
+        assert_eq!(ergebnis(&p.ev_pc, 10).unwrap().unwrap_err().grund, grund::ABGELEHNT);
+    }
+
+    /// Zeitlimit (hier 1 s): das Handy sagt selbst ab und meldet das Ende.
+    #[test]
+    fn zeitlimit() {
+        let p = paar(true);
+        let mut a = muster_anfrage();
+        a.frist = 1;
+        let t0 = Instant::now();
+        p.pc.chip_anfragen(&p.sid, a);
+        assert_eq!(ergebnis(&p.ev_pc, 10).unwrap().unwrap_err().grund, grund::ZEITLIMIT);
+        assert!(t0.elapsed() < Duration::from_secs(5), "{:?}", t0.elapsed());
+        assert_eq!(warte(&p.ev_handy, 5, |e| if let Event::ChipEnde { grund, .. } = e { Some(grund) } else { None }).as_deref(), Some(grund::ZEITLIMIT));
+    }
+
+    /// Abbrechen am PC: Verbindung zu, das Handy merkt es.
+    #[test]
+    fn abbruch_am_pc() {
+        let p = paar(true);
+        let a = muster_anfrage();
+        p.pc.chip_anfragen(&p.sid, a.clone());
+        warte(&p.ev_handy, 10, |e| matches!(e, Event::ChipGefragt { .. }).then_some(())).expect("keine Anfrage");
+        p.pc.chip_abbrechen(&a.id);
+        assert_eq!(warte(&p.ev_handy, 5, |e| if let Event::ChipEnde { grund, .. } = e { Some(grund) } else { None }).as_deref(), Some(grund::ABBRUCH));
+        assert_eq!(ergebnis(&p.ev_pc, 10).unwrap().unwrap_err().grund, grund::ABBRUCH);
+    }
+
+    /// Nicht gekoppeltes Gerät: das Handy bricht nach dem Gruß ab und zeigt nichts an.
+    #[test]
+    fn ungekoppelt_abgelehnt() {
+        let p = paar(false);
+        p.pc.chip_anfragen(&p.sid, muster_anfrage());
+        let r = ergebnis(&p.ev_pc, 10).expect("kein Ergebnis");
+        assert!(r.is_err(), "{r:?}");
+        assert!(warte(&p.ev_handy, 1, |e| matches!(e, Event::ChipGefragt { .. }).then_some(())).is_none(), "Anfrage eines fremden Geräts angenommen");
+        assert!(p.handy.chip_offen().is_none());
+    }
+
+    /// Gesperrtes Handy, Handy ohne Chipleser, andere Gruppe, kein Handy gekoppelt, Handy nicht erreichbar.
+    #[test]
+    fn absagen_vor_der_verbindung() {
+        let p = paar(true);
+        p.handy.clear();
+        p.pc.chip_anfragen(&p.sid, muster_anfrage());
+        assert_eq!(ergebnis(&p.ev_pc, 10).unwrap().unwrap_err().grund, grund::GESPERRT);
+
+        let p = paar(true);
+        p.handy.set_chip_reader(false);
+        p.pc.chip_anfragen(&p.sid, muster_anfrage());
+        assert_eq!(ergebnis(&p.ev_pc, 10).unwrap().unwrap_err().grund, grund::KEIN_LESER);
+
+        let p = paar(true);
+        p.handy.remove_vault(&p.sid);
+        p.pc.chip_anfragen(&p.sid, muster_anfrage());
+        assert_eq!(ergebnis(&p.ev_pc, 10).unwrap().unwrap_err().grund, grund::TRESOR_ZU);
+
+        // ein altes Cardfold kennt „C“ nicht: Verbindung zu, kein Absturz
+        let p = paar(true);
+        let alt = TcpListener::bind((LO, 0)).unwrap();
+        p.pc.remember_peer(&p.handy_id, alt.local_addr().unwrap());
+        std::thread::spawn(move || { if let Ok((mut s, _)) = alt.accept() { let mut b = [0u8; 1]; let _ = s.read_exact(&mut b); } });
+        p.pc.chip_anfragen(&p.sid, muster_anfrage());
+        assert_eq!(ergebnis(&p.ev_pc, 10).unwrap().unwrap_err().grund, grund::VERALTET);
+
+        // Gruppe ohne Handy
+        let g = Group::generate();
+        let me = Identity::generate("Laptop", "a");
+        let (tx, rx) = mpsc::channel();
+        let e = Engine::start(LO, 0, 0, move |e| { let _ = tx.send(e); }).unwrap();
+        e.set_vault(snapshot(&g, &me, &[me.as_member()]));
+        e.chip_anfragen(&g.sync_id, muster_anfrage());
+        assert_eq!(ergebnis(&rx, 5).unwrap().unwrap_err().grund, grund::KEIN_HANDY);
+    }
+
+    /// Zweite Anfrage, während eine offen ist: „besetzt“.
+    #[test]
+    fn nur_eine_anfrage_zugleich() {
+        let p = paar(true);
+        let a = muster_anfrage();
+        p.pc.chip_anfragen(&p.sid, a.clone());
+        warte(&p.ev_handy, 10, |e| matches!(e, Event::ChipGefragt { .. }).then_some(())).expect("keine Anfrage");
+        p.pc.chip_anfragen(&p.sid, muster_anfrage());
+        assert_eq!(ergebnis(&p.ev_pc, 10).unwrap().unwrap_err().grund, grund::BESETZT);
+        p.handy.chip_antworten(&a.id, ChipAntwort::Absage(ChipAbsage::neu(grund::ABGELEHNT, "")));
+        assert_eq!(ergebnis(&p.ev_pc, 10).unwrap().unwrap_err().grund, grund::ABGELEHNT);
+    }
 }

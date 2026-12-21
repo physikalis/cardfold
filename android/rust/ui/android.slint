@@ -437,6 +437,13 @@ export component AppWindow inherits Window {
     callback pick-chosen(int);
 
     // Rückfrage
+    // Chip-Anfrage eines gekoppelten PCs (Texte aus Rust, übersetzt)
+    in-out property <bool> chipreq-open;
+    in property <string> chipreq-title;
+    in property <string> chipreq-text;
+    in property <string> chipreq-tx-accept;
+    in property <string> chipreq-tx-decline;
+    callback chipreq-result(bool);
     in-out property <bool> confirm-open;
     in property <string> confirm-title;
     in property <string> confirm-text;
@@ -542,6 +549,7 @@ export component AppWindow inherits Window {
     // Nach Bildschirmwechsel und geschlossenen Dialogen den Fokus zurückholen, damit „Zurück“ ankommt.
     changed screen => { keys.focus(); root.bio-arm(screen == "unlock"); }
     changed confirm-open => { if !confirm-open { keys.focus(); } }
+    changed chipreq-open => { if !chipreq-open { keys.focus(); } }
     changed pick-open => { if !pick-open { keys.focus(); } }
     changed zoom-open => { if !zoom-open { keys.focus(); } }
     changed qr-open => { if !qr-open { keys.focus(); } }
@@ -1663,6 +1671,25 @@ export component AppWindow inherits Window {
             HorizontalLayout { spacing: 8px; alignment: end;
                 Btn { text: "Abbrechen"; kind: "text"; height: 44px; clicked => { root.pair-cancel(); } }
                 if root.pair-mode == "join": Btn { text: root.pair-busy ? "Kopple …" : "Koppeln"; icon: Ic.check; height: 44px; enabled: !root.pair-busy; clicked => { root.pair-start(root.pair-code-input, root.pair-addr-input, root.pair-found-index); } }
+            }
+        }
+    }
+
+    // Nur über die Knöpfe bzw. Zurück (= Ablehnen) schließen, nicht durch Tippen daneben.
+    if chipreq-open: DialogFrame {
+        title: root.chipreq-title;
+        FocusScope {
+            init => { self.focus(); }
+            key-pressed(e) => { if e.text == Key.Back || e.text == Key.Escape { root.chipreq-result(false); return accept; } reject }
+            VerticalLayout { spacing: 16px;
+                HorizontalLayout { spacing: 12px;
+                    Icon { icon: Ic.smartphone; font-size: 26px; color: Th.primary; }
+                    Text { text: root.chipreq-text; wrap: word-wrap; color: Th.on-surface-variant; horizontal-stretch: 1; }
+                }
+                HorizontalLayout { spacing: 8px; alignment: end;
+                    Btn { text: root.chipreq-tx-decline; kind: "text"; clicked => { root.chipreq-result(false); } }
+                    Btn { text: root.chipreq-tx-accept; icon: Ic.check; clicked => { root.chipreq-result(true); } }
+                }
             }
         }
     }
