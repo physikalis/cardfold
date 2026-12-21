@@ -7,7 +7,7 @@
   "kachel": "umschlag",
   "aktiv": true,
   "format": {"b": 125, "h": 88},
-  "farben": {"hintergrund": ["#e3eaf5", "#eef2f6", "#f2e6e6"], "winkel": 135, "schrift": "#1a2846", "umschlag": "#1b2a4e", "umschlag_schrift": "#e2c77a"},
+  "farben": {"hintergrund": ["#e3eaf5", "#eef2f6", "#f2e6e6"], "winkel": 135, "schrift": "#1a2846", "umschlag": "#22318c", "umschlag_schrift": "#141c52"},
   "staat": "ÍSLAND · ICELAND",
   "titel": "VEGABRÉF · PASSPORT",
   "vorderseite": {

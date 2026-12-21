@@ -216,6 +216,50 @@ pub fn datum_lesbar(jjmmtt: &str, ablauf: bool, aktuelles_jahr: u32) -> Option<S
     Some(format!("{}.{}.{jahr}", &jjmmtt[4..6], &jjmmtt[2..4]))
 }
 
+/// Editorfelder aus den MRZ-Feldern: (Schlüssel, Wert). Datum als TT.MM.JJJJ, Geschlecht W/M/X; „<“ (keine Angabe,
+/// z. B. beim deutschen Personalausweis) bleibt leer und überschreibt nichts. Gemeinsam für Handy und PC
+/// (Übernahme aus MRZ und Chip).
+#[allow(dead_code)]
+pub fn mrz_werte(f: &MrzFelder, format: MrzFormat, jahr: u32) -> Vec<(&'static str, String)> {
+    let staat = |c: &str| c.trim_matches('<').trim().to_string();
+    let mut v: Vec<(&'static str, String)> = vec![
+        ("Document Number", f.nummer.trim().to_string()),
+        ("Surname", f.name.trim().to_string()),
+        ("Given Names", f.vornamen.trim().to_string()),
+        ("Issuing State", staat(&f.ausstellerstaat)),
+        ("Nationality", staat(&f.staatsangehoerigkeit)),
+        ("MRZ Type", f.dokumenttyp.trim().to_string()),
+    ];
+    if let Some(d) = datum_lesbar(&f.geburtsdatum, false, jahr) { v.push(("Date of Birth", d)); }
+    v.push(("Sex", geschlecht(&f.geschlecht).to_string()));
+    if let Some(d) = datum_lesbar(&f.ablaufdatum, true, jahr) { v.push(("Expiry Date", d)); }
+    if format == MrzFormat::Td3 { v.push(("Personal Number", f.optionale_daten.trim().to_string())); }
+    v.retain(|(_, w)| !w.is_empty());
+    v
+}
+
+/// Geschlecht der MRZ als Feldwert: F → W, M → M, X → X (divers bzw. unbestimmt), „<“ → leer (keine Angabe).
+#[allow(dead_code)]
+pub fn geschlecht(mrz: &str) -> &'static str {
+    match mrz { "F" => "W", "M" => "M", "X" => "X", _ => "" }
+}
+
+/// Format aus Zeilenzahl, Länge und erstem Zeichen; `None`, wenn die Prüfziffern nicht stimmen.
+#[allow(dead_code)]
+pub fn format_von(zeilen: &[String]) -> Option<MrzFormat> {
+    let n = zeilen.first()?.len();
+    if zeilen.iter().any(|z| z.len() != n) { return None; }
+    let visum = zeilen[0].starts_with('V');
+    let f = match (zeilen.len(), n) {
+        (3, 30) => MrzFormat::Td1,
+        (2, 44) => if visum { MrzFormat::MrvA } else { MrzFormat::Td3 },
+        (2, 36) => if visum { MrzFormat::MrvB } else { MrzFormat::Td2 },
+        _ => return None,
+    };
+    let refs: Vec<&str> = zeilen.iter().map(String::as_str).collect();
+    pruefe(f, &refs).then_some(f)
+}
+
 // Zeichenklassen je Position: A Buchstabe/<, Z Ziffer, D Datum (Ziffer/<), X alles, C Prüfziffer oder <, S Geschlecht.
 fn maske(format: MrzFormat) -> Vec<&'static [u8]> {
     match format {

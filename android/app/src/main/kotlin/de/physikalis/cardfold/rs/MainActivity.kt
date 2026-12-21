@@ -26,6 +26,9 @@ class MainActivity : NativeActivity() {
         private const val SCAN = 7
         private const val BILD = 9
         private const val KAMERA = 11
+        private const val ORT = 13
+        private const val SPRACHE = 15
+        private const val VORLAGE = 17
     }
 
     external fun nativeBioResult(ok: Boolean, msg: String, pw: String?)
@@ -37,6 +40,15 @@ class MainActivity : NativeActivity() {
     external fun nativeCameraResult(mode: String, text: String?, error: String?)
     /** Gewähltes Bild (QR-Code aus Bildschirmfoto, MRZ aus Foto der Datenseite); null = abgebrochen. */
     external fun nativeImagePicked(bytes: ByteArray?, name: String)
+    /** Ergebnis der Dateiauswahl für Tresore: Modus „oeffnen“, „ort“ oder „kopie“; uri null = abgebrochen. */
+    external fun nativeOrtGewaehlt(mode: String, uri: String?, label: String)
+    private var ortModus = ""
+    /** Inhalt der gewählten Sprachdatei (höchstens 2 MB); null = abgebrochen oder nicht lesbar. */
+    external fun nativeLanguageFile(bytes: ByteArray?)
+    /** Vorlage zum Übersetzen gespeichert: ok, Anzeigename des Ziels (leer und false = abgebrochen). */
+    external fun nativeTemplateSaved(ok: Boolean, label: String)
+    // Text der Vorlage bis zum Ergebnis von „Speichern unter“.
+    private var vorlageText: String? = null
 
     private var mcLock: WifiManager.MulticastLock? = null
 
@@ -186,10 +198,25 @@ class MainActivity : NativeActivity() {
         startActivityForResult(i, KAMERA)
     }
 
+    /** Laufende Chip-Lesung beenden (der gekoppelte PC hat seine Anfrage abgebrochen oder die Frist ist um).
+     *  Das Ergebnis kommt dann wie bei „Zurück“ leer über nativeCameraResult. */
+    fun scanStop() = runOnUiThread { if (scanning && scanMode == "chip") finishActivity(KAMERA) }
+
     /** NFC: 0 = kein NFC, 1 = vorhanden, aber aus, 2 = an. */
     fun nfcState(): Int {
         val a = android.nfc.NfcAdapter.getDefaultAdapter(this) ?: return 0
         return if (a.isEnabled) 2 else 1
+    }
+
+    /** NFC-Einstellung öffnen („Chip lesen“ bei ausgeschaltetem NFC). Bei der Rückkehr meldet sich die App mit Modus „nfc“. */
+    fun openNfcSettings() = runOnUiThread {
+        scanning = true  // nicht sperren, während die Einstellung offen ist
+        scanMode = "nfc"
+        val ziele = listOf(android.provider.Settings.ACTION_NFC_SETTINGS, android.provider.Settings.ACTION_WIRELESS_SETTINGS)
+        val ok = ziele.any { a ->
+            try { @Suppress("DEPRECATION") startActivityForResult(Intent(a), KAMERA); true } catch (_: Exception) { false }
+        }
+        if (!ok) scanning = false
     }
 
     /** Bild aus der Android-Auswahl holen (keine Kamera, keine Berechtigung nötig). */
@@ -198,9 +225,47 @@ class MainActivity : NativeActivity() {
         val i = Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE)
         try {
             @Suppress("DEPRECATION")
-            startActivityForResult(Intent.createChooser(i, "Bild wählen"), BILD)
+            startActivityForResult(Intent.createChooser(i, T.t(this, "chooseImage")), BILD)
         } catch (_: Exception) { scanning = false; nativeImagePicked(null, "") }
     }
+
+    /** Speicherort eines Tresors: Datei öffnen („oeffnen“), neuen Ort anlegen („ort“) oder Kopie speichern („kopie“). */
+    fun ortWaehlen(mode: String, name: String) = runOnUiThread {
+        scanning = true  // nicht sperren, während die Auswahl offen ist
+        ortModus = mode
+        val i = if (mode == "oeffnen") Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+        else Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, name)
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(i, ORT)
+        } catch (_: Exception) { scanning = false; nativeOrtGewaehlt(mode, null, "") }
+    }
+
+    /** Sprachdatei (ARB) aus der Android-Auswahl; ARB hat keinen festen MIME-Typ, daher alle Dateien. */
+    fun pickLanguageFile() = runOnUiThread {
+        scanning = true  // nicht sperren, während die Auswahl offen ist
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(i, SPRACHE)
+        } catch (_: Exception) { scanning = false; nativeLanguageFile(null) }
+    }
+
+    /** Vorlage zum Übersetzen über „Speichern unter“ ablegen; [name] = vorgeschlagener Dateiname. */
+    fun saveTemplate(name: String, text: String) = runOnUiThread {
+        scanning = true  // nicht sperren, während die Auswahl offen ist
+        vorlageText = text
+        val i = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, name)
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(i, VORLAGE)
+        } catch (_: Exception) { scanning = false; vorlageText = null; nativeTemplateSaved(false, "") }
+    }
+
+    fun ortLesen(uri: String): ByteArray? = Ort.read(this, uri)
+    fun ortSchreiben(uri: String, b: ByteArray): Boolean = Ort.write(this, uri, b)
+    fun ortFreigeben(uri: String) = Ort.release(this, uri)
 
     @Deprecated("Activity-Ergebnis der Scan-Ansicht bzw. der Bildauswahl")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -211,6 +276,36 @@ class MainActivity : NativeActivity() {
         if (requestCode == KAMERA) {
             scanning = false
             nativeCameraResult(scanMode, data?.getStringExtra("text"), data?.getStringExtra("error"))
+        }
+        if (requestCode == ORT) {
+            scanning = false
+            val uri = data?.data
+            if (resultCode != RESULT_OK || uri == null) { nativeOrtGewaehlt(ortModus, null, ""); return }
+            // Für „oeffnen“ und „ort“ dauerhaft merken (auch nach Neustart); eine Kopie braucht das nicht.
+            if (ortModus != "kopie") Ort.take(this, uri)
+            nativeOrtGewaehlt(ortModus, uri.toString(), Ort.label(this, uri))
+        }
+        if (requestCode == SPRACHE) {
+            scanning = false
+            val uri = data?.data
+            if (resultCode != RESULT_OK || uri == null) { nativeLanguageFile(null); return }
+            // Höchstens 2 MB; größere Dateien gelten als nicht lesbar.
+            val bytes = try { contentResolver.openInputStream(uri)?.use { s -> s.readBytes().takeIf { it.size <= 2 * 1024 * 1024 } } } catch (_: Exception) { null }
+            nativeLanguageFile(bytes)
+        }
+        if (requestCode == VORLAGE) {
+            scanning = false
+            val text = vorlageText
+            vorlageText = null
+            val uri = data?.data
+            if (resultCode != RESULT_OK || uri == null || text == null) { nativeTemplateSaved(false, ""); return }
+            val label = Ort.label(this, uri)
+            val b = text.toByteArray(Charsets.UTF_8)
+            // „wt“ kürzt eine vorhandene Datei; manche Anbieter kennen nur „w“.
+            val ok = arrayOf("wt", "w").any { mode ->
+                try { contentResolver.openOutputStream(uri, mode)?.use { it.write(b); it.flush() } != null } catch (_: Exception) { false }
+            }
+            nativeTemplateSaved(ok, label)
         }
         if (requestCode == BILD) {
             scanning = false

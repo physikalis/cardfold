@@ -7,6 +7,9 @@ object Native {
     /** QR-Code aus einem Graustufenbild (Y-Ebene) lesen; null, wenn keiner erkannt wurde. */
     @JvmStatic external fun decodeQr(y: ByteArray, width: Int, height: Int, stride: Int): String?
 
+    /** QR- oder Strichcode (EAN-13, EAN-8, UPC-A, Code 128, Code 39) aus einem Graustufenbild: „Art\nInhalt“ oder null. */
+    @JvmStatic external fun decodeCode(y: ByteArray, width: Int, height: Int, stride: Int): String?
+
     /** MRZ-Kamerafolge neu beginnen. */
     @JvmStatic external fun resetMrz()
 
@@ -27,4 +30,7 @@ object Native {
 
     /** [json]: {"action":"new"|"update","uuid","title","user","pass","url"} → {"ok":true,"title"} | {"error": …}. */
     @JvmStatic external fun saveCommit(dir: String, pw: String, json: String): String
+
+    /** Übersetzter Text zu [key] in der Sprache der App; [args] = JSON-Objekt mit Platzhalterwerten oder "". Siehe [T]. */
+    @JvmStatic external fun tr(dir: String, key: String, args: String): String
 }

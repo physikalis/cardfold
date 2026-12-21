@@ -58,14 +58,15 @@ impl App {
     pub(crate) fn qr_of(&self, e: &Entry, t: &CardType) -> Option<(String, String)> {
         let g = |k: &str| e.get(k).unwrap_or("").trim().to_string();
         match t.id.as_str() {
-            "wifi" if !g("SSID").is_empty() => Some((self.t("qrWifi"), doks::wifi_qr(&g("SSID"), &g("Password"), &g("WiFi Security"), g("Hidden Network") == "true"))),
+            // Firmennetze: kein QR-Code (WIFI:T:WPA2-EAP ist nicht genormt, iPhones lesen ihn nicht)
+            "wifi" if !g("SSID").is_empty() && !doks::wifi_enterprise(&g("WiFi Security")) => Some((self.t("qrWifi"), doks::wifi_qr(&g("SSID"), &g("Password"), &g("WiFi Security"), g("Hidden Network") == "true"))),
             "payment_service" if !g("Receive QR").is_empty() => Some((self.t("qrReceive"), g("Receive QR"))),
             "bank_account" => {
                 let name = [g("Account Holder"), e.title.clone()].into_iter().find(|s| !s.trim().is_empty()).unwrap_or_default();
                 girocode(&name, &g("IBAN"), &g("BIC")).map(|c| (self.t("qrGiro"), c))
             }
             "contact" if !g("Full Name").is_empty() || !e.title.trim().is_empty() => Some((self.t("qrContact"), vcard(e))),
-            "general_card" | "membership" if !g("Barcode Value").is_empty() && matches!(g("Barcode Format").as_str(), "" | "qr") => Some((self.t("qrCode"), g("Barcode Value"))),
+            "general_card" | "membership" | "customer_card" | "frequent_flyer" if !g("Barcode Value").is_empty() && matches!(g("Barcode Format").as_str(), "" | "qr") => Some((self.t("qrCode"), g("Barcode Value"))),
             _ => None,
         }
     }
@@ -131,8 +132,66 @@ impl App {
         d.finish()
     }
 
-    /// QR-Code im Dialog groß zeigen (zum Scannen mit einem anderen Gerät).
+    /// Kunden- bzw. Mitgliedskarte mit zeigbarem Code: (Art, Inhalt).
+    pub(crate) fn code_zeigbar(&self, e: &Entry, t: &CardType) -> Option<(String, String)> {
+        if !codekarte::ist_codekarte(&t.id) { return None; }
+        let f = e.get("Barcode Format").map(str::trim).filter(|f| !f.is_empty()).unwrap_or("qr").to_string();
+        let v = e.get("Barcode Value")?.trim().to_string();
+        codekarte::abspielbar(&f, &v).then_some((f, v))
+    }
+
+    /// „Code abspielen“: großes Overlay mit weißem Grund, Code so groß wie das Fenster erlaubt (Module auf
+    /// ganze Bildpunkte, 1 : 1 gezeigt), darunter Inhaber und Nummer. false = kein Code zum Zeigen.
+    pub(crate) fn code_abspielen(&mut self) -> bool {
+        let Some((vi, e)) = self.selected_entry() else { return false };
+        let t = self.vaults[vi].type_of(&e.type_id);
+        let Some((f, v)) = self.code_zeigbar(&e, &t) else { return false };
+        let w = self.w();
+        let s = self.scale().max(0.5) as f64;
+        let size = w.window().size();
+        // Platz für Überschrift, Name, Nummer und Hinweise (wie im Slint-Overlay)
+        let aw = (size.width as f64 - 80.0 * s).max(240.0) as u32;
+        let ah = (size.height as f64 - 330.0 * s).max(160.0) as u32;
+        let Some((svg, hoch)) = codekarte::abspiel_svg(&f, &v, aw, ah) else { return false };
+        let breite = if f == "qr" { hoch } else { aw };
+        let Some(img) = card::rasterize(&svg, breite, hoch).map(slint::Image::from_rgba8_premultiplied) else { return false };
+        let g = |k: &str| e.get(k).unwrap_or("").trim().to_string();
+        let titel = [g("Issuer"), e.title.trim().to_string()].into_iter().find(|x| !x.is_empty()).unwrap_or_else(|| self.type_name(&t));
+        let sub = [g("Product"), if e.title.trim() != titel { e.title.trim().to_string() } else { String::new() }].into_iter().find(|x| !x.is_empty()).unwrap_or_default();
+        w.set_code_title(ss(titel));
+        w.set_code_sub(ss(sub));
+        w.set_code_name(ss(g("Cardholder")));
+        w.set_code_number(ss(g(codekarte::nummer_feld(&t.id))));
+        w.set_code_image(img);
+        w.set_code_w(breite as f32 / s as f32);
+        w.set_code_h(hoch as f32 / s as f32);
+        w.set_code_open(true);
+        true
+    }
+
+    /// Im Bearbeiten einer Kunden- bzw. Mitgliedskarte: QR- oder Strichcode aus einer Bilddatei lesen
+    /// (Foto der Karte, Bildschirmfoto der Kundenkarten-App). Übernimmt Inhalt und Art, ggf. die Nummer.
+    pub(crate) fn ed_code_bild(&mut self) {
+        let Some(p) = rfd::FileDialog::new().set_title(self.t("codeFromImage")).add_filter(self.t("wlImages"), &["png", "jpg", "jpeg"]).pick_file() else { return };
+        let gelesen = std::fs::read(&p).map_err(|_| ()).and_then(|b| code_lesen::lesen_bild(&b));
+        let c = match gelesen {
+            Ok(Some(c)) => c,
+            Ok(None) => { self.snack(self.t("codeNone"), None); return; }
+            Err(()) => { self.snack(self.t("imageUnreadable"), None); return; }
+        };
+        let Some(ed) = self.ed.as_mut() else { return };
+        let neu = code_lesen::uebernehmen(&mut ed.work, &c);
+        ed.from_qr.extend(neu);
+        ed.dirty = true;
+        self.ed_rebuild(true);
+        self.ed_preview();
+        self.snack(self.tf("codeRead", &[("format", strichcode::format_name(c.format))]), None);
+    }
+
+    /// QR-Code im Dialog groß zeigen (zum Scannen mit einem anderen Gerät); Kunden- und Mitgliedskarten
+    /// zeigen ihren Code im Vollbild („Code abspielen“).
     pub(crate) fn qr_big(&mut self) {
+        if self.code_abspielen() { return; }
         let Some((vi, e)) = self.selected_entry() else { return };
         let t = self.vaults[vi].type_of(&e.type_id);
         let Some((title, data)) = self.qr_of(&e, &t) else { return };

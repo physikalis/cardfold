@@ -7,7 +7,7 @@
   "kachel": "umschlag",
   "aktiv": true,
   "format": {"b": 125, "h": 88},
-  "farben": {"hintergrund": ["#f2e6e6", "#e9edf3", "#eee9f0"], "winkel": 135, "schrift": "#3a1e22", "umschlag": "#8c1d25", "umschlag_schrift": "#ffffff"},
+  "farben": {"hintergrund": ["#f2e6e6", "#e9edf3", "#eee9f0"], "winkel": 135, "schrift": "#3a1e22", "umschlag": "#c9604f", "umschlag_schrift": "#ffffff"},
   "staat": "NORGE · NORWAY",
   "titel": "PASSPORT · PASSEPORT",
   "vorderseite": {

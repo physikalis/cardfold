@@ -1,4 +1,5 @@
 //! Probe Schlüsseldatei: anlegen, setzen, mit/ohne öffnen; Datei für keepassxc-cli ablegen.
+#[path = "../i18n.rs"] #[allow(dead_code)] mod i18n;
 #[path = "../design.rs"] #[allow(dead_code)] mod design;
 #[path = "../templates.rs"] #[allow(dead_code)] mod templates;
 #[path = "../types.rs"] #[allow(dead_code)] mod types;

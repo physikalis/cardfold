@@ -771,6 +771,166 @@
   ]
  },
  {
+  "id": "customer_card",
+  "nameKey": "type_customerCard",
+  "icon": "loyalty_outlined",
+  "builtIn": true,
+  "isPaymentCard": false,
+  "showAsCard": true,
+  "fields": [
+   {
+    "key": "Issuer",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_provider",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Product",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_cardTitle",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Cardholder",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_cardholder",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Customer Number",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_customerNumber",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Expiry",
+    "kind": "expiry",
+    "group": "card",
+    "labelKey": "field_expiry",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Barcode Value",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_codeValue",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Barcode Format",
+    "kind": "select",
+    "group": "card",
+    "labelKey": "field_codeFormat",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "qr",
+     "ean13",
+     "ean8",
+     "upca",
+     "code128",
+     "code39",
+     "none"
+    ]
+   },
+   {
+    "key": "Code Design",
+    "kind": "select",
+    "group": "card",
+    "labelKey": "field_codeDesign",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "customer",
+     "member",
+     "app",
+     "barcode"
+    ],
+    "defaultValue": "customer"
+   },
+   {
+    "key": "Brand Color",
+    "kind": "select_free",
+    "group": "card",
+    "labelKey": "field_brandColor",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "green",
+     "teal",
+     "blue",
+     "navy",
+     "purple",
+     "red",
+     "orange",
+     "yellow",
+     "brown",
+     "grey",
+     "black",
+     "white"
+    ]
+   },
+   {
+    "key": "PIN",
+    "kind": "secret",
+    "group": "secrets",
+    "labelKey": "field_pin",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "URL",
+    "kind": "url",
+    "group": "online",
+    "labelKey": "field_url",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "UserName",
+    "kind": "text",
+    "group": "online",
+    "labelKey": "field_userName",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Password",
+    "kind": "password",
+    "group": "online",
+    "labelKey": "field_password",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Service Phone",
+    "kind": "phone",
+    "group": "emergency",
+    "labelKey": "field_servicePhone",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Notes",
+    "kind": "multiline",
+    "group": "other",
+    "labelKey": "field_notes",
+    "protected": false,
+    "showOnCard": false
+   }
+  ]
+ },
+ {
   "id": "membership",
   "nameKey": "type_membership",
   "icon": "card_membership",
@@ -782,7 +942,7 @@
     "key": "Issuer",
     "kind": "text",
     "group": "card",
-    "labelKey": "field_issuer",
+    "labelKey": "field_provider",
     "protected": false,
     "showOnCard": false
    },
@@ -790,7 +950,7 @@
     "key": "Product",
     "kind": "text",
     "group": "card",
-    "labelKey": "field_product",
+    "labelKey": "field_cardTitle",
     "protected": false,
     "showOnCard": false
    },
@@ -819,6 +979,14 @@
     "showOnCard": false
    },
    {
+    "key": "Department",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_department",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
     "key": "Member Since",
     "kind": "date",
     "group": "card",
@@ -833,6 +1001,223 @@
     "labelKey": "field_expiry",
     "protected": false,
     "showOnCard": true
+   },
+   {
+    "key": "Barcode Value",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_codeValue",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Barcode Format",
+    "kind": "select",
+    "group": "card",
+    "labelKey": "field_codeFormat",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "qr",
+     "ean13",
+     "ean8",
+     "upca",
+     "code128",
+     "code39",
+     "none"
+    ]
+   },
+   {
+    "key": "Code Design",
+    "kind": "select",
+    "group": "card",
+    "labelKey": "field_codeDesign",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "customer",
+     "member",
+     "app",
+     "barcode"
+    ],
+    "defaultValue": "member"
+   },
+   {
+    "key": "Brand Color",
+    "kind": "select_free",
+    "group": "card",
+    "labelKey": "field_brandColor",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "green",
+     "teal",
+     "blue",
+     "navy",
+     "purple",
+     "red",
+     "orange",
+     "yellow",
+     "brown",
+     "grey",
+     "black",
+     "white"
+    ]
+   },
+   {
+    "key": "PIN",
+    "kind": "secret",
+    "group": "secrets",
+    "labelKey": "field_pin",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "URL",
+    "kind": "url",
+    "group": "online",
+    "labelKey": "field_url",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "UserName",
+    "kind": "text",
+    "group": "online",
+    "labelKey": "field_userName",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Password",
+    "kind": "password",
+    "group": "online",
+    "labelKey": "field_password",
+    "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Service Phone",
+    "kind": "phone",
+    "group": "emergency",
+    "labelKey": "field_servicePhone",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Notes",
+    "kind": "multiline",
+    "group": "other",
+    "labelKey": "field_notes",
+    "protected": false,
+    "showOnCard": false
+   }
+  ]
+ },
+ {
+  "id": "frequent_flyer",
+  "nameKey": "type_frequentFlyer",
+  "icon": "flight",
+  "builtIn": true,
+  "isPaymentCard": false,
+  "showAsCard": true,
+  "fields": [
+   {
+    "key": "Program",
+    "kind": "select",
+    "group": "card",
+    "labelKey": "field_program",
+    "protected": false,
+    "showOnCard": false,
+    "options": []
+   },
+   {
+    "key": "Member Number",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_memberNumber",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Cardholder",
+    "kind": "text",
+    "group": "card",
+    "labelKey": "field_cardholder",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Status Level",
+    "kind": "select_free",
+    "group": "card",
+    "labelKey": "field_statusLevel",
+    "protected": false,
+    "showOnCard": false,
+    "options": []
+   },
+   {
+    "key": "Valid Until",
+    "kind": "date",
+    "group": "card",
+    "labelKey": "field_statusValidUntil",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
+    "key": "Member Since",
+    "kind": "date",
+    "group": "card",
+    "labelKey": "field_memberSince",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Card Design",
+    "kind": "select",
+    "group": "card",
+    "labelKey": "field_cardDesign",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "status",
+     "brand",
+     "boarding",
+     "original"
+    ],
+    "defaultValue": "status"
+   },
+   {
+    "key": "Miles Balance",
+    "kind": "text",
+    "group": "miles",
+    "labelKey": "field_milesBalance",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Status Points",
+    "kind": "text",
+    "group": "miles",
+    "labelKey": "field_statusPoints",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Balance Date",
+    "kind": "date",
+    "group": "miles",
+    "labelKey": "field_balanceDate",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Miles Expiry",
+    "kind": "date",
+    "group": "miles",
+    "labelKey": "field_milesExpiry",
+    "protected": false,
+    "showOnCard": false
    },
    {
     "key": "Barcode Value",
@@ -889,6 +1274,27 @@
     "group": "online",
     "labelKey": "field_password",
     "protected": true,
+    "showOnCard": false
+   },
+   {
+    "key": "Seat Preference",
+    "kind": "select_free",
+    "group": "travel",
+    "labelKey": "field_seatPreference",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "window",
+     "aisle",
+     "front"
+    ]
+   },
+   {
+    "key": "Meal Preference",
+    "kind": "text",
+    "group": "travel",
+    "labelKey": "field_mealPreference",
+    "protected": false,
     "showOnCard": false
    },
    {
@@ -1431,6 +1837,14 @@
     "showOnCard": true
    },
    {
+    "key": "Identity",
+    "kind": "username",
+    "group": "login",
+    "labelKey": "field_wifiIdentity",
+    "protected": false,
+    "showOnCard": true
+   },
+   {
     "key": "Password",
     "kind": "password",
     "group": "login",
@@ -1450,9 +1864,47 @@
      "wpa2",
      "wpa",
      "wep",
-     "none"
+     "none",
+     "wpa2-enterprise",
+     "wpa3-enterprise"
     ],
     "defaultValue": "wpa2"
+   },
+   {
+    "key": "EAP Method",
+    "kind": "select",
+    "group": "login",
+    "labelKey": "field_eapMethod",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "peap",
+     "ttls",
+     "tls",
+     "pwd"
+    ]
+   },
+   {
+    "key": "Phase 2",
+    "kind": "select",
+    "group": "login",
+    "labelKey": "field_phase2",
+    "protected": false,
+    "showOnCard": false,
+    "options": [
+     "mschapv2",
+     "pap",
+     "gtc",
+     "none"
+    ]
+   },
+   {
+    "key": "Anonymous Identity",
+    "kind": "text",
+    "group": "login",
+    "labelKey": "field_anonymousIdentity",
+    "protected": false,
+    "showOnCard": false
    },
    {
     "key": "Hidden Network",

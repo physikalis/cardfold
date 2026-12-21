@@ -108,11 +108,9 @@ impl App {
             icon: ss(type_icon(&t.icon)), favorite: e.favorite, warn: ss(""), warn_error: false, selected: sel, logo: Image::default(),
             depth, folder: false, expanded: false, count: ss("") };
         if t.show_as_card {
-            if !crate::sonderkarte(&t.id) {
-                let d = self.design_for(&e, &t);
-                tile.portrait = d.orientation == Orientation::Portrait;
-                tile.portrait_back = d.side_orientation(true) == Orientation::Portrait;
-            }
+            let d = self.design_for(&e, &t);
+            tile.portrait = crate::hochkant_bild(&e, &t, &d, false);
+            tile.portrait_back = crate::hochkant_bild(&e, &t, &d, true);
             // Diskrete Liste: Miniatur des Designs ohne Kartendaten, oder kleines graues Logo.
             if self.st.list_icons && self.st.list_thumbs {
                 tile.img = self.card_image(vi, &e, false, false, if large { 74.0 } else { 46.0 });

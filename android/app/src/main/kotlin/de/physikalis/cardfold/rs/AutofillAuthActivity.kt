@@ -27,12 +27,12 @@ class AutofillAuthActivity : Activity() {
         super.onCreate(savedInstanceState)
         @Suppress("DEPRECATION")
         val ids = (intent.getParcelableArrayExtra("ids") ?: arrayOf()).map { it as AutofillId }
-        if (ids.isEmpty()) { cancel("Keine Felder"); return }
+        if (ids.isEmpty()) { cancel(T.t(this, "andKtNoFields")); return }
         val card = intent.getStringExtra("mode") == "card"
         val pkg = intent.getStringExtra("pkg") ?: ""
         val domain = intent.getStringExtra("domain") ?: ""
         val hasUser = intent.getBooleanExtra("hasUser", false)
-        Unlock.password(this, "Cardfold entsperren", { pw ->
+        Unlock.password(this, T.t(this, "biometricReason"), { pw ->
             Thread {
                 val t0 = SystemClock.elapsedRealtime()
                 val json = if (card) Native.findCards(filesDir.absolutePath, pw) else Native.findLogins(filesDir.absolutePath, pw, pkg, domain)
@@ -75,7 +75,7 @@ class AutofillAuthActivity : Activity() {
     }
 
     private fun deliver(json: String, ids: List<AutofillId>, hasUser: Boolean, ms: Long) {
-        if (json.trimStart().startsWith("{")) { cancel(JSONObject(json).optString("error", "Fehler")); return }
+        if (json.trimStart().startsWith("{")) { cancel(JSONObject(json).optString("error", T.t(this, "andKtErrorShort"))); return }
         val arr = JSONArray(json)
         val list = (0 until arr.length()).map { arr.getJSONObject(it) }
         val exact = list.filter { it.optBoolean("match") }
@@ -85,7 +85,7 @@ class AutofillAuthActivity : Activity() {
         list.forEach { r.addDataset(dataset(it, ids, hasUser)) }
         // Speichern bleibt angeboten: nach dem Anmelden fragt Cardfold, ob die Anmeldung in den Tresor soll.
         r.setSaveInfo(saveInfo(ids, hasUser))
-        if (list.isEmpty()) Toast.makeText(this, "Cardfold: Keine Anmeldung im Tresor – nach dem Anmelden kannst du sie speichern", Toast.LENGTH_LONG).show()
+        if (list.isEmpty()) Toast.makeText(this, "Cardfold: " + T.t(this, "andKtNoLogin"), Toast.LENGTH_LONG).show()
         // Zwei-Faktor-Code: nur bei genau einer passenden Anmeldung eindeutig – dann gleich in die Zwischenablage
         // (vertraulich, Löschzeit wie eingestellt), damit er auf der nächsten Seite eingefügt werden kann.
         val code = exact.singleOrNull()?.optString("totp").orEmpty()
@@ -145,7 +145,7 @@ class AutofillAuthActivity : Activity() {
 
     @Suppress("DEPRECATION")
     private fun deliverCards(json: String, ids: List<AutofillId>, ms: Long) {
-        if (json.trimStart().startsWith("{")) { cancel(JSONObject(json).optString("error", "Fehler")); return }
+        if (json.trimStart().startsWith("{")) { cancel(JSONObject(json).optString("error", T.t(this, "andKtErrorShort"))); return }
         val roles = intent.getStringArrayExtra("roles") ?: arrayOf()
         val types = intent.getIntArrayExtra("types") ?: IntArray(0)
         val maxLens = intent.getIntArrayExtra("maxLens") ?: IntArray(0)
@@ -154,12 +154,12 @@ class AutofillAuthActivity : Activity() {
         val arr = JSONArray(json)
         val list = (0 until arr.length()).map { arr.getJSONObject(it) }
         Log.i("cardfold", "Autofill (Karte): ${list.size} Karten, Rust $ms ms")
-        if (list.isEmpty()) { cancel("Keine Karte mit Nummer im Tresor"); return }
+        if (list.isEmpty()) { cancel(T.t(this, "andKtNoCard")); return }
         val r = FillResponse.Builder()
         var n = 0
         for (o in list) {
             val num = o.optString("number")
-            val b = Dataset.Builder(label(o.optString("title").ifEmpty { "Karte" } + " · •••• " + num.takeLast(4)))
+            val b = Dataset.Builder(label(o.optString("title").ifEmpty { T.t(this, "group_card") } + " · •••• " + num.takeLast(4)))
             var any = false
             for (i in ids.indices) {
                 val v = cardValue(o, roles.getOrElse(i) { "" }, types.getOrElse(i) { View.AUTOFILL_TYPE_TEXT },
@@ -169,7 +169,7 @@ class AutofillAuthActivity : Activity() {
             }
             if (any) { r.addDataset(b.build()); n++ }
         }
-        if (n == 0) { cancel("Keine passenden Kartendaten"); return }
+        if (n == 0) { cancel(T.t(this, "andKtNoCardData")); return }
         finishWith(r.build())
     }
 }

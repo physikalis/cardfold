@@ -187,7 +187,7 @@ fn parents(key: &str) -> impl Iterator<Item = &str> {
 pub fn register() -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let host = exe.with_file_name("cardfold-browser.exe");
-    if !host.is_file() { return Err(format!("{} fehlt", host.display())); }
+    if !host.is_file() { return Err(crate::i18n::tf("errFileMissing", &[("path", &host.display().to_string())])); }
     let dir = config_dir();
     std::fs::create_dir_all(backup_dir()).map_err(|e| e.to_string())?;
     let base = serde_json::json!({"name": browser::HOST_NAME, "description": "Cardfold (kompatibel mit KeePassXC-Browser)", "path": host.display().to_string(), "type": "stdio"});
@@ -205,14 +205,14 @@ pub fn register() -> Result<(), String> {
         // Nur sichern, solange noch keine eigene Sicherung da ist (zweimal Einschalten überschreibt sie nicht).
         if !bak.exists() && !absent.exists() {
             if reg::exists(key) {
-                if reg::query_default(key).as_deref() != Some(&manifest) && !reg::export(key, &bak) { return Err(format!("Sicherung von {key} fehlgeschlagen")); }
+                if reg::query_default(key).as_deref() != Some(&manifest) && !reg::export(key, &bak) { return Err(crate::i18n::tf("errRegBackup", &[("key", key)])); }
             } else {
                 // Merken, welche Elternschlüssel erst durch uns entstehen (z. B. ohne installiertes Chromium).
                 let new: Vec<&str> = parents(key).filter(|k| !reg::exists(k)).collect();
                 std::fs::write(&absent, new.join("\n")).map_err(|e| e.to_string())?;
             }
         }
-        if !reg::set_default(key, &manifest) { return Err(format!("{key} nicht schreibbar")); }
+        if !reg::set_default(key, &manifest) { return Err(crate::i18n::tf("errRegWrite", &[("key", key)])); }
     }
     Ok(())
 }
@@ -232,7 +232,7 @@ pub fn unregister() -> Result<(), String> {
             let _ = std::fs::remove_file(&absent);
         } else if bak.exists() {
             let _ = reg::delete(key);
-            if !reg::import(&bak) { return Err(format!("{key} nicht wiederhergestellt")); }
+            if !reg::import(&bak) { return Err(crate::i18n::tf("errRegRestore", &[("key", key)])); }
             let _ = std::fs::remove_file(&bak);
         } else {
             if ours { let _ = reg::delete(key); }
@@ -249,7 +249,7 @@ pub fn unregister() -> Result<(), String> {
 }
 
 #[cfg(not(windows))]
-pub fn register() -> Result<(), String> { Err("Linux folgt".into()) }
+pub fn register() -> Result<(), String> { Err(crate::i18n::t("errLinuxLater")) }
 #[cfg(not(windows))]
 pub fn unregister() -> Result<(), String> { Ok(()) }
 

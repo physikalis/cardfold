@@ -7,7 +7,7 @@
   "kachel": "umschlag",
   "aktiv": true,
   "format": {"b": 125, "h": 88},
-  "farben": {"hintergrund": ["#e5e9f5", "#f3e6e6", "#eef0f2"], "winkel": 135, "schrift": "#1d2646", "umschlag": "#1b2a4e", "umschlag_schrift": "#e2c77a"},
+  "farben": {"hintergrund": ["#e5e9f5", "#f3e6e6", "#eef0f2"], "winkel": 135, "schrift": "#1d2646", "umschlag": "#2b3133", "umschlag_schrift": "#e2c77a"},
   "staat": "REPÚBLICA DOMINICANA",
   "titel": "PASAPORTE · PASSPORT",
   "vorderseite": {

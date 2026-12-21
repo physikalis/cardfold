@@ -255,7 +255,8 @@ impl App {
     /// Knopf an einer Editorzeile.
     pub(crate) fn ed_waehlen(&mut self, i: usize) {
         let Some(f) = self.ed_field_def(i) else { return };
-        if f.key == "SSID" || f.key == "Receive QR" { self.ed_qr_bild(&f.key); return; }
+        if f.key == "Barcode Value" && crate::codekarte::ist_codekarte(&self.ed_type().id) { self.ed_code_bild(); return; }
+        if f.key == "SSID" || f.key == "Receive QR" || (f.key == "Barcode Value" && self.ed_type().id == "frequent_flyer") { self.ed_qr_bild(&f.key); return; }
         if f.key == crate::totp::KEY_OTP { self.ed_totp_qr(); return; }
         if f.key == "Provider" { self.pv_open(); return; }
         if f.key == "Issuer" {
@@ -283,9 +284,12 @@ impl App {
             }
         } else if f.kind == "select_free" && !f.options.is_empty() {
             // Auswahlliste mit Freitext: Einträge des Kartentyps, eigener Text bleibt möglich.
+            // Hausfarbe: gespeichert wird die Bezeichnung („Braun“), damit das Feld lesbar bleibt.
             for o in &f.options {
-                zeilen.push(zeile(&self.option_label(&f, o), "", o));
-                werte.push(o.clone());
+                let l = self.option_label(&f, o);
+                let wert = if f.key == "Brand Color" { l.clone() } else { o.clone() };
+                zeilen.push(zeile(&l, "", &wert));
+                werte.push(wert);
             }
         } else if let Some(a) = ed.bm.auswahl.iter().find(|a| a.schluessel == f.key) {
             for (v, anmerkung, unsicher) in &a.optionen {
@@ -339,7 +343,8 @@ impl App {
                 let ed = self.ed.as_mut().unwrap();
                 ed.work.set(&key, wert);
                 ed.bm.herkunft.von_hand(&key);
-                ed.bm.aus_liste.insert(key.clone(), ed.bank.clone());
+                // Kunden- und Mitgliedskarten haben keine Bankliste (keine Marke „Bankliste“ an der Hausfarbe).
+                if !crate::codekarte::ist_codekarte(&ed.work.type_id) { ed.bm.aus_liste.insert(key.clone(), ed.bank.clone()); }
                 ed.bm.unsicher.remove(&key);
                 ed.dirty = true;
             }

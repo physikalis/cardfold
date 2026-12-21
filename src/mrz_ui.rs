@@ -28,8 +28,8 @@ impl App {
         setze(&mut ed.work, "MRZ Type", &f.dokumenttyp);
         if let Some(d) = mrz_lesen::datum_lesbar(&f.geburtsdatum, false, jahr) { ed.work.set("Date of Birth", &d); }
         if let Some(d) = mrz_lesen::datum_lesbar(&f.ablaufdatum, true, jahr) { ed.work.set("Expiry Date", &d); }
-        let sex = match f.geschlecht.as_str() { "F" => "W", "M" => "M", _ => "X" };
-        ed.work.set("Sex", sex);
+        // „<“ = keine Angabe (z. B. deutscher Personalausweis): nicht als „divers“ eintragen
+        setze(&mut ed.work, "Sex", match f.geschlecht.as_str() { "F" => "W", "M" => "M", "X" => "X", _ => "" });
         if tr.format == mrz_lesen::MrzFormat::Td3 { setze(&mut ed.work, "Personal Number", &f.optionale_daten); }
         let neu: Vec<String> = ed.work.values.iter().filter(|(k, v)| vorher.get(*k) != Some(*v)).map(|(k, _)| k.clone()).collect();
         ed.from_mrz.extend(neu.iter().cloned());

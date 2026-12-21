@@ -275,7 +275,7 @@ pub fn read_frame(r: &mut impl std::io::Read) -> std::io::Result<Option<Vec<u8>>
         Err(e) => return Err(e),
     }
     let n = u32::from_le_bytes(len) as usize;
-    if n > 4 * 1024 * 1024 { return Err(std::io::Error::other("Nachricht zu groß")); }
+    if n > 4 * 1024 * 1024 { return Err(std::io::Error::other(crate::i18n::t("errMessageTooLarge"))); }
     let mut buf = vec![0u8; n];
     r.read_exact(&mut buf)?;
     Ok(Some(buf))

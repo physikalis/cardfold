@@ -69,7 +69,7 @@ pub fn mask_face(f: &mut Face, zero: bool) {
 #[allow(clippy::too_many_arguments)]
 pub fn bild(v: Option<&Vault>, logo_dir: &Path, design: &CardDesign, e: &Entry, t: &CardType, back: bool, masked: bool, mask_zero: bool,
             style: Option<TextStyleKind>, pending: &[(String, Vec<u8>)]) -> Bild {
-    if let Some(svg) = special_svg(v, logo_dir, e, t, back, masked, pending) { return Bild { svg, portrait: false }; }
+    if let Some(svg) = special_svg(v, logo_dir, e, t, back, masked, pending) { return Bild { svg, portrait: crate::codekarte::hochkant(e, t) }; }
     let mut face = crate::face_of(e, t, masked);
     if masked { mask_face(&mut face, mask_zero); }
     let logos = logos_for(logo_dir, design, face.network.as_deref());
@@ -110,11 +110,20 @@ pub fn special_svg(v: Option<&Vault>, logo_dir: &Path, e: &Entry, t: &CardType, 
         let n = e.attachments.iter().find(|n| is_img(n))?;
         v?.attachment(&e.uuid, n).map(|b| data_uri(n, &b))
     };
-    if t.id == "bank_account" { return Some(crate::gemeinsam::giro_svg(e, &look(), back, masked, 0)); }
+    if t.id == "bank_account" { return Some(crate::gemeinsam::giro_svg(e, &look(), back, masked, crate::sprache::aktuell())); }
+    if crate::codekarte::ist_codekarte(&t.id) {
+        let daten = crate::codekarte::daten(e, t, &look(), photo(), &labels);
+        return Some(doks::special_svg(&doks::Special::Code { daten }, &vals, &labels, back, masked));
+    }
     let photo_s;
     let special = match t.id.as_str() {
         "wifi" => doks::Special::Wifi { look: look() },
         "payment_service" => doks::Special::Payment { look: look() },
+        "frequent_flyer" => {
+            let name = if e.title.trim().is_empty() { crate::tr("type_frequentFlyer") } else { e.title.clone() };
+            let logo = |n: &[String]| n.iter().map(|x| logo_dir.join(format!("{x}.svg"))).find(|p| p.exists()).map(|p| p.to_string_lossy().into_owned());
+            doks::Special::Flyer { flyer: crate::vielflieger::karte(&get, &name, &logo) }
+        }
         "general_card" => {
             let (off, cols) = crate::types::general_layout(e.get(crate::types::F_LAYOUT));
             let rows = all_fields(e, t).into_iter()
@@ -140,9 +149,10 @@ pub fn special_svg(v: Option<&Vault>, logo_dir: &Path, e: &Entry, t: &CardType, 
 pub fn qr_of(e: &Entry, t: &CardType) -> Option<(String, String)> {
     let g = |k: &str| e.get(k).unwrap_or("").trim().to_string();
     match t.id.as_str() {
-        "wifi" if !g("SSID").is_empty() => Some((crate::tr("qrWifi"), doks::wifi_qr(&g("SSID"), &g("Password"), &g("WiFi Security"), g("Hidden Network") == "true"))),
+        // Firmennetze: kein QR-Code (WIFI:T:WPA2-EAP ist nicht genormt, iPhones lesen ihn nicht)
+        "wifi" if !g("SSID").is_empty() && !doks::wifi_enterprise(&g("WiFi Security")) => Some((crate::tr("qrWifi"), doks::wifi_qr(&g("SSID"), &g("Password"), &g("WiFi Security"), g("Hidden Network") == "true"))),
         "payment_service" if !g("Receive QR").is_empty() => Some((crate::tr("qrReceive"), g("Receive QR"))),
-        "general_card" | "membership" if !g("Barcode Value").is_empty() && matches!(g("Barcode Format").as_str(), "" | "qr") => Some((crate::tr("qrCode"), g("Barcode Value"))),
+        "general_card" | "membership" | "customer_card" | "frequent_flyer" if !g("Barcode Value").is_empty() && matches!(g("Barcode Format").as_str(), "" | "qr") => Some((crate::tr("qrCode"), g("Barcode Value"))),
         _ => None,
     }
 }
