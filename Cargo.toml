@@ -15,7 +15,7 @@ argon2 = { package = "rust-argon2", version = "3" }
 getrandom = "0.3"
 arboard = { version = "3", default-features = false }
 rfd = { version = "0.15", default-features = false }
-snow = "0.9"
+snow = "0.10"
 spake2 = "0.4"
 blake2 = "0.10"
 socket2 = "0.5"
