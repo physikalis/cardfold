@@ -22,8 +22,8 @@ pub const EXPIRING: &str = "_expiring";
 const KEY_CATS: &str = "cardfold.categories";
 const KEY_ARCHIVE: &str = "cardfold.archiveFolders";
 
-fn tr(k: &str) -> String { i18n::tr(k, 0) }
-fn trf(k: &str, a: &[(&str, &str)]) -> String { i18n::trf(k, 0, a) }
+fn tr(k: &str) -> String { i18n::tr(k, crate::sprache::aktuell()) }
+fn trf(k: &str, a: &[(&str, &str)]) -> String { i18n::trf(k, crate::sprache::aktuell(), a) }
 
 pub fn today() -> chrono::NaiveDate { chrono::Local::now().date_naive() }
 

@@ -43,7 +43,7 @@ object Ort {
             pi?.loadLabel(c.packageManager)?.toString()
         } catch (_: Exception) { null }
         val anbieter = when {
-            u.authority == "com.android.externalstorage.documents" -> "Gerätespeicher"
+            u.authority == "com.android.externalstorage.documents" -> T.t(c, "andKtDeviceStorage")
             app.isNullOrBlank() -> u.authority ?: ""
             else -> app
         }
@@ -76,7 +76,7 @@ object Ort {
                 o.put("stand", h); o.put("fehler", "")
                 o.put("zeit", java.text.SimpleDateFormat("dd.MM.yyyy HH:mm", java.util.Locale.GERMANY).format(java.util.Date()))
             } else {
-                o.put("fehler", "Speichern in ${o.optString("anzeige")} fehlgeschlagen; die Änderung liegt auf diesem Gerät und wird beim nächsten Öffnen nachgeholt.")
+                o.put("fehler", T.t(c, "andOrtSaveFailed", "place" to o.optString("anzeige")))
             }
             val tmp = File(dir, "orte.json.tmp"); tmp.writeText(all.toString(2)); tmp.renameTo(f)
         } catch (_: Exception) { }

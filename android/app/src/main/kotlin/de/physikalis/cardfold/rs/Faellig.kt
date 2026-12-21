@@ -56,21 +56,18 @@ object Faellig {
         val schluessel = "$anzahl|$abos|${namen.joinToString(",")}"
         val alt = merk.takeIf { it.exists() }?.readText()?.split("\n")
         if (alt != null && alt.size == 2 && alt[0] == schluessel && System.currentTimeMillis() - (alt[1].toLongOrNull() ?: 0L) < 7L * 24 * 3600 * 1000) return
-        val titel = when {
-            abos == anzahl && anzahl == 1 -> "Ein Abo muss bald gekündigt werden"
-            abos == anzahl -> "$anzahl Abos müssen bald gekündigt werden"
-            anzahl == 1 -> "Eine Karte läuft bald ab"
-            else -> "$anzahl Karten laufen bald ab"
-        }
-        val text = if (namen.isNotEmpty()) namen.joinToString(", ") + " · Zum Ansehen Cardfold entsperren." else "Zum Ansehen Cardfold entsperren."
+        // Nur Abos: „… müssen bald gekündigt werden“, sonst „… laufen bald ab“ (Einzahl/Mehrzahl in der Sprachdatei).
+        val titel = T.t(c, if (abos == anzahl) "andKtDueSubs" else "andKtDueCards", "n" to anzahl)
+        val hinweis = T.t(c, "andKtDueUnlockHint")
+        val text = if (namen.isNotEmpty()) namen.joinToString(", ") + " · " + hinweis else hinweis
         if (show(c, titel, text)) merk.writeText("$schluessel\n${System.currentTimeMillis()}")
     }
 
     private fun show(c: Context, titel: String, text: String): Boolean {
         val nm = c.getSystemService(NotificationManager::class.java) ?: return false
         if (!nm.areNotificationsEnabled()) return false
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Ablaufhinweise", NotificationManager.IMPORTANCE_DEFAULT).apply {
-            description = "Karten und Ausweise, die bald ablaufen"
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, T.t(c, "settingsExpiry"), NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = T.t(c, "andKtDueChannelDesc")
         })
         val open = PendingIntent.getActivity(c, 4, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val n = Notification.Builder(c, CHANNEL)
@@ -82,7 +79,7 @@ object Faellig {
             .setAutoCancel(true)
             // Auf dem Sperrbildschirm ohne Namen
             .setVisibility(Notification.VISIBILITY_PRIVATE)
-            .setPublicVersion(Notification.Builder(c, CHANNEL).setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("Cardfold").setContentText("Ablaufhinweis").build())
+            .setPublicVersion(Notification.Builder(c, CHANNEL).setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("Cardfold").setContentText(T.t(c, "typeWarn")).build())
             .build()
         nm.notify(NOTE_ID, n)
         return true

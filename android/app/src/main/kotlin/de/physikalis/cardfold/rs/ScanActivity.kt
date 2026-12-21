@@ -64,7 +64,7 @@ class ScanActivity : Activity(), NfcAdapter.ReaderCallback {
         errText = intent.getStringExtra("err") ?: ""
         val root = FrameLayout(this)
         hint = TextView(this).apply {
-            text = intent.getStringExtra("hint") ?: "QR-Code vom anderen Gerät in den Rahmen halten"
+            text = intent.getStringExtra("hint") ?: T.t(this@ScanActivity, "andKtScanPairHint")
             setTextColor(Color.WHITE); setBackgroundColor(0x99000000.toInt()); textSize = 16f
             setPadding(32, 24, 32, 24); gravity = Gravity.CENTER
         }
@@ -76,7 +76,7 @@ class ScanActivity : Activity(), NfcAdapter.ReaderCallback {
             root.addView(hint, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
             setContentView(root)
             nfc = NfcAdapter.getDefaultAdapter(this)
-            if (nfc == null) finishWith(null, errText.ifEmpty { "NFC fehlt" })
+            if (nfc == null) finishWith(null, errText.ifEmpty { T.t(this, "andKtNfcMissing") })
             return
         }
         preview = TextureView(this)
@@ -130,7 +130,7 @@ class ScanActivity : Activity(), NfcAdapter.ReaderCallback {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) waitForSurface()
-        else finishWith(null, errText.ifEmpty { "Ohne Kamera bitte den Code eintippen." })
+        else finishWith(null, errText.ifEmpty { T.t(this, "andKtCameraDeniedCode") })
     }
 
     private fun waitForSurface() {
@@ -154,7 +154,7 @@ class ScanActivity : Activity(), NfcAdapter.ReaderCallback {
     private fun open() {
         val cm = getSystemService(CameraManager::class.java)
         val id = cm.cameraIdList.firstOrNull { cm.getCameraCharacteristics(it).get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_BACK }
-            ?: cm.cameraIdList.firstOrNull() ?: return finishWith(null, errText.ifEmpty { "Keine Kamera gefunden" })
+            ?: cm.cameraIdList.firstOrNull() ?: return finishWith(null, errText.ifEmpty { T.t(this, "andKtNoCamera") })
         val (w, h) = 1280 to 720
         reader = ImageReader.newInstance(w, h, ImageFormat.YUV_420_888, 2).apply {
             setOnImageAvailableListener({ r ->
@@ -185,11 +185,11 @@ class ScanActivity : Activity(), NfcAdapter.ReaderCallback {
                         }.build()
                         s.setRepeatingRequest(req, null, handler)
                     }
-                    override fun onConfigureFailed(s: CameraCaptureSession) { finishWith(null, errText.ifEmpty { "Kamera ließ sich nicht starten" }) }
+                    override fun onConfigureFailed(s: CameraCaptureSession) { finishWith(null, errText.ifEmpty { T.t(this@ScanActivity, "andKtCameraStartFailed") }) }
                 }, handler)
             }
             override fun onDisconnected(c: CameraDevice) { c.close() }
-            override fun onError(c: CameraDevice, e: Int) { c.close(); runOnUiThread { finishWith(null, errText.ifEmpty { "Kamerafehler $e" }) } }
+            override fun onError(c: CameraDevice, e: Int) { c.close(); runOnUiThread { finishWith(null, errText.ifEmpty { T.t(this@ScanActivity, "andKtCameraError", "code" to e) }) } }
         }, handler)
     }
 

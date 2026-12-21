@@ -27,4 +27,7 @@ object Native {
 
     /** [json]: {"action":"new"|"update","uuid","title","user","pass","url"} → {"ok":true,"title"} | {"error": …}. */
     @JvmStatic external fun saveCommit(dir: String, pw: String, json: String): String
+
+    /** Übersetzter Text zu [key] in der Sprache der App; [args] = JSON-Objekt mit Platzhalterwerten oder "". Siehe [T]. */
+    @JvmStatic external fun tr(dir: String, key: String, args: String): String
 }

@@ -50,8 +50,8 @@ const PROVIDER_REGIONS: [(&str, &[&str]); 5] = [
     ("regionAsia", &["upi", "alipay", "wechatpay"]),
 ];
 
-fn tr(k: &str) -> String { i18n::tr(k, 0) }
-fn trf(k: &str, a: &[(&str, &str)]) -> String { i18n::trf(k, 0, a) }
+fn tr(k: &str) -> String { i18n::tr(k, crate::sprache::aktuell()) }
+fn trf(k: &str, a: &[(&str, &str)]) -> String { i18n::trf(k, crate::sprache::aktuell(), a) }
 fn t_or(k: &str, fallback: &str) -> String { if i18n::has(k) { tr(k) } else { fallback.to_string() } }
 fn model<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> { ModelRc::new(VecModel::from(v)) }
 fn smodel(v: Vec<String>) -> ModelRc<SharedString> { model(v.into_iter().map(SharedString::from).collect()) }
@@ -181,7 +181,7 @@ pub fn confirm_result(ok: bool) {
         }
         ConfirmAct::EmptyTrash => {
             let r = with_st(|s| s.vault.as_mut().map(|v| v.empty_trash())).flatten().unwrap_or(Ok(()));
-            after_change(r, Some("Der Papierkorb ist leer.".into()));
+            after_change(r, Some(tr("trashEmpty")));
             refresh_trash();
         }
         ConfirmAct::Dissolve(uuid) => {
@@ -191,7 +191,7 @@ pub fn confirm_result(ok: bool) {
                 if s.cur_folder == uuid { s.cur_folder = s.folders.iter().find(|f| f.uuid == uuid).map(|f| f.parent.clone()).unwrap_or_default(); }
                 s.w().set_screen(ss("list"));
             });
-            after_change(r, Some("Ordner aufgelöst; der Inhalt liegt jetzt eine Ebene höher.".into()));
+            after_change(r, Some(tr("andFolderDissolved")));
         }
     }
 }
@@ -264,8 +264,8 @@ fn pick_chosen(i: usize) {
         PickTarget::FolderBank => fe_bank_chosen(&id),
         PickTarget::Move(uuid) => {
             let r = with_st(|s| s.vault.as_mut().map(|v| v.move_entry(&uuid, &id))).flatten().unwrap_or(Ok(()));
-            let label = with_st(|s| if id.is_empty() { "oberste Ebene".to_string() } else { folder_path(&s.folders, &id) }).unwrap_or_default();
-            after_change(r, Some(format!("Verschoben nach „{label}“.")));
+            let label = with_st(|s| if id.is_empty() { String::new() } else { folder_path(&s.folders, &id) }).unwrap_or_default();
+            after_change(r, Some(if id.is_empty() { tr("andMovedToTop") } else { trf("andMovedTo", &[("label", &label)]) }));
         }
     }
 }
@@ -301,7 +301,7 @@ fn d_favorite() {
     e.favorite = !e.favorite;
     let fav = e.favorite;
     let r = with_st(|s| s.vault.as_mut().map(|v| v.upsert(&e))).flatten().unwrap_or(Ok(()));
-    after_change(r, Some(if fav { "Als Favorit markiert.".into() } else { "Nicht mehr Favorit.".into() }));
+    after_change(r, Some(if fav { tr("andFavOn") } else { tr("andFavOff") }));
 }
 
 fn d_edit() {
@@ -313,9 +313,9 @@ fn d_edit() {
 fn d_move() {
     let Some(uuid) = detail_uuid() else { return };
     let Some(cur) = entry(&uuid).map(|e| e.folder) else { return };
-    let all = with_st(|s| folder_choices(s, "Ohne Ordner (oberste Ebene)", None)).unwrap_or_default();
+    let all = with_st(|s| folder_choices(s, &tr("andNoFolderTop"), None)).unwrap_or_default();
     let rows = all.into_iter().map(|(id, l)| (prow(&l, id == cur), Some(id))).collect();
-    open_pick("Verschieben nach …", PickTarget::Move(uuid), rows, false);
+    open_pick(&tr("moveTo"), PickTarget::Move(uuid), rows, false);
 }
 
 /// Hotel-WLAN nach der Abreise u. Ä.: in den Archivordner verschieben (wird bei Bedarf angelegt).
@@ -358,7 +358,7 @@ pub fn refresh_trash() {
         let items: Vec<TrashItem> = bin.iter().map(|e| {
             let t = typ(v, &e.type_id);
             let when = e.moved.unwrap_or(e.modified).and_utc().with_timezone(&chrono::Local).format("%d.%m.%Y %H:%M").to_string();
-            TrashItem { title: ss(untitled(&e.title)), sub: ss(format!("{} · gelöscht am {when}", type_name(&t))), icon: ss(sym(&t.icon)) }
+            TrashItem { title: ss(untitled(&e.title)), sub: ss(trf("andTrashSub", &[("type", &type_name(&t)), ("when", &when)])), icon: ss(sym(&t.icon)) }
         }).collect();
         s.trash = bin;
         s.w().set_trash_items(model(items));
@@ -380,14 +380,14 @@ fn trash_delete(i: usize) {
 fn trash_empty() {
     let n = with_st(|s| s.trash.len()).unwrap_or(0);
     if n == 0 { return; }
-    ask("Papierkorb leeren?".into(), format!("{n} Einträge werden endgültig gelöscht. Das lässt sich nicht rückgängig machen."), "Endgültig löschen".into(), true, ConfirmAct::EmptyTrash);
+    ask(tr("andEmptyTrashQ"), trf("andEmptyTrashText", &[("n", &n.to_string())]), tr("deletePermanently"), true, ConfirmAct::EmptyTrash);
 }
 
 // ---- Ordner ------------------------------------------------------------------------------------
 
 fn new_folder() {
     with_st(|s| {
-        let parents = folder_choices(s, "Oberste Ebene", None);
+        let parents = folder_choices(s, &tr("folderTop"), None);
         // Vorschlag: im gerade geöffneten Ordner anlegen
         let idx = parents.iter().position(|p| p.0 == s.cur_folder).unwrap_or(0);
         s.fe = Some(FolderEd { uuid: None, icon: String::new(), icon_png: None, parents: parents.iter().map(|p| p.0.clone()).collect() });
@@ -410,7 +410,7 @@ fn folder_edit(p: i32) {
             else { match s.visible.get(p as usize) { Some((Vis::Folder(k), _)) => Some(*k), _ => None } };
         let Some(k) = k else { return false };
         let f = s.folders[k].clone();
-        let parents = folder_choices(s, "Oberste Ebene", Some(&f.uuid));
+        let parents = folder_choices(s, &tr("folderTop"), Some(&f.uuid));
         let idx = parents.iter().position(|x| x.0 == f.parent).unwrap_or(0);
         let marked = s.vault.as_ref().is_some_and(|v| ablauf::folder_marked_archive(v, &f.uuid));
         s.fe = Some(FolderEd { uuid: Some(f.uuid.clone()), icon: f.icon.clone(), icon_png: f.icon_png.clone(), parents: parents.iter().map(|p| p.0.clone()).collect() });
@@ -443,14 +443,14 @@ fn fe_show_icon() {
             let img = bank_logo(&s.data_dir.join("logos"), b)
                 .and_then(|src| card::logo_mark(&src, (54.0 * scale) as u32, (32.0 * scale) as u32)).map(Image::from_rgba8);
             let has = img.is_some();
-            (img.unwrap_or_default(), true, if has { format!("Banklogo: {name}") } else { format!("Banklogo: {name} (Logo nicht auf dem Gerät)") })
+            (img.unwrap_or_default(), true, trf(if has { "andBankLogoName" } else { "andBankLogoMissing" }, &[("name", &name)]))
         } else if fe.icon == "img" {
             let img = fe.icon_png.as_deref().and_then(|p| png_image(p, (36.0 * scale) as u32, (36.0 * scale) as u32)).map(Image::from_rgba8_premultiplied);
-            (img.unwrap_or_default(), false, "Eigenes Bild (am PC gewählt)".to_string())
+            (img.unwrap_or_default(), false, tr("andOwnImage"))
         } else if fe.icon.is_empty() {
-            (Image::default(), false, "Ordner".to_string())
+            (Image::default(), false, tr("folderIconFolder"))
         } else {
-            (Image::default(), false, "Symbol".to_string())
+            (Image::default(), false, tr("folderIcon"))
         };
         w.set_fe_icon_img(img);
         w.set_fe_icon_tint(tint);
@@ -466,8 +466,8 @@ fn fe_symbol(k: usize) {
 fn fe_bank() {
     let cur = with_st(|s| s.fe.as_ref().and_then(|f| f.icon.strip_prefix("bank:").map(String::from))).flatten();
     // Banken ohne Logodatei bleiben wählbar; ihr Ordner zeigt dann das Ordnersymbol.
-    let all = bank_list("Kein Banklogo (Ordnersymbol)", cur.as_deref());
-    open_pick("Banklogo wählen", PickTarget::FolderBank, all, true);
+    let all = bank_list(&tr("andNoBankLogo"), cur.as_deref());
+    open_pick(&tr("andChooseBankLogoTitle"), PickTarget::FolderBank, all, true);
 }
 
 fn fe_bank_chosen(id: &str) {
@@ -483,7 +483,7 @@ fn fe_save() {
         let name = w.get_fe_name().trim().to_string();
         Some((w, name, parent, (fe.uuid.clone(), fe.icon.clone(), fe.icon_png.clone())))
     }).flatten() else { return };
-    if name.is_empty() { w.set_fe_error(ss("Bitte einen Namen eingeben.")); return; }
+    if name.is_empty() { w.set_fe_error(ss(tr("andNameRequired"))); return; }
     let (uuid, icon, png) = fe;
     let archive = w.get_fe_archive();
     // Ein eigenes Bild (vom PC) bleibt nur, solange das Symbol „img“ ist; Banklogos speichert die PC-App nicht als Gruppenbild.
@@ -501,13 +501,13 @@ fn fe_save() {
         Ok(())
     })).flatten().unwrap_or(Ok(()));
     if r.is_ok() { with_st(|s| { s.fe = None; s.w().set_screen(ss("list")); }); }
-    after_change(r, Some(if uuid.is_some() { format!("Ordner „{name}“ gespeichert.") } else { format!("Ordner „{name}“ angelegt.") }));
+    after_change(r, Some(trf(if uuid.is_some() { "andFolderSaved" } else { "andFolderCreated" }, &[("name", &name)])));
 }
 
 fn fe_dissolve() {
     let Some((uuid, name)) = with_st(|s| { let u = s.fe.as_ref()?.uuid.clone()?; Some((u, s.w().get_fe_name().to_string())) }).flatten() else { return };
-    ask("Ordner auflösen?".into(), format!("„{name}“ wird aufgelöst. Seine Einträge und Unterordner rutschen eine Ebene nach oben; nichts wird gelöscht."),
-        "Auflösen".into(), true, ConfirmAct::Dissolve(uuid));
+    ask(tr("andDissolveQ"), trf("andDissolveText", &[("name", &name)]),
+        tr("andDissolve"), true, ConfirmAct::Dissolve(uuid));
 }
 
 // ---- Neuer Eintrag: Typauswahl -----------------------------------------------------------------
@@ -555,7 +555,7 @@ pub(crate) fn open_editor(work: Entry, is_new: bool) {
                           from_chip: HashSet::new(), uebernahme: None, pending: vec![],
                           dirty: false, back: false, more: false, revealed: HashSet::new(), rows: vec![], tpl: vec![], gen_target: None, folder_ids: vec![],
                           type_map: vec![], bild_fuer: None, visa_ids: vec![] };
-        let folders = folder_choices(s, "Ohne Ordner (oberste Ebene)", None);
+        let folders = folder_choices(s, &tr("andNoFolderTop"), None);
         ed.folder_ids = folders.iter().map(|f| f.0.clone()).collect();
         let fidx = ed.folder_ids.iter().position(|f| *f == ed.work.folder).unwrap_or(0);
         let w = s.w();
@@ -856,7 +856,7 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
         let live = s.vault.as_mut().unwrap().entries().0;
         let v = s.vault.as_ref().unwrap();
         let archive = s.archive();
-        let z = crate::gemeinsam::visa_zeilen(&live, &nr, 0);
+        let z = crate::gemeinsam::visa_zeilen(&live, &nr, crate::sprache::aktuell());
         let rows: Vec<VisaRow> = z.iter().map(|(z, x)| {
             let warn = if z.abgelaufen { String::new() } else { ablauf::badge(x, ablauf::status(&s.cfg, &typ(v, &x.type_id), x, &archive)) };
             crate::visa_row(z, warn)
@@ -951,7 +951,7 @@ fn ed_templates() {
         let face = { let mut f = face_of(&ed.work, &t, true); if f.number.is_none() { f.number = Some("4111111111111111".into()); f.masked = true; } f };
         let bank = ed.bank.as_deref().and_then(|b| s.tpl.bank(b));
         let mut list: Vec<(CardDesign, String, String, card::Face)> = vec![];
-        let head = match bank { Some(b) => format!("Vorschläge für {}", b.name), None => "Vorschläge".into() };
+        let head = match bank { Some(b) => trf("andSuggestionsFor", &[("name", &b.name)]), None => tr("design_suggestions") };
         if let Some(b) = bank {
             for (i, p) in b.products.iter().enumerate() {
                 let f = card::Face { issuer: Some(b.name.clone()), product: Some(p.product.clone()), network: p.network.clone().or(face.network.clone()), ..face.clone() };
@@ -962,14 +962,14 @@ fn ed_templates() {
         }
         if ed.more {
             if bank.is_some() {
-                for (i, d) in s.tpl.base.iter().enumerate() { list.push((d.clone(), d.name.clone(), if i == 0 { "Grundmuster".into() } else { String::new() }, face.clone())); }
+                for (i, d) in s.tpl.base.iter().enumerate() { list.push((d.clone(), d.name.clone(), if i == 0 { tr("design_basePatterns") } else { String::new() }, face.clone())); }
             }
             let mut banks: Vec<&templates::BankProfile> = s.tpl.banks.iter().filter(|b| Some(b.id.as_str()) != ed.bank.as_deref() && !b.products.is_empty()).collect();
             banks.sort_by(|a, b| a.country.cmp(&b.country).then(a.name.to_lowercase().cmp(&b.name.to_lowercase())));
             for b in banks {
                 for (i, p) in b.products.iter().enumerate() {
                     let f = card::Face { issuer: Some(b.name.clone()), product: Some(p.product.clone()), network: p.network.clone().or(face.network.clone()), ..face.clone() };
-                    let land = match b.country.as_str() { "DE" => "Deutschland", "PE" => "Peru", "AT" => "Österreich", x => x };
+                    let land = t_or(&format!("design_country_{}", b.country), &b.country);
                     list.push((p.design.clone(), p.product.clone(), if i == 0 { format!("{land} · {}", b.name) } else { String::new() }, f));
                 }
             }
@@ -1139,7 +1139,7 @@ fn ed_choose(i: usize) {
 fn pick_image(key: &str) {
     with_st(|s| { if let Some(ed) = s.ed.as_mut() { ed.bild_fuer = Some(key.to_string()); } });
     if with_activity(|env, act| { env.call_method(act, "pickImage", "()V", &[])?; Ok(()) }).is_none() {
-        flash("Bildauswahl ist hier nicht verfügbar.");
+        flash(tr("andNoImagePicker"));
     }
 }
 
@@ -1504,7 +1504,7 @@ fn ed_save() {
         Some(Out::Err(m)) => { with_st(|s| s.w().set_ed_error(ss(m))); }
         Some(Out::Saved { uuid, learned }) => {
             close_editor_quiet();
-            after_change(Ok(()), Some(learned.unwrap_or_else(|| "Gespeichert.".into())));
+            after_change(Ok(()), Some(learned.unwrap_or_else(|| tr("saved"))));
             open_uuid(&uuid);
         }
     }
@@ -1550,10 +1550,10 @@ fn close_editor_quiet() {
 
 fn st_rename(name: &str) {
     let name = name.trim().to_string();
-    if name.is_empty() { flash("Bitte einen Namen eingeben."); return; }
+    if name.is_empty() { flash(tr("andNameRequired")); return; }
     let r = with_st(|s| s.vault.as_mut().map(|v| v.rename(&name))).flatten().unwrap_or(Ok(()));
     let ok = r.is_ok();
-    after_change(r, Some(format!("Der Tresor heißt jetzt „{name}“.")));
+    after_change(r, Some(trf("andVaultRenamed", &[("name", &name)])));
     if ok { with_st(|s| { s.show_cfg(); s.w().set_screen(ss("settings")); }); }
 }
 
@@ -1583,7 +1583,7 @@ fn pc_submit(a: &str, b: &str, c: &str) {
                 }
                 w.set_bio_enrolled(false);
                 call_void_str("bioEnroll", b);
-                flash("Hauptpasswort geändert. Bitte den Fingerabdruck neu bestätigen.");
+                flash(tr("andPwChangedBio"));
             } else {
                 flash(tr("passwordChanged"));
             }

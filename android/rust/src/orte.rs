@@ -131,13 +131,15 @@ pub struct Geholt {
     pub hinweis: String,
     /// Hier geändert, Speicherort unverändert: nach dem Entsperren hochladen.
     pub hochladen: bool,
+    /// Arbeitskopie durch die neuere Fassung vom Speicherort ersetzt (geöffneten Tresor neu laden).
+    pub ersetzt: bool,
 }
 
 /// Speicherort lesen und die Arbeitskopie danach richten. Läuft im Hintergrundfaden.
 pub fn holen(dir: &Path, vault: &Path) -> Geholt {
     let Some(o) = von(dir, vault) else { return Geholt::default() };
     let Some(fern) = lesen(&o.uri) else {
-        return Geholt { hinweis: format!("Speicherort nicht erreichbar ({}), die Kopie auf diesem Gerät wird geöffnet.", o.anzeige), ..Default::default() };
+        return Geholt { hinweis: super::trf("andOrtUnreachable", &[("place", &o.anzeige)]), ..Default::default() };
     };
     let hf = hash(&fern);
     let lokal = std::fs::read(vault).unwrap_or_default();
@@ -155,11 +157,11 @@ pub fn holen(dir: &Path, vault: &Path) -> Geholt {
         let tmp = vault.with_extension("kdbx.cardfold-tmp");
         if std::fs::write(&tmp, &fern).is_ok() && std::fs::rename(&tmp, vault).is_ok() {
             merken(dir, vault, |x| { x.stand = hf; x.zeit = jetzt(); x.fehler.clear(); });
-            return Geholt { hinweis: format!("Neuere Fassung von {} übernommen.", o.anzeige), ..Default::default() };
+            return Geholt { hinweis: super::trf("andOrtNewer", &[("place", &o.anzeige)]), ersetzt: true, ..Default::default() };
         }
-        return Geholt { hinweis: "Die neuere Fassung vom Speicherort ließ sich nicht übernehmen.".into(), ..Default::default() };
+        return Geholt { hinweis: super::tr("andOrtNewerFailed"), ..Default::default() };
     }
-    Geholt { zusammenfuehren: Some(fern), hinweis: format!("Änderungen von {} und von diesem Gerät zusammengeführt.", o.anzeige), hochladen: true }
+    Geholt { zusammenfuehren: Some(fern), hinweis: super::trf("andOrtMerged", &[("place", &o.anzeige)]), hochladen: true, ersetzt: false }
 }
 
 static SCHREIBEN: Mutex<()> = Mutex::new(());
@@ -175,7 +177,7 @@ pub fn hochladen(dir: &Path, vault: &Path) -> Result<(), String> {
         merken(dir, vault, |x| { x.stand = h; x.zeit = jetzt(); x.fehler.clear(); });
         Ok(())
     } else {
-        let f = format!("Speichern in {} fehlgeschlagen; die Änderung liegt auf diesem Gerät und wird beim nächsten Öffnen nachgeholt.", o.anzeige);
+        let f = super::trf("andOrtSaveFailed", &[("place", &o.anzeige)]);
         merken(dir, vault, |x| x.fehler = f.clone());
         Err(f)
     }

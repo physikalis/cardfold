@@ -27,7 +27,7 @@ class AutofillSaveActivity : Activity() {
         val domain = intent.getStringExtra("domain") ?: ""
         user = intent.getStringExtra("user") ?: ""
         pass = intent.getStringExtra("pass") ?: ""
-        if (pass.isEmpty()) { done("Kein Passwort erkannt"); return }
+        if (pass.isEmpty()) { done(T.t(this, "andKtNoPassword")); return }
         val host = domain.substringAfter("://").substringBefore('/').substringBefore(':').removePrefix("www.").lowercase()
         if (host.isNotEmpty()) {
             url = "https://$host"
@@ -36,7 +36,7 @@ class AutofillSaveActivity : Activity() {
             url = "androidapp://$pkg"
             title = appLabel(pkg)
         }
-        Unlock.password(this, "Anmeldung in Cardfold speichern", { pw -> check(pw) }, { done(it) })
+        Unlock.password(this, T.t(this, "andKtSaveLoginTitle"), { pw -> check(pw) }, { done(it) })
     }
 
     /** Name der App für den Titel; ohne Sichtbarkeit (ab Android 11) bleibt der Paketname. */
@@ -59,50 +59,50 @@ class AutofillSaveActivity : Activity() {
 
     private fun titleField(text: String) = EditText(this).apply {
         setText(text)
-        hint = "Titel"
+        hint = T.t(this@AutofillSaveActivity, "andKtTitleHint")
         // Ohne Vorschläge und Autokorrektur, wie alle Eingabefelder von Cardfold.
         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
         importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
         setSelectAllOnFocus(true)
     }
 
-    private fun who() = if (user.isNotEmpty()) "Benutzer: $user" else "ohne Benutzernamen"
+    private fun who() = if (user.isNotEmpty()) T.t(this, "andKtUserLabel", "user" to user) else T.t(this, "andKtNoUser")
 
     private fun askNew(pw: String) {
         val field = titleField(title)
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Anmeldung speichern?")
+            .setTitle(T.t(this, "andKtSaveLoginQuestion"))
             .setMessage("${who()}\n$url")
             .setView(Unlock.box(this, field))
-            .setPositiveButton("Speichern") { _, _ -> commit(pw, "new", "", field.text.toString()) }
-            .setNegativeButton("Abbrechen") { _, _ -> done("Nicht gespeichert") }
-            .setOnCancelListener { done("Nicht gespeichert") }
+            .setPositiveButton(T.t(this, "save")) { _, _ -> commit(pw, "new", "", field.text.toString()) }
+            .setNegativeButton(T.t(this, "cancel")) { _, _ -> done(T.t(this, "andKtNotSaved")) }
+            .setOnCancelListener { done(T.t(this, "andKtNotSaved")) }
             .show()
     }
 
     private fun askUpdate(pw: String, j: JSONObject) {
         val old = j.optString("title")
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Anmeldung aktualisieren?")
-            .setMessage("Für „$old“ (${who()}) gibt es schon einen Eintrag. Soll er das neue Passwort bekommen?")
-            .setPositiveButton("Aktualisieren") { _, _ -> commit(pw, "update", j.optString("uuid"), "") }
-            .setNeutralButton("Als neu speichern") { _, _ -> askNew(pw) }
-            .setNegativeButton("Abbrechen") { _, _ -> done("Nicht gespeichert") }
-            .setOnCancelListener { done("Nicht gespeichert") }
+            .setTitle(T.t(this, "browserUpdateTitle"))
+            .setMessage(T.t(this, "andKtUpdateQuestion", "title" to old, "who" to who()))
+            .setPositiveButton(T.t(this, "browserUpdateOk")) { _, _ -> commit(pw, "update", j.optString("uuid"), "") }
+            .setNeutralButton(T.t(this, "andKtSaveAsNew")) { _, _ -> askNew(pw) }
+            .setNegativeButton(T.t(this, "cancel")) { _, _ -> done(T.t(this, "andKtNotSaved")) }
+            .setOnCancelListener { done(T.t(this, "andKtNotSaved")) }
             .show()
     }
 
     private fun commit(pw: String, action: String, uuid: String, newTitle: String) {
         val data = JSONObject().put("action", action).put("uuid", uuid).put("title", newTitle.trim().ifEmpty { title })
             .put("user", user).put("pass", pass).put("url", url).toString()
-        Toast.makeText(this, "Cardfold: speichere …", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Cardfold: " + T.t(this, "andKtSaving"), Toast.LENGTH_SHORT).show()
         Thread {
             val r = JSONObject(Native.saveCommit(filesDir.absolutePath, pw, data))
             // Gewählter Speicherort (Cloud-Ordner o. Ä.): dorthin nachschreiben.
             if (r.optBoolean("ok")) Ort.nachAutofill(this, filesDir)
             runOnUiThread {
-                if (r.optBoolean("ok")) done(if (action == "update") "„${r.optString("title")}“ aktualisiert" else "„${r.optString("title")}“ gespeichert")
-                else done("Speichern fehlgeschlagen: ${r.optString("error")}")
+                if (r.optBoolean("ok")) done(T.t(this, if (action == "update") "andKtUpdated" else "andKtSaved", "title" to r.optString("title")))
+                else done(T.t(this, "saveFailed", "error" to r.optString("error")))
             }
         }.start()
     }
