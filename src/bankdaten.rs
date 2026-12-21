@@ -33,8 +33,11 @@ const LAENDER: &[(&str, &str)] = &[
     ("RO", "Rumänien"), ("SE", "Schweden"), ("SI", "Slowenien"), ("SK", "Slowakei"),
 ];
 
-pub fn landesname(code: &str) -> &str {
-    LAENDER.iter().find(|(c, _)| *c == code).map(|(_, n)| *n).unwrap_or(code)
+/// Name des Landes in der Sprache der App (Schlüssel design_country_…); unbekannte Länder als Kürzel.
+pub fn landesname(code: &str) -> String {
+    if !LAENDER.iter().any(|(c, _)| *c == code) { return code.to_string(); }
+    let k = format!("design_country_{code}");
+    if crate::i18n::has(&k) { crate::i18n::t(&k) } else { code.to_string() }
 }
 
 // ---- Kartennetz --------------------------------------------------------------------
@@ -278,11 +281,11 @@ impl Bankdaten {
         self.banken.iter().find(|b| Some(b.land.as_str()) == land && vereinfacht(b.kurz()) == kurz).unwrap_or(bank)
     }
 
-    /// Auswahlliste: Länder nach deutschem Namen, `bevorzugt` (Kürzel) zuerst, Banken nach Namen.
-    pub fn banken_nach_laendern(&self, bevorzugt: &[&str]) -> Vec<(&str, &str, Vec<&Bank>)> {
+    /// Auswahlliste: Länder nach Namen (Sprache der App), `bevorzugt` (Kürzel) zuerst, Banken nach Namen.
+    pub fn banken_nach_laendern(&self, bevorzugt: &[&str]) -> Vec<(&str, String, Vec<&Bank>)> {
         let mut je_land: HashMap<&str, Vec<&Bank>> = HashMap::new();
         for b in &self.banken { je_land.entry(b.land.as_str()).or_default().push(b); }
-        let mut v: Vec<(&str, &str, Vec<&Bank>)> = je_land.into_iter().map(|(code, mut banken)| {
+        let mut v: Vec<(&str, String, Vec<&Bank>)> = je_land.into_iter().map(|(code, mut banken)| {
             banken.sort_by_cached_key(|b| vereinfacht(b.name()));
             (code, landesname(code), banken)
         }).collect();

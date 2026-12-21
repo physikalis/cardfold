@@ -2131,7 +2131,7 @@ export component AppWindow inherits Window {
                                 border-radius: 10px; border-width: 1px; border-color: Th.outline-variant;
                                 VerticalLayout { padding: 10px; spacing: 2px;
                                     Text { text: L.t("fieldsMissing"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
-                                    Text { text: "→ " + L.t("editTypeLink") + " „" + ed-type-name + "“"; font-size: 12.5px; color: Th.primary; wrap: word-wrap;
+                                    Text { text: "→ " + L.t("editTypeLink") + " " + L.t("quoteOpen") + ed-type-name + L.t("quoteClose"); font-size: 12.5px; color: Th.primary; wrap: word-wrap;
                                         TouchArea { mouse-cursor: pointer; clicked => { root.ed-open-type(); } } }
                                 }
                             }
@@ -2168,7 +2168,7 @@ export component AppWindow inherits Window {
                             }
                             if !two: HorizontalLayout { spacing: 4px; alignment: start;
                                 Text { text: L.t("fieldsMissing"); font-size: 12px; color: Th.on-surface-variant; vertical-alignment: center; }
-                                Text { text: "→ " + L.t("editTypeLink") + " „" + ed-type-name + "“"; font-size: 12.5px; color: Th.primary; vertical-alignment: center;
+                                Text { text: "→ " + L.t("editTypeLink") + " " + L.t("quoteOpen") + ed-type-name + L.t("quoteClose"); font-size: 12.5px; color: Th.primary; vertical-alignment: center;
                                     TouchArea { mouse-cursor: pointer; clicked => { root.ed-open-type(); } } }
                             }
                             // Kartentyp und Ordner in einer Zeile
@@ -2350,7 +2350,7 @@ export component AppWindow inherits Window {
                 height: 56px;
                 padding-left: 8px; padding-right: 12px; padding-top: 10px; padding-bottom: 10px; spacing: 8px;
                 IconBtn { icon: Ic.arrow-back; tip: L.t("cancel"); clicked => { root.te-close(); } }
-                Text { text: te-title + (te-name != "" ? " „" + te-name + "“" : ""); font-size: 20px; color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                Text { text: te-title + (te-name != "" ? " " + L.t("quoteOpen") + te-name + L.t("quoteClose") : ""); font-size: 20px; color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
                 if te-error != "": Text { text: te-error; color: Th.error; vertical-alignment: center; }
                 Btn { text: L.t("cancel"); kind: "text"; clicked => { root.te-close(); } }
                 Btn { text: L.t("save"); icon: Ic.check; clicked => { root.te-save(); } }
