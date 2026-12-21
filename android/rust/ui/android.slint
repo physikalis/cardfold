@@ -321,6 +321,21 @@ export component AppWindow inherits Window {
     in property <string> qr-title;
     callback qr-show();
     callback qr-close();
+    // Code abspielen (Kunden- und Mitgliedskarten): Code maximal groß auf weißem Grund, Helligkeit auf Maximum
+    in property <bool> d-code;
+    in-out property <bool> code-open;
+    in property <image> code-img;
+    in property <float> code-ratio: 1;
+    in property <string> code-title;
+    in property <string> code-sub;
+    in property <string> code-name;
+    in property <string> code-number;
+    in property <string> tx-code-play;
+    in property <string> tx-code-hint;
+    in property <string> tx-code-bright;
+    in property <string> tx-code-close;
+    callback code-show();
+    callback code-close();
     callback d-favorite-toggle();
     callback d-edit();
     callback d-move();
@@ -363,6 +378,9 @@ export component AppWindow inherits Window {
     // Foto der Datenseite bzw. Visumseite anhängen (Text des Knopfs, leer = keiner)
     in property <string> ed-page-photo;
     callback ed-page-photo-pick();
+    // Kunden- und Mitgliedskarten: Foto für den Ausweis (Anhang „foto.…“)
+    in property <string> ed-code-photo;
+    callback ed-code-photo-pick();
     // Reisepass: Visa-Tabelle mit „Visum eintragen“ (14.6)
     in property <bool> ed-visa-show;
     in property <[VisaRow]> ed-visas;
@@ -957,6 +975,7 @@ export component AppWindow inherits Window {
                         if root.d-is-card: Btn { text: root.d-back ? "Vorderseite" : "Rückseite"; icon: Ic.flip; kind: "text"; clicked => { root.d-flip(); } }
                         if root.d-is-card: Btn { text: "Vollbild"; icon: Ic.zoom-in; kind: "text"; clicked => { root.d-card-tap(); } }
                         if root.d-qr != "": Btn { text: "QR-Code"; icon: Ic.qr-code; kind: "text"; clicked => { root.qr-show(); } }
+                        if root.d-code: Btn { text: root.tx-code-play; icon: Ic.qr-code; kind: "tonal"; clicked => { root.code-show(); } }
                         if root.d-has-app: Btn { text: "App öffnen"; icon: Ic.link; kind: "text"; clicked => { root.d-app(); } }
                     }
                     // Kompakt: „Bezeichnung: Wert“; Tippen kopiert, Auge deckt auf, Pfeil öffnet.
@@ -1127,6 +1146,9 @@ export component AppWindow inherits Window {
                 }
                 if root.ed-chip-show: VerticalLayout {
                     Btn { text: root.tx-chip; icon: Ic.smartphone; kind: "tonal"; clicked => { root.ed-chip(); } }
+                }
+                if root.ed-code-photo != "": HorizontalLayout { alignment: start;
+                    Btn { text: root.ed-code-photo; icon: Ic.image-outlined; kind: "outlined"; clicked => { root.ed-code-photo-pick(); } }
                 }
                 if root.ed-page-photo != "": HorizontalLayout { alignment: start;
                     Btn { text: root.ed-page-photo; icon: Ic.image-outlined; kind: "outlined"; clicked => { root.ed-page-photo-pick(); } }
@@ -1520,6 +1542,30 @@ export component AppWindow inherits Window {
                 Image { source: root.qr-img; width: min(root.width, root.height) * 0.86; height: self.width; image-fit: contain; image-rendering: pixelated; }
             }
             Text { text: "Bildschirm auf volle Helligkeit gestellt · Tippen schließt"; color: #555f5f; font-size: 13px; horizontal-alignment: center; wrap: word-wrap; }
+        }
+    }
+
+    // ---- Code abspielen: weißer Grund, Code so groß wie möglich, Module 1 : 1 (Antippen oder Zurück schließt) ----
+    if code-open: cov := Rectangle {
+        background: #ffffff;
+        property <length> cw: min(root.width - 40px, root.height * 0.55 / max(0.05, root.code-ratio));
+        TouchArea { clicked => { root.code-close(); } }
+        VerticalLayout {
+            padding: 20px; padding-top: root.top-inset + 12px; padding-bottom: root.bottom-inset + 12px; spacing: 10px; alignment: center;
+            Text { text: root.code-title; color: #1b1f23; font-size: 24px; font-weight: 800; horizontal-alignment: center; wrap: word-wrap; }
+            if root.code-sub != "": Text { text: root.code-sub; color: #5f6b76; font-size: 14px; horizontal-alignment: center; wrap: word-wrap; }
+            HorizontalLayout { alignment: center;
+                Rectangle { height: 30px; width: bt.preferred-width + 28px; border-radius: 15px; background: #fff3d1;
+                    bt := Text { text: "☀ " + root.tx-code-bright; color: #6b4500; font-size: 13px; font-weight: 700; }
+                }
+            }
+            HorizontalLayout { alignment: center; padding-top: 6px; padding-bottom: 6px;
+                Image { source: root.code-img; width: cov.cw; height: cov.cw * root.code-ratio; image-fit: fill; image-rendering: pixelated; }
+            }
+            if root.code-name != "": Text { text: root.code-name; color: #1b1f23; font-size: 20px; font-weight: 800; horizontal-alignment: center; wrap: word-wrap; }
+            if root.code-number != "": Text { text: root.code-number; color: #2f3a44; font-size: 22px; letter-spacing: 2px; horizontal-alignment: center; wrap: word-wrap; }
+            Text { text: root.tx-code-hint; color: #5f6b76; font-size: 14px; horizontal-alignment: center; wrap: word-wrap; }
+            Text { text: root.tx-code-close; color: #8a949c; font-size: 12px; horizontal-alignment: center; }
         }
     }
 

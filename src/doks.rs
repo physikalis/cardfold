@@ -391,7 +391,7 @@ pub(crate) fn esc_attr(s: &str) -> String { esc(s) }
 fn esc(s: &str) -> String { s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;") }
 pub(crate) fn hex(c: u32) -> String { format!("#{:06x}", c & 0xFFFFFF) }
 
-pub(crate) struct Doc { w: f64, h: f64, defs: String, pub(crate) body: String, n: u32, pub(crate) pad_x: f64 }
+pub(crate) struct Doc { pub(crate) w: f64, pub(crate) h: f64, pub(crate) defs: String, pub(crate) body: String, n: u32, pub(crate) pad_x: f64 }
 
 impl Doc {
     pub(crate) fn new(w: f64, h: f64) -> Self { Doc { w, h, defs: String::new(), body: String::new(), n: 0, pad_x: 0.0 } }
@@ -602,7 +602,7 @@ pub(crate) fn cover_page(d: &mut Doc, cover: u32, cover_ink: u32, code: &str, st
     let _ = write!(d.body, "<g fill=\"none\" stroke=\"{ink}\" stroke-width=\"0.6\" transform=\"translate({mitte:.1} {:.1}) scale({:.3})\"><rect x=\"-4\" y=\"0\" width=\"8\" height=\"5\" rx=\"0.4\"/><circle cx=\"0\" cy=\"2.5\" r=\"1.6\"/><line x1=\"-4\" y1=\"2.5\" x2=\"-1.6\" y2=\"2.5\"/><line x1=\"1.6\" y1=\"2.5\" x2=\"4\" y2=\"2.5\"/></g>", 78.5 * s, s);
 }
 
-fn darker(c: u32, f: f64) -> u32 {
+pub(crate) fn darker(c: u32, f: f64) -> u32 {
     let ch = |s: u32| (((c >> s) & 0xFF) as f64 * f).round() as u32;
     (ch(16) << 16) | (ch(8) << 8) | ch(0)
 }
@@ -684,7 +684,8 @@ fn qr(d: &mut Doc, x: f64, y: f64, size: f64, data: &str) -> bool {
     let Ok(code) = qrcode::QrCode::with_error_correction_level(data.as_bytes(), qrcode::EcLevel::M) else { return false };
     let n = code.width();
     let colors = code.to_colors();
-    let quiet = 2.0;
+    // Ruhezone 4 Module rundum (ISO/IEC 18004); früher 2, das lasen manche Kassenscanner nicht.
+    let quiet = 4.0;
     let m = size / (n as f64 + 2.0 * quiet);
     d.rect(x, y, size, size, "#ffffff", "rx=\"1\"");
     let mut p = String::new();
@@ -808,7 +809,7 @@ fn general(title: &str, rows: &[(String, String)], code: Option<&(String, String
     // Strichcode (Code 128, EAN-13) als Streifen unten auf der Vorderseite, QR-Code unten rechts in der Ecke.
     let code = code.filter(|(_, v)| !v.trim().is_empty());
     let fmt = code.map(|(f, _)| if f.is_empty() { "qr" } else { f.as_str() }).unwrap_or("none");
-    let strip = if !back && matches!(fmt, "code128" | "ean13") { code.and_then(|(_, v)| crate::strichcode::svg(5.0, CARD_H - 15.0, CARD_W - 10.0, 12.0, fmt, v)) } else { None };
+    let strip = if !back && crate::strichcode::FORMATE_1D.contains(&fmt) { code.and_then(|(_, v)| crate::strichcode::svg(5.0, CARD_H - 15.0, CARD_W - 10.0, 12.0, fmt, v)) } else { None };
     let qr_data = if fmt == "qr" { code.map(|(_, v)| v.as_str()) } else { None };
     let bottom = if strip.is_some() { 16.0 } else { 4.0 };
     let front_max = if strip.is_some() { 4 } else { 8 };
@@ -912,9 +913,9 @@ pub struct Flyer {
     pub website: String,
 }
 
-fn lum(c: u32) -> f64 { (0.2126 * ((c >> 16) & 0xff) as f64 + 0.7152 * ((c >> 8) & 0xff) as f64 + 0.0722 * (c & 0xff) as f64) / 255.0 }
+pub(crate) fn lum(c: u32) -> f64 { (0.2126 * ((c >> 16) & 0xff) as f64 + 0.7152 * ((c >> 8) & 0xff) as f64 + 0.0722 * (c & 0xff) as f64) / 255.0 }
 
-fn lighter(c: u32, f: f64) -> u32 {
+pub(crate) fn lighter(c: u32, f: f64) -> u32 {
     let ch = |s: u32| { let v = ((c >> s) & 0xFF) as f64; (v + (255.0 - v) * f).round() as u32 };
     (ch(16) << 16) | (ch(8) << 8) | ch(0)
 }
@@ -1244,9 +1245,13 @@ pub enum Special<'a> {
     General { title: String, rows: Vec<(String, String)>, code: Option<(String, String)>, look: Look, cols: u8 },
     Payment { look: Look },
     Flyer { flyer: Flyer },
+    /// Kunden- und Mitgliedskarte mit QR- oder Strichcode (codekarte.rs)
+    Code { daten: crate::codekarte::Daten },
 }
 
-pub fn is_special(type_id: &str) -> bool { matches!(type_id, "passport" | "identity_card" | "wifi" | "general_card" | "payment_service" | "frequent_flyer") }
+pub fn is_special(type_id: &str) -> bool {
+    matches!(type_id, "passport" | "identity_card" | "wifi" | "general_card" | "payment_service" | "frequent_flyer") || crate::codekarte::ist_codekarte(type_id)
+}
 
 /// SVG einer Sonderkarte; `masked` = diskrete Kachel (Pass zeigt den Umschlag, Werte als Punkte, QR aus).
 pub fn special_svg(s: &Special, v: &Values, labels: &dyn Fn(&str) -> String, back: bool, masked: bool) -> String {
@@ -1259,6 +1264,7 @@ pub fn special_svg(s: &Special, v: &Values, labels: &dyn Fn(&str) -> String, bac
         }
         Special::Payment { look } => payment(v, labels, look, masked, back),
         Special::Flyer { flyer: f } => flyer(v, f, labels, masked, back),
+        Special::Code { daten } => crate::codekarte::svg(daten, back, masked),
     }
 }
 

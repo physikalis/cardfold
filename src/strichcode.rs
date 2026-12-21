@@ -1,5 +1,5 @@
-//! Strichcodes für Kunden- und Allzweckkarten: Code 128 und EAN-13 als SVG (ohne fremde Bibliothek).
-//! QR-Codes zeichnet doks.rs mit der Bibliothek `qrcode`.
+//! Strichcodes für Kunden-, Mitglieds- und Allzweckkarten: Code 128, Code 39, EAN-13, EAN-8 und UPC-A
+//! (ohne fremde Bibliothek). QR-Codes zeichnen doks.rs und codekarte.rs mit der Bibliothek `qrcode`.
 
 use std::fmt::Write;
 
@@ -78,16 +78,119 @@ pub fn ean13(data: &str) -> Option<(Vec<bool>, String)> {
     Some((out, full.iter().map(|d| (b'0' + d) as char).collect()))
 }
 
+/// Prüfziffer einer EAN-8 aus den ersten sieben Ziffern (Gewichte 3, 1, 3, …).
+pub fn ean8_check(d7: &[u8]) -> u8 {
+    let s: u32 = d7.iter().enumerate().map(|(i, d)| *d as u32 * if i % 2 == 0 { 3 } else { 1 }).sum();
+    ((10 - s % 10) % 10) as u8
+}
+
+fn ziffern(data: &str) -> Option<Vec<u8>> {
+    data.chars().filter(|c| !c.is_whitespace()).map(|c| c.to_digit(10).map(|x| x as u8)).collect()
+}
+
+/// EAN-8 aus 7 Ziffern (Prüfziffer wird ergänzt) oder 8 Ziffern (Prüfziffer muss stimmen).
+pub fn ean8(data: &str) -> Option<(Vec<bool>, String)> {
+    let d = ziffern(data)?;
+    let full: Vec<u8> = match d.len() {
+        7 => { let mut v = d.clone(); v.push(ean8_check(&d)); v }
+        8 if ean8_check(&d[..7]) == d[7] => d,
+        _ => return None,
+    };
+    let bits = |s: &str| s.chars().map(|c| c == '1').collect::<Vec<bool>>();
+    let mut out = bits("101");
+    for k in 0..4 { out.extend(bits(EAN_L[full[k] as usize])); }
+    out.extend(bits("01010"));
+    for k in 4..8 { out.extend(bits(EAN_L[full[k] as usize]).iter().map(|b| !b)); }
+    out.extend(bits("101"));
+    Some((out, full.iter().map(|d| (b'0' + d) as char).collect()))
+}
+
+/// UPC-A aus 11 Ziffern (Prüfziffer wird ergänzt) oder 12 Ziffern; Muster wie EAN-13 mit führender 0.
+pub fn upca(data: &str) -> Option<(Vec<bool>, String)> {
+    let d = ziffern(data)?;
+    if !matches!(d.len(), 11 | 12) { return None; }
+    let s: String = d.iter().map(|x| (b'0' + x) as char).collect();
+    let (bits, text) = ean13(&format!("0{s}"))?;
+    Some((bits, text[1..].to_string()))
+}
+
+/// Code-39-Zeichen und Muster (9 Elemente Strich/Lücke, 1 = breit), Reihenfolge wie in ISO/IEC 16388.
+const C39: &str = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%*";
+const C39_MUSTER: [u16; 44] = [
+    0x034, 0x121, 0x061, 0x160, 0x031, 0x130, 0x070, 0x025, 0x124, 0x064, 0x109, 0x049, 0x148, 0x019, 0x118, 0x058,
+    0x00D, 0x10C, 0x04C, 0x01C, 0x103, 0x043, 0x142, 0x013, 0x112, 0x052, 0x007, 0x106, 0x046, 0x016, 0x181, 0x0C1,
+    0x1C0, 0x091, 0x190, 0x0D0, 0x085, 0x184, 0x0C4, 0x0A8, 0x0A2, 0x08A, 0x02A, 0x094,
+];
+
+/// Code 39 ohne Prüfzeichen (Kleinbuchstaben werden groß geschrieben); breite Elemente = 3 Module,
+/// Lücke zwischen den Zeichen 1 Modul. `None` bei Zeichen außerhalb des Zeichensatzes.
+pub fn code39(data: &str) -> Option<(Vec<bool>, String)> {
+    let text = data.trim().to_uppercase();
+    if text.is_empty() || text.contains('*') { return None; }
+    let mut out = vec![];
+    let zeichen = |c: char, out: &mut Vec<bool>| -> Option<()> {
+        let m = C39_MUSTER[C39.find(c)?];
+        for i in 0..9 {
+            let breit = m & (1 << (8 - i)) != 0;
+            for _ in 0..if breit { 3 } else { 1 } { out.push(i % 2 == 0); }
+        }
+        Some(())
+    };
+    zeichen('*', &mut out)?;
+    for c in text.chars() { out.push(false); zeichen(c, &mut out)?; }
+    out.push(false);
+    zeichen('*', &mut out)?;
+    Some((out, text))
+}
+
+/// Alle Strichcode-Arten (ohne QR), in der Reihenfolge der Auswahl.
+pub const FORMATE_1D: [&str; 5] = ["ean13", "ean8", "upca", "code128", "code39"];
+
+/// Lesbarer Name einer Code-Art („EAN-13“, „QR“ …).
+pub fn format_name(f: &str) -> &'static str {
+    match f {
+        "qr" => "QR", "ean13" => "EAN-13", "ean8" => "EAN-8", "upca" => "UPC-A", "code128" => "Code 128", "code39" => "Code 39",
+        "pdf417" => "PDF417", "aztec" => "Aztec", "datamatrix" => "Data Matrix", _ => "",
+    }
+}
+
+/// Fertig kodierter Strichcode: Module (true = Strich), Klarschrift (bei EAN/UPC mit Prüfziffer) und
+/// vorgeschriebene Ruhezonen links/rechts in Modulen.
+pub struct Strich { pub module: Vec<bool>, pub text: String, pub ruhe_l: usize, pub ruhe_r: usize, pub format: &'static str }
+
+/// Strichcode einer Art kodieren; `None` bei unbekannter Art oder unpassendem Inhalt (z. B. falsche Prüfziffer).
+pub fn strich(format: &str, data: &str) -> Option<Strich> {
+    let data = data.trim();
+    let (module, text, ruhe_l, ruhe_r, format) = match format {
+        "ean13" => { let (m, t) = ean13(data)?; (m, t, 11, 7, "ean13") }
+        "ean8" => { let (m, t) = ean8(data)?; (m, t, 7, 7, "ean8") }
+        "upca" => { let (m, t) = upca(data)?; (m, t, 9, 9, "upca") }
+        "code128" => (code128(data)?, data.to_string(), 10, 10, "code128"),
+        "code39" => { let (m, t) = code39(data)?; (m, t, 10, 10, "code39") }
+        _ => return None,
+    };
+    Some(Strich { module, text, ruhe_l, ruhe_r, format })
+}
+
+/// Stimmt die Prüfziffer einer EAN-13, EAN-8 bzw. UPC-A? Andere Arten haben keine (immer true).
+pub fn pruefziffer_ok(format: &str, data: &str) -> bool {
+    let Some(d) = ziffern(data) else { return !matches!(format, "ean13" | "ean8" | "upca") };
+    match (format, d.len()) {
+        ("ean13", 13) => ean13_check(&d[..12]) == d[12],
+        ("ean8", 8) => ean8_check(&d[..7]) == d[7],
+        ("upca", 12) => { let mut v = vec![0]; v.extend_from_slice(&d[..11]); ean13_check(&v) == d[11] }
+        ("ean13" | "ean8" | "upca", _) => false,
+        _ => true,
+    }
+}
+
 /// Strichcode als SVG-Gruppe in einem Rechteck (weißer Grund, Klartext darunter). `None`, wenn das Format
 /// nicht gezeichnet werden kann oder die Daten nicht passen.
 pub fn svg(x: f64, y: f64, w: f64, h: f64, format: &str, data: &str) -> Option<String> {
     let data = data.trim();
-    let (mods, text) = match format {
-        "code128" => (code128(data)?, data.to_string()),
-        "ean13" => ean13(data)?,
-        _ => return None,
-    };
-    let quiet = 10.0;
+    let st = strich(format, data)?;
+    let (mods, text) = (st.module, st.text);
+    let quiet = st.ruhe_l.max(st.ruhe_r) as f64;
     let total = mods.len() as f64 + 2.0 * quiet;
     let text_h = (h * 0.22).clamp(2.0, 3.4);
     let bar_h = h - text_h - 1.6;

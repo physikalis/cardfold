@@ -228,7 +228,12 @@ pub fn feldliste(s: &mut St, t: &CardType, f: &FieldDef) -> Option<(String, Vec<
         for p in &ed.bm.produkte { out.push(zeile(&p.bezeichnung, "", &p.bezeichnung)); }
     } else if f.kind == "select_free" && !f.options.is_empty() {
         // Auswahlliste mit Freitext: Einträge des Kartentyps, eigener Text bleibt möglich.
-        for o in &f.options { out.push(zeile(&crate::option_label(f, o), "", o)); }
+        // Hausfarbe: gespeichert wird die Bezeichnung („Braun“), damit das Feld lesbar bleibt (wie am PC).
+        for o in &f.options {
+            let l = crate::option_label(f, o);
+            let wert = if f.key == "Brand Color" { l.clone() } else { o.clone() };
+            out.push(zeile(&l, "", &wert));
+        }
     } else if let Some(a) = ed.bm.auswahl.iter().find(|a| a.schluessel == f.key) {
         let mut werte = vec![];
         for (v, anmerkung, unsicher) in &a.optionen {

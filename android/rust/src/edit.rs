@@ -800,6 +800,17 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
                 if doks::is_special(&t.id) && f.key == "Issuing State" { ef.list = 2; ef.label = ss(tr("countryTemplate")); }
                 // QR-Code mit der Kamera scannen oder aus einem Bild (Bildschirmfoto) lesen
                 if (t.id == "wifi" && f.key == "SSID") || (t.id == "payment_service" && f.key == "Receive QR") || (t.id == "frequent_flyer" && f.key == "Barcode Value") { ef.choose = ss(tr("qrFromImage")); ef.scan = ss(tr("qrCamera")); }
+                // Kunden- und Mitgliedskarten: Code scannen bzw. aus Bild lesen, EAN-/UPC-Prüfziffer prüfen
+                if crate::codekarte::ist_codekarte(&t.id) && f.key == "Barcode Value" {
+                    ef.choose = ss(tr("codeFromImage"));
+                    ef.scan = ss(tr("codeCamera"));
+                    let fmt = ed.work.get("Barcode Format").unwrap_or("qr");
+                    if !v.trim().is_empty() && fmt != "none" && !crate::codekarte::abspielbar(fmt, &v) {
+                        ef.error = ss(if !crate::strichcode::pruefziffer_ok(fmt, &v) { tr("codeCheckDigit") }
+                            else { trf("codeNotEncodable", &[("format", crate::strichcode::format_name(fmt))]) });
+                    }
+                }
+                if crate::codekarte::ist_codekarte(&t.id) && f.key == "Brand Color" { ef.hint = ss(tr("brandColorHint")); }
             }
         }
         ef.header = ss(header);
@@ -832,6 +843,7 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
     w.set_ed_show_card(t.show_as_card);
     w.set_ed_is_doc(matches!(t.id.as_str(), "identity_card" | "passport" | "visa"));
     // Foto der Datenseite (Visum: der Visumseite) als verschlüsselter Anhang (14.17)
+    w.set_ed_code_photo(ss(if crate::codekarte::ist_codekarte(&t.id) { tr("codePhoto") } else { String::new() }));
     w.set_ed_page_photo(ss(match t.id.as_str() { "visa" => tr("visaPagePhoto"), "identity_card" | "passport" => tr("docPagePhoto"), _ => String::new() }));
     // „Chip lesen“: nur Reisepässe (auch Dienst- und Diplomatenpass) und nur mit NFC im Gerät
     let doktyp = s.ed.as_ref().and_then(|e| e.work.get("Document Type")).map(String::from);
@@ -1117,6 +1129,7 @@ fn ed_choose(i: usize) {
     let Some(was) = with_st(|s| {
         let f = ed_field_def(s, i)?;
         let t = ed_type(s);
+        if f.key == "Barcode Value" && crate::codekarte::ist_codekarte(&t.id) { return Some(Was::Bild(crate::codezeigen::CODE.to_string())); }
         if f.key == "SSID" || f.key == "Receive QR" || (f.key == "Barcode Value" && t.id == "frequent_flyer") { return Some(Was::Bild(f.key)); }
         if f.key == "Provider" && t.id == "payment_service" { return Some(Was::Anbieter); }
         if f.key == "Issuer" && t.is_payment_card { return Some(Was::Bank(bank::bankzeilen(s))); }
@@ -1145,10 +1158,15 @@ fn pick_image(key: &str) {
 
 fn ed_mrz_photo() { pick_image("MRZ"); }
 
+/// Bildauswahl für andere Module (Code der Karte, Foto des Ausweises).
+pub(crate) fn bild_waehlen(key: &str) { pick_image(key); }
+
 /// Gewähltes Bild: QR-Code (WLAN bzw. Empfangs-QR) oder maschinenlesbare Zone auslesen.
 pub fn image_picked(bytes: Vec<u8>, name: String) {
     let Some(key) = with_st(|s| s.ed.as_mut().and_then(|e| e.bild_fuer.take())).flatten() else { return };
     let msg = if key == "MRZ" { mrz_from_image(&bytes, &name) }
+        else if key == crate::codezeigen::CODE { crate::codezeigen::aus_bild(&bytes) }
+        else if key == crate::codezeigen::FOTO { crate::codezeigen::foto_merken(bytes) }
         else if key == "page" { seitenfoto_merken(bytes) }
         else if let Some(u) = key.strip_prefix("visa:") { visumseite_anhaengen(u, bytes) }
         else { qr_from_image(&key, &bytes, &name) };
@@ -1476,9 +1494,12 @@ fn ed_save() {
         // ein neues Foto der Datenseite ersetzt das bisherige.
         let pending = std::mem::take(&mut s.ed.as_mut().unwrap().pending);
         let v = s.vault.as_mut().unwrap();
-        if pending.iter().any(|(n, _)| n.to_lowercase().starts_with("datenseite")) {
-            for alt in work.attachments.iter().filter(|n| n.to_lowercase().starts_with("datenseite")) {
-                if let Err(e) = v.remove_attachment(&work.uuid, alt) { return Some(Out::Err(trf("saveFailed", &[("error", &e.to_string())]))); }
+        // Ebenso ersetzt ein neues Foto des Mitgliedsausweises („foto…“) das bisherige.
+        for prefix in ["datenseite", "foto"] {
+            if pending.iter().any(|(n, _)| n.to_lowercase().starts_with(prefix)) {
+                for alt in work.attachments.iter().filter(|n| n.to_lowercase().starts_with(prefix) && !pending.iter().any(|(p, _)| p == *n)) {
+                    if let Err(e) = v.remove_attachment(&work.uuid, alt) { return Some(Out::Err(trf("saveFailed", &[("error", &e.to_string())]))); }
+                }
             }
         }
         for (n, b) in pending {

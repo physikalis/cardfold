@@ -7,6 +7,9 @@ object Native {
     /** QR-Code aus einem Graustufenbild (Y-Ebene) lesen; null, wenn keiner erkannt wurde. */
     @JvmStatic external fun decodeQr(y: ByteArray, width: Int, height: Int, stride: Int): String?
 
+    /** QR- oder Strichcode (EAN-13, EAN-8, UPC-A, Code 128, Code 39) aus einem Graustufenbild: „Art\nInhalt“ oder null. */
+    @JvmStatic external fun decodeCode(y: ByteArray, width: Int, height: Int, stride: Int): String?
+
     /** MRZ-Kamerafolge neu beginnen. */
     @JvmStatic external fun resetMrz()
 
