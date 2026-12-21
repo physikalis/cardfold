@@ -19,7 +19,7 @@ log = "0.4"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 base64 = "0.22"
 argon2 = { package = "rust-argon2", version = "3" }
-getrandom = "0.3"
+getrandom = "0.4"
 snow = "0.9"
 spake2 = "0.4"
 blake2 = "0.10"
