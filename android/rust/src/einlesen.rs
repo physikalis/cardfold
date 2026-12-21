@@ -212,6 +212,8 @@ pub fn chip_lesen() {
 
 /// Ergebnis der ScanActivity (über MainActivity.nativeCameraResult).
 pub fn kamera_ergebnis(modus: &str, text: Option<String>, fehler: Option<String>) {
+    // Übernahme aus Google Authenticator (eigener Bildschirm, kein Editor)
+    if crate::gauth::kamera_ergebnis(modus, text.clone(), fehler.clone()) { return; }
     // Chip für einen gekoppelten PC gelesen (Anfrage über das Netz): Ergebnis geht dorthin, nicht in den Editor
     if modus == "chip" && crate::chip_handy::scan_ergebnis(text.clone(), fehler.clone()) { return; }
     // Zurück aus der NFC-Einstellung: jetzt an → Chip lesen, sonst Hinweis

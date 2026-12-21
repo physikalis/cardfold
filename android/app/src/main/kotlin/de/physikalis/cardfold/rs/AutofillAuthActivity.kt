@@ -29,6 +29,9 @@ class AutofillAuthActivity : Activity() {
         val ids = (intent.getParcelableArrayExtra("ids") ?: arrayOf()).map { it as AutofillId }
         if (ids.isEmpty()) { cancel(T.t(this, "andKtNoFields")); return }
         val card = intent.getStringExtra("mode") == "card"
+        val otpOnly = intent.getStringExtra("mode") == "otp"
+        @Suppress("DEPRECATION")
+        val otpId = intent.getParcelableExtra<AutofillId>("otp")
         val pkg = intent.getStringExtra("pkg") ?: ""
         val domain = intent.getStringExtra("domain") ?: ""
         val hasUser = intent.getBooleanExtra("hasUser", false)
@@ -37,7 +40,7 @@ class AutofillAuthActivity : Activity() {
                 val t0 = SystemClock.elapsedRealtime()
                 val json = if (card) Native.findCards(filesDir.absolutePath, pw) else Native.findLogins(filesDir.absolutePath, pw, pkg, domain)
                 val ms = SystemClock.elapsedRealtime() - t0
-                runOnUiThread { if (card) deliverCards(json, ids, ms) else deliver(json, ids, hasUser, ms) }
+                runOnUiThread { if (card) deliverCards(json, ids, ms) else if (otpOnly) deliverOtp(json, ids.first(), ms) else deliver(json, ids, hasUser, otpId, ms) }
             }.start()
         }, { cancel(it) })
     }
@@ -60,12 +63,33 @@ class AutofillAuthActivity : Activity() {
     // ---- Anmeldungen ----------------------------------------------------------------------------
 
     @Suppress("DEPRECATION")
-    private fun dataset(o: JSONObject, ids: List<AutofillId>, hasUser: Boolean): Dataset {
+    private fun dataset(o: JSONObject, ids: List<AutofillId>, hasUser: Boolean, otpId: AutofillId?): Dataset {
         val user = o.optString("user")
         val b = Dataset.Builder(label(o.getString("title") + if (user.isNotEmpty()) " · $user" else ""))
         if (hasUser) b.setValue(ids.first(), AutofillValue.forText(user))
         b.setValue(ids.last(), AutofillValue.forText(o.getString("pass")))
+        // Einmalcode-Feld auf derselben Seite
+        val code = o.optString("totp")
+        if (otpId != null && code.isNotEmpty()) b.setValue(otpId, AutofillValue.forText(code))
         return b.build()
+    }
+
+    /** Seite nur mit Einmalcode: Einträge mit Zwei-Faktor-Code, passende zuerst; Wert = aktueller Code. */
+    @Suppress("DEPRECATION")
+    private fun deliverOtp(json: String, id: AutofillId, ms: Long) {
+        if (json.trimStart().startsWith("{")) { cancel(JSONObject(json).optString("error", T.t(this, "andKtErrorShort"))); return }
+        val arr = JSONArray(json)
+        val list = (0 until arr.length()).map { arr.getJSONObject(it) }.filter { it.optString("totp").isNotEmpty() }
+        Log.i("cardfold", "Autofill (Zwei-Faktor): ${list.size} Einträge mit Code, Rust $ms ms")
+        if (list.isEmpty()) { cancel(T.t(this, "andKtNoOtp")); return }
+        val r = FillResponse.Builder()
+        for (o in list.sortedByDescending { it.optBoolean("match") }) {
+            val user = o.optString("user")
+            val b = Dataset.Builder(label(T.t(this, "field_totp") + ": " + o.getString("title") + if (user.isNotEmpty()) " · $user" else ""))
+            b.setValue(id, AutofillValue.forText(o.getString("totp")))
+            r.addDataset(b.build())
+        }
+        finishWith(r.build())
     }
 
     private fun saveInfo(ids: List<AutofillId>, hasUser: Boolean): SaveInfo {
@@ -74,7 +98,7 @@ class AutofillAuthActivity : Activity() {
         return b.setFlags(SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE).build()
     }
 
-    private fun deliver(json: String, ids: List<AutofillId>, hasUser: Boolean, ms: Long) {
+    private fun deliver(json: String, ids: List<AutofillId>, hasUser: Boolean, otpId: AutofillId?, ms: Long) {
         if (json.trimStart().startsWith("{")) { cancel(JSONObject(json).optString("error", T.t(this, "andKtErrorShort"))); return }
         val arr = JSONArray(json)
         val list = (0 until arr.length()).map { arr.getJSONObject(it) }
@@ -82,16 +106,16 @@ class AutofillAuthActivity : Activity() {
         Log.i("cardfold", "Autofill: ${list.size} Vorschläge, ${exact.size} passend, Rust (Entsperren + Suche) $ms ms")
         // Freigabe gilt für die ganze Antwort: Android erwartet eine FillResponse, passende Einträge zuerst.
         val r = FillResponse.Builder()
-        list.forEach { r.addDataset(dataset(it, ids, hasUser)) }
+        list.forEach { r.addDataset(dataset(it, ids, hasUser, otpId)) }
         // Speichern bleibt angeboten: nach dem Anmelden fragt Cardfold, ob die Anmeldung in den Tresor soll.
         r.setSaveInfo(saveInfo(ids, hasUser))
         if (list.isEmpty()) Toast.makeText(this, "Cardfold: " + T.t(this, "andKtNoLogin"), Toast.LENGTH_LONG).show()
-        // Zwei-Faktor-Code: nur bei genau einer passenden Anmeldung eindeutig – dann gleich in die Zwischenablage
-        // (vertraulich, Löschzeit wie eingestellt), damit er auf der nächsten Seite eingefügt werden kann.
+        // Zwei-Faktor-Code ohne eigenes Feld auf dieser Seite: nur bei genau einer passenden Anmeldung eindeutig –
+        // dann gleich in die Zwischenablage (vertraulich, Löschzeit wie eingestellt) für die nächste Seite.
         val code = exact.singleOrNull()?.optString("totp").orEmpty()
-        if (code.isNotEmpty()) {
-            Clip.copy(applicationContext, "Zwei-Faktor-Code", code, exact.single().optInt("clipSecs", 30))
-            Toast.makeText(this, "Cardfold: Zwei-Faktor-Code kopiert – nach der Anmeldung einfügen", Toast.LENGTH_LONG).show()
+        if (code.isNotEmpty() && otpId == null) {
+            Clip.copy(applicationContext, T.t(this, "field_totp"), code, exact.single().optInt("clipSecs", 30))
+            Toast.makeText(this, "Cardfold: " + T.t(this, "andKtOtpCopied"), Toast.LENGTH_LONG).show()
         }
         finishWith(r.build())
     }

@@ -25,6 +25,7 @@
 #[path = "../../../src/pass_chip.rs"] #[allow(dead_code)] mod pass_chip;
 // Zwei-Faktor-Codes (RFC 6238) aus KeePassXC- und KeePass-2-Feldern, wie am PC
 #[path = "../../../src/totp.rs"] #[allow(dead_code)] mod totp;
+#[path = "../../../src/totp_uebernahme.rs"] #[allow(dead_code)] mod totp_uebernahme;
 mod datenort;
 mod ablauf;
 mod sonder;
@@ -36,6 +37,7 @@ mod autofill;
 mod einlesen;
 mod chip_handy;
 mod codezeigen;
+mod gauth;
 // Konto-Karte mit GiroCode, Visa-Tabelle, Foto der Datenseite, Feldnummern (auch vom Leser eingebunden)
 mod gemeinsam;
 mod orte;
@@ -708,6 +710,7 @@ impl St {
     }
 
     fn lock(&mut self) {
+        gauth::leeren();
         self.vault = None;
         self.password.clear();
         self.rows.clear();
@@ -1563,7 +1566,10 @@ fn find_logins(dir: &Path, pw: &str, pkg: &str, domain: &str) -> String {
     scored.sort_by(|a, b| b.0.cmp(&a.0));
     let mut hits: Vec<serde_json::Value> = scored.into_iter().map(|(_, j)| j).collect();
     log::info!("Autofill-Suche: {} Treffer, {} weitere, {} ms", hits.len(), others.len(), t0.elapsed().as_millis());
-    hits.extend(others.into_iter().take(3));
+    // Einträge mit Zwei-Faktor-Code zuerst (Seite nur mit Einmalcode: sonst fehlte der passende oft)
+    others.sort_by_key(|j| j.get("totp").is_none());
+    let extra = others.iter().filter(|j| j.get("totp").is_some()).count().max(3);
+    hits.extend(others.into_iter().take(extra));
     serde_json::Value::Array(hits).to_string()
 }
 
@@ -1584,8 +1590,8 @@ pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeImagePi
     let bytes = if data.is_null() { None } else { env.convert_byte_array(&data).ok() };
     let name = jstr(&mut env, &name).unwrap_or_default();
     let _ = slint::invoke_from_event_loop(move || match bytes {
-        Some(b) => edit::image_picked(b, name),
-        None => { with_st(|s| { if let Some(ed) = s.ed.as_mut() { ed.bild_fuer = None; } }); }
+        Some(b) => { if !gauth::bild_ergebnis(Some(&b)) { edit::image_picked(b, name) } }
+        None => { if !gauth::bild_ergebnis(None) { with_st(|s| { if let Some(ed) = s.ed.as_mut() { ed.bild_fuer = None; } }); } }
     });
 }
 
@@ -1611,6 +1617,7 @@ fn back() -> bool {
         "detail" => { with_st(|s| s.close_detail()); true }
         "editor" => { edit::ed_cancel(); true }
         "einlesen" => { einlesen::ue_cancel(); true }
+        "gauth" => { gauth::abbrechen(); true }
         "list" => {
             // Geöffneter Ordner: eine Ebene höher; Kategorie oder Suche: zurück zu „Alle Einträge“.
             if folder_up() { return true; }
@@ -1835,6 +1842,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     });
     edit::connect(w);
     codezeigen::connect(w);
+    gauth::connect(w);
     with_st(|s| { s.show_cfg(); s.cfg.apply_lock(); });
     w.set_bio_available(call_bool("bioAvailable"));
     // Übergang: Fingerabdruck aus einer älteren Version gehört zum bisher aktuellen Tresor.

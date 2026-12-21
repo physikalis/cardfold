@@ -1244,9 +1244,10 @@ export component AppWindow inherits Window {
     callback st-import-ewallet(int);
     callback st-export-firefox(int);
     callback st-import-wlan(int);
+    callback st-import-totp(int);
     // Import aus Firefox
     in-out property <bool> im-open;
-    in property <int> im-kind; // 0 = Firefox, 1 = eWallet, 2 = WLAN
+    in property <int> im-kind; // 0 = Firefox, 1 = eWallet, 2 = WLAN, 3 = Google Authenticator
     in property <int> im-nokey;
     in property <string> im-nokey-text;
     callback im-admin();
@@ -1971,6 +1972,10 @@ export component AppWindow inherits Window {
                                     HorizontalLayout { spacing: 4px;
                                         Btn { text: L.t("fxExportButton"); icon: Ic.download; kind: "text"; clicked => { root.st-export-firefox(i); } }
                                         Btn { text: L.t("wlButton"); icon: Ic.wifi; kind: "text"; clicked => { root.st-import-wlan(i); } }
+                                        Rectangle { horizontal-stretch: 1; }
+                                    }
+                                    HorizontalLayout { spacing: 4px;
+                                        Btn { text: L.t("gaButton"); icon: Ic.password-outlined; kind: "text"; clicked => { root.st-import-totp(i); } }
                                         Rectangle { horizontal-stretch: 1; }
                                     }
                                 }
@@ -2922,26 +2927,28 @@ export component AppWindow inherits Window {
 
     if im-open: DialogFrame {
         width: 100%; height: 100%;
-        title: im-kind == 2 ? L.t("wlTitle") : im-kind == 1 ? L.t("ewTitle") : L.t("importTitle");
+        title: im-kind == 3 ? L.t("gaTitle") : im-kind == 2 ? L.t("wlTitle") : im-kind == 1 ? L.t("ewTitle") : L.t("importTitle");
         dialog-width: 660px;
         dismissed => { root.im-cancel(); }
-        Text { text: (im-kind == 2 ? L.t("wlHint") : im-kind == 1 ? L.t("ewHint") : L.t("importHint")) + " " + L.t("vault") + ": " + im-vault; font-size: 13px; color: Th.on-surface-variant; wrap: word-wrap; }
+        Text { text: (im-kind == 3 ? L.t("gaHint") : im-kind == 2 ? L.t("wlHint") : im-kind == 1 ? L.t("ewHint") : L.t("importHint")) + " " + L.t("vault") + ": " + im-vault; font-size: 13px; color: Th.on-surface-variant; wrap: word-wrap; }
         Rectangle { border-radius: 12px; border-width: 1px; border-color: Th.outline-variant; height: 48px;
             HorizontalLayout { padding-left: 12px; padding-right: 4px; spacing: 8px;
                 Icon { icon: Ic.description-outlined; font-size: 20px; }
                 Text { text: im-file == "" ? L.t("importNoFile") : im-file; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; color: Th.on-surface; font-size: 13px; }
-                Btn { text: im-kind == 2 ? L.t("wlFromImage") : L.t("importOtherFile"); kind: "text"; y: 4px; clicked => { root.im-choose(); } }
+                Btn { text: im-kind == 3 ? L.t("gaFromImage") : im-kind == 2 ? L.t("wlFromImage") : L.t("importOtherFile"); kind: "text"; y: 4px; clicked => { root.im-choose(); } }
             }
         }
         if im-kind == 2 && im-nokey > 0: HorizontalLayout { spacing: 8px;
             Text { text: im-nokey-text; font-size: 12px; color: Th.tertiary; wrap: word-wrap; horizontal-stretch: 1; vertical-alignment: center; }
             Btn { text: L.t("wlAdmin"); icon: Ic.shield-outlined; kind: "tonal"; clicked => { root.im-admin(); } }
         }
-        if im-kind != 2: Text { text: L.t("importWarn"); font-size: 12px; color: im-cloud ? Th.error : Th.tertiary; wrap: word-wrap; }
+        if im-kind < 2: Text { text: L.t("importWarn"); font-size: 12px; color: im-cloud ? Th.error : Th.tertiary; wrap: word-wrap; }
         if im-cloud: Text { text: L.t("importCloud"); font-size: 12px; color: Th.error; wrap: word-wrap; }
+        if im-kind == 3: Text { text: L.t("gaWarn"); font-size: 12px; color: Th.tertiary; wrap: word-wrap; }
         if im-error != "": Text { text: im-error; color: Th.error; wrap: word-wrap; }
+        if im-kind == 3 && !im-ready && im-info != "": Text { text: im-info; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
         if im-ready: HorizontalLayout { spacing: 8px; height: 60px;
-            for t[i] in [{ l: im-kind == 2 ? L.t("wlFound") : im-kind == 1 ? L.t("ewInFile") : L.t("importInFile"), n: im-lines }, { l: L.t("importNew"), n: im-new }, { l: L.t("importSame"), n: im-same }, { l: im-kind == 2 ? L.t("wlDiffers") : im-kind == 1 ? L.t("ewDiffers") : L.t("importDiffers"), n: im-differs }]: Rectangle {
+            for t[i] in [{ l: im-kind == 3 ? L.t("gaFound") : im-kind == 2 ? L.t("wlFound") : im-kind == 1 ? L.t("ewInFile") : L.t("importInFile"), n: im-lines }, { l: L.t("importNew"), n: im-new }, { l: L.t("importSame"), n: im-same }, { l: im-kind == 3 ? L.t("gaAdded") : im-kind == 2 ? L.t("wlDiffers") : im-kind == 1 ? L.t("ewDiffers") : L.t("importDiffers"), n: im-differs }]: Rectangle {
                 border-radius: 12px;
                 background: i == 1 ? Th.primary-container : i == 3 && t.n > 0 ? Th.secondary-container : Th.container;
                 VerticalLayout { padding: 8px; padding-left: 12px; spacing: 0px;
@@ -2951,13 +2958,13 @@ export component AppWindow inherits Window {
             }
         }
         if im-ready && im-info != "": Text { text: im-info; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
-        if im-ready && im-kind != 2 && im-differs > 0: Text { text: im-kind == 1 ? L.t("ewWhich") : L.t("importWhich"); font-size: 14px; font-weight: 500; color: Th.on-surface; }
-        if im-ready && im-kind == 2 && im-wl-rows.length > 0: HorizontalLayout { spacing: 4px;
-            Text { text: L.t("wlPick"); font-size: 14px; font-weight: 500; color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; }
+        if im-ready && im-kind < 2 && im-differs > 0: Text { text: im-kind == 1 ? L.t("ewWhich") : L.t("importWhich"); font-size: 14px; font-weight: 500; color: Th.on-surface; }
+        if im-ready && im-kind >= 2 && im-wl-rows.length > 0: HorizontalLayout { spacing: 4px;
+            Text { text: im-kind == 3 ? L.t("gaPick") : L.t("wlPick"); font-size: 14px; font-weight: 500; color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; }
             Btn { text: L.t("wlPickAll"); icon: Ic.check; kind: "text"; clicked => { root.im-wl-all(true); } }
             Btn { text: L.t("wlPickNone"); kind: "text"; clicked => { root.im-wl-all(false); } }
         }
-        if im-ready && im-kind == 2 && im-wl-rows.length > 0: wlsv := ScrollView {
+        if im-ready && im-kind >= 2 && im-wl-rows.length > 0: wlsv := ScrollView {
             min-height: min(im-wl-rows.length * 44px, 300px);
             content-width: self.visible-width;
             VerticalLayout {
@@ -2975,7 +2982,7 @@ export component AppWindow inherits Window {
             }
         }
         if im-ready && im-kind == 2 && im-differs > 0: Text { text: L.t("wlHistoryPick"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
-        if im-ready && im-kind != 2 && im-differs > 0: imsv := ScrollView {
+        if im-ready && im-kind < 2 && im-differs > 0: imsv := ScrollView {
             min-height: min(im-rows.length * 64px, 256px);
             content-width: self.visible-width;
             VerticalLayout {
@@ -2995,10 +3002,10 @@ export component AppWindow inherits Window {
                 }
             }
         }
-        if im-ready && im-kind != 2 && im-differs > 0: Text { text: im-kind == 1 ? L.t("ewHistory") : L.t("importHistory"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
-        if im-ready && im-kind != 2: CheckBox { text: im-kind == 1 ? L.t("ewFolder") : L.t("importFolder"); checked <=> root.im-folder; }
-        if im-ready && im-kind == 2: Labeled { label: L.t("wlTarget"); ComboBox { model: im-targets; current-index <=> root.im-target; } }
-        if im-ready && im-kind != 2: CheckBox { text: L.t("importWipe"); checked <=> root.im-wipe; }
+        if im-ready && im-kind < 2 && im-differs > 0: Text { text: im-kind == 1 ? L.t("ewHistory") : L.t("importHistory"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+        if im-ready && im-kind < 2: CheckBox { text: im-kind == 1 ? L.t("ewFolder") : L.t("importFolder"); checked <=> root.im-folder; }
+        if im-ready && im-kind >= 2: Labeled { label: im-kind == 3 ? L.t("gaTarget") : L.t("wlTarget"); ComboBox { model: im-targets; current-index <=> root.im-target; } }
+        if im-ready && im-kind < 2: CheckBox { text: L.t("importWipe"); checked <=> root.im-wipe; }
         HorizontalLayout { spacing: 8px;
             Rectangle { horizontal-stretch: 1; }
             Btn { text: L.t("cancel"); kind: "text"; clicked => { root.im-cancel(); } }

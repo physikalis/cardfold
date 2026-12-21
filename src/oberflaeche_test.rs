@@ -640,6 +640,50 @@ fn drehbuch(b: &Buehne) {
     assert!(fenster().get_d_fields().iter().any(|f| f.kind.as_str() == "totp"), "neuer Code nicht in der Detailansicht");
     b.bild("37_zwei_faktor_neu");
 
+    // Google Authenticator „Konten übertragen“: zwei QR-Codes (selbst erzeugt, erfundene Geheimnisse)
+    let bankzugang = anlegen("login", "Beispielbank Online", &[("UserName", "erika"), ("Password", "Muster-Passwort-3"), ("URL", "https://www.beispielbank.de/login")]);
+    let ga = |s: &[u8], n: &str, i: &str, art: totp::MigArt| totp::MigKonto { secret: s.to_vec(), name: n.into(), issuer: i.into(), algo: Some(totp::Algo::Sha1), digits: 6, art, counter: 0 };
+    let teil1 = totp::migration_uri(&[ga(b"erfunden-bank-0001", "erika@beispiel.de", "Beispielbank", totp::MigArt::Totp),
+        ga(b"erfunden-neu-00002", "erika.musterfrau", "Neuportal", totp::MigArt::Totp)], 2, 0, 4711);
+    let teil2 = totp::migration_uri(&[ga(b"erfunden-zaehler03", "erika", "Altdienst", totp::MigArt::Hotp),
+        ga(b"erfunden-forum-004", "erika", "Musterforum", totp::MigArt::Totp)], 2, 1, 4711);
+    assert!(app(|a| a.ga_start(0)));
+    app(|a| a.ga_codes(vec![teil1.clone()], None));
+    assert!(fenster().get_im_open() && fenster().get_im_kind() == 3);
+    assert_eq!(fenster().get_im_wl_rows().row_count(), 2);
+    if nur_de() { assert!(fenster().get_im_info().contains("1 von 2"), "Fortschritt fehlt: {}", fenster().get_im_info()); }
+    b.bild("38_ga_teil_1");
+    app(|a| a.ga_codes(vec![teil1.clone()], None));
+    assert!(!fenster().get_im_error().is_empty(), "doppelt gelesener QR-Code ohne Hinweis");
+    app(|a| a.ga_codes(vec![teil2], None));
+    let rows: Vec<WlRow> = fenster().get_im_wl_rows().iter().collect();
+    assert_eq!(rows.len(), 4);
+    assert!(rows[0].enabled && rows[0].checked && rows[1].enabled && rows[3].enabled);
+    assert!(!rows[2].enabled && !rows[2].checked, "HOTP darf nicht wählbar sein");
+    if nur_de() {
+        assert!(rows[0].status.contains("Beispielbank Online"), "Konto nicht dem Eintrag zugeordnet: {}", rows[0].status);
+        assert!(rows[2].status.contains("HOTP"));
+    }
+    assert_eq!((fenster().get_im_new(), fenster().get_im_differs()), (2, 1));
+    b.bild("39_ga_vollstaendig");
+    fenster().invoke_im_wl_toggle(3, false);
+    assert!(fenster().get_im_button().contains('2'), "Knopf zählt nicht mit: {}", fenster().get_im_button());
+    fenster().invoke_im_run();
+    b.warten();
+    assert!(!fenster().get_im_open());
+    let (bankotp, neu, forum) = app(|a| {
+        let l = &a.vaults[0].live;
+        (l.iter().find(|e| e.uuid == bankzugang.split("::").nth(1).unwrap()).and_then(|e| totp::from_values(&e.values)).map(|t| t.secret),
+         l.iter().find(|e| e.title == "Neuportal").map(|e| (e.get("UserName").unwrap_or("").to_string(), e.get("otp").is_some())),
+         l.iter().any(|e| e.title == "Musterforum"))
+    });
+    assert_eq!(bankotp.as_deref(), Some(&b"erfunden-bank-0001"[..]), "Bankzugang nicht ergänzt");
+    assert_eq!(neu, Some(("erika.musterfrau".to_string(), true)), "neuer Zugang fehlt");
+    assert!(!forum, "abgewähltes Konto übernommen");
+    app(|a| a.tile_clicked(&bankzugang));
+    assert!(fenster().get_d_fields().iter().any(|f| f.kind.as_str() == "totp"), "übernommener Code nicht in der Detailansicht");
+    b.bild("40_ga_uebernommen");
+
     // 1.9/1.11/2.17: schmal (≤ 820 px): Symbolleiste, Baumliste, Karte oben
     let (oben, unter) = app(|a| {
         let o = a.vaults[0].v.create_folder("Bank", "", "sym:account_balance_outlined", None).unwrap();

@@ -57,6 +57,8 @@ export struct EField { key: string, label: string, kind: string, value: string, 
 export struct Tpl { id: string, name: string, img: image, selected: bool, header: string }
 // Übernehmen-Bildschirm nach Kamera bzw. Chip: Feld, erkannter Wert, bisheriger Wert, Marke, übernehmen ja/nein
 export struct UeRow { key: string, label: string, value: string, old: string, badge: string, on: bool }
+// Übernahme aus Google Authenticator: Konto, Ziel bzw. Grund (HOTP), Haken
+export struct GaRow { title: string, status: string, on: bool, enabled: bool }
 // Typauswahl, Papierkorb
 export struct TypeItem { name: string, icon: string }
 // Tresore verwalten: ein Tresor auf dem Gerät mit Speicherort.
@@ -431,6 +433,18 @@ export component AppWindow inherits Window {
     callback ue-toggle(int);
     callback ue-apply();
     callback ue-cancel();
+    // Zwei-Faktor-Codes aus Google Authenticator übernehmen (Bildschirm „gauth“)
+    in property <[GaRow]> ga-rows;
+    in property <string> ga-info;
+    in property <string> ga-error;
+    in property <string> ga-run;
+    in property <bool> ga-can-run;
+    callback ga-open();
+    callback ga-scan();
+    callback ga-image();
+    callback ga-toggle(int);
+    callback ga-apply();
+    callback ga-cancel();
     callback ed-field-index(int, int);
     callback ed-field-reveal(int);
     callback ed-field-generate(int);
@@ -930,6 +944,7 @@ export component AppWindow inherits Window {
                     MenuRow { icon: Ic.create-new-folder; text: L.t("newFolder"); clicked => { root.l-menu = false; root.new-folder(); } }
                     MenuRow { icon: Ic.add; text: L.t("newEntry"); clicked => { root.l-menu = false; root.new-entry(); } }
                     MenuRow { icon: Ic.delete-outline; text: L.t("trash"); clicked => { root.l-menu = false; root.open-trash(); } }
+                    MenuRow { icon: Ic.password-outlined; text: L.t("gaButton"); clicked => { root.l-menu = false; root.ga-open(); } }
                 }
             }
         }
@@ -1327,6 +1342,44 @@ export component AppWindow inherits Window {
         HorizontalLayout { padding: 12px; spacing: 8px; alignment: end;
             Btn { text: root.ue-tx-cancel; kind: "text"; height: 44px; clicked => { root.ue-cancel(); } }
             Btn { text: root.ue-tx-apply; icon: Ic.check; height: 44px; clicked => { root.ue-apply(); } }
+        }
+    }
+
+    // ---- Zwei-Faktor-Codes aus Google Authenticator ----
+    if screen == "gauth": VerticalLayout {
+        padding-top: root.top-inset;
+        padding-bottom: root.bottom-inset;
+        Bar { title: L.t("gaTitle"); icon: Ic.close; back => { root.ga-cancel(); } }
+        Flickable {
+            VerticalLayout {
+                padding-left: 16px; padding-right: 16px; padding-top: 4px; padding-bottom: 16px;
+                spacing: 8px;
+                alignment: start;
+                Text { text: L.t("gaHintHandy"); font-size: 13px; color: Th.on-surface-variant; wrap: word-wrap; }
+                Text { text: L.t("gaWarn"); font-size: 12px; color: Th.tertiary; wrap: word-wrap; }
+                HorizontalLayout { spacing: 8px; alignment: start;
+                    Btn { text: L.t("gaScan"); icon: Ic.qr-code; kind: "tonal"; height: 44px; clicked => { root.ga-scan(); } }
+                    Btn { text: L.t("gaFromImage"); icon: Ic.image-outlined; kind: "outlined"; height: 44px; clicked => { root.ga-image(); } }
+                }
+                if root.ga-info != "": Text { text: root.ga-info; color: Th.primary; wrap: word-wrap; }
+                if root.ga-error != "": Text { text: root.ga-error; color: Th.error; wrap: word-wrap; }
+                for r[i] in root.ga-rows: Rectangle {
+                    border-radius: 8px; background: r.on ? Th.container-low : transparent; border-width: 1px; border-color: Th.outline-variant;
+                    HorizontalLayout {
+                        padding: 8px; spacing: 8px;
+                        VerticalLayout { alignment: center; horizontal-stretch: 0; width: 40px; CheckBox { checked: r.on; enabled: r.enabled; toggled => { root.ga-toggle(i); } } }
+                        VerticalLayout { spacing: 2px; horizontal-stretch: 1; alignment: center;
+                            Text { text: r.title; font-size: 16px; color: r.enabled ? Th.on-surface : Th.on-surface-variant; wrap: word-wrap; }
+                            Text { text: r.status; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                        }
+                    }
+                    TouchArea { clicked => { if r.enabled { root.ga-toggle(i); } } }
+                }
+            }
+        }
+        HorizontalLayout { padding: 12px; spacing: 8px; alignment: end;
+            Btn { text: L.t("cancel"); kind: "text"; height: 44px; clicked => { root.ga-cancel(); } }
+            Btn { text: root.ga-run; icon: Ic.check; height: 44px; enabled: root.ga-can-run; clicked => { if root.ga-can-run { root.ga-apply(); } } }
         }
     }
 

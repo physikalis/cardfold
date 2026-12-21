@@ -33,6 +33,8 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Modus (Intent-Extra „mode“):
  *  - „pair“ (Standard): QR-Code der Kopplung (cardfold-pair:…), Antwort über nativeScanResult;
  *  - „qr“: beliebiger QR-Code (WLAN-Teilen-QR, Empfangs-QR), optional nur mit Präfix „extra“ (z. B. „WIFI:“);
+ *    weitere Zeilen in „extra“ sind schon gelesene Codes, die übersprungen werden (mehrteiliger Export aus
+ *    Google Authenticator: die Kamera sucht nach dem ersten Code gleich den nächsten);
  *  - „code“: QR- oder Strichcode einer Kunden- bzw. Mitgliedskarte (EAN, UPC, Code 128, Code 39); Antwort
  *    „Art\nInhalt“, erkannt im Rust-Kern (rxing), EAN/UPC nur mit stimmender Prüfziffer;
  *  - „mrz“: maschinenlesbare Zone; jedes Bild (Y-Ebene) geht an den Rust-Kern, der erst antwortet, wenn
@@ -54,6 +56,7 @@ class ScanActivity : Activity(), NfcAdapter.ReaderCallback {
     private lateinit var hint: TextView
     private var mode = "pair"
     private var extra = ""
+    private var skip: Set<String> = emptySet()
     private var hint2 = ""
     private var errText = ""
     private var nfc: NfcAdapter? = null
@@ -62,6 +65,11 @@ class ScanActivity : Activity(), NfcAdapter.ReaderCallback {
         super.onCreate(savedInstanceState)
         mode = intent.getStringExtra("mode") ?: "pair"
         extra = intent.getStringExtra("extra") ?: ""
+        if (mode == "qr" && extra.contains('\n')) {
+            val zeilen = extra.split('\n')
+            extra = zeilen.first()
+            skip = zeilen.drop(1).filter { it.isNotEmpty() }.toSet()
+        }
         hint2 = intent.getStringExtra("hint2") ?: ""
         errText = intent.getStringExtra("err") ?: ""
         val root = FrameLayout(this)
@@ -148,7 +156,7 @@ class ScanActivity : Activity(), NfcAdapter.ReaderCallback {
     /** Ergebnis eines Kamerabilds im jeweiligen Modus; null = weitersuchen. */
     private fun decode(bytes: ByteArray, w: Int, h: Int, stride: Int): String? = when (mode) {
         "mrz" -> Native.readMrz(bytes, w, h, stride)
-        "qr" -> Native.decodeQr(bytes, w, h, stride)?.takeIf { extra.isEmpty() || it.startsWith(extra, ignoreCase = true) }
+        "qr" -> Native.decodeQr(bytes, w, h, stride)?.takeIf { (extra.isEmpty() || it.startsWith(extra, ignoreCase = true)) && it !in skip }
         "code" -> Native.decodeCode(bytes, w, h, stride)
         else -> Native.decodeQr(bytes, w, h, stride)?.takeIf { it.startsWith("cardfold-pair:") }
     }

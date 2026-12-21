@@ -1274,7 +1274,7 @@ pub(crate) fn qr_anwenden(key: &str, codes: Vec<String>) -> Result<(), String> {
             sonder::wifi_fill(&mut ed.work, &w);
             if ed.title.is_empty() { if let Some(win) = s.w.upgrade() { win.set_ed_entry_title(ss(&w.ssid)); } }
         } else if key == crate::totp::KEY_OTP {
-            let Some(c) = codes.iter().find(|c| crate::totp::parse_uri(c).is_some()) else {
+            let Some(c) = codes.iter().find(|c| crate::totp::parse_uri(c).is_some() || crate::totp::einzelkonto(c).is_some()) else {
                 return Err(tr(if codes.iter().any(|c| crate::totp::is_migration(c)) { "totpMigration" } else { "totpNoQr" }));
             };
             ed.work.set(key, c.trim());

@@ -384,6 +384,42 @@ fn oberflaeche_handy() {
     b.bild("18_zugang");
     w.invoke_d_close();
 
+    // Google Authenticator „Konten übertragen“: zwei QR-Codes (selbst erzeugt, erfundene Geheimnisse), Kamera
+    let ga = |s: &[u8], n: &str, i: &str, art: totp::MigArt| totp::MigKonto { secret: s.to_vec(), name: n.into(), issuer: i.into(), algo: Some(totp::Algo::Sha1), digits: 6, art, counter: 0 };
+    let teil1 = totp::migration_uri(&[ga(b"erfunden-handy-001", "erika", "Musterportal", totp::MigArt::Totp),
+        ga(b"erfunden-handy-002", "erika.musterfrau", "Handyportal", totp::MigArt::Totp)], 2, 0, 815);
+    let teil2 = totp::migration_uri(&[ga(b"erfunden-handy-003", "erika", "Altdienst", totp::MigArt::Hotp)], 2, 1, 815);
+    w.set_l_menu(true);
+    b.bild("18a_menue_google_authenticator");
+    w.set_l_menu(false);
+    w.invoke_ga_open();
+    assert_eq!(w.get_screen(), "gauth");
+    b.bild("18b_ga_leer");
+    w.invoke_ga_scan();
+    assert_eq!(einlesen::LETZTER_SCAN.with(|l| l.borrow().clone()), "ga");
+    einlesen::kamera_ergebnis("qr", Some(teil1.clone()), None);
+    assert_eq!(gauth::zustand(), Some((1, 2, 2)));
+    assert!(gauth::wartet_auf_kamera(), "Kamera sucht nicht gleich den zweiten QR-Code");
+    nur_de! { assert!(w.get_ga_info().contains("1 von 2"), "Fortschritt fehlt: {}", w.get_ga_info()) }
+    b.bild("18c_ga_teil_1");
+    einlesen::kamera_ergebnis("qr", Some(teil2), None);
+    assert_eq!(gauth::zustand(), Some((2, 2, 2)));
+    assert!(!gauth::wartet_auf_kamera(), "Kamera nach dem letzten QR-Code noch einmal gestartet");
+    let rows: Vec<GaRow> = w.get_ga_rows().iter().collect();
+    assert_eq!(rows.len(), 3);
+    assert!(rows[0].enabled && rows[1].on && !rows[2].enabled, "HOTP darf nicht wählbar sein");
+    nur_de! { assert!(rows[2].status.contains("HOTP")) }
+    b.bild("18d_ga_vollstaendig");
+    w.invoke_ga_toggle(0);
+    assert_eq!(gauth::zustand(), Some((2, 2, 1)));
+    w.invoke_ga_apply();
+    b.warten();
+    assert_eq!(w.get_screen(), "list");
+    let neu = with_st(|s| s.vault.as_mut().unwrap().entries().0.into_iter().find(|e| e.title == "Handyportal")).flatten().expect("neuer Zugang fehlt");
+    assert_eq!(totp::from_values(&neu.values).map(|t| t.secret), Some(b"erfunden-handy-002".to_vec()));
+    assert!(gauth::zustand().is_none(), "Geheimnisse nach dem Übernehmen noch im Speicher");
+    b.bild("18e_ga_uebernommen");
+
     // Bearbeiten: neue Bankkarte, Nummer → Vorbelegung, Marken, Bankliste
     w.invoke_new_entry();
     let n = w.get_nt_types().iter().position(|t| t.name == tr("type_credit_card")).unwrap();

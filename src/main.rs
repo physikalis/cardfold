@@ -54,6 +54,8 @@ mod types;
 mod vault;
 mod wlan;
 mod totp;
+mod totp_uebernahme;
+mod totp_ui;
 mod vielflieger;
 mod baum_ui;
 mod strichcode;
@@ -395,7 +397,7 @@ struct Te { vi: usize, id: Option<String>, readonly: bool, name: String, icon: S
 enum ConfirmAct { Browser(browser_ui::BrAsk), WipeExport, DeleteFolder(usize, String, String), Discard, DeleteForever(usize, String), DeleteType(usize, String), RemoveDevice(usize, String) }
 enum InputAct { EditorField, TypeField, RenameField(usize), RenameDevice(usize), TypeOptions(usize) }
 enum ListAct { FolderBank(Vec<Option<String>>), Move(usize, String, Vec<String>), AutoType(isize, Vec<(usize, String, Option<String>)>), Keyfile(usize, Vec<String>) }
-enum SnackAct { Undo(PathBuf, String), Expiring(PathBuf), TrashFile(PathBuf) }
+enum SnackAct { Undo(PathBuf, String), Expiring(PathBuf), TrashFile(Vec<PathBuf>) }
 
 struct App {
     /// Banken und Kartenherausgeber; `daten_bisher` nur nach dem Nachladen (für den Vergleich).
@@ -451,6 +453,7 @@ struct App {
     opened_at: Instant,
     sync: sync_ui::SyncState,
     im: Option<import_ui::ImState>,
+    ga: Option<totp_ui::GaState>,
     im_vi: usize,
     /// Kartentypen im Bearbeiten-Menü (Indizes in `types`); „Debitkarte“ ist in „Bankkarte“ aufgegangen.
     ed_type_map: Vec<usize>,
@@ -1611,8 +1614,8 @@ impl App {
                 self.after_change(vi, r);
             },
             Some(SnackAct::Expiring(p)) => self.go(Target::Section(p, EXPIRING.into())),
-            Some(SnackAct::TrashFile(p)) => {
-                let ok = import_ui::in_papierkorb(&p);
+            Some(SnackAct::TrashFile(ps)) => {
+                let ok = ps.iter().filter(|p| p.exists()).fold(true, |ok, p| import_ui::in_papierkorb(p) && ok);
                 self.w().set_snack(ss(""));
                 self.snack(self.t(if ok { "screenshotTrashed" } else { "screenshotTrashFailed" }), None);
                 return;
@@ -2587,7 +2590,7 @@ impl App {
             datei = Some(p);
         }
         let Some(ed) = self.ed.as_mut() else { return };
-        let Some(code) = codes.iter().find(|c| totp::parse_uri(c).is_some()) else {
+        let Some(code) = codes.iter().find(|c| totp::parse_uri(c).is_some() || totp::einzelkonto(c).is_some()) else {
             let k = if codes.iter().any(|c| totp::is_migration(c)) { "totpMigration" } else { "totpNoQr" };
             self.snack(self.t(k), None);
             return;
@@ -2601,7 +2604,7 @@ impl App {
             // Bildschirmfotos mit dem Geheimnis nicht liegen lassen: Erinnerung mit Knopf „In den Papierkorb“.
             Some(p) => {
                 let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-                self.snack(self.tf("screenshotDelete", &[("file", &name)]), Some(SnackAct::TrashFile(p.clone())));
+                self.snack(self.tf("screenshotDelete", &[("file", &name)]), Some(SnackAct::TrashFile(vec![p.clone()])));
             }
             None => self.snack(self.t("totpFromClipboard"), None),
         }
@@ -3627,7 +3630,7 @@ fn main() {
         tiles, rows, unlock_path: None, hello_available: false, nv_folder: None, ed: None, de: None, color_target: String::new(), te: None, types_vault: 0, confirm: None,
         input: None, list: None, fo: None, ed_folder_ids: vec![], gen_target: None, pw_vault: 0, snack_act: None, snack_timer: Timer::default(), clip_timer: Timer::default(), clip_value: None, clip_once: false, hidden_since: None, opened_at: Instant::now(),
         sync: Default::default(),
-        im: None, im_vi: 0, ed_type_map: vec![], cats_vi: 0, fx_export: None,
+        im: None, ga: None, im_vi: 0, ed_type_map: vec![], cats_vi: 0, fx_export: None,
     };
     let s = Rc::new(RefCell::new(app));
     APP.with(|a| *a.borrow_mut() = Some(Rc::downgrade(&s)));
@@ -3806,6 +3809,7 @@ fn main() {
     on!(on_st_import, |i| |a: &mut App| a.im_open(i.max(0) as usize));
     on!(on_st_import_ewallet, |i| |a: &mut App| a.ew_open(i.max(0) as usize));
     on!(on_st_import_wlan, |i| |a: &mut App| a.wl_open(i.max(0) as usize));
+    on!(on_st_import_totp, |i| |a: &mut App| a.ga_open(i.max(0) as usize));
     on!(on_d_qr_big, | | |a: &mut App| a.qr_big());
     on!(on_ed_field_left, |i| |a: &mut App| a.ed_field_left(i.max(0) as usize));
     on!(on_d_guest_card, | | |a: &mut App| a.guest_card());
