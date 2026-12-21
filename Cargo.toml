@@ -12,7 +12,7 @@ slint = { version = "1.19", default-features = false, features = ["std", "compat
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 base64 = "0.22"
 argon2 = { package = "rust-argon2", version = "3" }
-getrandom = "0.3"
+getrandom = "0.4"
 arboard = { version = "3", default-features = false }
 rfd = { version = "0.15", default-features = false }
 snow = "0.9"
