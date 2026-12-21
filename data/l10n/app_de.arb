@@ -1166,6 +1166,7 @@
   "kindDesc_boolean": "Schalter Ja oder Nein",
   "wlTarget": "Zielordner",
   "badgeFromQr": "aus QR",
+  "badgeFromCode": "aus Code",
   "screenshotDelete": "Bildschirmfoto „{file}“ enthält Zugangsdaten. Bitte löschen.",
   "moveScreenshotToTrash": "In den Papierkorb",
   "screenshotTrashed": "Bildschirmfoto liegt im Papierkorb.",

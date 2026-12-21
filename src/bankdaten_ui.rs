@@ -342,7 +342,8 @@ impl App {
                 let ed = self.ed.as_mut().unwrap();
                 ed.work.set(&key, wert);
                 ed.bm.herkunft.von_hand(&key);
-                ed.bm.aus_liste.insert(key.clone(), ed.bank.clone());
+                // Kunden- und Mitgliedskarten haben keine Bankliste (keine Marke „Bankliste“ an der Hausfarbe).
+                if !crate::codekarte::ist_codekarte(&ed.work.type_id) { ed.bm.aus_liste.insert(key.clone(), ed.bank.clone()); }
                 ed.bm.unsicher.remove(&key);
                 ed.dirty = true;
             }

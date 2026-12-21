@@ -2098,8 +2098,10 @@ export component AppWindow inherits Window {
                             // Kunden- und Mitgliedskarten: Foto (Mitgliedsausweis) und Logo der Einrichtung; Farbe im Feld „Hausfarbe“
                             if ed-is-code: VerticalLayout { spacing: 8px;
                                 Text { text: L.t("designHead"); font-size: 11px; font-weight: 600; color: Th.on-surface-variant; letter-spacing: 0.5px; }
-                                HorizontalLayout { spacing: 6px; alignment: start;
+                                HorizontalLayout { alignment: start;
                                     Btn { text: L.t("codePhoto"); icon: Ic.image-outlined; kind: "outlined"; clicked => { root.ed-doc-photo("portrait"); } }
+                                }
+                                HorizontalLayout { spacing: 6px; alignment: start;
                                     Btn { text: L.t("codeLogo"); icon: Ic.image-outlined; kind: "outlined"; clicked => { root.ed-gen("logo", 0); } }
                                     if ed-gen-logo: Btn { text: L.t("remove"); kind: "text"; clicked => { root.ed-gen("logo-clear", 0); } }
                                 }

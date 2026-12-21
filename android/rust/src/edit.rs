@@ -743,7 +743,7 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
                 }
                 let v = ed.work.get(&f.key).unwrap_or("").to_string();
                 let gefuellt = !v.is_empty();
-                let marke = if ed.from_chip.contains(&f.key) && gefuellt { "badgeFromChip" } else if ed.from_mrz.contains(&f.key) && gefuellt { "badgeFromMrz" } else if ed.from_qr.contains(&f.key) && gefuellt { "badgeFromQr" } else { ed.bm.marke(&ed.work, &f.key) };
+                let marke = if ed.from_chip.contains(&f.key) && gefuellt { "badgeFromChip" } else if ed.from_mrz.contains(&f.key) && gefuellt { "badgeFromMrz" } else if ed.from_qr.contains(&f.key) && gefuellt { if crate::codekarte::ist_codekarte(&t.id) { "badgeFromCode" } else { "badgeFromQr" } } else { ed.bm.marke(&ed.work, &f.key) };
                 if !marke.is_empty() { ef.badge = ss(tr(marke)); }
                 ef.reset = ed.bm.herkunft.zurueck(&ed.work, &f.key).is_some();
                 ef.key = ss(&f.key);

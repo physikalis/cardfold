@@ -977,6 +977,7 @@
   "kindDesc_boolean": "Yes or no switch",
   "wlTarget": "Target folder",
   "badgeFromQr": "from QR",
+  "badgeFromCode": "from code",
   "screenshotDelete": "Screenshot “{file}” contains credentials. Please delete it.",
   "moveScreenshotToTrash": "Move to recycle bin",
   "screenshotTrashed": "Screenshot moved to the recycle bin.",

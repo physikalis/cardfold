@@ -977,6 +977,7 @@
   "kindDesc_boolean": "Interruptor sí o no",
   "wlTarget": "Carpeta de destino",
   "badgeFromQr": "del QR",
+  "badgeFromCode": "del código",
   "screenshotDelete": "La captura «{file}» contiene datos de acceso. Bórrala, por favor.",
   "moveScreenshotToTrash": "A la papelera",
   "screenshotTrashed": "La captura está en la papelera.",
