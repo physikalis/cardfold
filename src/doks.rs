@@ -1319,6 +1319,8 @@ mod vorschau {
     #[ignore]
     fn laender_uebersicht() {
         let Ok(dir) = std::env::var("CARDFOLD_LAENDER_PNG") else { return };
+        let m = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
+        if let Some(l) = [m.join("data/logos"), m.join("../../data/logos")].into_iter().find(|p| p.is_dir()) { let _ = LOGO_DIR.set(l); }
         use crate::vorlagen::Optionen;
         for t in crate::vorlagen::alle() {
             let mut seiten = vec![("1 vorn", Optionen::default())];
