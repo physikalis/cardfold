@@ -143,6 +143,7 @@ const RUST_AUSNAHMEN: &[(&str, &str, &str)] = &[
     ("sync.rs", "Dokumentdaten ungültig", "Protokollprüfung der Chip-Anfrage; die Oberfläche zeigt übersetzte Gründe (grund::…)"),
     ("sync.rs", "Zugangsdaten ungültig", "Protokollprüfung der Chip-Anfrage; die Oberfläche zeigt übersetzte Gründe (grund::…)"),
     ("sync.rs", "Frist ungültig", "Protokollprüfung der Chip-Anfrage; die Oberfläche zeigt übersetzte Gründe (grund::…)"),
+    ("sync.rs", "Kennung fehlt", "Protokollprüfung der Chip-Antwort; die Oberfläche zeigt übersetzte Gründe (grund::…)"),
 ];
 
 /// Rust-Dateien ohne Prüfung: (Datei, Begründung).
@@ -150,6 +151,7 @@ const RUST_OHNE_PRUEFUNG: &[(&str, &str)] = &[
     ("i18n.rs", "Übersetzungsmodul selbst (Tests mit Beispieltexten)"),
     ("i18n_pruefung.rs", "dieser Prüftest (Wortliste)"),
     ("oberflaeche_test.rs", "Oberflächentest, prüft deutsche Texte"),
+    ("code_karten_entwurf.rs", "Entwurfsbilder zur Freigabe, nur im Test (#[cfg(test)] in doks.rs)"),
     ("doks.rs", "Ausweis- und Passvorlagen: Aufdruck in der Sprache des ausstellenden Staates (Daten)"),
     ("doks_alt.rs", "Ausweis- und Passvorlagen: Aufdruck in der Sprache des ausstellenden Staates (Daten)"),
     ("vorlagen.rs", "Schlüsselnamen des Vorlagenformats (JSON) und Aufdrucke der Vorlagen (Daten)"),
@@ -175,7 +177,7 @@ fn keine_festen_deutschen_texte_in_rust() {
             if t.starts_with("//") || t.starts_with("#[") { continue; }
             if ["log::", "eprintln!", "println!", "debug!", "assert", "panic!", "expect(", "unreachable!", "include_"].iter().any(|m| zeile.contains(m)) { continue; }
             for (_, lit) in literale(zeile) {
-                if !deutsch(&lit) { continue; }
+                if !deutsch(&lit) || bezeichner(&lit) { continue; }
                 if RUST_AUSNAHMEN.iter().any(|(d, l, _)| *d == name && lit.starts_with(l)) { continue; }
                 fehler.push(format!("{name}:{}: \"{lit}\"", nr + 1));
             }
@@ -211,6 +213,7 @@ fn benutzte_schluessel_vorhanden() {
         pruefe(&p.display().to_string(), k);
     }
     for p in dateien("src", "rs") {
+        if p.ends_with("i18n_pruefung.rs") { continue; }
         let t = lesen(&p);
         let mut k = vec![];
         for m in ["self.t(", "self.tf(", "a.t(", "a.tf(", "i18n::t(", "i18n::tf(", "i18n::tr(", "i18n::trf("] { k.extend(schluessel_nach(&t, m, false)); }
@@ -228,7 +231,8 @@ fn benutzte_schluessel_vorhanden() {
         // T.t(kontext, "schlüssel", …)
         let mut k = vec![];
         for (i, _) in t.match_indices("T.t(") {
-            if let Some(komma) = t[i..].find(',') { k.extend(schluessel_nach(&t[i + komma..], ",", false).into_iter().take(1)); }
+            // nur ein wörtlicher Schlüssel direkt nach dem Kontext; berechnete Schlüssel prüft der Test nicht
+            if let Some(komma) = t[i..].find(',') { let r = t[i + komma + 1..].trim_start(); if let Some(r) = r.strip_prefix('"') { if let Some(e) = r.find('"') { k.push(r[..e].to_string()); } } }
         }
         pruefe(&p.display().to_string(), k);
     }

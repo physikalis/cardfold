@@ -56,6 +56,8 @@ mod wlan;
 mod vielflieger;
 mod baum_ui;
 mod strichcode;
+mod codekarte;
+mod code_lesen;
 mod qr_ui;
 mod vorlagen;
 mod generator_ui;
@@ -496,9 +498,11 @@ impl App {
             "EAP Method" => v.to_uppercase(),
             "Phase 2" => if v == "none" { self.t("wifiPhase2_none") } else { doks::wifi_phase2_label(v) },
             "Barcode Format" => match v {
-                "none" => self.t("barcode_none"), "code128" => "Code 128".into(), "ean13" => "EAN-13".into(), "qr" => "QR".into(),
-                "pdf417" => "PDF417".into(), "aztec" => "Aztec".into(), "datamatrix" => "Data Matrix".into(), _ => v.into(),
+                "none" => self.t("barcode_none"),
+                _ => { let n = strichcode::format_name(v); if n.is_empty() { v.into() } else { n.into() } }
             },
+            "Code Design" => self.t_or(&format!("codeDesign_{v}"), v),
+            "Brand Color" => self.t_or(&format!("brandColor_{v}"), v),
             "Provider" => doks::provider(v).map(|p| p.1.to_string()).unwrap_or_else(|| self.t_or(&format!("provider_{v}"), v)),
             "Program" => vielflieger::programm(v).map(|p| p.name.clone()).unwrap_or_else(|| if v == "other" { self.t("program_other") } else { v.to_string() }),
             "Card Design" => self.t_or(&format!("cardDesign_{v}"), v),
@@ -564,7 +568,7 @@ impl App {
                iban: on_card("IBAN"), phone: plain("Service Phone"),
                sperre: plain("Block Hotline Domestic"), sperre_ausland: plain("Block Hotline International"), web: plain("URL"),
                barcode: plain("Barcode Value").map(|v| (e.get("Barcode Format").unwrap_or("code128").to_string(), v))
-                   .filter(|(f, _)| matches!(f.as_str(), "code128" | "ean13")) }
+                   .filter(|(f, _)| strichcode::FORMATE_1D.contains(&f.as_str())) }
     }
 
     fn background_of(&self, vi: usize, uuid: &str, d: &CardDesign, pending: &[(String, Vec<u8>)]) -> Option<String> {
@@ -628,6 +632,13 @@ impl App {
             let svg = self.giro_svg(e, &look(), back, masked);
             let h = (px / 1.5858).round();
             return card::rasterize(&svg, px.round() as u32, h as u32).map(slint::Image::from_rgba8_premultiplied);
+        }
+        if codekarte::ist_codekarte(&t.id) {
+            let daten = codekarte::daten(e, t, &look(), photo(), &labels);
+            let svg = doks::special_svg(&doks::Special::Code { daten }, &v, &labels, back, masked);
+            let h = (px / 1.5858).round();
+            let w = if codekarte::hochkant(e, t) { (h / 1.5858).round() } else { px.round() };
+            return card::rasterize(&svg, w as u32, h as u32).map(slint::Image::from_rgba8_premultiplied);
         }
         let special = match t.id.as_str() {
             "wifi" => doks::Special::Wifi { look: look() },
@@ -960,7 +971,7 @@ impl App {
             else if t.id == "passport" || (t.id == "identity_card" && doc == Some("passport")) { 1 }
             else if t.id == "identity_card" || t.id == "visa" { 2 }
             else if t.id == "subscription" { 4 }
-            else if matches!(t.id.as_str(), "payment_service" | "membership" | "insurance_card" | "frequent_flyer") { 5 }
+            else if matches!(t.id.as_str(), "payment_service" | "membership" | "customer_card" | "insurance_card" | "frequent_flyer") { 5 }
             else if t.id == "software_license" { 6 } else { 3 }
     }
 
@@ -1186,7 +1197,7 @@ impl App {
                 let display = if secret && !revealed { "••••••••".to_string() } else {
                     match f.kind.as_str() {
                         "pan" => card::format_pan(raw),
-                        "select" => self.option_label(f, raw),
+                        "select" | "select_free" => self.option_label(f, raw),
                         "boolean" => if raw == "true" { self.t("yes") } else { self.t("no") },
                         // Ältere Einträge: Datum einheitlich TT.MM.JJJJ zeigen (gespeichert bleibt, was da steht).
                         "date" => normalize_date(raw, &f.key).unwrap_or_else(|| raw.to_string()),
@@ -1301,6 +1312,7 @@ impl App {
         w.set_d_favorite(e.favorite);
         w.set_d_can_autotype(cfg!(windows) && e.get("Password").is_some());
         w.set_d_has_qr(self.qr_of(&e, &t).is_some());
+        w.set_d_is_code(self.code_zeigbar(&e, &t).is_some());
         w.set_d_has_app(t.id == "payment_service" && self.app_url(&e).is_some());
         w.set_d_back_hint(ss(if self.st.discreet_secs == 0 || self.st.discreet_secs == NEVER { self.t("backHintEscOnly") }
             else { self.tf("backHint", &[("time", &self.duration_label(self.st.discreet_secs))]) }));
@@ -1314,8 +1326,8 @@ impl App {
         w.set_d_show_card(t.show_as_card);
         if t.show_as_card {
             let d = self.design_for(&e, &t);
-            w.set_d_portrait(d.orientation == Orientation::Portrait && !sonderkarte(&t.id));
-            w.set_d_portrait_back(d.side_orientation(true) == Orientation::Portrait && !sonderkarte(&t.id));
+            w.set_d_portrait(hochkant_bild(&e, &t, &d, false));
+            w.set_d_portrait_back(hochkant_bild(&e, &t, &d, true));
             // Beide Seiten bereitstellen; die Oberfläche dreht animiert zwischen ihnen.
             let front = self.card_image(vi, &e, false, true, CARD_DETAIL_W);
             let back = self.card_image(vi, &e, true, true, CARD_DETAIL_W);
@@ -1874,7 +1886,7 @@ impl App {
                         ef.kindtext = ss(self.kind_label(&f.kind, &f.key));
                     }
                     let gefuellt = ed.work.get(&f.key).is_some_and(|v| !v.is_empty());
-                    let marke = if ed.from_chip.contains(&f.key) && gefuellt { "badgeFromChip" } else if ed.from_mrz.contains(&f.key) && gefuellt { "badgeFromMrz" } else if ed.from_qr.contains(&f.key) && gefuellt { "badgeFromQr" } else { ed.bm.marke(&ed.work, &f.key) };
+                    let marke = if ed.from_chip.contains(&f.key) && gefuellt { "badgeFromChip" } else if ed.from_mrz.contains(&f.key) && gefuellt { "badgeFromMrz" } else if ed.from_qr.contains(&f.key) && gefuellt { if crate::codekarte::ist_codekarte(&t.id) { "badgeFromCode" } else { "badgeFromQr" } } else { ed.bm.marke(&ed.work, &f.key) };
                     if !marke.is_empty() { ef.badge = ss(self.t(marke)); }
                     ef.reset = ed.bm.herkunft.zurueck(&ed.work, &f.key).is_some();
                     ef.key = ss(&f.key);
@@ -1929,6 +1941,16 @@ impl App {
                     if (t.id == "wifi" && f.key == "SSID") || (t.id == "payment_service" && f.key == "Receive QR") || (t.id == "frequent_flyer" && f.key == "Barcode Value") {
                         ef.choose = ss(self.t("qrFromImage"));
                     }
+                    // Kunden- und Mitgliedskarten: Code aus einem Bild lesen, EAN-/UPC-Prüfziffer prüfen
+                    if codekarte::ist_codekarte(&t.id) && f.key == "Barcode Value" {
+                        ef.choose = ss(self.t("codeFromImage"));
+                        let fmt = ed.work.get("Barcode Format").unwrap_or("qr");
+                        if !v.trim().is_empty() && fmt != "none" && !codekarte::abspielbar(fmt, &v) {
+                            ef.error = ss(if !strichcode::pruefziffer_ok(fmt, &v) { self.t("codeCheckDigit") }
+                                else { self.tf("codeNotEncodable", &[("format", strichcode::format_name(fmt))]) });
+                        }
+                    }
+                    if codekarte::ist_codekarte(&t.id) && f.key == "Brand Color" { ef.hint = ss(self.t("brandColorHint")); }
                 }
             }
             ef.header = ss(header);
@@ -2001,7 +2023,8 @@ impl App {
         w.set_ed_show_card(t.show_as_card);
         w.set_ed_is_general(t.id == "general_card");
         w.set_ed_gen_cols(gen_cols as i32);
-        if t.id == "general_card" { self.ed_gen_state(); }
+        w.set_ed_is_code(codekarte::ist_codekarte(&t.id));
+        if t.id == "general_card" || codekarte::ist_codekarte(&t.id) { self.ed_gen_state(); }
         w.set_ed_is_doc(matches!(t.id.as_str(), "identity_card" | "passport" | "visa"));
         w.set_ed_chip_phone_ok(self.ed_chip_handy_moeglich());
         w.set_ed_can_save_type(t.id == "general_card" || !self.ed.as_ref().unwrap().custom.is_empty());
@@ -2048,7 +2071,7 @@ impl App {
         let px = (ed.preview_w * self.scale()).round() as f64;
         if let Some(img) = self.special_image(ed.vi, &ed.work, &self.ed_type(), ed.back, false, px.max(64.0), &ed.pending) {
             let w = self.w();
-            w.set_ed_portrait(false);
+            w.set_ed_portrait(codekarte::hochkant(&ed.work, &self.ed_type()));
             w.set_ed_preview(img);
             return;
         }
@@ -3209,7 +3232,8 @@ impl App {
     fn sprache_setzen(&mut self, lang: usize) {
         self.lang = lang;
         i18n::SPRACHE.store(lang, std::sync::atomic::Ordering::Relaxed);
-        let l = self.w().global::<L>();
+        let w = self.w();
+        let l = w.global::<L>();
         l.set_lang(-1);
         l.set_lang(lang as i32);
     }
@@ -3392,6 +3416,12 @@ fn all_fields(e: &Entry, t: &CardType) -> Vec<FieldDef> {
 /// Zeichnet Cardfold diesen Typ selbst (Ausweise, WLAN, Allzweck, Bezahldienste, Konto-Karte mit GiroCode)
 /// statt als Bankkarte mit Design?
 pub(crate) fn sonderkarte(type_id: &str) -> bool { doks::is_special(type_id) || type_id == "bank_account" }
+
+/// Kartenbild hochkant? Sonderkarten sind quer, außer der App-Code-Karte; sonst entscheidet das Design.
+pub(crate) fn hochkant_bild(e: &Entry, t: &CardType, d: &CardDesign, back: bool) -> bool {
+    if codekarte::ist_codekarte(&t.id) { return codekarte::hochkant(e, t); }
+    !sonderkarte(&t.id) && d.side_orientation(back) == Orientation::Portrait
+}
 
 fn forget_once() {
     #[cfg(windows)]

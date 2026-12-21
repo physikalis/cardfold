@@ -6,6 +6,8 @@
 #[path = "../../src/design.rs"] #[allow(dead_code)] mod design;
 #[path = "../../src/card.rs"] #[allow(dead_code)] mod card;
 #[path = "../../src/strichcode.rs"] #[allow(dead_code)] mod strichcode;
+// Kunden- und Mitgliedskarten mit QR- bzw. Strichcode (wie am PC und am Handy)
+#[path = "../../src/codekarte.rs"] #[allow(dead_code)] mod codekarte;
 #[path = "../../src/templates.rs"] #[allow(dead_code)] mod templates;
 #[path = "../../src/types.rs"] #[allow(dead_code)] mod types;
 #[path = "../../src/vault.rs"] #[allow(dead_code)] mod vault;
@@ -84,9 +86,11 @@ fn option_label(f: &FieldDef, v: &str, lang: usize) -> String {
         "Account Type" => t_or(format!("accountType_{v}")),
         "WiFi Security" => if v == "none" { t("wifiSecurity_none", lang) } else { v.to_uppercase() },
         "Barcode Format" => match v {
-            "none" => t("barcode_none", lang), "code128" => "Code 128".into(), "ean13" => "EAN-13".into(), "qr" => "QR".into(),
-            "pdf417" => "PDF417".into(), "aztec" => "Aztec".into(), "datamatrix" => "Data Matrix".into(), _ => v.into(),
+            "none" => t("barcode_none", lang),
+            _ => { let n = strichcode::format_name(v); if n.is_empty() { v.into() } else { n.into() } }
         },
+        "Code Design" => t_or(format!("codeDesign_{v}")),
+        "Brand Color" => t_or(format!("brandColor_{v}")),
         "Provider" => doks::provider(v).map(|p| p.1.to_string()).unwrap_or_else(|| t_or(format!("provider_{v}"))),
         "Sex" => t_or(format!("sex_{v}")),
         "Entries" => t_or(format!("entries_{v}")),
@@ -123,7 +127,7 @@ fn face_of(e: &Entry, ty: &CardType, masked: bool) -> card::Face {
                  iban: on_card("IBAN"), phone: plain("Service Phone"),
                sperre: plain("Block Hotline Domestic"), sperre_ausland: plain("Block Hotline International"), web: plain("URL"),
                  barcode: plain("Barcode Value").map(|v| (e.get("Barcode Format").unwrap_or("code128").to_string(), v))
-                     .filter(|(f, _)| matches!(f.as_str(), "code128" | "ean13")) }
+                     .filter(|(f, _)| strichcode::FORMATE_1D.contains(&f.as_str())) }
 }
 
 /// Diskrete Kachel: Inhaber und Daten verdecken (wie `mask_face` am PC, Ziffern als Punkte).
@@ -207,6 +211,10 @@ fn special_svg(o: &Open, e: &Entry, ty: &CardType, back: bool, masked: bool) -> 
         att(e.attachments.iter().find(|n| is_img(n))?)
     };
     if ty.id == "bank_account" { return Some(gemeinsam::giro_svg(e, &look(), back, masked, lang)); }
+    if codekarte::ist_codekarte(&ty.id) {
+        let daten = codekarte::daten(e, ty, &look(), photo(), &labels);
+        return Some(doks::special_svg(&doks::Special::Code { daten }, &vals, &labels, back, masked));
+    }
     let photo_s;
     let special = match ty.id.as_str() {
         "wifi" => doks::Special::Wifi { look: look() },
@@ -236,7 +244,7 @@ fn qr_of(e: &Entry, ty: &CardType, lang: usize) -> Option<(String, String)> {
     match ty.id.as_str() {
         "wifi" if !g("SSID").is_empty() => Some((t("qrWifi", lang), doks::wifi_qr(&g("SSID"), &g("Password"), &g("WiFi Security"), g("Hidden Network") == "true"))),
         "payment_service" if !g("Receive QR").is_empty() => Some((t("qrReceive", lang), g("Receive QR"))),
-        "general_card" | "membership" if !g("Barcode Value").is_empty() && matches!(g("Barcode Format").as_str(), "" | "qr") => Some((t("qrCode", lang), g("Barcode Value"))),
+        "general_card" | "membership" | "customer_card" if !g("Barcode Value").is_empty() && matches!(g("Barcode Format").as_str(), "" | "qr") => Some((t("qrCode", lang), g("Barcode Value"))),
         _ => None,
     }
 }
@@ -429,12 +437,14 @@ fn entry_json(o: &Open, e: &Entry, ty: &CardType, st: Option<(bool, i64)>, cats:
         let text = match checks { Some((ok, n)) if ok == n => tf("mrzChecksOk", lang, &[("n", &n.to_string())]), Some(_) => t("mrzChecksBad", lang), None => String::new() };
         (doks::mrz_strip_svg(&mrz, "#1f9d55", "currentColor"), text, checks.is_some_and(|(ok, n)| ok != n))
     };
-    let qr = qr_of(e, ty, lang).map(|(title, _)| title);
+    // Kunden- und Mitgliedskarten: „Code abspielen“ (Vollbild) statt „QR-Code groß zeigen“
+    let code = code_of(e, ty, lang);
+    let qr = if code.is_some() { None } else { qr_of(e, ty, lang).map(|(title, _)| title) };
     let app = (ty.id == "payment_service").then(|| e.get("URL").filter(|u| !u.trim().is_empty()).map(String::from)
         .or_else(|| provider_web(e.get("Provider").unwrap_or("")).map(String::from))).flatten();
     let is_card = ty.show_as_card || e.design.is_some();
     let special = gemeinsam::sonderkarte(&ty.id);
-    let portrait = is_card && !special && design_for(e, ty).orientation == design::Orientation::Portrait;
+    let portrait = is_card && ((!special && design_for(e, ty).orientation == design::Orientation::Portrait) || codekarte::hochkant(e, ty));
     let (banner, red) = ablauf::banner(ty, e, st, lang);
     let modified = chrono::Local.from_utc_datetime(&e.modified).format("%d.%m.%Y").to_string();
     let title = if e.title.trim().is_empty() { t("untitled", lang) } else { e.title.clone() };
@@ -445,7 +455,7 @@ fn entry_json(o: &Open, e: &Entry, ty: &CardType, st: Option<(bool, i64)>, cats:
            "user": if is_card { "" } else { e.get("UserName").unwrap_or("") },
            "modified": tf("modifiedOn", lang, &[("date", &modified)]), "attachments": e.attachments, "fields": rows, "notes": notes,
            "cats": cats, "warn": ablauf::level(st), "badge": ablauf::badge(e, st, lang), "banner": banner, "bannerRed": red,
-           "isPassport": pass, "visas": visas, "pagePhoto": page_photo, "mrz": mrz.join("\n"), "mrzSvg": mrz_svg, "mrzText": mrz_text, "mrzBad": mrz_bad, "qr": qr, "app": app})
+           "isPassport": pass, "visas": visas, "pagePhoto": page_photo, "mrz": mrz.join("\n"), "mrzSvg": mrz_svg, "mrzText": mrz_text, "mrzBad": mrz_bad, "qr": qr, "code": code, "app": app})
 }
 
 /// Kartenbild als SVG-Text. `mode`: 0 = alles zeigen, 1 = Nummer und Prüfnummer verdeckt,
@@ -485,6 +495,33 @@ pub fn qr_svg(uuid: &str) -> Option<String> {
             if *c == qrcode::Color::Dark { let _ = write!(p, "M{} {}h1v1h-1z", q + i % n, q + i / n); }
         }
         Some(format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {total} {total}\" shape-rendering=\"crispEdges\"><rect width=\"{total}\" height=\"{total}\" fill=\"#fff\"/><path d=\"{p}\" fill=\"#000\"/></svg>"))
+    })
+}
+
+/// Kunden- bzw. Mitgliedskarte mit zeigbarem Code: Angaben für „Code abspielen“ (Titel, Unterzeile, Name, Nummer).
+fn code_of(e: &Entry, ty: &CardType, lang: usize) -> Option<Value> {
+    if !codekarte::ist_codekarte(&ty.id) { return None; }
+    let g = |k: &str| e.get(k).unwrap_or("").trim().to_string();
+    let f = { let f = g("Barcode Format"); if f.is_empty() { "qr".to_string() } else { f } };
+    if !codekarte::abspielbar(&f, &g("Barcode Value")) { return None; }
+    let titel = [g("Issuer"), e.title.trim().to_string()].into_iter().find(|x| !x.is_empty()).unwrap_or_else(|| type_name(ty, lang));
+    let sub = [g("Product"), if e.title.trim() != titel { e.title.trim().to_string() } else { String::new() }].into_iter().find(|x| !x.is_empty()).unwrap_or_default();
+    Some(json!({"title": titel, "sub": sub, "name": g("Cardholder"), "number": g(codekarte::nummer_feld(&ty.id)), "qr": f == "qr",
+                "label": t("codePlay", lang), "hint": t("codePlayHint", lang), "close": t("codeCloseClick", lang)}))
+}
+
+/// „Code abspielen“: Code der Kunden- bzw. Mitgliedskarte als SVG in Bildpunkten (`w` × höchstens `h`), Module auf
+/// ganze Bildpunkte gerundet, weißer Grund.
+#[wasm_bindgen]
+pub fn code_svg(uuid: &str, w: u32, h: u32) -> Option<String> {
+    OPEN.with(|c| {
+        let b = c.borrow();
+        let o = b.as_ref()?;
+        let e = o.live.iter().find(|e| e.uuid == uuid)?;
+        let ty = type_of(o, &e.type_id);
+        if !codekarte::ist_codekarte(&ty.id) { return None; }
+        let f = e.get("Barcode Format").map(str::trim).filter(|f| !f.is_empty()).unwrap_or("qr");
+        codekarte::abspiel_svg(f, e.get("Barcode Value")?, w.max(120), h.max(80)).map(|(svg, _)| svg)
     })
 }
 

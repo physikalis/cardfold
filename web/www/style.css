@@ -108,6 +108,11 @@ h3.sec { font-size: 12px; color: var(--primary); margin: 14px 0 2px; text-transf
 .zarrow .ic { font-size: 30px; vertical-align: 0; } .zarrow:hover { background: #ffffff33; }
 .zhint { text-align: center; font-size: 12px; opacity: .7; margin: 0; padding: 8px 16px 14px; }
 .qrbox { background: #fff; border-radius: 16px; padding: 14px; width: min(78vmin, 520px); } .qrbox svg { width: 100%; height: auto; display: block; }
+.zoom.code { background: #fff; color: #1b1f23; grid-template-rows: auto 1fr auto; }
+.codeinfo { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 16px 8px; text-align: center; }
+.codeinfo strong { font-size: 24px; font-weight: 800; } .codeinfo small { color: #5f6b76; font-size: 14px; } .codeinfo small.leise { color: #8a949c; font-size: 12px; }
+.codeinfo .mono { font-family: "DejaVu Sans Mono", ui-monospace, monospace; font-size: 22px; letter-spacing: 2px; color: #2f3a44; }
+.codebox svg { display: block; image-rendering: pixelated; }
 button.icon { border: 0; background: none; cursor: pointer; padding: 6px; border-radius: 50%; color: var(--muted); } button.icon:hover { background: color-mix(in srgb, var(--on-surface) 8%, transparent); }
 footer { padding: 6px 18px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--outline); }
 [hidden] { display: none !important; }

@@ -685,6 +685,7 @@ pub struct Face {
 }
 
 /// Sprache des Kleingedruckten: dieselbe wie die der App (siehe `i18n::SPRACHE`); die App setzt sie beim Sprachwechsel.
+#[allow(unused_imports)]
 pub use crate::i18n::SPRACHE;
 
 fn klein_text(k: usize) -> String {

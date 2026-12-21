@@ -244,6 +244,8 @@ component DInfo inherits VerticalLayout {
     in property <bool> back;
     in property <bool> can-autotype;
     in property <bool> has-qr;
+    // Kunden- bzw. Mitgliedskarte mit zeigbarem Code: „Code abspielen“ statt „QR-Code groß zeigen“
+    in property <bool> is-code;
     in property <bool> is-wifi;
     in property <bool> can-giro;
     in property <bool> has-mrz;
@@ -291,7 +293,8 @@ component DInfo inherits VerticalLayout {
     HorizontalLayout { spacing: 6px; alignment: start; padding-top: 4px;
         Btn { text: L.t("edit"); icon: Ic.edit-outlined; kind: "tonal"; clicked => { root.edit(); } }
         IconBtn { icon: favorite ? Ic.star : Ic.star-outline; tip: L.t("favorite"); ink: favorite ? Th.primary : Th.on-surface-variant; clicked => { root.toggle-favorite(); } }
-        if has-qr: IconBtn { icon: Ic.qr-code; tip: L.t("qrBig"); clicked => { root.qr-big(); } }
+        if has-qr && !is-code: IconBtn { icon: Ic.qr-code; tip: L.t("qrBig"); clicked => { root.qr-big(); } }
+        if is-code: Btn { text: L.t("codePlay"); icon: Ic.qr-code; kind: "tonal"; clicked => { root.qr-big(); } }
         IconBtn { icon: Ic.more-vert; tip: L.t("more"); clicked => { menu.show(); } }
     }
     menu := PopupWindow {
@@ -303,7 +306,7 @@ component DInfo inherits VerticalLayout {
                 { k: "zoom", t: L.t("zoomCard"), ic: Ic.zoom-in, on: show-card },
                 { k: "mrz", t: L.t("mrzCopy"), ic: Ic.copy-outlined, on: has-mrz },
                 { k: "autotype", t: L.t("autotypeTip"), ic: Ic.keyboard, on: can-autotype },
-                { k: "qr", t: L.t("qrBig"), ic: Ic.qr-code, on: has-qr },
+                { k: "qr", t: is-code ? L.t("codePlay") : L.t("qrBig"), ic: Ic.qr-code, on: has-qr || is-code },
                 { k: "app", t: L.t("openApp"), ic: Ic.open-in-new, on: has-app },
                 { k: "guest", t: L.t("guestPrint"), ic: Ic.wifi, on: is-wifi && has-qr },
                 { k: "share", t: L.t("share"), ic: Ic.share, on: is-wifi },
@@ -532,6 +535,7 @@ component Detail inherits Rectangle {
     in property <bool> compact: true;
     in property <bool> neuigkeit;
     in property <bool> has-qr;
+    in property <bool> is-code;
     in property <bool> is-wifi;
     in property <bool> can-giro;
     in property <bool> has-mrz;
@@ -580,7 +584,7 @@ component Detail inherits Rectangle {
                 if show-card: DCard { card-width: root.cw; card: root.card; card-back-img: root.card-back-img; card-portrait: root.card-portrait; card-portrait-back: root.card-portrait-back;
                     card-frames: root.card-frames; back: root.back; card-fields: root.card-fields; zoom => { root.zoom(); } flip => { root.flip(); } copy(i) => { root.copy(i); } }
                 DInfo { horizontal-stretch: 1; title: root.title; favorite: root.favorite; type-name: root.type-name; folder-name: root.folder-name; banner: root.banner; banner-error: root.banner-error;
-                    show-card: root.show-card; back: root.back; can-autotype: root.can-autotype; has-qr: root.has-qr; is-wifi: root.is-wifi; can-giro: root.can-giro; has-mrz: root.has-mrz;
+                    show-card: root.show-card; back: root.back; can-autotype: root.can-autotype; has-qr: root.has-qr; is-code: root.is-code; is-wifi: root.is-wifi; can-giro: root.can-giro; has-mrz: root.has-mrz;
                     is-passport: root.is-passport; has-app: root.has-app; banner-action: root.banner-action; act(k) => { root.act(k); }
                     toggle-favorite => { root.toggle-favorite(); } edit => { root.edit(); } trash => { root.trash(); } move => { root.move(); } autotype => { root.autotype(); }
                     qr-big => { root.qr-big(); } guest-card => { root.guest-card(); } giro-card => { root.giro-card(); } flip => { root.flip(); } zoom => { root.zoom(); }
@@ -590,7 +594,7 @@ component Detail inherits Rectangle {
                 if show-card: DCard { card-width: root.cw; card: root.card; card-back-img: root.card-back-img; card-portrait: root.card-portrait; card-portrait-back: root.card-portrait-back;
                     card-frames: root.card-frames; back: root.back; card-fields: root.card-fields; zoom => { root.zoom(); } flip => { root.flip(); } copy(i) => { root.copy(i); } }
                 DInfo { title: root.title; favorite: root.favorite; type-name: root.type-name; folder-name: root.folder-name; banner: root.banner; banner-error: root.banner-error;
-                    show-card: root.show-card; back: root.back; can-autotype: root.can-autotype; has-qr: root.has-qr; is-wifi: root.is-wifi; can-giro: root.can-giro; has-mrz: root.has-mrz;
+                    show-card: root.show-card; back: root.back; can-autotype: root.can-autotype; has-qr: root.has-qr; is-code: root.is-code; is-wifi: root.is-wifi; can-giro: root.can-giro; has-mrz: root.has-mrz;
                     is-passport: root.is-passport; has-app: root.has-app; banner-action: root.banner-action; act(k) => { root.act(k); }
                     toggle-favorite => { root.toggle-favorite(); } edit => { root.edit(); } trash => { root.trash(); } move => { root.move(); } autotype => { root.autotype(); }
                     qr-big => { root.qr-big(); } guest-card => { root.guest-card(); } giro-card => { root.giro-card(); } flip => { root.flip(); } zoom => { root.zoom(); }
@@ -867,6 +871,7 @@ export component AppWindow inherits Window {
     callback d-reveal(int);
     callback d-attachment(int);
     in property <bool> d-has-qr;
+    in property <bool> d-is-code;
     in property <bool> d-has-app;
     in property <string> d-back-hint;
     in property <bool> d-is-wifi;
@@ -946,6 +951,15 @@ export component AppWindow inherits Window {
     in property <string> qr-title;
     in property <string> qr-sub;
     in property <image> qr-image;
+    // Code abspielen (Kunden- und Mitgliedskarten): Bild in Bildpunkten 1 : 1 (code-w × code-h logisch)
+    in-out property <bool> code-open;
+    in property <image> code-image;
+    in property <length> code-w;
+    in property <length> code-h;
+    in property <string> code-title;
+    in property <string> code-sub;
+    in property <string> code-name;
+    in property <string> code-number;
 
     // ---- Papierkorb ----
     in property <[Tile]> trash-items;
@@ -1004,6 +1018,7 @@ export component AppWindow inherits Window {
     in property <string> chip-wait-text;
     callback chip-wait-cancel();
     in property <bool> ed-is-general;
+    in property <bool> ed-is-code;
     in property <int> ed-gen-cols;
     in property <int> ed-gen-color: -1;
     in property <bool> ed-gen-gradient;
@@ -1687,7 +1702,7 @@ export component AppWindow inherits Window {
                             show-card: d-show-card; card: d-card; card-back-img: d-card-back; card-portrait: d-portrait; card-portrait-back: d-portrait-back; card-frames: d-frames;
                             back: d-back; card-fields: d-card-fields; card-field-count: d-card-field-count; compact: root.detail-compact; neuigkeit: d-neuigkeit;
                             title: d-title; modified: d-modified; favorite: d-favorite; can-autotype: d-can-autotype; fields: d-fields; attachments: d-attachments;
-                            has-qr: d-has-qr; is-wifi: d-is-wifi; can-giro: d-can-giro; has-mrz: d-has-mrz; notes: d-notes; banner: d-banner; banner-error: d-banner-error;
+                            has-qr: d-has-qr; is-code: d-is-code; is-wifi: d-is-wifi; can-giro: d-can-giro; has-mrz: d-has-mrz; notes: d-notes; banner: d-banner; banner-error: d-banner-error;
                             type-name: d-type-name; folder-name: d-folder-name;
                             is-passport: d-is-passport; has-app: d-has-app; banner-action: d-banner-action; act(k) => { root.d-act(k); }
                             visas: d-visas; page-photo: d-page-photo; page-photo-label: d-page-photo-label;
@@ -2086,6 +2101,17 @@ export component AppWindow inherits Window {
                                     if ed-gen-logo: Btn { text: L.t("remove"); kind: "text"; clicked => { root.ed-gen("logo-clear", 0); } }
                                 }
                                 Text { text: L.t("generalHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                            }
+                            // Kunden- und Mitgliedskarten: Foto (Mitgliedsausweis) und Logo der Einrichtung; Farbe im Feld „Hausfarbe“
+                            if ed-is-code: VerticalLayout { spacing: 8px;
+                                Text { text: L.t("designHead"); font-size: 11px; font-weight: 600; color: Th.on-surface-variant; letter-spacing: 0.5px; }
+                                HorizontalLayout { alignment: start;
+                                    Btn { text: L.t("codePhoto"); icon: Ic.image-outlined; kind: "outlined"; clicked => { root.ed-doc-photo("portrait"); } }
+                                }
+                                HorizontalLayout { spacing: 6px; alignment: start;
+                                    Btn { text: L.t("codeLogo"); icon: Ic.image-outlined; kind: "outlined"; clicked => { root.ed-gen("logo", 0); } }
+                                    if ed-gen-logo: Btn { text: L.t("remove"); kind: "text"; clicked => { root.ed-gen("logo-clear", 0); } }
+                                }
                             }
                             if ed-is-doc: Text { text: L.t("dateTypeHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                             if ed-is-doc: HorizontalLayout { alignment: start;
@@ -2966,6 +2992,32 @@ export component AppWindow inherits Window {
         }
         Text { text: L.t("qrBigHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; horizontal-alignment: center; }
         HorizontalLayout { alignment: end; Btn { text: L.t("close"); clicked => { root.qr-open = false; } } }
+    }
+
+    // ---- Code abspielen: weißer Grund, Code so groß wie möglich (Kasse, Einlass); Klick oder Esc schließt ----
+    if code-open: Rectangle {
+        width: 100%; height: 100%;
+        background: #ffffff;
+        TouchArea { clicked => { root.code-open = false; } }
+        FocusScope {
+            init => { self.focus(); }
+            key-pressed(e) => {
+                if e.text == Key.Escape || e.text == " " { root.code-open = false; return accept; }
+                reject
+            }
+        }
+        VerticalLayout {
+            padding: 24px; spacing: 10px; alignment: center;
+            Text { text: code-title; color: #1b1f23; font-size: 28px; font-weight: 800; horizontal-alignment: center; overflow: elide; }
+            if code-sub != "": Text { text: code-sub; color: #5f6b76; font-size: 15px; horizontal-alignment: center; overflow: elide; }
+            HorizontalLayout { alignment: center; padding-top: 8px; padding-bottom: 8px;
+                Image { source: code-image; width: code-w; height: code-h; image-fit: fill; image-rendering: pixelated; }
+            }
+            if code-name != "": Text { text: code-name; color: #1b1f23; font-size: 24px; font-weight: 800; horizontal-alignment: center; overflow: elide; }
+            if code-number != "": Text { text: code-number; color: #2f3a44; font-size: 26px; font-family: "DejaVu Sans Mono"; letter-spacing: 3px; horizontal-alignment: center; overflow: elide; }
+            Text { text: L.t("codePlayHint"); color: #5f6b76; font-size: 15px; horizontal-alignment: center; }
+            Text { text: L.t("codeCloseClick"); color: #8a949c; font-size: 12px; horizontal-alignment: center; }
+        }
     }
 
     if pick-open: DialogFrame {

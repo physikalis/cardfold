@@ -33,6 +33,8 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Modus (Intent-Extra „mode“):
  *  - „pair“ (Standard): QR-Code der Kopplung (cardfold-pair:…), Antwort über nativeScanResult;
  *  - „qr“: beliebiger QR-Code (WLAN-Teilen-QR, Empfangs-QR), optional nur mit Präfix „extra“ (z. B. „WIFI:“);
+ *  - „code“: QR- oder Strichcode einer Kunden- bzw. Mitgliedskarte (EAN, UPC, Code 128, Code 39); Antwort
+ *    „Art\nInhalt“, erkannt im Rust-Kern (rxing), EAN/UPC nur mit stimmender Prüfziffer;
  *  - „mrz“: maschinenlesbare Zone; jedes Bild (Y-Ebene) geht an den Rust-Kern, der erst antwortet, wenn
  *    mehrere Bilder übereinstimmen und alle Prüfziffern stimmen;
  *  - „chip“: Pass bzw. Ausweis per NFC (IsoDep); „extra“ = „Nummer|JJMMTT|JJMMTT“ oder „CAN|123456“ (auch für
@@ -147,6 +149,7 @@ class ScanActivity : Activity(), NfcAdapter.ReaderCallback {
     private fun decode(bytes: ByteArray, w: Int, h: Int, stride: Int): String? = when (mode) {
         "mrz" -> Native.readMrz(bytes, w, h, stride)
         "qr" -> Native.decodeQr(bytes, w, h, stride)?.takeIf { extra.isEmpty() || it.startsWith(extra, ignoreCase = true) }
+        "code" -> Native.decodeCode(bytes, w, h, stride)
         else -> Native.decodeQr(bytes, w, h, stride)?.takeIf { it.startsWith("cardfold-pair:") }
     }
 

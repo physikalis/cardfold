@@ -69,7 +69,7 @@ pub fn warn_kind(t: &CardType, doc: Option<&str>) -> usize {
         else if t.id == "passport" || (t.id == "identity_card" && doc == Some("passport")) { 1 }
         else if t.id == "identity_card" || t.id == "visa" { 2 }
         else if t.id == "subscription" { 4 }
-        else if matches!(t.id.as_str(), "payment_service" | "membership" | "insurance_card" | "frequent_flyer") { 5 }
+        else if matches!(t.id.as_str(), "payment_service" | "membership" | "customer_card" | "insurance_card" | "frequent_flyer") { 5 }
         else if t.id == "software_license" { 6 } else { 3 }
 }
 

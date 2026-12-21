@@ -4,6 +4,9 @@
 #[path = "../../../src/design.rs"] #[allow(dead_code)] mod design;
 #[path = "../../../src/card.rs"] #[allow(dead_code)] mod card;
 #[path = "../../../src/strichcode.rs"] #[allow(dead_code)] mod strichcode;
+// Kunden- und Mitgliedskarten mit QR- bzw. Strichcode (Zeichnen) und Code-Erkennung (rxing), wie am PC
+#[path = "../../../src/codekarte.rs"] #[allow(dead_code)] mod codekarte;
+#[path = "../../../src/code_lesen.rs"] #[allow(dead_code)] mod code_lesen;
 #[path = "../../../src/templates.rs"] #[allow(dead_code)] mod templates;
 #[path = "../../../src/types.rs"] #[allow(dead_code)] mod types;
 #[path = "../../../src/vault.rs"] #[allow(dead_code)] mod vault;
@@ -30,6 +33,7 @@ mod edit;
 mod autofill;
 mod einlesen;
 mod chip_handy;
+mod codezeigen;
 // Konto-Karte mit GiroCode, Visa-Tabelle, Foto der Datenseite, Feldnummern (auch vom Leser eingebunden)
 mod gemeinsam;
 mod orte;
@@ -317,6 +321,8 @@ struct Detail {
     svg: Option<(sonder::Bild, sonder::Bild)>,
     mrz: Vec<String>,
     qr: Option<(String, String)>,
+    /// Kunden- bzw. Mitgliedskarte: Code zum Abspielen
+    code: Option<codezeigen::Zeigen>,
     app_url: Option<String>,
     /// Reisepass: Kennungen der Visa in der Tabelle (Reihenfolge der Zeilen)
     visas: Vec<String>,
@@ -494,6 +500,12 @@ impl St {
         w.set_zoom_img(Image::default());
         w.set_qr_open(false);
         w.set_qr_img(Image::default());
+        if w.get_code_open() {
+            w.set_code_open(false);
+            with_activity(|env, act| { env.call_method(act, "setBrightness", "(Z)V", &[JValue::Bool(0)])?; Ok(()) });
+        }
+        w.set_code_img(Image::default());
+        w.set_d_code(false);
         w.set_d_visas(Rc::new(VecModel::<VisaRow>::default()).into());
         w.set_d_page_photo(Image::default());
         w.set_d_page_photo_label(ss(""));
@@ -714,7 +726,7 @@ fn face_of(e: &vault::Entry, t: &types::CardType, masked: bool) -> card::Face {
                  iban: on_card("IBAN"), phone: plain("Service Phone"),
                sperre: plain("Block Hotline Domestic"), sperre_ausland: plain("Block Hotline International"), web: plain("URL"),
                  barcode: plain("Barcode Value").map(|v| (e.get("Barcode Format").unwrap_or("code128").to_string(), v))
-                     .filter(|(f, _)| matches!(f.as_str(), "code128" | "ean13")) }
+                     .filter(|(f, _)| strichcode::FORMATE_1D.contains(&f.as_str())) }
 }
 
 fn data_uri(name: &str, bytes: &[u8]) -> String {
@@ -932,9 +944,11 @@ fn option_label(f: &types::FieldDef, v: &str) -> String {
         "EAP Method" => v.to_uppercase(),
         "Phase 2" => if v == "none" { tr("wifiPhase2_none") } else { doks::wifi_phase2_label(v) },
         "Barcode Format" => match v {
-            "none" => tr("barcode_none"), "code128" => "Code 128".into(), "ean13" => "EAN-13".into(), "qr" => "QR".into(),
-            "pdf417" => "PDF417".into(), "aztec" => "Aztec".into(), "datamatrix" => "Data Matrix".into(), _ => v.into(),
+            "none" => tr("barcode_none"),
+            _ => { let n = strichcode::format_name(v); if n.is_empty() { v.into() } else { n.into() } }
         },
+        "Code Design" => t_or(format!("codeDesign_{v}")),
+        "Brand Color" => t_or(format!("brandColor_{v}")),
         "Provider" => doks::provider(v).map(|p| p.1.to_string()).unwrap_or_else(|| t_or(format!("provider_{v}"))),
         "Program" => vielflieger::programm(v).map(|p| p.name.clone()).unwrap_or_else(|| if v == "other" { tr("program_other") } else { v.to_string() }),
         "Card Design" => t_or(format!("cardDesign_{v}")),
@@ -1104,7 +1118,9 @@ fn open_uuid_ex(uuid: &str, show: bool) {
         let mrz = sonder::mrz_of(&e, &t);
         let keep = s.detail.as_ref().filter(|d| d.uuid == uuid);
         let (back_shown, revealed) = keep.map(|d| (d.back_shown, d.revealed.clone())).unwrap_or_default();
-        let qr = sonder::qr_of(&e, &t);
+        let code = codezeigen::code_of(&e, &t);
+        // Code-Karten: „Code abspielen“ statt des QR-Knopfs
+        let qr = if code.is_some() { None } else { sonder::qr_of(&e, &t) };
         let app_url = (t.id == "payment_service").then(|| e.get("URL").filter(|u| !u.trim().is_empty()).map(String::from)
             .or_else(|| sonder::provider_web(e.get("Provider").unwrap_or("")).map(String::from))).flatten();
         // Bilder der Karte (unmaskiert); gerastert wird im Hintergrund.
@@ -1116,7 +1132,7 @@ fn open_uuid_ex(uuid: &str, show: bool) {
         });
         let portraits = svg.as_ref().map(|(f, b)| (f.portrait, b.portrait)).unwrap_or_default();
         let jobs = svg.as_ref().map(|(f, b)| (f.svg.clone(), f.portrait, b.svg.clone(), b.portrait));
-        s.detail = Some(Detail { uuid: uuid.to_string(), front: Image::default(), back: Image::default(), back_shown, rows, revealed, svg, mrz: mrz.clone(), qr: qr.clone(), app_url: app_url.clone(), visas: visa_ids });
+        s.detail = Some(Detail { uuid: uuid.to_string(), front: Image::default(), back: Image::default(), back_shown, rows, revealed, svg, mrz: mrz.clone(), qr: qr.clone(), code: code.clone(), app_url: app_url.clone(), visas: visa_ids });
         w.set_d_title(ss(if e.title.is_empty() { tr("untitled") } else { e.title.clone() }));
         w.set_d_sub(ss(if is_card { String::new() } else { e.get("UserName").unwrap_or("").to_string() }));
         let path = folder_path(&s.folders, &e.folder);
@@ -1133,6 +1149,7 @@ fn open_uuid_ex(uuid: &str, show: bool) {
         w.set_d_notes(ss(&notes));
         w.set_d_modified(ss(trf("modifiedOn", &[("date", &chrono::Local.from_utc_datetime(&e.modified).format("%d.%m.%Y").to_string())])));
         w.set_d_qr(ss(qr.as_ref().map(|q| q.0.clone()).unwrap_or_default()));
+        w.set_d_code(code.is_some());
         w.set_d_has_app(app_url.is_some());
         // Ausweise und Pässe: MRZ aus den Feldern berechnet, mit Prüfung der Prüfziffern.
         let refs: Vec<&str> = mrz.iter().map(String::as_str).collect();
@@ -1545,6 +1562,7 @@ fn back() -> bool {
     if w.get_af_open() { w.set_af_open(false); return true; }
     if w.get_pick_open() { w.set_pick_open(false); with_st(|s| s.pick = None); return true; }
     if w.get_qr_open() { qr_close(); return true; }
+    if w.get_code_open() { codezeigen::code_close(); return true; }
     if w.get_photo_open() { photo_close(); return true; }
     if w.get_zoom_open() { zoom_close(); return true; }
     if w.get_l_menu() { w.set_l_menu(false); return true; }
@@ -1775,6 +1793,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
         }
     });
     edit::connect(w);
+    codezeigen::connect(w);
     with_st(|s| { s.show_cfg(); s.cfg.apply_lock(); });
     w.set_bio_available(call_bool("bioAvailable"));
     // Übergang: Fingerabdruck aus einer älteren Version gehört zum bisher aktuellen Tresor.

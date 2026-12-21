@@ -329,11 +329,38 @@ fn drehbuch(b: &Buehne) {
     app(|a| a.tile_clicked(&yape));
     assert!(fenster().get_d_has_app(), "Yape ohne „App öffnen“");
     // Kundenkarte mit Strichcode (EAN-13-Beispielnummer) auf der Rückseite
-    let kunde = anlegen("membership", "Bonuskarte", &[("Issuer", "Muster-Markt"), ("Member Number", "123456789"),
-        ("Barcode Value", "4006381333931"), ("Barcode Format", "ean13")]);
+    let kunde = anlegen("customer_card", "Bonuskarte", &[("Issuer", "Mustermarkt"), ("Product", "Bonuskarte"), ("Cardholder", "ERIKA MUSTERFRAU"),
+        ("Customer Number", "2401778831052"), ("Barcode Value", "2401778831052"), ("Barcode Format", "ean13")]);
     app(|a| a.tile_clicked(&kunde));
+    assert!(fenster().get_d_is_code(), "Kundenkarte ohne „Code abspielen“");
+    b.bild("17a_kundenkarte");
     fenster().invoke_d_flip();
     b.bild("17b_kundenkarte_rueck");
+    app(|a| a.qr_big());
+    assert!(fenster().get_code_open(), "Code abspielen öffnet nicht");
+    b.bild("17c_code_abspielen");
+    fenster().set_code_open(false);
+    let mitglied = anlegen("membership", "Sportverein", &[("Issuer", "TSV Musterstadt 1898 e. V."), ("Cardholder", "ERIKA MUSTERFRAU"),
+        ("Member Number", "M-2026-0471"), ("Expiry", "12/2027"), ("Barcode Value", "TSV*M-2026-0471"), ("Barcode Format", "qr")]);
+    app(|a| a.tile_clicked(&mitglied));
+    b.bild("17d_mitgliedsausweis");
+    let appcode = anlegen("customer_card", "Kaffeekarte", &[("Issuer", "Musterkaffee"), ("Cardholder", "ERIKA MUSTERFRAU"),
+        ("Customer Number", "0471 2026 1898"), ("Barcode Value", "MK*047120261898"), ("Barcode Format", "qr"), ("Code Design", "app"), ("Brand Color", "brown")]);
+    app(|a| a.tile_clicked(&appcode));
+    assert!(fenster().get_d_portrait(), "App-Code-Karte nicht hochkant");
+    b.bild("17e_app_code");
+    // Bearbeiten: Hausfarbe als Auswahl (gespeichert wird die Bezeichnung), Foto- und Logo-Knöpfe
+    fenster().invoke_d_edit();
+    assert!(fenster().get_ed_is_code(), "Foto/Logo-Knöpfe fehlen");
+    fenster().invoke_ed_field_choose(zeile("Brand Color"));
+    b.warten();
+    let farben: Vec<String> = fenster().get_wahl_zeilen().iter().map(|z| z.titel.to_string()).collect();
+    let blau = farben.iter().position(|f| f == "Blau").expect("Hausfarbe „Blau“ fehlt");
+    fenster().invoke_wahl_gewaehlt(blau as i32);
+    b.warten();
+    assert_eq!(app(|a| a.ed.as_ref().unwrap().work.get("Brand Color").unwrap_or("").to_string()), "Blau");
+    b.bild("17g_app_code_bearbeiten");
+    app(|a| a.close_editor());
     // Vielfliegerkonten in den drei Designs (Musterdaten), Rückseite mit Code und Vorteilen, Vorteilsliste in den Details
     let flieger = [
         ("latam", "LATAM Pass", "status", &[("Program", "latam-pass"), ("Status Level", "Gold"), ("Member Number", "123456789012"), ("Cardholder", "Erika Musterfrau"),
@@ -600,6 +627,10 @@ fn oberflaeche_im_speicher() {
         std::env::set_var("CARDFOLD_OPEN", &tresor);
         std::env::set_var("CARDFOLD_PW", "nur-zum-testen-1");
     }
+    // Andere Sprache für Stichproben: CARDFOLD_LANG=en bzw. es (Standard Deutsch, die Prüfungen erwarten deutsche Texte).
+    let sprache = std::env::var("CARDFOLD_LANG").unwrap_or_else(|_| "de".into());
+    std::fs::create_dir_all(lauf.join("Cardfold")).unwrap();
+    std::fs::write(lauf.join("Cardfold").join("einstellungen.json"), serde_json::json!({ "ui.locale": sprache }).to_string()).unwrap();
     let fenster = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
     fenster.set_size(slint::PhysicalSize::new(BREIT, HOCH));
     let buehne = Buehne { fenster, post: Arc::default(), start: Instant::now(), bilder: ordner };

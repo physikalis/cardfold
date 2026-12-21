@@ -69,7 +69,7 @@ pub fn mask_face(f: &mut Face, zero: bool) {
 #[allow(clippy::too_many_arguments)]
 pub fn bild(v: Option<&Vault>, logo_dir: &Path, design: &CardDesign, e: &Entry, t: &CardType, back: bool, masked: bool, mask_zero: bool,
             style: Option<TextStyleKind>, pending: &[(String, Vec<u8>)]) -> Bild {
-    if let Some(svg) = special_svg(v, logo_dir, e, t, back, masked, pending) { return Bild { svg, portrait: false }; }
+    if let Some(svg) = special_svg(v, logo_dir, e, t, back, masked, pending) { return Bild { svg, portrait: crate::codekarte::hochkant(e, t) }; }
     let mut face = crate::face_of(e, t, masked);
     if masked { mask_face(&mut face, mask_zero); }
     let logos = logos_for(logo_dir, design, face.network.as_deref());
@@ -111,6 +111,10 @@ pub fn special_svg(v: Option<&Vault>, logo_dir: &Path, e: &Entry, t: &CardType, 
         v?.attachment(&e.uuid, n).map(|b| data_uri(n, &b))
     };
     if t.id == "bank_account" { return Some(crate::gemeinsam::giro_svg(e, &look(), back, masked, crate::sprache::aktuell())); }
+    if crate::codekarte::ist_codekarte(&t.id) {
+        let daten = crate::codekarte::daten(e, t, &look(), photo(), &labels);
+        return Some(doks::special_svg(&doks::Special::Code { daten }, &vals, &labels, back, masked));
+    }
     let photo_s;
     let special = match t.id.as_str() {
         "wifi" => doks::Special::Wifi { look: look() },
@@ -148,7 +152,7 @@ pub fn qr_of(e: &Entry, t: &CardType) -> Option<(String, String)> {
         // Firmennetze: kein QR-Code (WIFI:T:WPA2-EAP ist nicht genormt, iPhones lesen ihn nicht)
         "wifi" if !g("SSID").is_empty() && !doks::wifi_enterprise(&g("WiFi Security")) => Some((crate::tr("qrWifi"), doks::wifi_qr(&g("SSID"), &g("Password"), &g("WiFi Security"), g("Hidden Network") == "true"))),
         "payment_service" if !g("Receive QR").is_empty() => Some((crate::tr("qrReceive"), g("Receive QR"))),
-        "general_card" | "membership" | "frequent_flyer" if !g("Barcode Value").is_empty() && matches!(g("Barcode Format").as_str(), "" | "qr") => Some((crate::tr("qrCode"), g("Barcode Value"))),
+        "general_card" | "membership" | "customer_card" | "frequent_flyer" if !g("Barcode Value").is_empty() && matches!(g("Barcode Format").as_str(), "" | "qr") => Some((crate::tr("qrCode"), g("Barcode Value"))),
         _ => None,
     }
 }
