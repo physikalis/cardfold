@@ -1283,7 +1283,7 @@ impl App {
                 for (j, zeile) in zeilen.iter().map(String::as_str).enumerate() {
                     let header = if n == 0 { self.t("ffBenefitsHead").to_uppercase() } else { String::new() };
                     let l = if j == 0 { label.clone() } else { String::new() };
-                    rows.push(DField { header: ss(header), key: ss(format!("ff:{n}")), label: ss(&l), value: ss(zeile), secret: false, revealed: false, kind: ss("text"), warn: ss("") });
+                    rows.push(DField { header: ss(header), key: ss(format!("ff:{n}")), label: ss(&l), value: ss(zeile), secret: false, revealed: false, kind: ss("text"), warn: ss(""), verweis: ss("") });
                     copy.push((label.clone(), zeile.trim_start_matches("• ").to_string()));
                     n += 1;
                 }
@@ -1359,12 +1359,7 @@ impl App {
     fn d_flip(&mut self) { self.detail_back = !self.detail_back; self.refresh_detail(); }
 
     /// Hinweis zu einem aufgelösten Feldverweis (Tooltip am Verknüpfungssymbol).
-    fn verweis_text(&self, b: &verweise::Bericht) -> String {
-        if b.fehler { return self.t("refBroken"); }
-        if b.ziele.is_empty() { return self.t("refSelf"); }
-        let ziele = b.ziele.iter().map(|z| format!("„{z}“")).collect::<Vec<_>>().join(" → ");
-        self.tf("refTo", &[("target", &ziele)])
-    }
+    fn verweis_text(&self, b: &verweise::Bericht) -> String { b.text(&|k| self.t(k), &|k, a| self.tf(k, a)) }
 
     /// „Passkey für example.com, Benutzer erika“
     fn passkey_text(&self, rp: &str, user: &str) -> String {
@@ -2573,13 +2568,14 @@ impl App {
         let key = |lvl: usize| ["strength_veryWeak", "strength_weak", "strength_fair", "strength_strong", "strength_veryStrong"][lvl.min(4)];
         if w.get_gen_words() {
             // Passphrase: Stärke aus der Entropie des Verfahrens (log2 der Listenlänge je Wort), nicht aus dem Ergebnis geschätzt.
-            let liste = passphrase::wortliste(i18n::LANGS[self.lang.min(i18n::LANGS.len() - 1)]);
+            let code = i18n::code(self.lang);
+            let liste = passphrase::wortliste(&code);
             let o = passphrase::Optionen { woerter: w.get_gen_word_count().round().max(1.0) as usize, trenner: w.get_gen_separator().to_string(),
                                            gross: w.get_gen_capitalize(), ziffer: w.get_gen_digit() };
             let pw = passphrase::erzeugen(liste, &o);
             let bits = passphrase::entropie_bits(liste.len(), o.woerter, o.ziffer);
             let lvl = passphrase::stufe(bits);
-            let info = self.tf("generatorListInfo", &[("count", &liste.len().to_string()), ("bits", &format!("{:.1}", (liste.len() as f64).log2()).replace('.', if self.lang == 1 { "." } else { "," }))]);
+            let info = self.tf("generatorListInfo", &[("count", &liste.len().to_string()), ("bits", &passphrase::bits_text(liste.len(), &code))]);
             w.set_gen_strength(ss(format!("{} · {info}", self.tf("strength", &[("level", &format!("{} ({} bit)", self.t(key(lvl)), bits.round()))]))));
             w.set_gen_level(lvl as i32);
             w.set_gen_value(ss(pw));

@@ -252,7 +252,9 @@ pub fn firefox_csv(entries: &[Entry]) -> (String, usize) {
     fn q(s: &str) -> String { format!("\"{}\"", s.replace('"', "\"\"")) }
     let mut out = String::from("\"url\",\"username\",\"password\",\"httpRealm\",\"formActionOrigin\",\"guid\",\"timeCreated\",\"timeLastUsed\",\"timePasswordChanged\"\r\n");
     let mut n = 0;
-    for e in entries {
+    for roh in entries {
+        // KeePass-Feldverweise und Platzhalter: Firefox bekommt die aufgelösten Werte.
+        let e = &crate::verweise::aufgeloest(entries, roh).0;
         let (Some(url), Some(pw)) = (e.get("URL"), e.get("Password")) else { continue };
         let url = url.trim();
         if url.is_empty() || is_internal(url) { continue; }
@@ -319,6 +321,22 @@ mod tests {
         assert_eq!(logins[0].password, "p,\"q\"\nz");
         assert_eq!(logins[0].changed, Some(t));
         assert!(csv.contains("\"https://a.example\""), "formActionOrigin = Herkunft ohne Pfad");
+    }
+
+    #[test]
+    fn firefox_export_loest_verweise_auf() {
+        use base64::Engine;
+        let t = chrono::NaiveDate::from_ymd_opt(2026, 1, 2).unwrap().and_hms_opt(3, 4, 5).unwrap();
+        let mk = |n: u8, title: &str, f: &[(&str, &str)]| Entry { uuid: base64::engine::general_purpose::STANDARD.encode([n; 16]), type_id: "login".into(), title: title.into(),
+            values: f.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(),
+            design: None, attachments: vec![], tags: vec![], favorite: false, in_trash: false, created: t, modified: t, moved: None, folder: String::new(), protected: Default::default() };
+        let list = vec![mk(1, "Haupt", &[("UserName", "erika"), ("Password", "Geheim-1")]),
+                        mk(2, "Zweit", &[("URL", "https://b.example"), ("UserName", "{REF:U@T:Haupt}"), ("Password", "{REF:P@I:01010101010101010101010101010101}")])];
+        let (csv, n) = firefox_csv(&list);
+        assert_eq!(n, 1);
+        let (logins, _, _) = read_logins(&csv).unwrap();
+        assert_eq!((logins[0].user.as_str(), logins[0].password.as_str()), ("erika", "Geheim-1"));
+        assert!(!csv.contains("{REF:"));
     }
 
     #[test]

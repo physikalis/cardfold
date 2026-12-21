@@ -332,6 +332,31 @@ component DInfo inherits VerticalLayout {
     }
 }
 
+// Kleine Marke „Verweis“ an einem aufgelösten KeePass-Feldverweis; beim Überfahren steht, worauf er zeigt.
+component RefMark inherits Rectangle {
+    in property <string> tip;
+    property <bool> broken: tip == L.t("refBroken");
+    height: 18px;
+    width: rl.preferred-width + 10px;
+    border-radius: 9px;
+    background: broken ? Th.error.with-alpha(0.12) : Th.secondary-container;
+    accessible-role: text;
+    accessible-label: tip;
+    rl := HorizontalLayout { x: 5px; spacing: 3px;
+        Icon { icon: Ic.link; font-size: 12px; color: broken ? Th.error : Th.on-secondary-container; vertical-alignment: center; }
+        Text { text: broken ? L.t("refBrokenShort") : L.t("refShort"); font-size: 10.5px; color: broken ? Th.error : Th.on-secondary-container; vertical-alignment: center; }
+    }
+    rta := TouchArea { }
+    if rta.has-hover: Rectangle {
+        y: parent.height + 4px;
+        width: rtt.preferred-width + 16px;
+        height: 24px;
+        background: Th.inverse-surface.with-alpha(0.92);
+        border-radius: 4px;
+        rtt := Text { text: tip; color: Th.on-inverse-surface; font-size: 12px; }
+    }
+}
+
 component DFields inherits VerticalLayout {
     // Bezeichnungsspalte: 0 = wie eingestellt (Textfeld 170 px, Tabelle 138 px), schmal 118 px
     in property <length> label-width: 0px;
@@ -365,8 +390,8 @@ component DFields inherits VerticalLayout {
                         Icon { x: 8px; icon: Ic.chevron-right; font-size: 16px; color: Th.on-secondary-container; }
                         ec1 := Text { x: 26px; text: f.value; font-size: 12.5px; color: Th.on-secondary-container; vertical-alignment: center; }
                         TouchArea { mouse-cursor: pointer; clicked => { root.copy(i + card-field-count); } } }
-                    // KeePass-Feldverweis: kleines Verknüpfungssymbol, Hinweis beim Überfahren
-                    if f.verweis != "": IconBtn { width: 22px; height: 22px; size: 13px; opacity: 0.7; icon: Ic.link; tip: f.verweis; }
+                    // KeePass-Feldverweis: kleine Marke „Verweis“, Hinweis beim Überfahren
+                    if f.verweis != "": VerticalLayout { alignment: center; RefMark { tip: f.verweis; } }
                     // Knöpfe direkt hinter dem Wert, gedämpft; beim Überfahren voll.
                     if f.secret: eye := IconBtn { width: 22px; height: 22px; size: 14px; opacity: cta.has-hover || eye.hovered ? 1 : 0.55;
                         icon: f.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: f.revealed ? L.t("hide") : L.t("show"); clicked => { root.reveal(i); } }
@@ -402,8 +427,8 @@ component DFields inherits VerticalLayout {
                         TouchArea { mouse-cursor: pointer; clicked => { root.copy(i + card-field-count); } } } }
                     if f.warn != "": Text { text: f.warn; font-size: 11px; color: Th.error; wrap: word-wrap; }
                 }
-                // KeePass-Feldverweis: kleines Verknüpfungssymbol, Hinweis beim Überfahren
-                if f.verweis != "": IconBtn { width: 26px; height: 26px; size: 14px; opacity: 0.7; icon: Ic.link; tip: f.verweis; }
+                // KeePass-Feldverweis: kleine Marke „Verweis“, Hinweis beim Überfahren
+                if f.verweis != "": VerticalLayout { alignment: center; RefMark { tip: f.verweis; } }
                 if f.secret: e2 := IconBtn { width: 26px; height: 26px; size: 16px; opacity: fta.has-hover || e2.hovered ? 1 : 0.55;
                     icon: f.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: f.revealed ? L.t("hide") : L.t("show"); clicked => { root.reveal(i); } }
                 if f.kind != "boolean" && f.kind != "entry": c2 := IconBtn { width: 26px; height: 26px; size: 16px; opacity: fta.has-hover || c2.hovered ? 1 : 0.55;

@@ -26,6 +26,16 @@ pub struct Bericht {
 
 impl Bericht {
     pub fn ist_verweis(&self) -> bool { !self.ziele.is_empty() || self.eigene || self.fehler }
+
+    /// Hinweis für Anzeige und Editor („Verweis (KeePass): angezeigt wird der Wert aus „Hauptkonto““).
+    /// `t`/`tf` übersetzen (Schlüssel refBroken, refSelf, refTo, quoteOpen, quoteClose).
+    pub fn text(&self, t: &dyn Fn(&str) -> String, tf: &dyn Fn(&str, &[(&str, &str)]) -> String) -> String {
+        if self.fehler { return t("refBroken"); }
+        if self.ziele.is_empty() { return t("refSelf"); }
+        let (a, z) = (t("quoteOpen"), t("quoteClose"));
+        let ziele = self.ziele.iter().map(|x| format!("{a}{x}{z}")).collect::<Vec<_>>().join(" → ");
+        tf("refTo", &[("target", &ziele)])
+    }
 }
 
 /// Feldschlüssel zum Kennbuchstaben eines Verweises.
@@ -187,6 +197,37 @@ pub fn aufgeloest(alle: &[Entry], e: &Entry) -> (Entry, HashMap<String, Bericht>
     (out, berichte)
 }
 
+/// Besteht der Rohwert von `key` nur aus einem Feldverweis `{REF:…}`, das endgültige Ziel (Eintrag, Feld) über die ganze
+/// Kette. Damit ändert der Browser-Anschluss wie KeePassXC das Original, statt den Verweis zu überschreiben.
+pub fn verweis_ziel(alle: &[Entry], e: &Entry, key: &str) -> Option<(Entry, String)> {
+    let mut cur = e.clone();
+    let mut k = key.to_string();
+    for _ in 0..MAX_TIEFE {
+        let r = roh(&cur, &k).unwrap_or("").trim();
+        let tok = r.strip_prefix('{').and_then(|x| x.strip_suffix('}')).filter(|x| !x.contains('{') && !x.contains('}'));
+        let Some(tok) = tok.filter(|x| x.len() > 8 && x.get(..4).is_some_and(|p| p.eq_ignore_ascii_case("REF:"))) else {
+            return (cur.uuid != e.uuid).then_some((cur, k));
+        };
+        let b = tok[4..].as_bytes();
+        if !(b[1] == b'@' && b[3] == b':') { return None; }
+        let (f, s) = (b[0] as char, b[2] as char);
+        let fk = feld_von(f).filter(|x| !x.starts_with('\u{0}'))?;
+        if feld_von(s).is_none() && !s.eq_ignore_ascii_case(&'O') { return None; }
+        cur = suche(alle, s, &tok[8..])?.clone();
+        k = fk.to_string();
+    }
+    None
+}
+
+/// Wert eines Feldes von außen setzen (Browser-Anschluss, Autofill): Steht im Feld nur ein Verweis, bekommt das Original
+/// den neuen Wert. `geaendert` sammelt die zu speichernden Einträge (der Eintrag selbst steht zuerst darin).
+pub fn setzen(alle: &[Entry], e: &Entry, key: &str, wert: &str, geaendert: &mut Vec<Entry>) {
+    if geaendert.is_empty() { geaendert.push(e.clone()); }
+    let (ziel, k) = verweis_ziel(alle, e, key).unwrap_or_else(|| (e.clone(), key.to_string()));
+    let i = geaendert.iter().position(|x| x.uuid == ziel.uuid).unwrap_or_else(|| { geaendert.push(ziel); geaendert.len() - 1 });
+    if k == "Title" { geaendert[i].title = wert.to_string(); } else { geaendert[i].set(&k, wert); }
+}
+
 // ---- Passkeys (KeePassXC ≥ 2.7.7) ---------------------------------------------------------------
 
 pub const PASSKEY_PRAEFIX: &str = "KPEX_PASSKEY_";
@@ -330,4 +371,38 @@ mod tests {
         // Schlüssel ohne Relying Party: trotzdem Passkey, Benutzer aus dem Standardfeld
         assert_eq!(passkey(&eintrag(4, "x", &[(PASSKEY_SCHLUESSEL, "k"), ("UserName", "a")])), Some((String::new(), "a".into())));
     }
+    #[test]
+    fn ziel_eines_verweises() {
+        let t = tresor();
+        // Kette Kette → Zweitzugang → Hauptkonto: geändert wird das Original
+        let (z, k) = verweis_ziel(&t, e(&t, "Kette"), "Password").unwrap();
+        assert_eq!((z.title.as_str(), k.as_str()), ("Hauptkonto", "Password"));
+        let (z, k) = verweis_ziel(&t, e(&t, "Zweitzugang"), "UserName").unwrap();
+        assert_eq!((z.title.as_str(), k.as_str()), ("Hauptkonto", "UserName"));
+        // kein reiner Verweis, kaputtes Ziel oder Zyklus: kein Ziel
+        assert!(verweis_ziel(&t, e(&t, "Hauptkonto"), "Password").is_none());
+        assert!(verweis_ziel(&t, e(&t, "Selbst"), "Password").is_none());
+        let x = eintrag(9, "x", &[("Password", "{REF:P@T:Gibt es nicht}"), ("UserName", "a{REF:U@T:Hauptkonto}")]);
+        assert!(verweis_ziel(&t, &x, "Password").is_none());
+        assert!(verweis_ziel(&t, &x, "UserName").is_none());
+        assert!(verweis_ziel(&t, e(&t, "Zyklus A"), "Password").is_none());
+    }
+
+    #[test]
+    fn setzen_aendert_das_original() {
+        let t = tresor();
+        let mut g = vec![];
+        setzen(&t, e(&t, "Zweitzugang"), "Password", "Neu-456", &mut g);
+        setzen(&t, e(&t, "Zweitzugang"), "UserName", "erika.neu", &mut g);
+        setzen(&t, e(&t, "Zweitzugang"), "Notes", "Notiz", &mut g);
+        assert_eq!(g.len(), 2, "Eintrag selbst und Original, je einmal");
+        assert_eq!(g[0].get("Password"), Some("{REF:P@T:Hauptkonto}"), "Verweis bleibt");
+        assert_eq!(g[0].get("Notes"), Some("Notiz"));
+        assert_eq!((g[1].title.as_str(), g[1].get("Password"), g[1].get("UserName")), ("Hauptkonto", Some("Neu-456"), Some("erika.neu")));
+        // ohne Verweis: nur der Eintrag selbst
+        let mut g = vec![];
+        setzen(&t, e(&t, "Hauptkonto"), "Password", "x", &mut g);
+        assert_eq!((g.len(), g[0].get("Password")), (1, Some("x")));
+    }
+
 }

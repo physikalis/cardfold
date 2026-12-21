@@ -719,6 +719,8 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
     for k in keys { let z = bank::zusatz(s, &t, &k); zus.insert(k, z); }
     let erkannt = bank::erkannt(s);
     let daten = bank::daten(s);
+    // Einträge des Tresors nur, wenn ein Feld einen KeePass-Verweis oder Platzhalter enthalten könnte
+    let alle = if s.ed.as_ref().is_some_and(|ed| ed.work.values.values().any(|v| v.contains('{'))) { s.vault.as_mut().map(|v| v.entries().0).unwrap_or_default() } else { vec![] };
 
     let ed = s.ed.as_ref().unwrap();
     // Ausweise, Pässe, Visa: Nummern wie auf dem Dokument (aus dessen Vorlage), auf dem Handy einspaltig (14.13)
@@ -812,6 +814,11 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
                     }
                 }
                 if crate::codekarte::ist_codekarte(&t.id) && f.key == "Brand Color" { ef.hint = ss(tr("brandColorHint")); }
+                // KeePass-Feldverweis: im Feld steht der Rohtext, darunter, worauf er zeigt (wie am PC)
+                if v.contains('{') && ef.hint.is_empty() {
+                    let b = crate::verweise::aufloesen_mit_bericht(&alle, &ed.work, &v).1;
+                    if b.ist_verweis() { ef.hint = ss(b.text(&|k| tr(k), &|k, a| trf(k, a))); }
+                }
             }
         }
         ef.header = ss(header);
@@ -1424,15 +1431,16 @@ fn gen_refresh() {
         let w = s.w();
         let key = |lvl: usize| ["strength_veryWeak", "strength_weak", "strength_fair", "strength_strong", "strength_veryStrong"][lvl.min(4)];
         if w.get_gen_words() {
-            // Passphrase aus der eingebauten deutschen Wortliste; Stärke aus der Entropie des Verfahrens.
-            let liste = crate::passphrase::wortliste("de");
+            // Passphrase aus der eingebauten Wortliste zur Sprache; Stärke aus der Entropie des Verfahrens.
+            let code = crate::i18n::code(crate::sprache::aktuell());
+            let liste = crate::passphrase::wortliste(&code);
             let o = crate::passphrase::Optionen { woerter: w.get_gen_word_count().round().max(1.0) as usize, trenner: w.get_gen_separator().to_string(),
                                                   gross: w.get_gen_capitalize(), ziffer: w.get_gen_digit() };
             let pw = crate::passphrase::erzeugen(liste, &o);
             let bits = crate::passphrase::entropie_bits(liste.len(), o.woerter, o.ziffer);
             let lvl = crate::passphrase::stufe(bits);
             w.set_gen_strength(ss(format!("{} ({} bit) · {}", trf("strength", &[("level", &tr(key(lvl)))]), bits.round(),
-                trf("generatorListInfo", &[("count", &liste.len().to_string()), ("bits", &format!("{:.1}", (liste.len() as f64).log2()).replace('.', ","))]))));
+                trf("generatorListInfo", &[("count", &liste.len().to_string()), ("bits", &crate::passphrase::bits_text(liste.len(), &code))]))));
             w.set_gen_level(lvl as i32);
             w.set_gen_value(ss(pw));
             return;

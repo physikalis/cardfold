@@ -74,6 +74,12 @@ pub fn entropie_bits(listenlaenge: usize, woerter: usize, ziffer: bool) -> f64 {
     (listenlaenge as f64).log2() * woerter as f64 + if ziffer { 10f64.log2() } else { 0.0 }
 }
 
+/// Bit je Wort mit einer Nachkommastelle, Dezimaltrennzeichen nach Sprache („12,9“ bzw. „12.9“ im Englischen).
+pub fn bits_text(listenlaenge: usize, sprache: &str) -> String {
+    let s = format!("{:.1}", (listenlaenge.max(1) as f64).log2());
+    if sprache.starts_with("en") { s } else { s.replace('.', ",") }
+}
+
 /// Stufe 0 sehr schwach … 4 sehr stark, dieselben Grenzen wie beim Zeichen-Generator.
 pub fn stufe(bits: f64) -> usize {
     if bits < 28.0 { 0 } else if bits < 40.0 { 1 } else if bits < 60.0 { 2 } else if bits < 80.0 { 3 } else { 4 }
@@ -129,9 +135,12 @@ mod tests {
         assert!((entropie_bits(7776, 5, false) - 64.62).abs() < 0.01);
         assert!((entropie_bits(7776, 5, true) - 67.94).abs() < 0.01);
         assert_eq!(entropie_bits(1, 5, false), 0.0);
-        assert_eq!(stufe(entropie_bits(7977, 3, false)), 2);
+        assert_eq!(stufe(entropie_bits(7977, 3, false)), 1, "3 Wörter = 38,9 bit");
+        assert_eq!(stufe(entropie_bits(7977, 4, false)), 2);
         assert_eq!(stufe(entropie_bits(7977, 5, false)), 3);
         assert_eq!(stufe(entropie_bits(7977, 7, false)), 4);
+        assert_eq!(bits_text(7776, "de"), "12,9");
+        assert_eq!(bits_text(7776, "en"), "12.9");
     }
 
     #[test]

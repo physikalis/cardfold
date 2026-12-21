@@ -23,14 +23,14 @@ impl EventLoopProxy for Briefkasten {
     }
 }
 
-struct Buehne { fenster: Rc<MinimalSoftwareWindow>, post: Auftraege, start: Instant, bilder: PathBuf }
+struct Buehne { fenster: Rc<MinimalSoftwareWindow>, post: Auftraege, start: Instant, bilder: PathBuf, ablauf: fn(&Buehne) }
 
 impl Platform for Buehne {
     fn create_window_adapter(&self) -> Result<Rc<dyn WindowAdapter>, slint::PlatformError> { Ok(self.fenster.clone()) }
     fn duration_since_start(&self) -> Duration { self.start.elapsed() }
     fn new_event_loop_proxy(&self) -> Option<Box<dyn EventLoopProxy>> { Some(Box::new(Briefkasten(self.post.clone()))) }
     fn run_event_loop(&self) -> Result<(), slint::PlatformError> {
-        drehbuch(self);
+        (self.ablauf)(self);
         Ok(())
     }
 }
@@ -662,7 +662,8 @@ fn drehbuch(b: &Buehne) {
     let neu = app(|a| a.vaults[0].v.new_entry("login"));
     app(|a| a.open_editor(0, neu, true));
     b.warten();
-    app(|a| a.ed_generate(zeile("Password") as usize));
+    let pz = zeile("Password") as usize;
+    app(|a| a.ed_generate(pz));
     fenster().set_gen_words(true);
     app(|a| a.gen_refresh());
     b.warten();
@@ -710,7 +711,89 @@ fn oberflaeche_im_speicher() {
     std::fs::write(lauf.join("Cardfold").join("einstellungen.json"), serde_json::json!({ "ui.locale": sprache }).to_string()).unwrap();
     let fenster = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
     fenster.set_size(slint::PhysicalSize::new(BREIT, HOCH));
-    let buehne = Buehne { fenster, post: Arc::default(), start: Instant::now(), bilder: ordner };
+    let buehne = Buehne { fenster, post: Arc::default(), start: Instant::now(), bilder: ordner, ablauf: drehbuch };
+    slint::platform::set_platform(Box::new(buehne)).expect("Plattform");
+    super::main();
+}
+
+/// Gegenprobe mit KeePassXC: Tresor aus keepassxc-cli (Verweise, Platzhalter, Passkey, fremde Felder) in der echten
+/// Oberfläche öffnen, Anzeige prüfen, jeden Eintrag einmal bearbeiten und speichern. Danach liest keepassxc-cli ihn wieder.
+fn kpxc_drehbuch(b: &Buehne) {
+    b.warten();
+    for _ in 0..100 {
+        if app(|a| !a.vaults.is_empty()) { break; }
+        b.warten();
+    }
+    assert!(app(|a| !a.vaults.is_empty()), "Tresor nicht geöffnet");
+    app(|a| a.st.discreet_secs = 0);
+    let alle: Vec<(String, String)> = app(|a| a.vaults[0].live.iter().map(|e| (e.title.clone(), format!("0::{}", e.uuid))).collect());
+    let schl = |t: &str| alle.iter().find(|(x, _)| x == t).unwrap_or_else(|| panic!("Eintrag {t} fehlt")).1.clone();
+    let zeigen = |t: &str| -> Vec<DField> { app(|a| a.tile_clicked(&schl(t))); b.warten(); fenster().get_d_fields().iter().collect() };
+    let wert_von = |z: &[DField], k: &str| z.iter().find(|r| r.key.as_str() == k).map(|r| r.value.to_string()).unwrap_or_else(|| panic!("Zeile {k} fehlt"));
+    let kopie = |v: &str| app(|a| a.detail_copy.iter().any(|(_, x)| x == v));
+
+    // Anzeige: wie KeePassXC aufgelöst
+    let z = zeigen("Zweitzugang");
+    assert_eq!(wert_von(&z, "UserName"), "erika.musterfrau");
+    assert_eq!(wert_von(&z, "URL"), "https://bank.example");
+    assert_eq!(wert_von(&z, "Kundennummer"), "Testnotiz Hauptkonto");
+    assert!(kopie("Muster-Kennwort-1"), "Kennwort aus dem Verweis nicht kopierbar");
+    assert_eq!(fenster().get_d_notes().as_str(), "Kunde Testnotiz Hauptkonto, angemeldet als erika.musterfrau");
+    assert!(z.iter().find(|r| r.key.as_str() == "UserName").unwrap().verweis.contains("Hauptkonto"));
+    b.bild("50_kpxc_zweitzugang");
+    let z = zeigen("Kette");
+    assert_eq!(wert_von(&z, "UserName"), "erika.musterfrau");
+    assert!(kopie("Muster-Kennwort-1"));
+    let z = zeigen("Platzhalter");
+    assert_eq!(wert_von(&z, "URL"), "https://max.mustermann.example");
+    assert_eq!(fenster().get_d_notes().as_str(), "Platzhalter unter https://max.mustermann.example");
+    let z = zeigen("Hauptkonto");
+    for k in ["Online-PIN", "Sicherheitsfrage"] { assert!(z.iter().find(|r| r.key.as_str() == k).unwrap_or_else(|| panic!("{k} fehlt")).secret, "{k} offen angezeigt"); }
+    assert_eq!(wert_von(&z, "Kundennummer"), "K-4711");
+    b.bild("51_kpxc_hauptkonto");
+    let z = zeigen("Beispiel-Shop");
+    assert!(z.iter().any(|r| r.key.as_str() == "Passkey" && r.value.contains("shop.example") && r.value.contains("erika")), "Passkey-Zeile fehlt");
+    assert!(!z.iter().any(|r| r.key.starts_with("KPEX_")), "Passkey-Rohfelder sichtbar");
+    b.bild("52_kpxc_passkey");
+    let z = zeigen("Ohne Ziel");
+    assert!(z.iter().find(|r| r.key.as_str() == "Password").unwrap().verweis.len() > 0, "kaputter Verweis ohne Marke");
+
+    // Jeden Eintrag im Editor öffnen und speichern; im Hauptkonto die Notiz ändern
+    for (t, _) in &alle {
+        zeigen(t);
+        fenster().invoke_d_edit();
+        b.warten();
+        assert!(app(|a| a.ed.is_some()), "Editor für {t} nicht offen");
+        if t == "Zweitzugang" { assert_eq!(wert("Password"), "{REF:P@T:Hauptkonto}", "Editor zeigt nicht den Rohtext"); b.bild("53_kpxc_zweitzugang_editor"); }
+        if t == "Hauptkonto" { app(|a| a.ed.as_mut().unwrap().work.set("Notes", "Testnotiz geändert in Cardfold")); }
+        fenster().invoke_ed_save();
+        b.warten();
+        assert!(app(|a| a.ed.is_none()), "Speichern von {t} fehlgeschlagen");
+    }
+    app(|a| a.vaults[0].v.save_if_dirty().unwrap());
+    // Nach der Änderung zeigt der Verweis den neuen Wert
+    let z = zeigen("Zweitzugang");
+    assert_eq!(wert_von(&z, "Kundennummer"), "Testnotiz geändert in Cardfold");
+}
+
+/// `CARDFOLD_KPXC=<Kopie des Testtresors>` (Passwort „Test-Passwort 123!“), `CARDFOLD_PROBE=<Bilderordner>`.
+#[test]
+#[ignore]
+fn kpxc_gegenprobe() {
+    let Some(tresor) = std::env::var_os("CARDFOLD_KPXC").map(PathBuf::from) else { return };
+    let ordner = PathBuf::from(std::env::var_os("CARDFOLD_PROBE").expect("CARDFOLD_PROBE: leerer Ordner"));
+    let lauf = ordner.join(format!("kpxc-{}", std::process::id()));
+    std::fs::create_dir_all(lauf.join("Cardfold")).unwrap();
+    // SAFETY: der Test läuft allein, bevor weitere Threads die Umgebung lesen.
+    unsafe {
+        for k in ["APPDATA", "LOCALAPPDATA", "TEMP", "TMP"] { std::env::set_var(k, &lauf); }
+        std::env::set_var("CARDFOLD_OPEN", &tresor);
+        std::env::set_var("CARDFOLD_PW", "Test-Passwort 123!");
+    }
+    std::fs::write(lauf.join("Cardfold").join("einstellungen.json"), serde_json::json!({ "ui.locale": "de" }).to_string()).unwrap();
+    let fenster = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
+    fenster.set_size(slint::PhysicalSize::new(BREIT, 1400));
+    let buehne = Buehne { fenster, post: Arc::default(), start: Instant::now(), bilder: ordner, ablauf: kpxc_drehbuch };
     slint::platform::set_platform(Box::new(buehne)).expect("Plattform");
     super::main();
 }

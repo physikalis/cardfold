@@ -294,7 +294,7 @@ mod tests {
     fn leer() -> crate::vault::Entry {
         let t = chrono::NaiveDateTime::default();
         crate::vault::Entry { uuid: String::new(), type_id: "frequent_flyer".into(), title: String::new(), values: Default::default(), design: None,
-            attachments: vec![], tags: vec![], favorite: false, in_trash: false, created: t, modified: t, moved: None, folder: String::new() }
+            attachments: vec![], tags: vec![], favorite: false, in_trash: false, created: t, modified: t, moved: None, folder: String::new(), protected: Default::default() }
     }
 
     #[test]

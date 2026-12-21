@@ -29,7 +29,7 @@ impl App {
         let mut names: Vec<String> = list.iter().map(|(vi, u, _)| {
             let e = self.vaults[*vi].entry(u).unwrap();
             let t = if e.title.is_empty() { self.t("untitled") } else { e.title.clone() };
-            match e.get("UserName") { Some(n) => format!("{t} · {n}"), None => t }
+            match e.get("UserName") { Some(_) => format!("{t} · {}", crate::verweise::feld(&self.vaults[*vi].live, e, "UserName")), None => t }
         }).collect();
         let mut order: Vec<usize> = (0..list.len()).collect();
         order.sort_by_key(|i| names[*i].to_lowercase());
