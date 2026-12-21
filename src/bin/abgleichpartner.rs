@@ -3,6 +3,7 @@
 //! Bietet eine Kopplung an (Code und QR-Inhalt stehen in der Ausgabe), arbeitet Abgleiche ein.
 //! Liegt im Ordner des Tresors eine Datei „aendern“, ändert er die Notiz der Amex-Karte und gleicht ab;
 //! „koppeln“ bietet erneut eine Kopplung an; „ende“ beendet.
+#[path = "../i18n.rs"] #[allow(dead_code)] mod i18n;
 #[path = "../design.rs"] #[allow(dead_code)] mod design;
 #[path = "../templates.rs"] #[allow(dead_code)] mod templates;
 #[path = "../types.rs"] #[allow(dead_code)] mod types;

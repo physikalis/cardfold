@@ -1,5 +1,6 @@
 //! Probe für den Abgleich: zwei Geräte im selben Prozess über 127.0.0.1.
 //! Aufruf: abgleichtest <ordner> (Testtresor.kdbx wird dorthin kopiert), Passwort in CARDFOLD_PW.
+#[path = "../i18n.rs"] #[allow(dead_code)] mod i18n;
 #[path = "../design.rs"] #[allow(dead_code)] mod design;
 #[path = "../templates.rs"] #[allow(dead_code)] mod templates;
 #[path = "../types.rs"] #[allow(dead_code)] mod types;

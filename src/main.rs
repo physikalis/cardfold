@@ -8,6 +8,8 @@ mod bankdaten_ui;
 mod vorbelegung;
 #[cfg(test)]
 mod oberflaeche_test;
+#[cfg(test)]
+mod i18n_pruefung;
 mod card;
 mod datenort;
 mod design;
@@ -481,6 +483,7 @@ impl App {
         if let Some(c) = t.custom_name.as_deref().filter(|c| !c.trim().is_empty()) { return c.to_string(); }
         t.id.clone()
     }
+    fn country_name(&self, code: &str) -> String { country_code_key(code).map_or_else(|| code.to_string(), |k| self.t(&k)) }
     fn section_name(&self, t: &CardType) -> String { let k = format!("section_{}", t.id); if i18n::has(&k) { self.t(&k) } else { self.type_name(t) } }
     fn network_label(&self, id: &str) -> String { self.t_or(&format!("network_{id}"), id) }
     fn option_label(&self, f: &FieldDef, v: &str) -> String {
@@ -2089,7 +2092,7 @@ impl App {
         let face = { let mut f = self.ed_face(true); if f.number.is_none() { f.number = Some("4111111111111111".into()); f.masked = true; } f };
         let bank = ed.bank.as_deref().and_then(|b| self.tpl.bank(b));
         let mut list: Vec<(CardDesign, String, String, Face)> = vec![];
-        let head = match bank { Some(b) => format!("Vorschläge für {}", b.name), None => "Vorschläge".into() };
+        let head = match bank { Some(b) => self.tf("andSuggestionsFor", &[("name", &b.name)]), None => self.t("design_suggestions") };
         if let Some(b) = bank {
             for (i, p) in b.products.iter().enumerate() {
                 let f = Face { issuer: Some(b.name.clone()), product: Some(p.product.clone()), network: p.network.clone().or(face.network.clone()), ..face.clone() };
@@ -2100,14 +2103,14 @@ impl App {
         }
         if ed.more {
             if bank.is_some() {
-                for (i, d) in self.tpl.base.iter().enumerate() { list.push((d.clone(), d.name.clone(), if i == 0 { "Grundmuster".into() } else { String::new() }, face.clone())); }
+                for (i, d) in self.tpl.base.iter().enumerate() { list.push((d.clone(), d.name.clone(), if i == 0 { self.t("design_basePatterns") } else { String::new() }, face.clone())); }
             }
             let mut banks: Vec<&templates::BankProfile> = self.tpl.banks.iter().filter(|b| Some(b.id.as_str()) != ed.bank.as_deref() && !b.products.is_empty()).collect();
             banks.sort_by(|a, b| a.country.cmp(&b.country).then(a.name.to_lowercase().cmp(&b.name.to_lowercase())));
             for b in banks {
                 for (i, p) in b.products.iter().enumerate() {
                     let f = Face { issuer: Some(b.name.clone()), product: Some(p.product.clone()), network: p.network.clone().or(face.network.clone()), ..face.clone() };
-                    list.push((p.design.clone(), p.product.clone(), if i == 0 { format!("{} · {}", country_name(&b.country), b.name) } else { String::new() }, f));
+                    list.push((p.design.clone(), p.product.clone(), if i == 0 { format!("{} · {}", self.country_name(&b.country), b.name) } else { String::new() }, f));
                 }
             }
         }
@@ -2750,7 +2753,7 @@ impl App {
 
     fn de_export(&mut self) {
         let Some(de) = self.de.as_ref() else { return };
-        let name = format!("{}.svg", if de.design.name.is_empty() { "Karte" } else { &de.design.name });
+        let name = format!("{}.svg", if de.design.name.is_empty() { self.t("group_card") } else { de.design.name.clone() });
         let Some(p) = rfd::FileDialog::new().set_file_name(&name).add_filter("SVG", &["svg"]).save_file() else { return };
         let svg = card::design_to_svg(&de.design, &Face { masked: true, ..de.face.clone() }, false, self.style(), &de.logos, de.background.as_deref());
         if let Err(e) = std::fs::write(&p, svg) { self.snack(self.tf("saveFailed", &[("error", &e.to_string())]), None); }
@@ -2882,12 +2885,12 @@ impl App {
     /// (PayPal, Wise, Revolut), dann die Region, dann der Rest, „Eigener Anbieter“ zuletzt.
     fn provider_order(&self, opts: &[String]) -> Vec<String> {
         let land = self.land().unwrap_or_default().to_uppercase();
-        let sprache = i18n::LANGS.get(self.lang).copied().unwrap_or("de");
+        let sprache = i18n::code(self.lang);
         let land_eigen: &[&str] = match land.as_str() {
             "PE" => &["yape", "plin", "bim", "tunki"], "BR" => &["pix", "mercadopago"], "CO" => &["nequi", "daviplata"], "MX" => &["codi", "mercadopago"],
             "AR" | "CL" | "UY" => &["mercadopago"], "ES" => &["bizum"], "PT" => &["mbway"], "CH" => &["twint"], "SE" => &["swish"],
             "NO" | "DK" | "FI" => &["vipps"], "DE" | "FR" | "BE" | "NL" | "LU" | "AT" => &["wero"], "US" => &["zelle", "venmo", "cashapp"],
-            "IN" => &["upi"], "CN" => &["alipay", "wechatpay"], _ => if sprache == "es" { &["bizum", "mercadopago"] } else { &[] },
+            "IN" => &["upi"], "CN" => &["alipay", "wechatpay"], _ => if sprache == "es" || sprache.starts_with("es-") || sprache.starts_with("es_") { &["bizum", "mercadopago"] } else { &[] },
         };
         let allgemein = ["paypal", "wise", "revolut"];
         let region: &[&str] = match land.as_str() {
@@ -3134,9 +3137,9 @@ impl App {
     fn refresh_settings(&mut self) {
         let w = self.w();
         // Menü: „Wie das System“, dann jede Sprache in ihrem eigenen Namen.
-        let lang = self.st.locale.as_deref().and_then(|l| i18n::LANGS.iter().position(|c| l.starts_with(c))).map_or(0, |i| i + 1);
+        let lang = self.st.locale.as_deref().and_then(i18n::index).map_or(0, |i| i + 1);
         let mut items = vec![self.t("languageSystem")];
-        items.extend(i18n::LANG_NAMES.iter().map(|s| s.to_string()));
+        items.extend(i18n::namen());
         w.set_st_lang_items(smodel(items));
         w.set_st_lang(lang as i32);
         w.set_st_text(match self.st.global_embossed { None => 0, Some(true) => 1, Some(false) => 2 });
@@ -3173,10 +3176,8 @@ impl App {
         let i = i.max(0) as usize;
         match what {
             "lang" => {
-                self.st.locale = i.checked_sub(1).and_then(|k| i18n::LANGS.get(k)).map(|s| s.to_string());
-                self.lang = self.st.lang_index();
-                card::SPRACHE.store(self.lang, std::sync::atomic::Ordering::Relaxed);
-                self.w().global::<L>().set_lang(self.lang as i32);
+                self.st.locale = i.checked_sub(1).filter(|k| *k < i18n::anzahl()).map(i18n::code);
+                self.sprache_setzen(self.st.lang_index());
             }
             "text" => { self.st.global_embossed = [None, Some(true), Some(false)][i.min(2)]; self.cache.clear(); }
             "idle" => self.st.idle_secs = IDLE_SECS[i.min(IDLE_SECS.len() - 1)],
@@ -3201,6 +3202,45 @@ impl App {
         }
         self.st.save();
         if what == "lang" || what == "text" || what == "iconsize" || what == "maskzero" || what == "archsilent" || what.starts_with("warn") { self.refresh_all(); } else { self.refresh_settings(); }
+    }
+
+    /// Sprache umschalten: Rust-Texte, Kleingedrucktes der Karten und Slint (über -1, damit Slint auch nach
+    /// dem Nachladen von Texten derselben Sprache neu auswertet).
+    fn sprache_setzen(&mut self, lang: usize) {
+        self.lang = lang;
+        i18n::SPRACHE.store(lang, std::sync::atomic::Ordering::Relaxed);
+        let l = self.w().global::<L>();
+        l.set_lang(-1);
+        l.set_lang(lang as i32);
+    }
+
+    /// „Sprachdatei laden …“: ARB-Datei prüfen, in den Datenordner (`sprachen`) übernehmen und auf die Sprache umschalten.
+    fn st_lang_load(&mut self) {
+        let Some(p) = rfd::FileDialog::new().set_title(self.t("langLoad")).add_filter(self.t("langFileFilter"), &["arb", "json"]).pick_file() else { return };
+        let text = match std::fs::metadata(&p) {
+            Ok(m) if m.len() as usize > i18n::MAX_BYTES => Err(i18n::Fehler::neu("langErrTooLarge", format!("{} KB", i18n::MAX_BYTES / 1024))),
+            _ => std::fs::read_to_string(&p).map_err(|e| i18n::Fehler::neu("langErrRead", e.to_string())),
+        };
+        match text.and_then(|t| i18n::laden_und_merken(&t, &settings::config_dir().join(i18n::ORDNER))) {
+            Ok((i, n)) => {
+                self.st.locale = Some(i18n::code(i));
+                self.st.save();
+                self.sprache_setzen(i);
+                self.refresh_all();
+                let name = i18n::namen().get(i).cloned().unwrap_or_default();
+                self.snack(self.tf("langLoaded", &[("name", &name), ("count", &n.to_string())]), None);
+            }
+            Err(e) => self.snack(e.text(self.lang), None),
+        }
+    }
+
+    /// „Vorlage zum Übersetzen speichern …“: alle Schlüssel mit englischem und deutschem Text als ARB.
+    fn st_lang_template(&mut self) {
+        let Some(p) = rfd::FileDialog::new().set_title(self.t("langTemplate")).set_file_name("cardfold-vorlage.arb").add_filter(self.t("langFileFilter"), &["arb"]).save_file() else { return };
+        match std::fs::write(&p, i18n::vorlage()) {
+            Ok(()) => self.snack(self.tf("langTemplateSaved", &[("path", &p.display().to_string())]), None),
+            Err(e) => self.snack(self.tf("saveFailed", &[("error", &e.to_string())]), None),
+        }
     }
 
     fn st_choose_backup(&mut self) {
@@ -3329,11 +3369,13 @@ fn parse_key(k: &str) -> (usize, String) {
     (a.parse().unwrap_or(0), b.to_string())
 }
 
-fn country_name(code: &str) -> String {
+/// Land einer Bank für Überschriften (eingebaute Länder übersetzt, sonst das Kürzel).
+fn country_code_key(code: &str) -> Option<String> {
     match code.to_uppercase().as_str() {
-        "DE" => "Deutschland", "AT" => "Österreich", "CH" => "Schweiz", "PE" => "Peru", "ES" => "Spanien", "FR" => "Frankreich", "IT" => "Italien",
-        "NL" => "Niederlande", "PL" => "Polen", "PT" => "Portugal", "GB" | "UK" => "Vereinigtes Königreich", "US" => "USA", "" => "Ohne Land", c => return c.to_string(),
-    }.into()
+        "" => Some("design_unknownCountry".into()),
+        "UK" => Some("design_country_GB".into()),
+        c => { let k = format!("design_country_{c}"); i18n::has(&k).then_some(k) }
+    }
 }
 
 /// Felder des Typs, eigene Zusatzfelder und übrige Werte ohne Definition.
@@ -3422,12 +3464,16 @@ fn main() {
             if n.starts_with("Cardfold Notfallblatt ") && n.ends_with(".html") { let _ = import::wipe_file(&e.path()); }
         }
     }
+    // Nachgeladene Sprachen vor der Sprachwahl laden (ungültige Dateien werden übergangen).
+    for (datei, r) in i18n::ordner_laden(&settings::config_dir().join(i18n::ORDNER)) {
+        if let Err(e) = r { eprintln!("Sprachdatei {datei} übergangen: {}", e.text(0)); }
+    }
     let st = Settings::load();
     *vault::secondary_backup_dir().lock().unwrap() = st.second_backup.clone();
     let w = AppWindow::new().expect("Fenster");
     w.set_build_info(build_info().into());
     let lang = st.lang_index();
-    card::SPRACHE.store(lang, std::sync::atomic::Ordering::Relaxed);
+    i18n::SPRACHE.store(lang, std::sync::atomic::Ordering::Relaxed);
     w.global::<L>().on_tr(|k, l| ss(i18n::tr(&k, l.max(0) as usize)));
     w.global::<L>().set_lang(lang as i32);
     w.set_version(ss(env!("CARGO_PKG_VERSION")));
@@ -3616,6 +3662,8 @@ fn main() {
     on!(on_te_close, | | |a: &mut App| { a.te = None; a.w().set_te_open(false); });
     on!(on_st_changed, |k, i| |a: &mut App| a.st_changed(&k, i));
     on!(on_st_choose_backup, | | |a: &mut App| a.st_choose_backup());
+    on!(on_st_lang_load, | | |a: &mut App| a.st_lang_load());
+    on!(on_st_lang_template, | | |a: &mut App| a.st_lang_template());
     on!(on_st_remove_backup, | | |a: &mut App| a.st_remove_backup());
     on!(on_st_change_password, |i| |a: &mut App| a.open_pw(i.max(0) as usize, "change"));
     on!(on_st_emergency, |i| |a: &mut App| a.st_emergency(i.max(0) as usize));

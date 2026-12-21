@@ -553,12 +553,12 @@ pub enum Fehler { KeinSchluessel, Abruf(String), Signatur, Format, Veraltet, Spe
 impl std::fmt::Display for Fehler {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Fehler::KeinSchluessel => write!(f, "Noch kein Prüfschlüssel eingebaut"),
-            Fehler::Abruf(e) => write!(f, "Herunterladen fehlgeschlagen: {e}"),
-            Fehler::Signatur => write!(f, "Signatur ungültig; die Liste wurde verworfen"),
-            Fehler::Format => write!(f, "Die Liste ist unlesbar"),
-            Fehler::Veraltet => write!(f, "Die Liste ist älter als der vorhandene Stand"),
-            Fehler::Speichern(e) => write!(f, "Speichern fehlgeschlagen: {e}"),
+            Fehler::KeinSchluessel => write!(f, "{}", crate::i18n::t("errBankNoKey")),
+            Fehler::Abruf(e) => write!(f, "{}", crate::i18n::tf("errBankDownload", &[("error", &e.to_string())])),
+            Fehler::Signatur => write!(f, "{}", crate::i18n::t("errBankSignature")),
+            Fehler::Format => write!(f, "{}", crate::i18n::t("errBankFormat")),
+            Fehler::Veraltet => write!(f, "{}", crate::i18n::t("errBankOutdated")),
+            Fehler::Speichern(e) => write!(f, "{}", crate::i18n::tf("saveFailed", &[("error", &e.to_string())])),
         }
     }
 }

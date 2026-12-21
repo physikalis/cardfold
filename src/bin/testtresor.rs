@@ -1,6 +1,7 @@
 //! Legt den Android-Testtresor an: Kopie von testdaten/Testtresor.kdbx plus zwei Anmeldungen
 //! für den Autofill-Test (eine passt zum Testformular, eine nicht). Nur erfundene Testwerte.
 //! Aufruf: testtresor <quelle.kdbx> <ziel.kdbx>, Passwort in CARDFOLD_PW.
+#[path = "../i18n.rs"] #[allow(dead_code)] mod i18n;
 #[path = "../design.rs"] #[allow(dead_code)] mod design;
 #[path = "../templates.rs"] #[allow(dead_code)] mod templates;
 #[path = "../types.rs"] #[allow(dead_code)] mod types;

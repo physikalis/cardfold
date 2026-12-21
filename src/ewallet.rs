@@ -60,7 +60,7 @@ pub fn parse(text: &str) -> Result<Vec<EwCard>, String> {
     let text = text.trim_start_matches('\u{feff}').replace("\r\n", "\n").replace('\r', "\n");
     let lines: Vec<&str> = text.split('\n').collect();
     if !lines.iter().any(|l| l.starts_with("Category: ")) || !lines.iter().any(|l| l.starts_with("Card ")) {
-        return Err("kein eWallet-Textexport".into());
+        return Err(crate::i18n::t("errNoEwalletExport"));
     }
     #[derive(PartialEq)]
     enum Mode { Out, Fields, Notes }
@@ -123,7 +123,7 @@ pub fn parse(text: &str) -> Result<Vec<EwCard>, String> {
         }
     }
     raws.extend(cur.take());
-    if raws.is_empty() { return Err("keine Karten gefunden".into()); }
+    if raws.is_empty() { return Err(crate::i18n::t("errNoCardsFound")); }
 
     // Bezeichnungen, die in der Datei mehrfach vorkommen (bis 4 Wörter, Wert bleibt übrig).
     let mut counts: HashMap<String, usize> = HashMap::new();

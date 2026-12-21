@@ -60,8 +60,8 @@ pub fn decode_qr_gray(gray: &[u8], width: usize, height: usize) -> Vec<String> {
 
 /// QR-Codes aus einer Bilddatei (Bildschirmfoto, Foto) lesen. Große Bilder werden zusätzlich verkleinert versucht.
 pub fn decode_qr_file(path: &std::path::Path) -> Result<Vec<String>, String> {
-    let img = slint::Image::load_from_path(path).map_err(|_| "Bild nicht lesbar".to_string())?;
-    let Some(buf) = img.to_rgba8() else { return Err("Bild nicht lesbar".into()) };
+    let img = slint::Image::load_from_path(path).map_err(|_| crate::i18n::t("errImageUnreadable"))?;
+    let Some(buf) = img.to_rgba8() else { return Err(crate::i18n::t("errImageUnreadable")) };
     let (w, h) = (buf.width() as usize, buf.height() as usize);
     let px = buf.as_slice();
     let gray: Vec<u8> = px.iter().map(|p| ((p.r as u32 * 77 + p.g as u32 * 150 + p.b as u32 * 29) >> 8) as u8).collect();
@@ -180,7 +180,7 @@ mod win {
         unsafe {
             let mut ver = 0u32;
             let mut h = std::ptr::null_mut();
-            if WlanOpenHandle(2, std::ptr::null(), &mut ver, &mut h) != ERROR_SUCCESS { return Err("Kein WLAN-Dienst".into()); }
+            if WlanOpenHandle(2, std::ptr::null(), &mut ver, &mut h) != ERROR_SUCCESS { return Err(crate::i18n::t("errNoWlanService")); }
             let mut out = vec![];
             let mut ifs: *mut WLAN_INTERFACE_INFO_LIST = std::ptr::null_mut();
             if WlanEnumInterfaces(h, std::ptr::null(), &mut ifs) == ERROR_SUCCESS && !ifs.is_null() {
@@ -261,9 +261,9 @@ mod win {
 #[cfg(windows)]
 pub use win::{profiles, profiles_admin};
 #[cfg(not(windows))]
-pub fn profiles() -> Result<Vec<Wlan>, String> { Err("nur unter Windows".into()) }
+pub fn profiles() -> Result<Vec<Wlan>, String> { Err(crate::i18n::t("errWindowsOnly")) }
 #[cfg(not(windows))]
-pub fn profiles_admin() -> Result<Vec<Wlan>, String> { Err("nur unter Windows".into()) }
+pub fn profiles_admin() -> Result<Vec<Wlan>, String> { Err(crate::i18n::t("errWindowsOnly")) }
 
 // ---- Abgleich mit dem Tresor -----------------------------------------------------------------------
 

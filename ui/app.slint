@@ -726,7 +726,7 @@ component EdCell inherits VerticalLayout {
                 changed soll => { self.text = self.soll; }
                 init => { if f.focus { self.focus(); } }
                 input-type: f.secret && !f.revealed ? InputType.password : InputType.text;
-                placeholder-text: f.kind == "expiry" ? "MM/JJ" : f.kind == "date" ? "TT.MM.JJJJ" : "";
+                placeholder-text: f.kind == "expiry" ? L.t("expiryFormat") : f.kind == "date" ? L.t("andDateFormat") : "";
                 edited(t) => { root.edited(root.i, t); }
                 changed has-focus => { if !self.has-focus && f.kind == "date" { root.left(root.i); } }
             }
@@ -1194,6 +1194,8 @@ export component AppWindow inherits Window {
     in property <string> version;
     callback st-changed(string, int);
     callback st-choose-backup();
+    callback st-lang-load();
+    callback st-lang-template();
     callback st-remove-backup();
     callback st-change-password(int);
     callback st-emergency(int);
@@ -1332,7 +1334,7 @@ export component AppWindow inherits Window {
                         Text { text: L.t("appTitle"); font-size: 32px; color: Th.on-surface; vertical-alignment: center; }
                     }
                     Text { text: L.t("offlineNotice"); wrap: word-wrap; horizontal-alignment: center; color: Th.on-surface-variant; font-size: 13px; }
-                    if build-info != "": Text { text: "Build " + build-info; horizontal-alignment: center; color: Th.outline; font-size: 12px; }
+                    if build-info != "": Text { text: L.t("buildLabel") + " " + build-info; horizontal-alignment: center; color: Th.outline; font-size: 12px; }
                     if locked-note: Text { text: L.t("startLocked"); wrap: word-wrap; horizontal-alignment: center; color: Th.primary; }
 
                     if start-mode == "list": VerticalLayout {
@@ -1857,6 +1859,11 @@ export component AppWindow inherits Window {
                             if st-page == "general": VerticalLayout { spacing: 14px;
                                 SectionHeader { text: L.t("settingsLanguage"); }
                                 HorizontalLayout { alignment: start; ComboBox { min-width: 240px; model: st-lang-items; current-index: st-lang; selected => { root.st-changed("lang", self.current-index); } } }
+                                Text { text: L.t("langFilesHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                                HorizontalLayout { alignment: start; spacing: 8px;
+                                    Btn { text: L.t("langLoad"); icon: Ic.folder-open-outlined; kind: "outlined"; clicked => { root.st-lang-load(); } }
+                                    Btn { text: L.t("langTemplate"); kind: "text"; clicked => { root.st-lang-template(); } }
+                                }
                                 SectionHeader { text: L.t("settingsBankData"); }
                                 Labeled { label: L.t("bankCountry"); ComboBox { model: st-land-items; current-index: st-land; selected => { root.st-changed("land", self.current-index); } } }
                                 HorizontalLayout { spacing: 12px;
@@ -1871,7 +1878,7 @@ export component AppWindow inherits Window {
                             }
                             if st-page == "appearance": VerticalLayout { spacing: 14px;
                                 SectionHeader { text: L.t("settingsAppearance"); }
-                                Labeled { alignment: start; label: L.t("appearanceTheme"); Seg { items: [L.t("languageSystem"), L.t("themeLight"), L.t("themeDark")]; current: ui-theme; changed(i) => { root.st-changed("theme", i); } } }
+                                Labeled { alignment: start; label: L.t("appearanceTheme"); Seg { items: [L.t("andThemeSystem"), L.t("themeLight"), L.t("themeDark")]; current: ui-theme; changed(i) => { root.st-changed("theme", i); } } }
                                 Labeled { alignment: start; label: L.t("appearanceList"); Seg { items: [L.t("listThumbs"), L.t("listLogos"), L.t("listWithoutIcons")]; current: !list-icons ? 2 : list-thumbs ? 0 : 1; changed(i) => { root.st-changed("icons", i); } } }
                                 if list-icons: Labeled { alignment: start; label: L.t("appearanceIconSize"); Seg { items: [L.t("iconsSmall"), L.t("iconsLarge")]; current: icons-large ? 1 : 0; changed(i) => { root.st-changed("iconsize", i); } } }
                                 Labeled { alignment: start; label: L.t("appearanceDetails"); Seg { items: [L.t("detailsCompact"), L.t("detailsTable")]; current: detail-compact ? 0 : 1; changed(i) => { root.st-changed("detail", i); } } }
