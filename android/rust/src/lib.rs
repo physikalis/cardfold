@@ -565,6 +565,7 @@ impl St {
         let Some(tp) = self.detail.as_ref().and_then(|d| d.totp.as_ref()) else { g.set_left(0); return };
         g.set_period(tp.period as i32);
         g.set_left(tp.remaining() as i32);
+        g.set_left_text(ss(trf("durationSeconds", &[("n", &tp.remaining().to_string())])));
         let code = ss(totp::group(&tp.code()));
         let m = w.get_d_lines();
         if let Some(i) = (0..m.row_count()).find(|&i| m.row_data(i).is_some_and(|r| r.kind == "totp")) {

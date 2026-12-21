@@ -81,6 +81,8 @@ export global LF {
 export global Otp {
     in-out property <int> left;
     in-out property <int> period: 30;
+    // Restzeit als Text („12 s“, übersetzt)
+    in-out property <string> left-text;
 }
 
 // Restzeit des Zwei-Faktor-Codes: Balken und Sekunden; die letzten 5 s rot.
@@ -90,7 +92,7 @@ component TotpUhr inherits HorizontalLayout {
         Rectangle { width: 48px; height: 5px; border-radius: 2.5px; background: Th.outline-variant;
             Rectangle { x: 0; width: parent.width * Otp.left / max(1, Otp.period); height: parent.height; border-radius: 2.5px;
                 background: Otp.left <= 5 ? Th.error : Th.primary; } } }
-    Text { text: Otp.left + " s"; font-size: 12px; color: Otp.left <= 5 ? Th.error : Th.on-surface-variant; vertical-alignment: center; }
+    Text { text: Otp.left-text; font-size: 12px; color: Otp.left <= 5 ? Th.error : Th.on-surface-variant; vertical-alignment: center; }
 }
 
 component VisaListe inherits VerticalLayout {

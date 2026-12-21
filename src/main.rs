@@ -3475,6 +3475,7 @@ impl App {
         let Some(tp) = self.d_totp.as_ref() else { g.set_left(0); return };
         g.set_period(tp.period as i32);
         g.set_left(tp.remaining() as i32);
+        g.set_left_text(ss(self.tf("durationSeconds", &[("n", &tp.remaining().to_string())])));
         let code = ss(totp::group(&tp.code()));
         let m = w.get_d_fields();
         if let Some(i) = (0..m.row_count()).find(|&i| m.row_data(i).is_some_and(|r| r.kind == "totp")) {
