@@ -67,24 +67,24 @@ object Clip {
     private fun note(c: Context, label: String, secs: Int) {
         val nm = c.getSystemService(NotificationManager::class.java) ?: return
         if (!nm.areNotificationsEnabled()) return
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Zwischenablage", NotificationManager.IMPORTANCE_LOW).apply {
-            description = "Hinweis, solange kopierte Kartendaten in der Zwischenablage liegen"
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, T.t(c, "andKtClipChannel"), NotificationManager.IMPORTANCE_LOW).apply {
+            description = T.t(c, "andKtClipChannelDesc")
             setShowBadge(false)
         })
         val forget = PendingIntent.getBroadcast(c, 1, Intent(c, ForgetReceiver::class.java).setAction(FORGET), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val open = PendingIntent.getActivity(c, 2, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-        val until = if (secs > 0) "wird um ${DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(System.currentTimeMillis() + secs * 1000L))} gelöscht"
-                    else "bleibt, bis du sie vergisst"
+        val until = if (secs > 0) T.t(c, "andKtClipUntil", "time" to DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(System.currentTimeMillis() + secs * 1000L)))
+                    else T.t(c, "andKtClipUntilForget")
         val n = Notification.Builder(c, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_menu_agenda)
-            .setContentTitle("$label in der Zwischenablage")
+            .setContentTitle(T.t(c, "andKtClipTitle", "label" to label))
             .setContentText(until)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(open)
             .setDeleteIntent(forget)
-            .addAction(Notification.Action.Builder(null, "Vergessen", forget).build())
+            .addAction(Notification.Action.Builder(null, T.t(c, "clipForget"), forget).build())
             .build()
         nm.notify(NOTE_ID, n)
     }

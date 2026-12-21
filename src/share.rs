@@ -10,7 +10,7 @@ pub fn text(title: &str, text: &str) -> Result<(), String> {
     use windows::Win32::UI::Shell::IDataTransferManagerInterop;
 
     let hwnd = HWND(unsafe { windows_sys::Win32::UI::WindowsAndMessaging::GetForegroundWindow() } as _);
-    if hwnd.0.is_null() { return Err("kein Fenster".into()); }
+    if hwnd.0.is_null() { return Err(crate::i18n::t("errNoWindow")); }
     let title = HSTRING::from(title);
     let body = HSTRING::from(text);
     let interop: IDataTransferManagerInterop = factory::<DataTransferManager, IDataTransferManagerInterop>().map_err(|e| e.message())?;
@@ -31,7 +31,7 @@ pub fn text(title: &str, text: &str) -> Result<(), String> {
 }
 
 #[cfg(not(windows))]
-pub fn text(_title: &str, _text: &str) -> Result<(), String> { Err("nicht verfügbar".into()) }
+pub fn text(_title: &str, _text: &str) -> Result<(), String> { Err(crate::i18n::t("errNotAvailable")) }
 
 /// Webadresse oder E-Mail mit dem Standardprogramm öffnen (Browser, Mailprogramm).
 pub fn open_external(target: &str) -> bool {

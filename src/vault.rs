@@ -138,7 +138,7 @@ pub enum VaultError { WrongPassword, Io(String), Other(String) }
 
 impl std::fmt::Display for VaultError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self { VaultError::WrongPassword => write!(f, "falsches Passwort"), VaultError::Io(s) | VaultError::Other(s) => write!(f, "{s}") }
+        match self { VaultError::WrongPassword => write!(f, "{}", crate::i18n::t("errVaultWrongPassword")), VaultError::Io(s) | VaultError::Other(s) => write!(f, "{s}") }
     }
 }
 
@@ -146,7 +146,7 @@ impl std::fmt::Display for VaultError {
 fn make_key(password: &str, keyfile: Option<&[u8]>) -> Result<DatabaseKey, VaultError> {
     let k = DatabaseKey::new().with_password(password);
     match keyfile {
-        Some(b) => k.with_keyfile(&mut &b[..]).map_err(|e| VaultError::Other(format!("Schlüsseldatei: {e}"))),
+        Some(b) => k.with_keyfile(&mut &b[..]).map_err(|e| VaultError::Other(format!("{}: {e}", crate::i18n::t("keyfile")))),
         None => Ok(k),
     }
 }
@@ -408,7 +408,7 @@ impl Vault {
         let id = match self.find(&c.uuid) {
             Some(id) => id,
             None => {
-                let id = self.pending.remove(&c.uuid).ok_or_else(|| VaultError::Other("Unbekannter Eintrag".into()))?;
+                let id = self.pending.remove(&c.uuid).ok_or_else(|| VaultError::Other(crate::i18n::t("errVaultUnknownEntry")))?;
                 let target = self.folder_gid(&c.folder).unwrap_or_else(|| self.db.root().id());
                 let mut g = self.db.group_mut(target).unwrap();
                 let mut e = g.add_entry_with_id(id).map_err(|e| VaultError::Other(e.to_string()))?;
@@ -602,7 +602,7 @@ impl Vault {
 
     /// Name, Symbol und Elternordner ändern.
     pub fn update_folder(&mut self, uuid: &str, name: &str, parent: &str, icon: &str, icon_png: Option<Vec<u8>>) -> Result<(), VaultError> {
-        let Some(id) = self.folder_gid(uuid) else { return Err(VaultError::Other("Ordner nicht gefunden".into())) };
+        let Some(id) = self.folder_gid(uuid) else { return Err(VaultError::Other(crate::i18n::t("errVaultFolderNotFound"))) };
         { let mut g = self.db.group_mut(id).unwrap(); g.name = name.trim().to_string(); }
         self.style_folder(id, icon, icon_png);
         let target = self.folder_gid(parent).unwrap_or_else(|| self.db.root().id());
@@ -744,7 +744,7 @@ impl Vault {
         if !list.iter().any(|t| t.id == id) { return Ok(()); }
         if builtin_type(id).is_none() {
             let (a, b) = self.entries();
-            if a.iter().chain(&b).any(|e| e.type_id == id) { return Err(VaultError::Other("Der Typ wird noch von Einträgen verwendet.".into())); }
+            if a.iter().chain(&b).any(|e| e.type_id == id) { return Err(VaultError::Other(crate::i18n::t("errVaultTypeInUse"))); }
         }
         list.retain(|t| t.id != id);
         self.write_types(&list)
@@ -760,7 +760,7 @@ impl Vault {
     }
 
     pub fn learn_bin(&mut self, prefix: &str, bank_id: &str) -> Result<(), VaultError> {
-        if !crate::templates::is_valid_bin_prefix(prefix) { return Err(VaultError::Other("Nummernanfang muss 6 bis 8 Ziffern haben".into())); }
+        if !crate::templates::is_valid_bin_prefix(prefix) { return Err(VaultError::Other(crate::i18n::t("errVaultBinPrefix"))); }
         let mut m = self.learned_bins();
         if bank_id.is_empty() { m.remove(prefix); } else { m.insert(prefix.into(), bank_id.into()); }
         let s = serde_json::to_string(&m).unwrap();
@@ -778,7 +778,7 @@ impl Vault {
     }
 
     pub fn add_attachment(&mut self, uuid: &str, name: &str, bytes: Vec<u8>) -> Result<(), VaultError> {
-        let id = self.find(uuid).ok_or_else(|| VaultError::Other("Eintrag nicht gefunden".into()))?;
+        let id = self.find(uuid).ok_or_else(|| VaultError::Other(crate::i18n::t("errVaultEntryNotFound")))?;
         let mut e = self.db.entry_mut(id).unwrap();
         e.remove_attachment_by_name(name);
         e.add_attachment(name, Value::unprotected(bytes));
@@ -883,7 +883,7 @@ impl Vault {
         let (mut db, log) = match merged {
             Ok(Ok(x)) => x,
             Ok(Err(e)) => return Err(VaultError::Other(e.to_string())),
-            Err(p) => return Err(VaultError::Other(format!("Zusammenführen fehlgeschlagen: {}", panic_text(&p)))),
+            Err(p) => return Err(VaultError::Other(crate::i18n::tf("errVaultMergeFailed", &[("error", &panic_text(&p))]))),
         };
         for u in &added { db.deleted_objects.remove(u); }
         self.db = db;
@@ -989,7 +989,7 @@ impl Vault {
 
 /// Text einer abgefangenen Panik.
 pub fn panic_text(p: &Box<dyn std::any::Any + Send>) -> String {
-    p.downcast_ref::<&str>().map(|s| s.to_string()).or_else(|| p.downcast_ref::<String>().cloned()).unwrap_or_else(|| "unbekannter Fehler".into())
+    p.downcast_ref::<&str>().map(|s| s.to_string()).or_else(|| p.downcast_ref::<String>().cloned()).unwrap_or_else(|| crate::i18n::t("errUnknown"))
 }
 
 /// Fremde Wurzel- und Papierkorbgruppe in `other` auf die Kennungen von `me` umhängen. Rückgabe: Kennungen der
@@ -1125,13 +1125,13 @@ fn backup_before_save(vault: &Path) -> Option<String> {
     let st = stamp();
     let mut issue = None;
     let d = backup_dir_for(vault, None);
-    if let Err(e) = copy_into(vault, &d, &st) { issue = Some(format!("Sicherung fehlgeschlagen: {e}")); } else { prune(&d); }
+    if let Err(e) = copy_into(vault, &d, &st) { issue = Some(crate::i18n::tf("errBackupFailed", &[("error", &e.to_string())])); } else { prune(&d); }
     let second = secondary_backup_dir().lock().unwrap().clone();
     if let Some(s) = second.filter(|s| !s.trim().is_empty()) {
         // Den alten Stand jetzt lesen (lokal, schnell); geschrieben wird er im Hintergrund.
         match std::fs::read(vault) {
             Ok(bytes) => second_queue(SecondJob { vault: vault.to_path_buf(), base: PathBuf::from(s), stamp: st, bytes }),
-            Err(e) => issue = Some(format!("Sicherung am zweiten Ort fehlgeschlagen: {e}")),
+            Err(e) => issue = Some(crate::i18n::tf("errBackupSecondFailed", &[("error", &e.to_string())])),
         }
     }
     issue
@@ -1161,7 +1161,7 @@ fn second_queue(job: SecondJob) {
 }
 
 fn second_write(j: &SecondJob) -> Result<(), String> {
-    if !j.base.is_dir() { return Err(format!("Zweiter Sicherungsort ist nicht erreichbar: {}", j.base.display())); }
+    if !j.base.is_dir() { return Err(crate::i18n::tf("errBackupSecondUnreachable", &[("path", &j.base.display().to_string())])); }
     let dir = backup_dir_for(&j.vault, Some(&j.base));
     let res = (|| -> std::io::Result<()> {
         std::fs::create_dir_all(&dir)?;
@@ -1172,7 +1172,7 @@ fn second_write(j: &SecondJob) -> Result<(), String> {
         std::fs::write(&tmp, &j.bytes)?;
         std::fs::rename(&tmp, &target)
     })();
-    res.map_err(|e| format!("Sicherung am zweiten Ort fehlgeschlagen: {e}"))?;
+    res.map_err(|e| crate::i18n::tf("errBackupSecondFailed", &[("error", &e.to_string())]))?;
     prune(&dir);
     Ok(())
 }

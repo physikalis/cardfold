@@ -684,17 +684,12 @@ pub struct Face {
     pub web: Option<String>,
 }
 
-/// Sprache des Kleingedruckten (0 Deutsch, 1 Englisch, 2 Spanisch); die App setzt sie beim Sprachwechsel.
-pub static SPRACHE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+/// Sprache des Kleingedruckten: dieselbe wie die der App (siehe `i18n::SPRACHE`); die App setzt sie beim Sprachwechsel.
+#[allow(unused_imports)]
+pub use crate::i18n::SPRACHE;
 
-fn klein_text(k: usize) -> &'static str {
-    let l = SPRACHE.load(std::sync::atomic::Ordering::Relaxed).min(2);
-    const T: [[&str; 3]; 3] = [
-        ["Bei Verlust oder Diebstahl sofort sperren", "Lost or stolen? Block your card immediately", "En caso de pérdida o robo, bloquee su tarjeta"],
-        ["aus dem Ausland", "from abroad", "desde el extranjero"],
-        ["Service", "Customer service", "Atención al cliente"],
-    ];
-    T[k][l]
+fn klein_text(k: usize) -> String {
+    crate::i18n::t(["cardSmallBlock", "cardSmallAbroad", "cardSmallService"][k])
 }
 
 /// Webadresse ohne „https://“, „www.“ bleibt (wie auf Karten gedruckt).

@@ -29,16 +29,16 @@ object Unlock {
     /** Ohne passenden Fingerabdruck: Hauptpasswort eintippen. */
     fun ask(a: Activity, title: String, ok: (String) -> Unit, cancel: (String) -> Unit) {
         val field = EditText(a).apply {
-            hint = "Hauptpasswort"
+            hint = T.t(a, "masterPassword")
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
             importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
         }
         AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setTitle(title)
             .setView(box(a, field))
-            .setPositiveButton("Entsperren") { _, _ -> ok(field.text.toString()) }
-            .setNegativeButton("Abbrechen") { _, _ -> cancel("Abgebrochen") }
-            .setOnCancelListener { cancel("Abgebrochen") }
+            .setPositiveButton(T.t(a, "unlockButton")) { _, _ -> ok(field.text.toString()) }
+            .setNegativeButton(T.t(a, "cancel")) { _, _ -> cancel(T.t(a, "andKtCancelled")) }
+            .setOnCancelListener { cancel(T.t(a, "andKtCancelled")) }
             .show()
         field.requestFocus()
     }

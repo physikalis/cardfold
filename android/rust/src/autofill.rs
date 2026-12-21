@@ -11,8 +11,8 @@ fn out(env: &JNIEnv, s: String) -> jstring {
 fn err(msg: impl std::fmt::Display) -> String { serde_json::json!({"error": msg.to_string()}).to_string() }
 
 fn open(dir: &str, pw: &str) -> Result<vault::Vault, String> {
-    let path = vault_path(Path::new(dir)).ok_or_else(|| "Kein Tresor auf dem Gerät".to_string())?;
-    vault::Vault::open(&path, pw).map_err(|e| match e { vault::VaultError::WrongPassword => "Falsches Passwort".to_string(), e => e.to_string() })
+    let path = vault_path(Path::new(dir)).ok_or_else(|| sprache::kt("andAfNoVault"))?;
+    vault::Vault::open(&path, pw).map_err(|e| match e { vault::VaultError::WrongPassword => sprache::kt("andWrongPassword"), e => e.to_string() })
 }
 
 /// Kartendaten aller Karten mit Nummer: [{"title","number","holder","expiry","month","year","cvv","network"}].
@@ -21,6 +21,7 @@ fn open(dir: &str, pw: &str) -> Result<vault::Vault, String> {
 pub extern "system" fn Java_de_physikalis_cardfold_rs_Native_findCards<'l>(mut env: JNIEnv<'l>, _c: JClass<'l>, dir: JString<'l>, pw: JString<'l>) -> jstring {
     let dir = jstr(&mut env, &dir).unwrap_or_default();
     let pw = jstr(&mut env, &pw).unwrap_or_default();
+    sprache::kotlin_sprache(&mut env, Path::new(&dir));
     let r = find_cards(&dir, &pw);
     out(&env, r)
 }
@@ -51,6 +52,7 @@ pub extern "system" fn Java_de_physikalis_cardfold_rs_Native_saveCheck<'l>(mut e
     let pw = jstr(&mut env, &pw).unwrap_or_default();
     let url = jstr(&mut env, &url).unwrap_or_default();
     let user = jstr(&mut env, &user).unwrap_or_default();
+    sprache::kotlin_sprache(&mut env, Path::new(&dir));
     let r = save_check(&dir, &pw, &url, &user);
     out(&env, r)
 }
@@ -80,19 +82,20 @@ pub extern "system" fn Java_de_physikalis_cardfold_rs_Native_saveCommit<'l>(mut 
     let dir = jstr(&mut env, &dir).unwrap_or_default();
     let pw = jstr(&mut env, &pw).unwrap_or_default();
     let json = jstr(&mut env, &json).unwrap_or_default();
+    sprache::kotlin_sprache(&mut env, Path::new(&dir));
     let r = save_commit(&dir, &pw, &json);
     out(&env, r)
 }
 
 fn save_commit(dir: &str, pw: &str, json: &str) -> String {
-    let Ok(j) = serde_json::from_str::<serde_json::Value>(json) else { return err("Ungültige Daten") };
+    let Ok(j) = serde_json::from_str::<serde_json::Value>(json) else { return err(sprache::kt("andAfInvalidData")) };
     let g = |k: &str| j.get(k).and_then(|x| x.as_str()).unwrap_or("").to_string();
     let (action, uuid, title, user, pass, url) = (g("action"), g("uuid"), g("title"), g("user"), g("pass"), g("url"));
-    if pass.is_empty() { return err("Kein Passwort erkannt"); }
+    if pass.is_empty() { return err(sprache::kt("andKtNoPassword")); }
     let mut v = match open(dir, pw) { Ok(v) => v, Err(e) => return err(e) };
     let mut e = if action == "update" {
         let (live, _) = v.entries();
-        match live.into_iter().find(|e| e.uuid == uuid) { Some(e) => e, None => return err("Eintrag nicht mehr vorhanden") }
+        match live.into_iter().find(|e| e.uuid == uuid) { Some(e) => e, None => return err(sprache::kt("andAfEntryGone")) }
     } else {
         let mut e = v.new_entry("login");
         e.title = if title.trim().is_empty() { import::host_of(&url) } else { title.trim().to_string() };

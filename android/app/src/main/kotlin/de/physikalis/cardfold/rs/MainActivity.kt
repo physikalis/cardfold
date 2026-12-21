@@ -27,6 +27,8 @@ class MainActivity : NativeActivity() {
         private const val BILD = 9
         private const val KAMERA = 11
         private const val ORT = 13
+        private const val SPRACHE = 15
+        private const val VORLAGE = 17
     }
 
     external fun nativeBioResult(ok: Boolean, msg: String, pw: String?)
@@ -41,6 +43,12 @@ class MainActivity : NativeActivity() {
     /** Ergebnis der Dateiauswahl für Tresore: Modus „oeffnen“, „ort“ oder „kopie“; uri null = abgebrochen. */
     external fun nativeOrtGewaehlt(mode: String, uri: String?, label: String)
     private var ortModus = ""
+    /** Inhalt der gewählten Sprachdatei (höchstens 2 MB); null = abgebrochen oder nicht lesbar. */
+    external fun nativeLanguageFile(bytes: ByteArray?)
+    /** Vorlage zum Übersetzen gespeichert: ok, Anzeigename des Ziels (leer und false = abgebrochen). */
+    external fun nativeTemplateSaved(ok: Boolean, label: String)
+    // Text der Vorlage bis zum Ergebnis von „Speichern unter“.
+    private var vorlageText: String? = null
 
     private var mcLock: WifiManager.MulticastLock? = null
 
@@ -217,7 +225,7 @@ class MainActivity : NativeActivity() {
         val i = Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE)
         try {
             @Suppress("DEPRECATION")
-            startActivityForResult(Intent.createChooser(i, "Bild wählen"), BILD)
+            startActivityForResult(Intent.createChooser(i, T.t(this, "chooseImage")), BILD)
         } catch (_: Exception) { scanning = false; nativeImagePicked(null, "") }
     }
 
@@ -232,6 +240,27 @@ class MainActivity : NativeActivity() {
             @Suppress("DEPRECATION")
             startActivityForResult(i, ORT)
         } catch (_: Exception) { scanning = false; nativeOrtGewaehlt(mode, null, "") }
+    }
+
+    /** Sprachdatei (ARB) aus der Android-Auswahl; ARB hat keinen festen MIME-Typ, daher alle Dateien. */
+    fun pickLanguageFile() = runOnUiThread {
+        scanning = true  // nicht sperren, während die Auswahl offen ist
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(i, SPRACHE)
+        } catch (_: Exception) { scanning = false; nativeLanguageFile(null) }
+    }
+
+    /** Vorlage zum Übersetzen über „Speichern unter“ ablegen; [name] = vorgeschlagener Dateiname. */
+    fun saveTemplate(name: String, text: String) = runOnUiThread {
+        scanning = true  // nicht sperren, während die Auswahl offen ist
+        vorlageText = text
+        val i = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, name)
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(i, VORLAGE)
+        } catch (_: Exception) { scanning = false; vorlageText = null; nativeTemplateSaved(false, "") }
     }
 
     fun ortLesen(uri: String): ByteArray? = Ort.read(this, uri)
@@ -255,6 +284,28 @@ class MainActivity : NativeActivity() {
             // Für „oeffnen“ und „ort“ dauerhaft merken (auch nach Neustart); eine Kopie braucht das nicht.
             if (ortModus != "kopie") Ort.take(this, uri)
             nativeOrtGewaehlt(ortModus, uri.toString(), Ort.label(this, uri))
+        }
+        if (requestCode == SPRACHE) {
+            scanning = false
+            val uri = data?.data
+            if (resultCode != RESULT_OK || uri == null) { nativeLanguageFile(null); return }
+            // Höchstens 2 MB; größere Dateien gelten als nicht lesbar.
+            val bytes = try { contentResolver.openInputStream(uri)?.use { s -> s.readBytes().takeIf { it.size <= 2 * 1024 * 1024 } } } catch (_: Exception) { null }
+            nativeLanguageFile(bytes)
+        }
+        if (requestCode == VORLAGE) {
+            scanning = false
+            val text = vorlageText
+            vorlageText = null
+            val uri = data?.data
+            if (resultCode != RESULT_OK || uri == null || text == null) { nativeTemplateSaved(false, ""); return }
+            val label = Ort.label(this, uri)
+            val b = text.toByteArray(Charsets.UTF_8)
+            // „wt“ kürzt eine vorhandene Datei; manche Anbieter kennen nur „w“.
+            val ok = arrayOf("wt", "w").any { mode ->
+                try { contentResolver.openOutputStream(uri, mode)?.use { it.write(b); it.flush() } != null } catch (_: Exception) { false }
+            }
+            nativeTemplateSaved(ok, label)
         }
         if (requestCode == BILD) {
             scanning = false

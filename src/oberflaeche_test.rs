@@ -355,10 +355,11 @@ fn drehbuch(b: &Buehne) {
     fenster().invoke_ed_field_choose(zeile("Brand Color"));
     b.warten();
     let farben: Vec<String> = fenster().get_wahl_zeilen().iter().map(|z| z.titel.to_string()).collect();
-    let blau = farben.iter().position(|f| f == "Blau").expect("Hausfarbe „Blau“ fehlt");
+    let blau_text = i18n::t("brandColor_blue");
+    let blau = farben.iter().position(|f| *f == blau_text).expect("Hausfarbe „Blau“ fehlt");
     fenster().invoke_wahl_gewaehlt(blau as i32);
     b.warten();
-    assert_eq!(app(|a| a.ed.as_ref().unwrap().work.get("Brand Color").unwrap_or("").to_string()), "Blau");
+    assert_eq!(app(|a| a.ed.as_ref().unwrap().work.get("Brand Color").unwrap_or("").to_string()), blau_text);
     b.bild("17g_app_code_bearbeiten");
     app(|a| a.close_editor());
     // Vielfliegerkonten in den drei Designs (Musterdaten), Rückseite mit Code und Vorteilen, Vorteilsliste in den Details
@@ -384,8 +385,8 @@ fn drehbuch(b: &Buehne) {
         app(|a| { a.detail_back = false; a.tile_clicked(&id); });
         b.bild(&format!("17c_vielflieger_{n}_vorn"));
         let felder_d: Vec<String> = fenster().get_d_fields().iter().map(|f| f.label.to_string()).collect();
-        assert!(felder_d.iter().any(|l| l.starts_with("Vorteile ")), "{n}: keine Vorteile in den Details: {felder_d:?}");
-        assert!(felder_d.iter().any(|l| l.starts_with("Nächste Stufe")), "{n}: keine nächste Stufe: {felder_d:?}");
+        assert!(!nur_de() || felder_d.iter().any(|l| l.starts_with("Vorteile ")), "{n}: keine Vorteile in den Details: {felder_d:?}");
+        assert!(!nur_de() || felder_d.iter().any(|l| l.starts_with("Nächste Stufe")), "{n}: keine nächste Stufe: {felder_d:?}");
         fenster().invoke_d_flip();
         b.bild(&format!("17d_vielflieger_{n}_rueck"));
         fenster().invoke_d_flip();
@@ -415,7 +416,7 @@ fn drehbuch(b: &Buehne) {
     app(|a| a.tile_clicked(&pass));
     fenster().invoke_d_edit();
     b.bild("18_pass_bearbeiten");
-    assert!(fenster().get_ed_fields().iter().any(|f| f.label.as_str() == "1. Name"), "Passfelder nicht nummeriert");
+    assert!(!nur_de() || fenster().get_ed_fields().iter().any(|f| f.label.as_str() == "1. Name"), "Passfelder nicht nummeriert");
     let typ = fenster().get_ed_fields().row_data(zeile("MRZ Type") as usize).unwrap();
     assert_eq!(typ.list, 2, "Typ (MRZ) ohne Auswahlliste");
     app(|a| a.close_editor());
@@ -455,10 +456,10 @@ fn drehbuch(b: &Buehne) {
     let w = fenster();
     assert_eq!(w.get_d_visas().row_count(), 2, "Visa-Tabelle unvollständig");
     let v0 = w.get_d_visas().row_data(0).unwrap();
-    assert_eq!((v0.land.as_str(), v0.art.as_str(), v0.seite.as_str(), v0.foto), ("USA", "B1/B2", "S. 12", true));
-    assert_eq!(v0.gueltig.as_str(), "01.05.2024 – 30.04.2034");
+    if nur_de() { assert_eq!((v0.land.as_str(), v0.art.as_str(), v0.seite.as_str(), v0.foto), ("USA", "B1/B2", "S. 12", true)); }
+    if nur_de() { assert_eq!(v0.gueltig.as_str(), "01.05.2024 – 30.04.2034"); }
     assert!(w.get_d_visas().row_data(1).unwrap().abgelaufen, "abgelaufenes Visum nicht markiert");
-    assert_eq!(w.get_d_page_photo_label().as_str(), "Gespeichertes Foto der Datenseite");
+    if nur_de() { assert_eq!(w.get_d_page_photo_label().as_str(), "Gespeichertes Foto der Datenseite"); }
     w.invoke_d_act("page-photo".into());
     assert!(fenster().get_photo_open(), "Foto der Datenseite lässt sich nicht vergrößern");
     b.bild("25_datenseite_gross");
@@ -469,8 +470,8 @@ fn drehbuch(b: &Buehne) {
     fenster().set_photo_open(false);
     fenster().invoke_d_act("visa-open:0".into());
     b.warten();
-    assert_eq!(app(|a| a.selected_entry().unwrap().1.title), "Visum USA");
-    assert_eq!(fenster().get_d_page_photo_label().as_str(), "Gespeichertes Foto der Visumseite");
+    if nur_de() { assert_eq!(app(|a| a.selected_entry().unwrap().1.title), "Visum USA"); }
+    if nur_de() { assert_eq!(fenster().get_d_page_photo_label().as_str(), "Gespeichertes Foto der Visumseite"); }
     b.bild("27_visum_details");
     app(|a| a.tile_clicked(&pass));
     fenster().invoke_d_edit();
@@ -611,6 +612,9 @@ fn drehbuch(b: &Buehne) {
     b.groesse(BREIT, HOCH);
 }
 
+/// Prüfungen auf deutsche Texte nur im deutschen Lauf (CARDFOLD_LANG=en/es für Stichproben).
+fn nur_de() -> bool { i18n::SPRACHE.load(std::sync::atomic::Ordering::Relaxed) == 0 }
+
 #[test]
 #[ignore]
 fn oberflaeche_im_speicher() {
@@ -627,6 +631,10 @@ fn oberflaeche_im_speicher() {
         std::env::set_var("CARDFOLD_OPEN", &tresor);
         std::env::set_var("CARDFOLD_PW", "nur-zum-testen-1");
     }
+    // Andere Sprache für Stichproben: CARDFOLD_LANG=en bzw. es (Standard Deutsch, die Prüfungen erwarten deutsche Texte).
+    let sprache = std::env::var("CARDFOLD_LANG").unwrap_or_else(|_| "de".into());
+    std::fs::create_dir_all(lauf.join("Cardfold")).unwrap();
+    std::fs::write(lauf.join("Cardfold").join("einstellungen.json"), serde_json::json!({ "ui.locale": sprache }).to_string()).unwrap();
     let fenster = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
     fenster.set_size(slint::PhysicalSize::new(BREIT, HOCH));
     let buehne = Buehne { fenster, post: Arc::default(), start: Instant::now(), bilder: ordner };

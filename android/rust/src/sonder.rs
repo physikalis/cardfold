@@ -110,7 +110,7 @@ pub fn special_svg(v: Option<&Vault>, logo_dir: &Path, e: &Entry, t: &CardType, 
         let n = e.attachments.iter().find(|n| is_img(n))?;
         v?.attachment(&e.uuid, n).map(|b| data_uri(n, &b))
     };
-    if t.id == "bank_account" { return Some(crate::gemeinsam::giro_svg(e, &look(), back, masked, 0)); }
+    if t.id == "bank_account" { return Some(crate::gemeinsam::giro_svg(e, &look(), back, masked, crate::sprache::aktuell())); }
     if crate::codekarte::ist_codekarte(&t.id) {
         let daten = crate::codekarte::daten(e, t, &look(), photo(), &labels);
         return Some(doks::special_svg(&doks::Special::Code { daten }, &vals, &labels, back, masked));

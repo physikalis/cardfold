@@ -44,8 +44,8 @@ pub struct Zusatz {
     pub list: i32,
 }
 
-fn tr(k: &str) -> String { i18n::tr(k, 0) }
-fn trf(k: &str, a: &[(&str, &str)]) -> String { i18n::trf(k, 0, a) }
+fn tr(k: &str) -> String { i18n::tr(k, crate::sprache::aktuell()) }
+fn trf(k: &str, a: &[(&str, &str)]) -> String { i18n::trf(k, crate::sprache::aktuell(), a) }
 
 /// Bankliste und Kartendaten (eingebaut bzw. nachgeladen), beim ersten Gebrauch geladen.
 pub fn daten(s: &mut St) -> Rc<Bankdaten> {

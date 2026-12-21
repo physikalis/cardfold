@@ -319,7 +319,7 @@ impl pass_chip::Kartenleser for IsoDepLeser<'_, '_> {
             return Err("transceive".into());
         }
         let obj = r.and_then(|v| v.l()).map_err(|e| e.to_string())?;
-        if obj.is_null() { return Err("leere Antwort".into()); }
+        if obj.is_null() { return Err(tr("andChipEmptyReply")); }
         let arr = JByteArray::from(obj);
         let out = self.env.convert_byte_array(&arr).map_err(|e| e.to_string());
         let _ = self.env.delete_local_ref(arr);

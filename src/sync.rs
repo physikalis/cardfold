@@ -407,9 +407,9 @@ impl Engine {
         let a = self.clone();
         let code = norm_code(code);
         std::thread::spawn(move || {
-            let mut last = String::from("Kein Gerät erreichbar");
+            let mut last = crate::i18n::t("errSyncNoDevice");
             for addr in addrs {
-                if !is_private(addr.ip()) { last = format!("{addr} ist keine Adresse im eigenen Netz"); continue; }
+                if !is_private(addr.ip()) { last = crate::i18n::tf("errSyncNotLocal", &[("addr", &addr.to_string())]); continue; }
                 match a.join_one(addr, &code, me.clone()) {
                     Ok(ev) => { (a.inner.cb)(ev); return; }
                     Err(e) => last = e,
@@ -424,12 +424,12 @@ impl Engine {
         s.set_read_timeout(Some(Duration::from_secs(30))).ok();
         s.write_all(b"P").map_err(|e| e.to_string())?;
         let psk = spake(&mut s, code)?;
-        let mut t = handshake(&mut s, NOISE_PAIR, PROLOGUE_PAIR, &me.private, Some(&psk), true).map_err(|_| "Code falsch oder Verbindung gestört".to_string())?.0;
+        let mut t = handshake(&mut s, NOISE_PAIR, PROLOGUE_PAIR, &me.private, Some(&psk), true).map_err(|_| crate::i18n::t("errSyncCodeWrong"))?.0;
         send(&mut s, &mut t, serde_json::json!({"id": me.device_id, "name": me.name, "kind": this_kind()}).to_string().as_bytes())?;
         let head: serde_json::Value = serde_json::from_slice(&recv(&mut s, &mut t)?).map_err(|e| e.to_string())?;
         let body = recv(&mut s, &mut t)?;
         let (pw, bytes) = split_transfer(&body)?;
-        let group = head["group"].as_str().and_then(Group::from_json).ok_or("Gruppendaten fehlen")?;
+        let group = head["group"].as_str().and_then(Group::from_json).ok_or_else(|| crate::i18n::t("errSyncGroupMissing"))?;
         let members = members_from_json(head["members"].as_str());
         if let Some(h) = members.iter().find(|m| Some(m.id.as_str()) == head["host"].as_str()) { self.remember_peer(&h.id, addr); }
         Ok(Event::Joined { group, members, vault_name: head["vault"].as_str().unwrap_or("").into(), host_name: head["host_name"].as_str().unwrap_or("").into(), me, bytes, pw })
@@ -442,12 +442,12 @@ impl Engine {
         let a = self.clone();
         let sid = sync_id.to_string();
         std::thread::spawn(move || {
-            if let Err(e) = a.sync_client(&sid, addr) { (a.inner.cb)(Event::Error(format!("Abgleich mit {addr}: {e}"))); }
+            if let Err(e) = a.sync_client(&sid, addr) { (a.inner.cb)(Event::Error(crate::i18n::tf("errSyncWith", &[("addr", &addr.to_string()), ("error", &e.to_string())]))); }
         });
     }
 
     fn sync_client(&self, sync_id: &str, addr: SocketAddr) -> Result<(), String> {
-        let snap = self.inner.vaults.lock().unwrap().get(sync_id).cloned().ok_or("Tresor nicht geöffnet")?;
+        let snap = self.inner.vaults.lock().unwrap().get(sync_id).cloned().ok_or_else(|| crate::i18n::t("errSyncVaultNotOpen"))?;
         let key = addr.to_string();
         if !self.inner.busy.lock().unwrap().insert(key.clone()) { return Ok(()); }
         let r = (|| {
@@ -477,9 +477,9 @@ impl Engine {
             b"S" => self.serve_sync(&mut s, peer_addr),
             b"P" => self.serve_pair(&mut s),
             b"C" => self.serve_chip(&mut s),
-            _ => Err("unbekannte Anfrage".into()),
+            _ => Err(crate::i18n::t("errSyncUnknownRequest")),
         };
-        if let Err(e) = r { (self.inner.cb)(Event::Error(format!("Anfrage von {}: {e}", peer_addr.ip()))); }
+        if let Err(e) = r { (self.inner.cb)(Event::Error(crate::i18n::tf("errSyncRequestFrom", &[("addr", &peer_addr.ip().to_string()), ("error", &e.to_string())]))); }
     }
 
     fn serve_sync(&self, s: &mut TcpStream, from: SocketAddr) -> Result<(), String> {
@@ -492,7 +492,7 @@ impl Engine {
         let mut sid = vec![0u8; len[0] as usize];
         s.read_exact(&mut sid).map_err(|e| e.to_string())?;
         let sync_id = String::from_utf8_lossy(&sid).to_string();
-        let snap = self.inner.vaults.lock().unwrap().get(&sync_id).cloned().ok_or("Tresor hier nicht geöffnet")?;
+        let snap = self.inner.vaults.lock().unwrap().get(&sync_id).cloned().ok_or_else(|| crate::i18n::t("errSyncVaultNotOpenHere"))?;
         let (mut t, remote) = handshake(s, NOISE_SYNC, PROLOGUE_SYNC, &snap.me.private, None, false)?;
         let h: serde_json::Value = serde_json::from_slice(&recv(s, &mut t)?).map_err(|e| e.to_string())?;
         let peer = check_member(&snap, &h, &remote)?;
@@ -518,21 +518,21 @@ impl Engine {
     fn serve_pair(&self, s: &mut TcpStream) -> Result<(), String> {
         let (sync_id, code) = {
             let o = self.inner.offer.lock().unwrap();
-            let o = o.as_ref().filter(|o| o.until > Instant::now()).ok_or("keine Kopplung angeboten")?;
+            let o = o.as_ref().filter(|o| o.until > Instant::now()).ok_or_else(|| crate::i18n::t("errSyncNoPairing"))?;
             (o.sync_id.clone(), o.code.clone())
         };
-        let snap = self.inner.vaults.lock().unwrap().get(&sync_id).cloned().ok_or("Tresor nicht geöffnet")?;
+        let snap = self.inner.vaults.lock().unwrap().get(&sync_id).cloned().ok_or_else(|| crate::i18n::t("errSyncVaultNotOpen"))?;
         let psk = spake(s, &code)?;
         let (mut t, remote) = match handshake(s, NOISE_PAIR, PROLOGUE_PAIR, &snap.me.private, Some(&psk), false) {
             Ok(x) => x,
             Err(e) => {
                 let mut o = self.inner.offer.lock().unwrap();
-                if let Some(of) = o.as_mut() { of.failures += 1; if of.failures >= 5 { *o = None; (self.inner.cb)(Event::PairFailed("Zu viele falsche Codes, Kopplung beendet".into())); } }
-                return Err(format!("Kopplung abgelehnt: {e}"));
+                if let Some(of) = o.as_mut() { of.failures += 1; if of.failures >= 5 { *o = None; (self.inner.cb)(Event::PairFailed(crate::i18n::t("errSyncTooManyCodes"))); } }
+                return Err(crate::i18n::tf("errSyncPairRefused", &[("error", &e.to_string())]));
             }
         };
         let h: serde_json::Value = serde_json::from_slice(&recv(s, &mut t)?).map_err(|e| e.to_string())?;
-        let member = Member { id: h["id"].as_str().ok_or("Gerätekennung fehlt")?.into(), name: h["name"].as_str().unwrap_or("Gerät").into(), public: remote, added: now_s(), removed: None, renamed: 0, kind: h["kind"].as_str().unwrap_or("pc").into() };
+        let member = Member { id: h["id"].as_str().ok_or_else(|| crate::i18n::t("errSyncDeviceIdMissing"))?.into(), name: h["name"].as_str().map(String::from).unwrap_or_else(|| crate::i18n::t("errSyncDefaultDevice")), public: remote, added: now_s(), removed: None, renamed: 0, kind: h["kind"].as_str().unwrap_or("pc").into() };
         let mut members = snap.members.clone();
         if !members.iter().any(|m| m.id == snap.me.device_id) { members.push(snap.me.as_member()); }
         members.retain(|m| m.id != member.id);
@@ -587,7 +587,7 @@ impl Engine {
     fn chip_abgebrochen(&self, id: &str) -> bool { !self.inner.chip_laeufe.lock().unwrap().contains_key(id) }
 
     fn chip_client(&self, sync_id: &str, anfrage: &ChipAnfrage) -> (String, Result<String, ChipAbsage>) {
-        let Some(snap) = self.inner.vaults.lock().unwrap().get(sync_id).cloned() else { return (String::new(), Err(ChipAbsage::neu(grund::FEHLER, "Tresor nicht geöffnet"))) };
+        let Some(snap) = self.inner.vaults.lock().unwrap().get(sync_id).cloned() else { return (String::new(), Err(ChipAbsage::neu(grund::FEHLER, &crate::i18n::t("errSyncVaultNotOpen")))) };
         let handys: Vec<Member> = snap.members.iter().filter(|m| m.id != snap.me.device_id && m.active() && m.kind == "phone").cloned().collect();
         if handys.is_empty() { return (String::new(), Err(ChipAbsage::neu(grund::KEIN_HANDY, ""))); }
         let ende = Instant::now() + CHIP_SUCHE;
@@ -650,7 +650,7 @@ impl Engine {
         send(&mut s, &mut t, hello(snap, self.inner.tcp_port).as_bytes()).map_err(|e| vorher(grund::FEHLER, e))?;
         let h: serde_json::Value = recv(&mut s, &mut t).and_then(|b| serde_json::from_slice(&b).map_err(|e| e.to_string())).map_err(|e| vorher(grund::FEHLER, e))?;
         let peer = check_member(snap, &h, &remote).map_err(|e| vorher(grund::FEHLER, e))?;
-        if peer.id != m.id { return Err(vorher(grund::FEHLER, "anderes Gerät".into())); }
+        if peer.id != m.id { return Err(vorher(grund::FEHLER, crate::i18n::t("errSyncOtherDevice"))); }
         send(&mut s, &mut t, anfrage.to_json().as_bytes()).map_err(|e| vorher(grund::FEHLER, e))?;
         // Ab hier hat das Handy die Anfrage: Fehler sind endgültig.
         let frist = Duration::from_secs(anfrage.frist.clamp(1, CHIP_FRIST));
@@ -833,11 +833,11 @@ fn hello(s: &Snapshot, port: u16) -> String {
 }
 
 fn check_member(snap: &Snapshot, h: &serde_json::Value, remote: &[u8]) -> Result<Member, String> {
-    if h["sync"].as_str() != Some(snap.group.sync_id.as_str()) { return Err("anderer Tresor".into()); }
-    let id = h["id"].as_str().ok_or("Gerätekennung fehlt")?;
-    let m = snap.members.iter().find(|m| m.id == id).ok_or("Gerät ist nicht gekoppelt")?;
-    if !m.active() { return Err("Gerät wurde entfernt".into()); }
-    if m.public != remote { return Err("Schlüssel passt nicht zum gekoppelten Gerät".into()); }
+    if h["sync"].as_str() != Some(snap.group.sync_id.as_str()) { return Err(crate::i18n::t("errSyncOtherVault")); }
+    let id = h["id"].as_str().ok_or_else(|| crate::i18n::t("errSyncDeviceIdMissing"))?;
+    let m = snap.members.iter().find(|m| m.id == id).ok_or_else(|| crate::i18n::t("errSyncNotPaired"))?;
+    if !m.active() { return Err(crate::i18n::t("errSyncRemoved")); }
+    if m.public != remote { return Err(crate::i18n::t("errSyncKeyMismatch")); }
     Ok(m.clone())
 }
 
@@ -848,8 +848,8 @@ fn join_transfer(pw: &str, bytes: &[u8]) -> Vec<u8> {
     v
 }
 fn split_transfer(b: &[u8]) -> Result<(String, Vec<u8>), String> {
-    let n = *b.first().ok_or("leere Übertragung")? as usize;
-    if b.len() < 1 + n { return Err("Übertragung unvollständig".into()); }
+    let n = *b.first().ok_or_else(|| crate::i18n::t("errSyncEmpty"))? as usize;
+    if b.len() < 1 + n { return Err(crate::i18n::t("errSyncIncomplete")); }
     Ok((String::from_utf8_lossy(&b[1..1 + n]).into(), b[1 + n..].to_vec()))
 }
 
@@ -858,14 +858,14 @@ fn split_transfer(b: &[u8]) -> Result<(String, Vec<u8>), String> {
 fn write_u32<S: Write>(s: &mut S, n: u32) -> Result<(), String> { s.write_all(&n.to_be_bytes()).map_err(|e| e.to_string()) }
 /// Lesefehler verständlich: Ein vorzeitig geschlossener Strom heißt fast immer, dass die Gegenstelle ablehnt.
 fn io_text(e: std::io::Error) -> String {
-    if e.kind() == std::io::ErrorKind::UnexpectedEof { "Gegenstelle hat die Verbindung beendet (Gerät dort nicht oder nicht mehr gekoppelt?)".into() } else { e.to_string() }
+    if e.kind() == std::io::ErrorKind::UnexpectedEof { crate::i18n::t("errSyncPeerClosed") } else { e.to_string() }
 }
 
 fn read_u32<S: Read>(s: &mut S) -> Result<u32, String> { let mut b = [0u8; 4]; s.read_exact(&mut b).map_err(io_text)?; Ok(u32::from_be_bytes(b)) }
 fn write_frame<S: Write>(s: &mut S, b: &[u8]) -> Result<(), String> { write_u32(s, b.len() as u32)?; s.write_all(b).map_err(|e| e.to_string()) }
 fn read_frame<S: Read>(s: &mut S, max: usize) -> Result<Vec<u8>, String> {
     let n = read_u32(s)? as usize;
-    if n > max { return Err("Nachricht zu groß".into()); }
+    if n > max { return Err(crate::i18n::t("errMessageTooLarge")); }
     let mut b = vec![0u8; n];
     s.read_exact(&mut b).map_err(io_text)?;
     Ok(b)
@@ -899,7 +899,7 @@ fn handshake<S: Read + Write>(s: &mut S, pattern: &str, prologue: &[u8], private
         }
         mine = !mine;
     }
-    let remote = hs.get_remote_static().ok_or("kein Schlüssel der Gegenseite")?.to_vec();
+    let remote = hs.get_remote_static().ok_or_else(|| crate::i18n::t("errSyncNoRemoteKey"))?.to_vec();
     Ok((hs.into_transport_mode().map_err(|e| e.to_string())?, remote))
 }
 
@@ -915,7 +915,7 @@ fn send<S: Write>(s: &mut S, t: &mut snow::TransportState, data: &[u8]) -> Resul
 
 fn recv<S: Read>(s: &mut S, t: &mut snow::TransportState) -> Result<Vec<u8>, String> {
     let total = read_u32(s)? as usize;
-    if total > MAX_MSG { return Err("Nachricht zu groß".into()); }
+    if total > MAX_MSG { return Err(crate::i18n::t("errMessageTooLarge")); }
     let mut out = Vec::with_capacity(total);
     let mut buf = vec![0u8; 65535];
     while out.len() < total {

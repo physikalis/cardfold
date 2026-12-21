@@ -177,10 +177,10 @@ impl Settings {
         self.save();
     }
 
-    /// Sprache als Index 0..2 (de, en, es); Systemsprache wenn nicht gesetzt.
+    /// Sprachindex (0 de, 1 en, 2 es, ab 3 nachgeladene Sprachen); Systemsprache, wenn nicht gesetzt; unbekannt → Deutsch.
     pub fn lang_index(&self) -> usize {
         let code = self.locale.clone().unwrap_or_else(system_lang);
-        crate::i18n::LANGS.iter().position(|l| code.starts_with(l)).unwrap_or(0)
+        crate::i18n::index(&code).unwrap_or(0)
     }
 }
 

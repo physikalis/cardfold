@@ -1,5 +1,6 @@
 //! Probe für Ordner (KDBX-Gruppen): anlegen, verschieben, auflösen, wieder öffnen, Zusammenführen.
 //! Aufruf: ordnertest <ordner>
+#[path = "../i18n.rs"] #[allow(dead_code)] mod i18n;
 #[path = "../design.rs"] #[allow(dead_code)] mod design;
 #[path = "../templates.rs"] #[allow(dead_code)] mod templates;
 #[path = "../types.rs"] #[allow(dead_code)] mod types;

@@ -80,13 +80,13 @@ object Bio {
         try {
             val c = Cipher.getInstance(TRANSFORM)
             c.init(Cipher.ENCRYPT_MODE, newKey())
-            prompt(a, "Fingerabdruck einrichten", c, { cc ->
+            prompt(a, T.t(a, "andKtBioSetupTitle"), c, { cc ->
                 val ct = cc.doFinal(pw.toByteArray(Charsets.UTF_8))
                 prefs(a).edit().putString("ct", b64(ct)).putString("iv", b64(cc.iv)).apply()
-                done(true, "Fingerabdruck eingerichtet")
+                done(true, T.t(a, "andKtBioSetupDone"))
             }, { done(false, it) })
         } catch (e: Exception) {
-            done(false, "Fehler: ${e.message}")
+            done(false, T.t(a, "andKtError", "error" to (e.message ?: "")))
         }
     }
 
@@ -94,17 +94,17 @@ object Bio {
         val p = prefs(a)
         val ct = p.getString("ct", null)
         val iv = p.getString("iv", null)
-        if (ct == null || iv == null) { done(null, "Fingerabdruck ist nicht eingerichtet"); return }
+        if (ct == null || iv == null) { done(null, T.t(a, "andKtBioNotSetUp")); return }
         try {
-            val k = existingKey() ?: run { p.edit().clear().apply(); done(null, "Schlüssel fehlt – bitte neu einrichten"); return }
+            val k = existingKey() ?: run { p.edit().clear().apply(); done(null, T.t(a, "andKtBioKeyMissing")); return }
             val c = Cipher.getInstance(TRANSFORM)
             c.init(Cipher.DECRYPT_MODE, k, GCMParameterSpec(128, unb64(iv)))
-            prompt(a, "Cardfold entsperren", c, { cc -> done(String(cc.doFinal(unb64(ct)), Charsets.UTF_8), "") }, { done(null, it) })
+            prompt(a, T.t(a, "biometricReason"), c, { cc -> done(String(cc.doFinal(unb64(ct)), Charsets.UTF_8), "") }, { done(null, it) })
         } catch (e: KeyPermanentlyInvalidatedException) {
             p.edit().clear().apply()
-            done(null, "Fingerabdrücke wurden geändert – bitte mit Passwort entsperren und neu einrichten")
+            done(null, T.t(a, "andKtBioChanged"))
         } catch (e: Exception) {
-            done(null, "Fehler: ${e.message}")
+            done(null, T.t(a, "andKtError", "error" to (e.message ?: "")))
         }
     }
 
@@ -115,15 +115,15 @@ object Bio {
         val fail: (String) -> Unit = { if (!answered) { answered = true; fail0(it) } }
         val bp = BiometricPrompt.Builder(a)
             .setTitle(title)
-            .setSubtitle("Hauptpasswort mit Fingerabdruck freigeben")
+            .setSubtitle(T.t(a, "andKtBioSubtitle"))
             // ANDROID9: vor Android 11 ohne Auswahl; ein CryptoObject verlangt dort ohnehin starke Biometrie.
             .apply { if (Build.VERSION.SDK_INT >= 30) setAllowedAuthenticators(BIOMETRIC_STRONG) }
-            .setNegativeButton("Passwort eingeben", a.mainExecutor) { _, _ -> fail("Abgebrochen") }
+            .setNegativeButton(T.t(a, "andKtBioUsePassword"), a.mainExecutor) { _, _ -> fail(T.t(a, "andKtCancelled")) }
             .build()
         bp.authenticate(BiometricPrompt.CryptoObject(c), CancellationSignal(), a.mainExecutor,
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(r: BiometricPrompt.AuthenticationResult) {
-                    try { ok(r.cryptoObject!!.cipher!!) } catch (e: Exception) { fail("Fehler: ${e.message}") }
+                    try { ok(r.cryptoObject!!.cipher!!) } catch (e: Exception) { fail(T.t(a, "andKtError", "error" to (e.message ?: ""))) }
                 }
                 override fun onAuthenticationError(code: Int, msg: CharSequence) { fail(msg.toString()) }
             })
@@ -154,7 +154,7 @@ object Bio {
             Cipher.getInstance(TRANSFORM).apply { init(Cipher.DECRYPT_MODE, k, GCMParameterSpec(128, unb64(iv))) }
         } catch (e: KeyPermanentlyInvalidatedException) {
             p.edit().clear().apply()
-            done(null, "Fingerabdrücke wurden geändert – bitte mit Passwort entsperren und neu einrichten")
+            done(null, T.t(a, "andKtBioChanged"))
             return false
         } catch (e: Exception) { return false }
         val sig = CancellationSignal()
@@ -166,15 +166,15 @@ object Bio {
                     if (!mine()) return
                     listening = null
                     try { done(String(r.cryptoObject.cipher.doFinal(unb64(ct)), Charsets.UTF_8), "") }
-                    catch (e: Exception) { done(null, "Fehler: ${e.message}") }
+                    catch (e: Exception) { done(null, T.t(a, "andKtError", "error" to (e.message ?: ""))) }
                 }
-                override fun onAuthenticationFailed() { if (mine()) hint("Finger nicht erkannt – noch einmal oder Passwort eingeben") }
+                override fun onAuthenticationFailed() { if (mine()) hint(T.t(a, "andKtBioNotRecognized")) }
                 override fun onAuthenticationHelp(code: Int, msg: CharSequence?) { if (mine() && msg != null) hint(msg.toString()) }
                 override fun onAuthenticationError(code: Int, msg: CharSequence?) {
                     if (!mine()) return
                     listening = null
                     // 5 = abgebrochen (z. B. App im Hintergrund): kein Fehler, nur nicht mehr bereit.
-                    done(null, if (code == 5) "" else (msg?.toString() ?: "Fingerabdruck nicht verfügbar"))
+                    done(null, if (code == 5) "" else (msg?.toString() ?: T.t(a, "andKtBioUnavailable")))
                 }
             }, Handler(Looper.getMainLooper()))
         return true

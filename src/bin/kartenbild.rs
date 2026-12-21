@@ -3,6 +3,7 @@
 //!     oder kartenbild <Datei.svg> <Ziel.png> [Breite]
 //! Testdaten (keine echten Karten) über Umgebungsvariablen: KB_ISSUER, KB_NUMBER, KB_HOLDER, KB_EXPIRY,
 //! KB_CVV, KB_NETWORK, KB_IBAN, KB_PHONE, KB_BANKLOGO (Logo-Name ohne .svg).
+#[path = "../i18n.rs"] #[allow(dead_code)] mod i18n;
 #[path = "../design.rs"] mod design;
 #[path = "../card.rs"] mod card;
 #[path = "../strichcode.rs"] #[allow(dead_code)] mod strichcode;
