@@ -9,7 +9,6 @@
 #[path = "../types.rs"] #[allow(dead_code)] mod types;
 #[path = "../vault.rs"] #[allow(dead_code)] mod vault;
 #[path = "../sync.rs"] #[allow(dead_code)] mod sync;
-#[path = "../i18n.rs"] #[allow(dead_code)] mod i18n;
 
 use std::path::Path;
 
