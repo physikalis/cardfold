@@ -23,8 +23,6 @@ Builds:
       - yes
     srclibs:
       - rustup@1.28.2
-    rm:
-      - android/app/src/main/jniLibs
     prebuild:
       - sed -i -e '/signingConfig = signingConfigs.getByName("debug")/d' build.gradle.kts
     build:
