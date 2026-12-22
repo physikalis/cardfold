@@ -1518,6 +1518,8 @@ pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeBioResu
             // Passwort wird schon geprüft: der Finger kam zu spät.
             (true, Some(_)) if w.get_busy() => {}
             (true, Some(pw)) => start_unlock(pw),
+            // Einrichtung gelungen: kurze Meldung statt Dauerhinweis auf allen Bildschirmen.
+            (true, None) => flash(msg),
             _ => w.set_status(ss(msg)),
         }
     });

@@ -208,6 +208,19 @@ component MenuRow inherits Rectangle {
 }
 
 // Kopfzeile mit Zurück-Pfeil und Titel.
+// Kontrollkästchen mit umbrechender Beschriftung; die Material-CheckBox schneidet lange Texte auf schmalen Handys ab.
+component WrapCheck inherits Rectangle {
+    in property <string> text;
+    in-out property <bool> checked;
+    callback toggled();
+    min-height: 40px;
+    TouchArea { clicked => { root.checked = !root.checked; root.toggled(); } }
+    HorizontalLayout { spacing: 4px;
+        VerticalLayout { alignment: center; horizontal-stretch: 0; width: 40px; CheckBox { checked <=> root.checked; toggled => { root.toggled(); } } }
+        Text { text: root.text; color: Th.on-surface; wrap: word-wrap; vertical-alignment: center; horizontal-alignment: left; horizontal-stretch: 1; }
+    }
+}
+
 component Bar inherits HorizontalLayout {
     in property <string> title;
     in property <string> icon: Ic.arrow-back;
@@ -220,6 +233,8 @@ component Bar inherits HorizontalLayout {
 
 export component AppWindow inherits Window {
     in-out property <string> screen: "unlock";
+    // Schmales Handy (z. B. Wiko mit großer Anzeigegröße: 346 px logisch): Zeilen stapeln statt nebeneinander.
+    property <bool> schmal: self.width < 380px;
     in property <string> vault-name;
     // Ist ein Tresor geöffnet? (Einstellungen zeigen dann auch „Tresor“)
     in property <bool> vault-open;
@@ -997,7 +1012,10 @@ export component AppWindow inherits Window {
             }
             if root.status != "": Text { text: root.status; color: Th.primary; horizontal-alignment: center; wrap: word-wrap; }
             Flickable {
-                VerticalLayout {
+                // Nur senkrecht blättern: nie breiter als der Bildschirm, auch wenn eine Zeile mehr Platz wünscht (schmale Handys).
+                content-width: self.width;
+                content-height: dvl.preferred-height;
+                dvl := VerticalLayout {
                     padding-left: 16px;
                     padding-right: 16px;
                     padding-top: 4px;
@@ -1067,12 +1085,17 @@ export component AppWindow inherits Window {
                                         horizontal-stretch: 1;
                                         HorizontalLayout {
                                             spacing: 8px;
-                                            Text { text: l.label; width: 124px; font-size: 13px; color: Th.on-surface-variant; vertical-alignment: center; wrap: word-wrap; }
+                                            // Schmale Handys: Bezeichnung klein über dem Wert, daneben würden lange Wörter mitten im Wort getrennt.
+                                            if !root.schmal: Text { text: l.label; width: 124px; font-size: 13px; color: Th.on-surface-variant; vertical-alignment: center; wrap: word-wrap; }
                                             VerticalLayout { alignment: center; horizontal-stretch: 1;
+                                                if root.schmal: Text { text: l.label; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                                                 if l.kind != "totp": Text { text: l.value; font-size: 14px; color: Th.on-surface; wrap: word-wrap; }
-                                                if l.kind == "totp": HorizontalLayout { spacing: 10px; alignment: start;
+                                                if l.kind == "totp" && !root.schmal: HorizontalLayout { spacing: 10px; alignment: start;
                                                     Text { text: l.value; font-size: 18px; font-weight: 700; letter-spacing: 1px; color: Th.on-surface; vertical-alignment: center; }
                                                     TotpUhr { } }
+                                                if l.kind == "totp" && root.schmal: VerticalLayout { spacing: 2px;
+                                                    Text { text: l.value; font-size: 18px; font-weight: 700; letter-spacing: 1px; color: Th.on-surface; }
+                                                    HorizontalLayout { alignment: start; TotpUhr { } } }
                                                 if l.warn != "": Text { text: l.warn; font-size: 12px; color: Th.error; wrap: word-wrap; }
                                             }
                                         }
@@ -1382,7 +1405,8 @@ export component AppWindow inherits Window {
                 alignment: start;
                 Text { text: L.t("gaHintHandy"); font-size: 13px; color: Th.on-surface-variant; wrap: word-wrap; }
                 Text { text: L.t("gaWarn"); font-size: 12px; color: Th.tertiary; wrap: word-wrap; }
-                HorizontalLayout { spacing: 8px; alignment: start;
+                // Untereinander und volle Breite: nebeneinander passten die Beschriftungen auf schmalen Handys (Wiko) nicht hinein.
+                VerticalLayout { spacing: 8px;
                     Btn { text: L.t("gaScan"); icon: Ic.qr-code; kind: "tonal"; height: 44px; clicked => { root.ga-scan(); } }
                     Btn { text: L.t("gaFromImage"); icon: Ic.image-outlined; kind: "outlined"; height: 44px; clicked => { root.ga-image(); } }
                 }
@@ -1402,9 +1426,13 @@ export component AppWindow inherits Window {
                 }
             }
         }
-        HorizontalLayout { padding: 12px; spacing: 8px; alignment: end;
+        if !root.schmal: HorizontalLayout { padding: 12px; spacing: 8px; alignment: end;
             Btn { text: L.t("cancel"); kind: "text"; height: 44px; clicked => { root.ga-cancel(); } }
             Btn { text: root.ga-run; icon: Ic.check; height: 44px; enabled: root.ga-can-run; clicked => { if root.ga-can-run { root.ga-apply(); } } }
+        }
+        if root.schmal: VerticalLayout { padding: 12px; spacing: 4px;
+            Btn { text: root.ga-run; icon: Ic.check; height: 44px; enabled: root.ga-can-run; clicked => { if root.ga-can-run { root.ga-apply(); } } }
+            Btn { text: L.t("cancel"); kind: "text"; height: 44px; clicked => { root.ga-cancel(); } }
         }
     }
 
@@ -1747,16 +1775,16 @@ export component AppWindow inherits Window {
                     for k in 5: Rectangle { border-radius: 3px; background: k <= root.gen-level ? (root.gen-level <= 1 ? Th.error : root.gen-level == 2 ? #c99a00 : Th.primary) : Th.outline-variant; }
                 }
                 Text { text: root.gen-strength; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
-                CheckBox { text: L.t("generatorWords"); checked <=> root.gen-words; toggled => { root.gen-refresh(); } }
+                WrapCheck { text: L.t("generatorWords"); checked <=> root.gen-words; toggled => { root.gen-refresh(); } }
                 if !root.gen-words: HorizontalLayout { spacing: 8px;
                     Text { text: LF.f("generatorLength", "length", round(root.gen-length), L.lang); width: 100px; vertical-alignment: center; color: Th.on-surface; }
                     Slider { minimum: 8; maximum: 64; value: root.gen-length; changed(v) => { root.gen-length = round(v); root.gen-refresh(); } horizontal-stretch: 1; }
                 }
-                if !root.gen-words: CheckBox { text: L.t("generatorLowercase"); checked <=> root.gen-lower; toggled => { root.gen-refresh(); } }
-                if !root.gen-words: CheckBox { text: L.t("generatorUppercase"); checked <=> root.gen-upper; toggled => { root.gen-refresh(); } }
-                if !root.gen-words: CheckBox { text: L.t("generatorDigits"); checked <=> root.gen-digits; toggled => { root.gen-refresh(); } }
-                if !root.gen-words: CheckBox { text: L.t("generatorSymbols"); checked <=> root.gen-symbols; toggled => { root.gen-refresh(); } }
-                if !root.gen-words: CheckBox { text: L.t("generatorAvoidAmbiguous"); checked <=> root.gen-ambiguous; toggled => { root.gen-refresh(); } }
+                if !root.gen-words: WrapCheck { text: L.t("generatorLowercase"); checked <=> root.gen-lower; toggled => { root.gen-refresh(); } }
+                if !root.gen-words: WrapCheck { text: L.t("generatorUppercase"); checked <=> root.gen-upper; toggled => { root.gen-refresh(); } }
+                if !root.gen-words: WrapCheck { text: L.t("generatorDigits"); checked <=> root.gen-digits; toggled => { root.gen-refresh(); } }
+                if !root.gen-words: WrapCheck { text: L.t("generatorSymbols"); checked <=> root.gen-symbols; toggled => { root.gen-refresh(); } }
+                if !root.gen-words: WrapCheck { text: L.t("generatorAvoidAmbiguous"); checked <=> root.gen-ambiguous; toggled => { root.gen-refresh(); } }
                 if root.gen-words: HorizontalLayout { spacing: 8px;
                     Text { text: L.t("generatorWordCount"); width: 100px; vertical-alignment: center; color: Th.on-surface; }
                     Slider { minimum: 3; maximum: 10; value: root.gen-word-count; changed(v) => { if round(v) != root.gen-word-count { root.gen-word-count = round(v); root.gen-refresh(); } } horizontal-stretch: 1; }
@@ -1767,8 +1795,8 @@ export component AppWindow inherits Window {
                     LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; text <=> root.gen-separator; width: 72px; edited => { root.gen-refresh(); } }
                     Rectangle { horizontal-stretch: 1; }
                 }
-                if root.gen-words: CheckBox { text: L.t("generatorCapitalize"); checked <=> root.gen-capitalize; toggled => { root.gen-refresh(); } }
-                if root.gen-words: CheckBox { text: L.t("generatorAddDigit"); checked <=> root.gen-digit; toggled => { root.gen-refresh(); } }
+                if root.gen-words: WrapCheck { text: L.t("generatorCapitalize"); checked <=> root.gen-capitalize; toggled => { root.gen-refresh(); } }
+                if root.gen-words: WrapCheck { text: L.t("generatorAddDigit"); checked <=> root.gen-digit; toggled => { root.gen-refresh(); } }
                 HorizontalLayout { spacing: 8px; alignment: end;
                     Btn { text: L.t("cancel"); kind: "text"; clicked => { root.gen-open = false; } }
                     Btn { text: L.t("apply"); icon: Ic.check; clicked => { root.gen-apply(); } }

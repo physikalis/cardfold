@@ -82,12 +82,22 @@ export component SiSeite inherits VerticalLayout {
             tippen => { root.waehlen(root.filter == i ? -1 : i); }
         }
     }
-    HorizontalLayout { padding-left: rand; padding-right: rand; spacing: 10px;
+    if spalten > 2: HorizontalLayout { padding-left: rand; padding-right: rand; spacing: 10px;
         Text { text: zusammenfassung; font-size: 13px; color: Th.on-surface-variant; wrap: word-wrap; vertical-alignment: center; horizontal-stretch: 1; }
         VerticalLayout { alignment: center;
             Text { text: L.t("siOldLimit"); font-size: 12px; color: Th.on-surface-variant; }
         }
         ComboBox { model: alt-optionen; current-index: alt; width: 150px; selected => { root.alt-geaendert(self.current-index); } }
+    }
+    // Handy: Zusammenfassung über der Auswahl, sonst wird sie auf schmalen Geräten in drei Zeilen gequetscht.
+    if spalten <= 2: VerticalLayout { padding-left: rand; padding-right: rand; spacing: 6px;
+        Text { text: zusammenfassung; font-size: 13px; color: Th.on-surface-variant; wrap: word-wrap; }
+        HorizontalLayout { spacing: 10px;
+            VerticalLayout { alignment: center; horizontal-stretch: 1;
+                Text { text: L.t("siOldLimit"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+            }
+            ComboBox { model: alt-optionen; current-index: alt; width: 150px; selected => { root.alt-geaendert(self.current-index); } }
+        }
     }
     if zeilen.length == 0: VerticalLayout { alignment: center; vertical-stretch: 1; spacing: 8px; padding: 20px;
         Icon { icon: Ic.task-alt; font-size: 48px; color: Th.primary; }

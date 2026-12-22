@@ -11,7 +11,8 @@ use slint::platform::{EventLoopProxy, Platform, WindowAdapter, WindowEvent};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-const BREIT: f32 = 412.0;
+// Breite in logischen Pixeln; CARDFOLD_BREIT=346 entspricht dem Wiko mit großer Anzeigegröße (Dichte 500).
+fn breit() -> f32 { std::env::var("CARDFOLD_BREIT").ok().and_then(|s| s.parse().ok()).unwrap_or(412.0) }
 const HOCH: f32 = 900.0;
 const MASS: f32 = 2.0;
 const PW: &str = "Test-Passwort 123!";
@@ -55,12 +56,12 @@ impl Buehne {
 
     fn groesse(&self, hoch: f32) {
         self.hoch.set(hoch);
-        self.fenster.set_size(slint::PhysicalSize::new((BREIT * MASS) as u32, (hoch * MASS) as u32));
+        self.fenster.set_size(slint::PhysicalSize::new((breit() * MASS) as u32, (hoch * MASS) as u32));
         self.warten();
     }
 
     fn zeichnen(&self) -> (u32, u32, Vec<slint::Rgb8Pixel>) {
-        let (b, h) = ((BREIT * MASS) as u32, (self.hoch.get() * MASS) as u32);
+        let (b, h) = ((breit() * MASS) as u32, (self.hoch.get() * MASS) as u32);
         let mut p = vec![slint::Rgb8Pixel::default(); (b * h) as usize];
         self.fenster.request_redraw();
         self.fenster.draw_if_needed(|r| { r.render(&mut p, b as usize); });
