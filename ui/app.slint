@@ -449,6 +449,8 @@ component DFields inherits VerticalLayout {
 
 component DNotes inherits HorizontalLayout {
     in property <string> notes;
+    // Hinweis, wenn die Notiz einen aufgelösten KeePass-Verweis oder Platzhalter enthält
+    in property <string> verweis;
     in property <string> modified;
     callback copy;
     spacing: 14px;
@@ -457,6 +459,7 @@ component DNotes inherits HorizontalLayout {
         spacing: 8px; alignment: start; horizontal-stretch: 1;
         HorizontalLayout { spacing: 4px;
             Text { text: L.t("notesHead"); font-size: 12px; font-weight: 600; color: Th.primary; letter-spacing: 0.6px; vertical-alignment: center; horizontal-stretch: 1; }
+            if verweis != "": VerticalLayout { alignment: center; RefMark { tip: verweis; } }
             if notes != "": IconBtn { width: 26px; height: 26px; size: 16px; icon: Ic.copy-outlined; tip: L.t("copy"); clicked => { root.copy(); } }
         }
         Text { text: notes != "" ? notes : L.t("noNotes"); font-size: 13.5px; wrap: word-wrap; color: notes != "" ? Th.on-surface : Th.on-surface-variant; }
@@ -570,6 +573,7 @@ component Detail inherits Rectangle {
     in property <bool> can-giro;
     in property <bool> has-mrz;
     in property <string> notes;
+    in property <string> notes-verweis;
     in property <string> banner;
     in property <bool> banner-error;
     in property <string> type-name;
@@ -644,12 +648,12 @@ component Detail inherits Rectangle {
             if two: HorizontalLayout { spacing: 16px; alignment: stretch;
                 DFields { horizontal-stretch: 3; fields: root.fields; attachments: root.attachments; compact: root.compact; card-field-count: root.card-field-count;
                     copy(i) => { root.copy(i); } reveal(i) => { root.reveal(i); } save-attachment(i) => { root.save-attachment(i); } open-link(i) => { root.act("link:" + i); } }
-                DNotes { horizontal-stretch: 2; notes: root.notes; modified: root.modified; copy => { root.copy(root.card-field-count + root.fields.length); } }
+                DNotes { horizontal-stretch: 2; notes: root.notes; verweis: root.notes-verweis; modified: root.modified; copy => { root.copy(root.card-field-count + root.fields.length); } }
             }
             if !two: VerticalLayout { spacing: 18px;
                 DFields { label-width: root.wide ? 0px : 118px; fields: root.fields; attachments: root.attachments; compact: root.compact; card-field-count: root.card-field-count;
                     copy(i) => { root.copy(i); } reveal(i) => { root.reveal(i); } save-attachment(i) => { root.save-attachment(i); } open-link(i) => { root.act("link:" + i); } }
-                DNotes { notes: root.notes; modified: root.modified; copy => { root.copy(root.card-field-count + root.fields.length); } }
+                DNotes { notes: root.notes; verweis: root.notes-verweis; modified: root.modified; copy => { root.copy(root.card-field-count + root.fields.length); } }
             }
         }
     }
@@ -910,6 +914,7 @@ export component AppWindow inherits Window {
     callback d-guest-card();
     callback d-giro-card();
     in property <string> d-notes;
+    in property <string> d-notes-verweis;
     in property <string> d-banner;
     in property <bool> d-banner-error;
     in property <string> d-type-name;
@@ -1738,7 +1743,7 @@ export component AppWindow inherits Window {
                             show-card: d-show-card; card: d-card; card-back-img: d-card-back; card-portrait: d-portrait; card-portrait-back: d-portrait-back; card-frames: d-frames;
                             back: d-back; card-fields: d-card-fields; card-field-count: d-card-field-count; compact: root.detail-compact; neuigkeit: d-neuigkeit;
                             title: d-title; modified: d-modified; favorite: d-favorite; can-autotype: d-can-autotype; fields: d-fields; attachments: d-attachments;
-                            has-qr: d-has-qr; is-code: d-is-code; is-wifi: d-is-wifi; can-giro: d-can-giro; has-mrz: d-has-mrz; notes: d-notes; banner: d-banner; banner-error: d-banner-error;
+                            has-qr: d-has-qr; is-code: d-is-code; is-wifi: d-is-wifi; can-giro: d-can-giro; has-mrz: d-has-mrz; notes: d-notes; notes-verweis: d-notes-verweis; banner: d-banner; banner-error: d-banner-error;
                             type-name: d-type-name; folder-name: d-folder-name;
                             is-passport: d-is-passport; has-app: d-has-app; banner-action: d-banner-action; act(k) => { root.d-act(k); }
                             visas: d-visas; page-photo: d-page-photo; page-photo-label: d-page-photo-label;

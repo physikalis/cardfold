@@ -1300,6 +1300,7 @@ impl App {
         w.set_d_title(ss(title));
         w.set_d_subtitle(ss(format!("{} · {}", self.type_name(&t), self.vaults[vi].v.name())));
         w.set_d_notes(ss(&notes));
+        w.set_d_notes_verweis(ss(verweise.get("Notes").map(|b| self.verweis_text(b)).unwrap_or_default()));
         w.set_d_has_mrz(!mrz.is_empty());
         w.set_d_type_name(ss(self.type_name(&t)));
         let folder_path = if e.folder.is_empty() { String::new() } else { self.folder_path_pub(vi, &e.folder).replace(" / ", " › ") };

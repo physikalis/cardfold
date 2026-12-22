@@ -739,6 +739,7 @@ fn kpxc_drehbuch(b: &Buehne) {
     assert_eq!(wert_von(&z, "Kundennummer"), "Testnotiz Hauptkonto");
     assert!(kopie("Muster-Kennwort-1"), "Kennwort aus dem Verweis nicht kopierbar");
     assert_eq!(fenster().get_d_notes().as_str(), "Kunde Testnotiz Hauptkonto, angemeldet als erika.musterfrau");
+    assert!(fenster().get_d_notes_verweis().contains("Hauptkonto"), "Marke an der Notiz fehlt");
     assert!(z.iter().find(|r| r.key.as_str() == "UserName").unwrap().verweis.contains("Hauptkonto"));
     b.bild("50_kpxc_zweitzugang");
     let z = zeigen("Kette");

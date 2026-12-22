@@ -735,6 +735,7 @@ fn keepass_szenen(b: &Buehne) {
     assert_eq!(z("URL").value, "https://bank.example");
     assert!(z("UserName").label.ends_with(&tr("refShort")), "Marke „Verweis“ fehlt: {}", z("UserName").label);
     assert_eq!(w.get_d_notes(), "Angemeldet als erika.musterfrau");
+    assert!(w.get_d_notes_ref(), "Marke an der Notiz fehlt");
     b.bild("54_verweis_details");
     w.invoke_d_edit();
     b.warten();

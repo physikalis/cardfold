@@ -1162,6 +1162,7 @@ fn open_uuid_ex(uuid: &str, show: bool) {
         // Hotel-WLAN nach der Abreise: Verschieben ins Archiv vorschlagen.
         w.set_d_banner_action(ss(if t.id == "wifi" && red { tr("moveToArchive") } else { String::new() }));
         w.set_d_notes(ss(&notes));
+        w.set_d_notes_ref(verweise.contains_key("Notes"));
         w.set_d_modified(ss(trf("modifiedOn", &[("date", &chrono::Local.from_utc_datetime(&e.modified).format("%d.%m.%Y").to_string())])));
         w.set_d_qr(ss(qr.as_ref().map(|q| q.0.clone()).unwrap_or_default()));
         w.set_d_code(code.is_some());
