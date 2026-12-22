@@ -3022,9 +3022,12 @@ export component AppWindow inherits Window {
         Text { text: im-kind == 3 ? L.t("gaTitle") : im-kind == 2 ? L.t("wlTitle") : im-kind == 1 ? L.t("ewTitle") : im-title; font-size: 22px; color: Th.on-surface; wrap: word-wrap; }
         im-roll := ScrollView {
         min-height: 72px;
-        preferred-height: im-lay.preferred-height;
+        // Zugabe: Slint schätzt die Höhe des Inhalts (umbrechende Texte) etwas zu knapp; der Rest geht an die Liste
+        preferred-height: im-lay.preferred-height + 48px;
         vertical-stretch: 1;
         content-width: self.visible-width;
+        // Leiste nur, wenn wirklich gerollt werden muss (sonst stand sie bei passendem Inhalt da)
+        vertical-scrollbar-policy: im-lay.min-height > self.height + 2px ? ScrollBarPolicy.as-needed : ScrollBarPolicy.always-off;
         content-height: im-inhalt.height;
         im-inhalt := Rectangle {
         width: im-roll.visible-width;

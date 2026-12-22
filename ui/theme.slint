@@ -246,6 +246,8 @@ export component DialogFrame inherits Rectangle {
         // (Keine feste Höhe am Layout selbst: sonst wäre seine bevorzugte Höhe die feste Höhe.)
         dsv := ScrollView {
             content-width: self.visible-width;
+            // Leiste nur, wenn wirklich gerollt werden muss (sonst stand sie bei passendem Inhalt da)
+            vertical-scrollbar-policy: lay.min-height > self.height + 2px ? ScrollBarPolicy.as-needed : ScrollBarPolicy.always-off;
             content-height: inhalt.height;
             inhalt := Rectangle {
                 width: dsv.visible-width;

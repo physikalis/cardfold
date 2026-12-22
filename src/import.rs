@@ -104,6 +104,8 @@ pub fn parse_csv(text: &str) -> Vec<Vec<String>> {
         if quoted {
             if c == '"' {
                 if chars.peek() == Some(&'"') { field.push('"'); chars.next(); } else { quoted = false; }
+            } else if c == '\r' && chars.peek() == Some(&'\n') {
+                // Zeilenumbruch im Feld aus Windows-Exporten (CRLF) wie überall als \n speichern
             } else { field.push(c); }
             continue;
         }
