@@ -79,7 +79,7 @@ object Faellig {
             .setAutoCancel(true)
             // Auf dem Sperrbildschirm ohne Namen
             .setVisibility(Notification.VISIBILITY_PRIVATE)
-            .setPublicVersion(Notification.Builder(c, CHANNEL).setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("Cardfold").setContentText(T.t(c, "typeWarn")).build())
+            .setPublicVersion(Notification.Builder(c, CHANNEL).setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle(T.t(c, "appTitle")).setContentText(T.t(c, "typeWarn")).build())
             .build()
         nm.notify(NOTE_ID, n)
         return true

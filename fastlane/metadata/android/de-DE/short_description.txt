@@ -1,1 +1,1 @@
-Passwortmanager mit Kartenoptik – offline, KeePass-kompatibel (KDBX 4)
+Wallet und Passwortmanager in Kartenoptik – offline, KeePass-kompatibel

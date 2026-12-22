@@ -95,7 +95,7 @@ class AutofillSaveActivity : Activity() {
     private fun commit(pw: String, action: String, uuid: String, newTitle: String) {
         val data = JSONObject().put("action", action).put("uuid", uuid).put("title", newTitle.trim().ifEmpty { title })
             .put("user", user).put("pass", pass).put("url", url).toString()
-        Toast.makeText(this, "Cardfold: " + T.t(this, "andKtSaving"), Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, T.t(this, "appTitle") + ": " + T.t(this, "andKtSaving"), Toast.LENGTH_SHORT).show()
         Thread {
             val r = JSONObject(Native.saveCommit(filesDir.absolutePath, pw, data))
             // Gewählter Speicherort (Cloud-Ordner o. Ä.): dorthin nachschreiben.
@@ -108,7 +108,7 @@ class AutofillSaveActivity : Activity() {
     }
 
     private fun done(msg: String) {
-        Toast.makeText(this, "Cardfold: $msg", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, T.t(this, "appTitle") + ": $msg", Toast.LENGTH_LONG).show()
         finish()
     }
 }

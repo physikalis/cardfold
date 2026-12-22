@@ -12,7 +12,7 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
-        android:label="Cardfold (Rust)"
+        android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
         android:hasCode="true">
@@ -50,7 +50,7 @@
         <service
             android:name=".CardfoldAutofillService"
             android:exported="true"
-            android:label="Cardfold (Rust)"
+            android:label="@string/app_name"
             android:permission="android.permission.BIND_AUTOFILL_SERVICE">
             <intent-filter>
                 <action android:name="android.service.autofill.AutofillService" />

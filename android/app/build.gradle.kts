@@ -9,7 +9,7 @@ android {
     ndkVersion = "28.2.13676358"
 
     defaultConfig {
-        applicationId = "de.physikalis.cardfold.rs"
+        applicationId = "de.physikalis.cardfold"
         minSdk = 28  // ANDROID9: für Wiko View 3 Pro, später wieder 30 (siehe stand-android11/LIESMICH.md)
         targetSdk = 35
         versionCode = 1

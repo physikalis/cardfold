@@ -243,7 +243,7 @@ impl App {
                     Some(ImRow {
                         site: ss(r.mapped.title.clone()),
                         user: ss(r.mapped.category.clone()),
-                        when: ss(format!("Cardfold {}", self.fmt_date(*modified))),
+                        when: ss(format!("{} {}", self.t("appTitle"), self.fmt_date(*modified))),
                         card: ss(""),
                         choice: if r.take_ewallet { 0 } else { 1 },
                         open: false,

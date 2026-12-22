@@ -671,7 +671,7 @@ export component AppWindow inherits Window {
         spacing: 16px;
         alignment: start;
         Icon { icon: Ic.lock-outline; font-size: 48px; height: 56px; color: Th.primary; }
-        Text { text: "Cardfold"; font-size: 28px; font-weight: 700; color: Th.on-surface; horizontal-alignment: center; }
+        Text { text: L.t("appTitle"); font-size: 28px; font-weight: 700; color: Th.on-surface; horizontal-alignment: center; }
         if root.vault-list.length <= 1: Text { text: root.vault-name; color: Th.on-surface-variant; horizontal-alignment: center; }
         if root.vault-list.length > 1: ComboBox {
             model: root.vault-list; current-index: root.vault-index; enabled: !root.busy;

@@ -815,7 +815,7 @@ component EdCell inherits VerticalLayout {
 export component AppWindow inherits Window {
     /// Kennung des laufenden Builds (Commit, Bauzeit), damit man Fenster auseinanderhält.
     in property <string> build-info;
-    title: build-info == "" ? "Cardfold" : "Cardfold · " + build-info;
+    title: build-info == "" ? L.t("appTitle") : L.t("appTitle") + " · " + build-info;
     icon: @image-url("cardfold_icon.png");
     preferred-width: 1280px;
     preferred-height: 820px;
@@ -2104,7 +2104,7 @@ export component AppWindow inherits Window {
                             }
                             if st-page == "about": VerticalLayout { spacing: 14px;
                                 SectionHeader { text: L.t("settingsAbout"); }
-                                Text { text: L.t("appTitle") + " " + version + " (Rust/Slint)"; color: Th.on-surface; }
+                                Text { text: L.t("appTitle") + " " + version; color: Th.on-surface; }
                                 Text { text: L.t("offlineNotice"); wrap: word-wrap; color: Th.on-surface-variant; font-size: 13px; }
                             }
                         }
@@ -3105,7 +3105,7 @@ export component AppWindow inherits Window {
                             Text { text: r.card != "" ? r.user + "  ·  " + L.t("importCardOf") + " " + r.card : r.user; color: r.card != "" ? Th.primary : Th.on-surface-variant; overflow: elide; font-size: 12px; }
                         }
                         Text { text: r.when; font-size: 12px; color: Th.on-surface-variant; vertical-alignment: center; width: 150px; }
-                        Seg { items: [im-kind == 2 ? (im-file == "" ? "Windows" : "QR") : im-kind == 1 ? "eWallet" : im-source, "Cardfold"]; current: r.choice; y: 14px; width: 210px; changed(c) => { root.im-choice(i, c); } }
+                        Seg { items: [im-kind == 2 ? (im-file == "" ? "Windows" : "QR") : im-kind == 1 ? "eWallet" : im-source, L.t("appTitle")]; current: r.choice; y: 14px; width: 210px; changed(c) => { root.im-choice(i, c); } }
                     }
                 }
             }

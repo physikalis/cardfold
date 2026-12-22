@@ -1,1 +1,1 @@
-Contraseñas con aspecto de cartera: sin conexión, compatible con KeePass
+Billetera y contraseñas en tarjetas – sin conexión, compatible con KeePass

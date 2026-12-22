@@ -1,0 +1,42 @@
+# Cardfold
+
+**Wallet und Passwortmanager in Kartenoptik – offline, KeePass-kompatibel.**
+Auf Spanisch heißt die App **Tarjetero**.
+
+Cardfold bewahrt Zugangsdaten, Bank- und Kundenkarten, Ausweise, WLAN-Zugänge, Zwei-Faktor-Codes und Notizen in
+einem verschlüsselten Tresor auf und zeigt sie als Karten, wie sie im Portemonnaie stecken.
+
+- **Offline:** kein Konto, keine Cloud, keine Werbung, keine Tracker. Abgleich zwischen PC und Handy nur direkt im
+  eigenen WLAN, Ende-zu-Ende-verschlüsselt.
+- **Offenes Format:** Der Tresor ist eine KeePass-Datei (KDBX 4) und lässt sich mit KeePassXC, KeePass oder KeePassDX
+  öffnen. Verweise, Platzhalter und Passkeys aus KeePass bleiben erhalten.
+- **Plattformen:** Windows, Android (ab 9) und ein Leser im Browser (nur lesen, läuft vollständig lokal).
+- **Sprachen:** Deutsch, Englisch, Spanisch; weitere Sprachdateien lassen sich nachladen.
+
+## English
+
+**Cardfold** is a wallet and password manager that shows logins, bank and loyalty cards, IDs, Wi-Fi networks and
+two-factor codes as cards. It works offline, stores everything in a KeePass vault (KDBX 4) and syncs PC and phone only
+directly over your own Wi-Fi. In Spanish the app is called **Tarjetero**.
+
+## Aufbau
+
+| Ordner | Inhalt |
+|---|---|
+| `src`, `ui` | Windows-Programm (Rust, Slint) |
+| `android` | Android-App: Rust-Kern (`android/rust`), Kotlin-Hülle (`android/app`) |
+| `web` | Leser im Browser (WebAssembly) |
+| `data/l10n` | Sprachdateien (ARB) |
+| `fastlane` | Store-Texte und Bildschirmfotos für F-Droid |
+
+## Bauen
+
+- **Windows:** `cargo build --release` (Rust stable, Edition 2024). Installer: `installer/bauen.ps1` (Inno Setup).
+- **Android:** NDK 28.2.13676358 und Rust-Ziel `aarch64-linux-android`, dann
+  `android/build-rust-linux.sh` und `./gradlew assembleRelease` im Ordner `android`.
+- **Leser:** `python web/bauen.py`.
+
+## Lizenz
+
+GPL-3.0-or-later, siehe [`LICENSE`](LICENSE) und [`HINWEIS-LIZENZ.md`](HINWEIS-LIZENZ.md). Logos von Banken und
+Kartennetzen sind nicht Teil des Repositorys; öffentliche Fassungen enthalten nur freie Logos aus `data/logos-frei`.

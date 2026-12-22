@@ -65,8 +65,6 @@ const ANZEIGE_EIGENSCHAFTEN: [&str; 5] = ["text:", "placeholder-text:", "title:"
 
 /// Literale in .slint-Dateien, die keine übersetzbaren Anzeigetexte sind: (Datei, Text, Begründung).
 const SLINT_AUSNAHMEN: &[(&str, &str, &str)] = &[
-    ("app.slint", "Cardfold", "Markenname (Fenstertitel, Importquelle)"),
-    ("app.slint", "Cardfold · ", "Markenname mit Trennzeichen vor der Build-Kennung"),
     ("app.slint", " (Rust/Slint)", "technische Angabe zur Programmfassung"),
     ("app.slint", "DejaVu Sans Mono", "Schriftname"),
     ("app.slint", "Consolas", "Schriftname"),
@@ -75,7 +73,6 @@ const SLINT_AUSNAHMEN: &[(&str, &str, &str)] = &[
     ("app.slint", "QR", "Fachbegriff QR-Code als Importquelle"),
     ("theme.slint", "Material Icons", "Schriftname"),
     ("android.slint", "Manrope", "Schriftname"),
-    ("android.slint", "Cardfold", "Markenname (Entsperren)"),
     ("android.slint", "Card Number", "Feldschlüssel der Datenbank (Rückrufargument), keine Anzeige"),
     ("android.slint", "UserName", "Feldschlüssel der Datenbank (Rückrufargument), keine Anzeige"),
     ("android.slint", "Password", "Feldschlüssel der Datenbank (Rückrufargument), keine Anzeige"),

@@ -1,17 +1,17 @@
-# Entwurf für fdroiddata (metadata/de.physikalis.cardfold.rs.yml).
+# Entwurf für fdroiddata (metadata/de.physikalis.cardfold.yml).
 # Vor dem Einreichen: Repository öffentlich, Lizenz festgelegt, Tag v0.1.0 gesetzt, commit unten eintragen.
 Categories:
   - Security
   - Money
 License: GPL-3.0-or-later
 AuthorName: Physikalis
-SourceCode: https://github.com/physikalis/cardfold-rs
-IssueTracker: https://github.com/physikalis/cardfold-rs/issues
+SourceCode: https://github.com/physikalis/cardfold
+IssueTracker: https://github.com/physikalis/cardfold/issues
 
 AutoName: Cardfold
 
 RepoType: git
-Repo: https://github.com/physikalis/cardfold-rs.git
+Repo: https://github.com/physikalis/cardfold.git
 
 Builds:
   - versionName: 0.1.0

@@ -1730,7 +1730,7 @@ fn absturz_protokoll(dir: PathBuf) {
 fn android_main(app: slint::android::AndroidApp) {
     android_logger::init_once(android_logger::Config::default().with_max_level(log::LevelFilter::Info).with_tag("cardfold"));
     let t0 = Instant::now();
-    let data_dir = app.internal_data_path().unwrap_or_else(|| PathBuf::from("/data/data/de.physikalis.cardfold.rs/files"));
+    let data_dir = app.internal_data_path().unwrap_or_else(|| PathBuf::from("/data/data/de.physikalis.cardfold/files"));
     absturz_protokoll(data_dir.clone());
     unpack_logos(&data_dir);
     let _ = doks::LOGO_DIR.set(data_dir.join("logos"));

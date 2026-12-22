@@ -46,7 +46,7 @@ class AutofillAuthActivity : Activity() {
     }
 
     private fun cancel(msg: String) {
-        Toast.makeText(this, "Cardfold: $msg", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, T.t(this, "appTitle") + ": $msg", Toast.LENGTH_LONG).show()
         setResult(RESULT_CANCELED)
         finish()
     }
@@ -109,13 +109,13 @@ class AutofillAuthActivity : Activity() {
         list.forEach { r.addDataset(dataset(it, ids, hasUser, otpId)) }
         // Speichern bleibt angeboten: nach dem Anmelden fragt Cardfold, ob die Anmeldung in den Tresor soll.
         r.setSaveInfo(saveInfo(ids, hasUser))
-        if (list.isEmpty()) Toast.makeText(this, "Cardfold: " + T.t(this, "andKtNoLogin"), Toast.LENGTH_LONG).show()
+        if (list.isEmpty()) Toast.makeText(this, T.t(this, "appTitle") + ": " + T.t(this, "andKtNoLogin"), Toast.LENGTH_LONG).show()
         // Zwei-Faktor-Code ohne eigenes Feld auf dieser Seite: nur bei genau einer passenden Anmeldung eindeutig –
         // dann gleich in die Zwischenablage (vertraulich, Löschzeit wie eingestellt) für die nächste Seite.
         val code = exact.singleOrNull()?.optString("totp").orEmpty()
         if (code.isNotEmpty() && otpId == null) {
             Clip.copy(applicationContext, T.t(this, "field_totp"), code, exact.single().optInt("clipSecs", 30))
-            Toast.makeText(this, "Cardfold: " + T.t(this, "andKtOtpCopied"), Toast.LENGTH_LONG).show()
+            Toast.makeText(this, T.t(this, "appTitle") + ": " + T.t(this, "andKtOtpCopied"), Toast.LENGTH_LONG).show()
         }
         finishWith(r.build())
     }

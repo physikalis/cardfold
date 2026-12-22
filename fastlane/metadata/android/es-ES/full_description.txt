@@ -1,4 +1,4 @@
-<p><b>Cardfold</b> guarda accesos, tarjetas bancarias y de fidelidad, documentos de identidad, redes wifi y notas en una bóveda cifrada, mostrados como tarjetas, igual que en tu cartera.</p>
+<p><b>Tarjetero</b> guarda accesos, tarjetas bancarias y de fidelidad, documentos de identidad, redes wifi y notas en una bóveda cifrada, mostrados como tarjetas, igual que en tu cartera.</p>
 <p><b>Sin conexión y abierto</b></p>
 <ul>
 <li>Sin conexión a internet, sin cuenta, sin publicidad, sin rastreadores.</li>
