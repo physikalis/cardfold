@@ -178,6 +178,9 @@ impl App {
         let w = self.w();
         w.set_im_file(ss(p.display().to_string()));
         w.set_im_cloud(in_cloud(&p));
+        // Quelle der vorigen Datei vergessen (Titel und Ordner gelten erst nach dem Erkennen).
+        w.set_im_source(ss(""));
+        w.set_im_title(ss(self.t("importAnyTitle")));
         let bytes = match std::fs::read(&p) {
             Ok(b) => b,
             Err(e) => { w.set_im_error(ss(e.to_string())); w.set_im_ready(false); return; }

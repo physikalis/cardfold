@@ -1684,6 +1684,6 @@
   "importFolderSrc": "Guardar las entradas nuevas en la carpeta «{folder}»",
   "importEncrypted": "Este archivo exportado está cifrado. Expórtalo sin cifrar (JSON o CSV) en la otra aplicación.",
   "importBadAny": "No se reconoce este formato. Se admiten CSV de Firefox, Chrome, Edge, Bitwarden, 1Password, KeePass y KeePassXC, JSON de Bitwarden sin cifrar y 1PUX de 1Password.",
-  "importOthers": "{n, plural, =1{Además, una entrada nueva sin inicio de sesión (tarjeta, nota, contacto…).} other{Además, {n} entradas nuevas sin inicio de sesión (tarjetas, notas, contactos…).}}",
+  "importOthers": "{n, plural, =1{Una de ellas es una entrada sin inicio de sesión (tarjeta, nota, contacto…).} other{{n} de ellas son entradas sin inicio de sesión (tarjetas, notas, contactos…).}}",
   "importDoneSrc": "Importación terminada: {new} nuevas, {upd} actualizadas, {kept} conservadas (contraseña de {source} en el historial)."
 }

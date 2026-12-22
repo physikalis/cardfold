@@ -3000,7 +3000,7 @@ export component AppWindow inherits Window {
         HorizontalLayout { spacing: 8px;
             Rectangle { horizontal-stretch: 1; }
             Btn { text: L.t("cancel"); kind: "text"; clicked => { root.im-cancel(); } }
-            Btn { text: im-ready ? im-button : L.t("importTitle"); enabled: im-ready; clicked => { root.im-run(); } }
+            Btn { text: im-ready ? im-button : im-kind == 0 ? L.t("importAnyButton") : L.t("importTitle"); enabled: im-ready; clicked => { root.im-run(); } }
         }
     }
 

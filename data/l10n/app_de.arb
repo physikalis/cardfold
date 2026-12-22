@@ -1873,6 +1873,6 @@
   "importFolderSrc": "Neue Einträge in den Ordner „{folder}“ legen",
   "importEncrypted": "Diese Exportdatei ist verschlüsselt. Bitte im anderen Programm unverschlüsselt (JSON oder CSV) exportieren.",
   "importBadAny": "Dieses Dateiformat wurde nicht erkannt. Möglich sind CSV aus Firefox, Chrome, Edge, Bitwarden, 1Password, KeePass und KeePassXC, unverschlüsseltes Bitwarden-JSON und 1Password-1PUX.",
-  "importOthers": "{n, plural, =1{Dazu ein neuer Eintrag ohne Anmeldung (Karte, Notiz, Kontakt …).} other{Dazu {n} neue Einträge ohne Anmeldung (Karten, Notizen, Kontakte …).}}",
+  "importOthers": "{n, plural, =1{Davon ein Eintrag ohne Anmeldung (Karte, Notiz, Kontakt …).} other{Davon {n} Einträge ohne Anmeldung (Karten, Notizen, Kontakte …).}}",
   "importDoneSrc": "Import fertig: {new} neu, {upd} aktualisiert, {kept} behalten ({source}-Passwort im Verlauf)."
 }

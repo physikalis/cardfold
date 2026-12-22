@@ -1684,6 +1684,6 @@
   "importFolderSrc": "Put new entries into the folder “{folder}”",
   "importEncrypted": "This export file is encrypted. Please export it unencrypted (JSON or CSV) in the other app.",
   "importBadAny": "This file format was not recognised. Supported: CSV from Firefox, Chrome, Edge, Bitwarden, 1Password, KeePass and KeePassXC, unencrypted Bitwarden JSON and 1Password 1PUX.",
-  "importOthers": "{n, plural, =1{Plus one new entry without a login (card, note, contact …).} other{Plus {n} new entries without a login (cards, notes, contacts …).}}",
+  "importOthers": "{n, plural, =1{One of them is an entry without a login (card, note, contact …).} other{{n} of them are entries without a login (cards, notes, contacts …).}}",
   "importDoneSrc": "Import finished: {new} new, {upd} updated, {kept} kept ({source} password in the history)."
 }

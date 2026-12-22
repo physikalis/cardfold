@@ -614,7 +614,7 @@ fn drehbuch(b: &Buehne) {
     sicherheit_und_import(b);
 }
 
-/// 33–38: Sicherheitsübersicht (schwach, mehrfach, sehr alt, abgelaufen) und Import aus anderen Programmen (Musterdateien).
+/// 60–66: Sicherheitsübersicht (schwach, mehrfach, sehr alt, abgelaufen) und Import aus anderen Programmen (Musterdateien).
 fn sicherheit_und_import(b: &Buehne) {
     let tag = |y: i32, m: u32, d: u32| chrono::NaiveDate::from_ymd_opt(y, m, d).unwrap().and_hms_opt(12, 0, 0).unwrap();
     let (schwach, alt) = app(|a| {
@@ -645,11 +645,11 @@ fn sicherheit_und_import(b: &Buehne) {
     // Keine Passwörter in der Oberfläche
     let alles: String = fenster().get_si_zeilen().iter().map(|z| format!("{} {} {}", z.title, z.sub, z.info)).collect();
     assert!(!alles.contains("Sommer2024") && !alles.contains("k8#Lm2pQ"), "Passwort in der Übersicht");
-    b.bild("33_sicherheit");
+    b.bild("60_sicherheit");
     fenster().invoke_si_waehlen(1);
     b.warten();
     assert!(fenster().get_si_zeilen().iter().all(|z| z.art == 1) && fenster().get_si_zeilen().row_count() >= 2, "Filter „mehrfach“");
-    b.bild("34_sicherheit_mehrfach");
+    b.bild("61_sicherheit_mehrfach");
     fenster().invoke_si_waehlen(-1);
     // Grenze „sehr alt“: nie → keine alten
     fenster().invoke_si_alt_geaendert(5);
@@ -662,7 +662,7 @@ fn sicherheit_und_import(b: &Buehne) {
     assert_eq!(fenster().get_content(), "entries");
     assert_eq!(app(|a| a.selected_entry().map(|(_, e)| e.uuid)), Some(schwach.clone()));
     if nur_de() { assert_eq!(fenster().get_d_back_label(), "Sicherheit"); }
-    b.bild("35_sicherheit_sprung");
+    b.bild("62_sicherheit_sprung");
     fenster().invoke_d_close();
     b.warten();
     assert_eq!(fenster().get_content(), "safety", "„←“ führt nicht zur Übersicht zurück");
@@ -674,14 +674,14 @@ fn sicherheit_und_import(b: &Buehne) {
     let oeffnen = |datei: &str| -> PathBuf {
         let p = lauf.join(datei);
         std::fs::copy(quelle.join(datei), &p).unwrap();
-        app(|a| { a.im_vi = 0; let w = a.w(); w.set_im_kind(0); w.set_im_folder(true); w.set_im_wipe(true); w.set_im_open(true); a.im_datei(p.clone()); });
+        app(|a| { a.im_vi = 0; let w = a.w(); w.set_im_vault(a.vaults[0].v.name().into()); w.set_im_kind(0); w.set_im_folder(true); w.set_im_wipe(true); w.set_im_open(true); a.im_datei(p.clone()); });
         p
     };
     let bw = oeffnen("bitwarden.json");
     assert_eq!(fenster().get_im_error(), "");
     assert_eq!(fenster().get_im_source(), "Bitwarden");
     assert_eq!(fenster().get_im_new(), 5, "Bitwarden: 2 Anmeldungen, Notiz, Karte, Kontakt");
-    b.bild("36_import_bitwarden");
+    b.bild("63_import_bitwarden");
     app(|a| a.im_run());
     assert!(!bw.exists(), "Exportdatei nicht gelöscht");
     let (mail, karte, ordner) = app(|a| {
@@ -704,20 +704,21 @@ fn sicherheit_und_import(b: &Buehne) {
     assert_eq!(fenster().get_im_source(), "KeePassXC");
     assert!(fenster().get_im_differs() >= 1, "Router mit anderem Passwort nicht erkannt");
     assert!(fenster().get_im_same() >= 1, "Shop aus dem Bitwarden-Import nicht als vorhanden erkannt");
-    b.bild("37_import_keepassxc");
+    b.bild("64_import_keepassxc");
     app(|a| a.im_cancel());
     let _ = std::fs::remove_file(&kx);
     // 1Password (1PUX) nur Vorschau
     let op = oeffnen("1password.1pux");
     assert_eq!(fenster().get_im_source(), "1Password");
-    b.bild("38_import_1password");
+    b.bild("65_import_1password");
     app(|a| a.im_cancel());
     let _ = std::fs::remove_file(&op);
     // Unbekanntes Format
     std::fs::write(lauf.join("unbekannt.csv"), "a,b,c\n1,2,3\n").unwrap();
     app(|a| { a.w().set_im_open(true); a.im_datei(lauf.join("unbekannt.csv")); });
     assert!(!fenster().get_im_error().is_empty(), "unbekanntes Format ohne Hinweis");
-    b.bild("39_import_unbekannt");
+    assert_eq!(fenster().get_im_source(), "", "Quelle der vorigen Datei bleibt stehen");
+    b.bild("66_import_unbekannt");
     app(|a| a.im_cancel());
     b.groesse(BREIT, HOCH);
 }
