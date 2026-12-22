@@ -1,0 +1,297 @@
+Logos und Wappen mit freiem Urheberrecht (gemeinfrei, CC0, CC BY oder vergleichbar), Nachweis je Datei.
+Dieser Ordner wird gebaut, wenn der private Ordner data/logos fehlt (z. B. auf dem F-Droid-Bauserver).
+
+aeroplan.svg
+    Lizenz: Public domain
+airline-5t.svg
+    Lizenz: Public domain
+airline-6e.svg
+    Lizenz: Public domain
+airline-7c.svg
+    Lizenz: Public domain
+airline-9v.svg
+    Lizenz: Public domain
+airline-9x.svg
+    Lizenz: Public domain
+airline-a3.svg
+    Lizenz: Public domain
+airline-ac.svg
+    Lizenz: Public domain
+airline-ad.svg
+    Lizenz: Public domain
+airline-ah.svg
+    Lizenz: Public domain
+airline-ai.svg
+    Lizenz: Public domain
+airline-ak.svg
+    Lizenz: Public domain
+airline-as.svg
+    Lizenz: Public domain
+airline-at.svg
+    Lizenz: Public domain
+airline-ay.svg
+    Lizenz: Public domain
+airline-az.svg
+    Lizenz: Public domain
+airline-b6.svg
+    Lizenz: Public domain
+airline-ba.svg
+    Lizenz: Public domain
+airline-bi.svg
+    Lizenz: Public domain
+airline-bt.svg
+    Lizenz: Public domain
+airline-bw.svg
+    Lizenz: Public domain
+airline-dy.svg
+    Lizenz: Public domain
+airline-ei.svg
+    Lizenz: Public domain
+airline-ek.svg
+    Lizenz: Public domain
+airline-et.svg
+    Lizenz: Public domain
+airline-ew.svg
+    Lizenz: Public domain
+airline-ey.svg
+    Lizenz: Public domain
+airline-fb.svg
+    Lizenz: Public domain
+airline-fi.svg
+    Lizenz: Public domain
+airline-g3.svg
+    Lizenz: Public domain
+airline-g4.svg
+    Lizenz: Public domain
+airline-g9.svg
+    Lizenz: Public domain
+airline-i2.svg
+    Lizenz: Public domain
+airline-ib.svg
+    Lizenz: Public domain
+airline-jl.svg
+    Lizenz: Public domain
+airline-la.svg
+    Lizenz: Public domain
+airline-lh.svg
+    Lizenz: Public domain
+airline-nh.svg
+    Lizenz: Public domain
+airline-pa.svg
+    Lizenz: Public domain
+airline-pc.svg
+    Lizenz: Public domain
+airline-pr.svg
+    Lizenz: Public domain
+airline-ql.svg
+    Lizenz: Public domain
+airline-qp.svg
+    Lizenz: Public domain
+airline-qr.svg
+    Lizenz: Public domain
+airline-rx.svg
+    Lizenz: Public domain
+airline-s7.svg
+    Lizenz: Public domain
+airline-sn.svg
+    Lizenz: Public domain
+airline-ss.svg
+    Lizenz: Public domain
+airline-tk.svg
+    Lizenz: Public domain
+airline-tp.svg
+    Lizenz: Public domain
+airline-u6.svg
+    Lizenz: Public domain
+airline-ut.svg
+    Lizenz: Public domain
+airline-vf.svg
+    Lizenz: Public domain
+airline-vy.svg
+    Lizenz: Public domain
+airline-wn.svg
+    Lizenz: Public domain
+airline-xy.svg
+    Lizenz: Public domain
+airline-zg.svg
+    Lizenz: Public domain
+allianz-oneworld.svg
+    Lizenz: Public domain
+amazon.svg
+    Lizenz: Public domain
+amex.svg
+    Lizenz: Public domain
+c24.svg
+    Lizenz: Public domain
+commerzbank.svg
+    Lizenz: Public domain
+deutsche-bank neu.svg
+    Lizenz: Public domain
+deutsche-bank.svg
+    Lizenz: Public domain
+diners.svg
+    Lizenz: Public domain
+discover.svg
+    Lizenz: Public domain
+dkb kurz.svg
+    Lizenz: Public domain
+dkb.svg
+    Lizenz: Public domain
+easybank neu.svg
+    Lizenz: Public domain
+easybank.svg
+    Lizenz: Public domain
+enrich.svg
+    Lizenz: Public domain
+girocard.svg
+    Lizenz: Public domain
+hvb.svg
+    Lizenz: Public domain
+interbank access.svg
+    Lizenz: Public domain
+interbank isotipo.svg
+    Lizenz: Public domain
+interbank.svg
+    Lizenz: Public domain
+maestro.svg
+    Lizenz: Public domain
+mastercard.svg
+    Lizenz: Public domain
+miles-more neu.svg
+    Lizenz: Public domain
+miles-more.svg
+    Lizenz: Public domain
+n26.svg
+    Lizenz: Public domain
+postbank neu.svg
+    Lizenz: Public domain
+postbank.svg
+    Lizenz: Public domain
+revolut.svg
+    Lizenz: Public domain
+santander-consumer-pe.svg
+    Lizenz: Public domain
+scotiabank-pe.svg
+    Lizenz: Public domain
+sparkasse.svg
+    Lizenz: Public domain
+targobank weiss.svg
+    Lizenz: Public domain
+targobank.svg
+    Lizenz: Public domain
+unionpay.svg
+    Lizenz: Public domain
+visa.svg
+    Lizenz: Public domain
+vpay.svg
+    Lizenz: Public domain
+vr.svg
+    Lizenz: Public domain
+wappen ARG.svg
+    Lizenz: Public domain
+wappen AUS.svg
+    Lizenz: Public domain
+wappen AUT.svg
+    Lizenz: Public domain
+wappen BEL.svg
+    Lizenz: CC BY-SA 3.0 – https://creativecommons.org/licenses/by-sa/3.0
+wappen BGR.svg
+    Lizenz: Public domain
+wappen BOL.svg
+    Lizenz: Public domain
+wappen BRA.svg
+    Lizenz: Public domain
+wappen CAN.svg
+    Lizenz: CC BY-SA 4.0 – https://creativecommons.org/licenses/by-sa/4.0
+wappen CHE.svg
+    Lizenz: Public domain
+wappen CHL.svg
+    Lizenz: Public domain
+wappen COL.svg
+    Lizenz: Public domain
+wappen CRI.svg
+    Lizenz: Public domain
+wappen CUB.svg
+    Lizenz: Public domain
+wappen CYP.svg
+    Lizenz: CC BY-SA 4.0 – https://creativecommons.org/licenses/by-sa/4.0
+wappen CZE.svg
+    Lizenz: Public domain
+wappen DNK.svg
+    Lizenz: CC BY-SA 3.0 – https://creativecommons.org/licenses/by-sa/3.0
+wappen DOM.svg
+    Lizenz: Public domain
+wappen ECU.svg
+    Lizenz: CC0 – http://creativecommons.org/publicdomain/zero/1.0/deed.en
+wappen ESP.svg
+    Lizenz: Public domain
+wappen EST.svg
+    Lizenz: Public domain
+wappen FIN.svg
+    Lizenz: Public domain
+wappen FRA.svg
+    Lizenz: Public domain
+wappen GBR.svg
+    Lizenz: CC BY-SA 4.0 – https://creativecommons.org/licenses/by-sa/4.0
+wappen GRC.svg
+    Lizenz: Public domain
+wappen GTM.svg
+    Lizenz: Public domain
+wappen HND.svg
+    Lizenz: Public domain
+wappen HRV.svg
+    Lizenz: Public domain
+wappen HTI.svg
+    Lizenz: Public domain
+wappen HUN.svg
+    Lizenz: Public domain
+wappen IRL.svg
+    Lizenz: Public domain
+wappen ISL.svg
+    Lizenz: Public domain
+wappen ITA.svg
+    Lizenz: Public domain
+wappen LIE.svg
+    Lizenz: CC BY-SA 3.0 – https://creativecommons.org/licenses/by-sa/3.0
+wappen LTU.svg
+    Lizenz: Public domain
+wappen LUX.svg
+    Lizenz: CC BY-SA 3.0 – https://creativecommons.org/licenses/by-sa/3.0
+wappen LVA.svg
+    Lizenz: Public domain
+wappen MEX.svg
+    Lizenz: Public domain
+wappen MLT.svg
+    Lizenz: Public domain
+wappen NLD.svg
+    Lizenz: CC BY-SA 3.0 – https://creativecommons.org/licenses/by-sa/3.0
+wappen NOR.svg
+    Lizenz: Public domain
+wappen NZL.svg
+    Lizenz: CC BY-SA 3.0 – https://creativecommons.org/licenses/by-sa/3.0
+wappen PAN.svg
+    Lizenz: Public domain
+wappen PER.svg
+    Lizenz: Public domain
+wappen POL.svg
+    Lizenz: Public domain
+wappen PRT.svg
+    Lizenz: Public domain
+wappen PRY.svg
+    Lizenz: Public domain
+wappen ROU.svg
+    Lizenz: Public domain
+wappen SLV.svg
+    Lizenz: Public domain
+wappen SVK.svg
+    Lizenz: Public domain
+wappen SVN.svg
+    Lizenz: Public domain
+wappen SWE.svg
+    Lizenz: CC BY-SA 3.0 – https://creativecommons.org/licenses/by-sa/3.0
+wappen URY.svg
+    Lizenz: Public domain
+wappen USA.svg
+    Lizenz: Public domain
+wappen VEN.svg
+    Lizenz: Public domain

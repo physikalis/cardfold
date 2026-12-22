@@ -1,0 +1,19 @@
+<p><b>Cardfold</b> keeps logins, bank and loyalty cards, IDs, Wi-Fi networks and notes in an encrypted vault – shown as cards, just like in your wallet.</p>
+<p><b>Offline and open</b></p>
+<ul>
+<li>No internet connection, no account, no ads, no trackers.</li>
+<li>Vault in the open KeePass format (KDBX 4): readable with KeePassXC, KeePass and other programs.</li>
+<li>Sync with your PC only directly over your own Wi-Fi, end-to-end encrypted.</li>
+</ul>
+<p><b>Features</b></p>
+<ul>
+<li>Fingerprint unlock, automatic lock, screenshots blocked (can be turned off).</li>
+<li>Autofill for apps and websites, including one-time codes.</li>
+<li>Two-factor codes (TOTP) with import from Google Authenticator.</li>
+<li>Password and passphrase generator, security overview (weak, reused, old and expired passwords) – all on the device.</li>
+<li>Loyalty and membership cards with barcode to show at the checkout.</li>
+<li>Wi-Fi networks with QR code for sharing.</li>
+<li>Expiry warnings for cards and IDs.</li>
+<li>KeePass field references, placeholders and passkeys are read and kept unchanged.</li>
+<li>Interface in German, English and Spanish; more languages can be loaded.</li>
+</ul>

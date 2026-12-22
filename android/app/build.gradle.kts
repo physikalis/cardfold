@@ -13,7 +13,7 @@ android {
         minSdk = 28  // ANDROID9: für Wiko View 3 Pro, später wieder 30 (siehe stand-android11/LIESMICH.md)
         targetSdk = 35
         versionCode = 1
-        versionName = "0.1-android-probe"
+        versionName = "0.1.0"
     }
 
     buildTypes {

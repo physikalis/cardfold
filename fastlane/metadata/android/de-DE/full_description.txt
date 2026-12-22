@@ -1,0 +1,19 @@
+<p><b>Cardfold</b> bewahrt Zugangsdaten, Bank- und Kundenkarten, Ausweise, WLAN-Zugänge und Notizen in einem verschlüsselten Tresor auf – dargestellt als Karten, wie sie im Portemonnaie stecken.</p>
+<p><b>Offline und offen</b></p>
+<ul>
+<li>Keine Internetverbindung, kein Konto, keine Werbung, keine Tracker.</li>
+<li>Tresor im offenen KeePass-Format (KDBX 4): lesbar mit KeePassXC, KeePass und anderen Programmen.</li>
+<li>Abgleich mit dem PC nur direkt im eigenen WLAN, Ende-zu-Ende verschlüsselt.</li>
+</ul>
+<p><b>Funktionen</b></p>
+<ul>
+<li>Entsperren per Fingerabdruck, automatische Sperre, Bildschirmfotos gesperrt (abschaltbar).</li>
+<li>Autofill für Apps und Webseiten, auch für Einmalcodes.</li>
+<li>Zwei-Faktor-Codes (TOTP) mit Übernahme aus Google Authenticator.</li>
+<li>Passwort- und Passphrasen-Generator, Sicherheitsübersicht (schwache, mehrfach verwendete, alte und abgelaufene Passwörter) – alles auf dem Gerät.</li>
+<li>Kunden- und Mitgliedskarten mit Strichcode zum Vorzeigen an der Kasse.</li>
+<li>WLAN-Zugänge mit QR-Code zum Teilen.</li>
+<li>Ablaufwarnungen für Karten und Ausweise.</li>
+<li>KeePass-Feldverweise, Platzhalter und Passkeys werden gelesen und unverändert bewahrt.</li>
+<li>Oberfläche auf Deutsch, Englisch und Spanisch; weitere Sprachen nachladbar.</li>
+</ul>

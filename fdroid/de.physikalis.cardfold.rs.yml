@@ -1,0 +1,41 @@
+# Entwurf für fdroiddata (metadata/de.physikalis.cardfold.rs.yml).
+# Vor dem Einreichen: Repository öffentlich, Lizenz festgelegt, Tag v0.1.0 gesetzt, commit unten eintragen.
+Categories:
+  - Security
+  - Money
+License: GPL-3.0-or-later
+AuthorName: Physikalis
+SourceCode: https://github.com/physikalis/cardfold-rs
+IssueTracker: https://github.com/physikalis/cardfold-rs/issues
+
+AutoName: Cardfold
+
+RepoType: git
+Repo: https://github.com/physikalis/cardfold-rs.git
+
+Builds:
+  - versionName: 0.1.0
+    versionCode: 1
+    commit: v0.1.0
+    subdir: android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y build-essential
+    gradle:
+      - yes
+    srclibs:
+      - rustup@1.28.2
+    rm:
+      - android/app/src/main/jniLibs
+    prebuild:
+      - sed -i -e '/signingConfig = signingConfigs.getByName("debug")/d' build.gradle.kts
+    build:
+      - bash $$rustup$$/rustup-init.sh -y --default-toolchain stable --target aarch64-linux-android
+      - source $HOME/.cargo/env
+      - bash ../build-rust-linux.sh
+    ndk: 28.2.13676358
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 0.1.0
+CurrentVersionCode: 1

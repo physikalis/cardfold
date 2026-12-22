@@ -1,0 +1,19 @@
+<p><b>Cardfold</b> guarda accesos, tarjetas bancarias y de fidelidad, documentos de identidad, redes wifi y notas en una bóveda cifrada, mostrados como tarjetas, igual que en tu cartera.</p>
+<p><b>Sin conexión y abierto</b></p>
+<ul>
+<li>Sin conexión a internet, sin cuenta, sin publicidad, sin rastreadores.</li>
+<li>Bóveda en el formato abierto de KeePass (KDBX 4): se puede abrir con KeePassXC, KeePass y otros programas.</li>
+<li>Sincronización con el PC solo directamente por tu propia wifi, cifrada de extremo a extremo.</li>
+</ul>
+<p><b>Funciones</b></p>
+<ul>
+<li>Desbloqueo con huella, bloqueo automático, capturas de pantalla bloqueadas (desactivable).</li>
+<li>Autocompletado para apps y sitios web, también para códigos de un solo uso.</li>
+<li>Códigos de dos factores (TOTP) con importación desde Google Authenticator.</li>
+<li>Generador de contraseñas y frases de contraseña, resumen de seguridad (contraseñas débiles, repetidas, antiguas y caducadas), todo en el dispositivo.</li>
+<li>Tarjetas de cliente y de socio con código de barras para mostrar en caja.</li>
+<li>Redes wifi con código QR para compartir.</li>
+<li>Avisos de caducidad para tarjetas y documentos.</li>
+<li>Las referencias de campo, los marcadores de posición y las passkeys de KeePass se leen y se conservan sin cambios.</li>
+<li>Interfaz en alemán, inglés y español; se pueden cargar más idiomas.</li>
+</ul>
