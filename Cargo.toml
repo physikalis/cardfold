@@ -26,7 +26,7 @@ rqrr = "0.9"
 # ohne Zeichensatztabellen (deren Lizenzen sind nicht MIT/Apache), QR-Codes liest weiter rqrr
 rxing = { version = "0.9", default-features = false, features = ["decoders", "oned", "no_character_set_support"] }
 chacha20poly1305 = "0.10"
-sha2 = "0.10"
+sha2 = "0.11"
 crypto_box = "0.9"
 minisign-verify = "0.3.2"
 # Import aus 1Password (1PUX = ZIP-Archiv): Deflate entpacken (MIT/Zlib/Apache-2.0, steckt über png ohnehin im Programm)
