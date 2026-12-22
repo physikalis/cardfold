@@ -245,8 +245,8 @@ export component DialogFrame inherits Rectangle {
         // abgeschnitten zu werden – sonst wären die Knöpfe (Speichern, Übernehmen) unerreichbar.
         // (Keine feste Höhe am Layout selbst: sonst wäre seine bevorzugte Höhe die feste Höhe.)
         dsv := ScrollView {
-            viewport-width: self.visible-width;
-            viewport-height: inhalt.height;
+            content-width: self.visible-width;
+            content-height: inhalt.height;
             inhalt := Rectangle {
                 width: dsv.visible-width;
                 height: max(dsv.visible-height, lay.min-height);

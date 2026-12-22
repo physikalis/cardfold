@@ -603,7 +603,7 @@ mod tests {
         let t = chrono::NaiveDate::from_ymd_opt(2026, 1, 2).unwrap().and_hms_opt(3, 4, 5).unwrap();
         let mk = |ty: &str, title: &str, vals: &[(&str, &str)]| crate::vault::Entry { uuid: format!("u-{title}"), type_id: ty.into(), title: title.into(),
             values: vals.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(), design: None, attachments: vec![], tags: vec![], favorite: false,
-            in_trash: false, created: t, modified: t, moved: None, folder: String::new() };
+            in_trash: false, created: t, modified: t, moved: None, folder: String::new(), protected: Default::default() };
         let live = vec![mk("login", "Router", &[("UserName", "admin"), ("Password", "alt")]), mk("secure_note", "WLAN-Gast", &[("Notes", "Gastnetz")])];
         let g = lesen("keepassxc.csv", &testdatei("keepassxc.csv")).unwrap();
         let mut others = g.others.clone();

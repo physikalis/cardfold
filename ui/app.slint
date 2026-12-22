@@ -3024,8 +3024,8 @@ export component AppWindow inherits Window {
         min-height: 72px;
         preferred-height: im-lay.preferred-height;
         vertical-stretch: 1;
-        viewport-width: self.visible-width;
-        viewport-height: im-inhalt.height;
+        content-width: self.visible-width;
+        content-height: im-inhalt.height;
         im-inhalt := Rectangle {
         width: im-roll.visible-width;
         height: max(im-roll.visible-height, im-lay.min-height);
