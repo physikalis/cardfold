@@ -1,6 +1,7 @@
 [package]
 name = "cardfold-android"
 version = "0.1.0"
+license = "GPL-3.0-or-later"
 edition = "2024"
 
 # Android-Probe: Rust-Kern + Slint-Oberfläche als libcardfold.so, Kotlin nur für Fingerabdruck und Autofill.

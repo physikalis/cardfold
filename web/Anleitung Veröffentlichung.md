@@ -2,7 +2,7 @@
 
 Stand 13.12.2026 · **online** unter <https://physikalis.github.io/cardfold-reader/> · netcup-Wächter eingerichtet
 
-Repository `physikalis/cardfold-reader` (öffentlich), lokale Kopie in `D:\icke\softwareprojekte\cardfold-reader`.
+Repository `physikalis/cardfold-reader` (öffentlich), lokale Kopie im Ordner `cardfold-reader` neben diesem Repository.
 
 Eine eigene Download-Datei gibt es seit dem 14.12.2026 nicht mehr. Wer prüfen will, lädt `index.html` mit Liste und
 Signatur aus dem Repository. physikalis.de zeigt noch die alte Download-Seite; der Ersatz liegt in

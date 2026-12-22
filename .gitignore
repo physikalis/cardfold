@@ -8,6 +8,7 @@ android/**/build/
 android/rust/target/
 android/app/src/main/jniLibs/
 android/local.properties
+android/lokal.env
 
 # Leser (Browserfassung): Build-Ausgaben
 web/target/

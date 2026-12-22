@@ -21,7 +21,7 @@ fn main() {
     let d = t.design_by_id(&id).expect("Vorlage").clone();
     let face = card::Face { issuer: Some("Trade Republic".into()), number: Some("4111 1111 1111 1111".into()), holder: Some("ERIKA MUSTERFRAU".into()),
         expiry: Some("01/30".into()), cvv: Some("123".into()), network: Some("visa".into()), ..Default::default() };
-    let dir = std::env::var("CARDFOLD_LOGOS").unwrap_or(r"D:\icke\softwareprojekte\cardfold\assets\brand\logos".into());
+    let dir = std::env::var("CARDFOLD_LOGOS").unwrap_or("data/logos".into());
     let bank = id.split('.').nth(1).unwrap_or("");
     let f = |n: &str| { let p = format!("{dir}/{n}.svg"); std::path::Path::new(&p).exists().then_some(p) };
     let logos = card::Logos { bank: f(bank), network: f("visa"), ..Default::default() };

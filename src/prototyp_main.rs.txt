@@ -208,7 +208,7 @@ impl Logos {
     fn find() -> Self {
         let candidates = [
             std::env::var("CARDFOLD_LOGOS").ok().map(PathBuf::from),
-            Some(PathBuf::from(r"D:\icke\softwareprojekte\cardfold\assets\brand\logos")),
+            Some(PathBuf::from("data/logos")),
         ];
         Logos { dir: candidates.into_iter().flatten().find(|p| p.is_dir()) }
     }

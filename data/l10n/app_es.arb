@@ -639,7 +639,7 @@
   "importPick": "Elegir archivo de contraseñas exportado",
   "importNoFile": "Ningún archivo elegido",
   "importOtherFile": "Elegir archivo …",
-  "importWarn": "El archivo contiene todas las contraseñas en texto claro. No lo guardes en OneDrive, una nube escolar ni un correo.",
+  "importWarn": "El archivo contiene todas las contraseñas en texto claro. No lo guardes en OneDrive, otra nube ni un correo.",
   "importCloud": "Este archivo está en una carpeta de nube y quizá ya se subió. Después de importar, bórralo también de la papelera de la nube y cambia las contraseñas más importantes.",
   "importBadFile": "No es un archivo de exportación de contraseñas: faltan las columnas url, username y password.",
   "importInFile": "en el archivo",

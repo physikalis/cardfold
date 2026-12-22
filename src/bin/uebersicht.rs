@@ -17,7 +17,7 @@ fn main() {
     let out = Path::new(&a[2]);
     std::fs::create_dir_all(out).unwrap();
     let pw = std::env::var("CARDFOLD_PW").expect("CARDFOLD_PW");
-    let logo_dir = std::env::var("CARDFOLD_LOGOS").unwrap_or(r"D:\icke\softwareprojekte\cardfold\assets\brand\logos".into());
+    let logo_dir = std::env::var("CARDFOLD_LOGOS").unwrap_or("data/logos".into());
     let ld = Path::new(&logo_dir);
     let tpl = templates::Templates::load();
     let mut v = vault::Vault::open(Path::new(&a[1]), &pw).expect("Tresor");

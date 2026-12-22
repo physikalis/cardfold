@@ -639,7 +639,7 @@
   "importPick": "Choose exported password file",
   "importNoFile": "No file chosen",
   "importOtherFile": "Choose file …",
-  "importWarn": "The file contains all passwords in plain text. Don't put it in OneDrive, a school cloud or an email.",
+  "importWarn": "The file contains all passwords in plain text. Don't put it in OneDrive, another cloud folder or an email.",
   "importCloud": "This file is in a cloud folder and may already be uploaded. After the import, also delete it from the cloud's trash and change your most important passwords.",
   "importBadFile": "This is not a password export file: the columns url, username and password are missing.",
   "importInFile": "in the file",
