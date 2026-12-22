@@ -12,6 +12,10 @@ use keepass::{Database, DatabaseKey};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
+// Zeitangaben zu Passwörtern (Sicherheitsübersicht), eigenes Kindmodul mit Zugriff auf die Datenbank
+#[path = "vault_zeiten.rs"] mod zeiten;
+pub use zeiten::PwZeiten;
+
 const KEY_TYPES: &str = "cardfold.types";
 const KEY_BINS: &str = "cardfold.bins";
 const KEY_FAV: &str = "cardfold.favorite";

@@ -1,0 +1,146 @@
+{
+  "encrypted": false,
+  "folders": [
+    {
+      "id": "f1",
+      "name": "E-Mail"
+    },
+    {
+      "id": "f2",
+      "name": "Finanzen/Karten"
+    }
+  ],
+  "items": [
+    {
+      "id": "i1",
+      "organizationId": null,
+      "folderId": "f1",
+      "type": 1,
+      "reprompt": 0,
+      "name": "Mail",
+      "notes": "Testkonto",
+      "favorite": true,
+      "fields": [
+        {
+          "name": "PIN-Hinweis",
+          "value": "geheim-123",
+          "type": 1,
+          "linkedId": null
+        },
+        {
+          "name": "Erinnerung",
+          "value": "Testwert",
+          "type": 0,
+          "linkedId": null
+        }
+      ],
+      "login": {
+        "uris": [
+          {
+            "match": null,
+            "uri": "https://mail.example.com"
+          }
+        ],
+        "username": "erika",
+        "password": "Mail-Kennwort-3",
+        "totp": "otpauth://totp/Mail:erika?secret=JBSWY3DPEHPK3PXP&issuer=Mail",
+        "passwordRevisionDate": "2025-02-01T09:00:00.000Z"
+      },
+      "passwordHistory": [
+        {
+          "lastUsedDate": "2024-06-01T09:00:00.000Z",
+          "password": "Mail-alt-2"
+        },
+        {
+          "lastUsedDate": "2023-06-01T09:00:00.000Z",
+          "password": "Mail-alt-1"
+        }
+      ],
+      "revisionDate": "2025-02-01T09:00:00.000Z",
+      "creationDate": "2022-01-01T09:00:00.000Z",
+      "deletedDate": null
+    },
+    {
+      "id": "i2",
+      "folderId": null,
+      "type": 1,
+      "name": "Shop",
+      "notes": null,
+      "favorite": false,
+      "login": {
+        "uris": [
+          {
+            "uri": "https://shop.example.com"
+          }
+        ],
+        "username": "erika@example.com",
+        "password": "Shop-Kennwort-1",
+        "totp": null
+      },
+      "revisionDate": "2024-01-01T09:00:00.000Z",
+      "creationDate": "2024-01-01T09:00:00.000Z",
+      "deletedDate": null
+    },
+    {
+      "id": "i3",
+      "folderId": null,
+      "type": 2,
+      "name": "Notfallplan",
+      "notes": "Ansprechpartner: Max Mustermann",
+      "favorite": false,
+      "secureNote": {
+        "type": 0
+      },
+      "creationDate": "2024-01-01T09:00:00.000Z",
+      "deletedDate": null
+    },
+    {
+      "id": "i4",
+      "folderId": "f2",
+      "type": 3,
+      "name": "Visa Testbank",
+      "notes": "",
+      "favorite": false,
+      "card": {
+        "cardholderName": "ERIKA MUSTERFRAU",
+        "brand": "Visa",
+        "number": "4000 0566 5566 5556",
+        "expMonth": "8",
+        "expYear": "2029",
+        "code": "123"
+      },
+      "creationDate": "2024-01-01T09:00:00.000Z",
+      "deletedDate": null
+    },
+    {
+      "id": "i5",
+      "folderId": null,
+      "type": 4,
+      "name": "Erika privat",
+      "notes": "",
+      "favorite": false,
+      "identity": {
+        "title": null,
+        "firstName": "Erika",
+        "middleName": null,
+        "lastName": "Musterfrau",
+        "address1": "Heidestraße 17",
+        "address2": null,
+        "address3": null,
+        "city": "Köln",
+        "state": null,
+        "postalCode": "51147",
+        "country": "DE",
+        "company": null,
+        "email": "erika@example.com",
+        "phone": "+49 221 1234567",
+        "ssn": null,
+        "username": null,
+        "passportNumber": "C01X00T47",
+        "licenseNumber": null
+      },
+      "creationDate": "2024-01-01T09:00:00.000Z",
+      "deletedDate": null
+    }
+  ]
+}

@@ -744,10 +744,10 @@ fn drehbuch(b: &Buehne) {
     assert!(fenster().get_d_notes().contains("{REF:N@T:Fehlt}"), "fehlendes Ziel: Rohtext bleibt stehen");
     // Gespeichert bleibt der Rohtext
     assert_eq!(app(|a| a.vaults[0].entry(zweit.split_once("::").unwrap().1).unwrap().get("Password").map(String::from)), Some("{REF:P@T:Sparkasse Online}".into()));
-    b.bild("40_verweis_details");
+    b.bild("45_verweis_details");
     fenster().invoke_d_edit();
     b.warten();
-    b.bild("41_verweis_bearbeiten");
+    b.bild("46_verweis_bearbeiten");
     app(|a| a.close_editor());
 
     let shop = anlegen("login", "Beispiel-Shop", &[("UserName", "erika"), ("KPEX_PASSKEY_RELYING_PARTY", "shop.example"), ("KPEX_PASSKEY_USERNAME", "erika"),
@@ -758,7 +758,7 @@ fn drehbuch(b: &Buehne) {
     assert!(zeilen.iter().any(|r| r.key.as_str() == "Passkey" && r.value.contains("shop.example") && r.value.contains("erika")), "Passkey-Zeile fehlt");
     assert!(!zeilen.iter().any(|r| r.value.contains("PRIVATE") || r.key.starts_with("KPEX_")), "Passkey-Rohfelder sichtbar");
     assert!(!app(|a| a.detail_copy.iter().any(|(_, v)| v.contains("PRIVATE"))), "privater Schlüssel kopierbar");
-    b.bild("42_passkey_details");
+    b.bild("47_passkey_details");
     fenster().invoke_d_edit();
     b.warten();
     assert!(!reihenfolge().iter().any(|k| k.starts_with("KPEX_")), "Passkey-Felder im Editor");
@@ -775,7 +775,7 @@ fn drehbuch(b: &Buehne) {
     let pw = fenster().get_gen_value().to_string();
     assert_eq!(pw.split('-').count(), 5, "{pw}");
     assert!(fenster().get_gen_strength().contains("bit"), "{}", fenster().get_gen_strength());
-    b.bild("43_generator_woerter");
+    b.bild("48_generator_woerter");
     fenster().set_gen_capitalize(true);
     fenster().set_gen_digit(true);
     fenster().set_gen_separator(" ".into());
@@ -784,11 +784,122 @@ fn drehbuch(b: &Buehne) {
     let pw = fenster().get_gen_value().to_string();
     assert_eq!(pw.split(' ').count(), 6, "{pw}");
     assert!(pw.chars().next().unwrap().is_uppercase() && pw.chars().last().unwrap().is_ascii_digit(), "{pw}");
-    b.bild("44_generator_woerter_optionen");
+    b.bild("49_generator_woerter_optionen");
     app(|a| a.gen_apply());
     b.warten();
     assert_eq!(wert("Password"), pw);
     app(|a| a.close_editor());
+
+    sicherheit_und_import(b);
+}
+
+/// 60–66: Sicherheitsübersicht (schwach, mehrfach, sehr alt, abgelaufen) und Import aus anderen Programmen (Musterdateien).
+fn sicherheit_und_import(b: &Buehne) {
+    let tag = |y: i32, m: u32, d: u32| chrono::NaiveDate::from_ymd_opt(y, m, d).unwrap().and_hms_opt(12, 0, 0).unwrap();
+    let (schwach, alt) = app(|a| {
+        let v = &mut a.vaults[0].v;
+        let mut neu = |titel: &str, url: &str, pw: &str| -> String {
+            let mut e = v.new_entry("login");
+            e.title = titel.into(); e.set("URL", url); e.set("UserName", "erika"); e.set("Password", pw);
+            v.upsert(&e).unwrap();
+            e.uuid
+        };
+        let s = neu("Muster-Forum", "https://forum.example.org", "Sommer2024!");
+        neu("Muster-Shop A", "https://a.example.com", "k8#Lm2pQ-vX7!rT9");
+        neu("Muster-Shop B", "https://b.example.com", "k8#Lm2pQ-vX7!rT9");
+        let alt = neu("Muster-Altkonto", "https://alt.example.net", "Zq7&uLp3^Vn8*Ks1");
+        let ab = neu("Muster-Abgelaufen", "https://ab.example.net", "tKw9-mZp4-Ld7x-QrA2");
+        v.test_zeiten(&alt, None, Some(tag(2020, 1, 15)));
+        v.test_zeiten(&ab, Some(tag(2026, 1, 1)), None);
+        a.after_change(0, Ok(()));
+        (s, alt)
+    });
+    b.groesse(BREIT, 1000);
+    app(|a| a.nav_foot("safety"));
+    assert_eq!(fenster().get_content(), "safety");
+    let n: Vec<i32> = fenster().get_si_kacheln().iter().map(|k| k.n).collect();
+    assert!(n[0] >= 1 && n[1] >= 2 && n[2] >= 1 && n[3] >= 1, "Kacheln: {n:?}");
+    let zeilen: Vec<String> = fenster().get_si_zeilen().iter().map(|z| z.title.to_string()).collect();
+    assert!(zeilen.contains(&"Muster-Forum".to_string()) && zeilen.contains(&"Muster-Altkonto".to_string()), "{zeilen:?}");
+    // Keine Passwörter in der Oberfläche
+    let alles: String = fenster().get_si_zeilen().iter().map(|z| format!("{} {} {}", z.title, z.sub, z.info)).collect();
+    assert!(!alles.contains("Sommer2024") && !alles.contains("k8#Lm2pQ"), "Passwort in der Übersicht");
+    b.bild("60_sicherheit");
+    fenster().invoke_si_waehlen(1);
+    b.warten();
+    assert!(fenster().get_si_zeilen().iter().all(|z| z.art == 1) && fenster().get_si_zeilen().row_count() >= 2, "Filter „mehrfach“");
+    b.bild("61_sicherheit_mehrfach");
+    fenster().invoke_si_waehlen(-1);
+    // Grenze „sehr alt“: nie → keine alten
+    fenster().invoke_si_alt_geaendert(5);
+    assert_eq!(fenster().get_si_kacheln().row_data(2).unwrap().n, 0, "„nicht prüfen“ zählt trotzdem");
+    fenster().invoke_si_alt_geaendert(2);
+    // Sprung zum Eintrag und zurück
+    let i = fenster().get_si_zeilen().iter().position(|z| z.title == "Muster-Forum").unwrap() as i32;
+    fenster().invoke_si_oeffnen(i);
+    b.warten();
+    assert_eq!(fenster().get_content(), "entries");
+    assert_eq!(app(|a| a.selected_entry().map(|(_, e)| e.uuid)), Some(schwach.clone()));
+    if nur_de() { assert_eq!(fenster().get_d_back_label(), "Sicherheit"); }
+    b.bild("62_sicherheit_sprung");
+    fenster().invoke_d_close();
+    b.warten();
+    assert_eq!(fenster().get_content(), "safety", "„←“ führt nicht zur Übersicht zurück");
+    let _ = alt;
+
+    // Import: Bitwarden-JSON (Kopie der Musterdatei, sie wird danach überschrieben und gelöscht)
+    let quelle = Path::new(env!("CARGO_MANIFEST_DIR")).join("testdaten/import");
+    let lauf = PathBuf::from(std::env::var_os("TEMP").unwrap());
+    let oeffnen = |datei: &str| -> PathBuf {
+        let p = lauf.join(datei);
+        std::fs::copy(quelle.join(datei), &p).unwrap();
+        app(|a| { a.im_vi = 0; let w = a.w(); w.set_im_vault(a.vaults[0].v.name().into()); w.set_im_kind(0); w.set_im_folder(true); w.set_im_wipe(true); w.set_im_open(true); a.im_datei(p.clone()); });
+        p
+    };
+    let bw = oeffnen("bitwarden.json");
+    assert_eq!(fenster().get_im_error(), "");
+    assert_eq!(fenster().get_im_source(), "Bitwarden");
+    assert_eq!(fenster().get_im_new(), 5, "Bitwarden: 2 Anmeldungen, Notiz, Karte, Kontakt");
+    b.bild("63_import_bitwarden");
+    app(|a| a.im_run());
+    assert!(!bw.exists(), "Exportdatei nicht gelöscht");
+    let (mail, karte, ordner) = app(|a| {
+        let o = &a.vaults[0];
+        let mail = o.live.iter().find(|e| e.title == "Mail").cloned().unwrap();
+        let karte = o.live.iter().find(|e| e.title == "Visa Testbank" && e.type_id == "credit_card").cloned().unwrap();
+        (mail.clone(), karte.clone(), a.folder_path_pub(0, &karte.folder))
+    });
+    assert!(mail.get("otp").is_some_and(|o| o.starts_with("otpauth://")), "TOTP fehlt");
+    assert_eq!(karte.get("Card Number"), Some("4000056655665556"));
+    assert!(ordner.starts_with("Bitwarden-Import") && ordner.ends_with("Karten"), "Ordner: {ordner}");
+    // KeePassXC mit abweichendem Passwort (Anmeldung ohne Website über Titel und Benutzer)
+    app(|a| {
+        let mut e = a.vaults[0].v.new_entry("login");
+        e.title = "Router".into(); e.set("UserName", "admin"); e.set("Password", "Router-alt");
+        a.vaults[0].v.upsert(&e).unwrap();
+        a.after_change(0, Ok(()));
+    });
+    let kx = oeffnen("keepassxc.csv");
+    assert_eq!(fenster().get_im_source(), "KeePassXC");
+    assert!(fenster().get_im_differs() >= 1, "Router mit anderem Passwort nicht erkannt");
+    assert!(fenster().get_im_same() >= 1, "Shop aus dem Bitwarden-Import nicht als vorhanden erkannt");
+    b.bild("64_import_keepassxc");
+    app(|a| a.im_cancel());
+    let _ = std::fs::remove_file(&kx);
+    // 1Password (1PUX) nur Vorschau
+    let op = oeffnen("1password.1pux");
+    assert_eq!(fenster().get_im_source(), "1Password");
+    b.bild("65_import_1password");
+    app(|a| a.im_cancel());
+    let _ = std::fs::remove_file(&op);
+    // Unbekanntes Format
+    std::fs::write(lauf.join("unbekannt.csv"), "a,b,c\n1,2,3\n").unwrap();
+    app(|a| { a.w().set_im_open(true); a.im_datei(lauf.join("unbekannt.csv")); });
+    assert!(!fenster().get_im_error().is_empty(), "unbekanntes Format ohne Hinweis");
+    assert_eq!(fenster().get_im_source(), "", "Quelle der vorigen Datei bleibt stehen");
+    b.bild("66_import_unbekannt");
+    app(|a| a.im_cancel());
+    b.groesse(BREIT, HOCH);
 }
 
 /// Prüfungen auf deutsche Texte nur im deutschen Lauf (CARDFOLD_LANG=en/es für Stichproben).

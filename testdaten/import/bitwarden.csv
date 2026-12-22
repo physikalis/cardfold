@@ -1,0 +1,4 @@
+folder,favorite,type,name,notes,fields,reprompt,login_uri,login_username,login_password,login_totp
+Banken,1,login,Testbank Online,,Kundennummer: 12345,0,"https://banking.testbank.example,https://app.testbank.example",erika,Bank-Kennwort-1,JBSWY3DPEHPK3PXP
+,,login,Forum,,,0,https://forum.example.org,erika_m,Forum-Kennwort,
+,,note,Notiz WLAN,Gastnetz: Musternetz-Gast,,0,,,,

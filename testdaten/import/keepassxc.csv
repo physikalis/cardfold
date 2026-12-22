@@ -1,0 +1,5 @@
+"Group","Title","Username","Password","URL","Notes","TOTP","Icon","Last Modified","Created"
+"Passwörter/Internet/E-Mail","Mail","erika","Mail-Kennwort-3","https://mail.example.com","","otpauth://totp/Mail:erika?secret=JBSWY3DPEHPK3PXP&period=30&digits=6&issuer=Mail","0","2024-03-05T10:20:30Z","2023-01-01T00:00:00Z"
+"Passwörter","Router","admin","Router-Kennwort","","","","0","2024-01-01T00:00:00Z","2023-01-01T00:00:00Z"
+"Passwörter/Internet","Shop","erika@example.com","Shop-Kennwort-1","https://shop.example.com","","","0","2024-01-01T00:00:00Z","2023-01-01T00:00:00Z"
+"Passwörter","WLAN-Gast","","","","Gastnetz","","0","2024-01-01T00:00:00Z","2023-01-01T00:00:00Z"

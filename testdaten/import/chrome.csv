@@ -1,0 +1,5 @@
+name,url,username,password,note
+shop.example.com,https://shop.example.com/login,erika@example.com,Shop-Kennwort-1,Kundennummer 4711
+forum.example.org,https://forum.example.org/,erika_m,Forum-Kennwort,
+banking.testbank.example,https://banking.testbank.example/,erika,Bank-Kennwort-1,
+leer.example,https://leer.example/,anna,,

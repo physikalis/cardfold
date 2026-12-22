@@ -1,12 +1,13 @@
-//! Importfenster (nur PC): Passwörter aus Firefox (CSV) und Karten aus eWallet (Textexport).
-//! Welche Art gerade läuft, steht in der Oberfläche (`im-kind`: 0 = Firefox, 1 = eWallet).
+//! Importfenster (nur PC): Passwörter aus Firefox, Chrome/Edge, Bitwarden, 1Password, KeePass und KeePassXC
+//! (Format wird erkannt, siehe `import_formate`) und Karten aus eWallet (Textexport).
+//! Welche Art gerade läuft, steht in der Oberfläche (`im-kind`: 0 = Passwörter, 1 = eWallet, 2 = WLAN).
 
 use super::*;
 use crate::ewallet::{self, EwPlan};
 use crate::import::{self, Match, Plan};
+use crate::import_formate::{self, Fehler, Quelle};
 use crate::wlan::{self, WMatch, WPlan};
 
-pub const IMPORT_FOLDER: &str = "Firefox-Import";
 pub const EWALLET_FOLDER: &str = "eWallet-Import";
 pub const WLAN_FOLDER: &str = "WLAN";
 
@@ -18,7 +19,7 @@ fn in_cloud(p: &Path) -> bool {
     ["onedrive", "schul-cloud", "dropbox", "google drive", "icloud", "nextcloud", "megasync"].iter().any(|c| lower.contains(c))
 }
 
-pub enum ImPlan { Firefox(Plan), Ewallet(EwPlan), Wlan(WPlan) }
+pub enum ImPlan { Passwoerter(Plan, Quelle), Ewallet(EwPlan), Wlan(WPlan) }
 
 pub struct ImState {
     pub vi: usize,
@@ -136,6 +137,8 @@ impl App {
         self.ga = None;
         let w = self.w();
         w.set_im_kind(kind);
+        w.set_im_source(ss(""));
+        w.set_im_title(ss(self.t("importAnyTitle")));
         w.set_im_vault(ss(self.vaults[vi].v.name()));
         w.set_im_file(ss(""));
         w.set_im_error(ss(""));
@@ -166,28 +169,50 @@ impl App {
         }
         let ew = self.w().get_im_kind() == 1;
         let dlg = rfd::FileDialog::new().set_title(self.t(if ew { "ewPick" } else { "importPick" }));
-        let dlg = if ew { dlg.add_filter("eWallet-Text", &["txt"]) } else { dlg.add_filter("CSV", &["csv"]) };
+        let dlg = if ew { dlg.add_filter("eWallet-Text", &["txt"]) } else { dlg.add_filter(self.t("importFormats"), &["csv", "json", "1pux", "data"]) };
         let Some(p) = dlg.pick_file() else { return };
+        self.im_datei(p);
+    }
+
+    /// Gewählte Datei lesen und die Vorschau zeigen (auch für den Oberflächentest).
+    pub(crate) fn im_datei(&mut self, p: PathBuf) {
+        let ew = self.w().get_im_kind() == 1;
         let vi = self.im_vi;
         let w = self.w();
         w.set_im_file(ss(p.display().to_string()));
         w.set_im_cloud(in_cloud(&p));
-        let text = match std::fs::read(&p) {
-            Ok(b) => String::from_utf8_lossy(&b).into_owned(),
+        // Quelle der vorigen Datei vergessen (Titel und Ordner gelten erst nach dem Erkennen).
+        w.set_im_source(ss(""));
+        w.set_im_title(ss(self.t("importAnyTitle")));
+        let bytes = match std::fs::read(&p) {
+            Ok(b) => b,
             Err(e) => { w.set_im_error(ss(e.to_string())); w.set_im_ready(false); return; }
         };
         let o = &self.vaults[vi];
         let plan = if ew {
-            match ewallet::parse(&text) {
+            match ewallet::parse(&String::from_utf8_lossy(&bytes)) {
                 Ok(cards) => ImPlan::Ewallet(ewallet::plan(cards, &o.live)),
                 Err(_) => { w.set_im_error(ss(self.t("ewBadFile"))); w.set_im_ready(false); self.im = None; return; }
             }
         } else {
-            match import::read_logins(&text) {
-                Ok((logins, lines, skipped)) => ImPlan::Firefox(import::plan(logins, lines, skipped, &o.live, |e| e.type_id != "login")),
-                Err(_) => { w.set_im_error(ss(self.t("importBadFile"))); w.set_im_ready(false); self.im = None; return; }
+            let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+            match import_formate::lesen(&name, &bytes) {
+                Ok(g) => {
+                    let quelle = g.quelle;
+                    w.set_im_source(ss(quelle.name()));
+                    w.set_im_title(ss(self.tf("importFromTitle", &[("source", quelle.name())])));
+                    w.set_im_folder_text(ss(self.tf("importFolderSrc", &[("folder", &quelle.ordner())])));
+                    ImPlan::Passwoerter(import::plan_mit(g.logins, g.others, g.lines, g.skipped, &o.live, |e| e.type_id != "login"), quelle)
+                }
+                Err(f) => {
+                    w.set_im_error(ss(self.t(if f == Fehler::Verschluesselt { "importEncrypted" } else { "importBadAny" })));
+                    w.set_im_ready(false);
+                    self.im = None;
+                    return;
+                }
             }
         };
+        drop(bytes);
         self.im = Some(ImState { vi, path: p, plan, ziele: vec![] });
         w.set_im_error(ss(""));
         self.im_show();
@@ -197,14 +222,14 @@ impl App {
         let Some(st) = self.im.as_ref() else { return };
         let w = self.w();
         let (rows, lines, new, same, differs, cards, info): (Vec<ImRow>, usize, usize, usize, usize, usize, String) = match &st.plan {
-            ImPlan::Firefox(pl) => {
+            ImPlan::Passwoerter(pl, quelle) => {
                 let rows = pl.rows.iter().filter_map(|r| {
                     let Match::Differs { card, title, modified, .. } = &r.m else { return None };
                     let fx = r.login.changed.map(|t| self.fmt_date(t)).unwrap_or_else(|| "–".into());
                     Some(ImRow {
-                        site: ss(r.login.host.clone()),
+                        site: ss(if r.login.host.is_empty() { r.login.title.clone() } else { r.login.host.clone() }),
                         user: ss(r.login.user.clone()),
-                        when: ss(format!("Firefox {fx}\nCardfold {}", self.fmt_date(*modified))),
+                        when: ss(format!("{} {fx}\nCardfold {}", quelle.name(), self.fmt_date(*modified))),
                         card: ss(if *card { title.clone() } else { String::new() }),
                         choice: if r.take_browser { 0 } else { 1 },
                         open: r.undecided,
@@ -288,13 +313,14 @@ impl App {
         if pl.card_count() > 0 { parts.push(self.tf("importCardInfo", &[("n", &pl.card_count().to_string())])); }
         if pl.merged > 0 { parts.push(self.tf("importMerged", &[("n", &pl.merged.to_string())])); }
         if pl.skipped > 0 { parts.push(self.tf("importSkipped", &[("n", &pl.skipped.to_string())])); }
+        if pl.other_new() > 0 { parts.push(self.tf("importOthers", &[("n", &pl.other_new().to_string())])); }
         parts.join(" ")
     }
 
     fn im_label(&mut self) {
         let Some(st) = self.im.as_ref() else { return };
         let (n, key) = match &st.plan {
-            ImPlan::Firefox(p) => (p.new_count() + p.count(|r| matches!(r.m, Match::Differs { .. }) && r.take_browser), "importRun"),
+            ImPlan::Passwoerter(p, _) => (p.new_count() + p.count(|r| matches!(r.m, Match::Differs { .. }) && r.take_browser), "importRun"),
             ImPlan::Ewallet(p) => (p.new_count() + p.count(|r| matches!(r.m, Match::Differs { .. }) && r.take_ewallet), "ewRun"),
             ImPlan::Wlan(p) => (p.count(|r| matches!(r.m, WMatch::New | WMatch::Differs { .. }) && r.take), "wlRun"),
         };
@@ -305,7 +331,7 @@ impl App {
         let Some(st) = self.im.as_mut() else { return };
         let i0 = i.max(0) as usize;
         match &mut st.plan {
-            ImPlan::Firefox(p) => {
+            ImPlan::Passwoerter(p, _) => {
                 let Some(r) = p.rows.iter_mut().filter(|r| matches!(r.m, Match::Differs { .. })).nth(i0) else { return };
                 r.take_browser = c == 0;
                 r.undecided = false;
@@ -332,12 +358,25 @@ impl App {
         let vi = st.vi;
         let use_folder = w.get_im_folder();
         let (r, msg) = match &st.plan {
-            ImPlan::Firefox(plan) => {
-                let folder = if use_folder { self.im_folder(vi, IMPORT_FOLDER, "sym:public_outlined") } else { String::new() };
+            ImPlan::Passwoerter(plan, quelle) => {
+                let browser = matches!(quelle, Quelle::Firefox | Quelle::Chrome | Quelle::Edge | Quelle::Csv);
+                let parent = if use_folder { self.im_folder(vi, &quelle.ordner(), if browser { "sym:public_outlined" } else { "sym:vpn_key_outlined" }) } else { String::new() };
                 let o = &mut self.vaults[vi];
-                let (ops, created, updated, kept) = import::build_ops(plan, &mut o.v, &o.live, &folder);
+                // Ordner bzw. Gruppen des anderen Programms als Unterordner des Importordners
+                let mut made: HashMap<Vec<String>, String> = HashMap::new();
+                let (ops, created, updated, kept) = import::build_ops_mit(plan, &mut o.v, &o.live, |v, pfad| {
+                    if !use_folder || pfad.is_empty() { return parent.clone(); }
+                    if let Some(f) = made.get(pfad) { return f.clone(); }
+                    let mut cur = parent.clone();
+                    for teil in pfad {
+                        cur = v.folders().into_iter().find(|f| f.parent == cur && f.name == *teil).map(|f| f.uuid)
+                            .unwrap_or_else(|| v.create_folder(teil, &cur, "", None).unwrap_or_default());
+                    }
+                    made.insert(pfad.to_vec(), cur.clone());
+                    cur
+                });
                 let r = o.v.import_batch(&ops).map(|_| ());
-                (r, self.tf("importDone", &[("new", &created.to_string()), ("upd", &updated.to_string()), ("kept", &kept.to_string())]))
+                (r, self.tf("importDoneSrc", &[("new", &created.to_string()), ("upd", &updated.to_string()), ("kept", &kept.to_string()), ("source", quelle.name())]))
             }
             ImPlan::Ewallet(plan) => {
                 let parent = if use_folder { self.im_folder(vi, EWALLET_FOLDER, "sym:account_balance_wallet_outlined") } else { String::new() };

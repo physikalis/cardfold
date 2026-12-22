@@ -11,6 +11,8 @@
 #[path = "../../../src/types.rs"] #[allow(dead_code)] mod types;
 #[path = "../../../src/vault.rs"] #[allow(dead_code)] mod vault;
 #[path = "../../../src/import.rs"] #[allow(dead_code)] mod import;
+#[path = "../../../src/staerke.rs"] #[allow(dead_code)] mod staerke;
+#[path = "../../../src/sicherheit.rs"] #[allow(dead_code)] mod sicherheit;
 #[path = "../../../src/sync.rs"] #[allow(dead_code)] mod sync;
 #[path = "../../../src/i18n.rs"] #[allow(dead_code)] mod i18n;
 // Nur lesend eingebunden: Material-Symbolname → Zeichen der Ikonenschrift (gleiche Tabelle wie am PC).
@@ -45,6 +47,7 @@ mod gauth;
 mod gemeinsam;
 mod orte;
 mod tresore;
+mod sicherheit_android;
 // Sprache der App: Wahl, Systemsprache, nachgeladene Dateien, Übersetzungen für Kotlin
 mod sprache;
 #[cfg(test)]
@@ -523,7 +526,11 @@ impl St {
         w.set_d_page_photo_label(ss(""));
         w.set_photo_open(false);
         w.set_photo_img(Image::default());
-        if w.get_screen() == "detail" { w.set_screen(ss("list")); }
+        if w.get_screen() == "detail" {
+            // aus der Sicherheitsübersicht geöffnet: dorthin zurück (neu berechnet)
+            if sicherheit_android::zurueck() { w.set_screen(ss("sicherheit")); slint::Timer::single_shot(std::time::Duration::ZERO, sicherheit_android::auffrischen); }
+            else { w.set_screen(ss("list")); }
+        }
     }
 
     fn show_cfg(&self) {
@@ -1653,7 +1660,7 @@ fn back() -> bool {
                 true
             }).unwrap_or(false)
         }
-        "newtype" | "trash" | "folder" | "sync" => { w.set_screen(ss("list")); true }
+        "newtype" | "trash" | "folder" | "sync" | "sicherheit" => { w.set_screen(ss("list")); true }
         "pwchange" | "help" => { w.set_screen(ss("settings")); true }
         "settings" => { with_st(|s| s.w().set_screen(ss(if s.vault.is_some() { "list" } else { "unlock" }))); true }
         "adopt" => { with_st(|s| { s.sync.adopt = None; s.w().set_screen(ss("unlock")); }); true }
@@ -1773,6 +1780,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     w.on_pick_vault(|i| pick_vault(i as usize));
     w.on_new_vault(open_new_vault);
     tresore::verbinden(&w);
+    sicherheit_android::verbinden(&w);
     w.on_lock(|| { with_st(|s| s.lock()); });
     w.on_back(back);
     w.on_open_sync(sync_android::open_sync);

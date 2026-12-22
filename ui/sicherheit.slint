@@ -1,0 +1,119 @@
+// Sicherheitsübersicht (PC und Android): Kacheln im Kartenformat mit Anzahl, darunter die Liste mit Sprung zum Eintrag.
+import { ComboBox, ListView } from "std-widgets.slint";
+import { Th, Icon } from "theme.slint";
+import { Ic } from "icons.slint";
+import { L } from "l10n.slint";
+
+// Eine Kachel: Art 0 schwach, 1 mehrfach, 2 sehr alt, 3 abgelaufen.
+export struct SiKachel { n: int, label: string, icon: string }
+// Eine Zeile der Liste (ohne Passwort): Titel, Ort und Feld, Grund; art wie bei den Kacheln, stufe 0 = sehr schwach.
+export struct SiZeile { title: string, sub: string, info: string, icon: string, art: int, stufe: int }
+
+// Kachel im Kartenformat (85,6 × 54 mm wie die Karten in Cardfold).
+component SiKarte inherits Rectangle {
+    in property <SiKachel> k;
+    in property <int> art;
+    in property <bool> gewaehlt;
+    callback tippen;
+    property <color> c1: art == 0 ? #b3261e : art == 1 ? #b85f00 : art == 2 ? #46597a : #6a3f9a;
+    property <color> c2: art == 0 ? #7a1712 : art == 1 ? #7d3f00 : art == 2 ? #2c3a55 : #432467;
+    property <bool> leer: k.n == 0;
+    height: self.width / 1.5858;
+    border-radius: self.width * 0.055;
+    background: leer ? Th.container-high : @linear-gradient(135deg, c1 0%, c2 100%);
+    border-width: gewaehlt ? 3px : 0px;
+    border-color: Th.primary;
+    drop-shadow-blur: gewaehlt ? 10px : 4px;
+    drop-shadow-offset-y: 2px;
+    drop-shadow-color: #0003;
+    accessible-role: button;
+    accessible-label: k.label + ": " + k.n;
+    // Symbol oben rechts wie ein Kartenlogo
+    Icon { x: parent.width - self.width - parent.width * 0.07; y: parent.height * 0.1; width: parent.height * 0.3; icon: leer ? Ic.check : k.icon;
+           font-size: parent.height * 0.24; color: leer ? Th.primary : #ffffffd9; }
+    Text { x: parent.width * 0.07; y: parent.height * 0.12; text: k.n; font-size: parent.height * 0.36; font-weight: 700;
+           color: leer ? Th.on-surface-variant : #ffffff; }
+    Text { x: parent.width * 0.07; y: parent.height * 0.66; width: parent.width * 0.86; text: k.label; font-size: max(11px, parent.height * 0.12);
+           font-weight: 600; color: leer ? Th.on-surface-variant : #ffffffe6; overflow: elide; }
+    TouchArea { mouse-cursor: pointer; clicked => { root.tippen(); } }
+}
+
+export component SiSeite inherits VerticalLayout {
+    in property <[SiKachel]> kacheln;
+    in property <[SiZeile]> zeilen;
+    // -1 = alle Befunde, sonst nur die Art der gewählten Kachel
+    in property <int> filter: -1;
+    in property <[string]> alt-optionen;
+    in property <int> alt;
+    in property <string> zusammenfassung;
+    in property <string> leer;
+    in property <int> spalten: 4;
+    in property <bool> kopf: true;
+    in property <length> rand: 22px;
+    callback waehlen(int);
+    callback oeffnen(int);
+    callback alt-geaendert(int);
+    spacing: 10px;
+    padding-top: kopf ? 18px : 0px;
+    if kopf: HorizontalLayout { padding-left: rand; padding-right: rand; spacing: 14px; height: 52px;
+        VerticalLayout { alignment: center;
+            Rectangle { width: 44px; height: 44px; border-radius: 12px; background: Th.secondary-container;
+                Icon { icon: Ic.shield-outlined; font-size: 24px; color: Th.on-secondary-container; }
+            }
+        }
+        VerticalLayout { alignment: center; horizontal-stretch: 1;
+            Text { text: L.t("siTitle"); font-size: 22px; font-weight: 600; color: Th.on-surface; overflow: elide; }
+            Text { text: L.t("siOffline"); font-size: 13px; color: Th.on-surface-variant; overflow: elide; }
+        }
+    }
+    if !kopf: HorizontalLayout { padding-left: rand; padding-right: rand;
+        Text { text: L.t("siOffline"); font-size: 13px; color: Th.on-surface-variant; wrap: word-wrap; }
+    }
+    // Kacheln: Spalten je nach Breite (Handy 2, PC 4)
+    kfl := Rectangle {
+        property <length> gap: 14px;
+        property <length> kw: min(230px, (self.width - 2 * root.rand - (root.spalten - 1) * gap) / root.spalten);
+        height: ceil(kacheln.length / root.spalten) * (kw / 1.5858 + gap) + 6px;
+        for k[i] in kacheln: SiKarte {
+            x: root.rand + mod(i, root.spalten) * (kfl.kw + kfl.gap);
+            y: 4px + floor(i / root.spalten) * (kfl.kw / 1.5858 + kfl.gap);
+            width: kfl.kw;
+            k: k; art: i; gewaehlt: root.filter == i;
+            tippen => { root.waehlen(root.filter == i ? -1 : i); }
+        }
+    }
+    HorizontalLayout { padding-left: rand; padding-right: rand; spacing: 10px;
+        Text { text: zusammenfassung; font-size: 13px; color: Th.on-surface-variant; wrap: word-wrap; vertical-alignment: center; horizontal-stretch: 1; }
+        VerticalLayout { alignment: center;
+            Text { text: L.t("siOldLimit"); font-size: 12px; color: Th.on-surface-variant; }
+        }
+        ComboBox { model: alt-optionen; current-index: alt; width: 150px; selected => { root.alt-geaendert(self.current-index); } }
+    }
+    if zeilen.length == 0: VerticalLayout { alignment: center; vertical-stretch: 1; spacing: 8px; padding: 20px;
+        Icon { icon: Ic.task-alt; font-size: 48px; color: Th.primary; }
+        Text { text: leer; horizontal-alignment: center; color: Th.on-surface-variant; wrap: word-wrap; }
+    }
+    if zeilen.length > 0: ListView {
+        vertical-stretch: 1;
+        for z[i] in zeilen: Rectangle {
+            height: 64px;
+            background: zta.has-hover ? Th.on-surface.with-alpha(0.05) : transparent;
+            Rectangle { y: parent.height - 1px; height: 1px; x: root.rand; width: parent.width - 2 * root.rand; background: Th.outline-variant.with-alpha(0.6); }
+            HorizontalLayout { padding-left: root.rand; padding-right: root.rand - 6px; spacing: 12px;
+                VerticalLayout { alignment: center;
+                    Rectangle { width: 36px; height: 36px; border-radius: 18px; background: Th.container-high;
+                        Icon { icon: z.icon; font-size: 20px; }
+                    }
+                }
+                VerticalLayout { alignment: center; horizontal-stretch: 1; spacing: 1px;
+                    Text { text: z.title; font-size: 15px; font-weight: 600; color: Th.on-surface; overflow: elide; }
+                    Text { text: z.sub; font-size: 12px; color: Th.on-surface-variant; overflow: elide; }
+                    Text { text: z.info; font-size: 12px; font-weight: 600; overflow: elide;
+                           color: z.art == 0 ? Th.error : z.art == 1 ? (Th.dark ? #f5c56b : #8a5200) : z.art == 3 ? Th.error : Th.tertiary; }
+                }
+                Icon { icon: Ic.chevron-right; width: 24px; font-size: 24px; }
+            }
+            zta := TouchArea { mouse-cursor: pointer; clicked => { root.oeffnen(i); } }
+        }
+    }
+}
