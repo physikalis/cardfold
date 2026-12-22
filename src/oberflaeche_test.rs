@@ -310,6 +310,12 @@ fn drehbuch(b: &Buehne) {
     let ziel = fenster().get_im_wl_rows().iter().position(|r| r.ssid == "Muster-Cafe").unwrap() as i32;
     app(|a| a.im_wl_toggle(ziel, false));
     b.bild("13h_wlan_auswahl_teil");
+    // Kleines Fenster: Liste schrumpft, Knopfleiste bleibt erreichbar (Fehler: verschwand beim Verkleinern)
+    b.groesse(900, 560);
+    b.bild("13i_wlan_klein");
+    b.groesse(900, 420);
+    b.bild("13j_wlan_sehr_klein");
+    b.groesse(BREIT, HOCH);
     app(|a| a.im_run());
     let wlan_titel: Vec<String> = app(|a| a.vaults[0].live.iter().filter(|e| e.type_id == "wifi").map(|e| e.title.clone()).collect());
     assert!(wlan_titel.iter().any(|t| t == "Muster-Hotel") && !wlan_titel.iter().any(|t| t == "Muster-Cafe") && !wlan_titel.iter().any(|t| t == "Muster-Buero"),

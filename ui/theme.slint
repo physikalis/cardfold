@@ -1,5 +1,5 @@
 // Farben (Material 3, aus Petrol #2F6F73 wie die Flutter-Fassung) und Bedienelemente.
-import { Palette } from "std-widgets.slint";
+import { Palette, ScrollView } from "std-widgets.slint";
 import { Ic } from "icons.slint";
 
 export global Th {
@@ -239,12 +239,24 @@ export component DialogFrame inherits Rectangle {
         border-radius: 28px;
         drop-shadow-blur: 24px;
         drop-shadow-color: #00000055;
+        clip: true;
         TouchArea { }
-        lay := VerticalLayout {
-            padding: 24px;
-            spacing: 16px;
-            if title != "": Text { text: title; font-size: 22px; color: Th.on-surface; wrap: word-wrap; }
-            @children
+        // Passt der Inhalt nicht ins (verkleinerte) Fenster, wird er rollbar, statt unten
+        // abgeschnitten zu werden – sonst wären die Knöpfe (Speichern, Übernehmen) unerreichbar.
+        // (Keine feste Höhe am Layout selbst: sonst wäre seine bevorzugte Höhe die feste Höhe.)
+        dsv := ScrollView {
+            viewport-width: self.visible-width;
+            viewport-height: inhalt.height;
+            inhalt := Rectangle {
+                width: dsv.visible-width;
+                height: max(dsv.visible-height, lay.min-height);
+                lay := VerticalLayout {
+                    padding: 24px;
+                    spacing: 16px;
+                    if title != "": Text { text: title; font-size: 22px; color: Th.on-surface; wrap: word-wrap; }
+                    @children
+                }
+            }
         }
     }
 }
