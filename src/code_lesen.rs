@@ -246,7 +246,7 @@ mod tests {
         }
         let jetzt = chrono::NaiveDateTime::default();
         let e = crate::vault::Entry { uuid: "u".into(), type_id: t.id.clone(), title: String::new(), values, design: None, attachments: vec![], tags: vec![],
-            favorite: false, in_trash: false, created: jetzt, modified: jetzt, moved: None, folder: String::new() };
+            favorite: false, in_trash: false, created: jetzt, modified: jetzt, moved: None, folder: String::new(), protected: Default::default() };
         let look = crate::doks::Look { base: vec![], text: 0xFFFFFFFF, logo: None };
         let d = codekarte::daten(&e, &t, &look, None, &|k| k.to_string());
         assert_eq!(d.gestaltung, Gestaltung::Strich);

@@ -709,11 +709,12 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
         let type_keys: HashSet<&str> = t.fields.iter().map(|f| f.key.as_str()).collect();
         let mut known: HashSet<String> = type_keys.iter().map(|x| x.to_string()).collect();
         for f in &ed.custom { if !type_keys.contains(f.key.as_str()) { known.insert(f.key.clone()); rows.push(EdRow::Field(f.clone(), true)); } }
-        let mut orphans: Vec<&str> = ed.work.values.keys().map(String::as_str).filter(|k| !INTERNAL_KEYS.contains(k) && !known.contains(*k)).collect();
+        // Passkey-Felder erscheinen nicht in der Form; sie bleiben im Eintrag und werden unverändert gespeichert.
+        let mut orphans: Vec<&str> = ed.work.values.keys().map(String::as_str).filter(|k| !INTERNAL_KEYS.contains(k) && !known.contains(*k) && !crate::types::hidden_field(k)).collect();
         // „Zwei-Faktor-Code einrichten“: Zeile für das Geheimnis, auch solange sie noch leer ist
         if ed.totp_row && !orphans.contains(&crate::totp::KEY_OTP) && !known.contains(crate::totp::KEY_OTP) { orphans.push(crate::totp::KEY_OTP); }
         orphans.sort();
-        for k in orphans { rows.push(EdRow::Field(crate::types::orphan_field(k), true)); }
+        for k in orphans { rows.push(EdRow::Field(crate::types::orphan_field_of(k, ed.work.protected.contains(k)), true)); }
         w.set_ed_can_totp(!ed.totp_row && !ed.work.values.keys().any(|k| crate::totp::is_otp_key(k)));
     }
     rows.push(EdRow::Add);
@@ -723,6 +724,8 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
     for k in keys { let z = bank::zusatz(s, &t, &k); zus.insert(k, z); }
     let erkannt = bank::erkannt(s);
     let daten = bank::daten(s);
+    // Einträge des Tresors nur, wenn ein Feld einen KeePass-Verweis oder Platzhalter enthalten könnte
+    let alle = if s.ed.as_ref().is_some_and(|ed| ed.work.values.values().any(|v| v.contains('{'))) { s.vault.as_mut().map(|v| v.entries().0).unwrap_or_default() } else { vec![] };
 
     let ed = s.ed.as_ref().unwrap();
     // Ausweise, Pässe, Visa: Nummern wie auf dem Dokument (aus dessen Vorlage), auf dem Handy einspaltig (14.13)
@@ -828,6 +831,11 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
                             None => ef.error = ss(tr(if crate::totp::is_migration(&v) { "totpMigration" } else { "totpInvalid" })),
                         }
                     }
+                }
+                // KeePass-Feldverweis: im Feld steht der Rohtext, darunter, worauf er zeigt (wie am PC)
+                if v.contains('{') && ef.hint.is_empty() {
+                    let b = crate::verweise::aufloesen_mit_bericht(&alle, &ed.work, &v).1;
+                    if b.ist_verweis() { ef.hint = ss(b.text(&|k| tr(k), &|k, a| trf(k, a))); }
                 }
             }
         }
@@ -1452,9 +1460,25 @@ fn ed_generate(i: usize) {
 fn gen_refresh() {
     with_st(|s| {
         let w = s.w();
+        let key = |lvl: usize| ["strength_veryWeak", "strength_weak", "strength_fair", "strength_strong", "strength_veryStrong"][lvl.min(4)];
+        if w.get_gen_words() {
+            // Passphrase aus der eingebauten Wortliste zur Sprache; Stärke aus der Entropie des Verfahrens.
+            let code = crate::i18n::code(crate::sprache::aktuell());
+            let liste = crate::passphrase::wortliste(&code);
+            let o = crate::passphrase::Optionen { woerter: w.get_gen_word_count().round().max(1.0) as usize, trenner: w.get_gen_separator().to_string(),
+                                                  gross: w.get_gen_capitalize(), ziffer: w.get_gen_digit() };
+            let pw = crate::passphrase::erzeugen(liste, &o);
+            let bits = crate::passphrase::entropie_bits(liste.len(), o.woerter, o.ziffer);
+            let lvl = crate::passphrase::stufe(bits);
+            w.set_gen_strength(ss(format!("{} ({} bit) · {}", trf("strength", &[("level", &tr(key(lvl)))]), bits.round(),
+                trf("generatorListInfo", &[("count", &liste.len().to_string()), ("bits", &crate::passphrase::bits_text(liste.len(), &code))]))));
+            w.set_gen_level(lvl as i32);
+            w.set_gen_value(ss(pw));
+            return;
+        }
         let pw = pwgen::generate(w.get_gen_length().round().max(8.0) as usize, w.get_gen_lower(), w.get_gen_upper(), w.get_gen_digits(), w.get_gen_symbols(), w.get_gen_ambiguous()).unwrap_or_default();
         let lvl = pwgen::strength(&pw);
-        let key = ["strength_veryWeak", "strength_weak", "strength_fair", "strength_strong", "strength_veryStrong"][lvl.min(4)];
+        let key = key(lvl);
         w.set_gen_strength(ss(format!("{} ({} bit)", trf("strength", &[("level", &tr(key))]), pwgen::entropy_bits(&pw).round())));
         w.set_gen_level(lvl as i32);
         w.set_gen_value(ss(pw));

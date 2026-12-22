@@ -1902,5 +1902,20 @@
   "gaScanNext": "QR-Code {n} von {total} in den Rahmen halten",
   "andKtOtpCopied": "Zwei-Faktor-Code kopiert – auf der nächsten Seite einfügen",
   "andKtNoOtp": "Kein Eintrag mit Zwei-Faktor-Code im Tresor",
-  "gaMenu": "Aus Google Authenticator"
+  "gaMenu": "Aus Google Authenticator",
+  "refTo": "Verweis (KeePass): angezeigt wird der Wert aus {target}",
+  "refSelf": "Platzhalter (KeePass): angezeigt wird der Wert eines anderen Feldes dieses Eintrags",
+  "refBroken": "Verweis (KeePass) ohne gültiges Ziel: angezeigt wird der gespeicherte Text",
+  "passkey": "Passkey",
+  "passkeyFor": "Passkey für {site}",
+  "passkeyForUser": "Passkey für {site}, Benutzer {user}",
+  "passkeyUnknownSite": "unbekannte Website",
+  "generatorWords": "Wörter statt Zeichen",
+  "generatorWordCount": "Wortanzahl",
+  "generatorSeparator": "Trennzeichen",
+  "generatorCapitalize": "Großbuchstaben am Wortanfang",
+  "generatorAddDigit": "Ziffer anhängen",
+  "generatorListInfo": "Wortliste mit {count} Wörtern, {bits} bit je Wort",
+  "refShort": "Verweis",
+  "refBrokenShort": "Verweis ohne Ziel"
 }

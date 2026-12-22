@@ -315,10 +315,13 @@ impl App {
                 if ok { self.snack(self.tf("browserAssocDone", &[("name", &id)]), None); }
             }
             BrAsk::Update { vi, uuid, login, password, tx } => {
-                let Some(mut e) = self.vaults.get(vi).and_then(|o| o.live.iter().find(|e| e.uuid == uuid).cloned()) else { let _ = tx.send(Err(browser::E_NO_UUID)); return };
-                if !login.is_empty() { e.set("UserName", &login); }
-                e.set("Password", &password);
-                let r = self.vaults[vi].v.upsert(&e);
+                let Some(e) = self.vaults.get(vi).and_then(|o| o.live.iter().find(|e| e.uuid == uuid).cloned()) else { let _ = tx.send(Err(browser::E_NO_UUID)); return };
+                // Steht im Feld nur ein KeePass-Feldverweis, ändert sich wie bei KeePassXC das Original; der Verweis bleibt.
+                let alle = &self.vaults[vi].live;
+                let mut geaendert = vec![e.clone()];
+                if !login.is_empty() && crate::verweise::feld(alle, &e, "UserName") != login { crate::verweise::setzen(alle, &e, "UserName", &login, &mut geaendert); }
+                crate::verweise::setzen(alle, &e, "Password", &password, &mut geaendert);
+                let r = geaendert.iter().try_for_each(|x| self.vaults[vi].v.upsert(x));
                 let ok = r.is_ok();
                 self.after_change(vi, r);
                 let _ = tx.send(if ok { Ok(()) } else { Err(browser::E_CANCELLED) });
@@ -335,11 +338,14 @@ impl App {
         let mut hits: Vec<(u8, Login)> = vec![];
         for vi in vis {
             let folders: std::collections::HashMap<String, String> = self.vaults[vi].v.folders().into_iter().map(|f| (f.uuid, f.name)).collect();
-            for e in self.vaults[vi].live.iter().filter(|e| e.get("Password").is_some()) {
-                let score = browser::url_score(e.get("URL").unwrap_or(""), &host);
+            let alle = &self.vaults[vi].live;
+            for e in alle.iter().filter(|e| e.get("Password").is_some()) {
+                // KeePass-Feldverweise ({REF:…}) und Platzhalter: der Browser bekommt die aufgelösten Werte.
+                let f = |k: &str| crate::verweise::feld(alle, e, k);
+                let score = browser::url_score(&f("URL"), &host);
                 if score == 0 { continue; }
-                hits.push((score, Login { uuid: browser::b64_to_hex(&e.uuid), name: e.title.clone(), login: e.get("UserName").unwrap_or("").to_string(),
-                                          password: e.get("Password").unwrap_or("").to_string(), group: folders.get(&e.folder).cloned().unwrap_or_default(),
+                hits.push((score, Login { uuid: browser::b64_to_hex(&e.uuid), name: f("Title"), login: f("UserName"),
+                                          password: f("Password"), group: folders.get(&e.folder).cloned().unwrap_or_default(),
                                           totp: crate::totp::from_values(&e.values).map(|t| t.code()).unwrap_or_default() }));
             }
         }
@@ -356,7 +362,8 @@ impl App {
         if !l.uuid.is_empty() {
             let Some(uuid) = browser::hex_to_b64(&l.uuid).filter(|u| self.vaults[vi].live.iter().any(|e| e.uuid == *u)) else { let _ = tx.send(Err(browser::E_NO_UUID)); return };
             let e = self.vaults[vi].live.iter().find(|e| e.uuid == uuid).unwrap();
-            let text = self.tf("browserUpdateText", &[("title", &e.title), ("user", if l.login.is_empty() { e.get("UserName").unwrap_or("") } else { &l.login })]);
+            let user = if l.login.is_empty() { crate::verweise::feld(&self.vaults[vi].live, e, "UserName") } else { l.login.clone() };
+            let text = self.tf("browserUpdateText", &[("title", &e.title), ("user", &user)]);
             self.br_raise();
             self.ask(self.t("browserUpdateTitle"), text, self.t("browserUpdateOk"), false, ConfirmAct::Browser(BrAsk::Update { vi, uuid, login: l.login, password: l.password, tx }));
             return;

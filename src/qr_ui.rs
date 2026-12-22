@@ -207,6 +207,7 @@ impl App {
     /// Gästekarte A6 für ein WLAN: QR-Code, Netzname und Kennwort zum Ausdrucken (Browser-Druck).
     pub(crate) fn guest_card(&mut self) {
         let Some((vi, e)) = self.selected_entry() else { return };
+        let e = crate::verweise::aufgeloest(&self.vaults[vi].live, &e).0;
         let t = self.vaults[vi].type_of(&e.type_id);
         if t.id != "wifi" { return; }
         let Some((_, data)) = self.qr_of(&e, &t) else { return };

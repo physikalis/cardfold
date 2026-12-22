@@ -1,0 +1,67 @@
+Wortlisten für Passphrasen im Passwortgenerator (data/wortliste_de.txt, data/wortliste_en.txt)
+=============================================================================================
+
+Beide Listen sind fest ins Programm eingebaut (include_str!); der Generator braucht keine
+Internetverbindung. Bereinigt wurde einmalig am 16.12.2026: nur Kleinbuchstaben a–z und ä/ö/ü/ß,
+3 bis 9 Zeichen, keine Dubletten, anstößige und negativ besetzte Wörter, Krankheiten, Gewalt,
+Eigennamen, Marken und Tippfehler der Quellen entfernt.
+
+
+1. Deutsche Liste (data/wortliste_de.txt, 7977 Wörter)
+-------------------------------------------------------
+
+a) „Mnemonische deutsche Wortlisten“ von dys2p (Hauptteil, 6909 Wörter)
+   Bezug:   https://github.com/dys2p/wordlists-de (Zweig main), Dateien de-7776-v1.txt,
+            de-2048-v1.txt, de-1626-v1.txt, de-1296-v1.txt und die Spalte „2. Wahl“ aus
+            history/de_2048.md, geladen am 16.12.2026.
+   Lizenz:  Das Werk steht wahlweise unter Unlicense, CC0 1.0 oder BSD-3-Clause.
+            Cardfold nutzt es unter CC0 1.0 Universal (Verzicht auf alle Rechte,
+            https://creativecommons.org/publicdomain/zero/1.0/). Urheber: dys2p (2022).
+
+b) Deutsche Wortliste des Monero-Projekts (681 weitere Wörter, kleingeschrieben)
+   Bezug:   https://github.com/monero-project/monero/blob/master/src/mnemonics/german.h,
+            geladen am 16.12.2026. „Word list created by Monero contributor Shrikez“.
+   Lizenz:  BSD-3-Clause, Vermerk wörtlich:
+
+              Copyright (c) 2014-2024, The Monero Project
+              All rights reserved.
+
+              Redistribution and use in source and binary forms, with or without modification, are
+              permitted provided that the following conditions are met:
+
+              1. Redistributions of source code must retain the above copyright notice, this list of
+                 conditions and the following disclaimer.
+
+              2. Redistributions in binary form must reproduce the above copyright notice, this list
+                 of conditions and the following disclaimer in the documentation and/or other
+                 materials provided with the distribution.
+
+              3. Neither the name of the copyright holder nor the names of its contributors may be
+                 used to endorse or promote products derived from this software without specific
+                 prior written permission.
+
+              THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY
+              EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+              MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL
+              THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+              SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+              PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+              INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+              STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF
+              THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+c) Eigene Ergänzung für Cardfold (387 gebräuchliche Wörter mit ä, ö, ü oder ß)
+   Lizenz:  CC0 1.0 Universal.
+
+
+2. Englische Liste (data/wortliste_en.txt, 7772 Wörter; für die Oberfläche Englisch und Spanisch)
+--------------------------------------------------------------------------------------------------
+
+   „EFF's Long Wordlist“ der Electronic Frontier Foundation (Joseph Bonneau u. a., 2016),
+   ohne die vier Wörter mit Bindestrich.
+   Bezug:   https://www.eff.org/files/2016/07/18/eff_large_wordlist.txt, geladen am 16.12.2026.
+            Beschreibung: https://www.eff.org/deeplinks/2016/07/new-wordlists-random-passphrases
+   Lizenz:  Creative Commons Attribution 3.0 United States (CC BY 3.0 US),
+            https://creativecommons.org/licenses/by/3.0/us/
+            Namensnennung: Electronic Frontier Foundation. Geändert: Würfelnummern und
+            Wörter mit Bindestrich entfernt.

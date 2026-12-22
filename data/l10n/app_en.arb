@@ -1713,5 +1713,20 @@
   "gaScanNext": "Hold QR code {n} of {total} in the frame",
   "andKtOtpCopied": "Two-factor code copied – paste it on the next page",
   "andKtNoOtp": "No entry with a two-factor code in the vault",
-  "gaMenu": "From Google Authenticator"
+  "gaMenu": "From Google Authenticator",
+  "refTo": "Reference (KeePass): showing the value from {target}",
+  "refSelf": "Placeholder (KeePass): showing the value of another field of this entry",
+  "refBroken": "Reference (KeePass) without a valid target: showing the stored text",
+  "passkey": "Passkey",
+  "passkeyFor": "Passkey for {site}",
+  "passkeyForUser": "Passkey for {site}, user {user}",
+  "passkeyUnknownSite": "unknown website",
+  "generatorWords": "Words instead of characters",
+  "generatorWordCount": "Number of words",
+  "generatorSeparator": "Separator",
+  "generatorCapitalize": "Capitalize each word",
+  "generatorAddDigit": "Append a digit",
+  "generatorListInfo": "Word list with {count} words, {bits} bits per word",
+  "refShort": "reference",
+  "refBrokenShort": "broken reference"
 }

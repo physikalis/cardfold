@@ -137,6 +137,8 @@ pub fn parse(seq: &str, field: impl Fn(&str) -> String) -> Vec<Act> {
                 // Zwei-Faktor-Code: {TOTP} (KeePassXC) bzw. {TIMEOTP} (KeePass 2)
                 "TOTP" | "TIMEOTP" => push_text(&mut out, &field(crate::totp::CODE_FIELD)),
                 _ if up.starts_with("S:") => push_text(&mut out, &field(&tok[2..])),
+                // Feldverweis direkt in der Sequenz: als ganzer Platzhalter an den Aufrufer
+                _ if up.starts_with("REF:") => push_text(&mut out, &field(&format!("{{{tok}}}"))),
                 _ => {} // Unbekanntes überspringen statt Unsinn zu tippen
             }
         } else if let Some(r) = rest.strip_prefix('~') {

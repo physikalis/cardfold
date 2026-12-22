@@ -29,7 +29,7 @@ impl App {
         let mut names: Vec<String> = list.iter().map(|(vi, u, _)| {
             let e = self.vaults[*vi].entry(u).unwrap();
             let t = if e.title.is_empty() { self.t("untitled") } else { e.title.clone() };
-            match e.get("UserName") { Some(n) => format!("{t} · {n}"), None => t }
+            match e.get("UserName") { Some(_) => format!("{t} · {}", crate::verweise::feld(&self.vaults[*vi].live, e, "UserName")), None => t }
         }).collect();
         let mut order: Vec<usize> = (0..list.len()).collect();
         order.sort_by_key(|i| names[*i].to_lowercase());
@@ -78,10 +78,11 @@ impl App {
 
     fn autotype_acts(&self, vi: usize, uuid: &str, seq: Option<String>) -> Vec<at::Act> {
         let Some(e) = self.vaults[vi].entry(uuid).cloned() else { return vec![] };
+        let alle = &self.vaults[vi].live;
         let seq = seq.unwrap_or_else(|| if e.get("UserName").is_some() { "{USERNAME}{TAB}{PASSWORD}{ENTER}".into() } else { "{PASSWORD}{ENTER}".into() });
-        at::parse(&seq, |k| if k == "Title" { e.title.clone() }
-            else if k == crate::totp::CODE_FIELD { crate::totp::from_values(&e.values).map(|t| t.code()).unwrap_or_default() }
-            else { e.get(k).unwrap_or("").to_string() })
+        // Getippt werden die aufgelösten Werte (KeePass-Feldverweise wie {REF:P@I:…}, Platzhalter im Feld); {TOTP} = aktueller Code.
+        at::parse(&seq, |k| if k == crate::totp::CODE_FIELD { crate::totp::from_values(&e.values).map(|t| t.code()).unwrap_or_default() }
+            else if k.starts_with('{') { crate::verweise::aufloesen(alle, &e, k) } else { crate::verweise::feld(alle, &e, k) })
     }
 
     fn autotype_run(&mut self, vi: usize, uuid: &str, hwnd: isize, seq: Option<String>) {

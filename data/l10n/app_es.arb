@@ -1713,5 +1713,20 @@
   "gaScanNext": "Coloca el código QR {n} de {total} en el marco",
   "andKtOtpCopied": "Código de dos factores copiado: pégalo en la página siguiente",
   "andKtNoOtp": "No hay ninguna entrada con código de dos factores en la bóveda",
-  "gaMenu": "De Google Authenticator"
+  "gaMenu": "De Google Authenticator",
+  "refTo": "Referencia (KeePass): se muestra el valor de {target}",
+  "refSelf": "Marcador (KeePass): se muestra el valor de otro campo de esta entrada",
+  "refBroken": "Referencia (KeePass) sin destino válido: se muestra el texto guardado",
+  "passkey": "Llave de acceso",
+  "passkeyFor": "Llave de acceso para {site}",
+  "passkeyForUser": "Llave de acceso para {site}, usuario {user}",
+  "passkeyUnknownSite": "sitio web desconocido",
+  "generatorWords": "Palabras en lugar de caracteres",
+  "generatorWordCount": "Número de palabras",
+  "generatorSeparator": "Separador",
+  "generatorCapitalize": "Mayúscula al inicio de cada palabra",
+  "generatorAddDigit": "Añadir un dígito",
+  "generatorListInfo": "Lista de {count} palabras, {bits} bits por palabra",
+  "refShort": "referencia",
+  "refBrokenShort": "referencia sin destino"
 }

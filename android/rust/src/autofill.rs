@@ -57,8 +57,8 @@ pub extern "system" fn Java_de_physikalis_cardfold_rs_Native_saveCheck<'l>(mut e
     out(&env, r)
 }
 
-fn same_target(e: &vault::Entry, url: &str) -> bool {
-    let have = e.get("URL").unwrap_or("");
+fn same_target(live: &[vault::Entry], e: &vault::Entry, url: &str) -> bool {
+    let have = &verweise::feld(live, e, "URL");
     if url.starts_with("androidapp://") { return have == url; }
     let h = import::host_of(url);
     !h.is_empty() && import::host_of(have) == h
@@ -67,10 +67,11 @@ fn same_target(e: &vault::Entry, url: &str) -> bool {
 fn save_check(dir: &str, pw: &str, url: &str, user: &str) -> String {
     let mut v = match open(dir, pw) { Ok(v) => v, Err(e) => return err(e) };
     let (live, _) = v.entries();
-    let hit = live.iter().filter(|e| e.get("Password").is_some() && same_target(e, url))
-        .find(|e| user.is_empty() || e.get("UserName").unwrap_or("").eq_ignore_ascii_case(user));
+    // KeePass-Feldverweise aufgelöst vergleichen
+    let hit = live.iter().filter(|e| e.get("Password").is_some() && same_target(&live, e, url))
+        .find(|e| user.is_empty() || verweise::feld(&live, e, "UserName").eq_ignore_ascii_case(user));
     match hit {
-        Some(e) => serde_json::json!({"status": "exists", "uuid": e.uuid, "title": e.title, "user": e.get("UserName").unwrap_or(""), "same": false}).to_string(),
+        Some(e) => serde_json::json!({"status": "exists", "uuid": e.uuid, "title": verweise::feld(&live, e, "Title"), "user": verweise::feld(&live, e, "UserName"), "same": false}).to_string(),
         None => serde_json::json!({"status": "new"}).to_string(),
     }
 }
@@ -93,20 +94,24 @@ fn save_commit(dir: &str, pw: &str, json: &str) -> String {
     let (action, uuid, title, user, pass, url) = (g("action"), g("uuid"), g("title"), g("user"), g("pass"), g("url"));
     if pass.is_empty() { return err(sprache::kt("andKtNoPassword")); }
     let mut v = match open(dir, pw) { Ok(v) => v, Err(e) => return err(e) };
+    let (live, _) = if action == "update" { v.entries() } else { (vec![], vec![]) };
     let mut e = if action == "update" {
-        let (live, _) = v.entries();
-        match live.into_iter().find(|e| e.uuid == uuid) { Some(e) => e, None => return err(sprache::kt("andAfEntryGone")) }
+        match live.iter().find(|e| e.uuid == uuid) { Some(e) => e.clone(), None => return err(sprache::kt("andAfEntryGone")) }
     } else {
         let mut e = v.new_entry("login");
         e.title = if title.trim().is_empty() { import::host_of(&url) } else { title.trim().to_string() };
         e.set("URL", &url);
         e
     };
-    if !user.is_empty() { e.set("UserName", &user); }
-    e.set("Password", &pass);
-    if action == "update" && !title.trim().is_empty() { e.title = title.trim().to_string(); }
-    e.modified = chrono::Utc::now().naive_utc();
-    if let Err(x) = v.upsert(&e) { return err(x); }
+    if action == "update" && !title.trim().is_empty() && verweise::feld(&live, &e, "Title") != title.trim() { e.title = title.trim().to_string(); }
+    // Steht im Feld nur ein KeePass-Feldverweis, bekommt wie bei KeePassXC das Original den neuen Wert.
+    let mut geaendert = vec![e.clone()];
+    if !user.is_empty() && verweise::feld(&live, &e, "UserName") != user { verweise::setzen(&live, &e, "UserName", &user, &mut geaendert); }
+    verweise::setzen(&live, &e, "Password", &pass, &mut geaendert);
+    let jetzt = chrono::Utc::now().naive_utc();
+    for x in &mut geaendert { x.modified = jetzt; }
+    if let Some(x) = geaendert.iter().find_map(|x| v.upsert(x).err()) { return err(x); }
+    let e = &geaendert[0];
     // Läuft die App selbst (gleicher Prozess), den geöffneten Tresor neu laden, damit ihr nächstes Speichern nichts überschreibt.
     let path = v.path.clone();
     let _ = slint::invoke_from_event_loop(move || reload_from_disk(path));

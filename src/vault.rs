@@ -35,6 +35,9 @@ pub struct Entry {
     pub moved: Option<NaiveDateTime>,
     /// Ordner (KDBX-Gruppe, Base64-UUID); leer = oberste Ebene.
     pub folder: String,
+    /// Felder, die in der KDBX geschützt gespeichert sind (z. B. fremde geheime Zusatzfelder aus KeePass):
+    /// Cardfold zeigt sie verdeckt, auch wenn sie zu keinem Kartentyp gehören.
+    pub protected: HashSet<String>,
 }
 
 /// Ordner = KDBX-Gruppe. KeePassXC zeigt dieselben Ordner (mit Banklogo bzw. eigenem Bild als Gruppensymbol).
@@ -294,9 +297,11 @@ impl Vault {
     fn to_entry(&mut self, id: EntryId, in_trash: bool) -> Entry {
         let e = self.db.entry(id).unwrap();
         let mut values = HashMap::new();
+        let mut protected = HashSet::new();
         let (mut title, mut type_id, mut design_json) = (String::new(), None, None);
         for (k, v) in &e.fields {
             let s: &str = v.get();
+            if v.is_protected() { protected.insert(k.clone()); }
             match k.as_str() {
                 "Title" => title = s.to_string(),
                 F_TYPE => type_id = Some(s.to_string()),
@@ -337,6 +342,7 @@ impl Vault {
             created,
             modified: e.times.last_modification.unwrap_or(created),
             moved: e.times.location_changed,
+            protected,
         }
     }
 
@@ -364,7 +370,7 @@ impl Vault {
             if let Some(d) = f.default_value.as_ref().filter(|d| !d.is_empty()) { values.insert(f.key.clone(), d.clone()); }
         }
         let e = Entry { uuid: uuid_b64(id), type_id: t.id, title: String::new(), values, design: None, attachments: vec![], tags: vec![],
-                        favorite: false, in_trash: false, created: now, modified: now, moved: None, folder: String::new() };
+                        favorite: false, in_trash: false, created: now, modified: now, moved: None, folder: String::new(), protected: HashSet::new() };
         self.pending.insert(e.uuid.clone(), id);
         e
     }
@@ -389,12 +395,16 @@ impl Vault {
         for k in existing {
             if k == "Title" || k == F_TYPE || k == F_DESIGN { continue; }
             if c.values.get(&k).is_some_and(|v| !v.is_empty()) { continue; }
+            // Schon leer gespeichert (z. B. leeres Zusatzfeld aus KeePass): so lassen, es geht nichts verloren.
+            if e.fields.get(&k).is_some_and(|v| { let s: &str = v.get(); s.is_empty() }) { continue; }
             if STANDARD_KEYS.contains(&k.as_str()) { let p = was_protected(&e, &k); put(&mut e, &k, "", p); } else { e.fields.remove(&k); }
         }
         for (k, v) in &c.values {
             if k == "Title" || k == F_TYPE || k == F_DESIGN || v.is_empty() { continue; }
-            let protect = t.field(k).is_some_and(|f| f.protected) || extra_protected.contains(k) || was_protected(&e, k) || k == "Password"
+            let protect = t.field(k).is_some_and(|f| f.protected) || extra_protected.contains(k) || was_protected(&e, k) || k == "Password" || c.protected.contains(k)
                 || crate::types::otp_protected(k);
+            // Unverändert (z. B. Passkey-Schlüssel, fremde Felder): nicht neu schreiben, Schutz und Inhalt bleiben, wie sie sind.
+            if e.fields.get(k).is_some_and(|x| { let s: &str = x.get(); s == v && x.is_protected() == protect }) { continue; }
             put(&mut e, k, v, protect);
         }
         let tags: Vec<String> = c.tags.iter().map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).collect();
@@ -1480,6 +1490,141 @@ mod debit_tests {
         assert_eq!(feld("KeePass geändert", "TimeOtp-Secret-Base32"), Some(("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ".into(), true)));
         assert_eq!(feld("KeePass geändert", "TimeOtp-Length"), Some(("8".into(), false)));
         assert_eq!(feld("Neu", "otp").map(|x| x.1), Some(true), "neues Geheimnis nicht geschützt");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+/// Tresor eines KeePass-/KeePassXC-Umsteigers: alles, was Cardfold nicht selbst nutzt, bleibt beim Ändern und Speichern erhalten.
+#[cfg(test)]
+mod keepass_erhalt_tests {
+    use super::*;
+    use keepass::db::{AutoType, AutoTypeAssociation, Color, DataTransferObfuscation};
+
+    const PEM: &str = "-----BEGIN PRIVATE KEY-----\nMIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgMusterMuster\n-----END PRIVATE KEY-----";
+    const PNG: [u8; 8] = [0x89, b'P', b'N', b'G', 13, 10, 26, 10];
+
+    fn s(e: &keepass::db::Entry, k: &str) -> Option<(String, bool)> { e.fields.get(k).map(|v| { let x: &str = v.get(); (x.to_string(), v.is_protected()) }) }
+
+    /// Von Hand gebaute KDBX wie aus KeePassXC: Farben, abweichende URL, Auto-Type, eigenes Symbol, Tags, CustomData,
+    /// fremde geschützte und ungeschützte Felder (auch leer), Anhang, Passkey, Feldverweis.
+    fn umsteiger(path: &Path) {
+        let mut db = Database::with_config(DatabaseConfig::default());
+        db.meta.database_name = Some("Umstieg".into());
+        let mut root = db.root_mut();
+        let mut e = root.add_entry();
+        e.fields.insert("Title".into(), Value::unprotected("Sparkasse".to_string()));
+        e.fields.insert("UserName".into(), Value::unprotected("erika.musterfrau".to_string()));
+        e.fields.insert("Password".into(), Value::protected("Geheim-123".to_string()));
+        e.fields.insert("URL".into(), Value::unprotected("https://bank.example".to_string()));
+        e.fields.insert("Notes".into(), Value::unprotected("Notiz".to_string()));
+        e.fields.insert("Kundennummer".into(), Value::unprotected("K-4711".to_string()));
+        e.fields.insert("Online-PIN".into(), Value::protected("2468".to_string()));
+        e.fields.insert("Leer".into(), Value::unprotected(String::new()));
+        e.foreground_color = Some(Color { r: 0xCC, g: 0, b: 0 });
+        e.background_color = Some(Color { r: 0xFF, g: 0xFF, b: 0xCC });
+        e.override_url = Some("cmd://firefox {URL}".into());
+        e.quality_check = false;
+        e.autotype = Some(AutoType { enabled: true, default_sequence: Some("{USERNAME}{TAB}{TAB}{PASSWORD}{ENTER}".into()),
+            data_transfer_obfuscation: DataTransferObfuscation::None,
+            associations: vec![AutoTypeAssociation { window: "Sparkasse*".into(), sequence: "{PASSWORD}{ENTER}".into() }] });
+        e.tags = vec!["Bank".into(), "Privat".into()];
+        e.custom_data.insert("KPXC_DECRYPTION_KEY".into(), CustomDataItem { value: Some(CustomDataValue::String("x".into())), last_modification_time: None });
+        e.set_icon_custom_new(PNG.to_vec());
+        e.add_attachment("vertrag.txt", Value::unprotected(b"Vertragstext".to_vec()));
+        let a_id = e.id();
+        drop(e);
+        let mut p = root.add_entry();
+        p.fields.insert("Title".into(), Value::unprotected("Beispiel-Shop".to_string()));
+        p.fields.insert("UserName".into(), Value::unprotected("erika".to_string()));
+        p.fields.insert("KPEX_PASSKEY_USERNAME".into(), Value::unprotected("erika".to_string()));
+        p.fields.insert("KPEX_PASSKEY_RELYING_PARTY".into(), Value::unprotected("shop.example".to_string()));
+        p.fields.insert("KPEX_PASSKEY_CREDENTIAL_ID".into(), Value::unprotected("Y3JlZA".to_string()));
+        p.fields.insert("KPEX_PASSKEY_USER_HANDLE".into(), Value::protected("aGFuZGxl".to_string()));
+        p.fields.insert("KPEX_PASSKEY_PRIVATE_KEY_PEM".into(), Value::protected(PEM.to_string()));
+        p.tags = vec!["Passkey".into()];
+        drop(p);
+        let mut r = root.add_entry();
+        let hex = a_id.uuid().simple().to_string().to_uppercase();
+        r.fields.insert("Title".into(), Value::unprotected("Sparkasse Zweitzugang".to_string()));
+        r.fields.insert("UserName".into(), Value::unprotected(format!("{{REF:U@I:{hex}}}")));
+        r.fields.insert("Password".into(), Value::protected("{REF:P@T:Sparkasse}".to_string()));
+        drop(r);
+        drop(root);
+        let mut bytes = vec![];
+        db.save(&mut bytes, DatabaseKey::new().with_password("pw")).unwrap();
+        std::fs::write(path, bytes).unwrap();
+    }
+
+    #[test]
+    fn umsteiger_tresor_bleibt_vollstaendig() {
+        let dir = std::env::temp_dir().join(format!("cf-umstieg-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("umstieg.kdbx");
+        umsteiger(&path);
+
+        let mut v = Vault::open(&path, "pw").unwrap();
+        let (live, _) = v.entries();
+        let a = live.iter().find(|e| e.title == "Sparkasse").unwrap().clone();
+        // fremde Felder sind da, geschützte als geschützt erkannt
+        assert_eq!(a.get("Kundennummer"), Some("K-4711"));
+        assert!(a.protected.contains("Online-PIN") && !a.protected.contains("Kundennummer"));
+        assert!(orphan_field_of("Online-PIN", a.protected.contains("Online-PIN")).protected);
+        assert_eq!(a.tags, vec!["Bank".to_string(), "Privat".to_string()]);
+        // Passkey erkannt, Verweis aufgelöst
+        let p = live.iter().find(|e| e.title == "Beispiel-Shop").unwrap().clone();
+        assert_eq!(crate::verweise::passkey(&p), Some(("shop.example".into(), "erika".into())));
+        let r = live.iter().find(|e| e.title == "Sparkasse Zweitzugang").unwrap().clone();
+        assert_eq!(crate::verweise::feld(&live, &r, "UserName"), "erika.musterfrau");
+        assert_eq!(crate::verweise::feld(&live, &r, "Password"), "Geheim-123");
+
+        // ändern und speichern (wie der Editor: ganzer Eintrag zurück)
+        let mut a2 = a.clone();
+        a2.set("UserName", "erika.neu");
+        a2.set("Notes", "geänderte Notiz");
+        v.upsert(&a2).unwrap();
+        let mut p2 = p.clone();
+        p2.title = "Beispiel-Shop (Passkey)".into();
+        v.upsert(&p2).unwrap();
+        let mut r2 = r.clone();
+        r2.set("Notes", "Zweitzugang");
+        v.upsert(&r2).unwrap();
+        drop(v);
+
+        // wieder laden, direkt mit der KeePass-Bibliothek: alles da
+        let db = Database::open(&mut std::fs::File::open(&path).unwrap(), DatabaseKey::new().with_password("pw")).unwrap();
+        let find = |t: &str| db.iter_all_entries().find(|e| s(e, "Title").is_some_and(|x| x.0 == t)).unwrap();
+        let e = find("Sparkasse");
+        assert_eq!(s(&e, "UserName"), Some(("erika.neu".into(), false)));
+        assert_eq!(s(&e, "Password"), Some(("Geheim-123".into(), true)));
+        assert_eq!(s(&e, "Notes").unwrap().0, "geänderte Notiz");
+        assert_eq!(s(&e, "Kundennummer"), Some(("K-4711".into(), false)));
+        assert_eq!(s(&e, "Online-PIN"), Some(("2468".into(), true)));
+        assert_eq!(s(&e, "Leer"), Some((String::new(), false)), "leeres Zusatzfeld bleibt");
+        assert_eq!(e.foreground_color, Some(Color { r: 0xCC, g: 0, b: 0 }));
+        assert_eq!(e.background_color, Some(Color { r: 0xFF, g: 0xFF, b: 0xCC }));
+        assert_eq!(e.override_url.as_deref(), Some("cmd://firefox {URL}"));
+        assert!(!e.quality_check);
+        let at = e.autotype.as_ref().unwrap();
+        assert_eq!(at.default_sequence.as_deref(), Some("{USERNAME}{TAB}{TAB}{PASSWORD}{ENTER}"));
+        assert_eq!(at.associations.len(), 1);
+        assert_eq!(at.associations[0].window, "Sparkasse*");
+        assert_eq!(e.tags, vec!["Bank".to_string(), "Privat".to_string()]);
+        assert!(e.custom_data.contains_key("KPXC_DECRYPTION_KEY"));
+        assert_eq!(e.custom_icon().map(|c| c.data.clone()), Some(PNG.to_vec()));
+        assert_eq!(e.attachments_named().map(|(n, _)| n.to_string()).collect::<Vec<_>>(), vec!["vertrag.txt".to_string()]);
+        assert!(!e.fields.contains_key(F_DESIGN));
+
+        let p = find("Beispiel-Shop (Passkey)");
+        assert_eq!(s(&p, "KPEX_PASSKEY_PRIVATE_KEY_PEM"), Some((PEM.into(), true)), "privater Schlüssel unverändert und geschützt");
+        assert_eq!(s(&p, "KPEX_PASSKEY_USER_HANDLE"), Some(("aGFuZGxl".into(), true)));
+        assert_eq!(s(&p, "KPEX_PASSKEY_RELYING_PARTY").unwrap().0, "shop.example");
+        assert_eq!(s(&p, "KPEX_PASSKEY_CREDENTIAL_ID").unwrap().0, "Y3JlZA");
+        assert_eq!(p.tags, vec!["Passkey".to_string()]);
+
+        let r = find("Sparkasse Zweitzugang");
+        assert!(s(&r, "UserName").unwrap().0.starts_with("{REF:U@I:"), "Rohtext des Verweises bleibt gespeichert");
+        assert_eq!(s(&r, "Password"), Some(("{REF:P@T:Sparkasse}".into(), true)));
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

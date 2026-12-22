@@ -749,6 +749,90 @@ fn angleich_szenen(b: &Buehne, u: &HashMap<&'static str, String>) {
     w.invoke_open_sync();
     assert_eq!(w.get_screen(), "sync");
     b.bild("53_synchronisation");
+    assert!(w.invoke_back());
+    keepass_szenen(b);
+}
+
+/// KeePass-Umsteiger: Feldverweise und Platzhalter aufgelöst (Anzeige, Kopieren, Autofill), Passkey als Zeile,
+/// Rohtext im Editor und in der Datei; Generator mit Wörtern.
+fn keepass_szenen(b: &Buehne) {
+    let w = fenster();
+    let (haupt, zweit, shop) = st(|s| {
+        let v = s.vault.as_mut().unwrap();
+        let haupt = eintrag(v, "login", "Sparkasse Online", "", &[("UserName", "erika.musterfrau"), ("Password", "Muster-Kennwort-1"), ("URL", "https://bank.example")]);
+        let hex = verweise::uuid_hex(&v.entries().0.into_iter().find(|e| e.uuid == haupt).unwrap());
+        let zweit = eintrag(v, "login", "Sparkasse Zweitzugang", "", &[("UserName", &format!("{{REF:U@I:{hex}}}")), ("Password", "{REF:P@T:Sparkasse Online}"),
+            ("URL", "{REF:A@T:Sparkasse Online}"), ("Notes", "Angemeldet als {USERNAME}")]);
+        let shop = eintrag(v, "login", "Beispiel-Shop", "", &[("UserName", "erika"), ("KPEX_PASSKEY_RELYING_PARTY", "shop.example"), ("KPEX_PASSKEY_USERNAME", "erika"),
+            ("KPEX_PASSKEY_PRIVATE_KEY_PEM", "-----BEGIN PRIVATE KEY-----MUSTERSCHLUESSEL-----END PRIVATE KEY-----")]);
+        v.save().unwrap();
+        (haupt, zweit, shop)
+    });
+    let _ = haupt;
+    reload_list();
+    b.warten();
+    // Liste: Untertitel aus dem Verweis
+    let i = zeile_von("Sparkasse Zweitzugang");
+    assert_eq!(w.get_items().row_data(i).unwrap().sub, "erika.musterfrau", "Untertitel nicht aufgelöst");
+    open_uuid(&zweit);
+    let zeilen = st(|s| s.detail.as_ref().unwrap().rows.clone());
+    let z = |k: &str| zeilen.iter().find(|r| r.key == k).unwrap_or_else(|| panic!("Zeile {k} fehlt"));
+    assert_eq!(z("UserName").value, "erika.musterfrau");
+    assert_eq!(z("Password").copy, "Muster-Kennwort-1", "Kopieren liefert nicht den aufgelösten Wert");
+    assert_eq!(z("URL").value, "https://bank.example");
+    assert!(z("UserName").label.ends_with(&tr("refShort")), "Marke „Verweis“ fehlt: {}", z("UserName").label);
+    assert_eq!(w.get_d_notes(), "Angemeldet als erika.musterfrau");
+    assert!(w.get_d_notes_ref(), "Marke an der Notiz fehlt");
+    b.bild("54_verweis_details");
+    w.invoke_d_edit();
+    b.warten();
+    assert_eq!(ed_wert("Password"), "{REF:P@T:Sparkasse Online}", "Editor zeigt nicht den Rohtext");
+    assert!(!w.get_ed_fields().row_data(ed_zeile("UserName") as usize).unwrap().hint.is_empty(), "Hinweis zum Verweis fehlt im Editor");
+    b.bild_lang("55_verweis_bearbeiten", 1800.0);
+    verwerfen(b);
+    // Gespeichert bleibt der Rohtext
+    let roh = st(|s| s.vault.as_mut().unwrap().entries().0.into_iter().find(|e| e.uuid == zweit).unwrap());
+    assert_eq!(roh.get("Password"), Some("{REF:P@T:Sparkasse Online}"));
+    w.invoke_d_close();
+    // Autofill: aufgelöste Werte
+    let dir = st(|s| s.vault.as_ref().unwrap().path.parent().unwrap().to_path_buf());
+    let j = find_logins(&dir, PW, "", "bank.example");
+    assert!(j.contains("Muster-Kennwort-1") && !j.contains("{REF:"), "Autofill bekommt Rohtext: {j}");
+
+    // Passkey: lesbare Zeile, keine Rohfelder, kein Schlüssel
+    open_uuid(&shop);
+    let zeilen = st(|s| s.detail.as_ref().unwrap().rows.clone());
+    assert!(zeilen.iter().any(|r| r.key == "Passkey" && r.value.contains("shop.example") && r.value.contains("erika")), "Passkey-Zeile fehlt");
+    assert!(!zeilen.iter().any(|r| r.key.starts_with("KPEX_") || r.copy.contains("PRIVATE")), "Passkey-Rohfelder sichtbar");
+    b.bild("56_passkey_details");
+    w.invoke_d_edit();
+    b.warten();
+    assert!(!w.get_ed_fields().iter().any(|f| f.key.starts_with("KPEX_")), "Passkey-Felder im Editor");
+    // Generator: Wörter statt Zeichen
+    w.invoke_ed_field_generate(ed_zeile("Password"));
+    w.set_gen_words(true);
+    w.invoke_gen_refresh();
+    b.warten();
+    let pw = w.get_gen_value().to_string();
+    assert_eq!(pw.split('-').count(), 5, "{pw}");
+    assert!(w.get_gen_strength().contains("bit"), "{}", w.get_gen_strength());
+    b.bild("57_generator_woerter");
+    w.set_gen_capitalize(true);
+    w.set_gen_digit(true);
+    w.set_gen_word_count(6.0);
+    w.invoke_gen_refresh();
+    let pw = w.get_gen_value().to_string();
+    assert_eq!(pw.split('-').count(), 6, "{pw}");
+    assert!(pw.chars().next().unwrap().is_uppercase() && pw.chars().last().unwrap().is_ascii_digit(), "{pw}");
+    b.bild("58_generator_woerter_optionen");
+    w.invoke_gen_apply();
+    assert_eq!(ed_wert("Password"), pw);
+    w.invoke_ed_save();
+    b.warten();
+    // Passkey-Schlüssel nach dem Speichern unverändert
+    let e = st(|s| s.vault.as_mut().unwrap().entries().0.into_iter().find(|e| e.uuid == shop).unwrap());
+    assert_eq!(e.get("KPEX_PASSKEY_PRIVATE_KEY_PEM"), Some("-----BEGIN PRIVATE KEY-----MUSTERSCHLUESSEL-----END PRIVATE KEY-----"));
+    w.invoke_d_close();
 }
 
 /// Erster Eintrag einer Auswahl („keine Angabe“) wie im Editor.

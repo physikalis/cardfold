@@ -288,6 +288,8 @@ export component AppWindow inherits Window {
     in property <bool> d-banner-red;
     in property <string> d-banner-action;
     in property <string> d-notes;
+    // Notiz enthält einen aufgelösten KeePass-Verweis oder Platzhalter
+    in property <bool> d-notes-ref;
     in property <string> d-modified;
     // Titel des QR-Codes (leer = keiner), „App öffnen“ bei Bezahldiensten
     in property <string> d-qr;
@@ -470,6 +472,12 @@ export component AppWindow inherits Window {
     in-out property <bool> gen-digits: true;
     in-out property <bool> gen-symbols: true;
     in-out property <bool> gen-ambiguous;
+    // Passphrase: Wörter statt Zeichen
+    in-out property <bool> gen-words;
+    in-out property <float> gen-word-count: 5;
+    in-out property <string> gen-separator: "-";
+    in-out property <bool> gen-capitalize;
+    in-out property <bool> gen-digit;
     in property <string> gen-value;
     in property <string> gen-strength;
     in property <int> gen-level;
@@ -1110,7 +1118,7 @@ export component AppWindow inherits Window {
                     }
                     // Notizen eigener Block, darunter das Änderungsdatum
                     VerticalLayout { spacing: 4px;
-                        Text { text: L.t("notesHead"); font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: Th.primary; height: 28px; vertical-alignment: bottom; }
+                        Text { text: L.t("notesHead") + (root.d-notes-ref ? " · " + L.t("refShort") : ""); font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: Th.primary; height: 28px; vertical-alignment: bottom; }
                         Text { text: root.d-notes != "" ? root.d-notes : L.t("noNotes"); wrap: word-wrap; font-size: 14px;
                                color: root.d-notes != "" ? Th.on-surface : Th.on-surface-variant; }
                         Text { text: root.d-modified; font-size: 12px; color: Th.on-surface-variant; }
@@ -1709,16 +1717,29 @@ export component AppWindow inherits Window {
                 HorizontalLayout { spacing: 4px; height: 6px;
                     for k in 5: Rectangle { border-radius: 3px; background: k <= root.gen-level ? (root.gen-level <= 1 ? Th.error : root.gen-level == 2 ? #c99a00 : Th.primary) : Th.outline-variant; }
                 }
-                Text { text: root.gen-strength; font-size: 12px; color: Th.on-surface-variant; }
-                HorizontalLayout { spacing: 8px;
+                Text { text: root.gen-strength; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                CheckBox { text: L.t("generatorWords"); checked <=> root.gen-words; toggled => { root.gen-refresh(); } }
+                if !root.gen-words: HorizontalLayout { spacing: 8px;
                     Text { text: LF.f("generatorLength", "length", round(root.gen-length), L.lang); width: 100px; vertical-alignment: center; color: Th.on-surface; }
                     Slider { minimum: 8; maximum: 64; value: root.gen-length; changed(v) => { root.gen-length = round(v); root.gen-refresh(); } horizontal-stretch: 1; }
                 }
-                CheckBox { text: L.t("generatorLowercase"); checked <=> root.gen-lower; toggled => { root.gen-refresh(); } }
-                CheckBox { text: L.t("generatorUppercase"); checked <=> root.gen-upper; toggled => { root.gen-refresh(); } }
-                CheckBox { text: L.t("generatorDigits"); checked <=> root.gen-digits; toggled => { root.gen-refresh(); } }
-                CheckBox { text: L.t("generatorSymbols"); checked <=> root.gen-symbols; toggled => { root.gen-refresh(); } }
-                CheckBox { text: L.t("generatorAvoidAmbiguous"); checked <=> root.gen-ambiguous; toggled => { root.gen-refresh(); } }
+                if !root.gen-words: CheckBox { text: L.t("generatorLowercase"); checked <=> root.gen-lower; toggled => { root.gen-refresh(); } }
+                if !root.gen-words: CheckBox { text: L.t("generatorUppercase"); checked <=> root.gen-upper; toggled => { root.gen-refresh(); } }
+                if !root.gen-words: CheckBox { text: L.t("generatorDigits"); checked <=> root.gen-digits; toggled => { root.gen-refresh(); } }
+                if !root.gen-words: CheckBox { text: L.t("generatorSymbols"); checked <=> root.gen-symbols; toggled => { root.gen-refresh(); } }
+                if !root.gen-words: CheckBox { text: L.t("generatorAvoidAmbiguous"); checked <=> root.gen-ambiguous; toggled => { root.gen-refresh(); } }
+                if root.gen-words: HorizontalLayout { spacing: 8px;
+                    Text { text: L.t("generatorWordCount"); width: 100px; vertical-alignment: center; color: Th.on-surface; }
+                    Slider { minimum: 3; maximum: 10; value: root.gen-word-count; changed(v) => { if round(v) != root.gen-word-count { root.gen-word-count = round(v); root.gen-refresh(); } } horizontal-stretch: 1; }
+                    Text { text: round(root.gen-word-count); width: 28px; vertical-alignment: center; horizontal-alignment: right; color: Th.on-surface-variant; }
+                }
+                if root.gen-words: HorizontalLayout { spacing: 8px;
+                    Text { text: L.t("generatorSeparator"); width: 110px; vertical-alignment: center; color: Th.on-surface; }
+                    LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; text <=> root.gen-separator; width: 72px; edited => { root.gen-refresh(); } }
+                    Rectangle { horizontal-stretch: 1; }
+                }
+                if root.gen-words: CheckBox { text: L.t("generatorCapitalize"); checked <=> root.gen-capitalize; toggled => { root.gen-refresh(); } }
+                if root.gen-words: CheckBox { text: L.t("generatorAddDigit"); checked <=> root.gen-digit; toggled => { root.gen-refresh(); } }
                 HorizontalLayout { spacing: 8px; alignment: end;
                     Btn { text: L.t("cancel"); kind: "text"; clicked => { root.gen-open = false; } }
                     Btn { text: L.t("apply"); icon: Ic.check; clicked => { root.gen-apply(); } }

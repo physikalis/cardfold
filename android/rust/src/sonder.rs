@@ -35,9 +35,10 @@ pub fn all_fields(e: &Entry, t: &CardType) -> Vec<FieldDef> {
     let mut out = t.fields.clone();
     let mut known: HashSet<String> = t.fields.iter().map(|f| f.key.clone()).collect();
     for f in crate::types::parse_extra_fields(e.values.get(crate::types::EXTRA_FIELDS_KEY).map(String::as_str)) { if known.insert(f.key.clone()) { out.push(f); } }
-    let mut rest: Vec<&String> = e.values.keys().filter(|k| !INTERNAL_KEYS.contains(&k.as_str()) && !known.contains(*k)).collect();
+    // Passkey-Felder (KPEX_PASSKEY_*) nie als Zusatzfeld; geschützt gespeicherte fremde Felder verdeckt.
+    let mut rest: Vec<&String> = e.values.keys().filter(|k| !INTERNAL_KEYS.contains(&k.as_str()) && !known.contains(*k) && !crate::types::hidden_field(k)).collect();
     rest.sort();
-    for k in rest { out.push(crate::types::orphan_field(k)); }
+    for k in rest { out.push(crate::types::orphan_field_of(k, e.protected.contains(k))); }
     out
 }
 

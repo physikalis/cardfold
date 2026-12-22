@@ -533,7 +533,7 @@ impl App {
                 tile.img = self.card_image(vi, &e, false, false, self.tile_w);
             } else {
                 tile.logo = self.logo_image(&e, &t);
-                let hint = ["UserName", "SSID", "Provider", "Product", "Issuer", "URL"].iter().find_map(|k| e.get(k)).map(|v| {
+                let hint = ["UserName", "SSID", "Provider", "Product", "Issuer", "URL"].iter().find_map(|k| e.get(k).map(|_| crate::verweise::feld(&self.vaults[vi].live, &e, k))).map(|v| {
                     // Benutzernamen und Adressen nur angedeutet
                     let n = v.chars().count();
                     if n <= 3 { "•••".to_string() } else { format!("{}{}", v.chars().take(2).collect::<String>(), "•".repeat((n - 2).min(10))) }

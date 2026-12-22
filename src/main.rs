@@ -52,6 +52,8 @@ mod sync_ui;
 mod templates;
 mod types;
 mod vault;
+mod verweise;
+mod passphrase;
 mod wlan;
 mod totp;
 mod totp_uebernahme;
@@ -1178,7 +1180,9 @@ impl App {
 
     fn refresh_detail(&mut self) {
         let w = self.w();
-        let Some((vi, e)) = self.selected_entry() else { self.d_totp = None; w.set_has_detail(false); w.set_detail_page(false); return };
+        let Some((vi, roh)) = self.selected_entry() else { self.d_totp = None; w.set_has_detail(false); w.set_detail_page(false); return };
+        // KeePass-Feldverweise und Platzhalter für Anzeige und Kopieren auflösen; gespeichert bleibt der Rohtext.
+        let (e, verweise) = verweise::aufgeloest(&self.vaults[vi].live, &roh);
         let t = self.vaults[vi].type_of(&e.type_id);
         let fields = all_fields(&e, &t);
         let shows_network = fields.iter().any(|f| f.key == "Network");
@@ -1197,7 +1201,7 @@ impl App {
                 if t.show_as_card && f.copy_below() && !sonderkarte(&t.id) {
                     let label = self.field_label(f);
                     let cv = if f.kind == "pan" || f.kind == "iban" { raw.replace(' ', "") } else { raw.to_string() };
-                    on_card.push(DField { header: ss(""), key: ss(&f.key), label: ss(&label), value: ss(""), secret: false, revealed: false, kind: ss(&f.kind), warn: ss("") });
+                    on_card.push(DField { header: ss(""), key: ss(&f.key), label: ss(&label), value: ss(""), secret: false, revealed: false, kind: ss(&f.kind), warn: ss(""), verweis: ss("") });
                     on_card_copy.push((label, cv));
                     continue;
                 }
@@ -1234,8 +1238,9 @@ impl App {
                 if link.is_some() { dkind = "entry"; }
                 // Textfeld mit Webadresse (z. B. „Banking-App“ mit Play-Store-Link): wie ein Link öffnen
                 if dkind == "text" && !secret && { let r = raw.trim().to_ascii_lowercase(); (r.starts_with("https://") || r.starts_with("http://")) && !r.contains(' ') } { dkind = "url"; }
+                let verweis = verweise.get(&f.key).map(|b| self.verweis_text(b)).unwrap_or_default();
                 rows.push(DField { header: ss(if first { self.group_label(&g).to_uppercase() } else { String::new() }), key: ss(&f.key), label: ss(&label),
-                    value: ss(display), secret, revealed, kind: ss(dkind), warn: ss(warn) });
+                    value: ss(display), secret, revealed, kind: ss(dkind), warn: ss(warn), verweis: ss(verweis) });
                 let cv = if let Some(u) = link { format!("{ENTRY_LINK}{vi}::{u}") } else if f.kind == "pan" || f.kind == "iban" { raw.replace(' ', "") } else { raw.to_string() };
                 copy.push((label, cv));
                 first = false;
@@ -1248,7 +1253,7 @@ impl App {
             for (k, (label, uuid, title)) in links.into_iter().enumerate() {
                 let header = if k == 0 && rows.is_empty() { self.group_label("account_secrets").to_uppercase() } else { String::new() };
                 rows.insert(at + k, DField { header: ss(header), key: ss(format!("giro:{uuid}")), label: ss(&label), value: ss(&title), secret: false, revealed: false,
-                    kind: ss("entry"), warn: ss("") });
+                    kind: ss("entry"), warn: ss(""), verweis: ss("") });
                 copy.insert(at + k, (label, format!("{ENTRY_LINK}{vi}::{uuid}")));
             }
         }
@@ -1260,10 +1265,18 @@ impl App {
             let header = if at.is_none() { self.t("totpHead").to_uppercase() } else { String::new() };
             let at = at.unwrap_or(rows.len());
             rows.insert(at, DField { header: ss(header), key: ss(totp::KEY_OTP), label: ss(&label), value: ss(totp::group(&tp.code())), secret: false, revealed: false,
-                kind: ss("totp"), warn: ss("") });
+                kind: ss("totp"), warn: ss(""), verweis: ss("") });
             copy.insert(at, (label, totp::CODE_FIELD.to_string()));
         }
         self.totp_uhr();
+        // Passkey aus KeePassXC: lesbare Angabe; der private Schlüssel wird nie gezeigt oder kopiert.
+        if let Some((rp, user)) = verweise::passkey(&e) {
+            let label = self.t("passkey");
+            let value = self.passkey_text(&rp, &user);
+            rows.push(DField { header: ss(self.t("passkey").to_uppercase()), key: ss("Passkey"), label: ss(&label),
+                value: ss(&value), secret: false, revealed: false, kind: ss("boolean"), warn: ss(""), verweis: ss("") });
+            copy.push((label, value));
+        }
         // Ausweise und Pässe: MRZ aus den Feldern berechnet, mit Prüfung der Prüfziffern.
         let mrz = self.mrz_of(&e, &t);
         if !mrz.is_empty() {
@@ -1272,13 +1285,13 @@ impl App {
             let label = self.t("mrzLive");
             let value = mrz.join("\n");
             let warn = match checks { Some((ok, n)) if ok == n => String::new(), Some(_) => self.t("mrzChecksBad"), None => String::new() };
-            rows.push(DField { header: ss(self.t("mrzHead")), key: ss("MRZ"), label: ss(&label), value: ss(&value), secret: false, revealed: false, kind: ss("mrz"), warn: ss(warn) });
+            rows.push(DField { header: ss(self.t("mrzHead")), key: ss("MRZ"), label: ss(&label), value: ss(&value), secret: false, revealed: false, kind: ss("mrz"), warn: ss(warn), verweis: ss("") });
             copy.push((label, value));
             if let Some((ok, n)) = checks.filter(|(ok, n)| ok == n) {
                 let _ = ok;
                 let l = self.t("mrzCheckDigits");
                 let v = self.tf("mrzChecksOk", &[("n", &n.to_string())]);
-                rows.push(DField { header: ss(""), key: ss("MRZ Check"), label: ss(&l), value: ss(&v), secret: false, revealed: false, kind: ss("boolean"), warn: ss("") });
+                rows.push(DField { header: ss(""), key: ss("MRZ Check"), label: ss(&l), value: ss(&v), secret: false, revealed: false, kind: ss("boolean"), warn: ss(""), verweis: ss("") });
                 copy.push((l, v));
             }
         }
@@ -1292,7 +1305,7 @@ impl App {
                 for (j, zeile) in zeilen.iter().map(String::as_str).enumerate() {
                     let header = if n == 0 { self.t("ffBenefitsHead").to_uppercase() } else { String::new() };
                     let l = if j == 0 { label.clone() } else { String::new() };
-                    rows.push(DField { header: ss(header), key: ss(format!("ff:{n}")), label: ss(&l), value: ss(zeile), secret: false, revealed: false, kind: ss("text"), warn: ss("") });
+                    rows.push(DField { header: ss(header), key: ss(format!("ff:{n}")), label: ss(&l), value: ss(zeile), secret: false, revealed: false, kind: ss("text"), warn: ss(""), verweis: ss("") });
                     copy.push((label.clone(), zeile.trim_start_matches("• ").to_string()));
                     n += 1;
                 }
@@ -1309,6 +1322,7 @@ impl App {
         w.set_d_title(ss(title));
         w.set_d_subtitle(ss(format!("{} · {}", self.type_name(&t), self.vaults[vi].v.name())));
         w.set_d_notes(ss(&notes));
+        w.set_d_notes_verweis(ss(verweise.get("Notes").map(|b| self.verweis_text(b)).unwrap_or_default()));
         w.set_d_has_mrz(!mrz.is_empty());
         w.set_d_type_name(ss(self.type_name(&t)));
         let folder_path = if e.folder.is_empty() { String::new() } else { self.folder_path_pub(vi, &e.folder).replace(" / ", " › ") };
@@ -1367,6 +1381,15 @@ impl App {
 
     fn d_flip(&mut self) { self.detail_back = !self.detail_back; self.refresh_detail(); }
 
+    /// Hinweis zu einem aufgelösten Feldverweis (Tooltip am Verknüpfungssymbol).
+    fn verweis_text(&self, b: &verweise::Bericht) -> String { b.text(&|k| self.t(k), &|k, a| self.tf(k, a)) }
+
+    /// „Passkey für example.com, Benutzer erika“
+    fn passkey_text(&self, rp: &str, user: &str) -> String {
+        let rp = if rp.is_empty() { self.t("passkeyUnknownSite") } else { rp.to_string() };
+        if user.is_empty() { self.tf("passkeyFor", &[("site", &rp)]) } else { self.tf("passkeyForUser", &[("site", &rp), ("user", user)]) }
+    }
+
     /// Überschrift einer Feldgruppe: eingebaute übersetzt, eigene wie eingegeben.
     fn group_label(&self, g: &str) -> String { self.t_or(&format!("group_{g}"), g) }
 
@@ -1424,6 +1447,7 @@ impl App {
                 if !self.app_url(&e).is_some_and(|u| share::open_external(&u)) { self.snack(self.t("openFailed"), None); }
             }
             "share" => {
+                let e = verweise::aufgeloest(&self.vaults[vi].live, &e).0;
                 let t = self.vaults[vi].type_of(&e.type_id);
                 let lab = |k: &str| t.field(k).map(|f| self.field_label(f)).unwrap_or_else(|| k.to_string());
                 let mut text = format!("{}: {}", lab("SSID"), e.get("SSID").unwrap_or(""));
@@ -1871,11 +1895,12 @@ impl App {
         let type_keys: HashSet<&str> = t.fields.iter().map(|f| f.key.as_str()).collect();
         let mut known: HashSet<String> = type_keys.iter().map(|s| s.to_string()).collect();
         for f in &ed.custom { if !type_keys.contains(f.key.as_str()) { known.insert(f.key.clone()); rows.push(EdRow::Field(f.clone(), true)); } }
-        let mut orphans: Vec<&str> = ed.work.values.keys().map(String::as_str).filter(|k| !INTERNAL_KEYS.contains(k) && !known.contains(*k)).collect();
+        // Passkey-Felder von KeePassXC erscheinen nicht in der Form; sie bleiben im Eintrag und werden unverändert gespeichert.
+        let mut orphans: Vec<&str> = ed.work.values.keys().map(String::as_str).filter(|k| !INTERNAL_KEYS.contains(k) && !known.contains(*k) && !types::hidden_field(k)).collect();
         // „Zwei-Faktor-Code einrichten“: Zeile für das Geheimnis, auch solange sie noch leer ist
         if ed.totp_row && !orphans.contains(&totp::KEY_OTP) && !known.contains(totp::KEY_OTP) { orphans.push(totp::KEY_OTP); }
         orphans.sort();
-        for k in orphans { rows.push(EdRow::Field(types::orphan_field(k), true)); }
+        for k in orphans { rows.push(EdRow::Field(types::orphan_field_of(k, ed.work.protected.contains(k)), true)); }
         rows.push(EdRow::Add);
         w.set_ed_can_totp(!ed.totp_row && totp::from_values(&ed.work.values).is_none() && !ed.work.values.keys().any(|k| totp::is_otp_key(k)));
 
@@ -1955,6 +1980,11 @@ impl App {
                             if !v.trim().is_empty() && v.trim().len() >= 4 && templates::normalize_expiry(&v).is_none() { ef.error = ss(self.t("invalidExpiry")); }
                         }
                         _ => ef.value = ss(&v),
+                    }
+                    // KeePass-Feldverweis: im Feld steht der Rohtext, darunter, worauf er zeigt
+                    if v.contains('{') && ef.hint.is_empty() {
+                        let b = verweise::aufloesen_mit_bericht(&self.vaults[ed.vi].live, &ed.work, &v).1;
+                        if b.ist_verweis() { ef.hint = ss(self.verweis_text(&b)); }
                     }
                     let z = self.ed_zusatz(&f.key);
                     if t.is_payment_card && f.key == "Issuer" { ef.hint = ss(self.ed_erkannt()); }
@@ -2618,10 +2648,25 @@ impl App {
 
     fn gen_refresh(&mut self) {
         let w = self.w();
+        let key = |lvl: usize| ["strength_veryWeak", "strength_weak", "strength_fair", "strength_strong", "strength_veryStrong"][lvl.min(4)];
+        if w.get_gen_words() {
+            // Passphrase: Stärke aus der Entropie des Verfahrens (log2 der Listenlänge je Wort), nicht aus dem Ergebnis geschätzt.
+            let code = i18n::code(self.lang);
+            let liste = passphrase::wortliste(&code);
+            let o = passphrase::Optionen { woerter: w.get_gen_word_count().round().max(1.0) as usize, trenner: w.get_gen_separator().to_string(),
+                                           gross: w.get_gen_capitalize(), ziffer: w.get_gen_digit() };
+            let pw = passphrase::erzeugen(liste, &o);
+            let bits = passphrase::entropie_bits(liste.len(), o.woerter, o.ziffer);
+            let lvl = passphrase::stufe(bits);
+            let info = self.tf("generatorListInfo", &[("count", &liste.len().to_string()), ("bits", &passphrase::bits_text(liste.len(), &code))]);
+            w.set_gen_strength(ss(format!("{} · {info}", self.tf("strength", &[("level", &format!("{} ({} bit)", self.t(key(lvl)), bits.round()))]))));
+            w.set_gen_level(lvl as i32);
+            w.set_gen_value(ss(pw));
+            return;
+        }
         let pw = settings::generate(w.get_gen_length() as usize, w.get_gen_lower(), w.get_gen_upper(), w.get_gen_digits(), w.get_gen_symbols(), w.get_gen_ambiguous()).unwrap_or_default();
         let lvl = settings::strength(&pw);
-        let key = ["strength_veryWeak", "strength_weak", "strength_fair", "strength_strong", "strength_veryStrong"][lvl.min(4)];
-        w.set_gen_strength(ss(format!("{}: {} ({} bit)", self.t("strength"), self.t(key), settings::entropy_bits(&pw).round())));
+        w.set_gen_strength(ss(self.tf("strength", &[("level", &format!("{} ({} bit)", self.t(key(lvl)), settings::entropy_bits(&pw).round()))])));
         w.set_gen_level(lvl as i32);
         w.set_gen_value(ss(pw));
     }
@@ -3515,9 +3560,9 @@ fn all_fields(e: &Entry, t: &CardType) -> Vec<FieldDef> {
     let mut out = t.fields.clone();
     let mut known: HashSet<String> = t.fields.iter().map(|f| f.key.clone()).collect();
     for f in parse_extra_fields(e.values.get(EXTRA_FIELDS_KEY).map(String::as_str)) { if known.insert(f.key.clone()) { out.push(f); } }
-    let mut rest: Vec<&String> = e.values.keys().filter(|k| !INTERNAL_KEYS.contains(&k.as_str()) && !known.contains(*k)).collect();
+    let mut rest: Vec<&String> = e.values.keys().filter(|k| !INTERNAL_KEYS.contains(&k.as_str()) && !known.contains(*k) && !types::hidden_field(k)).collect();
     rest.sort();
-    for k in rest { out.push(types::orphan_field(k)); }
+    for k in rest { out.push(types::orphan_field_of(k, e.protected.contains(k))); }
     out
 }
 

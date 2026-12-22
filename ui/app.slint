@@ -13,7 +13,8 @@ export { Ic, Th, L, Dg, DgBox, DgTpl }
 export struct Recent { path: string, name: string, missing: bool }
 export struct NavItem { kind: string, vault: int, id: string, label: string, icon: string, count: string, dirty: bool, selected: bool, closable: bool, depth: int, expanded: bool, kids: bool, warn: int, img: image, logo: image }
 export struct Tile { key: string, title: string, sub: string, img: image, back: image, show-back: bool, portrait: bool, portrait-back: bool, frames: [image], icon: string, favorite: bool, warn: string, warn-error: bool, selected: bool, logo: image, depth: int, folder: bool, expanded: bool, count: string }
-export struct DField { header: string, key: string, label: string, value: string, secret: bool, revealed: bool, kind: string, warn: string }
+// verweis: Hinweis, wenn der Wert ein aufgelöster KeePass-Feldverweis ist (Tooltip am Verknüpfungssymbol), sonst leer
+export struct DField { header: string, key: string, label: string, value: string, secret: bool, revealed: bool, kind: string, warn: string, verweis: string }
 export struct EField { key: string, label: string, kind: string, value: string, options: [string], idx: int, secret: bool, revealed: bool, header: string, error: string, hint: string, custom: bool, generator: bool, note: string, warn: bool, choose: string, list: int, focus: bool, span: int, badge: string, reset: bool, oncard: int, kindtext: string }
 // Zeile der dichten Bearbeiten-Form: Indizes in ed-fields und ihre Spaltenbreite (1–3)
 export struct EdLine { header: string, cells: [int], spans: [int] }
@@ -349,6 +350,31 @@ component TotpUhr inherits HorizontalLayout {
     Text { text: Otp.left-text; font-size: 11px; color: Otp.left <= 5 ? Th.error : Th.on-surface-variant; vertical-alignment: center; }
 }
 
+// Kleine Marke „Verweis“ an einem aufgelösten KeePass-Feldverweis; beim Überfahren steht, worauf er zeigt.
+component RefMark inherits Rectangle {
+    in property <string> tip;
+    property <bool> broken: tip == L.t("refBroken");
+    height: 18px;
+    width: rl.preferred-width + 10px;
+    border-radius: 9px;
+    background: broken ? Th.error.with-alpha(0.12) : Th.secondary-container;
+    accessible-role: text;
+    accessible-label: tip;
+    rl := HorizontalLayout { x: 5px; spacing: 3px;
+        Icon { icon: Ic.link; font-size: 12px; color: broken ? Th.error : Th.on-secondary-container; vertical-alignment: center; }
+        Text { text: broken ? L.t("refBrokenShort") : L.t("refShort"); font-size: 10.5px; color: broken ? Th.error : Th.on-secondary-container; vertical-alignment: center; }
+    }
+    rta := TouchArea { }
+    if rta.has-hover: Rectangle {
+        y: parent.height + 4px;
+        width: rtt.preferred-width + 16px;
+        height: 24px;
+        background: Th.inverse-surface.with-alpha(0.92);
+        border-radius: 4px;
+        rtt := Text { text: tip; color: Th.on-inverse-surface; font-size: 12px; }
+    }
+}
+
 component DFields inherits VerticalLayout {
     // Bezeichnungsspalte: 0 = wie eingestellt (Textfeld 170 px, Tabelle 138 px), schmal 118 px
     in property <length> label-width: 0px;
@@ -383,6 +409,8 @@ component DFields inherits VerticalLayout {
                         Icon { x: 8px; icon: Ic.chevron-right; font-size: 16px; color: Th.on-secondary-container; }
                         ec1 := Text { x: 26px; text: f.value; font-size: 12.5px; color: Th.on-secondary-container; vertical-alignment: center; }
                         TouchArea { mouse-cursor: pointer; clicked => { root.copy(i + card-field-count); } } }
+                    // KeePass-Feldverweis: kleine Marke „Verweis“, Hinweis beim Überfahren
+                    if f.verweis != "": VerticalLayout { alignment: center; RefMark { tip: f.verweis; } }
                     // Knöpfe direkt hinter dem Wert, gedämpft; beim Überfahren voll.
                     if f.kind == "totp": TotpUhr { }
                     if f.secret: eye := IconBtn { width: 22px; height: 22px; size: 14px; opacity: cta.has-hover || eye.hovered ? 1 : 0.55;
@@ -423,6 +451,8 @@ component DFields inherits VerticalLayout {
                         TouchArea { mouse-cursor: pointer; clicked => { root.copy(i + card-field-count); } } } }
                     if f.warn != "": Text { text: f.warn; font-size: 11px; color: Th.error; wrap: word-wrap; }
                 }
+                // KeePass-Feldverweis: kleine Marke „Verweis“, Hinweis beim Überfahren
+                if f.verweis != "": VerticalLayout { alignment: center; RefMark { tip: f.verweis; } }
                 if f.secret: e2 := IconBtn { width: 26px; height: 26px; size: 16px; opacity: fta.has-hover || e2.hovered ? 1 : 0.55;
                     icon: f.revealed ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: f.revealed ? L.t("hide") : L.t("show"); clicked => { root.reveal(i); } }
                 if f.kind != "boolean" && f.kind != "entry": c2 := IconBtn { width: 26px; height: 26px; size: 16px; opacity: fta.has-hover || c2.hovered ? 1 : 0.55;
@@ -443,6 +473,8 @@ component DFields inherits VerticalLayout {
 
 component DNotes inherits HorizontalLayout {
     in property <string> notes;
+    // Hinweis, wenn die Notiz einen aufgelösten KeePass-Verweis oder Platzhalter enthält
+    in property <string> verweis;
     in property <string> modified;
     callback copy;
     spacing: 14px;
@@ -451,6 +483,7 @@ component DNotes inherits HorizontalLayout {
         spacing: 8px; alignment: start; horizontal-stretch: 1;
         HorizontalLayout { spacing: 4px;
             Text { text: L.t("notesHead"); font-size: 12px; font-weight: 600; color: Th.primary; letter-spacing: 0.6px; vertical-alignment: center; horizontal-stretch: 1; }
+            if verweis != "": VerticalLayout { alignment: center; RefMark { tip: verweis; } }
             if notes != "": IconBtn { width: 26px; height: 26px; size: 16px; icon: Ic.copy-outlined; tip: L.t("copy"); clicked => { root.copy(); } }
         }
         Text { text: notes != "" ? notes : L.t("noNotes"); font-size: 13.5px; wrap: word-wrap; color: notes != "" ? Th.on-surface : Th.on-surface-variant; }
@@ -564,6 +597,7 @@ component Detail inherits Rectangle {
     in property <bool> can-giro;
     in property <bool> has-mrz;
     in property <string> notes;
+    in property <string> notes-verweis;
     in property <string> banner;
     in property <bool> banner-error;
     in property <string> type-name;
@@ -638,12 +672,12 @@ component Detail inherits Rectangle {
             if two: HorizontalLayout { spacing: 16px; alignment: stretch;
                 DFields { horizontal-stretch: 3; fields: root.fields; attachments: root.attachments; compact: root.compact; card-field-count: root.card-field-count;
                     copy(i) => { root.copy(i); } reveal(i) => { root.reveal(i); } save-attachment(i) => { root.save-attachment(i); } open-link(i) => { root.act("link:" + i); } }
-                DNotes { horizontal-stretch: 2; notes: root.notes; modified: root.modified; copy => { root.copy(root.card-field-count + root.fields.length); } }
+                DNotes { horizontal-stretch: 2; notes: root.notes; verweis: root.notes-verweis; modified: root.modified; copy => { root.copy(root.card-field-count + root.fields.length); } }
             }
             if !two: VerticalLayout { spacing: 18px;
                 DFields { label-width: root.wide ? 0px : 118px; fields: root.fields; attachments: root.attachments; compact: root.compact; card-field-count: root.card-field-count;
                     copy(i) => { root.copy(i); } reveal(i) => { root.reveal(i); } save-attachment(i) => { root.save-attachment(i); } open-link(i) => { root.act("link:" + i); } }
-                DNotes { notes: root.notes; modified: root.modified; copy => { root.copy(root.card-field-count + root.fields.length); } }
+                DNotes { notes: root.notes; verweis: root.notes-verweis; modified: root.modified; copy => { root.copy(root.card-field-count + root.fields.length); } }
             }
         }
     }
@@ -904,6 +938,7 @@ export component AppWindow inherits Window {
     callback d-guest-card();
     callback d-giro-card();
     in property <string> d-notes;
+    in property <string> d-notes-verweis;
     in property <string> d-banner;
     in property <bool> d-banner-error;
     in property <string> d-type-name;
@@ -1340,6 +1375,12 @@ export component AppWindow inherits Window {
     in-out property <bool> gen-digits: true;
     in-out property <bool> gen-symbols: true;
     in-out property <bool> gen-ambiguous;
+    // Passphrase: Wörter statt Zeichen
+    in-out property <bool> gen-words;
+    in-out property <float> gen-word-count: 5;
+    in-out property <string> gen-separator: "-";
+    in-out property <bool> gen-capitalize;
+    in-out property <bool> gen-digit;
     in property <string> gen-value;
     in property <string> gen-strength;
     in property <int> gen-level;
@@ -1730,7 +1771,7 @@ export component AppWindow inherits Window {
                             show-card: d-show-card; card: d-card; card-back-img: d-card-back; card-portrait: d-portrait; card-portrait-back: d-portrait-back; card-frames: d-frames;
                             back: d-back; card-fields: d-card-fields; card-field-count: d-card-field-count; compact: root.detail-compact; neuigkeit: d-neuigkeit;
                             title: d-title; modified: d-modified; favorite: d-favorite; can-autotype: d-can-autotype; fields: d-fields; attachments: d-attachments;
-                            has-qr: d-has-qr; is-code: d-is-code; is-wifi: d-is-wifi; can-giro: d-can-giro; has-mrz: d-has-mrz; notes: d-notes; banner: d-banner; banner-error: d-banner-error;
+                            has-qr: d-has-qr; is-code: d-is-code; is-wifi: d-is-wifi; can-giro: d-can-giro; has-mrz: d-has-mrz; notes: d-notes; notes-verweis: d-notes-verweis; banner: d-banner; banner-error: d-banner-error;
                             type-name: d-type-name; folder-name: d-folder-name;
                             is-passport: d-is-passport; has-app: d-has-app; banner-action: d-banner-action; act(k) => { root.d-act(k); }
                             visas: d-visas; page-photo: d-page-photo; page-photo-label: d-page-photo-label;
@@ -2574,9 +2615,10 @@ export component AppWindow inherits Window {
         dialog-width: 480px;
         dismissed => { root.gen-open = false; }
         Rectangle {
-            height: 56px; border-radius: 10px; background: Th.container-highest;
+            min-height: 56px; border-radius: 10px; background: Th.container-highest;
             HorizontalLayout { padding-left: 12px; padding-right: 4px; padding-top: 8px; padding-bottom: 8px;
-                Text { text: gen-value; font-family: "Consolas"; font-size: 16px; color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                Text { text: gen-value; font-family: "Consolas"; font-size: gen-words ? 15px : 16px; color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1;
+                    overflow: elide; wrap: gen-words ? TextWrap.word-wrap : TextWrap.no-wrap; }
                 IconBtn { icon: Ic.refresh; tip: L.t("generatorRegenerate"); clicked => { root.gen-refresh(); } }
             }
         }
@@ -2584,12 +2626,22 @@ export component AppWindow inherits Window {
             for k in 5: Rectangle { border-radius: 3px; background: k <= gen-level ? (gen-level <= 1 ? Th.error : gen-level == 2 ? #c99a00 : Th.primary) : Th.outline-variant; }
         }
         Text { text: gen-strength; font-size: 12px; color: Th.on-surface-variant; }
-        LabeledSlider { label: L.t("generatorLength"); minimum: 8; maximum: 64; value: gen-length; shown: round(gen-length); moved(v) => { root.gen-length = round(v); root.gen-refresh(); } }
-        CheckBox { text: L.t("generatorLowercase"); checked <=> root.gen-lower; toggled => { root.gen-refresh(); } }
-        CheckBox { text: L.t("generatorUppercase"); checked <=> root.gen-upper; toggled => { root.gen-refresh(); } }
-        CheckBox { text: L.t("generatorDigits"); checked <=> root.gen-digits; toggled => { root.gen-refresh(); } }
-        CheckBox { text: L.t("generatorSymbols"); checked <=> root.gen-symbols; toggled => { root.gen-refresh(); } }
-        CheckBox { text: L.t("generatorAvoidAmbiguous"); checked <=> root.gen-ambiguous; toggled => { root.gen-refresh(); } }
+        CheckBox { text: L.t("generatorWords"); checked <=> root.gen-words; toggled => { root.gen-refresh(); } }
+        if !gen-words: LabeledSlider { label: L.t("generatorLength"); minimum: 8; maximum: 64; value: gen-length; shown: round(gen-length); moved(v) => { root.gen-length = round(v); root.gen-refresh(); } }
+        if !gen-words: CheckBox { text: L.t("generatorLowercase"); checked <=> root.gen-lower; toggled => { root.gen-refresh(); } }
+        if !gen-words: CheckBox { text: L.t("generatorUppercase"); checked <=> root.gen-upper; toggled => { root.gen-refresh(); } }
+        if !gen-words: CheckBox { text: L.t("generatorDigits"); checked <=> root.gen-digits; toggled => { root.gen-refresh(); } }
+        if !gen-words: CheckBox { text: L.t("generatorSymbols"); checked <=> root.gen-symbols; toggled => { root.gen-refresh(); } }
+        if !gen-words: CheckBox { text: L.t("generatorAvoidAmbiguous"); checked <=> root.gen-ambiguous; toggled => { root.gen-refresh(); } }
+        if gen-words: LabeledSlider { label: L.t("generatorWordCount"); minimum: 3; maximum: 10; value: gen-word-count; shown: round(gen-word-count);
+            moved(v) => { if round(v) != root.gen-word-count { root.gen-word-count = round(v); root.gen-refresh(); } } }
+        if gen-words: HorizontalLayout { spacing: 10px;
+            Text { text: L.t("generatorSeparator"); width: 110px; vertical-alignment: center; color: Th.on-surface; }
+            LineEdit { text <=> root.gen-separator; width: 72px; edited => { root.gen-refresh(); } }
+            Rectangle { horizontal-stretch: 1; }
+        }
+        if gen-words: CheckBox { text: L.t("generatorCapitalize"); checked <=> root.gen-capitalize; toggled => { root.gen-refresh(); } }
+        if gen-words: CheckBox { text: L.t("generatorAddDigit"); checked <=> root.gen-digit; toggled => { root.gen-refresh(); } }
         HorizontalLayout { spacing: 8px; alignment: end;
             Btn { text: L.t("cancel"); kind: "text"; clicked => { root.gen-open = false; } }
             Btn { text: L.t("apply"); clicked => { root.gen-apply(); } }
