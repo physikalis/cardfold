@@ -14,7 +14,7 @@ Repo: https://github.com/physikalis/cardfold.git
 Builds:
   - versionName: 0.1.0
     versionCode: 1
-    commit: v0.1.0
+    commit: 579b54fca68be5593acf259a35bd1acf7cabb120
     subdir: android/app
     sudo:
       - apt-get update
