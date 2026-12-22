@@ -75,6 +75,55 @@ pub fn forget() {
 /// Einmal abfragen, ob die Kopie inzwischen eingefügt/ersetzt wurde.
 pub fn take_done() -> bool { DONE.swap(false, Ordering::SeqCst) }
 
+/// Bild in der Zwischenablage (z. B. Bildschirmausschnitt mit QR-Code) als Graustufen: (Pixel, Breite, Höhe).
+/// Gelesen wird das Format CF_DIB mit 24 oder 32 Bit je Pixel; alles andere liefert `None`.
+pub fn image_gray() -> Option<(Vec<u8>, usize, usize)> {
+    use windows_sys::Win32::System::DataExchange::{GetClipboardData, IsClipboardFormatAvailable};
+    use windows_sys::Win32::System::Memory::GlobalSize;
+    const CF_DIB: u32 = 8;
+    unsafe {
+        if IsClipboardFormatAvailable(CF_DIB) == 0 || !open(std::ptr::null_mut()) { return None; }
+        let h = GetClipboardData(CF_DIB);
+        let bytes = if h.is_null() { None } else {
+            let p = GlobalLock(h) as *const u8;
+            let r = (!p.is_null()).then(|| std::slice::from_raw_parts(p, GlobalSize(h)).to_vec());
+            if !p.is_null() { GlobalUnlock(h); }
+            r
+        };
+        CloseClipboard();
+        dib_gray(&bytes?)
+    }
+}
+
+/// Geräteunabhängige Bitmap (BITMAPINFOHEADER + Pixel) in Graustufen umrechnen.
+fn dib_gray(b: &[u8]) -> Option<(Vec<u8>, usize, usize)> {
+    let u32_at = |o: usize| b.get(o..o + 4).map(|x| u32::from_le_bytes([x[0], x[1], x[2], x[3]]));
+    let hsize = u32_at(0)? as usize;
+    let w = u32_at(4)? as i32;
+    let hgt = u32_at(8)? as i32;
+    let bpp = b.get(14..16).map(|x| u16::from_le_bytes([x[0], x[1]]))? as usize;
+    let comp = u32_at(16)?;
+    if w <= 0 || hgt == 0 || !(bpp == 24 || bpp == 32) || !(comp == 0 || comp == 3) { return None; }
+    let (w, h) = (w as usize, hgt.unsigned_abs() as usize);
+    if w > 20000 || h > 20000 { return None; }
+    let masks = if comp == 3 && hsize == 40 { 12 } else { 0 };
+    let start = hsize + masks;
+    let stride = (w * bpp / 8 + 3) & !3;
+    if b.len() < start + stride * h { return None; }
+    let mut gray = vec![0u8; w * h];
+    for y in 0..h {
+        // Positive Höhe: Zeilen von unten nach oben
+        let row = if hgt > 0 { h - 1 - y } else { y };
+        let line = &b[start + row * stride..];
+        for x in 0..w {
+            let px = &line[x * bpp / 8..];
+            let (bl, g, r) = (px[0] as u32, px[1] as u32, px[2] as u32);
+            gray[y * w + x] = ((r * 77 + g * 150 + bl * 29) >> 8) as u8;
+        }
+    }
+    Some((gray, w, h))
+}
+
 unsafe fn open(h: HWND) -> bool {
     for _ in 0..10 {
         if OpenClipboard(h) != 0 { return true; }

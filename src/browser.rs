@@ -75,7 +75,9 @@ pub fn hex_to_b64(s: &str) -> Option<String> { unhex(s).filter(|b| b.len() == 16
 
 /// Eine passende Anmeldung für die Erweiterung.
 #[derive(Clone, Debug, PartialEq)]
-pub struct Login { pub uuid: String, pub name: String, pub login: String, pub password: String, pub group: String }
+pub struct Login { pub uuid: String, pub name: String, pub login: String, pub password: String, pub group: String,
+                   /// Aktueller Zwei-Faktor-Code (leer, wenn der Eintrag keinen hat)
+                   pub totp: String }
 
 /// Ordnerbaum für „In Gruppe speichern“.
 #[derive(Clone, Debug, PartialEq)]
@@ -104,6 +106,8 @@ pub trait Backend {
     fn lock(&mut self);
     fn groups(&mut self, keys: &[(String, String)]) -> Result<GroupNode, u8>;
     fn create_group(&mut self, keys: &[(String, String)], path: &str) -> Result<(String, String), u8>;
+    /// Aktueller Zwei-Faktor-Code des Eintrags (UUID als Hex); None = gesperrt, unbekannt oder ohne Code.
+    fn totp(&mut self, _uuid_hex: &str) -> Option<String> { None }
 }
 
 /// Eine Verbindung zu einem Browser (ein Schlüsselpaar je Sitzung).
@@ -212,7 +216,12 @@ impl Session {
                 if keys.is_empty() { return Err(E_ASSOCIATION); }
                 let list = be.logins(&keys, url, s(m, "submitUrl"))?;
                 if list.is_empty() { return Err(E_NO_LOGINS); }
-                let entries: Vec<Value> = list.iter().map(|l| json!({"login": l.login, "name": l.name, "password": l.password, "uuid": l.uuid, "group": l.group})).collect();
+                // Wie KeePassXC: „totp“ nur bei Einträgen mit Zwei-Faktor-Code (die Erweiterung füllt damit das Codefeld)
+                let entries: Vec<Value> = list.iter().map(|l| {
+                    let mut j = json!({"login": l.login, "name": l.name, "password": l.password, "uuid": l.uuid, "group": l.group});
+                    if !l.totp.is_empty() { j["totp"] = json!(l.totp); }
+                    j
+                }).collect();
                 let id = if s(m, "id").is_empty() { keys[0].0.clone() } else { s(m, "id").to_string() };
                 Ok(json!({"count": entries.len(), "entries": entries, "hash": h, "id": id}))
             }
@@ -247,7 +256,10 @@ impl Session {
                 let (n, u) = be.create_group(&keys_of(m), name)?;
                 Ok(json!({"name": n, "uuid": u}))
             }
-            "get-totp" => Ok(json!({"totp": ""})),
+            "get-totp" => {
+                hash(be, unlock)?;
+                Ok(json!({"totp": be.totp(s(m, "uuid")).unwrap_or_default()}))
+            }
             "request-autotype" => Ok(json!({})),
             _ => Err(E_INCORRECT_ACTION),
         }
@@ -327,13 +339,14 @@ mod tests {
         fn test_associate(&mut self, id: &str, key: &str) -> bool { self.assoc.iter().any(|(i, k)| i == id && k == key) }
         fn logins(&mut self, keys: &[(String, String)], url: &str, _s: &str) -> Result<Vec<Login>, u8> {
             if !keys.iter().any(|(i, k)| self.test_associate(i, k)) { return Err(E_ASSOCIATION); }
-            Ok(if url.contains("example.com") { vec![Login { uuid: "00".repeat(16), name: "Shop".into(), login: "erika".into(), password: "pw\"1".into(), group: "Internet".into() }] } else { vec![] })
+            Ok(if url.contains("example.com") { vec![Login { uuid: "00".repeat(16), name: "Shop".into(), login: "erika".into(), password: "pw\"1".into(), group: "Internet".into(), totp: "123456".into() }] } else { vec![] })
         }
         fn set_login(&mut self, _k: &[(String, String)], l: SetLogin) -> Result<(), u8> { self.saved.push(l); Ok(()) }
         fn generate_password(&mut self) -> Option<String> { Some("Gen-123".into()) }
         fn lock(&mut self) { self.open = false; }
         fn groups(&mut self, _k: &[(String, String)]) -> Result<GroupNode, u8> { Ok(GroupNode { name: "Root".into(), uuid: "aa".into(), children: vec![] }) }
         fn create_group(&mut self, _k: &[(String, String)], p: &str) -> Result<(String, String), u8> { Ok((p.into(), "bb".into())) }
+        fn totp(&mut self, u: &str) -> Option<String> { (u == "00".repeat(16)).then(|| "123456".into()) }
     }
 
     struct Client { sk: SecretKey, server: Option<PublicKey>, nonce: [u8; 24] }
@@ -381,6 +394,9 @@ mod tests {
         let l = c.call(&mut ses, &mut be, json!({"action": "get-logins", "url": "https://shop.example.com/a", "keys": [{"id": "Firefox Test", "key": id_key}]}));
         assert_eq!(l["count"], 1);
         assert_eq!(l["entries"][0]["password"], "pw\"1");
+        assert_eq!(l["entries"][0]["totp"], "123456");
+        assert_eq!(c.call(&mut ses, &mut be, json!({"action": "get-totp", "uuid": "00".repeat(16)}))["totp"], "123456");
+        assert_eq!(c.call(&mut ses, &mut be, json!({"action": "get-totp", "uuid": "ff".repeat(16)}))["totp"], "");
         assert_eq!(c.call(&mut ses, &mut be, json!({"action": "get-logins", "url": "https://other.org", "keys": [{"id": "Firefox Test", "key": id_key}]}))["errorCode"], "15");
         assert_eq!(c.call(&mut ses, &mut be, json!({"action": "get-logins", "keys": [{"id": "Firefox Test", "key": id_key}]}))["errorCode"], "14");
         let s = c.call(&mut ses, &mut be, json!({"action": "set-login", "url": "https://neu.example.com", "login": "u", "password": "p", "id": "Firefox Test", "key": id_key}));

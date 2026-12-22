@@ -103,6 +103,8 @@ pub struct Ed {
     pub(crate) bild_fuer: Option<String>,
     /// Reisepass: Kennungen der Visa in der Tabelle des Editors
     pub(crate) visa_ids: Vec<String>,
+    /// „Zwei-Faktor-Code einrichten“ gedrückt: Zeile für das Feld `otp` bleibt auch leer stehen.
+    pub(crate) totp_row: bool,
 }
 
 pub enum ConfirmAct { Discard, DeleteForever(String), EmptyTrash, Dissolve(String) }
@@ -554,7 +556,7 @@ pub(crate) fn open_editor(work: Entry, is_new: bool) {
         let mut ed = Ed { is_new, title: work.title.clone(), work, custom, bank: None, bank_manual: false, bm, from_mrz: HashSet::new(), from_qr: HashSet::new(),
                           from_chip: HashSet::new(), uebernahme: None, pending: vec![],
                           dirty: false, back: false, more: false, revealed: HashSet::new(), rows: vec![], tpl: vec![], gen_target: None, folder_ids: vec![],
-                          type_map: vec![], bild_fuer: None, visa_ids: vec![] };
+                          type_map: vec![], bild_fuer: None, visa_ids: vec![], totp_row: false };
         let folders = folder_choices(s, &tr("andNoFolderTop"), None);
         ed.folder_ids = folders.iter().map(|f| f.0.clone()).collect();
         let fidx = ed.folder_ids.iter().position(|f| *f == ed.work.folder).unwrap_or(0);
@@ -707,9 +709,12 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
         let type_keys: HashSet<&str> = t.fields.iter().map(|f| f.key.as_str()).collect();
         let mut known: HashSet<String> = type_keys.iter().map(|x| x.to_string()).collect();
         for f in &ed.custom { if !type_keys.contains(f.key.as_str()) { known.insert(f.key.clone()); rows.push(EdRow::Field(f.clone(), true)); } }
-        let mut orphans: Vec<&String> = ed.work.values.keys().filter(|k| !INTERNAL_KEYS.contains(&k.as_str()) && !known.contains(*k)).collect();
+        let mut orphans: Vec<&str> = ed.work.values.keys().map(String::as_str).filter(|k| !INTERNAL_KEYS.contains(k) && !known.contains(*k)).collect();
+        // „Zwei-Faktor-Code einrichten“: Zeile für das Geheimnis, auch solange sie noch leer ist
+        if ed.totp_row && !orphans.contains(&crate::totp::KEY_OTP) && !known.contains(crate::totp::KEY_OTP) { orphans.push(crate::totp::KEY_OTP); }
         orphans.sort();
         for k in orphans { rows.push(EdRow::Field(crate::types::orphan_field(k), true)); }
+        w.set_ed_can_totp(!ed.totp_row && !ed.work.values.keys().any(|k| crate::totp::is_otp_key(k)));
     }
     rows.push(EdRow::Add);
     // Zusatzangaben der Bankdaten vorab (brauchen den ganzen Zustand)
@@ -811,6 +816,19 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
                     }
                 }
                 if crate::codekarte::ist_codekarte(&t.id) && f.key == "Brand Color" { ef.hint = ss(tr("brandColorHint")); }
+                // Zwei-Faktor-Geheimnis: Eingabe prüfen, aktuellen Code als Bestätigung, QR-Code per Kamera oder Bild
+                if f.key == crate::totp::KEY_OTP {
+                    ef.kind = ss("otp");
+                    ef.choose = ss(tr("totpQrHandy"));
+                    ef.scan = ss(tr("qrCamera"));
+                    if v.trim().is_empty() { ef.note = ss(tr("totpNote")); }
+                    else {
+                        match crate::totp::parse_input(&v) {
+                            Some(tp) => ef.hint = ss(trf("totpCurrent", &[("code", &crate::totp::group(&tp.code()))])),
+                            None => ef.error = ss(tr(if crate::totp::is_migration(&v) { "totpMigration" } else { "totpInvalid" })),
+                        }
+                    }
+                }
             }
         }
         ef.header = ss(header);
@@ -1130,7 +1148,7 @@ fn ed_choose(i: usize) {
         let f = ed_field_def(s, i)?;
         let t = ed_type(s);
         if f.key == "Barcode Value" && crate::codekarte::ist_codekarte(&t.id) { return Some(Was::Bild(crate::codezeigen::CODE.to_string())); }
-        if f.key == "SSID" || f.key == "Receive QR" || (f.key == "Barcode Value" && t.id == "frequent_flyer") { return Some(Was::Bild(f.key)); }
+        if f.key == "SSID" || f.key == "Receive QR" || (f.key == "Barcode Value" && t.id == "frequent_flyer") || f.key == crate::totp::KEY_OTP { return Some(Was::Bild(f.key)); }
         if f.key == "Provider" && t.id == "payment_service" { return Some(Was::Anbieter); }
         if f.key == "Issuer" && t.is_payment_card { return Some(Was::Bank(bank::bankzeilen(s))); }
         let (titel, rows) = bank::feldliste(s, &t, &f)?;
@@ -1255,6 +1273,12 @@ pub(crate) fn qr_anwenden(key: &str, codes: Vec<String>) -> Result<(), String> {
             let Some(w) = codes.iter().find_map(|c| sonder::parse_wifi_qr(c)) else { return Err(tr("wlNoQr")) };
             sonder::wifi_fill(&mut ed.work, &w);
             if ed.title.is_empty() { if let Some(win) = s.w.upgrade() { win.set_ed_entry_title(ss(&w.ssid)); } }
+        } else if key == crate::totp::KEY_OTP {
+            let Some(c) = codes.iter().find(|c| crate::totp::parse_uri(c).is_some() || crate::totp::einzelkonto(c).is_some()) else {
+                return Err(tr(if codes.iter().any(|c| crate::totp::is_migration(c)) { "totpMigration" } else { "totpNoQr" }));
+            };
+            ed.work.set(key, c.trim());
+            ed.totp_row = true;
         } else if key == "Barcode Value" && ed.work.type_id == "frequent_flyer" {
             // Flying-Blue-Karte: alle Felder aus dem Code; sonst nur den Code übernehmen
             if !codes.iter().any(|c| crate::vielflieger::qr_fuellen(&mut ed.work, c)) {
@@ -1405,10 +1429,17 @@ fn ed_remove_field(i: usize) {
         let ed = s.ed.as_mut().unwrap();
         ed.custom.retain(|d| d.key != f.key);
         ed.work.set(&f.key, "");
+        if f.key == crate::totp::KEY_OTP { ed.totp_row = false; }
         ed.dirty = true;
         true
     }).unwrap_or(false);
     if ok { ed_rebuild(true); }
+}
+
+/// „Zwei-Faktor-Code einrichten“: leere Zeile für das Geheimnis (eintippen, Adresse einfügen, QR-Code per Kamera oder Bild).
+fn ed_totp_add() {
+    with_st(|s| { if let Some(ed) = s.ed.as_mut() { ed.totp_row = true; } });
+    ed_rebuild(true);
 }
 
 // ---- Passwortgenerator -------------------------------------------------------------------------
@@ -1478,6 +1509,15 @@ fn ed_save() {
         ed.work.set(EXTRA_FIELDS_KEY, &extra);
         let title = w.get_ed_entry_title().trim().to_string();
         ed.work.title = if title.is_empty() { auto } else { title };
+        // Neu eingetipptes Zwei-Faktor-Geheimnis als otpauth://-Adresse ablegen (wie KeePassXC); Adressen bleiben.
+        if let Some(raw) = ed.work.get(crate::totp::KEY_OTP).map(String::from) {
+            let user = ed.work.get("UserName").unwrap_or("").to_string();
+            match crate::totp::for_save(&raw, &ed.work.title, &user) {
+                Ok(Some(v)) => ed.work.set(crate::totp::KEY_OTP, &v),
+                Ok(None) => {}
+                Err(()) => return Some(Out::Err(tr("totpInvalid"))),
+            }
+        }
         ed.work.modified = chrono::Utc::now().naive_utc();
         let mut work = ed.work.clone();
         let (bank, manual, is_new) = (ed.bank.clone(), ed.bank_manual, ed.is_new);
@@ -1643,6 +1683,7 @@ pub fn connect(w: &AppWindow) {
     });
     crate::einlesen::connect(w);
     w.on_ed_add_field(ed_add_field);
+    w.on_ed_totp_add(ed_totp_add);
     w.on_ed_style(ed_style);
     w.on_ed_template(|id| ed_template(&id));
     w.on_ed_toggle_more(ed_toggle_more);

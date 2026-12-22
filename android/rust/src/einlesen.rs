@@ -179,7 +179,7 @@ pub fn feld_scannen(key: String) {
         crate::codezeigen::scannen();
         return;
     }
-    let praefix = if key == "SSID" { "WIFI:" } else { "" };
+    let praefix = if key == "SSID" { "WIFI:" } else if key == crate::totp::KEY_OTP { "otpauth" } else { "" };
     with_st(|s| { if let Some(ed) = s.ed.as_mut() { ed.bild_fuer = Some(key.clone()); } });
     let ok = scan_start("qr", &tr("scanHintQr"), "", praefix);
     gestartet("qr", ok);
@@ -212,6 +212,8 @@ pub fn chip_lesen() {
 
 /// Ergebnis der ScanActivity (über MainActivity.nativeCameraResult).
 pub fn kamera_ergebnis(modus: &str, text: Option<String>, fehler: Option<String>) {
+    // Übernahme aus Google Authenticator (eigener Bildschirm, kein Editor)
+    if crate::gauth::kamera_ergebnis(modus, text.clone(), fehler.clone()) { return; }
     // Chip für einen gekoppelten PC gelesen (Anfrage über das Netz): Ergebnis geht dorthin, nicht in den Editor
     if modus == "chip" && crate::chip_handy::scan_ergebnis(text.clone(), fehler.clone()) { return; }
     // Zurück aus der NFC-Einstellung: jetzt an → Chip lesen, sonst Hinweis

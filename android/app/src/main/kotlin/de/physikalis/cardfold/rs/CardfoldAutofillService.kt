@@ -29,6 +29,8 @@ class CardfoldAutofillService : AutofillService() {
 
     class Fields {
         var user: AutofillId? = null; var password: AutofillId? = null; var lastText: AutofillId? = null; var domain: String? = null
+        /** Feld für den Zwei-Faktor-Code (Einmalcode) */
+        var otp: AutofillId? = null
         var userValue: String? = null; var passwordValue: String? = null; var lastTextValue: String? = null
         val card = mutableListOf<CardField>()
         fun hasCardNumber() = card.any { it.role == "number" }
@@ -55,6 +57,14 @@ class CardfoldAutofillService : AutofillService() {
             any("cardnumber", "card_number", "card-number", "card number", "ccnumber", "cc_number", "ccnum", "kartennummer", "creditcard", "kreditkarte") -> "number"
             else -> null
         }
+    }
+
+    /** Feld für einen Einmalcode (TOTP aus einer Authenticator-App, nicht der SMS-Code einer Bank im Kartenformular)? */
+    private fun isOtp(hints: List<String>, words: String): Boolean {
+        if (hints.any { it == "one-time-code" || it == "otp" || "otpcode" in it || it == "2faappotpcode" }) return true
+        return listOf("totp", "one-time", "onetime", "one_time", "otp_code", "otpcode", "otp-code", "2fa", "twofactor", "two-factor", "two_factor",
+            "mfa_code", "mfacode", "authenticator", "verification code", "verificationcode", "einmalcode", "einmal-code", "zwei-faktor",
+            "authentifizierungscode", "bestätigungscode").any { it in words } || Regex("(^|[^a-z])otp([^a-z]|$)").containsMatchIn(words)
     }
 
     private fun walk(n: AssistStructure.ViewNode, f: Fields) {
@@ -84,6 +94,7 @@ class CardfoldAutofillService : AutofillService() {
                 listOf("user", "mail", "login", "benutzer").any { it in idEntry || it in hint })
             if (id != null && n.autofillType == View.AUTOFILL_TYPE_TEXT) {
                 when {
+                    !isPw && f.otp == null && isOtp(hints + htmlHints, words) -> f.otp = id
                     isPw && f.password == null -> {
                         f.password = id; f.passwordValue = textValue
                         if (f.user == null) { f.user = f.lastText; f.userValue = f.lastTextValue }
@@ -153,6 +164,20 @@ class CardfoldAutofillService : AutofillService() {
             return
         }
         val pw = f.password
+        val otp = f.otp
+        if (pw == null && otp != null) {
+            // Seite nur mit Einmalcode (zweiter Schritt der Anmeldung): nach dem Entsperren die Codes anbieten.
+            Log.i("cardfold", "Autofill-Anfrage (Zwei-Faktor): $pkg, Domain ${f.domain}")
+            val ids = arrayOf(otp)
+            val intent = Intent(this, AutofillAuthActivity::class.java)
+                .putExtra("mode", "otp")
+                .putExtra("ids", ids)
+                .putExtra("pkg", pkg)
+                .putExtra("domain", f.domain ?: "")
+            val pi = PendingIntent.getActivity(this, 4, intent, PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            callback.onSuccess(FillResponse.Builder().setAuthentication(ids, pi.intentSender, rv).build())
+            return
+        }
         if (pw == null) { callback.onSuccess(null); return }
         val ids = listOfNotNull(f.user, pw).toTypedArray()
         Log.i("cardfold", "Autofill-Anfrage: $pkg, Domain ${f.domain}, Benutzerfeld ${f.user != null}")
@@ -162,6 +187,8 @@ class CardfoldAutofillService : AutofillService() {
             .putExtra("pkg", pkg)
             .putExtra("domain", f.domain ?: "")
             .putExtra("hasUser", f.user != null)
+        // Einmalcode auf derselben Seite: wird mit ausgefüllt
+        if (otp != null) intent.putExtra("otp", otp)
         val pi = PendingIntent.getActivity(this, 1, intent,
             PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val r = FillResponse.Builder().setAuthentication(ids, pi.intentSender, rv)

@@ -57,6 +57,8 @@ export struct EField { key: string, label: string, kind: string, value: string, 
 export struct Tpl { id: string, name: string, img: image, selected: bool, header: string }
 // Übernehmen-Bildschirm nach Kamera bzw. Chip: Feld, erkannter Wert, bisheriger Wert, Marke, übernehmen ja/nein
 export struct UeRow { key: string, label: string, value: string, old: string, badge: string, on: bool }
+// Übernahme aus Google Authenticator: Konto, Ziel bzw. Grund (HOTP), Haken
+export struct GaRow { title: string, status: string, on: bool, enabled: bool }
 // Typauswahl, Papierkorb
 export struct TypeItem { name: string, icon: string }
 // Tresore verwalten: ein Tresor auf dem Gerät mit Speicherort.
@@ -75,6 +77,24 @@ export global LF {
 
 // Eingetragene Visa (14.6): auf dem Handy je Visum eine Zeile untereinander statt der Tabelle am PC.
 // Bildsymbol zeigt das Foto der Visumseite (im Bearbeiten: hängt es an), Pfeil öffnet das Visum.
+// Zwei-Faktor-Code der Detailansicht: Restzeit (Sekunden) und Gültigkeit, von Rust im Sekundentakt gesetzt.
+export global Otp {
+    in-out property <int> left;
+    in-out property <int> period: 30;
+    // Restzeit als Text („12 s“, übersetzt)
+    in-out property <string> left-text;
+}
+
+// Restzeit des Zwei-Faktor-Codes: Balken und Sekunden; die letzten 5 s rot.
+component TotpUhr inherits HorizontalLayout {
+    spacing: 6px;
+    VerticalLayout { alignment: center;
+        Rectangle { width: 48px; height: 5px; border-radius: 2.5px; background: Th.outline-variant;
+            Rectangle { x: 0; width: parent.width * Otp.left / max(1, Otp.period); height: parent.height; border-radius: 2.5px;
+                background: Otp.left <= 5 ? Th.error : Th.primary; } } }
+    Text { text: Otp.left-text; font-size: 12px; color: Otp.left <= 5 ? Th.error : Th.on-surface-variant; vertical-alignment: center; }
+}
+
 component VisaListe inherits VerticalLayout {
     in property <[VisaRow]> rows;
     in property <bool> editor;
@@ -415,11 +435,26 @@ export component AppWindow inherits Window {
     callback ue-toggle(int);
     callback ue-apply();
     callback ue-cancel();
+    // Zwei-Faktor-Codes aus Google Authenticator übernehmen (Bildschirm „gauth“)
+    in property <[GaRow]> ga-rows;
+    in property <string> ga-info;
+    in property <string> ga-error;
+    in property <string> ga-run;
+    in property <bool> ga-can-run;
+    callback ga-open();
+    callback ga-scan();
+    callback ga-image();
+    callback ga-toggle(int);
+    callback ga-apply();
+    callback ga-cancel();
     callback ed-field-index(int, int);
     callback ed-field-reveal(int);
     callback ed-field-generate(int);
     callback ed-field-remove(int);
     callback ed-add-field();
+    // „Zwei-Faktor-Code einrichten“ (nur, solange der Eintrag noch keinen hat)
+    in property <bool> ed-can-totp;
+    callback ed-totp-add();
     callback ed-style(int);
     callback ed-template(string);
     callback ed-toggle-more();
@@ -912,6 +947,7 @@ export component AppWindow inherits Window {
                     MenuRow { icon: Ic.create-new-folder; text: L.t("newFolder"); clicked => { root.l-menu = false; root.new-folder(); } }
                     MenuRow { icon: Ic.add; text: L.t("newEntry"); clicked => { root.l-menu = false; root.new-entry(); } }
                     MenuRow { icon: Ic.delete-outline; text: L.t("trash"); clicked => { root.l-menu = false; root.open-trash(); } }
+                    MenuRow { icon: Ic.password-outlined; text: L.t("gaMenu"); clicked => { root.l-menu = false; root.ga-open(); } }
                 }
             }
         }
@@ -1011,7 +1047,10 @@ export component AppWindow inherits Window {
                                             spacing: 8px;
                                             Text { text: l.label; width: 124px; font-size: 13px; color: Th.on-surface-variant; vertical-alignment: center; wrap: word-wrap; }
                                             VerticalLayout { alignment: center; horizontal-stretch: 1;
-                                                Text { text: l.value; font-size: 14px; color: Th.on-surface; wrap: word-wrap; }
+                                                if l.kind != "totp": Text { text: l.value; font-size: 14px; color: Th.on-surface; wrap: word-wrap; }
+                                                if l.kind == "totp": HorizontalLayout { spacing: 10px; alignment: start;
+                                                    Text { text: l.value; font-size: 18px; font-weight: 700; letter-spacing: 1px; color: Th.on-surface; vertical-alignment: center; }
+                                                    TotpUhr { } }
                                                 if l.warn != "": Text { text: l.warn; font-size: 12px; color: Th.error; wrap: word-wrap; }
                                             }
                                         }
@@ -1036,7 +1075,10 @@ export component AppWindow inherits Window {
                                     VerticalLayout {
                                         spacing: 2px;
                                         Text { text: l.label; font-size: 12px; color: Th.on-surface-variant; }
-                                        Text { text: l.value; font-size: 16px; color: Th.on-surface; wrap: word-wrap; }
+                                        if l.kind != "totp": Text { text: l.value; font-size: 16px; color: Th.on-surface; wrap: word-wrap; }
+                                        if l.kind == "totp": HorizontalLayout { spacing: 10px; alignment: start;
+                                            Text { text: l.value; font-size: 20px; font-weight: 700; letter-spacing: 1px; color: Th.on-surface; vertical-alignment: center; }
+                                            TotpUhr { } }
                                         if l.warn != "": Text { text: l.warn; font-size: 12px; color: Th.error; wrap: word-wrap; }
                                     }
                                     TouchArea { clicked => { root.d-tap(i); } }
@@ -1192,8 +1234,11 @@ export component AppWindow inherits Window {
                             Btn { text: root.ed-more ? L.t("andFewerTemplates") : L.t("andMoreTemplates"); icon: root.ed-more ? Ic.expand-less : Ic.expand-more; kind: "text"; clicked => { root.ed-toggle-more(); } }
                         }
                     }
-                    if f.kind == "_add": HorizontalLayout { alignment: start;
-                        Btn { text: L.t("addCustomField"); icon: Ic.add; kind: "outlined"; clicked => { root.ed-add-field(); } }
+                    if f.kind == "_add": VerticalLayout { alignment: start; spacing: 8px;
+                        HorizontalLayout { alignment: start;
+                            Btn { text: L.t("addCustomField"); icon: Ic.add; kind: "outlined"; clicked => { root.ed-add-field(); } } }
+                        if root.ed-can-totp: HorizontalLayout { alignment: start;
+                            Btn { text: L.t("totpSetup"); icon: Ic.password-outlined; kind: "outlined"; clicked => { root.ed-totp-add(); } } }
                     }
                     if f.kind != "_title" && f.kind != "_design" && f.kind != "_add": VerticalLayout {
                         spacing: 2px;
@@ -1227,7 +1272,7 @@ export component AppWindow inherits Window {
                                     input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false };
                                     text: f.value;
                                     input-type: f.secret && !f.revealed ? InputType.password : (f.kind == "date" || f.kind == "pan") ? InputType.number : InputType.text;
-                                    placeholder-text: f.kind == "expiry" ? L.t("expiryFormat") : f.kind == "date" ? L.t("andDateFormat") : "";
+                                    placeholder-text: f.kind == "expiry" ? L.t("expiryFormat") : f.kind == "date" ? L.t("andDateFormat") : f.kind == "otp" ? L.t("totpPlaceholder") : "";
                                     edited(t) => { root.ed-field-edited(i, t); }
                                     changed has-focus => { if !self.has-focus { root.ed-field-left(i); } }
                                 }
@@ -1242,7 +1287,7 @@ export component AppWindow inherits Window {
                         }
                         if f.choose != "" || f.scan != "": HorizontalLayout { alignment: start; spacing: 4px;
                             if f.scan != "": Btn { text: f.scan; icon: Ic.qr-code; kind: "text"; height: 36px; clicked => { root.ed-field-scan(i); } }
-                            if f.choose != "": Btn { text: f.choose; icon: f.key == "SSID" || f.key == "Receive QR" ? Ic.photo-library-outlined : f.list == 1 ? Ic.account-balance : Ic.expand-more; kind: "text"; height: 36px; clicked => { root.ed-field-choose(i); } }
+                            if f.choose != "": Btn { text: f.choose; icon: f.key == "SSID" || f.key == "Receive QR" || f.key == "otp" ? Ic.photo-library-outlined : f.list == 1 ? Ic.account-balance : Ic.expand-more; kind: "text"; height: 36px; clicked => { root.ed-field-choose(i); } }
                         }
                         if f.error != "": Text { text: f.error; font-size: 12px; color: Th.error; wrap: word-wrap; }
                         if f.hint != "" && f.error == "": Text { text: f.hint; font-size: 12px; color: Th.primary; wrap: word-wrap; }
@@ -1300,6 +1345,44 @@ export component AppWindow inherits Window {
         HorizontalLayout { padding: 12px; spacing: 8px; alignment: end;
             Btn { text: root.ue-tx-cancel; kind: "text"; height: 44px; clicked => { root.ue-cancel(); } }
             Btn { text: root.ue-tx-apply; icon: Ic.check; height: 44px; clicked => { root.ue-apply(); } }
+        }
+    }
+
+    // ---- Zwei-Faktor-Codes aus Google Authenticator ----
+    if screen == "gauth": VerticalLayout {
+        padding-top: root.top-inset;
+        padding-bottom: root.bottom-inset;
+        Bar { title: L.t("gaMenu"); icon: Ic.close; back => { root.ga-cancel(); } }
+        Flickable {
+            VerticalLayout {
+                padding-left: 16px; padding-right: 16px; padding-top: 4px; padding-bottom: 16px;
+                spacing: 8px;
+                alignment: start;
+                Text { text: L.t("gaHintHandy"); font-size: 13px; color: Th.on-surface-variant; wrap: word-wrap; }
+                Text { text: L.t("gaWarn"); font-size: 12px; color: Th.tertiary; wrap: word-wrap; }
+                HorizontalLayout { spacing: 8px; alignment: start;
+                    Btn { text: L.t("gaScan"); icon: Ic.qr-code; kind: "tonal"; height: 44px; clicked => { root.ga-scan(); } }
+                    Btn { text: L.t("gaFromImage"); icon: Ic.image-outlined; kind: "outlined"; height: 44px; clicked => { root.ga-image(); } }
+                }
+                if root.ga-info != "": Text { text: root.ga-info; color: Th.primary; wrap: word-wrap; }
+                if root.ga-error != "": Text { text: root.ga-error; color: Th.error; wrap: word-wrap; }
+                for r[i] in root.ga-rows: Rectangle {
+                    border-radius: 8px; background: r.on ? Th.container-low : transparent; border-width: 1px; border-color: Th.outline-variant;
+                    HorizontalLayout {
+                        padding: 8px; spacing: 8px;
+                        VerticalLayout { alignment: center; horizontal-stretch: 0; width: 40px; CheckBox { checked: r.on; enabled: r.enabled; toggled => { root.ga-toggle(i); } } }
+                        VerticalLayout { spacing: 2px; horizontal-stretch: 1; alignment: center;
+                            Text { text: r.title; font-size: 16px; color: r.enabled ? Th.on-surface : Th.on-surface-variant; wrap: word-wrap; }
+                            Text { text: r.status; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                        }
+                    }
+                    TouchArea { clicked => { if r.enabled { root.ga-toggle(i); } } }
+                }
+            }
+        }
+        HorizontalLayout { padding: 12px; spacing: 8px; alignment: end;
+            Btn { text: L.t("cancel"); kind: "text"; height: 44px; clicked => { root.ga-cancel(); } }
+            Btn { text: root.ga-run; icon: Ic.check; height: 44px; enabled: root.ga-can-run; clicked => { if root.ga-can-run { root.ga-apply(); } } }
         }
     }
 

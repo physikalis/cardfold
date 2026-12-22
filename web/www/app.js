@@ -394,7 +394,30 @@ function openTarget(f) {
   window.open(url, "_blank", "noopener,noreferrer");
 }
 
+// Zwei-Faktor-Code: jede Sekunde neu aus dem Tresor (nur im Speicher), Restzeit als Balken; Klick kopiert.
+function totpRow(f) {
+  const val = el("span", { class: "v mono totp" }, "");
+  const fill = el("span", { class: "totpfill" });
+  const left = el("small", { class: "totpleft" }, "");
+  const now = () => { try { return JSON.parse(W.totp_now(f.target) || "null"); } catch { return null; } };
+  let seen = false;   // Zeile schon im Dokument gewesen? Danach endet die Uhr, sobald sie verschwindet.
+  const tick = () => {
+    if (val.isConnected) seen = true; else if (seen) { clearInterval(timer); return; }
+    const t = now(); if (!t) return;
+    val.textContent = t.shown; left.textContent = t.left + " s";
+    fill.style.width = (100 * t.left / t.period) + "%";
+    fill.classList.toggle("low", t.left <= 5); left.classList.toggle("low", t.left <= 5);
+  };
+  const doCopy = ev => { ev.stopPropagation(); const t = now(); if (t) copy(t.code, f.label); };
+  const cp = el("button", { class: "icon", title: L().copy, onclick: doCopy }, glyph(G("copy_outlined")));
+  const timer = setInterval(tick, 1000);
+  tick();
+  return el("div", { class: "f tap", onclick: doCopy },
+    el("span", { class: "k" }, f.label), el("span", { class: "vw" }, el("span", { class: "totpline" }, val, el("span", { class: "totpbar" }, fill), left)), el("span", { class: "fa" }, cp));
+}
+
 function fieldRow(f) {
+  if (f.kind === "totp") return totpRow(f);
   const hidden = "••••••••";
   const linky = ["url", "email", "phone", "entry"].includes(f.kind);
   const val = el("span", { class: "v" + (f.secret ? " secret" : "") + (f.kind === "multiline" ? " multi" : "") + (f.mono ? " mono" : "") + (linky ? " link" : "") }, f.secret ? hidden : f.shown);

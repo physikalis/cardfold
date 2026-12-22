@@ -203,11 +203,33 @@ pub const RETIRED_FIELDS: [(&str, &str, &str, bool); 27] = [
     ("Expiry Reminder", "boolean", "field_expiryReminder", false),
 ];
 
+/// Zwei-Faktor-Felder (KeePassXC, KeePass 2, ältere Erweiterungen; gelesen in totp.rs):
+/// (Schlüssel, Feldtyp, Bezeichnung, geschützt). Das Geheimnis wird immer geschützt gespeichert.
+pub const OTP_FIELDS: [(&str, &str, &str, bool); 10] = [
+    ("otp", "secret", "field_otpSecret", true),
+    ("TimeOtp-Secret-Base32", "secret", "field_otpSecret", true),
+    ("TimeOtp-Secret", "secret", "field_otpSecretText", true),
+    ("TimeOtp-Secret-Hex", "secret", "field_otpSecretHex", true),
+    ("TimeOtp-Secret-Base64", "secret", "field_otpSecretBase64", true),
+    ("TimeOtp-Period", "number", "field_otpPeriod", false),
+    ("TimeOtp-Length", "number", "field_otpDigits", false),
+    ("TimeOtp-Algorithm", "text", "field_otpAlgorithm", false),
+    ("TOTP Seed", "secret", "field_otpSecret", true),
+    ("TOTP Settings", "text", "field_otpSettings", false),
+];
+
+/// Muss dieses Zwei-Faktor-Feld geschützt gespeichert werden?
+pub fn otp_protected(key: &str) -> bool { OTP_FIELDS.iter().any(|f| f.0 == key && f.3) }
+
 /// Wert ohne Feld im Kartentyp: bekannte Felder (eingebaute Typen, frühere Bankkartenfelder) behalten Feldtyp,
 /// Bezeichnung und Schutz, alles andere erscheint als Text unter seinem Schlüssel.
 pub fn orphan_field(key: &str) -> FieldDef {
     let known = builtin_types().iter().flat_map(|t| t.fields.iter()).find(|f| f.key == key).cloned().or_else(|| {
         RETIRED_FIELDS.iter().find(|r| r.0 == key).map(|&(k, kind, label, protected)| FieldDef {
+            key: k.into(), kind: kind.into(), group: "other".into(), label_key: Some(label.into()), custom_label: None,
+            protected, show_on_card: false, options: vec![], default_value: None, copy: None })
+    }).or_else(|| {
+        OTP_FIELDS.iter().find(|r| r.0 == key).map(|&(k, kind, label, protected)| FieldDef {
             key: k.into(), kind: kind.into(), group: "other".into(), label_key: Some(label.into()), custom_label: None,
             protected, show_on_card: false, options: vec![], default_value: None, copy: None })
     });

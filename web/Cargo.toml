@@ -21,6 +21,9 @@ blake2 = "0.10"
 wasm-bindgen = "0.2"
 # QR-Code der WLAN-Karte (doks.rs) und zum Großzeigen; reines Rust, ohne Bildbibliothek
 qrcode = { version = "0.14", default-features = false }
+# Zwei-Faktor-Codes (src/totp.rs): HMAC-SHA-1/-256/-512 nach RFC 6238
+sha1 = "0.10"
+sha2 = "0.10"
 
 # build.rs liest data/logo-lizenzen.json (welche Logos öffentlich sein dürfen)
 [build-dependencies]

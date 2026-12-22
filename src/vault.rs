@@ -393,7 +393,8 @@ impl Vault {
         }
         for (k, v) in &c.values {
             if k == "Title" || k == F_TYPE || k == F_DESIGN || v.is_empty() { continue; }
-            let protect = t.field(k).is_some_and(|f| f.protected) || extra_protected.contains(k) || was_protected(&e, k) || k == "Password";
+            let protect = t.field(k).is_some_and(|f| f.protected) || extra_protected.contains(k) || was_protected(&e, k) || k == "Password"
+                || crate::types::otp_protected(k);
             put(&mut e, k, v, protect);
         }
         let tags: Vec<String> = c.tags.iter().map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).collect();
@@ -1445,6 +1446,40 @@ mod debit_tests {
         assert!(f.protected && f.label_key.as_deref() == Some("field_initialPin"));
         assert!(!v.has_type_override(OLD_DEBIT_TYPE), "eigene Debitfassung entfällt");
         assert!(!v.merge_debit_cards(), "zweites Öffnen ändert nichts mehr");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Zwei-Faktor-Felder: KeePass-2-Felder bleiben beim Bearbeiten unverändert, ein neues „otp“ wird geschützt gespeichert.
+    #[test]
+    fn zwei_faktor_felder() {
+        let dir = std::env::temp_dir().join(format!("cf-otp-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let p = dir.join("t.kdbx");
+        let mut v = Vault::create(&p, "pw", "T").unwrap();
+        let root = v.db.root().id();
+        {
+            let mut g = v.db.group_mut(root).unwrap();
+            let mut e = g.add_entry();
+            e.fields.insert("Title".into(), Value::unprotected("KeePass".to_string()));
+            e.fields.insert("TimeOtp-Secret-Base32".into(), Value::protected("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ".to_string()));
+            e.fields.insert("TimeOtp-Length".into(), Value::unprotected("8".to_string()));
+        }
+        v.save().unwrap();
+        drop(v);
+        let mut v = Vault::open(&p, "pw").unwrap();
+        let (live, _) = v.entries();
+        let mut e = live.iter().find(|e| e.title == "KeePass").unwrap().clone();
+        e.title = "KeePass geändert".into();
+        v.upsert(&e).unwrap();
+        let mut n = v.new_entry("login");
+        n.title = "Neu".into();
+        n.set("otp", "otpauth://totp/Neu?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=Neu");
+        v.upsert(&n).unwrap();
+        fn titled(e: &keepass::db::Entry, t: &str) -> bool { e.fields.get("Title").is_some_and(|x| { let s: &str = x.get(); s == t }) }
+        let feld = |t: &str, k: &str| v.db.iter_all_entries().find(|e| titled(e, t)).and_then(|e| e.fields.get(k).map(|x| { let s: &str = x.get(); (s.to_string(), x.is_protected()) }));
+        assert_eq!(feld("KeePass geändert", "TimeOtp-Secret-Base32"), Some(("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ".into(), true)));
+        assert_eq!(feld("KeePass geändert", "TimeOtp-Length"), Some(("8".into(), false)));
+        assert_eq!(feld("Neu", "otp").map(|x| x.1), Some(true), "neues Geheimnis nicht geschützt");
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

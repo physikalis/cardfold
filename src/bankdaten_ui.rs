@@ -257,6 +257,7 @@ impl App {
         let Some(f) = self.ed_field_def(i) else { return };
         if f.key == "Barcode Value" && crate::codekarte::ist_codekarte(&self.ed_type().id) { self.ed_code_bild(); return; }
         if f.key == "SSID" || f.key == "Receive QR" || (f.key == "Barcode Value" && self.ed_type().id == "frequent_flyer") { self.ed_qr_bild(&f.key); return; }
+        if f.key == crate::totp::KEY_OTP { self.ed_totp_qr(); return; }
         if f.key == "Provider" { self.pv_open(); return; }
         if f.key == "Issuer" {
             let (zeilen, ids) = self.bankzeilen("");

@@ -53,6 +53,9 @@ mod templates;
 mod types;
 mod vault;
 mod wlan;
+mod totp;
+mod totp_uebernahme;
+mod totp_ui;
 mod vielflieger;
 mod baum_ui;
 mod strichcode;
@@ -380,6 +383,8 @@ struct Ed {
     from_qr: HashSet<String>,
     /// Über das gekoppelte Handy aus dem Ausweis-Chip übernommene Felder (Marke „Chip“).
     from_chip: HashSet<String>,
+    /// „Zwei-Faktor-Code einrichten“ gedrückt: Zeile für das Feld `otp` bleibt auch leer stehen.
+    totp_row: bool,
 }
 
 struct De { design: CardDesign, shape: usize, preview_w: f32, face: Face, background: Option<String>, logos: Logos,
@@ -392,7 +397,7 @@ struct Te { vi: usize, id: Option<String>, readonly: bool, name: String, icon: S
 enum ConfirmAct { Browser(browser_ui::BrAsk), WipeExport, DeleteFolder(usize, String, String), Discard, DeleteForever(usize, String), DeleteType(usize, String), RemoveDevice(usize, String) }
 enum InputAct { EditorField, TypeField, RenameField(usize), RenameDevice(usize), TypeOptions(usize) }
 enum ListAct { FolderBank(Vec<Option<String>>), Move(usize, String, Vec<String>), AutoType(isize, Vec<(usize, String, Option<String>)>), Keyfile(usize, Vec<String>) }
-enum SnackAct { Undo(PathBuf, String), Expiring(PathBuf), TrashFile(PathBuf) }
+enum SnackAct { Undo(PathBuf, String), Expiring(PathBuf), TrashFile(Vec<PathBuf>) }
 
 struct App {
     /// Banken und Kartenherausgeber; `daten_bisher` nur nach dem Nachladen (für den Vergleich).
@@ -417,6 +422,8 @@ struct App {
     detail_back: bool,
     revealed: HashSet<String>,
     detail_copy: Vec<(String, String)>,
+    /// Zwei-Faktor-Code des offenen Eintrags (Zeile in d-fields, Uhr im Sekundentakt)
+    d_totp: Option<totp::Totp>,
     tile_w: f32,
     cache: HashMap<String, Image>,
     tiles: Rc<VecModel<Tile>>,
@@ -446,6 +453,7 @@ struct App {
     opened_at: Instant,
     sync: sync_ui::SyncState,
     im: Option<import_ui::ImState>,
+    ga: Option<totp_ui::GaState>,
     im_vi: usize,
     /// Kartentypen im Bearbeiten-Menü (Indizes in `types`); „Debitkarte“ ist in „Bankkarte“ aufgegangen.
     ed_type_map: Vec<usize>,
@@ -888,6 +896,8 @@ impl App {
         self.de = None;
         self.te = None;
         self.selected = None;
+        self.d_totp = None;
+        self.w().set_d_fields(model(vec![]));
         self.query.clear();
         self.tiles.set_vec(vec![]);
         self.rows.set_vec(vec![]);
@@ -1168,7 +1178,7 @@ impl App {
 
     fn refresh_detail(&mut self) {
         let w = self.w();
-        let Some((vi, e)) = self.selected_entry() else { w.set_has_detail(false); w.set_detail_page(false); return };
+        let Some((vi, e)) = self.selected_entry() else { self.d_totp = None; w.set_has_detail(false); w.set_detail_page(false); return };
         let t = self.vaults[vi].type_of(&e.type_id);
         let fields = all_fields(&e, &t);
         let shows_network = fields.iter().any(|f| f.key == "Network");
@@ -1179,7 +1189,7 @@ impl App {
         let mut notes = String::new();
         for g in types::group_order(&fields) {
             let mut first = true;
-            for f in fields.iter().filter(|f| f.group == g && !INTERNAL_KEYS.contains(&f.key.as_str())) {
+            for f in fields.iter().filter(|f| f.group == g && !INTERNAL_KEYS.contains(&f.key.as_str()) && !totp::is_otp_key(&f.key)) {
                 let Some(raw) = e.get(&f.key).filter(|v| !v.trim().is_empty()) else { continue };
                 // Notizen stehen in einer eigenen Spalte neben den Details.
                 if f.key == "Notes" { notes = raw.to_string(); continue; }
@@ -1242,6 +1252,18 @@ impl App {
                 copy.insert(at + k, (label, format!("{ENTRY_LINK}{vi}::{uuid}")));
             }
         }
+        // Zwei-Faktor-Code (statt der Felder mit dem Geheimnis): hinter dem Passwort, sonst am Ende.
+        self.d_totp = totp::from_values(&e.values);
+        if let Some(tp) = &self.d_totp {
+            let label = self.t("field_totp");
+            let at = ["Password", "UserName"].iter().find_map(|k| rows.iter().position(|r| r.key == *k)).map(|i| i + 1);
+            let header = if at.is_none() { self.t("totpHead").to_uppercase() } else { String::new() };
+            let at = at.unwrap_or(rows.len());
+            rows.insert(at, DField { header: ss(header), key: ss(totp::KEY_OTP), label: ss(&label), value: ss(totp::group(&tp.code())), secret: false, revealed: false,
+                kind: ss("totp"), warn: ss("") });
+            copy.insert(at, (label, totp::CODE_FIELD.to_string()));
+        }
+        self.totp_uhr();
         // Ausweise und Pässe: MRZ aus den Feldern berechnet, mit Prüfung der Prüfziffern.
         let mrz = self.mrz_of(&e, &t);
         if !mrz.is_empty() {
@@ -1543,6 +1565,8 @@ impl App {
         let Some((label, v)) = self.detail_copy.get(i).cloned() else { return };
         // Verknüpfter Eintrag (Chip): dorthin springen statt kopieren
         if let Some(key) = v.strip_prefix(ENTRY_LINK) { let (vi, u) = parse_key(key); self.show_entry(vi, &u); return; }
+        // Zwei-Faktor-Code: der gerade gültige, nicht der beim Öffnen gezeigte
+        if v == totp::CODE_FIELD { let Some(c) = self.d_totp.as_ref().map(totp::Totp::code) else { return }; self.copy_value(&label, c); return; }
         self.copy_value(&label, v);
     }
 
@@ -1590,8 +1614,8 @@ impl App {
                 self.after_change(vi, r);
             },
             Some(SnackAct::Expiring(p)) => self.go(Target::Section(p, EXPIRING.into())),
-            Some(SnackAct::TrashFile(p)) => {
-                let ok = import_ui::in_papierkorb(&p);
+            Some(SnackAct::TrashFile(ps)) => {
+                let ok = ps.iter().filter(|p| p.exists()).fold(true, |ok, p| import_ui::in_papierkorb(p) && ok);
                 self.w().set_snack(ss(""));
                 self.snack(self.t(if ok { "screenshotTrashed" } else { "screenshotTrashFailed" }), None);
                 return;
@@ -1780,7 +1804,7 @@ impl App {
         let custom = parse_extra_fields(work.values.get(EXTRA_FIELDS_KEY).map(String::as_str));
         let bm = self.bm_neu(&work, &self.vaults[vi].type_of(&work.type_id), is_new);
         let ed = Ed { vi, is_new, title: work.title.clone(), work, custom, pending: vec![], bank: None, bank_manual: false, bm, dirty: false,
-                      back: false, more: false, revealed: HashSet::new(), rows: vec![], preview_w: 388.0, tpl: vec![], from_qr: HashSet::new(), from_mrz: HashSet::new(), from_chip: HashSet::new() };
+                      back: false, more: false, revealed: HashSet::new(), rows: vec![], preview_w: 388.0, tpl: vec![], from_qr: HashSet::new(), from_mrz: HashSet::new(), from_chip: HashSet::new(), totp_row: false };
         self.ed = Some(ed);
         self.ed_folders_init();
         let w = self.w();
@@ -1847,10 +1871,13 @@ impl App {
         let type_keys: HashSet<&str> = t.fields.iter().map(|f| f.key.as_str()).collect();
         let mut known: HashSet<String> = type_keys.iter().map(|s| s.to_string()).collect();
         for f in &ed.custom { if !type_keys.contains(f.key.as_str()) { known.insert(f.key.clone()); rows.push(EdRow::Field(f.clone(), true)); } }
-        let mut orphans: Vec<&String> = ed.work.values.keys().filter(|k| !INTERNAL_KEYS.contains(&k.as_str()) && !known.contains(*k)).collect();
+        let mut orphans: Vec<&str> = ed.work.values.keys().map(String::as_str).filter(|k| !INTERNAL_KEYS.contains(k) && !known.contains(*k)).collect();
+        // „Zwei-Faktor-Code einrichten“: Zeile für das Geheimnis, auch solange sie noch leer ist
+        if ed.totp_row && !orphans.contains(&totp::KEY_OTP) && !known.contains(totp::KEY_OTP) { orphans.push(totp::KEY_OTP); }
         orphans.sort();
         for k in orphans { rows.push(EdRow::Field(types::orphan_field(k), true)); }
         rows.push(EdRow::Add);
+        w.set_ed_can_totp(!ed.totp_row && totp::from_values(&ed.work.values).is_none() && !ed.work.values.keys().any(|k| totp::is_otp_key(k)));
 
         let mut out = vec![];
         let (gen_off, gen_cols) = types::general_layout(ed.work.get(types::F_LAYOUT));
@@ -1951,6 +1978,19 @@ impl App {
                         }
                     }
                     if codekarte::ist_codekarte(&t.id) && f.key == "Brand Color" { ef.hint = ss(self.t("brandColorHint")); }
+                    // Zwei-Faktor-Geheimnis: Eingabe prüfen, aktuellen Code als Bestätigung zeigen, QR-Code einlesen
+                    if f.key == totp::KEY_OTP {
+                        ef.kind = ss("otp");
+                        ef.choose = ss(self.t("totpQrPc"));
+                        ef.focus = ed.totp_row && v.is_empty();
+                        if v.trim().is_empty() { ef.note = ss(self.t("totpNote")); }
+                        if !v.trim().is_empty() {
+                            match totp::parse_input(&v) {
+                                Some(tp) => ef.hint = ss(self.tf("totpCurrent", &[("code", &totp::group(&tp.code()))])),
+                                None => ef.error = ss(self.t(if totp::is_migration(&v) { "totpMigration" } else { "totpInvalid" })),
+                            }
+                        }
+                    }
                 }
             }
             ef.header = ss(header);
@@ -2524,8 +2564,50 @@ impl App {
         let ed = self.ed.as_mut().unwrap();
         ed.custom.retain(|d| d.key != f.key);
         ed.work.set(&f.key, "");
+        if f.key == totp::KEY_OTP { ed.totp_row = false; }
         ed.dirty = true;
         self.ed_rebuild(true);
+    }
+
+    /// „Zwei-Faktor-Code einrichten“: leere Zeile für das Geheimnis (eintippen, Adresse einfügen oder QR-Code lesen).
+    fn ed_totp_add(&mut self) {
+        let Some(ed) = self.ed.as_mut() else { return };
+        ed.totp_row = true;
+        self.ed_rebuild(true);
+    }
+
+    /// QR-Code des Zwei-Faktor-Codes lesen: zuerst ein Bild in der Zwischenablage (Bildschirmausschnitt),
+    /// sonst eine Bilddatei wählen.
+    fn ed_totp_qr(&mut self) {
+        let mut datei = None;
+        #[cfg(windows)]
+        let mut codes: Vec<String> = clip_win::image_gray().map(|(g, w, h)| wlan::decode_qr_gray(&g, w, h)).unwrap_or_default();
+        #[cfg(not(windows))]
+        let mut codes: Vec<String> = vec![];
+        if !codes.iter().any(|c| c.to_ascii_lowercase().starts_with("otpauth")) {
+            let Some(p) = rfd::FileDialog::new().set_title(self.t("qrPickImage")).add_filter(self.t("wlImages"), &["png", "jpg", "jpeg", "webp", "bmp"]).pick_file() else { return };
+            codes = match wlan::decode_qr_file(&p) { Ok(c) => c, Err(e) => { self.snack(e, None); return; } };
+            datei = Some(p);
+        }
+        let Some(ed) = self.ed.as_mut() else { return };
+        let Some(code) = codes.iter().find(|c| totp::parse_uri(c).is_some() || totp::einzelkonto(c).is_some()) else {
+            let k = if codes.iter().any(|c| totp::is_migration(c)) { "totpMigration" } else { "totpNoQr" };
+            self.snack(self.t(k), None);
+            return;
+        };
+        ed.work.set(totp::KEY_OTP, code.trim());
+        ed.totp_row = true;
+        ed.from_qr.insert(totp::KEY_OTP.to_string());
+        ed.dirty = true;
+        self.ed_rebuild(true);
+        match datei {
+            // Bildschirmfotos mit dem Geheimnis nicht liegen lassen: Erinnerung mit Knopf „In den Papierkorb“.
+            Some(p) => {
+                let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+                self.snack(self.tf("screenshotDelete", &[("file", &name)]), Some(SnackAct::TrashFile(vec![p.clone()])));
+            }
+            None => self.snack(self.t("totpFromClipboard"), None),
+        }
     }
 
     fn ed_generate(&mut self, i: usize) {
@@ -2582,6 +2664,15 @@ impl App {
         ed.work.set(EXTRA_FIELDS_KEY, &extra);
         let title = w.get_ed_entry_title().trim().to_string();
         ed.work.title = if title.is_empty() { auto } else { title };
+        // Neu eingetipptes Zwei-Faktor-Geheimnis als otpauth://-Adresse ablegen (wie KeePassXC); Adressen bleiben.
+        if let Some(raw) = ed.work.get(totp::KEY_OTP).map(String::from) {
+            let user = ed.work.get("UserName").unwrap_or("").to_string();
+            match totp::for_save(&raw, &ed.work.title, &user) {
+                Ok(Some(v)) => ed.work.set(totp::KEY_OTP, &v),
+                Ok(None) => {}
+                Err(()) => { w.set_ed_error(ss(self.t("totpInvalid"))); return; }
+            }
+        }
         ed.work.modified = chrono::Utc::now().naive_utc();
         let vi = ed.vi;
         let work = ed.work.clone();
@@ -3369,11 +3460,28 @@ impl App {
         let idle = idle_secs().min(self.opened_at.elapsed().as_secs());
         if idle >= self.st.idle_secs { self.lock(); return; }
         self.discreet_tick();
+        self.totp_uhr();
         let hidden = self.w().window().is_minimized() || screen_locked();
         if hidden {
             let since = *self.hidden_since.get_or_insert_with(Instant::now);
             if since.elapsed().as_secs() >= self.st.background_secs { self.hidden_since = None; self.lock(); }
         } else { self.hidden_since = None; }
+    }
+
+    /// Zwei-Faktor-Code der Detailansicht nachführen: Restzeit jede Sekunde, der Code beim Wechsel.
+    fn totp_uhr(&mut self) {
+        let w = self.w();
+        let g = w.global::<Otp>();
+        let Some(tp) = self.d_totp.as_ref() else { g.set_left(0); return };
+        g.set_period(tp.period as i32);
+        g.set_left(tp.remaining() as i32);
+        g.set_left_text(ss(self.tf("durationSeconds", &[("n", &tp.remaining().to_string())])));
+        let code = ss(totp::group(&tp.code()));
+        let m = w.get_d_fields();
+        if let Some(i) = (0..m.row_count()).find(|&i| m.row_data(i).is_some_and(|r| r.kind == "totp")) {
+            let mut r = m.row_data(i).unwrap();
+            if r.value != code { r.value = code; m.set_row_data(i, r); }
+        }
     }
 
     fn tile_width(&mut self, w: f32) {
@@ -3519,11 +3627,11 @@ fn main() {
     let app = App {
         daten, daten_bisher, wahl: None, laedt: false,
         w: w.as_weak(), st, lang, tpl: Templates::load(), logo_dir: logo_dir().inspect(|d| { let _ = doks::LOGO_DIR.set(d.clone()); }), vaults: vec![], target: Target::Settings, nav_acts: vec![], nav_sub_acts: vec![], query: String::new(),
-        items: vec![], selected: None, back: false, detail_back: false, revealed: HashSet::new(), detail_copy: vec![], tile_w: 312.0, cache: HashMap::new(),
+        items: vec![], selected: None, back: false, detail_back: false, revealed: HashSet::new(), detail_copy: vec![], d_totp: None, tile_w: 312.0, cache: HashMap::new(),
         tiles, rows, unlock_path: None, hello_available: false, nv_folder: None, ed: None, de: None, color_target: String::new(), te: None, types_vault: 0, confirm: None,
         input: None, list: None, fo: None, ed_folder_ids: vec![], gen_target: None, pw_vault: 0, snack_act: None, snack_timer: Timer::default(), clip_timer: Timer::default(), clip_value: None, clip_once: false, hidden_since: None, opened_at: Instant::now(),
         sync: Default::default(),
-        im: None, im_vi: 0, ed_type_map: vec![], cats_vi: 0, fx_export: None,
+        im: None, ga: None, im_vi: 0, ed_type_map: vec![], cats_vi: 0, fx_export: None,
     };
     let s = Rc::new(RefCell::new(app));
     APP.with(|a| *a.borrow_mut() = Some(Rc::downgrade(&s)));
@@ -3623,6 +3731,7 @@ fn main() {
     on!(on_ed_field_generate, |i| |a: &mut App| a.ed_generate(i as usize));
     on!(on_ed_field_remove, |i| |a: &mut App| a.ed_remove_field(i as usize));
     on!(on_ed_add_field, | | |a: &mut App| a.ed_add_field());
+    on!(on_ed_totp_add, | | |a: &mut App| a.ed_totp_add());
     on!(on_ed_field_choose, |i| |a: &mut App| a.ed_waehlen(i as usize));
     on!(on_wahl_gesucht, |t| |a: &mut App| a.wahl_gesucht(&t));
     on!(on_wahl_bestaetigt, | | |a: &mut App| a.wahl_bestaetigt());
@@ -3701,6 +3810,7 @@ fn main() {
     on!(on_st_import, |i| |a: &mut App| a.im_open(i.max(0) as usize));
     on!(on_st_import_ewallet, |i| |a: &mut App| a.ew_open(i.max(0) as usize));
     on!(on_st_import_wlan, |i| |a: &mut App| a.wl_open(i.max(0) as usize));
+    on!(on_st_import_totp, |i| |a: &mut App| a.ga_open(i.max(0) as usize));
     on!(on_d_qr_big, | | |a: &mut App| a.qr_big());
     on!(on_ed_field_left, |i| |a: &mut App| a.ed_field_left(i.max(0) as usize));
     on!(on_d_guest_card, | | |a: &mut App| a.guest_card());

@@ -36,6 +36,7 @@ impl App {
     pub(crate) fn wl_open(&mut self, vi: usize) {
         if vi >= self.vaults.len() { return; }
         self.im = None;
+        self.ga = None;
         let w = self.w();
         w.set_im_kind(2);
         w.set_im_vault(ss(self.vaults[vi].v.name()));
@@ -103,7 +104,7 @@ impl App {
         self.ed_preview();
         // Bildschirmfotos mit Zugangsdaten nicht liegen lassen: Erinnerung mit Knopf „In den Papierkorb“.
         let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-        self.snack(self.tf("screenshotDelete", &[("file", &name)]), Some(SnackAct::TrashFile(p.clone())));
+        self.snack(self.tf("screenshotDelete", &[("file", &name)]), Some(SnackAct::TrashFile(vec![p.clone()])));
     }
 
     pub(crate) fn wl_plan(&mut self, list: Vec<wlan::Wlan>, path: PathBuf) {
@@ -132,6 +133,7 @@ impl App {
     fn im_start(&mut self, vi: usize, kind: i32) {
         if vi >= self.vaults.len() { return; }
         self.im = None;
+        self.ga = None;
         let w = self.w();
         w.set_im_kind(kind);
         w.set_im_vault(ss(self.vaults[vi].v.name()));
@@ -147,6 +149,7 @@ impl App {
     }
 
     pub(crate) fn im_choose(&mut self) {
+        if self.w().get_im_kind() == 3 { self.ga_choose(); return; }
         if self.w().get_im_kind() == 2 {
             let Some(p) = rfd::FileDialog::new().set_title(self.t("wlPickImage")).add_filter(self.t("wlImages"), &["png", "jpg", "jpeg", "webp", "bmp"]).pick_file() else { return };
             let w = self.w();
@@ -260,6 +263,7 @@ impl App {
 
     /// Ein Netz an- oder abhaken.
     pub(crate) fn im_wl_toggle(&mut self, i: i32, on: bool) {
+        if self.ga.is_some() { self.ga_toggle(i, on); return; }
         let Some(ImState { plan: ImPlan::Wlan(p), .. }) = self.im.as_mut() else { return };
         let Some(r) = p.rows.get_mut(i.max(0) as usize) else { return };
         if !matches!(r.m, WMatch::New | WMatch::Differs { .. }) { return; }
@@ -271,6 +275,7 @@ impl App {
 
     /// Alle Netze an- oder abhaken (nur die, die sich übernehmen lassen).
     pub(crate) fn im_wl_all(&mut self, on: bool) {
+        if self.ga.is_some() { self.ga_all(on); return; }
         let Some(ImState { plan: ImPlan::Wlan(p), .. }) = self.im.as_mut() else { return };
         for r in p.rows.iter_mut() { if matches!(r.m, WMatch::New | WMatch::Differs { .. }) { r.take = on; } }
         let rows = match self.im.as_ref() { Some(ImState { plan: ImPlan::Wlan(p), .. }) => self.wl_rows(p), _ => return };
@@ -321,6 +326,7 @@ impl App {
     }
 
     pub(crate) fn im_run(&mut self) {
+        if self.ga.is_some() { self.ga_run(); return; }
         let Some(st) = self.im.take() else { return };
         let w = self.w();
         let vi = st.vi;
@@ -381,6 +387,7 @@ impl App {
 
     pub(crate) fn im_cancel(&mut self) {
         self.im = None;
+        self.ga = None;
         self.w().set_im_open(false);
     }
 
