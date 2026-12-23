@@ -40,3 +40,9 @@ directly over your own Wi-Fi. In Spanish the app is called **Tarjetero**.
 
 GPL-3.0-or-later, siehe [`LICENSE`](LICENSE) und [`HINWEIS-LIZENZ.md`](HINWEIS-LIZENZ.md). Logos von Banken und
 Kartennetzen sind nicht Teil des Repositorys; öffentliche Fassungen enthalten nur freie Logos aus `data/logos-frei`.
+
+Die Namen Cardfold und Tarjetero und das Symbol sind von der GPL ausgenommen (Abschnitt 7 e): Geänderte Fassungen
+brauchen einen eigenen Namen. Beiträge sind willkommen, Bedingungen in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+*The names Cardfold and Tarjetero and the icon are excluded from the GPL (section 7 e): modified versions need their
+own name. Contributions are welcome, see [`CONTRIBUTING.md`](CONTRIBUTING.md).*

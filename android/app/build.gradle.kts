@@ -23,6 +23,13 @@ android {
         }
     }
 
+    // Native Bibliotheken komprimiert ins APK legen: halbiert den Download (IzzyOnDroid erlaubt etwa 30 MB je App).
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

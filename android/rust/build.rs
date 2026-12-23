@@ -8,7 +8,10 @@ fn main() {
     // Pfad zur Laufzeit des Bauskripts lesen: env!() hielte den Ordner fest, in dem das Skript zuerst übersetzt wurde.
     let data = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("../../data");
     // Ohne den privaten Ordner (öffentlicher Bau, F-Droid): nur die frei lizenzierten Logos aus data/logos-frei.
-    let dir = if data.join("logos").is_dir() { data.join("logos") } else { data.join("logos-frei") };
+    // CARDFOLD_NUR_FREIE_LOGOS=1 erzwingt den öffentlichen Bau auch dann, wenn der private Ordner vorhanden ist (GitHub-Release, IzzyOnDroid).
+    println!("cargo:rerun-if-env-changed=CARDFOLD_NUR_FREIE_LOGOS");
+    let nur_frei = std::env::var("CARDFOLD_NUR_FREIE_LOGOS").is_ok_and(|v| v == "1");
+    let dir = if !nur_frei && data.join("logos").is_dir() { data.join("logos") } else { data.join("logos-frei") };
     println!("cargo:rerun-if-changed={}", dir.display());
     let mut names: Vec<_> = std::fs::read_dir(&dir).map(|r| r.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "svg")).collect()).unwrap_or_default();
     names.sort();
