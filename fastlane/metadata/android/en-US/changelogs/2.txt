@@ -1,0 +1,1 @@
+First public release: vault, cards, autofill, sync with your PC over your own Wi-Fi.

@@ -1,0 +1,1 @@
+Primera versión pública: bóveda, tarjetas, autocompletado, sincronización con el PC en tu propia red wifi.
