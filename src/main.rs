@@ -374,6 +374,8 @@ struct Ed {
     title: String,
     custom: Vec<FieldDef>,
     pending: Vec<(String, Vec<u8>)>,
+    /// Im Editor entfernte, schon gespeicherte Anhänge: werden erst beim Speichern gelöscht.
+    removed: Vec<String>,
     bank: Option<String>,
     bank_manual: bool,
     bm: bankdaten_ui::BankStand,
@@ -1837,7 +1839,7 @@ impl App {
     fn open_editor(&mut self, vi: usize, work: Entry, is_new: bool) {
         let custom = parse_extra_fields(work.values.get(EXTRA_FIELDS_KEY).map(String::as_str));
         let bm = self.bm_neu(&work, &self.vaults[vi].type_of(&work.type_id), is_new);
-        let ed = Ed { vi, is_new, title: work.title.clone(), work, custom, pending: vec![], bank: None, bank_manual: false, bm, dirty: false,
+        let ed = Ed { vi, is_new, title: work.title.clone(), work, custom, pending: vec![], removed: vec![], bank: None, bank_manual: false, bm, dirty: false,
                       back: false, more: false, revealed: HashSet::new(), rows: vec![], preview_w: 388.0, tpl: vec![], from_qr: HashSet::new(), from_mrz: HashSet::new(), from_chip: HashSet::new(), totp_row: false };
         self.ed = Some(ed);
         self.ed_folders_init();
@@ -2063,6 +2065,7 @@ impl App {
         if full || lines_changed { w.set_ed_lines(model(lines)); }
         self.ed_visa_zeilen();
         w.set_ed_tags(smodel(self.ed.as_ref().unwrap().work.tags.clone()));
+        w.set_ed_attachments(smodel(self.ed_anhaenge()));
         w.set_ed_type_name(ss(self.type_name(&t)));
         let erkannt = if t.is_payment_card && !self.ed_erkannt().is_empty() {
             let ed = self.ed.as_ref().unwrap();
@@ -2356,6 +2359,46 @@ impl App {
         ed.dirty = true;
         let tags = ed.work.tags.clone();
         self.w().set_ed_tags(smodel(tags));
+    }
+
+    /// Anhänge des Eintrags, wie sie nach dem Speichern aussehen: gespeicherte ohne entfernte, dazu neu angehängte.
+    fn ed_anhaenge(&self) -> Vec<String> {
+        let Some(ed) = self.ed.as_ref() else { return vec![] };
+        let mut v: Vec<String> = ed.work.attachments.iter().filter(|n| !ed.removed.contains(n)).cloned().collect();
+        for (n, _) in &ed.pending { if !v.contains(n) { v.push(n.clone()); } }
+        v
+    }
+
+    /// „Datei anhängen“: beliebige Datei, wird verschlüsselt im Tresor abgelegt (KeePass-Anhang).
+    fn ed_attach(&mut self) {
+        let Some(p) = rfd::FileDialog::new().set_title(self.t("attachFile")).pick_file() else { return };
+        let bytes = match std::fs::read(&p) {
+            Ok(b) => b,
+            Err(e) => { self.snack(self.tf("saveFailed", &[("error", &e.to_string())]), None); return; }
+        };
+        let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "datei".into());
+        self.ed_attach_datei(name, bytes);
+    }
+
+    fn ed_attach_datei(&mut self, name: String, bytes: Vec<u8>) {
+        let Some(ed) = self.ed.as_mut() else { return };
+        ed.pending.retain(|(n, _)| *n != name);
+        ed.removed.retain(|n| *n != name);
+        ed.pending.push((name.clone(), bytes));
+        ed.dirty = true;
+        let v = self.ed_anhaenge();
+        self.w().set_ed_attachments(smodel(v));
+        self.snack(self.tf("attachAdded", &[("name", &name)]), None);
+    }
+
+    fn ed_attach_remove(&mut self, i: usize) {
+        let Some(name) = self.ed_anhaenge().get(i).cloned() else { return };
+        let Some(ed) = self.ed.as_mut() else { return };
+        ed.pending.retain(|(n, _)| *n != name);
+        if ed.work.attachments.contains(&name) && !ed.removed.contains(&name) { ed.removed.push(name); }
+        ed.dirty = true;
+        let v = self.ed_anhaenge();
+        self.w().set_ed_attachments(smodel(v));
     }
 
     fn ed_tag_remove(&mut self, i: usize) {
@@ -2732,9 +2775,11 @@ impl App {
         let vi = ed.vi;
         let work = ed.work.clone();
         let pending = std::mem::take(&mut ed.pending);
+        let removed = std::mem::take(&mut ed.removed);
         let (bank, manual) = (ed.bank.clone(), ed.bank_manual);
         w.set_ed_saving(true);
         let mut r = self.vaults[vi].v.upsert(&work);
+        for n in removed.iter().filter(|n| !pending.iter().any(|(p, _)| p == *n)) { if r.is_ok() { r = self.vaults[vi].v.remove_attachment(&work.uuid, n); } }
         for (n, b) in pending { if r.is_ok() { r = self.vaults[vi].v.add_attachment(&work.uuid, &n, b); } }
         if let Err(e) = r {
             w.set_ed_saving(false);
@@ -3746,6 +3791,8 @@ fn main() {
     on!(on_ed_save_as_type, | | |a: &mut App| a.ed_save_as_type());
     on!(on_ed_field_reset, |i| |a: &mut App| a.ed_field_reset(i.max(0) as usize));
     on!(on_ed_tag_add, |t| |a: &mut App| { a.ed_tag_add(t.to_string()); let s = a.ed_tag_suggestions(); a.w().set_ed_tag_suggest(smodel(s)); });
+    on!(on_ed_attach, | | |a: &mut App| a.ed_attach());
+    on!(on_ed_attach_remove, |i| |a: &mut App| a.ed_attach_remove(i.max(0) as usize));
     on!(on_ed_tag_remove, |i| |a: &mut App| { a.ed_tag_remove(i.max(0) as usize); let s = a.ed_tag_suggestions(); a.w().set_ed_tag_suggest(smodel(s)); });
     on!(on_ed_open_type, | | |a: &mut App| {
         if a.ed.is_none() { return; }

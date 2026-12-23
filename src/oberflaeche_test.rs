@@ -646,6 +646,36 @@ fn drehbuch(b: &Buehne) {
     assert!(fenster().get_d_fields().iter().any(|f| f.kind.as_str() == "totp"), "neuer Code nicht in der Detailansicht");
     b.bild("37_zwei_faktor_neu");
 
+    // Beliebige Dateien anhängen und wieder entfernen (KeePass-Anhänge)
+    let shop = app(|a| a.vaults[0].live.iter().find(|e| e.title == "Beispielshop").cloned()).unwrap();
+    app(|a| a.open_editor(0, shop.clone(), false));
+    b.warten();
+    assert_eq!(fenster().get_ed_attachments().row_count(), 0);
+    app(|a| { a.ed_attach_datei("probe-schluessel.jks".into(), vec![1, 2, 3, 250]); a.ed_attach_datei("notiz.txt".into(), b"Hallo".to_vec()); });
+    b.warten();
+    assert_eq!(fenster().get_ed_attachments().row_count(), 2, "angehängte Dateien fehlen im Editor");
+    b.bild("38_anhaenge_editor");
+    fenster().invoke_ed_attach_remove(1);
+    b.warten();
+    assert_eq!(fenster().get_ed_attachments().iter().map(|s| s.to_string()).collect::<Vec<_>>(), vec!["probe-schluessel.jks".to_string()]);
+    fenster().invoke_ed_save();
+    b.warten();
+    assert_eq!(app(|a| a.vaults[0].v.attachment(&shop.uuid, "probe-schluessel.jks")), Some(vec![1, 2, 3, 250]), "Anhang nicht gespeichert");
+    assert_eq!(app(|a| a.vaults[0].v.attachment(&shop.uuid, "notiz.txt")), None, "entfernter neuer Anhang trotzdem gespeichert");
+    assert!(fenster().get_d_attachments().iter().any(|s| s.as_str() == "probe-schluessel.jks"), "Anhang nicht in der Detailansicht");
+    // Gespeicherten Anhang entfernen: erst beim Speichern weg, Abbrechen behält ihn
+    let shop = app(|a| a.vaults[0].live.iter().find(|e| e.title == "Beispielshop").cloned()).unwrap();
+    app(|a| a.open_editor(0, shop.clone(), false));
+    b.warten();
+    assert_eq!(fenster().get_ed_attachments().row_count(), 1);
+    fenster().invoke_ed_attach_remove(0);
+    b.warten();
+    assert_eq!(fenster().get_ed_attachments().row_count(), 0);
+    assert!(app(|a| a.vaults[0].v.attachment(&shop.uuid, "probe-schluessel.jks")).is_some(), "Anhang vor dem Speichern gelöscht");
+    fenster().invoke_ed_save();
+    b.warten();
+    assert_eq!(app(|a| a.vaults[0].v.attachment(&shop.uuid, "probe-schluessel.jks")), None, "Anhang nach Entfernen noch da");
+
     // Google Authenticator „Konten übertragen“: zwei QR-Codes (selbst erzeugt, erfundene Geheimnisse)
     let bankzugang = anlegen("login", "Beispielbank Online", &[("UserName", "erika"), ("Password", "Muster-Passwort-3"), ("URL", "https://www.beispielbank.de/login")]);
     let ga = |s: &[u8], n: &str, i: &str, art: totp::MigArt| totp::MigKonto { secret: s.to_vec(), name: n.into(), issuer: i.into(), algo: Some(totp::Algo::Sha1), digits: 6, art, counter: 0 };
@@ -924,7 +954,9 @@ fn oberflaeche_im_speicher() {
     // Andere Sprache für Stichproben: CARDFOLD_LANG=en bzw. es (Standard Deutsch, die Prüfungen erwarten deutsche Texte).
     let sprache = std::env::var("CARDFOLD_LANG").unwrap_or_else(|_| "de".into());
     std::fs::create_dir_all(lauf.join("Cardfold")).unwrap();
-    std::fs::write(lauf.join("Cardfold").join("einstellungen.json"), serde_json::json!({ "ui.locale": sprache }).to_string()).unwrap();
+    std::fs::write(lauf.join("Cardfold").join("einstellungen.json"), serde_json::json!({ "ui.locale": sprache,
+        // Mit niedrigster CPU-Priorität dauert der Lauf länger als die Sperre nach 5 Minuten ohne Eingabe.
+        "lock.idleDesktopSeconds": 7200, "lock.backgroundDesktopSeconds": 7200 }).to_string()).unwrap();
     let fenster = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
     fenster.set_size(slint::PhysicalSize::new(BREIT, HOCH));
     let buehne = Buehne { fenster, post: Arc::default(), start: Instant::now(), bilder: ordner, ablauf: drehbuch };

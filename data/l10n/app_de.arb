@@ -144,6 +144,16 @@
     }
   },
   "attachments": "Anhänge",
+  "attachRemove": "Anhang entfernen",
+  "attachFile": "Datei anhängen",
+  "attachAdded": "„{name}“ angehängt. Wird beim Speichern verschlüsselt im Tresor abgelegt.",
+  "@attachAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "otherFields": "Weitere Felder",
   "modifiedOn": "Geändert am {date}",
   "@modifiedOn": {

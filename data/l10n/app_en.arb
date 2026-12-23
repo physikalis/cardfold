@@ -92,6 +92,16 @@
   "expired": "Expired",
   "expiresInDays": "{days, plural, =0{Expires today} =1{Expires tomorrow} other{Expires in {days} days}}",
   "attachments": "Attachments",
+  "attachRemove": "Remove attachment",
+  "attachFile": "Attach file",
+  "attachAdded": "“{name}” attached. It is stored encrypted in the vault when you save.",
+  "@attachAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "otherFields": "More fields",
   "modifiedOn": "Modified on {date}",
   "favorite": "Favourite",

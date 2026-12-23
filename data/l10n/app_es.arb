@@ -92,6 +92,16 @@
   "expired": "Vencida",
   "expiresInDays": "{days, plural, =0{Vence hoy} =1{Vence mañana} other{Vence en {days} días}}",
   "attachments": "Archivos adjuntos",
+  "attachRemove": "Quitar archivo adjunto",
+  "attachFile": "Adjuntar archivo",
+  "attachAdded": "«{name}» adjuntado. Se guarda cifrado en la bóveda al guardar.",
+  "@attachAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "otherFields": "Más campos",
   "modifiedOn": "Modificado el {date}",
   "favorite": "Favorito",

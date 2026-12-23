@@ -1071,6 +1071,9 @@ export component AppWindow inherits Window {
     in property <string> ed-recognized;
     callback ed-tag-add(string);
     callback ed-tag-remove(int);
+    in property <[string]> ed-attachments;
+    callback ed-attach();
+    callback ed-attach-remove(int);
     callback ed-open-type();
     in property <bool> ed-can-save-type;
     in property <bool> ed-is-doc;
@@ -2317,6 +2320,15 @@ export component AppWindow inherits Window {
                                             spacing: 8px;
                                             Btn { text: L.t("addFieldThisCard"); icon: Ic.add; kind: "outlined"; clicked => { root.ed-add-field(); } }
                                             if root.ed-can-totp: Btn { text: L.t("totpSetup"); icon: Ic.password-outlined; kind: "outlined"; clicked => { root.ed-totp-add(); } }
+                                            Btn { text: L.t("attachFile"); icon: Ic.attach-file; kind: "outlined"; clicked => { root.ed-attach(); } }
+                                        }
+                                        if cel.fd.kind == "_add" && root.ed-attachments.length > 0: VerticalLayout { spacing: 4px; alignment: start;
+                                            Text { text: L.t("attachments"); font-size: 11px; color: Th.on-surface-variant; height: 16px; vertical-alignment: center; }
+                                            for an[ai] in root.ed-attachments: HorizontalLayout { spacing: 6px; alignment: start; height: 30px;
+                                                Icon { icon: Ic.attach-file; font-size: 16px; }
+                                                Text { text: an; font-size: 13px; color: Th.on-surface; vertical-alignment: center; }
+                                                IconBtn { width: 30px; height: 30px; size: 18px; icon: Ic.remove-circle-outline; tip: L.t("attachRemove"); clicked => { root.ed-attach-remove(ai); } }
+                                            }
                                         }
                                         if cel.fd.kind != "_title" && cel.fd.kind != "_tags" && cel.fd.kind != "_add": EdCell {
                                             f: cel.fd; i: ix;
