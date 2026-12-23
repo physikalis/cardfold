@@ -1326,6 +1326,12 @@ export component AppWindow inherits Window {
     in-out property <int> im-target;
     in-out property <bool> im-wipe: true;
     callback im-choose();
+    // Authenticator-Übernahme mit der Laptopkamera
+    in property <bool> im-cam-on;
+    in property <image> im-cam-img;
+    in property <string> im-cam-hint;
+    callback im-cam();
+    callback im-cam-tick();
     callback im-choice(int, int);
     in property <[WlRow]> im-wl-rows;
     callback im-wl-toggle(int, bool);
@@ -3069,6 +3075,17 @@ export component AppWindow inherits Window {
         }
         if im-kind < 2: Text { text: L.t("importWarn"); font-size: 12px; color: im-cloud ? Th.error : Th.tertiary; wrap: word-wrap; }
         if im-cloud: Text { text: L.t("importCloud"); font-size: 12px; color: Th.error; wrap: word-wrap; }
+        if im-kind == 3: HorizontalLayout { alignment: start;
+            Btn { text: im-cam-on ? L.t("gaCamStop") : L.t("gaScan"); icon: Ic.qr-code; kind: im-cam-on ? "outlined" : "tonal"; clicked => { root.im-cam(); } }
+        }
+        if im-kind == 3 && im-cam-on: VerticalLayout { spacing: 8px;
+            Rectangle { height: 270px; border-radius: 12px; background: #000000; clip: true;
+                Image { source: im-cam-img; width: parent.width; height: parent.height; image-fit: contain; }
+                Rectangle { width: 170px; height: 170px; border-width: 2px; border-color: #ffffffcc; border-radius: 8px; }
+            }
+            Text { text: im-cam-hint; font-size: 13px; color: Th.primary; wrap: word-wrap; }
+            Timer { interval: 100ms; running: root.im-open && root.im-cam-on; triggered => { root.im-cam-tick(); } }
+        }
         if im-kind == 3: Text { text: L.t("gaWarn"); font-size: 12px; color: Th.tertiary; wrap: word-wrap; }
         if im-error != "": Text { text: im-error; color: Th.error; wrap: word-wrap; }
         if im-kind == 3 && !im-ready && im-info != "": Text { text: im-info; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
@@ -3294,9 +3311,9 @@ export component AppWindow inherits Window {
                 Text { text: pair-code; font-size: 30px; font-weight: 700; letter-spacing: 3px; color: Th.on-surface; }
             }
             Text { text: L.t("syncAddress") + ": " + pair-addrs; horizontal-alignment: center; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
-            HorizontalLayout { alignment: center; spacing: 8px;
+            HorizontalLayout { spacing: 8px;
                 if pair-busy: Spinner { indeterminate: true; width: 24px; height: 24px; }
-                Text { text: pair-status; color: Th.primary; vertical-alignment: center; wrap: word-wrap; }
+                Text { text: pair-status; color: Th.primary; vertical-alignment: center; horizontal-alignment: center; wrap: word-wrap; horizontal-stretch: 1; }
             }
         }
         if pair-mode == "join": VerticalLayout { spacing: 10px;

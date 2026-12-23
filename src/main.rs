@@ -59,6 +59,8 @@ mod staerke;
 mod sicherheit;
 mod sicherheit_ui;
 mod wlan;
+#[cfg(windows)]
+mod kamera_win;
 mod totp;
 mod totp_uebernahme;
 mod totp_ui;
@@ -895,6 +897,8 @@ impl App {
 
     fn lock(&mut self) {
         self.sync_lock();
+        // Kamera der Authenticator-Übernahme aus, Geheimnisse aus dem Speicher
+        if self.ga.take().is_some() { self.w().set_im_open(false); self.w().set_im_cam_on(false); }
         self.fx_wipe(false);
         if self.vaults.is_empty() { return; }
         // Stand der Termine nach Änderungen merken, damit der Hinweis auf der Startseite stimmt.
@@ -3964,6 +3968,8 @@ fn main() {
     on!(on_im_admin, | | |a: &mut App| a.wl_admin());
     on!(on_st_export_firefox, |i| |a: &mut App| a.fx_export(i.max(0) as usize));
     on!(on_im_choose, | | |a: &mut App| a.im_choose());
+    on!(on_im_cam, | | |a: &mut App| a.ga_cam());
+    on!(on_im_cam_tick, | | |a: &mut App| a.ga_cam_tick());
     on!(on_im_choice, |i, c| |a: &mut App| a.im_choice(i, c));
     on!(on_im_wl_toggle, |i, on| |a: &mut App| a.im_wl_toggle(i, on));
     on!(on_im_wl_all, |on| |a: &mut App| a.im_wl_all(on));

@@ -1,6 +1,7 @@
 //! PC: Zwei-Faktor-Codes aus Google Authenticator übernehmen. Nutzt das Importfenster (`im-kind` 3) mit der
 //! Hakenliste der WLAN-Übernahme. QR-Codes kommen aus Bildern (mehrere auf einmal wählbar, auch nacheinander)
-//! oder aus einem Bild in der Zwischenablage. Die Logik steht in `totp` und `totp_uebernahme`.
+//! oder aus einem Bild in der Zwischenablage, oder mit der Laptopkamera direkt vom Handybildschirm (Google
+//! Authenticator sperrt Bildschirmfotos). Die Logik steht in `totp` und `totp_uebernahme`.
 
 use super::*;
 use crate::totp::{MigArt, MigSammlung, Ziel};
@@ -14,6 +15,10 @@ pub struct GaState {
     pub dateien: Vec<PathBuf>,
     /// Zielordner für neue Zugänge (`""` = oberste Ebene)
     pub ziele: Vec<String>,
+    /// Schon gelesene QR-Texte (die Kamera sieht denselben Code viele Male)
+    pub gelesen: Vec<String>,
+    #[cfg(windows)]
+    pub kamera: Option<crate::kamera_win::Kamera>,
 }
 
 /// QR-Codes aus einer Bilddatei: erst rqrr (wie WLAN), sonst rxing (verträgt schräge Handyfotos besser).
@@ -26,7 +31,7 @@ fn codes_aus_datei(p: &Path) -> Result<Vec<String>, String> {
 
 impl App {
     /// „Aus Google Authenticator übernehmen“ für Tresor `vi`: liegt ein passendes Bild in der Zwischenablage, wird es
-    /// gleich gelesen, sonst öffnet sich die Bildauswahl.
+    /// gleich gelesen, sonst startet die Kamera (ohne Kamera: Bildauswahl).
     pub(crate) fn ga_open(&mut self, vi: usize) {
         if !self.ga_start(vi) { return; }
         #[cfg(windows)]
@@ -37,8 +42,84 @@ impl App {
                 self.w().set_im_file(ss(self.t("gaClipboard")));
                 return;
             }
+            self.ga_cam_start();
+            return;
         }
+        #[allow(unreachable_code)]
         self.ga_choose();
+    }
+
+    /// Knopf „Mit der Kamera lesen“ bzw. „Kamera aus“.
+    pub(crate) fn ga_cam(&mut self) {
+        #[cfg(windows)]
+        {
+            if self.ga.as_ref().is_some_and(|g| g.kamera.is_some()) { self.ga_cam_stop(); } else { self.ga_cam_start(); }
+        }
+    }
+
+    #[cfg(windows)]
+    fn ga_cam_start(&mut self) {
+        let Some(st) = self.ga.as_mut() else { return };
+        st.kamera = Some(crate::kamera_win::Kamera::start());
+        let w = self.w();
+        w.set_im_error(ss(""));
+        w.set_im_cam_on(true);
+        self.ga_cam_hint();
+    }
+
+    pub(crate) fn ga_cam_stop(&mut self) {
+        #[cfg(windows)]
+        if let Some(st) = self.ga.as_mut() { st.kamera = None; }
+        let w = self.w();
+        w.set_im_cam_on(false);
+        w.set_im_cam_img(Image::default());
+    }
+
+    #[cfg(windows)]
+    fn ga_cam_hint(&self) {
+        let Some(st) = self.ga.as_ref() else { return };
+        let s = &st.sammlung;
+        let h = match s.fehlende().first() {
+            Some(n) if s.gelesen() > 0 => self.tf("gaScanNext", &[("n", &n.to_string()), ("total", &s.gesamt().to_string())]),
+            _ => self.t("gaCamHint"),
+        };
+        self.w().set_im_cam_hint(ss(h));
+    }
+
+    /// Zeitgeber der Oberfläche (alle 100 ms, solange die Kamera läuft): Vorschau zeigen, neue QR-Codes aufnehmen.
+    pub(crate) fn ga_cam_tick(&mut self) {
+        #[cfg(windows)]
+        {
+            let w = self.w();
+            let Some(st) = self.ga.as_mut() else { self.ga_cam_stop(); return };
+            // Im Oberflächentest gibt es keine Kamera; die Ansicht bleibt für das Testbild stehen.
+            let Some(k) = st.kamera.as_ref() else { if !cfg!(test) { self.ga_cam_stop(); } return };
+            if let Some(v) = k.vorschau() {
+                let mut buf = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::new(v.breite, v.hoehe);
+                buf.make_mut_bytes().copy_from_slice(&v.rgba);
+                w.set_im_cam_img(Image::from_rgba8(buf));
+            }
+            let fehler = k.fehler();
+            let neu: Vec<String> = k.codes().into_iter().filter(|c| totp::is_migration(c) && !st.gelesen.contains(c)).collect();
+            let fremd = neu.is_empty() && !k.laeuft();
+            if let Some(e) = fehler {
+                self.ga_cam_stop();
+                w.set_im_error(ss(e));
+                return;
+            }
+            if fremd { self.ga_cam_stop(); return; }
+            if neu.is_empty() { return; }
+            let mut neu = neu;
+            neu.dedup();
+            st.gelesen.extend(neu.iter().cloned());
+            self.ga_codes(neu, None);
+            if self.ga.as_ref().is_some_and(|g| g.sammlung.vollstaendig()) {
+                self.ga_cam_stop();
+                self.w().set_im_file(ss(self.t("gaCamDone")));
+            } else {
+                self.ga_cam_hint();
+            }
+        }
     }
 
     /// Fenster leer öffnen (ohne Zwischenablage und Bildauswahl; so auch im Oberflächentest).
@@ -56,6 +137,10 @@ impl App {
         w.set_im_nokey(0);
         w.set_im_rows(ModelRc::new(VecModel::from(vec![])));
         w.set_im_wl_rows(model(vec![]));
+        w.set_im_cam_on(false);
+        w.set_im_cam_img(Image::default());
+        w.set_im_cam_hint(ss(""));
+        w.set_im_button(ss(self.tf("gaRun", &[("n", "0")])));
         // Zielordner für neue Zugänge: oberste Ebene, dann alle Ordner
         let mut ziele = vec![String::new()];
         let mut namen = vec![self.t("folderTop")];
@@ -67,7 +152,8 @@ impl App {
         w.set_im_target(0);
         w.set_im_open(true);
         self.im_vi = vi;
-        self.ga = Some(GaState { vi, sammlung: MigSammlung::default(), plan: UPlan::default(), dateien: vec![], ziele });
+        self.ga = Some(GaState { vi, sammlung: MigSammlung::default(), plan: UPlan::default(), dateien: vec![], ziele, gelesen: vec![],
+                                 #[cfg(windows)] kamera: None });
         true
     }
 
@@ -152,9 +238,12 @@ impl App {
     }
 
     pub(crate) fn ga_run(&mut self) {
-        let Some(st) = self.ga.take() else { return };
+        let Some(mut st) = self.ga.take() else { return };
         let w = self.w();
         if st.plan.angehakt() == 0 { self.ga = Some(st); return; }
+        #[cfg(windows)]
+        { st.kamera = None; }
+        w.set_im_cam_on(false);
         if !st.sammlung.vollstaendig() && w.get_im_error().as_str() != self.t("gaIncomplete") {
             // Erst nachfragen (zweiter Klick übernimmt trotzdem): fehlende QR-Codes gehen sonst verloren.
             w.set_im_error(ss(self.t("gaIncomplete")));

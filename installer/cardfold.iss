@@ -67,7 +67,7 @@ de.OrdnerHatDaten=In diesem Ordner liegt Cardfold mit eigenem Datenordner (cardf
 de.OrdnerHatInstallation=In diesem Ordner ist ein Programm installiert (mit Deinstallation). Für die portable Version wähle bitte einen anderen Ordner.
 de.BitteSchliessen=Cardfold läuft noch. Bitte schließe es und klicke dann auf „Wiederholen“.
 de.NochOffen=Cardfold läuft noch. Bitte schließe es und starte das Setup dann erneut.
-de.FirewallMitAdmin=Firewall: Regel nur für cardfold-rs.exe und nur für private Netzwerke (Abgleich mit dem Handy).
+de.FirewallMitAdmin=Firewall: Freigabe für cardfold-rs.exe und die Abgleich-Ports 47820/47821, nur für private Netzwerke und nur für Geräte im eigenen Netz (Abgleich mit dem Handy).
 de.FirewallOhneAdmin=Firewall: Es wird keine Regel angelegt. Windows fragt beim ersten Abgleich mit dem Handy selbst (bitte nur private Netzwerke zulassen). Diese Regel kann ohne Admin-Rechte nicht wieder entfernt werden.
 de.GemeinsamHinweis=Hinweis: Der Ordner „Daten“ gilt für alle Benutzer dieses PCs gemeinsam.
 de.TresorTyp=KeePass-Tresor
@@ -88,7 +88,7 @@ en.OrdnerHatDaten=This folder contains Cardfold with its own data folder (cardfo
 en.OrdnerHatInstallation=A program is installed in this folder (with uninstaller). Please choose another folder for the portable version.
 en.BitteSchliessen=Cardfold is still running. Please close it and click “Retry”.
 en.NochOffen=Cardfold is still running. Please close it and then run Setup again.
-en.FirewallMitAdmin=Firewall: rule for cardfold-rs.exe only and for private networks only (sync with your phone).
+en.FirewallMitAdmin=Firewall: rule for cardfold-rs.exe and the sync ports 47820/47821, private networks only and devices on your own network only (sync with your phone).
 en.FirewallOhneAdmin=Firewall: no rule is added. Windows will ask at the first sync with your phone (please allow private networks only). That rule cannot be removed without administrator rights.
 en.GemeinsamHinweis=Note: the “Daten” folder is shared by all users of this PC.
 en.TresorTyp=KeePass vault
@@ -109,7 +109,7 @@ es.OrdnerHatDaten=Esta carpeta contiene Cardfold con su propia carpeta de datos 
 es.OrdnerHatInstallation=En esta carpeta hay un programa instalado (con desinstalación). Elija otra carpeta para la versión portátil.
 es.BitteSchliessen=Cardfold sigue en ejecución. Ciérrelo y pulse «Reintentar».
 es.NochOffen=Cardfold sigue en ejecución. Ciérrelo y vuelva a ejecutar el instalador.
-es.FirewallMitAdmin=Cortafuegos: regla solo para cardfold-rs.exe y solo para redes privadas (sincronización con el móvil).
+es.FirewallMitAdmin=Cortafuegos: regla para cardfold-rs.exe y los puertos de sincronización 47820/47821, solo redes privadas y solo dispositivos de la propia red (sincronización con el móvil).
 es.FirewallOhneAdmin=Cortafuegos: no se crea ninguna regla. Windows preguntará en la primera sincronización con el móvil (permita solo redes privadas). Esa regla no puede eliminarse sin permisos de administrador.
 es.GemeinsamHinweis=Nota: la carpeta «Daten» es común a todos los usuarios de este PC.
 es.TresorTyp=Bóveda KeePass
@@ -150,12 +150,18 @@ Root: HKA; Subkey: "Software\Classes\Applications\{#Exe}\shell\open\command"; Va
 [Run]
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=all program=""{app}\{#Exe}"""; Flags: runhidden; Check: MitFirewall
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""Cardfold"" dir=in action=allow program=""{app}\{#Exe}"" profile=private enable=yes"; Flags: runhidden; Check: MitFirewall
+; Zusätzlich nach Port: Liegt {app} hinter einer Junction oder einem subst-Laufwerk, passt die Programmregel nie,
+; weil die Firewall den echten Speicherort vergleicht. Nur private Netze, nur das eigene Teilnetz.
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""Cardfold Abgleich"""; Flags: runhidden; Check: MitFirewall
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""Cardfold Abgleich"" dir=in action=allow protocol=TCP localport=47821 remoteip=localsubnet profile=private enable=yes"; Flags: runhidden; Check: MitFirewall
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""Cardfold Abgleich"" dir=in action=allow protocol=UDP localport=47820 remoteip=localsubnet profile=private enable=yes"; Flags: runhidden; Check: MitFirewall
 Filename: "{app}\{#Exe}"; Description: "{cm:LaunchProgram,Cardfold}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
 ; Läuft vor dem Löschen der Dateien: Browser-Anschluss zurück, Hello-Schlüssel, Einstellungen, Zwischenspeicher.
 Filename: "{app}\{#Exe}"; Parameters: "--aufraeumen"; Flags: runhidden waituntilterminated; RunOnceId: "aufraeumen"
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=all program=""{app}\{#Exe}"""; Flags: runhidden; RunOnceId: "firewall"; Check: MitFirewall
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""Cardfold Abgleich"""; Flags: runhidden; RunOnceId: "firewall-ports"; Check: MitFirewall
 
 [UninstallDelete]
 Type: files; Name: "{app}\cardfold.ini"

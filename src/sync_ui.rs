@@ -172,7 +172,9 @@ impl App {
             }
             Event::PairFailed(msg) => {
                 w.set_pair_busy(false);
-                w.set_pair_status(ss(self.tf("syncPairFailed", &[("error", &msg)])));
+                let mut text = self.tf("syncPairFailed", &[("error", &msg)]);
+                if sync::public_network() { text = format!("{text}\n{}", self.t("syncPublicNetwork")); }
+                w.set_pair_status(ss(text));
             }
             Event::Found { label, addr } => {
                 if !self.sync.found.iter().any(|(_, a)| *a == addr) {
@@ -262,7 +264,7 @@ impl App {
         w.set_pair_qr(qr_image(&format!("cardfold-pair:1:{digits}:{}:{}", e.port(), ips.join(","))));
         w.set_pair_code(ss(&code));
         w.set_pair_addrs(ss(if ips.is_empty() { self.t("syncNoNetwork") } else { ips.iter().map(|i| format!("{i}:{}", e.port())).collect::<Vec<_>>().join(", ") }));
-        w.set_pair_status(ss(self.t("syncWaiting")));
+        w.set_pair_status(ss(if sync::public_network() { self.t("syncPublicNetwork") } else { self.t("syncWaiting") }));
         w.set_pair_busy(true);
         w.set_pair_mode(ss("host"));
         self.sync.host = Some(self.vaults[vi].v.path.clone());
@@ -277,7 +279,7 @@ impl App {
         w.set_pair_found_index(-1);
         w.set_pair_code_input(ss(""));
         w.set_pair_addr_input(ss(""));
-        w.set_pair_status(ss(if sync::local_addrs().is_empty() { self.t("syncNoNetwork") } else { String::new() }));
+        w.set_pair_status(ss(if sync::local_addrs().is_empty() { self.t("syncNoNetwork") } else if sync::public_network() { self.t("syncPublicNetwork") } else { String::new() }));
         w.set_pair_busy(false);
         w.set_pair_mode(ss("join"));
     }

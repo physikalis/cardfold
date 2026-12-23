@@ -684,6 +684,18 @@ fn drehbuch(b: &Buehne) {
     let teil2 = totp::migration_uri(&[ga(b"erfunden-zaehler03", "erika", "Altdienst", totp::MigArt::Hotp),
         ga(b"erfunden-forum-004", "erika", "Musterforum", totp::MigArt::Totp)], 2, 1, 4711);
     assert!(app(|a| a.ga_start(0)));
+    assert!(!fenster().get_im_cam_on(), "Kamera darf ohne Klick nicht laufen");
+    // Kameraansicht (ohne echte Kamera): graues Probebild, Hinweis, Knopf „Kamera aus“
+    {
+        let mut buf = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::new(480, 270);
+        for p in buf.make_mut_slice() { *p = slint::Rgba8Pixel { r: 90, g: 90, b: 90, a: 255 }; }
+        fenster().set_im_cam_img(slint::Image::from_rgba8(buf));
+        fenster().set_im_cam_hint(app(|a| a.t("gaCamHint")).into());
+        fenster().set_im_cam_on(true);
+        b.bild("37b_ga_kamera");
+        app(|a| a.ga_cam_stop());
+        assert!(!fenster().get_im_cam_on());
+    }
     app(|a| a.ga_codes(vec![teil1.clone()], None));
     assert!(fenster().get_im_open() && fenster().get_im_kind() == 3);
     assert_eq!(fenster().get_im_wl_rows().row_count(), 2);
