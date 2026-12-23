@@ -11,7 +11,7 @@ import { SiSeite, SiKachel, SiZeile } from "sicherheit.slint";
 
 export { Ic, Th, L, Dg, DgBox, DgTpl, SiKachel, SiZeile }
 
-export struct Recent { path: string, name: string, missing: bool }
+export struct Recent { path: string, name: string, missing: bool, due: string }
 export struct NavItem { kind: string, vault: int, id: string, label: string, icon: string, count: string, dirty: bool, selected: bool, closable: bool, depth: int, expanded: bool, kids: bool, warn: int, img: image, logo: image }
 export struct Tile { key: string, title: string, sub: string, img: image, back: image, show-back: bool, portrait: bool, portrait-back: bool, frames: [image], icon: string, favorite: bool, warn: string, warn-error: bool, selected: bool, logo: image, depth: int, folder: bool, expanded: bool, count: string }
 // verweis: Hinweis, wenn der Wert ein aufgelöster KeePass-Feldverweis ist (Tooltip am Verknüpfungssymbol), sonst leer
@@ -839,6 +839,7 @@ export component AppWindow inherits Window {
     in-out property <string> start-mode: "list"; // list | unlock | new
     in property <string> unlock-name;
     in property <string> unlock-path;
+    in property <string> unlock-due;
     in-out property <string> unlock-error;
     in property <bool> start-as-route;
     in property <bool> locked-note;
@@ -1445,7 +1446,7 @@ export component AppWindow inherits Window {
                         Text { text: L.t("startRecentVaults"); font-size: 16px; font-weight: 600; color: Th.on-surface; }
                         if recent.length == 0: Text { text: L.t("startNoRecentVaults"); color: Th.on-surface-variant; }
                         for r[i] in recent: Rectangle {
-                            height: 60px; border-radius: 14px;
+                            height: r.due != "" && !r.missing ? 78px : 60px; border-radius: 14px;
                             background: rta.has-hover ? Th.container-high : Th.container-low;
                             border-width: 1px; border-color: Th.outline-variant.with-alpha(0.6);
                             rta := TouchArea { mouse-cursor: pointer; clicked => { root.open-recent(i); } }
@@ -1455,6 +1456,11 @@ export component AppWindow inherits Window {
                                 VerticalLayout { alignment: center; horizontal-stretch: 1;
                                     Text { text: r.name; font-size: 15px; color: Th.on-surface; overflow: elide; }
                                     Text { text: r.missing ? L.t("startFileMissing") : r.path; font-size: 12px; color: r.missing ? Th.error : Th.on-surface-variant; overflow: elide; }
+                                    // Bald ablaufende Karten, ohne Entsperren (Termine aus den Einstellungen)
+                                    if r.due != "" && !r.missing: HorizontalLayout { spacing: 6px;
+                                        Icon { icon: Ic.schedule; font-size: 16px; color: Th.tertiary; vertical-alignment: center; }
+                                        Text { text: r.due; font-size: 12px; color: Th.tertiary; overflow: elide; vertical-alignment: center; horizontal-stretch: 1; }
+                                    }
                                 }
                                 IconBtn { icon: Ic.close; tip: L.t("startRemoveFromList"); clicked => { root.remove-recent(i); } }
                             }
@@ -1480,6 +1486,10 @@ export component AppWindow inherits Window {
                             Text { text: L.t("unlockTitle"); font-size: 20px; color: Th.on-surface; }
                             Text { text: unlock-name; font-size: 15px; color: Th.primary; }
                             Text { text: unlock-path; font-size: 12px; color: Th.on-surface-variant; overflow: elide; }
+                            if unlock-due != "": HorizontalLayout { spacing: 6px;
+                                Icon { icon: Ic.schedule; font-size: 18px; color: Th.tertiary; vertical-alignment: center; }
+                                Text { text: unlock-due; color: Th.tertiary; wrap: word-wrap; vertical-alignment: center; horizontal-stretch: 1; }
+                            }
                             pw := LineEdit {
                                 input-type: password; placeholder-text: L.t("masterPassword"); enabled: !busy;
                                 accepted(t) => { root.unlock(t); }

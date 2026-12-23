@@ -413,6 +413,26 @@ fn refresh_vaults(w: &AppWindow) {
     w.set_vault_list(Rc::new(VecModel::from(files.iter().map(|p| ss(stem(p))).collect::<Vec<_>>())).into());
     w.set_vault_index(cur.as_ref().and_then(|c| files.iter().position(|p| p == c)).unwrap_or(0) as i32);
     w.set_vault_name(ss(cur.as_ref().map(stem).unwrap_or_else(|| tr("andNoVault"))));
+    w.set_due_hint(ss(if files.is_empty() { String::new() } else { due_hint(&dir) }));
+}
+
+/// Ablaufhinweis für den Sperrbildschirm aus „faellig.json“ (dieselbe Liste wie die tägliche Benachrichtigung):
+/// zeigt ohne Entsperren, wie viele Karten bald ablaufen; Namen nur, wenn „Namen zeigen“ eingeschaltet war.
+fn due_hint(dir: &Path) -> String {
+    let Ok(t) = std::fs::read_to_string(dir.join("faellig.json")) else { return String::new() };
+    let Ok(j) = serde_json::from_str::<serde_json::Value>(&t) else { return String::new() };
+    let heute = ablauf::today();
+    let (mut n, mut abos, mut namen) = (0usize, 0usize, Vec::<String>::new());
+    for e in j["eintraege"].as_array().into_iter().flatten() {
+        let Some(ab) = e["ab"].as_str().and_then(|s| chrono::NaiveDate::parse_from_str(s, "%Y-%m-%d").ok()) else { continue };
+        if ab > heute { continue; }
+        n += 1;
+        if e["abo"].as_bool() == Some(true) { abos += 1; }
+        if let Some(name) = e["name"].as_str().filter(|s| !s.trim().is_empty()) { namen.push(name.to_string()); }
+    }
+    if n == 0 { return String::new(); }
+    let titel = trf(if abos == n { "andKtDueSubs" } else { "andKtDueCards" }, &[("n", &n.to_string())]);
+    if namen.is_empty() { titel } else { format!("{titel}: {}", namen.join(", ")) }
 }
 
 /// Fingerabdruck gilt für den Tresor, für den er eingerichtet wurde (Datei „bio_tresor“).

@@ -704,7 +704,7 @@ impl App {
     fn refresh_recent(&mut self) {
         let list: Vec<Recent> = self.st.recent.iter().map(|p| {
             let pb = PathBuf::from(p);
-            Recent { path: ss(p), name: ss(pb.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default()), missing: !pb.exists() }
+            Recent { path: ss(p), name: ss(pb.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default()), missing: !pb.exists(), due: ss(self.due_hint(p)) }
         }).collect();
         self.w().set_recent(model(list));
     }
@@ -718,6 +718,7 @@ impl App {
         let w = self.w();
         w.set_unlock_name(ss(p.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default()));
         w.set_unlock_path(ss(p.to_string_lossy()));
+        w.set_unlock_due(ss(self.due_hint(&p.to_string_lossy())));
         w.set_unlock_error(ss(""));
         w.set_hello_ready(self.hello_available && hello_enabled(&p));
         self.show_keyfile(&p);
@@ -825,6 +826,7 @@ impl App {
                 if created || self.st.reminder_next_ms.is_none() { self.reset_reminder(); }
                 let path = v.path.clone();
                 self.vaults.push(OV::new(v));
+                self.store_due(self.vaults.len() - 1);
                 self.sync_vault_opened(self.vaults.len() - 1);
                 browser_ui::broadcast(false);
                 if let Some(issue) = self.vaults.last().and_then(|o| o.v.backup_issue.clone()) { eprintln!("Sicherung: {issue}"); }
@@ -895,6 +897,8 @@ impl App {
         self.sync_lock();
         self.fx_wipe(false);
         if self.vaults.is_empty() { return; }
+        // Stand der Termine nach Änderungen merken, damit der Hinweis auf der Startseite stimmt.
+        for vi in 0..self.vaults.len() { self.store_due(vi); }
         browser_ui::broadcast(true);
         // Offene Rückfrage verwerfen (eine wartende Browser-Anfrage bekommt dann „abgebrochen“).
         self.confirm = None;
@@ -949,6 +953,12 @@ impl App {
     /// Ablaufzustand eines Eintrags: Some((abgelaufen, Tage bis Ablauf)), wenn abgelaufen oder innerhalb der Vorwarnzeit.
     /// Die Vorwarnzeit hängt von der Art ab (Einstellungen): Bankkarten 8 Wochen, Reisepässe 9 Monate, Ausweise 3 Monate, sonst 4 Wochen.
     fn expiry_status(&self, vi: usize, e: &Entry, archive: &HashSet<String>) -> Option<(bool, i64)> {
+        let (days, window) = self.expiry_days(vi, e, archive)?;
+        if days < 0 { Some((true, days)) } else if days <= window { Some((false, days)) } else { None }
+    }
+
+    /// Tage bis zum maßgeblichen Termin (Ablauf bzw. letzter Kündigungstag) und Vorwarnzeit; Archiv ausgenommen.
+    fn expiry_days(&self, vi: usize, e: &Entry, archive: &HashSet<String>) -> Option<(i64, i64)> {
         if self.st.archive_silent && archive.contains(&e.folder) { return None; }
         if e.type_id == "subscription" {
             // Abos und Verträge: gewarnt wird vor dem letzten Kündigungstag (Laufzeitende minus Kündigungsfrist).
@@ -963,7 +973,7 @@ impl App {
             };
             let days = (deadline - today()).num_days();
             let window = self.vaults[vi].type_of(&e.type_id).warn_days.unwrap_or(self.st.warn_days[4]);
-            return if days < 0 { Some((true, days)) } else if days <= window { Some((false, days)) } else { None };
+            return Some((days, window));
         }
         let days = if let Some(x) = e.get("Expiry").filter(|x| !x.trim().is_empty()) { days_left(x)? }
             else {
@@ -973,8 +983,39 @@ impl App {
                 (d - today()).num_days()
             };
         let t = self.vaults[vi].type_of(&e.type_id);
-        let window = self.warn_window(&t, e);
-        if days < 0 { Some((true, days)) } else if days <= window { Some((false, days)) } else { None }
+        Some((days, self.warn_window(&t, e)))
+    }
+
+    /// Termine des Tresors für den Ablaufhinweis bei gesperrtem Tresor merken (Einstellungen, „expiry.due“).
+    fn store_due(&mut self, vi: usize) {
+        let arch = self.archive_set(vi);
+        let heute = today();
+        let mut list = vec![];
+        if self.st.notify_locked {
+            for e in &self.vaults[vi].live {
+                let Some((days, window)) = self.expiry_days(vi, e, &arch) else { continue };
+                let ab = heute + chrono::Duration::days(days - window);
+                let name = self.st.notify_names.then(|| if e.title.trim().is_empty() { self.t("untitled") } else { e.title.clone() });
+                list.push(settings::Due { ab: ab.format("%Y-%m-%d").to_string(), abo: e.type_id == "subscription", name });
+            }
+        }
+        let key = self.vaults[vi].v.path.to_string_lossy().to_string();
+        let alt = self.st.due.get(&key).cloned().unwrap_or_default();
+        if alt == list { return; }
+        if list.is_empty() { self.st.due.remove(&key); } else { self.st.due.insert(key, list); }
+        self.st.save();
+    }
+
+    /// Hinweis für die Startseite: wie viele Einträge des gesperrten Tresors bald ablaufen (ohne Entsperren).
+    fn due_hint(&self, path: &str) -> String {
+        let heute = today();
+        let due: Vec<&settings::Due> = self.st.due.get(path).into_iter().flatten()
+            .filter(|d| chrono::NaiveDate::parse_from_str(&d.ab, "%Y-%m-%d").is_ok_and(|ab| ab <= heute)).collect();
+        if due.is_empty() || !self.st.notify_locked { return String::new(); }
+        let n = due.len();
+        let titel = self.tf(if due.iter().all(|d| d.abo) { "andKtDueSubs" } else { "andKtDueCards" }, &[("n", &n.to_string())]);
+        let namen: Vec<&str> = due.iter().filter_map(|d| d.name.as_deref()).collect();
+        if namen.is_empty() { titel } else { format!("{titel}: {}", namen.join(", ")) }
     }
 
     /// Vorwarnzeit für einen Eintrag: eigene des Kartentyps, sonst die der Art in den Einstellungen.

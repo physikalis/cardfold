@@ -77,6 +77,8 @@ class MainActivity : NativeActivity() {
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         super.onCreate(savedInstanceState)
         registerReceiver(screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF))
+        // Tägliche Ablaufprüfung auch ohne Entsperren planen (z. B. nach „Stopp erzwingen“).
+        Faellig.plan(applicationContext)
     }
 
     override fun onDestroy() {

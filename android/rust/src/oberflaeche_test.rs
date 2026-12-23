@@ -107,7 +107,7 @@ fn musterdaten(pfad: &Path) -> HashMap<&'static str, String> {
     let archiv = v.create_folder("Archiv", "", "sym:inventory_2_outlined", None).unwrap();
     let mut u = HashMap::new();
     u.insert("visa", eintrag(&mut v, "credit_card", "Musterbank Visa", &banken, &[("Issuer", "Musterbank"), ("Card Number", "4000056655665556"),
-        ("Cardholder", "ERIKA MUSTERFRAU"), ("Expiry", &monat(40)), ("Network", "visa"), ("Card Kind", "debit"), ("CVV", "123"), ("PIN", "1234"),
+        ("Cardholder", "ERIKA MUSTERFRAU"), ("Expiry", &monat(20)), ("Network", "visa"), ("Card Kind", "debit"), ("CVV", "123"), ("PIN", "1234"),
         ("URL", "https://www.example.com"), ("Block Hotline Domestic", "116 116"), ("IBAN", "DE02 1203 0000 0000 2020 51"), ("BIC", "BYLADEM1001")]));
     u.insert("master", eintrag(&mut v, "credit_card", "Kreditkarte Mastercard", &banken, &[("Card Number", "5555555555554444"),
         ("Cardholder", "ERIKA MUSTERFRAU"), ("Expiry", "12/29"), ("Network", "mastercard"), ("Card Kind", "credit")]));
@@ -246,6 +246,14 @@ fn oberflaeche_handy() {
     use slint::Model;
     // Tresore verwalten: einer verknüpft (ausgedachter Speicherort), einer nur auf dem Gerät
     std::fs::copy(daten.join("Probe.kdbx"), daten.join("Zweiter Tresor.kdbx")).unwrap();
+    // Zuletzt gewählter Tresor bleibt vorausgewählt (Datei „aktuell“)
+    crate::refresh_vaults(&w);
+    w.invoke_pick_vault(1);
+    assert_eq!(w.get_vault_index(), 1);
+    assert_eq!(std::fs::read_to_string(daten.join("aktuell")).unwrap().trim(), "Zweiter Tresor.kdbx");
+    b.bild("01a_zwei_tresore");
+    w.invoke_pick_vault(0);
+    assert_eq!(w.get_vault_index(), 0);
     crate::orte::verknuepfen(&daten, &daten.join("Probe.kdbx"), "content://beispiel/tresor", "Google Drive · Probe.kdbx", "");
     w.invoke_vlt_show();
     assert_eq!(w.get_screen(), "vaults");
@@ -259,6 +267,20 @@ fn oberflaeche_handy() {
     w.invoke_vlt_close();
     assert_eq!(w.get_screen(), "unlock");
     crate::orte::loesen(&daten, &daten.join("Probe.kdbx"));
+
+    // Ohne Tresor: kein Passwortfeld, sondern „Neuen Tresor anlegen“ und „Von anderem Gerät übernehmen“
+    std::fs::rename(daten.join("Probe.kdbx"), lauf.join("Probe.kdbx.weg")).unwrap();
+    crate::refresh_vaults(&w);
+    assert_eq!(w.get_vault_list().row_count(), 0);
+    b.bild("01d_ohne_tresor");
+    w.invoke_new_vault();
+    assert_eq!(w.get_screen(), "adopt");
+    assert!(w.get_adopt_new(), "„Neuen Tresor anlegen“ öffnet nicht das Anlegen");
+    w.invoke_adopt_cancel();
+    assert_eq!(w.get_screen(), "unlock");
+    std::fs::rename(lauf.join("Probe.kdbx.weg"), daten.join("Probe.kdbx")).unwrap();
+    crate::refresh_vaults(&w);
+    assert_eq!(w.get_vault_list().row_count(), 1);
 
     // Entsperren
     w.invoke_unlock(PW.into());
@@ -585,6 +607,13 @@ fn oberflaeche_handy() {
     let faellig = std::fs::read_to_string(daten.join("faellig.json")).unwrap();
     assert!(faellig.contains("\"ab\""), "Fälligkeitsliste leer: {faellig}");
     assert!(!faellig.contains("Musterbank"), "Namen ohne Erlaubnis in der Fälligkeitsliste");
+    // Dieselbe Liste liefert den Hinweis auf dem Sperrbildschirm, ohne Entsperren
+    crate::refresh_vaults(&w);
+    assert!(!w.get_due_hint().is_empty(), "kein Ablaufhinweis auf dem Sperrbildschirm");
+    nur_de!(assert!(w.get_due_hint().contains("bald ab"), "Hinweis: {}", w.get_due_hint()));
+    w.set_screen("unlock".into());
+    b.bild("01e_sperre_mit_ablauf");
+    w.set_screen("list".into());
     angleich_szenen(&b, &u);
     println!("Bilder: {}", lauf.display());
 }

@@ -930,6 +930,18 @@ fn sicherheit_und_import(b: &Buehne) {
     b.bild("66_import_unbekannt");
     app(|a| a.im_cancel());
     b.groesse(BREIT, HOCH);
+
+    // Ablaufhinweis bei gesperrtem Tresor: nach dem Sperren steht er auf der Startseite und beim Entsperren
+    app(|a| a.lock());
+    b.warten();
+    let r = fenster().get_recent().row_data(0).expect("Tresor nicht in der Liste");
+    assert!(!r.due.is_empty(), "kein Ablaufhinweis auf der Startseite");
+    if nur_de() { assert!(r.due.contains("bald ab"), "Hinweis: {}", r.due); }
+    b.bild("67_gesperrt_ablaufhinweis");
+    app(|a| a.show_unlock(PathBuf::from(r.path.to_string())));
+    b.warten();
+    assert_eq!(fenster().get_unlock_due(), r.due);
+    b.bild("68_entsperren_ablaufhinweis");
 }
 
 /// Prüfungen auf deutsche Texte nur im deutschen Lauf (CARDFOLD_LANG=en/es für Stichproben).

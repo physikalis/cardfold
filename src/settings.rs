@@ -55,13 +55,20 @@ pub struct Settings {
     pub unlock_notice: bool,
     /// Benachrichtigungen mit Namen der Karte (Standard: ohne).
     pub notify_names: bool,
-    /// Android: Benachrichtigung auch bei gesperrtem Tresor.
+    /// Android: Benachrichtigung auch bei gesperrtem Tresor. Am PC: Ablaufhinweis auf der Startseite, ohne Entsperren.
     pub notify_locked: bool,
+    /// Termine für den Ablaufhinweis bei gesperrtem Tresor (Tresorpfad → Einträge). Nur „ab wann“ (JJJJ-MM-TT),
+    /// ob es ein Abo ist, und den Namen nur mit „Namen zeigen“; Karteninhalte nie.
+    pub due: std::collections::BTreeMap<String, Vec<Due>>,
     /// Sicherheitsübersicht: Passwörter gelten ab so vielen Tagen als sehr alt (0 = nicht prüfen).
     pub pw_old_days: i64,
     /// Land für Bankdaten (Kürzel); None = aus der Spracheinstellung des Systems.
     pub land: Option<String>,
 }
+
+/// Ein bald fälliger Eintrag für den Hinweis bei gesperrtem Tresor.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Due { pub ab: String, pub abo: bool, pub name: Option<String> }
 
 pub const REMINDER_DAYS: [i64; 4] = [1, 3, 7, 14];
 
@@ -105,6 +112,12 @@ impl Settings {
             unlock_notice: j.get("expiry.unlockNotice").and_then(Value::as_bool).unwrap_or(true),
             notify_names: j.get("expiry.notifyNames").and_then(Value::as_bool).unwrap_or(false),
             notify_locked: j.get("expiry.notifyLocked").and_then(Value::as_bool).unwrap_or(true),
+            due: j.get("expiry.due").and_then(Value::as_object).map(|o| o.iter().map(|(k, v)| (k.clone(),
+                v.as_array().into_iter().flatten().filter_map(|e| Some(Due {
+                    ab: e.get("ab")?.as_str()?.to_string(),
+                    abo: e.get("abo").and_then(Value::as_bool).unwrap_or(false),
+                    name: e.get("name").and_then(Value::as_str).map(String::from),
+                })).collect())).collect()).unwrap_or_default(),
             pw_old_days: j.get("security.oldDays").and_then(Value::as_i64).filter(|d| crate::sicherheit::ALT_TAGE.contains(d)).unwrap_or(crate::sicherheit::ALT_VORGABE),
             land: j.get("bank.land").and_then(Value::as_str).map(String::from),
         }
@@ -169,6 +182,13 @@ impl Settings {
         if let Some(d) = &self.device_name { o.insert("sync.deviceName".into(), json!(d)); }
         if let Some(w) = self.window { o.insert("ui.window".into(), json!(w)); }
         if let Some(l) = &self.land { o.insert("bank.land".into(), json!(l)); }
+        if !self.due.is_empty() {
+            o.insert("expiry.due".into(), json!(self.due.iter().map(|(k, v)| (k.clone(), Value::from(v.iter().map(|d| {
+                let mut e = json!({ "ab": d.ab, "abo": d.abo });
+                if let Some(n) = &d.name { e["name"] = json!(n); }
+                e
+            }).collect::<Vec<_>>()))).collect::<serde_json::Map<String, Value>>()));
+        }
         let f = file();
         let _ = std::fs::create_dir_all(f.parent().unwrap());
         let _ = std::fs::write(f, serde_json::to_string_pretty(&j).unwrap());

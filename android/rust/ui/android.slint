@@ -269,6 +269,7 @@ export component AppWindow inherits Window {
     callback bio-arm(bool);
     in property <[Item]> items;
     in property <string> info;
+    in property <string> due-hint;
     in property <length> top-inset: 36px;
     in property <length> bottom-inset: 16px;
     in-out property <string> pw;
@@ -672,19 +673,34 @@ export component AppWindow inherits Window {
         alignment: start;
         Icon { icon: Ic.lock-outline; font-size: 48px; height: 56px; color: Th.primary; }
         Text { text: L.t("appTitle"); font-size: 28px; font-weight: 700; color: Th.on-surface; horizontal-alignment: center; }
-        if root.vault-list.length <= 1: Text { text: root.vault-name; color: Th.on-surface-variant; horizontal-alignment: center; }
+        // Noch kein Tresor auf dem Gerät: kein Passwortfeld, sondern gleich die drei Wege zum ersten Tresor.
+        if root.vault-list.length == 0: Text { text: L.t("andNoVaultOnDevice"); color: Th.on-surface-variant; horizontal-alignment: center; wrap: word-wrap; }
+        if root.vault-list.length == 0: Btn { text: L.t("andCreateVault"); icon: Ic.add; height: 48px; enabled: !root.busy; clicked => { root.new-vault(); } }
+        if root.vault-list.length == 0: Btn { text: L.t("startFromDevice"); icon: Ic.devices; kind: "tonal"; height: 48px; enabled: !root.busy; clicked => { root.start-from-device(); } }
+        if root.vault-list.length == 1: Text { text: root.vault-name; color: Th.on-surface-variant; horizontal-alignment: center; }
+        // Bald ablaufende Karten, ohne Entsperren (aus der unverschlüsselten Terminliste, siehe due_hint)
+        if root.due-hint != "": HorizontalLayout { spacing: 8px; alignment: center;
+            Icon { icon: Ic.schedule; font-size: 20px; color: Th.tertiary; vertical-alignment: center; }
+            Text { text: root.due-hint; color: Th.tertiary; wrap: word-wrap; vertical-alignment: center; min-width: 0px; }
+        }
         if root.vault-list.length > 1: ComboBox {
             model: root.vault-list; current-index: root.vault-index; enabled: !root.busy;
             selected => { root.pick-vault(self.current-index); }
         }
-        pwf := LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false };
-            placeholder-text: L.t("masterPassword");
-            input-type: password;
-            text <=> root.pw;
-            enabled: !root.busy;
-            accepted => { root.unlock(self.text); }
+        // Tresor vorhanden: der zuletzt benutzte ist vorausgewählt („aktuell“), das Passwortfeld wartet mit Tastatur.
+        // Lauscht der Fingerabdrucksensor, bleibt die Tastatur zu, damit der Hinweis darunter sichtbar ist.
+        if root.vault-list.length > 0: VerticalLayout { spacing: 16px;
+            pwf := LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false };
+                placeholder-text: L.t("masterPassword");
+                input-type: password;
+                text <=> root.pw;
+                enabled: !root.busy;
+                accepted => { root.unlock(self.text); }
+            }
+            Timer { interval: 300ms; running: true;
+                triggered => { self.running = false; if !root.busy && !(root.bio-enrolled && root.bio-listening) { pwf.focus(); } } }
+            Btn { text: root.busy ? L.t("andUnlocking") : L.t("unlockButton"); icon: Ic.lock-open-outlined; enabled: !root.busy; height: 48px; clicked => { root.unlock(root.pw); } }
         }
-        Btn { text: root.busy ? L.t("andUnlocking") : L.t("unlockButton"); icon: Ic.lock-open-outlined; enabled: !root.busy; height: 48px; clicked => { root.unlock(root.pw); } }
         // Schmale Bildschirme (Wiko): Text bricht um, statt das ganze Fenster zu verbreitern.
         if root.bio-enrolled && root.bio-listening: HorizontalLayout { spacing: 10px; min-height: 48px; padding-left: 8px; padding-right: 8px;
             Icon { icon: Ic.fingerprint; font-size: 30px; color: Th.primary; vertical-alignment: center; }
@@ -700,7 +716,7 @@ export component AppWindow inherits Window {
             clicked => { root.bio-unlock(); }
         }
         Btn { text: L.t("andManageVaults"); icon: Ic.folder-open; kind: "text"; height: 44px; enabled: !root.busy; clicked => { root.vlt-show(); } }
-        Btn { text: L.t("startFromDevice"); icon: Ic.devices; kind: "text"; height: 44px; enabled: !root.busy; clicked => { root.start-from-device(); } }
+        if root.vault-list.length > 0: Btn { text: L.t("startFromDevice"); icon: Ic.devices; kind: "text"; height: 44px; enabled: !root.busy; clicked => { root.start-from-device(); } }
         Text { text: root.status; color: Th.error; wrap: word-wrap; horizontal-alignment: center; }
         Text { text: root.info; color: Th.on-surface-variant; font-size: 12px; wrap: word-wrap; horizontal-alignment: center; }
     } }

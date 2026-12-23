@@ -86,10 +86,13 @@ object Faellig {
     }
 }
 
-/** Tägliche Prüfung bzw. Neuplanung nach dem Neustart. */
+/** Tägliche Prüfung bzw. Neuplanung nach Neustart oder App-Update. */
 class FaelligReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
-        if (i.action == Intent.ACTION_BOOT_COMPLETED) Faellig.plan(c.applicationContext)
-        else Faellig.check(c.applicationContext)
+        // Neustart und App-Update löschen die geplante Prüfung: neu planen und gleich einmal prüfen.
+        if (i.action == Intent.ACTION_BOOT_COMPLETED || i.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            Faellig.plan(c.applicationContext)
+            Faellig.check(c.applicationContext)
+        } else Faellig.check(c.applicationContext)
     }
 }
