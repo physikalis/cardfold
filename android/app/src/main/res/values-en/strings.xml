@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ausdrücklich, sonst wählt Android bei der Sprachliste „Deutsch, Spanisch“ den spanischen Namen (Tarjetero),
+         weil es für Deutsch keine eigene Datei findet und values/ erst ganz am Ende nimmt. -->
+    <string name="app_name">Cardfold</string>
+</resources>
