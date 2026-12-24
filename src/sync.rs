@@ -75,28 +75,6 @@ pub fn local_addrs() -> Vec<(Ipv4Addr, Ipv4Addr)> {
     out
 }
 
-/// Windows: Ist der PC gerade in einem Netz, das Windows als „öffentlich“ einstuft? Dort lässt die
-/// Firewall-Regel des Installers (nur private Netze) das Handy nicht herein.
-#[cfg(windows)]
-pub fn public_network() -> bool {
-    use windows::Win32::Networking::NetworkListManager::{INetworkListManager, NetworkListManager, NLM_ENUM_NETWORK_CONNECTED, NLM_NETWORK_CATEGORY_PUBLIC};
-    use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, CLSCTX_ALL, COINIT_APARTMENTTHREADED};
-    unsafe {
-        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
-        let Ok(nlm) = CoCreateInstance::<_, INetworkListManager>(&NetworkListManager, None, CLSCTX_ALL) else { return false };
-        let Ok(nets) = nlm.GetNetworks(NLM_ENUM_NETWORK_CONNECTED) else { return false };
-        loop {
-            let mut one = [None];
-            let mut n = 0u32;
-            if nets.Next(&mut one, Some(&mut n)).is_err() || n == 0 { return false; }
-            if let Some(net) = one[0].take() {
-                if net.GetCategory().is_ok_and(|c| c == NLM_NETWORK_CATEGORY_PUBLIC) { return true; }
-            }
-        }
-    }
-}
-#[cfg(not(windows))]
-pub fn public_network() -> bool { false }
 
 /// Achtstelliger Kopplungscode, z. B. „4821 0937“.
 pub fn new_pair_code() -> String {
@@ -957,12 +935,12 @@ fn recv<S: Read>(s: &mut S, t: &mut snow::TransportState) -> Result<Vec<u8>, Str
 mod netz_tests {
     use super::*;
 
-    /// Keine 169.254-Adresse neben einer echten Heimnetzadresse; die Netzabfrage läuft ohne Absturz.
+    /// Keine 169.254-Adresse neben einer echten Heimnetzadresse.
     #[test]
     fn eigene_adressen_und_netzprofil() {
         let a = local_addrs();
         if a.iter().any(|(ip, _)| !ip.is_link_local()) { assert!(a.iter().all(|(ip, _)| !ip.is_link_local()), "{a:?}"); }
-        println!("Adressen: {a:?}, öffentliches Netz: {}", public_network());
+        println!("Adressen: {a:?}");
     }
 }
 

@@ -602,6 +602,13 @@ fn oberflaeche_handy() {
     w.set_screen("list".into());
     w.invoke_open_settings();
     b.bild_lang("26_einstellungen", 2600.0);
+    // Autofill-Abschnitt: am PC gibt es keinen Autofill-Dienst (0 = ausgeblendet), Zustand „nicht eingerichtet“ vorgeben
+    assert_eq!(w.get_st_autofill(), 0);
+    w.set_st_autofill(1);
+    b.bild_lang("26a_einstellungen_autofill_aus", 2600.0);
+    w.set_st_autofill(2);
+    b.bild_lang("26b_einstellungen_autofill_an", 2600.0);
+    w.set_st_autofill(0);
     w.invoke_st_changed("warn0".into(), 0);
     assert_eq!(st(|s| s.cfg.warn_days[0]), ablauf::WARN_DAYS[0]);
     let faellig = std::fs::read_to_string(daten.join("faellig.json")).unwrap();

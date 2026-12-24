@@ -206,6 +206,22 @@ class MainActivity : NativeActivity() {
      *  Das Ergebnis kommt dann wie bei „Zurück“ leer über nativeCameraResult. */
     fun scanStop() = runOnUiThread { if (scanning && scanMode == "chip") finishActivity(KAMERA) }
 
+    /** Autofill: 0 = nicht verfügbar, 1 = Cardfold ist nicht der Autofill-Dienst, 2 = Cardfold füllt aus. */
+    fun autofillState(): Int {
+        val am = getSystemService(android.view.autofill.AutofillManager::class.java) ?: return 0
+        return try {
+            if (!am.isAutofillSupported) 0 else if (am.hasEnabledAutofillServices()) 2 else 1
+        } catch (_: Exception) { 0 }
+    }
+
+    /** Android-Auswahl „Autofill-Dienst“ mit Cardfold vorgeschlagen öffnen (die Bestätigung gibt der Nutzer selbst). */
+    fun openAutofillSettings() = runOnUiThread {
+        val ziele = listOf(
+            Intent(android.provider.Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE, android.net.Uri.parse("package:$packageName")),
+            Intent(android.provider.Settings.ACTION_SETTINGS))
+        ziele.any { i -> try { startActivity(i); true } catch (_: Exception) { false } }
+    }
+
     /** NFC: 0 = kein NFC, 1 = vorhanden, aber aus, 2 = an. */
     fun nfcState(): Int {
         val a = android.nfc.NfcAdapter.getDefaultAdapter(this) ?: return 0

@@ -586,6 +586,8 @@ export component AppWindow inherits Window {
     in property <bool> st-mask-zero;
     in property <bool> st-archive-silent: true;
     in property <bool> st-notify-locked: true;
+    // Autofill: 0 = nicht verfügbar, 1 = anderer bzw. kein Dienst, 2 = Cardfold
+    in property <int> st-autofill;
     in property <bool> st-notify-names;
     in property <bool> st-screenshots-blocked: true;
     in property <[HelpPara]> help-items;
@@ -593,6 +595,8 @@ export component AppWindow inherits Window {
     in property <[string]> st-lang-items;
     in property <int> st-lang;
     callback st-lang-load();
+    callback st-autofill-open();
+    callback st-autofill-check();
     callback st-lang-template();
     in-out property <string> st-vault-name;
     callback st-rename(string);
@@ -1578,6 +1582,8 @@ export component AppWindow inherits Window {
     if screen == "settings": FocusScope {
         init => { self.focus(); }
         key-pressed(e) => { if e.text == Key.Back || e.text == Key.Escape { root.settings-close(); return accept; } reject }
+        // Nach der Rückkehr aus der Android-Auswahl „Autofill-Dienst“ den neuen Stand zeigen.
+        Timer { interval: 1s; running: root.st-autofill == 1; triggered => { root.st-autofill-check(); } }
         VerticalLayout {
             padding-top: root.top-inset;
             padding-bottom: root.bottom-inset;
@@ -1653,6 +1659,14 @@ export component AppWindow inherits Window {
                         text: L.t("andAndroid9Hint");
                         font-size: 12px; font-weight: 600; color: Th.primary; wrap: word-wrap;
                     }
+                    if root.st-autofill > 0: Rectangle { height: 8px; }
+                    if root.st-autofill > 0: SectionHeader { text: L.t("andAutofillHead"); }
+                    if root.st-autofill > 0: Text {
+                        text: root.st-autofill == 2 ? L.t("andAutofillOn") : L.t("andAutofillOff");
+                        color: root.st-autofill == 2 ? Th.on-surface : Th.error; wrap: word-wrap;
+                    }
+                    if root.st-autofill == 1: HorizontalLayout { alignment: start; Btn { text: L.t("andAutofillSetup"); icon: Ic.check; kind: "tonal"; clicked => { root.st-autofill-open(); } } }
+                    if root.st-autofill > 0: Text { text: L.t("andAutofillHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                     Rectangle { height: 8px; }
                     SectionHeader { text: L.t("settingsLock"); }
                     Text { text: L.t("lockLeaveApp"); color: Th.on-surface; }

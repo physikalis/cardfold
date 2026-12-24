@@ -102,6 +102,11 @@ fn sdk_int() -> i32 {
     with_activity(|env, act| env.call_method(act, "sdkInt", "()I", &[])?.i()).unwrap_or(0)
 }
 
+/// 0 = Autofill nicht verfügbar, 1 = Cardfold ist nicht der Autofill-Dienst, 2 = Cardfold füllt aus.
+fn autofill_state() -> i32 {
+    with_activity(|env, act| env.call_method(act, "autofillState", "()I", &[])?.i()).unwrap_or(0)
+}
+
 fn call_void(name: &str) {
     with_activity(|env, act| { env.call_method(act, name, "()V", &[])?; Ok(()) });
 }
@@ -570,6 +575,7 @@ impl St {
         w.set_st_notify_locked(c.notify_locked);
         w.set_st_notify_names(c.notify_names);
         w.set_st_screenshots_blocked(c.screenshots_blocked);
+        w.set_st_autofill(autofill_state());
         w.set_vault_open(self.vault.is_some());
         w.set_st_vault_name(ss(self.vault.as_ref().map(|v| v.name()).unwrap_or_default()));
         sprache::auswahl(&w, c.sprache.as_deref());
@@ -1840,6 +1846,9 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     w.on_open_settings(|| { with_st(|s| { s.show_cfg(); s.w().set_screen(ss("settings")); }); });
     listen_texte(w);
     w.on_st_lang_load(sprache::laden_waehlen);
+    w.on_st_autofill_open(|| call_void("openAutofillSettings"));
+    // Nur zu „eingerichtet“ wechseln: 0 hieße „gibt es nicht“ und kommt nach einem Wert 1 nicht mehr vor.
+    w.on_st_autofill_check(|| { with_st(|s| { let n = autofill_state(); if n > 0 && s.w().get_st_autofill() != n { s.w().set_st_autofill(n); } }); });
     w.on_st_lang_template(sprache::vorlage_speichern);
     w.set_old_android((1..29).contains(&sdk_int())); // ANDROID9
     w.on_open_help(|| { with_st(|s| s.w().set_screen(ss("help"))); });
