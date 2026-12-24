@@ -67,7 +67,13 @@ class CardfoldAutofillService : AutofillService() {
             "authentifizierungscode", "bestätigungscode").any { it in words } || Regex("(^|[^a-z])otp([^a-z]|$)").containsMatchIn(words)
     }
 
+    /**
+     * Felder einsammeln. Unsichtbare Felder (auch in einem ausgeblendeten Elternelement) zählen nicht: Sonst hinge nach einer
+     * Anmeldung im selben Bildschirm das versteckte Passwortfeld an der Speicherregel „speichern, wenn alle unsichtbar sind“,
+     * die dann sofort erfüllt ist; Android beendet die Sitzung und zeigt den Vorschlag für die Kartenfelder nicht mehr.
+     */
     private fun walk(n: AssistStructure.ViewNode, f: Fields) {
+        if (n.visibility != View.VISIBLE) return
         n.webDomain?.let { if (it.isNotEmpty()) f.domain = it }
         val hints = n.autofillHints?.map { it.lowercase() } ?: emptyList()
         val idEntry = (n.idEntry ?: "").lowercase()
