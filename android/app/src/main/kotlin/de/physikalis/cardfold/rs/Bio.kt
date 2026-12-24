@@ -115,7 +115,7 @@ object Bio {
         val fail: (String) -> Unit = { if (!answered) { answered = true; fail0(it) } }
         val bp = BiometricPrompt.Builder(a)
             .setTitle(title)
-            .setSubtitle(T.t(a, "andKtBioSubtitle"))
+            .setDescription(T.t(a, "andKtBioSubtitle"))  // Untertitel ist einzeilig und wurde am Wiko abgeschnitten
             // ANDROID9: vor Android 11 ohne Auswahl; ein CryptoObject verlangt dort ohnehin starke Biometrie.
             .apply { if (Build.VERSION.SDK_INT >= 30) setAllowedAuthenticators(BIOMETRIC_STRONG) }
             .setNegativeButton(T.t(a, "andKtBioUsePassword"), a.mainExecutor) { _, _ -> fail(T.t(a, "andKtCancelled")) }

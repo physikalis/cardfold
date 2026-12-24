@@ -1785,5 +1785,7 @@
   "andAutofillOn": "Cardfold is this phone’s autofill service and fills in logins in apps and the browser.",
   "andAutofillOff": "Cardfold does not fill in yet: Android uses a different autofill service or none at all.",
   "andAutofillSetup": "Set up as autofill service",
-  "andAutofillHint": "Android asks once whether you trust Cardfold. After that, Cardfold offers matching logins in sign-in fields."
+  "andAutofillHint": "Android asks once whether you trust Cardfold. After that, Cardfold offers matching logins in sign-in fields.",
+  "andAutofillAskTitle": "Fill in logins automatically?",
+  "andAutofillAskText": "Cardfold can enter user names and passwords in other apps and in the browser. For that, Cardfold has to be the phone’s autofill service. You can also do this later at any time under Settings → Autofill."
 }

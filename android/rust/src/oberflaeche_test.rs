@@ -288,6 +288,13 @@ fn oberflaeche_handy() {
     assert_eq!(w.get_screen(), "list", "nicht entsperrt: {}", w.get_status());
     w.set_info("".into());
     b.bild("02_startseite");
+    // Ohne Android gibt es keinen Autofill-Dienst: also keine Frage nach dem Entsperren; die Frage selbst als Bild.
+    assert!(!w.get_confirm_open(), "Rückfrage nach dem Entsperren offen: {}", w.get_confirm_title());
+    crate::edit::ask_autofill();
+    assert!(w.get_confirm_open());
+    b.bild("02a_frage_autofill");
+    w.invoke_confirm_result(false);
+    assert!(!w.get_confirm_open());
     let chips: Vec<String> = w.get_cats().iter().map(|c| c.name.to_string()).collect();
     nur_de!(assert!(chips.iter().any(|c| c.starts_with("Läuft ab")), "Kategorie „Läuft ab“ fehlt: {chips:?}"));
     // Ordner „Reisen“ trägt die rote Marke (abgelaufenes Hotel-WLAN), „Archiv“ keine

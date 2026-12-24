@@ -32,3 +32,11 @@ Beim Rückbau auf Android 11 zusätzlich zurückstellen bzw. vereinfachen:
 - `MainActivity.insets()`: der Zweig `SDK_INT < 30` (stableInset…) entfällt.
 - `CardfoldAutofillService`: `focusedIn()` entfällt, nur noch `fillContexts.last().focusedId`.
 Bleiben sollen (gelten für alle Versionen): `onBackPressed` → `moveTaskToBack`, die Einmal-Antwort in `Bio.prompt` und das verzögerte `ask()` in `Unlock`.
+
+## Nachtrag 24.12.2026 (Autofill-Abschnitt)
+Gilt für alle Android-Versionen und darf beim Rückbau nicht verloren gehen (die Kopien in diesem Ordner
+sind älter und enthalten ihn nicht):
+- `MainActivity.kt`: `autofillState()` und `openAutofillSettings()` (AutofillManager, ab API 26).
+- `rust/src/lib.rs`: `autofill_state()`, `set_st_autofill` in `show_cfg`, `on_st_autofill_open/check`.
+- `rust/ui/android.slint`: `st-autofill`, Timer im Einstellungs-FocusScope, Abschnitt „Automatisch ausfüllen“.
+- `Bio.kt`: Hinweis per `setDescription` statt `setSubtitle` (Untertitel ist einzeilig).

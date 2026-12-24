@@ -1785,5 +1785,7 @@
   "andAutofillOn": "Cardfold es el servicio de autocompletar de este teléfono y rellena los accesos en apps y en el navegador.",
   "andAutofillOff": "Cardfold todavía no rellena: Android usa otro servicio de autocompletar o ninguno.",
   "andAutofillSetup": "Configurar como servicio de autocompletar",
-  "andAutofillHint": "Android pregunta una vez si confías en Cardfold. Después, Cardfold ofrece los accesos adecuados en los campos de inicio de sesión."
+  "andAutofillHint": "Android pregunta una vez si confías en Cardfold. Después, Cardfold ofrece los accesos adecuados en los campos de inicio de sesión.",
+  "andAutofillAskTitle": "¿Rellenar los accesos automáticamente?",
+  "andAutofillAskText": "Cardfold puede introducir usuario y contraseña en otras apps y en el navegador. Para ello, Cardfold tiene que ser el servicio de autocompletar del teléfono. También puedes hacerlo más tarde en Ajustes → Autocompletar."
 }

@@ -107,6 +107,16 @@ fn autofill_state() -> i32 {
     with_activity(|env, act| env.call_method(act, "autofillState", "()I", &[])?.i()).unwrap_or(0)
 }
 
+/// Nach dem Entsperren genau einmal je Gerät fragen, falls Cardfold noch nicht der Autofill-Dienst ist
+/// (Merkdatei „autofill-gefragt“); danach nur noch über die Einstellungen.
+fn ask_autofill_once() {
+    let Some(dir) = with_st(|s| s.data_dir.clone()) else { return };
+    let mark = dir.join("autofill-gefragt");
+    if mark.exists() || autofill_state() != 1 { return; }
+    let _ = std::fs::write(&mark, b"1");
+    edit::ask_autofill();
+}
+
 fn call_void(name: &str) {
     with_activity(|env, act| { env.call_method(act, name, "()V", &[])?; Ok(()) });
 }
@@ -933,7 +943,7 @@ fn opened(r: Result<vault::Vault, vault::VaultError>, pw: String, unlock_ms: u12
     w.set_bio_enrolled(bio_ok());
     sync_android::after_unlock();
     let scr = w.get_screen();
-    if scr == "unlock" || scr == "adopt" { w.set_screen(ss("list")); }
+    if scr == "unlock" || scr == "adopt" { w.set_screen(ss("list")); ask_autofill_once(); }
     if unlock_ms > 0 { w.set_info(ss(trf("andTimingInfo", &[("unlock", &unlock_ms.to_string()), ("list", &list_ms.to_string())]))); }
     let n = jobs.len();
     std::thread::spawn(move || {

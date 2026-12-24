@@ -107,7 +107,7 @@ pub struct Ed {
     pub(crate) totp_row: bool,
 }
 
-pub enum ConfirmAct { Discard, DeleteForever(String), EmptyTrash, Dissolve(String) }
+pub enum ConfirmAct { Discard, DeleteForever(String), EmptyTrash, Dissolve(String), Autofill }
 
 pub enum PickTarget { EdBank, EdValue(String, bool), Provider, FolderBank, Move(String) }
 
@@ -171,11 +171,17 @@ fn ask(title: String, text: String, label: String, danger: bool, act: ConfirmAct
     });
 }
 
+/// Frage „Anmeldungen automatisch ausfüllen?“ mit Sprung in die Android-Auswahl des Autofill-Dienstes.
+pub fn ask_autofill() {
+    ask(tr("andAutofillAskTitle"), tr("andAutofillAskText"), tr("andAutofillSetup"), false, ConfirmAct::Autofill);
+}
+
 pub fn confirm_result(ok: bool) {
     let Some(act) = with_st(|s| { s.w().set_confirm_open(false); s.confirm.take() }).flatten() else { return };
     if !ok { return; }
     match act {
         ConfirmAct::Discard => close_editor(),
+        ConfirmAct::Autofill => call_void("openAutofillSettings"),
         ConfirmAct::DeleteForever(uuid) => {
             let r = with_st(|s| s.vault.as_mut().map(|v| v.delete_permanently(&uuid))).flatten().unwrap_or(Ok(()));
             after_change(r, None);

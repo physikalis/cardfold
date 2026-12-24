@@ -1974,5 +1974,7 @@
   "andAutofillOn": "Cardfold ist der Autofill-Dienst dieses Handys und füllt Anmeldungen in Apps und im Browser aus.",
   "andAutofillOff": "Cardfold füllt noch nicht aus: Android nutzt einen anderen oder gar keinen Autofill-Dienst.",
   "andAutofillSetup": "Als Autofill-Dienst einrichten",
-  "andAutofillHint": "Android fragt einmal nach, ob du Cardfold vertraust. Danach bietet Cardfold in Anmeldefeldern passende Zugänge an."
+  "andAutofillHint": "Android fragt einmal nach, ob du Cardfold vertraust. Danach bietet Cardfold in Anmeldefeldern passende Zugänge an.",
+  "andAutofillAskTitle": "Anmeldungen automatisch ausfüllen?",
+  "andAutofillAskText": "Cardfold kann Benutzername und Passwort in anderen Apps und im Browser eintragen. Dafür muss Cardfold der Autofill-Dienst des Handys sein. Das geht jederzeit auch später in den Einstellungen unter „Automatisch ausfüllen“."
 }
