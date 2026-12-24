@@ -68,9 +68,10 @@ class CardfoldAutofillService : AutofillService() {
     }
 
     /**
-     * Felder einsammeln. Unsichtbare Felder (auch in einem ausgeblendeten Elternelement) zählen nicht: Sonst hinge nach einer
-     * Anmeldung im selben Bildschirm das versteckte Passwortfeld an der Speicherregel „speichern, wenn alle unsichtbar sind“,
-     * die dann sofort erfüllt ist; Android beendet die Sitzung und zeigt den Vorschlag für die Kartenfelder nicht mehr.
+     * Felder einsammeln. Unsichtbare Felder (auch in einem ausgeblendeten Elternelement) zählen nicht: Versteckte Felder
+     * werden weder ausgefüllt noch hängen sie an der Speicherregel „speichern, wenn alle unsichtbar sind“.
+     * ANDROID9: Nach einer abgeschickten Anmeldung zeigt Android 9 in derselben Activity keine weiteren Vorschläge
+     * (Kartenfelder), obwohl Cardfold antwortet; ein frischer Bildschirm geht. Liegt am System, nicht an Cardfold.
      */
     private fun walk(n: AssistStructure.ViewNode, f: Fields) {
         if (n.visibility != View.VISIBLE) return
