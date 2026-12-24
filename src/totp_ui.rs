@@ -21,6 +21,14 @@ pub struct GaState {
     pub kamera: Option<crate::kamera_win::Kamera>,
 }
 
+/// Kamerafenster des Editors: liest einen Zwei-Faktor-QR-Code (Website oder Google Authenticator).
+pub struct EdCam {
+    #[cfg(windows)]
+    kamera: Option<crate::kamera_win::Kamera>,
+    /// Gelesene Sammelexporte mit mehreren Konten (für „Alle Konten übernehmen“)
+    sammel: Vec<String>,
+}
+
 /// QR-Codes aus einer Bilddatei: erst rqrr (wie WLAN), sonst rxing (verträgt schräge Handyfotos besser).
 fn codes_aus_datei(p: &Path) -> Result<Vec<String>, String> {
     let codes = wlan::decode_qr_file(p)?;
@@ -36,7 +44,7 @@ impl App {
         if !self.ga_start(vi) { return; }
         #[cfg(windows)]
         {
-            let codes: Vec<String> = clip_win::image_gray().map(|(g, w, h)| wlan::decode_qr_gray(&g, w, h)).unwrap_or_default();
+            let codes: Vec<String> = clip_win::image_gray().map(|(g, w, h)| wlan::decode_qr_gray_scaled(&g, w, h)).unwrap_or_default();
             if codes.iter().any(|c| totp::is_migration(c)) {
                 self.ga_codes(codes, None);
                 self.w().set_im_file(ss(self.t("gaClipboard")));
@@ -47,6 +55,72 @@ impl App {
         }
         #[allow(unreachable_code)]
         self.ga_choose();
+    }
+
+    /// Editor: „Mit der Kamera lesen“ am Zwei-Faktor-Feld.
+    pub(crate) fn ed_totp_cam(&mut self) {
+        if self.ed.is_none() { return; }
+        self.cam = Some(EdCam { #[cfg(windows)] kamera: Some(crate::kamera_win::Kamera::start()), sammel: vec![] });
+        let w = self.w();
+        w.set_cam_img(Image::default());
+        w.set_cam_hint(ss(self.t("totpCamHint")));
+        w.set_cam_error(ss(""));
+        w.set_cam_all(ss(""));
+        w.set_cam_open(true);
+    }
+
+    pub(crate) fn cam_close(&mut self) {
+        self.cam = None;
+        let w = self.w();
+        w.set_cam_open(false);
+        w.set_cam_img(Image::default());
+    }
+
+    /// Zeitgeber des Kamerafensters: Vorschau, gelesene Codes.
+    pub(crate) fn cam_tick(&mut self) {
+        #[cfg(windows)]
+        {
+            let w = self.w();
+            let Some(c) = self.cam.as_mut() else { w.set_cam_open(false); return };
+            let Some(k) = c.kamera.as_ref() else { return };
+            if let Some(v) = k.vorschau() {
+                let mut buf = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::new(v.breite, v.hoehe);
+                buf.make_mut_bytes().copy_from_slice(&v.rgba);
+                w.set_cam_img(Image::from_rgba8(buf));
+            }
+            if let Some(e) = k.fehler() { c.kamera = None; w.set_cam_error(ss(e)); return; }
+            let codes = k.codes();
+            if let Some(code) = codes.iter().find(|x| totp::parse_uri(x).is_some() || totp::einzelkonto(x).is_some()) {
+                let code = code.clone();
+                self.cam_close();
+                self.ed_totp_set(&code);
+                self.snack(self.t("totpFromCamera"), None);
+                return;
+            }
+            let mut neu = false;
+            for x in codes.into_iter().filter(|x| totp::is_migration(x)) {
+                if !c.sammel.contains(&x) { c.sammel.push(x); neu = true; }
+            }
+            if neu {
+                let mut s = MigSammlung::default();
+                for x in &c.sammel { if let Some(t) = totp::parse_migration(x) { s.add(t); } }
+                let n = s.konten().len();
+                w.set_cam_error(ss(self.tf("gaCamMany", &[("n", &n.to_string())])));
+                w.set_cam_all(ss(self.t("gaCamAll")));
+            }
+        }
+    }
+
+    /// „Alle Konten übernehmen“: weiter in der Authenticator-Übernahme des Tresors, mit den schon gelesenen Codes.
+    pub(crate) fn cam_all(&mut self) {
+        let Some(vi) = self.ed.as_ref().map(|e| e.vi) else { return };
+        let sammel = self.cam.as_ref().map(|c| c.sammel.clone()).unwrap_or_default();
+        self.cam_close();
+        if !self.ga_start(vi) { return; }
+        if let Some(st) = self.ga.as_mut() { st.gelesen.extend(sammel.iter().cloned()); }
+        self.ga_codes(sammel, None);
+        #[cfg(windows)]
+        if self.ga.as_ref().is_some_and(|g| !g.sammlung.vollstaendig()) { self.ga_cam_start(); }
     }
 
     /// Knopf „Mit der Kamera lesen“ bzw. „Kamera aus“.
@@ -81,6 +155,7 @@ impl App {
         let s = &st.sammlung;
         let h = match s.fehlende().first() {
             Some(n) if s.gelesen() > 0 => self.tf("gaScanNext", &[("n", &n.to_string()), ("total", &s.gesamt().to_string())]),
+            None if s.gelesen() > 0 => self.t("gaCamMore"),
             _ => self.t("gaCamHint"),
         };
         self.w().set_im_cam_hint(ss(h));
@@ -113,12 +188,10 @@ impl App {
             neu.dedup();
             st.gelesen.extend(neu.iter().cloned());
             self.ga_codes(neu, None);
-            if self.ga.as_ref().is_some_and(|g| g.sammlung.vollstaendig()) {
-                self.ga_cam_stop();
-                self.w().set_im_file(ss(self.t("gaCamDone")));
-            } else {
-                self.ga_cam_hint();
-            }
+            // Nach einem vollständigen Export läuft die Kamera weiter: Große Sammlungen werden am besten in mehreren
+            // kleinen Exporten (wenige Konten je QR-Code) übertragen, die Laptopkameras lesen grobe Codes viel sicherer.
+            self.w().set_im_file(ss(self.t("gaCamDone")));
+            self.ga_cam_hint();
         }
     }
 

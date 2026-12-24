@@ -1909,7 +1909,13 @@
   "gaDone": "Zwei-Faktor-Codes übernommen – neue Zugänge: {new}, ergänzte Einträge: {upd}.",
   "gaImagesDelete": "Die Bilder enthalten alle Geheimnisse, bitte löschen.",
   "gaScan": "Mit der Kamera lesen",
-  "gaCamHint": "Den QR-Code aus Google Authenticator („Konten übertragen“ → „Konten exportieren“) vor die Kamera halten, etwa 20–30 cm entfernt.",
+  "totpCamTitle": "Zwei-Faktor-QR-Code mit der Kamera lesen",
+  "totpCamHint": "QR-Code vor die Kamera halten, etwa 20–30 cm entfernt: von der Website beim Einrichten der Zwei-Faktor-Anmeldung oder aus Google Authenticator („Konten übertragen“ → „Konten exportieren“, dort nur dieses Konto auswählen).",
+  "totpFromCamera": "Zwei-Faktor-Code mit der Kamera gelesen.",
+  "gaCamMany": "{n, plural, =1{Das ist ein Export aus Google Authenticator.} other{Das ist ein Export aus Google Authenticator mit {n} Konten.}} Cardfold kann alle auf einmal übernehmen; für nur dieses Konto in Google Authenticator beim Exportieren nur dieses eine auswählen.",
+  "gaCamAll": "Alle Konten übernehmen",
+  "gaCamHint": "Den QR-Code aus Google Authenticator („Konten übertragen“ → „Konten exportieren“) vor die Kamera halten. Laptopkameras lesen dichte Codes schlecht: dort nur wenige Konten auf einmal auswählen und mehrmals exportieren. Klappt es nicht, den QR-Code mit einem anderen Handy fotografieren und das Foto über „Bilder wählen“ einlesen.",
+  "gaCamMore": "Gelesen. Für weitere Konten den nächsten Export vor die Kamera halten, sonst unten übernehmen.",
   "gaCamStop": "Kamera aus",
   "gaCamDone": "Mit der Kamera gelesen",
   "camNone": "Keine Kamera gefunden.",
@@ -1963,5 +1969,10 @@
   "importEncrypted": "Diese Exportdatei ist verschlüsselt. Bitte im anderen Programm unverschlüsselt (JSON oder CSV) exportieren.",
   "importBadAny": "Dieses Dateiformat wurde nicht erkannt. Möglich sind CSV aus Firefox, Chrome, Edge, Bitwarden, 1Password, KeePass und KeePassXC, unverschlüsseltes Bitwarden-JSON und 1Password-1PUX.",
   "importOthers": "{n, plural, =1{Davon ein Eintrag ohne Anmeldung (Karte, Notiz, Kontakt …).} other{Davon {n} Einträge ohne Anmeldung (Karten, Notizen, Kontakte …).}}",
-  "importDoneSrc": "Import fertig: {new} neu, {upd} aktualisiert, {kept} behalten ({source}-Passwort im Verlauf)."
+  "importDoneSrc": "Import fertig: {new} neu, {upd} aktualisiert, {kept} behalten ({source}-Passwort im Verlauf).",
+  "andAutofillHead": "Automatisch ausfüllen",
+  "andAutofillOn": "Cardfold ist der Autofill-Dienst dieses Handys und füllt Anmeldungen in Apps und im Browser aus.",
+  "andAutofillOff": "Cardfold füllt noch nicht aus: Android nutzt einen anderen oder gar keinen Autofill-Dienst.",
+  "andAutofillSetup": "Als Autofill-Dienst einrichten",
+  "andAutofillHint": "Android fragt einmal nach, ob du Cardfold vertraust. Danach bietet Cardfold in Anmeldefeldern passende Zugänge an."
 }

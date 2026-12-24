@@ -1720,7 +1720,13 @@
   "gaDone": "Two-factor codes imported – new logins: {new}, extended entries: {upd}.",
   "gaImagesDelete": "The pictures contain all secrets, please delete them.",
   "gaScan": "Scan with camera",
-  "gaCamHint": "Hold the QR code from Google Authenticator (“Transfer accounts” → “Export accounts”) in front of the camera, about 20–30 cm away.",
+  "totpCamTitle": "Read two-factor QR code with the camera",
+  "totpCamHint": "Hold the QR code in front of the camera, about 20–30 cm away: from the website when setting up two-factor sign-in, or from Google Authenticator (“Transfer accounts” → “Export accounts”, select only this account there).",
+  "totpFromCamera": "Two-factor code read with the camera.",
+  "gaCamMany": "{n, plural, =1{This is an export from Google Authenticator.} other{This is an export from Google Authenticator with {n} accounts.}} Cardfold can take them all at once; for this account only, select just this one when exporting in Google Authenticator.",
+  "gaCamAll": "Take all accounts",
+  "gaCamHint": "Hold the QR code from Google Authenticator (“Transfer accounts” → “Export accounts”) in front of the camera. Laptop cameras read dense codes poorly: select only a few accounts at a time and export several times. If it does not work, photograph the QR code with another phone and load the photo via “Choose pictures”.",
+  "gaCamMore": "Read. For more accounts hold the next export in front of the camera, otherwise take them below.",
   "gaCamStop": "Camera off",
   "gaCamDone": "Read with the camera",
   "camNone": "No camera found.",
@@ -1774,5 +1780,10 @@
   "importEncrypted": "This export file is encrypted. Please export it unencrypted (JSON or CSV) in the other app.",
   "importBadAny": "This file format was not recognised. Supported: CSV from Firefox, Chrome, Edge, Bitwarden, 1Password, KeePass and KeePassXC, unencrypted Bitwarden JSON and 1Password 1PUX.",
   "importOthers": "{n, plural, =1{One of them is an entry without a login (card, note, contact …).} other{{n} of them are entries without a login (cards, notes, contacts …).}}",
-  "importDoneSrc": "Import finished: {new} new, {upd} updated, {kept} kept ({source} password in the history)."
+  "importDoneSrc": "Import finished: {new} new, {upd} updated, {kept} kept ({source} password in the history).",
+  "andAutofillHead": "Autofill",
+  "andAutofillOn": "Cardfold is this phone’s autofill service and fills in logins in apps and the browser.",
+  "andAutofillOff": "Cardfold does not fill in yet: Android uses a different autofill service or none at all.",
+  "andAutofillSetup": "Set up as autofill service",
+  "andAutofillHint": "Android asks once whether you trust Cardfold. After that, Cardfold offers matching logins in sign-in fields."
 }

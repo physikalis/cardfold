@@ -731,6 +731,10 @@ fn drehbuch(b: &Buehne) {
     app(|a| a.tile_clicked(&bankzugang));
     assert!(fenster().get_d_fields().iter().any(|f| f.kind.as_str() == "totp"), "übernommener Code nicht in der Detailansicht");
     b.bild("40_ga_uebernommen");
+    // Zugänge als Kacheln: Dienst auf der Karte, Name direkt darunter (nicht unter der nächsten Reihe)
+    app(|a| { a.d_close(); let p = a.vaults[0].v.path.clone(); a.go(Target::Section(p, "_logins".into())); });
+    assert!(fenster().get_tiles().row_count() >= 4, "zu wenige Zugänge für mehrere Reihen");
+    b.bild("40b_zugaenge_kacheln");
 
     // 1.9/1.11/2.17: schmal (≤ 820 px): Symbolleiste, Baumliste, Karte oben
     let (oben, unter) = app(|a| {

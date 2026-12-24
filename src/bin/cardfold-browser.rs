@@ -33,7 +33,8 @@ fn port_file() -> PathBuf { datenort::config_dir().join("browser.json") }
 fn browser_name() -> String {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let all = args.join(" ").to_lowercase();
-    if all.contains("chrome-extension://oboonakemofpalcgghocfoadofidjkkk") { "Edge".into() }
+    // pdffhmdngciaglkoonimfcmckehcpafo = KeePassXC-Browser aus dem Edge-Add-on-Store, oboonakemofpalcgghocfoadofidjkkk = Chrome Web Store
+    if all.contains("chrome-extension://pdffhmdngciaglkoonimfcmckehcpafo") { "Edge".into() }
     else if all.contains("chrome-extension://") { "Chrome".into() }
     else if all.contains("firefox") || all.contains("keepassxc-browser@keepassxc.org") || all.contains(".json") { "Firefox".into() }
     else { "Browser".into() }

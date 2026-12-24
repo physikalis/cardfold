@@ -65,17 +65,19 @@ pub fn decode_qr_file(path: &std::path::Path) -> Result<Vec<String>, String> {
     let (w, h) = (buf.width() as usize, buf.height() as usize);
     let px = buf.as_slice();
     let gray: Vec<u8> = px.iter().map(|p| ((p.r as u32 * 77 + p.g as u32 * 150 + p.b as u32 * 29) >> 8) as u8).collect();
-    let found = decode_qr_gray(&gray, w, h);
-    if !found.is_empty() { return Ok(found); }
-    // Sehr große Bildschirmfotos: halbe Größe probieren (rqrr findet kleine Module dann oft besser).
-    if w > 1600 || h > 1600 {
-        let (w2, h2) = (w / 2, h / 2);
-        let small: Vec<u8> = (0..h2).flat_map(|y| { let g = &gray; (0..w2).map(move |x| {
-            let s = g[2 * y * w + 2 * x] as u32 + g[2 * y * w + 2 * x + 1] as u32 + g[(2 * y + 1) * w + 2 * x] as u32 + g[(2 * y + 1) * w + 2 * x + 1] as u32;
-            (s / 4) as u8 }) }).collect();
-        return Ok(decode_qr_gray(&small, w2, h2));
-    }
-    Ok(vec![])
+    Ok(decode_qr_gray_scaled(&gray, w, h))
+}
+
+/// Wie `decode_qr_gray`, findet es nichts, wird zusätzlich die halbe Größe versucht: Bei großen Bildschirmfotos
+/// (z. B. 1080 × 2280 vom Handy oder Emulator) erkennt rqrr die dann gröberen Module oft erst so.
+pub fn decode_qr_gray_scaled(gray: &[u8], w: usize, h: usize) -> Vec<String> {
+    let found = decode_qr_gray(gray, w, h);
+    if !found.is_empty() || w.min(h) < 600 { return found; }
+    let (w2, h2) = (w / 2, h / 2);
+    let small: Vec<u8> = (0..h2).flat_map(|y| (0..w2).map(move |x| {
+        let s = gray[2 * y * w + 2 * x] as u32 + gray[2 * y * w + 2 * x + 1] as u32 + gray[(2 * y + 1) * w + 2 * x] as u32 + gray[(2 * y + 1) * w + 2 * x + 1] as u32;
+        (s / 4) as u8 })).collect();
+    decode_qr_gray(&small, w2, h2)
 }
 
 // ---- Profil-XML von Windows ------------------------------------------------------------------------

@@ -145,6 +145,25 @@ fn keys_of(m: &Value) -> Vec<(String, String)> {
     out
 }
 
+/// Schlüssel aus dem Schlüsseltausch, nach `clientID` der Erweiterung (die neuesten zuerst). Wie KeePassXC über
+/// Verbindungen hinweg gemerkt: Baut die Erweiterung die Verbindung neu auf (neuer Vermittler, neue Sitzung),
+/// wiederholt sie den Schlüsseltausch nicht und schickt gleich verschlüsselte Anfragen mit derselben `clientID`.
+static KEYS: std::sync::Mutex<Vec<(String, [u8; 32], [u8; 32])>> = std::sync::Mutex::new(Vec::new());
+const KEYS_MAX: usize = 16;
+
+fn remember(client_id: &str, sk: &SecretKey, pk: &PublicKey) {
+    if client_id.is_empty() { return; }
+    let mut k = KEYS.lock().unwrap();
+    k.retain(|(c, _, _)| c != client_id);
+    k.insert(0, (client_id.to_string(), sk.to_bytes(), *pk.as_bytes()));
+    k.truncate(KEYS_MAX);
+}
+
+fn recall(client_id: &str) -> Option<(SecretKey, PublicKey)> {
+    if client_id.is_empty() { return None; }
+    KEYS.lock().unwrap().iter().find(|(c, _, _)| c == client_id).map(|(_, sk, pk)| (SecretKey::from(*sk), PublicKey::from(*pk)))
+}
+
 impl Session {
     pub fn new(browser: &str) -> Session { Session { sk: random_key(), client_pk: None, browser: browser.to_string() } }
 
@@ -166,9 +185,14 @@ impl Session {
         if action == "change-public-keys" {
             let (Some(pk), Some(n)) = (public_key(s(req, "publicKey")), nonce24(s(req, "nonce"))) else { return Some(error_reply(action, E_NO_CLIENT_KEY)) };
             self.sk = random_key();
+            remember(s(req, "clientID"), &self.sk, &pk);
             self.client_pk = Some(pk);
             let my_pk = B64.encode(self.sk.public_key().as_bytes());
             return Some(json!({"action": action, "version": VERSION, "publicKey": my_pk, "success": "true", "nonce": B64.encode(increment_nonce(&n))}));
+        }
+        // Neue Verbindung ohne eigenen Schlüsseltausch: Schlüssel der Erweiterung von früher übernehmen.
+        if self.client_pk.is_none() {
+            if let Some((sk, pk)) = recall(s(req, "clientID")) { self.sk = sk; self.client_pk = Some(pk); }
         }
         if self.client_pk.is_none() { return Some(error_reply(action, E_NO_CLIENT_KEY)); }
         let Some(nonce) = nonce24(s(req, "nonce")) else { return Some(error_reply(action, E_DECRYPT)) };
@@ -349,9 +373,9 @@ mod tests {
         fn totp(&mut self, u: &str) -> Option<String> { (u == "00".repeat(16)).then(|| "123456".into()) }
     }
 
-    struct Client { sk: SecretKey, server: Option<PublicKey>, nonce: [u8; 24] }
+    struct Client { sk: SecretKey, server: Option<PublicKey>, nonce: [u8; 24], id: &'static str }
     impl Client {
-        fn new() -> Client { Client { sk: random_key(), server: None, nonce: [7; 24] } }
+        fn new() -> Client { Client { sk: random_key(), server: None, nonce: [7; 24], id: "x" } }
         fn pk(&self) -> String { B64.encode(self.sk.public_key().as_bytes()) }
         fn bump(&mut self) { let mut n = [0u8; 24]; getrandom::fill(&mut n).unwrap(); self.nonce = n; }
         fn call(&mut self, ses: &mut Session, be: &mut Fake, inner: Value) -> Value {
@@ -359,7 +383,7 @@ mod tests {
             let action = inner["action"].as_str().unwrap().to_string();
             let b = SalsaBox::new(self.server.as_ref().unwrap(), &self.sk);
             let msg = B64.encode(b.encrypt((&self.nonce).into(), inner.to_string().as_bytes()).unwrap());
-            let out = ses.handle(be, &json!({"action": action, "message": msg, "nonce": B64.encode(self.nonce), "clientID": "x"})).unwrap();
+            let out = ses.handle(be, &json!({"action": action, "message": msg, "nonce": B64.encode(self.nonce), "clientID": self.id})).unwrap();
             if out.get("errorCode").is_some() { return out; }
             let n: [u8; 24] = B64.decode(out["nonce"].as_str().unwrap()).unwrap().try_into().unwrap();
             assert_eq!(n.to_vec(), increment_nonce(&self.nonce), "Antwort-Nonce = Anfrage-Nonce + 1");
@@ -410,6 +434,24 @@ mod tests {
         assert_eq!(c.call(&mut ses, &mut be, json!({"action": "get-databasehash"}))["errorCode"], "1");
         // Kaputte Nachricht: Fehler 4.
         assert_eq!(ses.handle(&mut be, &json!({"action": "get-databasehash", "message": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "nonce": B64.encode([1u8; 24])})).unwrap()["errorCode"], "4");
+    }
+
+    /// Die Erweiterung verbindet sich neu (neuer Vermittler, neue Sitzung) und schickt ohne erneuten
+    /// Schlüsseltausch weiter: Cardfold muss die Schlüssel zur clientID noch kennen (wie KeePassXC).
+    #[test]
+    fn reconnect_keeps_keys() {
+        let mut be = Fake { open: true, assoc: vec![], saved: vec![] };
+        // Eigene clientID: die Tests laufen parallel und teilen sich die gemerkten Schlüssel.
+        let mut c = Client { id: "wiederverbindung", ..Client::new() };
+        let mut ses = Session::new("Firefox");
+        let r = ses.handle(&mut be, &json!({"action": "change-public-keys", "publicKey": c.pk(), "nonce": B64.encode(c.nonce), "clientID": c.id})).unwrap();
+        c.server = public_key(r["publicKey"].as_str().unwrap());
+        assert_eq!(c.call(&mut ses, &mut be, json!({"action": "get-databasehash"}))["hash"], "abc");
+        let mut neu = Session::new("Firefox");
+        assert_eq!(c.call(&mut neu, &mut be, json!({"action": "get-databasehash"}))["hash"], "abc", "Schlüssel nach Neuverbindung vergessen");
+        // Andere clientID ohne Schlüsseltausch: weiterhin Fehler 3.
+        let mut fremd = Session::new("Edge");
+        assert_eq!(fremd.handle(&mut be, &json!({"action": "get-databasehash", "message": "eA==", "nonce": B64.encode([0u8; 24]), "clientID": "unbekannt"})).unwrap()["errorCode"], "3");
     }
 
     #[test]

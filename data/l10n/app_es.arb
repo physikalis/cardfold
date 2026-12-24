@@ -1720,7 +1720,13 @@
   "gaDone": "Códigos de dos factores importados – accesos nuevos: {new}, entradas completadas: {upd}.",
   "gaImagesDelete": "Las imágenes contienen todos los secretos, bórralas.",
   "gaScan": "Leer con la cámara",
-  "gaCamHint": "Pon el código QR de Google Authenticator («Transferir cuentas» → «Exportar cuentas») delante de la cámara, a unos 20–30 cm.",
+  "totpCamTitle": "Leer el código QR de dos factores con la cámara",
+  "totpCamHint": "Pon el código QR delante de la cámara, a unos 20–30 cm: de la web al configurar el inicio de sesión en dos pasos o de Google Authenticator («Transferir cuentas» → «Exportar cuentas», selecciona allí solo esta cuenta).",
+  "totpFromCamera": "Código de dos factores leído con la cámara.",
+  "gaCamMany": "{n, plural, =1{Es una exportación de Google Authenticator.} other{Es una exportación de Google Authenticator con {n} cuentas.}} Cardfold puede tomarlas todas a la vez; para solo esta cuenta, selecciona únicamente esta al exportar en Google Authenticator.",
+  "gaCamAll": "Tomar todas las cuentas",
+  "gaCamHint": "Pon el código QR de Google Authenticator («Transferir cuentas» → «Exportar cuentas») delante de la cámara. Las cámaras de portátil leen mal los códigos densos: selecciona pocas cuentas cada vez y exporta varias veces. Si no funciona, fotografía el código QR con otro móvil y carga la foto con «Elegir imágenes».",
+  "gaCamMore": "Leído. Para más cuentas pon la siguiente exportación delante de la cámara; si no, tómalas abajo.",
   "gaCamStop": "Apagar cámara",
   "gaCamDone": "Leído con la cámara",
   "camNone": "No se encontró ninguna cámara.",
@@ -1774,5 +1780,10 @@
   "importEncrypted": "Este archivo exportado está cifrado. Expórtalo sin cifrar (JSON o CSV) en la otra aplicación.",
   "importBadAny": "No se reconoce este formato. Se admiten CSV de Firefox, Chrome, Edge, Bitwarden, 1Password, KeePass y KeePassXC, JSON de Bitwarden sin cifrar y 1PUX de 1Password.",
   "importOthers": "{n, plural, =1{Una de ellas es una entrada sin inicio de sesión (tarjeta, nota, contacto…).} other{{n} de ellas son entradas sin inicio de sesión (tarjetas, notas, contactos…).}}",
-  "importDoneSrc": "Importación terminada: {new} nuevas, {upd} actualizadas, {kept} conservadas (contraseña de {source} en el historial)."
+  "importDoneSrc": "Importación terminada: {new} nuevas, {upd} actualizadas, {kept} conservadas (contraseña de {source} en el historial).",
+  "andAutofillHead": "Autocompletar",
+  "andAutofillOn": "Cardfold es el servicio de autocompletar de este teléfono y rellena los accesos en apps y en el navegador.",
+  "andAutofillOff": "Cardfold todavía no rellena: Android usa otro servicio de autocompletar o ninguno.",
+  "andAutofillSetup": "Configurar como servicio de autocompletar",
+  "andAutofillHint": "Android pregunta una vez si confías en Cardfold. Después, Cardfold ofrece los accesos adecuados en los campos de inicio de sesión."
 }

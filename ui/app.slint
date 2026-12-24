@@ -123,6 +123,8 @@ component CardTile inherits VerticalLayout {
     property <length> px0;
     property <length> py0;
     spacing: 6px;
+    // Oben bündig: Ohne das verteilt das Raster überschüssige Höhe, und der Name rutscht unter fremde Karten.
+    alignment: start;
     property <length> ch: card-w / 1.5858;
     property <length> cw: tile.portrait ? ch / 1.5858 : card-w;
     Rectangle {
@@ -145,7 +147,9 @@ component CardTile inherits VerticalLayout {
                     if tile.logo.width > 0: Image { source: tile.logo; colorize: Th.primary; height: 34px; image-fit: contain; }
                     if tile.logo.width == 0: Icon { icon: tile.icon; font-size: 40px; color: Th.primary; }
                 }
-                Text { text: tile.count; horizontal-alignment: center; color: Th.on-surface-variant; font-size: 14px; letter-spacing: 1px; }
+                // Wofür die Karte ist, steht auf der Karte selbst (Dienst bzw. Aussteller), darunter das verdeckte Konto.
+                Text { text: tile.title; horizontal-alignment: center; color: Th.on-surface; font-size: 17px; font-weight: 600; overflow: elide; }
+                Text { text: tile.count; horizontal-alignment: center; color: Th.on-surface-variant; font-size: 14px; letter-spacing: 1px; overflow: elide; }
             }
         }
         TouchArea {
@@ -749,6 +753,7 @@ component EdCell inherits VerticalLayout {
     callback index(int, int);
     callback left(int);
     callback choose(int);
+    callback camera(int);
     callback reveal(int);
     callback generate(int);
     callback remove(int);
@@ -807,8 +812,10 @@ component EdCell inherits VerticalLayout {
         if f.warn: Icon { icon: Ic.warning-amber-rounded; width: 13px; font-size: 13px; }
         Text { text: f.note; font-size: 11.5px; color: f.warn ? Th.tertiary : Th.on-surface-variant; wrap: word-wrap; horizontal-stretch: 1; }
     }
-    if f.choose != "": HorizontalLayout { alignment: start;
+    if f.choose != "": HorizontalLayout { alignment: start; spacing: 4px;
         Btn { text: f.choose; icon: Ic.expand-more; kind: f.warn ? "outlined" : "text"; clicked => { root.choose(root.i); } }
+        // Zwei-Faktor-Geheimnis: QR-Code mit der Laptopkamera (Website-QR oder Export aus Google Authenticator)
+        if f.kind == "otp": Btn { text: L.t("gaScan"); icon: Ic.qr-code; kind: "text"; clicked => { root.camera(root.i); } }
     }
 }
 
@@ -1063,6 +1070,16 @@ export component AppWindow inherits Window {
     in property <bool> ed-can-totp;
     callback ed-totp-add();
     callback ed-field-choose(int);
+    callback ed-totp-cam(int);
+    // Kamerafenster des Editors (Zwei-Faktor-QR-Code)
+    in-out property <bool> cam-open;
+    in property <image> cam-img;
+    in property <string> cam-hint;
+    in property <string> cam-error;
+    in property <string> cam-all;
+    callback cam-tick();
+    callback cam-close();
+    callback cam-all-clicked();
     callback ed-field-left(int);
     callback ed-field-reset(int);
     in property <[EdLine]> ed-lines;
@@ -1784,6 +1801,7 @@ export component AppWindow inherits Window {
                                 x: mod(i, sv.cols) * (sv.tw + sv.gap);
                                 y: 4px + floor(i / sv.cols) * (sv.row-h + sv.gap);
                                 width: sv.tw;
+                                height: sv.row-h;
                                 card-w: sv.tw - 10px;
                                 tile: t;
                                 tapped => { esc.focus(); root.tile-clicked(t.key); }
@@ -2352,6 +2370,7 @@ export component AppWindow inherits Window {
                                             index(a, b) => { root.ed-field-index(a, b); }
                                             left(a) => { root.ed-field-left(a); }
                                             choose(a) => { root.ed-field-choose(a); }
+                                            camera(a) => { root.ed-totp-cam(a); }
                                             reveal(a) => { root.ed-field-reveal(a); }
                                             generate(a) => { root.ed-field-generate(a); }
                                             remove(a) => { root.ed-field-remove(a); }
@@ -3219,6 +3238,23 @@ export component AppWindow inherits Window {
         HorizontalLayout { alignment: end; Btn { text: L.t("cancel"); kind: "text"; clicked => { root.pick-open = false; } } }
     }
 
+    if cam-open: DialogFrame {
+        width: 100%; height: 100%;
+        title: L.t("totpCamTitle");
+        dialog-width: 560px;
+        dismissed => { root.cam-close(); }
+        Rectangle { height: 300px; border-radius: 12px; background: #000000; clip: true;
+            Image { source: cam-img; width: parent.width; height: parent.height; image-fit: contain; }
+            Rectangle { width: 170px; height: 170px; border-width: 2px; border-color: #ffffffcc; border-radius: 8px; }
+        }
+        Text { text: cam-hint; font-size: 13px; color: Th.on-surface-variant; wrap: word-wrap; }
+        if cam-error != "": Text { text: cam-error; color: Th.primary; wrap: word-wrap; }
+        HorizontalLayout { alignment: end; spacing: 8px;
+            Btn { text: L.t("cancel"); kind: "text"; clicked => { root.cam-close(); } }
+            if cam-all != "": Btn { text: cam-all; icon: Ic.check; clicked => { root.cam-all-clicked(); } }
+        }
+        Timer { interval: 100ms; running: root.cam-open; triggered => { root.cam-tick(); } }
+    }
     if wahl-open: DialogFrame {
         width: 100%; height: 100%;
         title: wahl-titel;

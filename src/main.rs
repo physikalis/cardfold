@@ -464,6 +464,8 @@ struct App {
     sync: sync_ui::SyncState,
     im: Option<import_ui::ImState>,
     ga: Option<totp_ui::GaState>,
+    /// Kamerafenster des Editors (Zwei-Faktor-QR-Code)
+    cam: Option<totp_ui::EdCam>,
     im_vi: usize,
     /// Kartentypen im Bearbeiten-Menü (Indizes in `types`); „Debitkarte“ ist in „Bankkarte“ aufgegangen.
     ed_type_map: Vec<usize>,
@@ -899,6 +901,7 @@ impl App {
         self.sync_lock();
         // Kamera der Authenticator-Übernahme aus, Geheimnisse aus dem Speicher
         if self.ga.take().is_some() { self.w().set_im_open(false); self.w().set_im_cam_on(false); }
+        self.cam_close();
         self.fx_wipe(false);
         if self.vaults.is_empty() { return; }
         // Stand der Termine nach Änderungen merken, damit der Hinweis auf der Startseite stimmt.
@@ -2706,10 +2709,20 @@ impl App {
 
     /// QR-Code des Zwei-Faktor-Codes lesen: zuerst ein Bild in der Zwischenablage (Bildschirmausschnitt),
     /// sonst eine Bilddatei wählen.
+    /// Gelesenes Zwei-Faktor-Geheimnis ins Feld `otp` des Editors.
+    pub(crate) fn ed_totp_set(&mut self, code: &str) {
+        let Some(ed) = self.ed.as_mut() else { return };
+        ed.work.set(totp::KEY_OTP, code.trim());
+        ed.totp_row = true;
+        ed.from_qr.insert(totp::KEY_OTP.to_string());
+        ed.dirty = true;
+        self.ed_rebuild(true);
+    }
+
     fn ed_totp_qr(&mut self) {
         let mut datei = None;
         #[cfg(windows)]
-        let mut codes: Vec<String> = clip_win::image_gray().map(|(g, w, h)| wlan::decode_qr_gray(&g, w, h)).unwrap_or_default();
+        let mut codes: Vec<String> = clip_win::image_gray().map(|(g, w, h)| wlan::decode_qr_gray_scaled(&g, w, h)).unwrap_or_default();
         #[cfg(not(windows))]
         let mut codes: Vec<String> = vec![];
         if !codes.iter().any(|c| c.to_ascii_lowercase().starts_with("otpauth")) {
@@ -2717,17 +2730,13 @@ impl App {
             codes = match wlan::decode_qr_file(&p) { Ok(c) => c, Err(e) => { self.snack(e, None); return; } };
             datei = Some(p);
         }
-        let Some(ed) = self.ed.as_mut() else { return };
+        if self.ed.is_none() { return; }
         let Some(code) = codes.iter().find(|c| totp::parse_uri(c).is_some() || totp::einzelkonto(c).is_some()) else {
             let k = if codes.iter().any(|c| totp::is_migration(c)) { "totpMigration" } else { "totpNoQr" };
             self.snack(self.t(k), None);
             return;
         };
-        ed.work.set(totp::KEY_OTP, code.trim());
-        ed.totp_row = true;
-        ed.from_qr.insert(totp::KEY_OTP.to_string());
-        ed.dirty = true;
-        self.ed_rebuild(true);
+        self.ed_totp_set(code);
         match datei {
             // Bildschirmfotos mit dem Geheimnis nicht liegen lassen: Erinnerung mit Knopf „In den Papierkorb“.
             Some(p) => {
@@ -3776,7 +3785,7 @@ fn main() {
         tiles, rows, unlock_path: None, hello_available: false, nv_folder: None, ed: None, de: None, color_target: String::new(), te: None, types_vault: 0, confirm: None,
         input: None, list: None, fo: None, ed_folder_ids: vec![], gen_target: None, pw_vault: 0, snack_act: None, snack_timer: Timer::default(), clip_timer: Timer::default(), clip_value: None, clip_once: false, hidden_since: None, opened_at: Instant::now(),
         sync: Default::default(),
-        im: None, ga: None, im_vi: 0, ed_type_map: vec![], cats_vi: 0, fx_export: None,
+        im: None, ga: None, cam: None, im_vi: 0, ed_type_map: vec![], cats_vi: 0, fx_export: None,
     };
     let s = Rc::new(RefCell::new(app));
     APP.with(|a| *a.borrow_mut() = Some(Rc::downgrade(&s)));
@@ -3880,6 +3889,10 @@ fn main() {
     on!(on_ed_add_field, | | |a: &mut App| a.ed_add_field());
     on!(on_ed_totp_add, | | |a: &mut App| a.ed_totp_add());
     on!(on_ed_field_choose, |i| |a: &mut App| a.ed_waehlen(i as usize));
+    on!(on_ed_totp_cam, |_i| |a: &mut App| a.ed_totp_cam());
+    on!(on_cam_tick, | | |a: &mut App| a.cam_tick());
+    on!(on_cam_close, | | |a: &mut App| a.cam_close());
+    on!(on_cam_all_clicked, | | |a: &mut App| a.cam_all());
     on!(on_wahl_gesucht, |t| |a: &mut App| a.wahl_gesucht(&t));
     on!(on_wahl_bestaetigt, | | |a: &mut App| a.wahl_bestaetigt());
     on!(on_wahl_gewaehlt, |i| |a: &mut App| a.wahl_gewaehlt(i as usize));
