@@ -11,12 +11,13 @@ permissions:
   contents: read
 jobs:
   ios:
-    runs-on: macos-latest
+    # Intel-Rechner: die ARM-Rechner (macos-latest) hatten am 25.12.2026 keine Kapazität.
+    runs-on: macos-15-intel
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - name: Rust-Ziele für iOS
-        run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+        run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: android/rust
@@ -29,7 +30,7 @@ jobs:
         working-directory: ios
         run: |
           xcodebuild -project Cardfold.xcodeproj -scheme Cardfold -configuration Release \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=x86_64 \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
       - name: Geräte-Bau (unsigniert)
         working-directory: ios
