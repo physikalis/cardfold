@@ -332,7 +332,7 @@ impl App {
             let t0 = Instant::now();
             let r = Vault::adopt(&path, &a.bytes, &a.pw, &pw).and_then(|mut v| { v.sync_store_joined(&a.me, &a.group, &a.members)?; Ok(v) });
             let ms = t0.elapsed().as_millis();
-            let _ = slint::invoke_from_event_loop(move || with_app(move |app| { app.w().set_nv_adopt(ss("")); app.opened(path, r, ms, true); }));
+            let _ = slint::invoke_from_event_loop(move || with_app(move |app| { app.w().set_nv_adopt(ss("")); app.opened(path, r, ms, true, true); }));
         });
         true
     }

@@ -753,7 +753,7 @@ impl App {
             let t0 = Instant::now();
             let r = match kf { Some(Err(e)) => Err(VaultError::Other(e)), Some(Ok(b)) => Vault::open_with(&p, &pw, Some(b)), None => Vault::open(&p, &pw) };
             let ms = t0.elapsed().as_millis();
-            let _ = slint::invoke_from_event_loop(move || with_app(move |a| a.opened(p, r, ms, false)));
+            let _ = slint::invoke_from_event_loop(move || with_app(move |a| a.opened(p, r, ms, false, true)));
         });
     }
 
@@ -783,7 +783,7 @@ impl App {
                                 w.set_unlock_error(ss(a.t("helloStale")));
                                 return;
                             }
-                            a.opened(p, r, ms, false);
+                            a.opened(p, r, ms, false, false);
                         }));
                     });
                 }
@@ -819,7 +819,8 @@ impl App {
         { let _ = (p, name, on); }
     }
 
-    fn opened(&mut self, p: PathBuf, r: Result<Vault, VaultError>, ms: u128, created: bool) {
+    /// `typed`: Hauptpasswort eingetippt (nicht Windows Hello) – das zählt als bestandene Passwort-Erinnerung.
+    fn opened(&mut self, p: PathBuf, r: Result<Vault, VaultError>, ms: u128, created: bool, typed: bool) {
         let w = self.w();
         w.set_busy(false);
         match r {
@@ -827,7 +828,7 @@ impl App {
                 eprintln!("Tresor geöffnet in {ms} ms");
                 self.opened_at = Instant::now();
                 self.st.add_recent(&v.path.to_string_lossy());
-                if created || self.st.reminder_next_ms.is_none() { self.reset_reminder(); }
+                if created || self.st.reminder_next_ms.is_none() { self.reset_reminder(); } else if typed { self.reminder_passed(); }
                 let path = v.path.clone();
                 self.vaults.push(OV::new(v));
                 self.store_due(self.vaults.len() - 1);
@@ -854,7 +855,8 @@ impl App {
                         self.snack(text, Some(SnackAct::Expiring(p)));
                     }
                 }
-                let due = self.st.reminder_enabled && self.st.reminder_next_ms.is_some_and(|n| now_ms() >= n);
+                // Nur nach Windows Hello fragen: Wer das Passwort gerade eingetippt hat, kennt es.
+                let due = !typed && self.st.reminder_enabled && self.st.reminder_next_ms.is_some_and(|n| now_ms() >= n);
                 if due { self.open_pw(self.vaults.len() - 1, "remind"); }
             }
             Err(VaultError::WrongPassword) => w.set_unlock_error(ss(self.t(if self.st.keyfiles.contains_key(&p.to_string_lossy().to_string()) { "wrongPasswordOrKeyfile" } else { "wrongPassword" }))),
@@ -893,7 +895,7 @@ impl App {
             let t0 = Instant::now();
             let r = Vault::create(&path, &p1, &name);
             let ms = t0.elapsed().as_millis();
-            let _ = slint::invoke_from_event_loop(move || with_app(move |a| a.opened(path, r, ms, true)));
+            let _ = slint::invoke_from_event_loop(move || with_app(move |a| a.opened(path, r, ms, true, true)));
         });
     }
 
@@ -3535,6 +3537,13 @@ impl App {
         self.st.save();
     }
 
+    /// Passwort bewiesen (Erinnerung richtig beantwortet oder beim Entsperren eingetippt): nächste Frage später.
+    fn reminder_passed(&mut self) {
+        self.st.reminder_stage = if self.st.reminder_next_ms.is_none() { 0 } else { (self.st.reminder_stage + 1).min(settings::REMINDER_DAYS.len() - 1) };
+        self.st.reminder_next_ms = Some(now_ms() + settings::REMINDER_DAYS[self.st.reminder_stage] * 86_400_000);
+        self.st.save();
+    }
+
     fn open_pw(&mut self, vi: usize, mode: &str) {
         if vi >= self.vaults.len() { return; }
         self.pw_vault = vi;
@@ -3560,9 +3569,7 @@ impl App {
         if mode == "remind" {
             if a.is_empty() { return; }
             if self.vaults[vi].v.verify_password(&a) {
-                self.st.reminder_stage = if self.st.reminder_next_ms.is_none() { 0 } else { (self.st.reminder_stage + 1).min(settings::REMINDER_DAYS.len() - 1) };
-                self.st.reminder_next_ms = Some(now_ms() + settings::REMINDER_DAYS[self.st.reminder_stage] * 86_400_000);
-                self.st.save();
+                self.reminder_passed();
                 clear_pw(&w); w.set_pw_mode(ss(""));
                 self.snack(self.t("reminderCorrect"), None);
             } else { w.set_pw_error(ss(self.t("reminderWrong"))); }

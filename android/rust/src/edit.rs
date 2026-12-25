@@ -1649,12 +1649,14 @@ fn st_rename(name: &str) {
 }
 
 fn open_pwchange() {
-    with_st(|s| { let w = s.w(); w.set_pc_error(ss("")); w.set_pc_busy(false); w.set_screen(ss("pwchange")); });
+    with_st(|s| { let w = s.w(); w.set_pc_reset(false); w.set_pc_a(ss("")); w.set_pc_error(ss("")); w.set_pc_busy(false); w.set_screen(ss("pwchange")); });
 }
 
 fn pc_submit(a: &str, b: &str, c: &str) {
     let Some(w) = with_st(|s| s.w()) else { return };
-    let ok_old = with_st(|s| s.vault.as_ref().is_some_and(|v| v.verify_password(a))).unwrap_or(false);
+    // Nach „Vergessen“ in der Passwort-Erinnerung: neues Passwort ohne das alte (der Tresor ist ja offen).
+    let reset = w.get_pc_reset();
+    let ok_old = reset || with_st(|s| s.vault.as_ref().is_some_and(|v| v.verify_password(a))).unwrap_or(false);
     if !ok_old { w.set_pc_error(ss(tr("wrongPassword"))); return; }
     if b.chars().count() < MIN_PW { w.set_pc_error(ss(trf("passwordTooShort", &[("min", &MIN_PW.to_string())]))); return; }
     if b != c { w.set_pc_error(ss(tr("passwordsDoNotMatch"))); return; }
@@ -1663,8 +1665,10 @@ fn pc_submit(a: &str, b: &str, c: &str) {
     match r {
         Err(e) => w.set_pc_error(ss(trf("saveFailed", &[("error", &e.to_string())]))),
         Ok(()) => {
-            with_st(|s| s.password = b.to_string());
-            w.set_screen(ss("settings"));
+            with_st(|s| { s.password = b.to_string(); crate::reminder_reset(&mut s.cfg); s.cfg.save(&s.data_dir); });
+            w.set_pc_a(ss(""));
+            w.set_pc_reset(false);
+            w.set_screen(ss(if reset { "list" } else { "settings" }));
             sync_android::push(true);
             if had_bio {
                 // Der Fingerabdruck hat noch das alte Passwort verschlüsselt: verwerfen und mit dem neuen einrichten.

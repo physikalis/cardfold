@@ -51,6 +51,10 @@ slint = { version = "1.19", default-features = false, features = ["backend-andro
 android-activity = { version = "0.6", features = ["native-activity"] }
 android_logger = "0.15"
 
+# iPhone/iPad (Vorstufe, gebaut von .github/workflows/ios.yml): Winit-Backend mit Skia, wie es die Slint-Anleitung für iOS vorsieht.
+[target.'cfg(target_os = "ios")'.dependencies]
+slint = { version = "1.19", default-features = false, features = ["backend-winit", "renderer-skia"] }
+
 # Auf dem PC (nur Oberflächentest): SVG-Bilder der Oberfläche; auf dem Handy bringt das Android-Backend sie mit.
 [target.'cfg(not(target_os = "android"))'.dependencies]
 i-slint-core = { version = "=1.19.1", features = ["svg", "image-decoders"] }

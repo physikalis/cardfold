@@ -1,0 +1,62 @@
+# Cardfold für iPhone/iPad (Vorstufe): unsignierter Bau auf einem macOS-Rechner von GitHub.
+# Ergebnis als Artefakt: Simulator-App, unsignierte Geräte-App und ein Bildschirmfoto aus dem iPhone-Simulator.
+# Signieren und Verteilen (App Store / App Fair) braucht ein Apple-Konto und ist hier bewusst nicht enthalten.
+name: iOS
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["android/rust/**", "src/**", "data/**", "ios/**", ".github/workflows/ios.yml"]
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust-Ziele für iOS
+        run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: android/rust
+      - name: XcodeGen
+        run: brew install xcodegen
+      - name: Xcode-Projekt erzeugen
+        working-directory: ios
+        run: xcodegen generate
+      - name: Simulator-Bau
+        working-directory: ios
+        run: |
+          xcodebuild -project Cardfold.xcodeproj -scheme Cardfold -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Geräte-Bau (unsigniert)
+        working-directory: ios
+        run: |
+          xcodebuild -project Cardfold.xcodeproj -scheme Cardfold -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Im iPhone-Simulator starten und fotografieren
+        working-directory: ios
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" build/Build/Products/Release-iphonesimulator/Cardfold.app
+          xcrun simctl launch "$UDID" de.physikalis.cardfold
+          sleep 20
+          xcrun simctl io "$UDID" screenshot ../iphone-simulator.png
+      - name: Pakete
+        working-directory: ios/build/Build/Products
+        run: |
+          ditto -c -k --keepParent Release-iphonesimulator/Cardfold.app ../../../../Cardfold-iOS-Simulator.zip
+          mkdir -p Payload && cp -R Release-iphoneos/Cardfold.app Payload/
+          ditto -c -k --keepParent Payload ../../../../Cardfold-iOS-unsigniert.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cardfold-ios
+          path: |
+            Cardfold-iOS-Simulator.zip
+            Cardfold-iOS-unsigniert.ipa
+            iphone-simulator.png

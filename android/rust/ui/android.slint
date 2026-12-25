@@ -564,6 +564,17 @@ export component AppWindow inherits Window {
     // Hauptpasswort ändern
     in property <string> pc-error;
     in property <bool> pc-busy;
+    /// Neues Hauptpasswort ohne das alte (nach „Vergessen“ in der Passwort-Erinnerung)
+    in property <bool> pc-reset;
+    in-out property <string> pc-a;
+    // Erinnerung an das Hauptpasswort
+    in property <string> rm-text;
+    in property <string> rm-error;
+    in-out property <string> rm-pw;
+    in property <bool> st-reminder: true;
+    callback rm-submit(string);
+    callback rm-later();
+    callback rm-forgot();
     callback pc-submit(string, string, string);
 
     // Einstellungen (Darstellung, Zwischenablage)
@@ -1563,18 +1574,45 @@ export component AppWindow inherits Window {
     if screen == "pwchange": VerticalLayout {
         padding-top: root.top-inset;
         padding-bottom: root.bottom-inset;
-        Bar { title: L.t("changeMasterPassword"); back => { root.screen = "settings"; } }
+        Bar { title: root.pc-reset ? L.t("setNewPasswordTitle") : L.t("changeMasterPassword"); back => { root.screen = root.pc-reset ? "list" : "settings"; } }
         Flickable { VerticalLayout {
             padding: 16px; spacing: 12px; alignment: start;
             Text { text: root.vault-name; color: Th.on-surface-variant; }
-            p1 := LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: L.t("currentPassword"); input-type: password; }
+            if root.pc-reset: Text { text: L.t("setNewPasswordText"); color: Th.on-surface; wrap: word-wrap; }
+            if !root.pc-reset: LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: L.t("currentPassword"); input-type: password; text <=> root.pc-a; }
             p2 := LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: L.t("andNewMasterPwMin8"); input-type: password; }
             p3 := LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: L.t("newPasswordRepeat"); input-type: password; }
             Text { text: L.t("andPwChangeHint"); wrap: word-wrap; font-size: 12px; color: Th.tertiary; }
             if root.pc-error != "": Text { text: root.pc-error; color: Th.error; wrap: word-wrap; }
             HorizontalLayout { spacing: 8px; alignment: end;
-                Btn { text: L.t("cancel"); kind: "text"; height: 44px; clicked => { root.screen = "settings"; } }
-                Btn { text: root.pc-busy ? L.t("andSaving") : L.t("andChange"); icon: Ic.check; height: 44px; enabled: !root.pc-busy; clicked => { root.pc-submit(p1.text, p2.text, p3.text); } }
+                Btn { text: L.t("cancel"); kind: "text"; height: 44px; clicked => { root.screen = root.pc-reset ? "list" : "settings"; } }
+                Btn { text: root.pc-busy ? L.t("andSaving") : L.t("andChange"); icon: Ic.check; height: 44px; enabled: !root.pc-busy; clicked => { root.pc-submit(root.pc-a, p2.text, p3.text); } }
+            }
+        } }
+    }
+
+    // ---- Erinnerung an das Hauptpasswort (nach Entsperren mit Fingerabdruck, wenn fällig) ----
+    if screen == "remind": VerticalLayout {
+        padding-top: root.top-inset;
+        padding-bottom: root.bottom-inset;
+        Bar { title: L.t("passwordReminder"); back => { root.rm-later(); } }
+        Flickable { VerticalLayout {
+            padding: 16px; spacing: 12px; alignment: start;
+            Text { text: L.t("reminderTitle"); font-size: 20px; font-weight: 600; color: Th.on-surface; wrap: word-wrap; }
+            Text { text: root.rm-text; color: Th.on-surface-variant; wrap: word-wrap; }
+            LineEdit {
+                input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false };
+                placeholder-text: L.t("masterPassword"); input-type: password; text <=> root.rm-pw;
+                init => { self.focus(); }
+                accepted => { root.rm-submit(root.rm-pw); }
+            }
+            if root.rm-error != "": Text { text: root.rm-error; color: Th.error; wrap: word-wrap; }
+            HorizontalLayout { spacing: 8px; alignment: end;
+                Btn { text: L.t("later"); kind: "text"; height: 44px; clicked => { root.rm-later(); } }
+                Btn { text: L.t("reminderCheck"); icon: Ic.check; height: 44px; clicked => { root.rm-submit(root.rm-pw); } }
+            }
+            HorizontalLayout { alignment: start;
+                Btn { text: L.t("reminderForgot"); kind: "text"; height: 44px; clicked => { root.rm-forgot(); } }
             }
         } }
     }
@@ -1603,6 +1641,11 @@ export component AppWindow inherits Window {
                     }
                     if root.vault-open: HorizontalLayout { alignment: start; Btn { text: L.t("andPlaceAndVaults"); icon: Ic.folder-open; kind: "outlined"; clicked => { root.vlt-show(); } } }
                     if root.vault-open: HorizontalLayout { alignment: start; Btn { text: L.t("changeMasterPassword"); icon: Ic.password-outlined; kind: "outlined"; clicked => { root.open-pwchange(); } } }
+                    if root.vault-open: HorizontalLayout { spacing: 12px;
+                        Text { text: L.t("passwordReminder"); color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
+                        Switch { checked: root.st-reminder; toggled => { root.st-changed("reminder", self.checked ? 1 : 0); } }
+                    }
+                    if root.vault-open: Text { text: L.t("passwordReminderHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                     if root.vault-open: Rectangle { height: 8px; }
                     SectionHeader { text: L.t("settingsLanguage"); }
                     ComboBox { model: root.st-lang-items; current-index: root.st-lang; selected => { root.st-changed("lang", self.current-index); } }

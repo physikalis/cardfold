@@ -109,6 +109,72 @@ fn autofill_state() -> i32 {
 
 /// Nach dem Entsperren genau einmal je Gerät fragen, falls Cardfold noch nicht der Autofill-Dienst ist
 /// (Merkdatei „autofill-gefragt“); danach nur noch über die Einstellungen.
+// ---- Erinnerung an das Hauptpasswort (Signal-Prinzip, wie am PC) ----------------------------------
+
+/// Abstände der Abfragen in Tagen; richtige Antwort → nächste Stufe, „Später“/„Vergessen“ → von vorn.
+const REMINDER_DAYS: [i64; 4] = [1, 3, 7, 14];
+
+fn now_ms() -> i64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64) }
+
+fn reminder_reset(c: &mut Cfg) {
+    c.reminder_stage = 0;
+    c.reminder_next_ms = Some(now_ms() + REMINDER_DAYS[0] * 86_400_000);
+}
+
+/// Passwort bewiesen (Erinnerung richtig beantwortet oder beim Entsperren eingetippt): nächste Abfrage später.
+fn reminder_passed(c: &mut Cfg) {
+    c.reminder_stage = if c.reminder_next_ms.is_none() { 0 } else { (c.reminder_stage + 1).min(REMINDER_DAYS.len() - 1) };
+    c.reminder_next_ms = Some(now_ms() + REMINDER_DAYS[c.reminder_stage] * 86_400_000);
+}
+
+/// Nach dem Entsperren: Passwort eingetippt = bestanden; nach Fingerabdruck fragen, wenn fällig.
+/// Gibt true zurück, wenn die Abfrage jetzt angezeigt wird.
+fn reminder_after_unlock() -> bool {
+    let show = with_st(|s| {
+        let how = s.unlock_typed.take();
+        let due = match how {
+            None => { reminder_reset(&mut s.cfg); false }
+            _ if s.cfg.reminder_next_ms.is_none() => { reminder_reset(&mut s.cfg); false }
+            Some(true) => { reminder_passed(&mut s.cfg); false }
+            Some(false) => s.cfg.reminder_enabled && s.cfg.reminder_next_ms.is_some_and(|n| now_ms() >= n),
+        };
+        s.cfg.save(&s.data_dir);
+        due
+    }).unwrap_or(false);
+    if show { open_remind(); }
+    show
+}
+
+fn open_remind() {
+    let Some(w) = with_st(|s| s.w()) else { return };
+    let name = with_st(|s| s.vault.as_ref().map(|v| v.name())).flatten().unwrap_or_default();
+    w.set_rm_text(ss(trf("reminderText", &[("vault", &name)])));
+    w.set_rm_pw(ss(""));
+    w.set_rm_error(ss(""));
+    w.set_screen(ss("remind"));
+}
+
+fn rm_submit(pw: &str) {
+    let Some(w) = with_st(|s| s.w()) else { return };
+    if pw.is_empty() { return; }
+    let ok = with_st(|s| s.vault.as_ref().is_some_and(|v| v.verify_password(pw))).unwrap_or(false);
+    if !ok { w.set_rm_error(ss(tr("reminderWrong"))); return; }
+    with_st(|s| { reminder_passed(&mut s.cfg); s.cfg.save(&s.data_dir); });
+    w.set_rm_pw(ss(""));
+    w.set_screen(ss("list"));
+    flash(tr("reminderCorrect"));
+}
+
+/// „Später“ oder Zurück: morgen wieder fragen.
+fn rm_later() {
+    with_st(|s| { reminder_reset(&mut s.cfg); s.cfg.save(&s.data_dir); let w = s.w(); w.set_rm_pw(ss("")); w.set_screen(ss("list")); });
+}
+
+/// „Vergessen“: Der Tresor ist offen, also neues Hauptpasswort ohne das alte festlegen.
+fn rm_forgot() {
+    with_st(|s| { let w = s.w(); w.set_rm_pw(ss("")); w.set_pc_reset(true); w.set_pc_a(ss("")); w.set_pc_error(ss("")); w.set_pc_busy(false); w.set_screen(ss("pwchange")); });
+}
+
 fn ask_autofill_once() {
     let Some(dir) = with_st(|s| s.data_dir.clone()) else { return };
     let mark = dir.join("autofill-gefragt");
@@ -165,12 +231,17 @@ struct Cfg { theme: usize, list_icons: bool, icons_large: bool, detail_compact: 
              notify_names: bool,
              /// Bildschirmfotos und Vorschau in „Zuletzt verwendet“ sperren (FLAG_SECURE); abschaltbar.
              screenshots_blocked: bool,
+             /// Erinnerung an das Hauptpasswort (Signal-Prinzip, wie am PC): an/aus, nächste Abfrage, Stufe in REMINDER_DAYS
+             reminder_enabled: bool,
+             reminder_next_ms: Option<i64>,
+             reminder_stage: usize,
              /// Sprachkürzel der Oberfläche; `None` = wie das System
              sprache: Option<String> }
 
 impl Default for Cfg {
     fn default() -> Self { Cfg { theme: 0, list_icons: true, icons_large: false, detail_compact: true, clip_secs: 30, lock_secs: 120, lock_screen_off: true, text_style: 0,
-                                 warn_days: ablauf::WARN_DEFAULT, mask_zero: false, archive_silent: true, notify_locked: true, notify_names: false, screenshots_blocked: true, sprache: None } }
+                                 warn_days: ablauf::WARN_DEFAULT, mask_zero: false, archive_silent: true, notify_locked: true, notify_names: false, screenshots_blocked: true,
+                                 reminder_enabled: true, reminder_next_ms: None, reminder_stage: 0, sprache: None } }
 }
 
 impl Cfg {
@@ -193,13 +264,18 @@ impl Cfg {
               warn_days: warn, mask_zero: b("maskZero", d.mask_zero), archive_silent: b("archiveSilent", d.archive_silent),
               notify_locked: b("notifyLocked", d.notify_locked), notify_names: b("notifyNames", d.notify_names),
               screenshots_blocked: b("screenshotsBlocked", d.screenshots_blocked),
+              reminder_enabled: b("reminderEnabled", d.reminder_enabled),
+              reminder_next_ms: n("reminderNext"),
+              reminder_stage: n("reminderStage").map_or(0, |x| (x.max(0) as usize).min(REMINDER_DAYS.len() - 1)),
               sprache: j.get("sprache").and_then(|x| x.as_str()).map(str::trim).filter(|s| !s.is_empty()).map(String::from) }
     }
     fn save(&self, dir: &Path) {
         let j = serde_json::json!({ "theme": self.theme, "listIcons": self.list_icons, "iconsLarge": self.icons_large, "detailCompact": self.detail_compact,
                                     "clipSecs": self.clip_secs, "lockSecs": self.lock_secs, "lockScreenOff": self.lock_screen_off, "textStyle": self.text_style,
                                     "warnDays": self.warn_days, "maskZero": self.mask_zero, "archiveSilent": self.archive_silent,
-                                    "notifyLocked": self.notify_locked, "notifyNames": self.notify_names, "screenshotsBlocked": self.screenshots_blocked, "sprache": self.sprache });
+                                    "notifyLocked": self.notify_locked, "notifyNames": self.notify_names, "screenshotsBlocked": self.screenshots_blocked,
+                                    "reminderEnabled": self.reminder_enabled, "reminderNext": self.reminder_next_ms, "reminderStage": self.reminder_stage,
+                                    "sprache": self.sprache });
         let _ = std::fs::write(dir.join("einstellungen.json"), j.to_string());
     }
     fn clip_secs(&self) -> u32 { self.clip_secs }
@@ -359,6 +435,9 @@ struct Detail {
 }
 
 struct St {
+    /// Wie zuletzt entsperrt wurde (für die Passwort-Erinnerung): Some(true) = Passwort eingetippt, Some(false) = Fingerabdruck,
+    /// None = Tresor gerade angelegt/übernommen.
+    unlock_typed: Option<bool>,
     w: slint::Weak<AppWindow>,
     data_dir: PathBuf,
     vault: Option<vault::Vault>,
@@ -585,6 +664,7 @@ impl St {
         w.set_st_notify_locked(c.notify_locked);
         w.set_st_notify_names(c.notify_names);
         w.set_st_screenshots_blocked(c.screenshots_blocked);
+        w.set_st_reminder(c.reminder_enabled);
         w.set_st_autofill(autofill_state());
         w.set_vault_open(self.vault.is_some());
         w.set_st_vault_name(ss(self.vault.as_ref().map(|v| v.name()).unwrap_or_default()));
@@ -821,7 +901,8 @@ fn png_image(png: &[u8], w: u32, h: u32) -> Option<slint::SharedPixelBuffer<slin
 
 // ---- Entsperren --------------------------------------------------------------------------------
 
-fn start_unlock(pw: String) {
+/// `typed`: Hauptpasswort eingetippt (true) oder per Fingerabdruck entschlüsselt (false).
+fn start_unlock(pw: String, typed: bool) {
     let Some((dir, w)) = with_st(|s| (s.data_dir.clone(), s.w())) else { return };
     let Some(path) = vault_path(&dir) else {
         w.set_status(ss(trf("andNoVaultIn", &[("path", &dir.display().to_string())])));
@@ -845,7 +926,7 @@ fn start_unlock(pw: String) {
         }
         let ms = t0.elapsed().as_millis();
         log::info!("Entsperren: {ms} ms");
-        let _ = slint::invoke_from_event_loop(move || { let ok = r.is_ok(); opened(r, pw, ms); if ok && !hinweis.is_empty() { flash(hinweis); } });
+        let _ = slint::invoke_from_event_loop(move || { let ok = r.is_ok(); with_st(|s| s.unlock_typed = Some(typed)); opened(r, pw, ms); if ok && !hinweis.is_empty() { flash(hinweis); } });
     });
 }
 
@@ -943,7 +1024,10 @@ fn opened(r: Result<vault::Vault, vault::VaultError>, pw: String, unlock_ms: u12
     w.set_bio_enrolled(bio_ok());
     sync_android::after_unlock();
     let scr = w.get_screen();
-    if scr == "unlock" || scr == "adopt" { w.set_screen(ss("list")); ask_autofill_once(); }
+    if scr == "unlock" || scr == "adopt" {
+        w.set_screen(ss("list"));
+        if !reminder_after_unlock() { ask_autofill_once(); }
+    }
     if unlock_ms > 0 { w.set_info(ss(trf("andTimingInfo", &[("unlock", &unlock_ms.to_string()), ("list", &list_ms.to_string())]))); }
     let n = jobs.len();
     std::thread::spawn(move || {
@@ -1553,7 +1637,7 @@ pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeBioResu
         match (ok, pw) {
             // Passwort wird schon geprüft: der Finger kam zu spät.
             (true, Some(_)) if w.get_busy() => {}
-            (true, Some(pw)) => start_unlock(pw),
+            (true, Some(pw)) => start_unlock(pw, false),
             // Einrichtung gelungen: kurze Meldung statt Dauerhinweis auf allen Bildschirmen.
             (true, None) => flash(msg),
             _ => w.set_status(ss(msg)),
@@ -1699,7 +1783,9 @@ fn back() -> bool {
             }).unwrap_or(false)
         }
         "newtype" | "trash" | "folder" | "sync" | "sicherheit" => { w.set_screen(ss("list")); true }
-        "pwchange" | "help" => { w.set_screen(ss("settings")); true }
+        "pwchange" => { w.set_screen(ss(if w.get_pc_reset() { "list" } else { "settings" })); true }
+        "help" => { w.set_screen(ss("settings")); true }
+        "remind" => { rm_later(); true }
         "settings" => { with_st(|s| s.w().set_screen(ss(if s.vault.is_some() { "list" } else { "unlock" }))); true }
         "adopt" => { with_st(|s| { s.sync.adopt = None; s.w().set_screen(ss("unlock")); }); true }
         "vaults" => { if w.get_vlt_confirm() >= 0 { w.set_vlt_confirm(-1); } else { tresore::schliessen(); } true }
@@ -1780,6 +1866,27 @@ fn android_main(app: slint::android::AndroidApp) {
     w.run().expect("Ereignisschleife");
 }
 
+/// iPhone/iPad (Vorstufe): dieselbe Handy-Oberfläche über das Winit-Backend von Slint. Aufgerufen aus ios/main.m;
+/// die Bibliothek wird dafür als staticlib gebaut (ios/cargo-ios.sh). Fingerabdruck/Face ID, Autofill, NFC und
+/// Dateiauswahl hängen auf Android an Kotlin und fehlen hier noch (with_activity ergibt None).
+#[cfg(target_os = "ios")]
+#[unsafe(no_mangle)]
+pub extern "C" fn cardfold_ios_main() {
+    let t0 = Instant::now();
+    // App-Sandbox: HOME zeigt auf den Container der App; Tresore und Einstellungen unter Library/Application Support.
+    let home = std::env::var("HOME").map(PathBuf::from).unwrap_or_else(|_| PathBuf::from("."));
+    let data_dir = home.join("Library").join("Application Support").join("Cardfold");
+    let _ = std::fs::create_dir_all(&data_dir);
+    absturz_protokoll(data_dir.clone());
+    unpack_logos(&data_dir);
+    let _ = doks::LOGO_DIR.set(data_dir.join("logos"));
+    let _ = vault::NACH_SPEICHERN.set(orte::nach_speichern);
+    let w = AppWindow::new().expect("Fenster");
+    start(&w, data_dir);
+    w.set_info(ss(trf("andUiReady", &[("ms", &t0.elapsed().as_millis().to_string())])));
+    w.run().expect("Ereignisschleife");
+}
+
 /// Zustand anlegen und alle Rückrufe verbinden (auf dem Handy aus `android_main`, am PC aus dem Oberflächentest).
 fn start(w: &AppWindow, data_dir: PathBuf) {
     datenort::setzen(data_dir.clone());
@@ -1801,12 +1908,15 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     UHR.with(|t| t.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(1), || { with_st(|s| s.totp_uhr()); }));
     let land = with_activity(|env, act| { let o = env.call_method(act, "country", "()Ljava/lang/String;", &[])?.l()?; Ok(jstr(env, &JString::from(o))) }).flatten()
         .map(|c| c.to_uppercase()).filter(|c| c.len() == 2);
-    ST.with(|s| *s.borrow_mut() = Some(St { w: w.as_weak(), data_dir, vault: None, password: String::new(), rows: vec![], visible: vec![], model, tpl, generation: 0,
+    ST.with(|s| *s.borrow_mut() = Some(St { unlock_typed: None, w: w.as_weak(), data_dir, vault: None, password: String::new(), rows: vec![], visible: vec![], model, tpl, generation: 0,
         install_id, sync: Default::default(), detail: None, cfg, folders: vec![], folder_imgs: HashMap::new(), cats: vec![], cat: ablauf::ALL.into(),
         cur_folder: String::new(), query: String::new(), img_cache: HashMap::new(), daten: None, land, zoom_back: false,
         ed: None, ed_gen: 0, tpl_model, confirm: None, pick: None, fe: None, trash: vec![] }));
 
-    w.on_unlock(|pw| { if !pw.is_empty() { start_unlock(pw.to_string()) } });
+    w.on_unlock(|pw| { if !pw.is_empty() { start_unlock(pw.to_string(), true) } });
+    w.on_rm_submit(|pw| rm_submit(&pw));
+    w.on_rm_later(rm_later);
+    w.on_rm_forgot(rm_forgot);
     w.on_bio_unlock(|| { with_activity(|env, act| { env.call_method(act, "bioUnlock", "()V", &[])?; Ok(()) }); });
     w.on_bio_enroll(|| {
         let Some((pw, dir)) = with_st(|s| (s.password.clone(), s.data_dir.clone())) else { return };
@@ -1877,6 +1987,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
                 "clip" => { c.clip_secs = CLIP_SECS[i.min(CLIP_SECS.len() - 1)]; false }
                 "lock" => { c.lock_secs = LOCK_SECS[i.min(LOCK_SECS.len() - 1)]; false }
                 "screenoff" => { c.lock_screen_off = i == 0; false }
+                "reminder" => { c.reminder_enabled = i == 1; if i == 1 && c.reminder_next_ms.is_none() { reminder_reset(c); } false }
                 "maskzero" => { c.mask_zero = i == 1; true }
                 "archsilent" => { c.archive_silent = i == 1; true }
                 "notifylocked" => { c.notify_locked = i == 1; true }

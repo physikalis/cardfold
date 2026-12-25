@@ -295,6 +295,31 @@ fn oberflaeche_handy() {
     b.bild("02a_frage_autofill");
     w.invoke_confirm_result(false);
     assert!(!w.get_confirm_open());
+    // Passwort-Erinnerung (Signal-Prinzip): nach eingetipptem Passwort nie, nach Fingerabdruck, wenn fällig.
+    assert_eq!(w.get_screen(), "list", "nach dem ersten Entsperren keine Erinnerung");
+    let spaeter = || crate::with_st(|s| s.cfg.reminder_next_ms).flatten().unwrap_or(0) > crate::now_ms();
+    assert!(spaeter(), "erstes Entsperren plant die Erinnerung");
+    crate::with_st(|s| { s.unlock_typed = Some(true); s.cfg.reminder_next_ms = Some(0); });
+    assert!(!crate::reminder_after_unlock(), "Passwort eingetippt = bestanden, keine Abfrage");
+    assert!(spaeter());
+    crate::with_st(|s| { s.unlock_typed = Some(false); s.cfg.reminder_next_ms = Some(0); });
+    assert!(crate::reminder_after_unlock(), "nach Fingerabdruck fällig → Abfrage");
+    assert_eq!(w.get_screen(), "remind");
+    b.bild("02b_passwort_erinnerung");
+    w.invoke_rm_submit("falsch".into());
+    assert!(!w.get_rm_error().is_empty(), "falsches Passwort meldet Fehler");
+    b.bild("02c_passwort_erinnerung_falsch");
+    w.invoke_rm_submit(PW.into());
+    assert_eq!(w.get_screen(), "list");
+    assert!(spaeter());
+    crate::with_st(|s| { s.unlock_typed = Some(false); s.cfg.reminder_next_ms = Some(0); });
+    assert!(crate::reminder_after_unlock());
+    w.invoke_rm_forgot();
+    assert_eq!(w.get_screen(), "pwchange");
+    assert!(w.get_pc_reset());
+    b.bild("02d_neues_passwort_festlegen");
+    w.set_pc_reset(false);
+    w.set_screen("list".into());
     let chips: Vec<String> = w.get_cats().iter().map(|c| c.name.to_string()).collect();
     nur_de!(assert!(chips.iter().any(|c| c.starts_with("Läuft ab")), "Kategorie „Läuft ab“ fehlt: {chips:?}"));
     // Ordner „Reisen“ trägt die rote Marke (abgelaufenes Hotel-WLAN), „Archiv“ keine
