@@ -11,8 +11,8 @@ permissions:
   contents: read
 jobs:
   ios:
-    # Intel-Rechner: die ARM-Rechner (macos-latest) hatten am 25.12.2026 keine Kapazität.
-    runs-on: macos-15-intel
+    # Fest macos-15 (ARM): macos-latest und macos-15-intel bekamen am 25.12.2026 keinen Rechner zugeteilt.
+    runs-on: macos-15
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -30,7 +30,7 @@ jobs:
         working-directory: ios
         run: |
           xcodebuild -project Cardfold.xcodeproj -scheme Cardfold -configuration Release \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=x86_64 \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
       - name: Geräte-Bau (unsigniert)
         working-directory: ios
