@@ -65,6 +65,16 @@ jobs:
           xcrun simctl launch "$UDID" de.physikalis.cardfold
           sleep 20
           xcrun simctl io "$UDID" screenshot ../iphone-simulator.png
+          # Ergebnis lesbar ohne Artefakt-Download: läuft die App noch, Absturzberichte, kleines Bild als Base64 in der Zusammenfassung
+          {
+            echo "## iPhone-Simulator"
+            echo '```'
+            xcrun simctl spawn "$UDID" launchctl list | grep -i cardfold || echo "Cardfold läuft NICHT mehr"
+            ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i cardfold || echo "kein Absturzbericht"
+            echo '```'
+            sips -Z 420 -s format jpeg -s formatOptions 55 ../iphone-simulator.png --out ../klein.jpg >/dev/null
+            echo "BILD-ANFANG"; base64 -i ../klein.jpg | tr -d '\n'; echo; echo "BILD-ENDE"
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Pakete
         working-directory: ios/build/Build/Products
         run: |
