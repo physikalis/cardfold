@@ -5,9 +5,9 @@ name: iOS
 on:
   workflow_dispatch:
   # macOS-Rechner waren Ende Dezember 2026 oft nicht zu bekommen (Lauf nach 15 min ohne Rechner abgebrochen):
-  # alle sechs Stunden ein neuer Versuch.
+  # alle drei Stunden ein neuer Versuch.
   schedule:
-    - cron: "23 */6 * * *"
+    - cron: "23 */3 * * *"
   push:
     branches: [main]
     paths: ["android/rust/**", "src/**", "data/**", "ios/**", ".github/workflows/ios.yml"]
@@ -18,8 +18,18 @@ permissions:
   contents: read
 jobs:
   ios:
-    # Fest macos-15 (ARM): macos-latest und macos-15-intel bekamen am 25.12.2026 keinen Rechner zugeteilt.
-    runs-on: macos-15
+    # Mac-Rechner von GitHub sind seit November 2026 oft nicht zu bekommen (Job nach 15 min ohne Rechner abgebrochen).
+    # Darum bewirbt sich jeder Lauf um mehrere Rechnerarten zugleich; jeder, der einen bekommt, baut.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-26,       sim: arm64 }
+          - { os: macos-15,       sim: arm64 }
+          - { os: macos-14,       sim: arm64 }
+          - { os: macos-26-intel, sim: x86_64 }
+          - { os: macos-15-intel, sim: x86_64 }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -37,7 +47,7 @@ jobs:
         working-directory: ios
         run: |
           xcodebuild -project Cardfold.xcodeproj -scheme Cardfold -configuration Release \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=${{ matrix.sim }} \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
       - name: Geräte-Bau (unsigniert)
         working-directory: ios
@@ -63,7 +73,7 @@ jobs:
           ditto -c -k --keepParent Payload ../../../../Cardfold-iOS-unsigniert.ipa
       - uses: actions/upload-artifact@v4
         with:
-          name: cardfold-ios
+          name: cardfold-ios-${{ matrix.os }}
           path: |
             Cardfold-iOS-Simulator.zip
             Cardfold-iOS-unsigniert.ipa
