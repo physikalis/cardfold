@@ -9,14 +9,15 @@
 
 use std::ffi::{c_char, c_void};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Once;
 
 use slint::winit_030::winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use slint::winit_030::WinitWindowAccessor;
+use slint::ComponentHandle;
 
 /// Hat gerade ein Ziffernfeld den Fokus?
 static ZIFFERN: AtomicBool = AtomicBool::new(false);
-static EINMAL: Once = Once::new();
+/// Sind die Methoden angehängt? (Bis dahin versucht jeder Aufruf es erneut.)
+static FERTIG: AtomicBool = AtomicBool::new(false);
 
 #[link(name = "objc", kind = "dylib")]
 unsafe extern "C" {
@@ -34,11 +35,13 @@ extern "C" fn keine(_this: *mut c_void, _cmd: *mut c_void) -> isize { 0 }
 
 /// Methoden einmalig an `WinitUIView` anhängen (die Klasse gibt es erst, wenn winit das Fenster angelegt hat).
 fn einrichten() {
-    EINMAL.call_once(|| unsafe {
+    if FERTIG.load(Ordering::Relaxed) { return; }
+    unsafe {
         let klasse = objc_getClass(c"WinitUIView".as_ptr());
-        if klasse.is_null() { log::warn!("WinitUIView nicht gefunden: Tastatureinstellungen bleiben Standard"); return; }
+        if klasse.is_null() { log::warn!("WinitUIView noch nicht da: Tastatureinstellungen später"); return; }
+        FERTIG.store(true, Ordering::Relaxed);
         let typ = c"q@:".as_ptr();
-        let mut neu = |name: &std::ffi::CStr, f: extern "C" fn(*mut c_void, *mut c_void) -> isize| {
+        let neu = |name: &std::ffi::CStr, f: extern "C" fn(*mut c_void, *mut c_void) -> isize| {
             class_addMethod(klasse, sel_registerName(name.as_ptr()), f as *const c_void, typ);
         };
         neu(c"keyboardType", tastaturart);
@@ -48,7 +51,7 @@ fn einrichten() {
         neu(c"smartQuotesType", nein);
         neu(c"smartDashesType", nein);
         neu(c"smartInsertDeleteType", nein);
-    });
+    }
 }
 
 /// Beim Start (nach dem Anlegen des Fensters) aufrufen.
