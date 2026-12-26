@@ -50,6 +50,8 @@ mod tresore;
 mod sicherheit_android;
 // Sprache der App: Wahl, Systemsprache, nachgeladene Dateien, Übersetzungen für Kotlin
 mod sprache;
+#[cfg(target_os = "ios")]
+mod tastatur_ios;
 #[cfg(test)]
 mod oberflaeche_test;
 
@@ -599,8 +601,18 @@ fn create_vault(name: &str, p1: &str, p2: &str) {
 }
 
 /// Übersetzung in der Sprache der App (siehe sprache.rs).
-fn tr(k: &str) -> String { i18n::tr(k, sprache::aktuell()) }
-fn trf(k: &str, a: &[(&str, &str)]) -> String { i18n::trf(k, sprache::aktuell(), a) }
+fn tr(k: &str) -> String { i18n::tr(&schluessel(k), sprache::aktuell()) }
+fn trf(k: &str, a: &[(&str, &str)]) -> String { i18n::trf(&schluessel(k), sprache::aktuell(), a) }
+
+/// Plattformtext: Auf iPhone/iPad gilt ein Schlüssel mit Endung „Ios“, wenn es ihn gibt
+/// (dort gibt es weder SD-Karte noch Android-Dateiauswahl noch Fingerabdruck).
+fn schluessel(k: &str) -> std::borrow::Cow<'_, str> {
+    if cfg!(target_os = "ios") {
+        let ios = format!("{k}Ios");
+        if i18n::has(&ios) { return ios.into(); }
+    }
+    k.into()
+}
 fn t_or(k: &str, fallback: &str) -> String { if i18n::has(k) { tr(k) } else { fallback.to_string() } }
 fn type_name(t: &types::CardType) -> String { edit::type_name(t) }
 
@@ -1028,7 +1040,8 @@ fn opened(r: Result<vault::Vault, vault::VaultError>, pw: String, unlock_ms: u12
         w.set_screen(ss("list"));
         if !reminder_after_unlock() { ask_autofill_once(); }
     }
-    if unlock_ms > 0 { w.set_info(ss(trf("andTimingInfo", &[("unlock", &unlock_ms.to_string()), ("list", &list_ms.to_string())]))); }
+    // Zeitmessung nur auf Android (Prototyp-Vergleich); auf iPhone/iPad bleibt die Zeile leer.
+    if unlock_ms > 0 && !cfg!(target_os = "ios") { w.set_info(ss(trf("andTimingInfo", &[("unlock", &unlock_ms.to_string()), ("list", &list_ms.to_string())]))); }
     let n = jobs.len();
     std::thread::spawn(move || {
         let t0 = Instant::now();
@@ -1882,8 +1895,10 @@ pub extern "C" fn cardfold_ios_main() {
     let _ = doks::LOGO_DIR.set(data_dir.join("logos"));
     let _ = vault::NACH_SPEICHERN.set(orte::nach_speichern);
     let w = AppWindow::new().expect("Fenster");
+    w.set_ios(true);
     start(&w, data_dir);
-    w.set_info(ss(trf("andUiReady", &[("ms", &t0.elapsed().as_millis().to_string())])));
+    tastatur_ios::start(&w);
+    log::info!("Oberfläche bereit: {} ms", t0.elapsed().as_millis());
     w.run().expect("Ereignisschleife");
 }
 
@@ -1893,8 +1908,16 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     let cfg = Cfg::load(&data_dir);
     // Sprache vor allen übersetzten Texten bestimmen: nachgeladene Dateien, dann Wahl bzw. Systemsprache.
     let lang = sprache::start(&data_dir, cfg.sprache.as_deref());
-    w.global::<L>().on_tr(|k, l| ss(i18n::tr(&k, l.max(0) as usize)));
-    w.global::<LF>().on_f(|k, n, v, l| ss(i18n::trf(&k, l.max(0) as usize, &[(n.as_str(), v.as_str())])));
+    w.global::<L>().on_tr(|k, l| ss(i18n::tr(&schluessel(&k), l.max(0) as usize)));
+    w.global::<LF>().on_f(|k, n, v, l| ss(i18n::trf(&schluessel(&k), l.max(0) as usize, &[(n.as_str(), v.as_str())])));
+    // iPhone/iPad: Ziffernfeld im Fokus → Ziffernblock (Android regelt das über den Eingabetyp selbst).
+    let ww = w.as_weak();
+    w.on_kb_number(move |z| {
+        #[cfg(target_os = "ios")]
+        if let Some(w) = ww.upgrade() { tastatur_ios::ziffern(&w, z); }
+        #[cfg(not(target_os = "ios"))]
+        let _ = (&ww, z);
+    });
     w.global::<L>().set_lang(lang as i32);
     let model = Rc::new(VecModel::<Item>::default());
     w.set_items(model.clone().into());

@@ -272,6 +272,12 @@ export component AppWindow inherits Window {
     in property <string> due-hint;
     in property <length> top-inset: 36px;
     in property <length> bottom-inset: 16px;
+    // iPhone/iPad: Die Bildschirmtastatur liegt über dem Fenster (Android verkleinert das Fenster selbst).
+    // Alle Seiten enden deshalb an der Oberkante der Tastatur, wie auf Android.
+    in property <bool> ios;
+    out property <length> kb-h: root.ios && root.virtual-keyboard-size.height > 0 ? max(0px, root.height - root.virtual-keyboard-position.y) : 0px;
+    // Eingabefeld für Ziffern bekommt/verliert den Fokus (iOS: Ziffernblock statt Buchstabentastatur).
+    callback kb-number(bool);
     in-out property <string> pw;
     in-out property <string> query;
     callback unlock(string);
@@ -677,6 +683,7 @@ export component AppWindow inherits Window {
     changed af-open => { if !af-open { keys.focus(); } }
 
     keys := FocusScope {
+    y: 0; height: root.height - root.kb-h;
     init => { self.focus(); }
     key-pressed(e) => { if e.text == Key.Back || e.text == Key.Escape { return root.back() ? accept : reject; } reject }
 
@@ -698,7 +705,7 @@ export component AppWindow inherits Window {
             Icon { icon: Ic.schedule; font-size: 20px; color: Th.tertiary; vertical-alignment: center; }
             Text { text: root.due-hint; color: Th.tertiary; wrap: word-wrap; vertical-alignment: center; min-width: 0px; }
         }
-        if root.vault-list.length > 1: ComboBox {
+        if root.vault-list.length > 1: ComboBox { min-height: 44px;
             model: root.vault-list; current-index: root.vault-index; enabled: !root.busy;
             selected => { root.pick-vault(self.current-index); }
         }
@@ -740,7 +747,11 @@ export component AppWindow inherits Window {
     if screen == "adopt": FocusScope {
         init => { self.focus(); }
         key-pressed(e) => { if e.text == Key.Back || e.text == Key.Escape { root.adopt-cancel(); return accept; } reject }
-        Flickable { VerticalLayout {
+        Flickable {
+        // Tastatur geht auf: ans Ende blättern, damit „Anlegen“ sichtbar bleibt.
+        property <length> kb: root.kb-h;
+        changed kb => { if self.kb > 0 { self.content-y = min(0px, self.height - self.content-height); } }
+        VerticalLayout {
         padding: 24px;
         padding-top: root.top-inset + 24px;
         spacing: 14px;
@@ -749,8 +760,8 @@ export component AppWindow inherits Window {
         Text { text: root.adopt-info; wrap: word-wrap; color: Th.primary; }
         Text { text: L.t("folderName"); font-size: 12px; color: Th.on-surface-variant; }
         LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; text <=> root.adopt-name; }
-        a1 := LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: root.adopt-new ? L.t("andMasterPwMin8") : L.t("andMasterPwThisDevice"); input-type: password; }
-        a2 := LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: L.t("masterPasswordRepeat"); input-type: password; }
+        a1 := LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: root.adopt-new ? L.t("andMasterPwMin8") : L.t("andMasterPwThisDevice"); input-type: password; accepted => { a2.focus(); } }
+        a2 := LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: L.t("masterPasswordRepeat"); input-type: password; accepted => { if !root.busy { root.adopt(root.adopt-name, a1.text, a2.text); } } }
         Text { text: root.adopt-new ? L.t("andMasterPwNoRecovery") : L.t("andMasterPwNoRecoveryOther"); wrap: word-wrap; font-size: 12px; color: Th.tertiary; }
         if root.adopt-error != "": Text { text: root.adopt-error; color: Th.error; wrap: word-wrap; }
         HorizontalLayout { spacing: 8px; alignment: end;
@@ -1350,7 +1361,7 @@ export component AppWindow inherits Window {
                                     input-type: f.secret && !f.revealed ? InputType.password : (f.kind == "date" || f.kind == "pan") ? InputType.number : InputType.text;
                                     placeholder-text: f.kind == "expiry" ? L.t("expiryFormat") : f.kind == "date" ? L.t("andDateFormat") : f.kind == "otp" ? L.t("totpPlaceholder") : "";
                                     edited(t) => { root.ed-field-edited(i, t); }
-                                    changed has-focus => { if !self.has-focus { root.ed-field-left(i); } }
+                                    changed has-focus => { if !self.has-focus { root.ed-field-left(i); } root.kb-number(self.has-focus && self.input-type == InputType.number); }
                                 }
                             }
                             // Auswahl: Bankliste, Liste mit Freitext, Anbieter
@@ -1526,7 +1537,7 @@ export component AppWindow inherits Window {
                 LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; text <=> root.fe-name; placeholder-text: L.t("andFolderNameHint"); }
                 if root.fe-error != "": Text { text: root.fe-error; color: Th.error; wrap: word-wrap; }
                 Text { text: L.t("folderParent"); font-size: 12px; color: Th.on-surface-variant; }
-                ComboBox { model: root.fe-parents; current-index: root.fe-parent-index; selected => { root.fe-parent-index = self.current-index; } }
+                ComboBox { min-height: 44px; model: root.fe-parents; current-index: root.fe-parent-index; selected => { root.fe-parent-index = self.current-index; } }
                 Text { text: L.t("folderIcon"); font-size: 12px; color: Th.on-surface-variant; }
                 HorizontalLayout { spacing: 12px; height: 48px;
                     Rectangle { width: 64px; border-radius: 10px; background: Th.container-high;
@@ -1648,7 +1659,7 @@ export component AppWindow inherits Window {
                     if root.vault-open: Text { text: L.t("passwordReminderHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                     if root.vault-open: Rectangle { height: 8px; }
                     SectionHeader { text: L.t("settingsLanguage"); }
-                    ComboBox { model: root.st-lang-items; current-index: root.st-lang; selected => { root.st-changed("lang", self.current-index); } }
+                    ComboBox { min-height: 44px; model: root.st-lang-items; current-index: root.st-lang; selected => { root.st-changed("lang", self.current-index); } }
                     Text { text: L.t("langFilesHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                     HorizontalLayout { alignment: start; Btn { text: L.t("langLoad"); icon: Ic.upload-file; kind: "outlined"; clicked => { root.st-lang-load(); } } }
                     HorizontalLayout { alignment: start; Btn { text: L.t("langTemplate"); icon: Ic.download; kind: "text"; clicked => { root.st-lang-template(); } } }
@@ -1663,7 +1674,7 @@ export component AppWindow inherits Window {
                     Text { text: L.t("appearanceDetails"); color: Th.on-surface; }
                     HorizontalLayout { alignment: start; Seg { items: [L.t("detailsCompact"), L.t("detailsTable")]; current: root.st-detail-compact ? 0 : 1; changed(i) => { root.st-changed("detail", i); } } }
                     Text { text: L.t("settingsCardText"); color: Th.on-surface; }
-                    ComboBox { model: [L.t("cardTextPerCard"), L.t("cardTextAllEmbossed"), L.t("cardTextAllPrinted")]; current-index: root.st-text; selected => { root.st-changed("text", self.current-index); } }
+                    ComboBox { min-height: 44px; model: [L.t("cardTextPerCard"), L.t("cardTextAllEmbossed"), L.t("cardTextAllPrinted")]; current-index: root.st-text; selected => { root.st-changed("text", self.current-index); } }
                     Text { text: L.t("andMaskedDigits"); color: Th.on-surface; }
                     HorizontalLayout { alignment: start; Seg { items: ["•••• 5556", "0000 5556"]; current: root.st-mask-zero ? 1 : 0; changed(i) => { root.st-changed("maskzero", i); } } }
                     Rectangle { height: 8px; }
@@ -1671,7 +1682,7 @@ export component AppWindow inherits Window {
                     Text { text: L.t("andExpiryHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                     for lab[k] in root.st-warn-labels: HorizontalLayout { spacing: 8px;
                         Text { text: lab; color: Th.on-surface; vertical-alignment: center; width: 40%; wrap: word-wrap; }
-                        ComboBox { horizontal-stretch: 1; model: root.st-warn-items; current-index: root.st-warn[k]; selected => { root.st-changed("warn" + k, self.current-index); } }
+                        ComboBox { min-height: 44px; horizontal-stretch: 1; model: root.st-warn-items; current-index: root.st-warn[k]; selected => { root.st-changed("warn" + k, self.current-index); } }
                     }
                     Rectangle { height: 8px; }
                     SectionHeader { text: L.t("notifyHead"); }
@@ -1692,7 +1703,7 @@ export component AppWindow inherits Window {
                     Rectangle { height: 8px; }
                     SectionHeader { text: L.t("andKtClipChannel"); }
                     Text { text: L.t("andClipDeleteAfter"); color: Th.on-surface; }
-                    ComboBox { model: root.st-clip-items; current-index: root.st-clip; selected => { root.st-changed("clip", self.current-index); } }
+                    ComboBox { min-height: 44px; model: root.st-clip-items; current-index: root.st-clip; selected => { root.st-changed("clip", self.current-index); } }
                     Text {
                         text: root.st-clip <= 1 ? L.t("andClipShortHint")
                             : L.t("andClipLongHint");
@@ -1713,7 +1724,7 @@ export component AppWindow inherits Window {
                     Rectangle { height: 8px; }
                     SectionHeader { text: L.t("settingsLock"); }
                     Text { text: L.t("lockLeaveApp"); color: Th.on-surface; }
-                    ComboBox { model: root.st-lock-items; current-index: root.st-lock; selected => { root.st-changed("lock", self.current-index); } }
+                    ComboBox { min-height: 44px; model: root.st-lock-items; current-index: root.st-lock; selected => { root.st-changed("lock", self.current-index); } }
                     Text { text: L.t("lockScreenOff"); color: Th.on-surface; }
                     HorizontalLayout { alignment: start; Seg { items: [L.t("lockScreenOffYes"), L.t("lockScreenOffNo")]; current: root.st-lock-screen-off ? 0 : 1; changed(i) => { root.st-changed("screenoff", i); } } }
                     HorizontalLayout { spacing: 12px;
@@ -1888,7 +1899,7 @@ export component AppWindow inherits Window {
                 Text { text: L.t("fieldName"); font-size: 12px; color: Th.on-surface-variant; }
                 LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; text <=> root.af-name; }
                 Text { text: L.t("andFieldKind"); font-size: 12px; color: Th.on-surface-variant; }
-                ComboBox { model: root.af-kinds; current-index: root.af-kind; selected => { root.af-kind = self.current-index; } }
+                ComboBox { min-height: 44px; model: root.af-kinds; current-index: root.af-kind; selected => { root.af-kind = self.current-index; } }
                 if root.af-kind >= root.af-select-from: Text { text: L.t("optionsLabel"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                 if root.af-kind >= root.af-select-from: LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false };
                     text <=> root.af-options; placeholder-text: L.t("optionsHint"); }
@@ -1969,7 +1980,7 @@ export component AppWindow inherits Window {
                     }
                     TouchArea { clicked => { root.pair-found-index = i; } }
                 }
-                LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: L.t("andPairCode"); input-type: number; text <=> root.pair-code-input; }
+                LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: L.t("andPairCode"); input-type: number; text <=> root.pair-code-input; changed has-focus => { root.kb-number(self.has-focus); } }
                 LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: L.t("andPairAddress"); text <=> root.pair-addr-input; }
             }
             Text { text: root.pair-status; color: Th.primary; wrap: word-wrap; horizontal-alignment: center; }
