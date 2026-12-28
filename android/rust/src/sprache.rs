@@ -55,7 +55,9 @@ pub fn system_jni(env: &mut JNIEnv) -> Option<String> {
 pub fn system() -> String {
     #[cfg(target_os = "android")]
     { crate::with_activity(|env, _| Ok(system_jni(env))).flatten().unwrap_or_else(|| "de".into()) }
-    #[cfg(not(target_os = "android"))]
+    #[cfg(target_os = "ios")]
+    { let s = crate::ios::sprache(); if s.is_empty() { "de".into() } else { s } }
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
     { std::env::var("CARDFOLD_LANG").unwrap_or_else(|_| "de".into()) }
 }
 

@@ -2,7 +2,9 @@
 // Zwischenablage, Sperre beim Verlassen, Sichtschutz im App-Umschalter, Datei- und Bildauswahl, Links, Helligkeit.
 // Alle Texte sind UTF-8; Speicher aus cf_* gibt Rust mit cf_frei zurück.
 #import <UIKit/UIKit.h>
+#import <LocalAuthentication/LocalAuthentication.h>
 #import <PhotosUI/PhotosUI.h>
+#import <Security/Security.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import <stdatomic.h>
 #import <stdbool.h>
@@ -16,6 +18,8 @@ extern void cardfold_ios_ort(const char *modus, const char *uri, const char *anz
 extern void cardfold_ios_bild(const uint8_t *daten, size_t laenge, const char *name);
 extern void cardfold_ios_sprache(const uint8_t *daten, size_t laenge);
 extern void cardfold_ios_vorlage(bool ok, const char *anzeige);
+extern void cardfold_ios_bio(int32_t ergebnis, const char *passwort);
+extern void cardfold_ios_zurueck(void);
 
 static NSString *Text(const char *s) { return s ? ([NSString stringWithUTF8String:s] ?: @"") : @""; }
 static char *Kopie(NSString *s) { return strdup(s.UTF8String ?: ""); }
@@ -64,6 +68,8 @@ bool cf_url(const char *adresse) {
 }
 
 char *cf_geraet(void) { return Kopie(UIDevice.currentDevice.name); }
+/// Bevorzugte Sprache des Geräts, z. B. „en-PE“.
+char *cf_sprache(void) { return Kopie(NSLocale.preferredLanguages.firstObject); }
 char *cf_land(void) { return Kopie([NSLocale.currentLocale objectForKey:NSLocaleCountryCode]); }
 
 /// Sichere Ränder des Fensters (Statusleiste bzw. Kamera-Aussparung oben, Home-Balken unten) in Punkten.
@@ -89,6 +95,8 @@ static atomic_bool SperreBildschirm = true;
 static atomic_bool Sichtschutz = true;
 static UIView *Decke = nil;
 static double Verlassen = 0;
+static bool BioLaeuft = false;   // Face-ID-/Touch-ID-Abfrage offen: App ist kurz inaktiv, aber nicht verlassen
+static bool Zurueck = false;
 
 // Läuft auch weiter, während das Gerät schläft (anders als CACurrentMediaTime).
 static double Uhr(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + t.tv_nsec / 1e9; }
@@ -149,7 +157,7 @@ void cf_start(void) {
         NSNotificationCenter *n = NSNotificationCenter.defaultCenter;
         NSOperationQueue *q = NSOperationQueue.mainQueue;
         // Schon beim Öffnen der App-Übersicht zudecken, nicht erst nach dem Wechsel.
-        [n addObserverForName:UIApplicationWillResignActiveNotification object:nil queue:q usingBlock:^(NSNotification *x) { Zudecken(); }];
+        [n addObserverForName:UIApplicationWillResignActiveNotification object:nil queue:q usingBlock:^(NSNotification *x) { if (!BioLaeuft) Zudecken(); }];
         [n addObserverForName:UIApplicationDidEnterBackgroundNotification object:nil queue:q usingBlock:^(NSNotification *x) {
             Verlassen = Uhr();
             Zudecken();
@@ -159,6 +167,7 @@ void cf_start(void) {
         [n addObserverForName:UIApplicationWillEnterForegroundNotification object:nil queue:q usingBlock:^(NSNotification *x) {
             if (Verlassen > 0 && SperrSekunden > 0 && Uhr() - Verlassen > SperrSekunden) cardfold_ios_sperren();
             Verlassen = 0;
+            Zurueck = true;
             WartenEnde();
         }];
         [n addObserverForName:UIApplicationDidBecomeActiveNotification object:nil queue:q usingBlock:^(NSNotification *x) {
@@ -166,6 +175,7 @@ void cf_start(void) {
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 200 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
                 if (UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
                 [Decke removeFromSuperview]; Decke = nil;
+                if (Zurueck) { Zurueck = false; cardfold_ios_zurueck(); }
             });
         }];
         // Gerät gesperrt (nur mit Gerätecode): entspricht „Beim Ausschalten des Bildschirms“.
@@ -174,6 +184,100 @@ void cf_start(void) {
             WartenEnde();
         }];
     });
+}
+
+// ---- Face ID / Touch ID --------------------------------------------------------------------------
+// Das Hauptpasswort liegt im Schlüsselbund: nur auf diesem Gerät, nur mit Gerätecode, und iOS gibt es erst nach
+// erkanntem Gesicht oder Finger heraus. Kommt ein Finger oder Gesicht dazu, macht iOS den Eintrag ungültig.
+
+static NSMutableDictionary *BioEintrag(void) {
+    return [@{ (id)kSecClass: (id)kSecClassGenericPassword, (id)kSecAttrService: @"de.physikalis.cardfold.tresor",
+               (id)kSecAttrAccount: @"hauptpasswort" } mutableCopy];
+}
+
+/// 0 = nicht verfügbar, 1 = Touch ID, 2 = Face ID.
+int32_t cf_bio_art(void) {
+    LAContext *k = [LAContext new];
+    NSError *f = nil;
+    // Nach zu vielen Fehlversuchen gesperrt gilt weiter als vorhanden: Die Abfrage meldet dann den Grund.
+    if (![k canEvaluatePolicy:LAPolicyDeviceOwnerAuthenticationWithBiometrics error:&f] && f.code != LAErrorBiometryLockout) return 0;
+    return k.biometryType == LABiometryTypeFaceID ? 2 : k.biometryType == LABiometryTypeTouchID ? 1 : 0;
+}
+
+/// Eingerichtet? Fragt nur nach, ob der Eintrag da ist, ohne Abfrage auf dem Bildschirm.
+bool cf_bio_da(void) {
+    LAContext *k = [LAContext new];
+    k.interactionNotAllowed = YES;
+    NSMutableDictionary *e = BioEintrag();
+    e[(id)kSecUseAuthenticationContext] = k;
+    OSStatus s = SecItemCopyMatching((__bridge CFDictionaryRef)e, NULL);
+    return s == errSecSuccess || s == errSecInteractionNotAllowed;
+}
+
+void cf_bio_weg(void) { SecItemDelete((__bridge CFDictionaryRef)BioEintrag()); }
+
+/// Ergebnis für Rust: 0 = gut, 1 = abgebrochen, 2 = nicht erkannt, 3 = nach zu vielen Versuchen gesperrt,
+/// 4 = Eintrag fehlt oder ungültig, 5 = nicht verfügbar.
+static int32_t BioFehler(NSError *f) {
+    switch (f.code) {
+        case LAErrorUserCancel: case LAErrorAppCancel: case LAErrorSystemCancel: case LAErrorUserFallback: return 1;
+        case LAErrorAuthenticationFailed: return 2;
+        case LAErrorBiometryLockout: return 3;
+        default: return 5;
+    }
+}
+
+static void BioFertig(int32_t ergebnis, NSData *passwort) {
+    Haupt(^{
+        BioLaeuft = false;
+        if (!passwort) { cardfold_ios_bio(ergebnis, NULL); return; }
+        NSMutableData *m = [NSMutableData dataWithLength:passwort.length + 1];
+        memcpy(m.mutableBytes, passwort.bytes, passwort.length);
+        cardfold_ios_bio(ergebnis, m.bytes);
+        [m resetBytesInRange:NSMakeRange(0, m.length)];
+    });
+}
+
+/// Gesicht bzw. Finger abfragen, danach das Passwort hinterlegen (`merken`) oder lesen (`merken` = NULL).
+static void Bio(NSString *grund, NSString *abbrechen, NSData *merken) {
+    if (BioLaeuft) return;
+    LAContext *k = [LAContext new];
+    k.localizedFallbackTitle = @"";
+    k.localizedCancelTitle = abbrechen;
+    BioLaeuft = true;
+    [k evaluatePolicy:LAPolicyDeviceOwnerAuthenticationWithBiometrics localizedReason:grund reply:^(BOOL gut, NSError *f) {
+        if (!gut) { BioFertig(BioFehler(f), nil); return; }
+        if (merken) {
+            cf_bio_weg();
+            SecAccessControlRef z = SecAccessControlCreateWithFlags(NULL, kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly,
+                                                                    kSecAccessControlBiometryCurrentSet, NULL);
+            if (!z) { BioFertig(5, nil); return; }
+            NSMutableDictionary *e = BioEintrag();
+            e[(id)kSecAttrAccessControl] = (__bridge_transfer id)z;
+            e[(id)kSecUseAuthenticationContext] = k;
+            e[(id)kSecValueData] = merken;
+            BioFertig(SecItemAdd((__bridge CFDictionaryRef)e, NULL) == errSecSuccess ? 0 : 5, nil);
+        } else {
+            NSMutableDictionary *e = BioEintrag();
+            e[(id)kSecUseAuthenticationContext] = k;   // eben bestätigt: keine zweite Abfrage
+            e[(id)kSecReturnData] = @YES;
+            CFTypeRef r = NULL;
+            OSStatus s = SecItemCopyMatching((__bridge CFDictionaryRef)e, &r);
+            NSData *p = (__bridge_transfer NSData *)r;
+            BioFertig(s == errSecSuccess && p.length ? 0 : 4, s == errSecSuccess && p.length ? p : nil);
+        }
+    }];
+}
+
+void cf_bio_merken(const char *passwort, const char *grund, const char *abbrechen) {
+    NSData *p = [NSData dataWithBytes:passwort length:strlen(passwort)];
+    NSString *g = Text(grund), *a = Text(abbrechen);
+    Haupt(^{ Bio(g, a, p); });
+}
+
+void cf_bio_lesen(const char *grund, const char *abbrechen) {
+    NSString *g = Text(grund), *a = Text(abbrechen);
+    Haupt(^{ Bio(g, a, nil); });
 }
 
 // ---- Dateien -------------------------------------------------------------------------------------

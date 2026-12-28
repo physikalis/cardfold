@@ -99,6 +99,8 @@ fn with_activity<R>(f: impl FnOnce(&mut JNIEnv, &JObject) -> jni::errors::Result
 }
 
 fn call_bool(name: &str) -> bool {
+    #[cfg(target_os = "ios")]
+    match name { "bioAvailable" => return ios::bio_name().is_some(), "bioEnrolled" => return ios::bio_da(), _ => {} }
     with_activity(|env, act| env.call_method(act, name, "()Z", &[])?.z()).unwrap_or(false)
 }
 
@@ -189,10 +191,14 @@ fn ask_autofill_once() {
 }
 
 fn call_void(name: &str) {
+    #[cfg(target_os = "ios")]
+    if name == "bioClear" { ios::bio_weg(); }
     with_activity(|env, act| { env.call_method(act, name, "()V", &[])?; Ok(()) });
 }
 
 fn call_void_str(name: &str, arg: &str) {
+    #[cfg(target_os = "ios")]
+    if name == "bioEnroll" { ios::bio_merken(arg); }
     with_activity(|env, act| { let s = env.new_string(arg)?; env.call_method(act, name, "(Ljava/lang/String;)V", &[JValue::Object(&s)])?; Ok(()) });
 }
 
@@ -644,7 +650,7 @@ fn create_vault(name: &str, p1: &str, p2: &str) {
 }
 
 /// Übersetzung in der Sprache der App (siehe sprache.rs).
-fn tr(k: &str) -> String { i18n::tr(&schluessel(k), sprache::aktuell()) }
+fn tr(k: &str) -> String { bio_wort(i18n::tr(&schluessel(k), sprache::aktuell())) }
 fn trf(k: &str, a: &[(&str, &str)]) -> String { i18n::trf(&schluessel(k), sprache::aktuell(), a) }
 
 /// Plattformtext: Auf iPhone/iPad gilt ein Schlüssel mit Endung „Ios“, wenn es ihn gibt
@@ -655,6 +661,12 @@ fn schluessel(k: &str) -> std::borrow::Cow<'_, str> {
         if i18n::has(&ios) { return ios.into(); }
     }
     k.into()
+}
+/// iPhone/iPad: „{bio}“ in Texten = „Face ID“ oder „Touch ID“, je nach Gerät.
+fn bio_wort(t: String) -> String {
+    #[cfg(target_os = "ios")]
+    if t.contains("{bio}") { return t.replace("{bio}", ios::bio_name().unwrap_or("Face ID / Touch ID")); }
+    t
 }
 fn t_or(k: &str, fallback: &str) -> String { if i18n::has(k) { tr(k) } else { fallback.to_string() } }
 fn type_name(t: &types::CardType) -> String { edit::type_name(t) }
@@ -997,7 +1009,7 @@ fn opened(r: Result<vault::Vault, vault::VaultError>, pw: String, unlock_ms: u12
     w.set_busy(false);
     let mut v = match r {
         Ok(v) => v,
-        Err(vault::VaultError::WrongPassword) => { w.set_status_ok(false); w.set_status(ss(tr("andWrongPassword"))); return; }
+        Err(vault::VaultError::WrongPassword) => { w.set_status_ok(false); w.set_status(ss(tr("andWrongPassword"))); w.set_pw(ss("")); return; }
         Err(e) => { w.set_status_ok(false); w.set_status(ss(trf("andKtError", &[("error", &e.to_string())]))); return; }
     };
     let t0 = Instant::now();
@@ -1696,18 +1708,22 @@ pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeBioResu
     let msg = jstr(&mut env, &msg).unwrap_or_default();
     let pw = jstr(&mut env, &pw);
     let ok = ok != 0;
-    let _ = slint::invoke_from_event_loop(move || {
-        let Some(w) = with_st(|s| s.w()) else { return };
-        w.set_bio_enrolled(bio_ok());
-        match (ok, pw) {
-            // Passwort wird schon geprüft: der Finger kam zu spät.
-            (true, Some(_)) if w.get_busy() => {}
-            (true, Some(pw)) => start_unlock(pw, false),
-            // Einrichtung gelungen: kurze Meldung statt Dauerhinweis auf allen Bildschirmen.
-            (true, None) => flash(msg),
-            _ => w.set_status(ss(msg)),
-        }
-    });
+    let _ = slint::invoke_from_event_loop(move || bio_ergebnis(ok, msg, pw));
+}
+
+/// Ergebnis von Fingerabdruck, Face ID oder Touch ID: entsperren, Einrichtung melden oder Fehler zeigen.
+fn bio_ergebnis(ok: bool, msg: String, pw: Option<String>) {
+    let Some(w) = with_st(|s| s.w()) else { return };
+    w.set_bio_enrolled(bio_ok());
+    match (ok, pw) {
+        // Passwort wird schon geprüft: der Finger kam zu spät.
+        (true, Some(_)) if w.get_busy() => {}
+        (true, Some(pw)) => start_unlock(pw, false),
+        // Einrichtung gelungen: kurze Meldung statt Dauerhinweis auf allen Bildschirmen.
+        (true, None) => flash(msg),
+        _ if w.get_screen() == "unlock" => { w.set_status_ok(false); w.set_status(ss(msg)); }
+        _ => flash(msg),
+    }
 }
 
 #[unsafe(no_mangle)]
@@ -1975,7 +1991,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     let cfg = Cfg::load(&data_dir);
     // Sprache vor allen übersetzten Texten bestimmen: nachgeladene Dateien, dann Wahl bzw. Systemsprache.
     let lang = sprache::start(&data_dir, cfg.sprache.as_deref());
-    w.global::<L>().on_tr(|k, l| ss(i18n::tr(&schluessel(&k), l.max(0) as usize)));
+    w.global::<L>().on_tr(|k, l| ss(bio_wort(i18n::tr(&schluessel(&k), l.max(0) as usize))));
     w.global::<LF>().on_f(|k, n, v, l| ss(i18n::trf(&schluessel(&k), l.max(0) as usize, &[(n.as_str(), v.as_str())])));
     // iPhone/iPad: Ziffernfeld im Fokus → Ziffernblock (Android regelt das über den Eingabetyp selbst).
     let ww = w.as_weak();
@@ -2009,7 +2025,11 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     w.on_rm_submit(|pw| rm_submit(&pw));
     w.on_rm_later(rm_later);
     w.on_rm_forgot(rm_forgot);
-    w.on_bio_unlock(|| { with_activity(|env, act| { env.call_method(act, "bioUnlock", "()V", &[])?; Ok(()) }); });
+    w.on_bio_unlock(|| {
+        #[cfg(target_os = "ios")]
+        ios::bio_lesen();
+        with_activity(|env, act| { env.call_method(act, "bioUnlock", "()V", &[])?; Ok(()) });
+    });
     w.on_bio_enroll(|| {
         let Some((pw, dir)) = with_st(|s| (s.password.clone(), s.data_dir.clone())) else { return };
         if let Some(f) = vault_path(&dir).and_then(|p| p.file_name().map(|f| f.to_string_lossy().into_owned())) {
@@ -2131,6 +2151,9 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     gauth::connect(w);
     with_st(|s| { s.show_cfg(); s.cfg.apply_lock(); });
     w.set_bio_available(call_bool("bioAvailable"));
+    // iOS behält den Schlüsselbund auch nach dem Löschen der App: Ohne Zuordnung ist der Eintrag ein Überbleibsel.
+    #[cfg(target_os = "ios")]
+    if with_st(|s| !s.data_dir.join("bio_tresor").exists()) == Some(true) { ios::bio_weg(); }
     // Übergang: Fingerabdruck aus einer älteren Version gehört zum bisher aktuellen Tresor.
     if call_bool("bioEnrolled") {
         if let Some(dir) = with_st(|s| s.data_dir.clone()) {

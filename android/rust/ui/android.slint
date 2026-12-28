@@ -724,8 +724,10 @@ export component AppWindow inherits Window {
                 enabled: !root.busy;
                 accepted => { root.unlock(self.text); }
             }
+            // Direkt am Feld, sonst liegt die Meldung auf dem iPhone hinter der Tastatur.
+            if root.status != "": Text { text: root.status; color: root.status-ok ? Th.primary : Th.error; wrap: word-wrap; horizontal-alignment: center; }
             Timer { interval: 300ms; running: true;
-                triggered => { self.running = false; if !root.busy && !(root.bio-enrolled && root.bio-listening) { pwf.focus(); } } }
+                triggered => { self.running = false; if !root.busy && !(root.bio-enrolled && (root.bio-listening || root.ios)) { pwf.focus(); } } }
             Btn { text: root.busy ? L.t("andUnlocking") : L.t("unlockButton"); icon: Ic.lock-open-outlined; enabled: !root.busy; height: 48px; clicked => { root.unlock(root.pw); } }
         }
         // Schmale Bildschirme (Wiko): Text bricht um, statt das ganze Fenster zu verbreitern.
@@ -744,7 +746,7 @@ export component AppWindow inherits Window {
         }
         Btn { text: L.t("andManageVaults"); icon: Ic.folder-open; kind: "text"; height: 44px; enabled: !root.busy; clicked => { root.vlt-show(); } }
         if root.vault-list.length > 0: Btn { text: L.t("startFromDevice"); icon: Ic.devices; kind: "text"; height: 44px; enabled: !root.busy; clicked => { root.start-from-device(); } }
-        Text { text: root.status; color: root.status-ok ? Th.primary : Th.error; wrap: word-wrap; horizontal-alignment: center; }
+        if root.vault-list.length == 0: Text { text: root.status; color: root.status-ok ? Th.primary : Th.error; wrap: word-wrap; horizontal-alignment: center; }
         Text { text: root.info; color: Th.on-surface-variant; font-size: 12px; wrap: word-wrap; horizontal-alignment: center; }
     } }
 
@@ -789,7 +791,6 @@ export component AppWindow inherits Window {
         Flickable { VerticalLayout {
             padding: 16px; spacing: 12px; alignment: start;
             Text { text: L.t("andVaultsIntro"); wrap: word-wrap; font-size: 13px; color: Th.on-surface-variant; }
-            if root.status != "": Text { text: root.status; color: Th.primary; wrap: word-wrap; }
             for v[i] in root.vlt-rows: Rectangle {
                 border-radius: 12px; background: v.current ? Th.primary-container.with-alpha(0.35) : Th.container-low; border-width: 1px; border-color: Th.outline-variant;
                 VerticalLayout { padding: 12px; spacing: 6px;
@@ -935,7 +936,6 @@ export component AppWindow inherits Window {
                     }
                 }
             }
-            if root.status != "": Text { text: root.status; color: Th.primary; horizontal-alignment: center; wrap: word-wrap; }
             if root.l-empty != "": Text { text: root.l-empty; color: Th.on-surface-variant; horizontal-alignment: center; wrap: word-wrap; height: 64px; vertical-alignment: center; }
             ListView {
                 for it[i] in root.items: VerticalLayout {
@@ -1059,7 +1059,6 @@ export component AppWindow inherits Window {
                 IconBtn { icon: Ic.edit-outlined; tip: L.t("edit"); size: 24px; width: 44px; height: 48px; clicked => { root.d-edit(); } }
                 IconBtn { icon: Ic.more-vert; tip: L.t("more"); size: 24px; width: 44px; height: 48px; clicked => { root.d-menu = true; } }
             }
-            if root.status != "": Text { text: root.status; color: Th.primary; horizontal-alignment: center; wrap: word-wrap; }
             Flickable {
                 // Nur senkrecht blättern: nie breiter als der Bildschirm, auch wenn eine Zeile mehr Platz wünscht (schmale Handys).
                 content-width: self.width;
@@ -1265,8 +1264,6 @@ export component AppWindow inherits Window {
         // Meldungen mit Rand und fester Mindesthöhe je Zeile, sonst schneidet die Liste darunter lange Texte ab
         if root.ed-error != "": VerticalLayout { padding-left: 16px; padding-right: 16px; padding-bottom: 4px;
             Text { text: root.ed-error; color: Th.error; wrap: word-wrap; horizontal-alignment: center; vertical-stretch: 0; min-height: self.preferred-height; } }
-        if root.status != "": VerticalLayout { padding-left: 16px; padding-right: 16px; padding-bottom: 4px;
-            Text { text: root.status; color: Th.primary; horizontal-alignment: center; wrap: word-wrap; vertical-stretch: 0; min-height: self.preferred-height; } }
         Flickable {
             VerticalLayout {
                 padding-left: 16px; padding-right: 16px; padding-top: 4px; padding-bottom: 24px;
@@ -1494,7 +1491,6 @@ export component AppWindow inherits Window {
                 Btn { text: L.t("andEmptyTrash"); icon: Ic.delete-forever-outlined; kind: "text"; clicked => { root.trash-empty(); } }
             }
         }
-        if root.status != "": Text { text: root.status; color: Th.primary; horizontal-alignment: center; wrap: word-wrap; }
         HorizontalLayout { padding-left: 16px; padding-right: 16px; padding-bottom: 6px;
             Text { text: root.trash-items.length == 0 ? L.t("trashEmpty") : L.t("trashHint"); font-size: 13px; color: Th.on-surface-variant; wrap: word-wrap; }
         }
@@ -2004,10 +2000,10 @@ export component AppWindow inherits Window {
         }
     }
 
-    // Meldung unten auf Seiten ohne eigene Meldungszeile (z. B. Einstellungen, Sicherheitsprüfung, Hilfe).
-    if root.status != "" && root.screen != "unlock" && root.screen != "vaults" && root.screen != "list" && root.screen != "detail"
-        && root.screen != "editor" && root.screen != "trash": Rectangle {
-        x: 16px; width: parent.width - 32px;
+    // Meldung als Leiste unten über der Seite: Eine Zeile im Inhalt würde ihn verschieben, und der nächste Tipp träfe
+    // daneben. In der Liste bleibt der Knopf „+“ frei. Der Startbildschirm zeigt seine Meldung am Passwortfeld.
+    if root.status != "" && root.screen != "unlock": Rectangle {
+        x: 16px; width: parent.width - 32px - (root.screen == "list" ? 72px : 0px);
         height: meldung.preferred-height;
         y: parent.height - root.bottom-inset - self.height - 16px;
         background: Th.primary-container; border-radius: 12px;

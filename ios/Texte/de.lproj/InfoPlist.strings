@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Cardfold";
 "NSLocalNetworkUsageDescription" = "Cardfold synchronisiert Tresore direkt mit deinen eigenen Geräten im WLAN.";
+"NSFaceIDUsageDescription" = "Cardfold entsperrt deinen Tresor mit Face ID.";

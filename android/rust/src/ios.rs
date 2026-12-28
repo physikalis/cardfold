@@ -11,6 +11,7 @@ unsafe extern "C" {
     fn cf_url(adresse: *const c_char) -> bool;
     fn cf_geraet() -> *mut c_char;
     fn cf_land() -> *mut c_char;
+    fn cf_sprache() -> *mut c_char;
     fn cf_raender(oben: *mut f32, unten: *mut f32);
     fn cf_hell(voll: bool);
     fn cf_sperrregel(sekunden: i32, bildschirm: bool);
@@ -21,6 +22,11 @@ unsafe extern "C" {
     fn cf_sprachdatei();
     fn cf_vorlage(name: *const c_char, text: *const c_char);
     fn cf_bild();
+    fn cf_bio_art() -> i32;
+    fn cf_bio_da() -> bool;
+    fn cf_bio_weg();
+    fn cf_bio_merken(passwort: *const c_char, grund: *const c_char, abbrechen: *const c_char);
+    fn cf_bio_lesen(grund: *const c_char, abbrechen: *const c_char);
 }
 
 /// C-Text; Nullzeichen (in Einträgen nicht vorgesehen) fallen weg.
@@ -45,11 +51,38 @@ fn bytes(p: *const u8, n: usize) -> Option<Vec<u8>> {
 pub fn kopieren(text: &str, sekunden: u32) { unsafe { cf_kopieren(c(text).as_ptr(), sekunden as i32) } }
 pub fn url(adresse: &str) -> bool { unsafe { cf_url(c(adresse).as_ptr()) } }
 pub fn geraet() -> String { uebernehmen(unsafe { cf_geraet() }) }
+pub fn sprache() -> String { uebernehmen(unsafe { cf_sprache() }) }
 pub fn land() -> String { uebernehmen(unsafe { cf_land() }) }
 pub fn hell(voll: bool) { unsafe { cf_hell(voll) } }
 pub fn sperrregel(sekunden: i32, bildschirm: bool) { unsafe { cf_sperrregel(sekunden, bildschirm) } }
 pub fn sichtschutz(an: bool) { unsafe { cf_sichtschutz(an) } }
 pub fn bild() { unsafe { cf_bild() } }
+
+/// „Face ID“ oder „Touch ID“ (Eigennamen, in jeder Sprache gleich); None = nicht verfügbar.
+pub fn bio_name() -> Option<&'static str> {
+    match unsafe { cf_bio_art() } { 1 => Some("Touch ID"), 2 => Some("Face ID"), _ => None }
+}
+pub fn bio_da() -> bool { unsafe { cf_bio_da() } }
+pub fn bio_weg() { unsafe { cf_bio_weg() } }
+pub fn bio_merken(pw: &str) {
+    // Erst verwerfen: Wer die Abfrage abbricht, soll nicht das Passwort eines anderen Tresors behalten.
+    bio_weg();
+    unsafe { cf_bio_merken(c(pw).as_ptr(), c(&crate::tr("andKtBioSubtitle")).as_ptr(), c(&crate::tr("cancel")).as_ptr()) }
+}
+pub fn bio_lesen() {
+    unsafe { cf_bio_lesen(c(&crate::tr("andKtBioSubtitle")).as_ptr(), c(&crate::tr("andKtBioUsePassword")).as_ptr()) }
+}
+
+/// Beim Start und nach der Rückkehr in die gesperrte App gleich nach dem Finger fragen
+/// (nicht nach dem Sperren von Hand, sonst wäre der Tresor sofort wieder offen).
+/// Face ID fragt nie von selbst, nur auf Knopfdruck: Sonst genügt es, jemandem das Gerät vors Gesicht zu halten.
+pub fn bio_anbieten() {
+    if unsafe { cf_bio_art() } != 1 { return; }
+    slint::Timer::single_shot(std::time::Duration::from_millis(400), || {
+        let Some(w) = with_st(|s| s.w()) else { return };
+        if w.get_screen() == "unlock" && !w.get_busy() && crate::bio_ok() { bio_lesen(); }
+    });
+}
 pub fn sprachdatei() { unsafe { cf_sprachdatei() } }
 pub fn vorlage(name: &str, text: &str) { unsafe { cf_vorlage(c(name).as_ptr(), c(text).as_ptr()) } }
 
@@ -70,6 +103,7 @@ pub fn ort_waehlen(modus: &str, name: &str, inhalt: &[u8]) {
 /// Nach `crate::start`: Beobachter anmelden und die sicheren Ränder übernehmen, sobald das Fenster steht.
 pub fn start(w: &crate::AppWindow) {
     unsafe { cf_start() };
+    bio_anbieten();
     for ms in [60, 600] {
         let ww = slint::ComponentHandle::as_weak(w);
         slint::Timer::single_shot(std::time::Duration::from_millis(ms), move || {
@@ -86,6 +120,28 @@ pub fn start(w: &crate::AppWindow) {
 #[unsafe(no_mangle)]
 pub extern "C" fn cardfold_ios_sperren() {
     let _ = slint::invoke_from_event_loop(|| { with_st(|s| if s.vault.is_some() { s.lock() }); });
+}
+
+/// App ist wieder vorn (nach dem Verlassen, nicht nach einer Systemabfrage).
+#[unsafe(no_mangle)]
+pub extern "C" fn cardfold_ios_zurueck() {
+    let _ = slint::invoke_from_event_loop(bio_anbieten);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn cardfold_ios_bio(ergebnis: i32, passwort: *const c_char) {
+    let pw = aus(passwort);
+    let _ = slint::invoke_from_event_loop(move || {
+        let text = match (ergebnis, &pw) {
+            (0, None) => crate::tr("andKtBioSetupDone"),
+            (0, _) | (1, _) => String::new(),
+            (2, _) => crate::tr("andKtBioNotRecognized"),
+            (3, _) => crate::tr("andKtBioLockedIos"),
+            (4, _) => crate::tr("andKtBioChanged"),
+            _ => crate::tr("andKtBioUnavailable"),
+        };
+        crate::bio_ergebnis(ergebnis == 0, text, pw);
+    });
 }
 
 #[unsafe(no_mangle)]

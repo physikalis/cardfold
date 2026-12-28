@@ -5,10 +5,10 @@ name: iOS
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, "claude/ios-*"]
     paths: ["android/rust/**", "src/**", "data/**", "ios/**", ".github/workflows/ios.yml"]
 concurrency:
-  group: ios
+  group: ios-${{ github.ref_name }}
   cancel-in-progress: false
 permissions:
   contents: read
