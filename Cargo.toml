@@ -4,6 +4,67 @@ version = "0.2.0"
 license = "GPL-3.0-or-later"
 edition = "2024"
 
+# Hilfsprogramme binden die Module der App direkt ein; deren Tests laufen im Hauptprogramm, hier nicht noch einmal
+[[bin]]
+name = "abgleichpartner"
+path = "src/bin/abgleichpartner.rs"
+test = false
+
+[[bin]]
+name = "abgleichtest"
+path = "src/bin/abgleichtest.rs"
+test = false
+
+[[bin]]
+name = "browsertest"
+path = "src/bin/browsertest.rs"
+test = false
+
+[[bin]]
+name = "cardfold-browser"
+path = "src/bin/cardfold-browser.rs"
+test = false
+
+[[bin]]
+name = "kartenbild"
+path = "src/bin/kartenbild.rs"
+test = false
+
+[[bin]]
+name = "mrztest"
+path = "src/bin/mrztest.rs"
+test = false
+
+[[bin]]
+name = "notfalltest"
+path = "src/bin/notfalltest.rs"
+test = false
+
+[[bin]]
+name = "ordnertest"
+path = "src/bin/ordnertest.rs"
+test = false
+
+[[bin]]
+name = "schluesseltest"
+path = "src/bin/schluesseltest.rs"
+test = false
+
+[[bin]]
+name = "svgtest"
+path = "src/bin/svgtest.rs"
+test = false
+
+[[bin]]
+name = "testtresor"
+path = "src/bin/testtresor.rs"
+test = false
+
+[[bin]]
+name = "uebersicht"
+path = "src/bin/uebersicht.rs"
+test = false
+
 [dependencies]
 keepass = { version = "0.18", features = ["save_kdbx4", "_merge"] }
 resvg = { version = "0.49", default-features = false, features = ["text", "raster-images"] }
