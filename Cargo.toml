@@ -22,7 +22,7 @@ blake2 = "0.10"
 socket2 = "0.5"
 if-addrs = "0.13"
 qrcode = { version = "0.14", default-features = false }
-rqrr = "0.9"
+rqrr = "0.11"
 # Text aus dem ESTA-PDF
 lopdf = { version = "0.48", default-features = false }
 # Kunden- und Mitgliedskarten: Strichcodes (EAN, UPC, Code 128, Code 39) aus Kamera bzw. Bild lesen (Apache-2.0);
