@@ -64,6 +64,10 @@ aus der signierten Fassung und nicht online geladen.
 **Reihenfolge: erst GitHub, dann physikalis.de.** Solange physikalis.de nicht nachgezogen hat, behalten alle installierten
 Leser die alte Fassung. Der GitHub-Wächter meldet das nach zwei Tagen, verschiedene Prüfsummen beim selben Stand sofort.
 
+Auf netcup liegt sie als `httpdocs/cardfold/fassung.daten`: Den Inhalt von `fassung.json` unter diesem Namen hochladen und
+die alte ersetzen. Die `.htaccess` daneben liefert sie unter `/cardfold/fassung.json` aus. nginx gibt echte `.json`-Dateien
+selbst aus, ohne den nötigen Header, deshalb dort nie eine `fassung.json` ablegen. Seit 28.12.2026 eingerichtet.
+
 Alte und neue `sw.js` vergleichen beide (Ablauf und Grenzen stehen am Anfang von `www/sw.js`). Wer das GitHub-Konto
 beherrscht, liefert eine `sw.js` ohne Vergleich aus; dagegen hilft das nicht. Auch die erste Installation prüft nichts.
 
