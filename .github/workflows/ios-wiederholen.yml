@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   wiederholen:
-    if: github.event.workflow_run.run_attempt == 1
+    if: github.event.workflow_run.run_attempt == 1 && github.event.workflow_run.conclusion != 'cancelled'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     env:
@@ -23,7 +23,7 @@ jobs:
       - name: Neu starten, solange kein Mac frei war
         run: |
           # Schritte gibt es nur, wenn ein Mac den Auftrag angenommen hat.
-          mac_war_da() { [ "$(gh api "$LAUF/jobs" --jq '[.jobs[] | select(.name == "ios") | .steps | length] | add // 0')" != 0 ]; }
+          mac_war_da() { [ "$(gh api "$LAUF/jobs" --jq '[.jobs[] | select(.name | startswith("ios")) | .steps | length] | add // 0')" != 0 ]; }
           for n in 1 2 3 4 5 6 7 8; do
             if mac_war_da; then echo "Ein Mac war da, nichts zu wiederholen."; exit 0; fi
             sleep 300
