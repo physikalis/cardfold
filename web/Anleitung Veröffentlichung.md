@@ -54,8 +54,10 @@ PBKDF2-HMAC-SHA-256 mit 1 000 000 Runden → die ersten sechs Byte wählen je ei
 Änderung daran ändert alle Codes, dann `VERFAHREN` und `SALT` erhöhen.
 
 Alle drei Dateien stehen in der signierten Liste. Die Wächter vergleichen nur, sie schreiben nie neue Sollwerte.
-Nach jeder neuen Fassung auch auf physikalis.de den Inhalt von `pruefcode.json` neu eintragen, **fest eingetragen**
-aus der signierten Fassung und nicht online geladen.
+Nach jeder neuen Fassung `pruefcode.json` auf physikalis.de ersetzen, bei netcup in
+`httpdocs/physikalis/wp-content/plugins/physikalis-werkzeuge/werkzeuge/cardfold-leser/` und in derselben Quelle unter
+`Physikalis-Web/Code`. Die Seite <https://physikalis.de/werkzeuge/cardfold-leser/> zeigt ihn an (de, en, es). Der Reader
+selbst liegt nur auf GitHub, auf physikalis.de gibt es seit 28.12.2026 keine zweite Kopie.
 
 ## Vergleich vor dem Update
 
