@@ -15,7 +15,7 @@ path = "src/lib.rs"
 keepass = { version = "0.18", features = ["save_kdbx4", "_merge"] }
 serde_json = "1.0"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std", "wasmbind"] }
-base64 = "0.22"
+base64 = "0.23"
 argon2 = { package = "rust-argon2", version = "3" }
 getrandom = { version = "0.3", features = ["wasm_js"] }
 blake2 = "0.10"
