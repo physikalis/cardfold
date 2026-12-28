@@ -82,7 +82,7 @@ pub fn kamera_ergebnis(modus: &str, text: Option<String>, fehler: Option<String>
 /// Bild wählen (Android-Bildauswahl).
 pub fn bild() {
     mit(|g| { g.warte_bild = true; g.warte_kamera = false; });
-    if with_activity(|env, act| { env.call_method(act, "pickImage", "()V", &[])?; Ok(()) }).is_none() {
+    if !crate::bild_waehlen() {
         mit(|g| g.warte_bild = false);
         flash(tr("andNoImagePicker"));
     }

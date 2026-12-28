@@ -769,6 +769,8 @@ export component AppWindow inherits Window {
             Btn { text: root.busy ? L.t("andSaving") : root.adopt-new ? L.t("create") : L.t("ueApply"); icon: Ic.check; height: 44px; enabled: !root.busy; clicked => { root.adopt(root.adopt-name, a1.text, a2.text); } }
         }
     } } }
+    // iPhone/iPad: Beim Blättern soll nichts unter die Uhr der Statusleiste laufen.
+    if root.ios && (screen == "unlock" || screen == "adopt"): Rectangle { y: 0; height: root.top-inset; background: Th.surface; }
 
     // Tresore verwalten: Liste mit Speicherort, Aktionen je Tresor; Zurück führt zum Sperrbildschirm bzw. zu den Einstellungen.
     if screen == "vaults": VerticalLayout {
@@ -1284,10 +1286,10 @@ export component AppWindow inherits Window {
                 // Einlesen: MRZ mit der Kamera bzw. aus einem Foto; „Chip lesen“ bei Pässen und Ausweisen mit NFC
                 // Untereinander und volle Breite: nebeneinander passte die Beschriftung auf schmalen Handys (Wiko) nicht hinein.
                 if root.ed-is-doc: VerticalLayout { spacing: 8px;
-                    Btn { text: root.tx-mrz-camera; icon: Ic.badge-outlined; kind: "tonal"; clicked => { root.ed-mrz-camera(); } }
+                    if !root.ios: Btn { text: root.tx-mrz-camera; icon: Ic.badge-outlined; kind: "tonal"; clicked => { root.ed-mrz-camera(); } }
                     Btn { text: root.tx-mrz-photo; icon: Ic.photo-library-outlined; kind: "outlined"; clicked => { root.ed-mrz-photo(); } }
                 }
-                if root.ed-chip-show: VerticalLayout {
+                if root.ed-chip-show && !root.ios: VerticalLayout {
                     Btn { text: root.tx-chip; icon: Ic.smartphone; kind: "tonal"; clicked => { root.ed-chip(); } }
                 }
                 if root.ed-code-photo != "": HorizontalLayout { alignment: start;
@@ -1449,7 +1451,7 @@ export component AppWindow inherits Window {
                 Text { text: L.t("gaWarn"); font-size: 12px; color: Th.tertiary; wrap: word-wrap; }
                 // Untereinander und volle Breite: nebeneinander passten die Beschriftungen auf schmalen Handys (Wiko) nicht hinein.
                 VerticalLayout { spacing: 8px;
-                    Btn { text: L.t("gaScan"); icon: Ic.qr-code; kind: "tonal"; height: 44px; clicked => { root.ga-scan(); } }
+                    if !root.ios: Btn { text: L.t("gaScan"); icon: Ic.qr-code; kind: "tonal"; height: 44px; clicked => { root.ga-scan(); } }
                     Btn { text: L.t("gaFromImage"); icon: Ic.image-outlined; kind: "outlined"; height: 44px; clicked => { root.ga-image(); } }
                 }
                 if root.ga-info != "": Text { text: root.ga-info; color: Th.primary; wrap: word-wrap; }
@@ -1690,16 +1692,16 @@ export component AppWindow inherits Window {
                         Text { text: L.t("notifyArchive"); color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
                         Switch { checked: root.st-archive-silent; toggled => { root.st-changed("archsilent", self.checked ? 1 : 0); } }
                     }
-                    HorizontalLayout { spacing: 12px;
+                    if !root.ios: HorizontalLayout { spacing: 12px;
                         Text { text: L.t("andNotifyLocked"); color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
                         Switch { checked: root.st-notify-locked; toggled => { root.st-changed("notifylocked", self.checked ? 1 : 0); } }
                     }
-                    Text { text: L.t("andNotifyLockedHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
-                    if root.st-notify-locked: HorizontalLayout { spacing: 12px;
+                    if !root.ios: Text { text: L.t("andNotifyLockedHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                    if root.st-notify-locked && !root.ios: HorizontalLayout { spacing: 12px;
                         Text { text: L.t("andNotifyNames"); color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
                         Switch { checked: root.st-notify-names; toggled => { root.st-changed("notifynames", self.checked ? 1 : 0); } }
                     }
-                    if root.st-notify-locked: Text { text: L.t("andNotifyNamesHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                    if root.st-notify-locked && !root.ios: Text { text: L.t("andNotifyNamesHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                     Rectangle { height: 8px; }
                     SectionHeader { text: L.t("andKtClipChannel"); }
                     Text { text: L.t("andClipDeleteAfter"); color: Th.on-surface; }
@@ -1969,7 +1971,7 @@ export component AppWindow inherits Window {
             }
             if root.pair-mode == "join": VerticalLayout { spacing: 10px;
                 Text { text: L.t("andPairJoinHint"); wrap: word-wrap; color: Th.on-surface-variant; }
-                Btn { text: L.t("andScanQr"); icon: Ic.qr-code; height: 48px; enabled: !root.pair-busy; clicked => { root.pair-scan(); } }
+                if !root.ios: Btn { text: L.t("andScanQr"); icon: Ic.qr-code; height: 48px; enabled: !root.pair-busy; clicked => { root.pair-scan(); } }
                 Text { text: root.pair-found.length == 0 ? L.t("syncRunning") : L.t("syncFound"); font-size: 12px; color: Th.on-surface-variant; }
                 for f[i] in root.pair-found: Rectangle {
                     height: 48px; border-radius: 10px;

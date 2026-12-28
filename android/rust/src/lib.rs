@@ -51,6 +51,8 @@ mod sicherheit_android;
 // Sprache der App: Wahl, Systemsprache, nachgeladene Dateien, Übersetzungen für Kotlin
 mod sprache;
 #[cfg(target_os = "ios")]
+mod ios;
+#[cfg(target_os = "ios")]
 mod tastatur_ios;
 #[cfg(test)]
 mod oberflaeche_test;
@@ -201,6 +203,8 @@ fn insets_px() -> (i32, i32) {
 }
 
 fn copy_to_clipboard(label: &str, text: &str, secs: u32) {
+    #[cfg(target_os = "ios")]
+    ios::kopieren(text, secs);
     with_activity(|env, act| {
         let (l, t) = (env.new_string(label)?, env.new_string(text)?);
         env.call_method(act, "copyText", "(Ljava/lang/String;Ljava/lang/String;I)V", &[JValue::Object(&l), JValue::Object(&t), JValue::Int(secs as i32)])?;
@@ -297,6 +301,8 @@ impl Cfg {
     /// Sperrregeln an Kotlin geben (Verlassen der App, Bildschirm aus).
     fn apply_lock(&self) {
         let (secs, off) = (self.lock_secs, self.lock_screen_off);
+        #[cfg(target_os = "ios")]
+        { ios::sperrregel(secs, off); ios::sichtschutz(self.screenshots_blocked); }
         with_activity(|env, act| { env.call_method(act, "setLockPolicy", "(IZ)V", &[JValue::Int(secs), JValue::Bool(off as u8)])?; Ok(()) });
     }
 }
@@ -643,7 +649,7 @@ impl St {
         w.set_qr_img(Image::default());
         if w.get_code_open() {
             w.set_code_open(false);
-            with_activity(|env, act| { env.call_method(act, "setBrightness", "(Z)V", &[JValue::Bool(0)])?; Ok(()) });
+            codezeigen::helligkeit(false);
         }
         w.set_code_img(Image::default());
         w.set_d_code(false);
@@ -1425,6 +1431,8 @@ fn d_open(i: usize) {
 }
 
 fn open_url(url: &str) {
+    #[cfg(target_os = "ios")]
+    if ios::url(url) { return; }
     if with_activity(|env, act| { let s = env.new_string(url)?; env.call_method(act, "openUrl", "(Ljava/lang/String;)V", &[JValue::Object(&s)])?; Ok(()) }).is_none() {
         flash(tr("openFailed"));
     }
@@ -1498,12 +1506,12 @@ fn qr_open() {
     w.set_qr_title(ss(title));
     w.set_qr_img(Image::from_rgba8_premultiplied(buf));
     w.set_qr_open(true);
-    with_activity(|env, act| { env.call_method(act, "setBrightness", "(Z)V", &[JValue::Bool(1)])?; Ok(()) });
+    codezeigen::helligkeit(true);
 }
 
 fn qr_close() {
     with_st(|s| { let w = s.w(); w.set_qr_open(false); w.set_qr_img(Image::default()); });
-    with_activity(|env, act| { env.call_method(act, "setBrightness", "(Z)V", &[JValue::Bool(0)])?; Ok(()) });
+    codezeigen::helligkeit(false);
 }
 
 fn d_app() {
@@ -1754,10 +1762,23 @@ pub extern "C" fn _ZNSt6__ndk113__hash_memoryEPKvm(p: *const u8, len: usize) -> 
 pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeImagePicked<'l>(mut env: JNIEnv<'l>, _this: JObject<'l>, data: JByteArray<'l>, name: JString<'l>) {
     let bytes = if data.is_null() { None } else { env.convert_byte_array(&data).ok() };
     let name = jstr(&mut env, &name).unwrap_or_default();
-    let _ = slint::invoke_from_event_loop(move || match bytes {
+    let _ = slint::invoke_from_event_loop(move || bild_gewaehlt(bytes, name));
+}
+
+/// Ergebnis der Bildauswahl (auf dem UI-Faden); `None` = abgebrochen oder nicht lesbar.
+fn bild_gewaehlt(bytes: Option<Vec<u8>>, name: String) {
+    match bytes {
         Some(b) => { if !gauth::bild_ergebnis(Some(&b)) { edit::image_picked(b, name) } }
         None => { if !gauth::bild_ergebnis(None) { with_st(|s| { if let Some(ed) = s.ed.as_mut() { ed.bild_fuer = None; } }); } }
-    });
+    }
+}
+
+/// Bildauswahl des Systems öffnen; `false`, wenn es keine gibt (PC-Oberflächentest).
+fn bild_waehlen() -> bool {
+    #[cfg(target_os = "ios")]
+    { ios::bild(); true }
+    #[cfg(not(target_os = "ios"))]
+    with_activity(|env, act| { env.call_method(act, "pickImage", "()V", &[])?; Ok(()) }).is_some()
 }
 
 // ---- Zurück-Taste ------------------------------------------------------------------------------
@@ -1880,8 +1901,8 @@ fn android_main(app: slint::android::AndroidApp) {
 }
 
 /// iPhone/iPad (Vorstufe): dieselbe Handy-Oberfläche über das Winit-Backend von Slint. Aufgerufen aus ios/main.m;
-/// die Bibliothek wird dafür als staticlib gebaut (ios/cargo-ios.sh). Fingerabdruck/Face ID, Autofill, NFC und
-/// Dateiauswahl hängen auf Android an Kotlin und fehlen hier noch (with_activity ergibt None).
+/// die Bibliothek wird dafür als staticlib gebaut (ios/cargo-ios.sh). Zwischenablage, Sperre, Datei- und Bildauswahl
+/// laufen über ios.rs und ios/bruecke.m; Touch ID/Face ID, Autofill, Kamera und NFC fehlen noch (with_activity ergibt None).
 #[cfg(target_os = "ios")]
 #[unsafe(no_mangle)]
 pub extern "C" fn cardfold_ios_main() {
@@ -1898,6 +1919,7 @@ pub extern "C" fn cardfold_ios_main() {
     w.set_ios(true);
     start(&w, data_dir);
     tastatur_ios::start(&w);
+    ios::start(&w);
     log::info!("Oberfläche bereit: {} ms", t0.elapsed().as_millis());
     w.run().expect("Ereignisschleife");
 }
@@ -1929,8 +1951,10 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     let install_id = sync_android::install_id(&data_dir);
     // Uhr der Zwei-Faktor-Codes (läuft nur sichtbar mit, wenn ein Eintrag mit Code offen ist)
     UHR.with(|t| t.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(1), || { with_st(|s| s.totp_uhr()); }));
-    let land = with_activity(|env, act| { let o = env.call_method(act, "country", "()Ljava/lang/String;", &[])?.l()?; Ok(jstr(env, &JString::from(o))) }).flatten()
-        .map(|c| c.to_uppercase()).filter(|c| c.len() == 2);
+    let land = with_activity(|env, act| { let o = env.call_method(act, "country", "()Ljava/lang/String;", &[])?.l()?; Ok(jstr(env, &JString::from(o))) }).flatten();
+    #[cfg(target_os = "ios")]
+    let land = land.or_else(|| Some(ios::land()));
+    let land = land.map(|c| c.to_uppercase()).filter(|c| c.len() == 2);
     ST.with(|s| *s.borrow_mut() = Some(St { unlock_typed: None, w: w.as_weak(), data_dir, vault: None, password: String::new(), rows: vec![], visible: vec![], model, tpl, generation: 0,
         install_id, sync: Default::default(), detail: None, cfg, folders: vec![], folder_imgs: HashMap::new(), cats: vec![], cat: ablauf::ALL.into(),
         cur_folder: String::new(), query: String::new(), img_cache: HashMap::new(), daten: None, land, zoom_back: false,

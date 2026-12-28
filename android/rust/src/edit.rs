@@ -813,11 +813,11 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
                 // Ausweise: „Land/Vorlage“ aus den Ländern mit eigener Vorlage, freie Eingabe bleibt möglich
                 if doks::is_special(&t.id) && f.key == "Issuing State" { ef.list = 2; ef.label = ss(tr("countryTemplate")); }
                 // QR-Code mit der Kamera scannen oder aus einem Bild (Bildschirmfoto) lesen
-                if (t.id == "wifi" && f.key == "SSID") || (t.id == "payment_service" && f.key == "Receive QR") || (t.id == "frequent_flyer" && f.key == "Barcode Value") { ef.choose = ss(tr("qrFromImage")); ef.scan = ss(tr("qrCamera")); }
+                if (t.id == "wifi" && f.key == "SSID") || (t.id == "payment_service" && f.key == "Receive QR") || (t.id == "frequent_flyer" && f.key == "Barcode Value") { ef.choose = ss(tr("qrFromImage")); ef.scan = kamera_text("qrCamera"); }
                 // Kunden- und Mitgliedskarten: Code scannen bzw. aus Bild lesen, EAN-/UPC-Prüfziffer prüfen
                 if crate::codekarte::ist_codekarte(&t.id) && f.key == "Barcode Value" {
                     ef.choose = ss(tr("codeFromImage"));
-                    ef.scan = ss(tr("codeCamera"));
+                    ef.scan = kamera_text("codeCamera");
                     let fmt = ed.work.get("Barcode Format").unwrap_or("qr");
                     if !v.trim().is_empty() && fmt != "none" && !crate::codekarte::abspielbar(fmt, &v) {
                         ef.error = ss(if !crate::strichcode::pruefziffer_ok(fmt, &v) { tr("codeCheckDigit") }
@@ -829,7 +829,7 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
                 if f.key == crate::totp::KEY_OTP {
                     ef.kind = ss("otp");
                     ef.choose = ss(tr("totpQrHandy"));
-                    ef.scan = ss(tr("qrCamera"));
+                    ef.scan = kamera_text("qrCamera");
                     if v.trim().is_empty() { ef.note = ss(tr("totpNote")); }
                     else {
                         match crate::totp::parse_input(&v) {
@@ -1180,10 +1180,13 @@ fn ed_choose(i: usize) {
     }
 }
 
+/// Beschriftung des Kameraknopfs; leer (= kein Knopf) auf iPhone und iPad, dort gibt es die Kamera-Ansicht noch nicht.
+fn kamera_text(key: &str) -> slint::SharedString { if cfg!(target_os = "ios") { Default::default() } else { ss(tr(key)) } }
+
 /// Bild für einen QR-Code bzw. die MRZ wählen (Android-Auswahl; die Antwort kommt über `image_picked`).
 fn pick_image(key: &str) {
     with_st(|s| { if let Some(ed) = s.ed.as_mut() { ed.bild_fuer = Some(key.to_string()); } });
-    if with_activity(|env, act| { env.call_method(act, "pickImage", "()V", &[])?; Ok(()) }).is_none() {
+    if !crate::bild_waehlen() {
         flash(tr("andNoImagePicker"));
     }
 }

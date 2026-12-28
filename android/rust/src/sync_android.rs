@@ -35,6 +35,9 @@ pub fn install_id(dir: &Path) -> String {
 }
 
 pub fn device_name() -> String {
+    #[cfg(target_os = "ios")]
+    return super::ios::geraet();
+    #[cfg(not(target_os = "ios"))]
     with_activity(|env, act| {
         let o = env.call_method(act, "deviceName", "()Ljava/lang/String;", &[])?.l()?;
         let s: String = env.get_string(&JString::from(o))?.into();

@@ -89,6 +89,9 @@ fn merken(dir: &Path, vault: &Path, f: impl FnOnce(&mut Ort)) {
 
 /// Datei am Speicherort lesen; `None`, wenn nicht erreichbar (keine Berechtigung, offline, gelöscht).
 pub fn lesen(uri: &str) -> Option<Vec<u8>> {
+    #[cfg(target_os = "ios")]
+    return super::ios::ort_lesen(uri);
+    #[cfg(not(target_os = "ios"))]
     super::with_activity(|env, act| {
         let s = env.new_string(uri)?;
         let r = env.call_method(act, "ortLesen", "(Ljava/lang/String;)[B", &[JValue::Object(&s)])?.l()?;
@@ -100,6 +103,9 @@ pub fn lesen(uri: &str) -> Option<Vec<u8>> {
 
 /// Datei am Speicherort ersetzen; `true` bei Erfolg.
 pub fn schreiben_nach(uri: &str, b: &[u8]) -> bool {
+    #[cfg(target_os = "ios")]
+    return super::ios::ort_schreiben(uri, b);
+    #[cfg(not(target_os = "ios"))]
     super::with_activity(|env, act| {
         let s = env.new_string(uri)?;
         let arr = env.byte_array_from_slice(b)?;
@@ -110,8 +116,13 @@ pub fn schreiben_nach(uri: &str, b: &[u8]) -> bool {
 fn freigeben(uri: &str) { super::call_void_str("ortFreigeben", uri); }
 
 /// Android-Dateiauswahl öffnen: `modus` = „oeffnen“ (vorhandene Tresordatei), „ort“ (neuer Speicherort
-/// für den gewählten Tresor) oder „kopie“ (Kopie speichern unter); `name` = vorgeschlagener Dateiname.
-pub fn waehlen(modus: &str, name: &str) {
+/// für den gewählten Tresor) oder „kopie“ (Kopie speichern unter); `name` = vorgeschlagener Dateiname,
+/// `tresor` = Arbeitskopie (iOS legt die neue Datei gleich mit ihrem Inhalt an).
+pub fn waehlen(modus: &str, name: &str, tresor: Option<&Path>) {
+    #[cfg(target_os = "ios")]
+    super::ios::ort_waehlen(modus, name, &tresor.and_then(|p| std::fs::read(p).ok()).unwrap_or_default());
+    #[cfg(not(target_os = "ios"))]
+    let _ = tresor;
     super::with_activity(|env, act| {
         let m = env.new_string(modus)?;
         let n = env.new_string(name)?;

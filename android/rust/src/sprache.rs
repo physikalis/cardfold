@@ -163,11 +163,17 @@ pub fn umschalten(w: &AppWindow, i: usize) {
 }
 
 /// „Sprachdatei laden …“: Android-Dateiauswahl; das Ergebnis kommt über `nativeLanguageFile`.
-pub fn laden_waehlen() { crate::call_void("pickLanguageFile"); }
+pub fn laden_waehlen() {
+    #[cfg(target_os = "ios")]
+    crate::ios::sprachdatei();
+    crate::call_void("pickLanguageFile");
+}
 
 /// „Vorlage zum Übersetzen speichern …“: Android-Dialog „Speichern unter“ mit dem Inhalt der Vorlage.
 pub fn vorlage_speichern() {
     let text = i18n::vorlage();
+    #[cfg(target_os = "ios")]
+    crate::ios::vorlage("cardfold-vorlage.arb", &text);
     crate::with_activity(|env, act| {
         let (n, t) = (env.new_string("cardfold-vorlage.arb")?, env.new_string(&text)?);
         env.call_method(act, "saveTemplate", "(Ljava/lang/String;Ljava/lang/String;)V", &[(&n).into(), (&t).into()])?;
@@ -202,11 +208,14 @@ pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeLanguag
 pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeTemplateSaved<'l>(mut env: JNIEnv<'l>, _this: JObject<'l>, ok: jboolean, label: JString<'l>) {
     let label = crate::jstr(&mut env, &label).unwrap_or_default();
     let ok = ok != 0;
-    let _ = slint::invoke_from_event_loop(move || {
-        // Abgebrochen: leerer Name, keine Meldung.
-        if label.is_empty() && !ok { return; }
-        crate::flash(if ok { crate::trf("langTemplateSaved", &[("path", &label)]) } else { crate::tr("andLangTemplateFailed") });
-    });
+    let _ = slint::invoke_from_event_loop(move || vorlage_gespeichert(ok, label));
+}
+
+/// Ergebnis von „Vorlage speichern“ (auf dem UI-Faden).
+pub fn vorlage_gespeichert(ok: bool, label: String) {
+    // Abgebrochen: leerer Name, keine Meldung.
+    if label.is_empty() && !ok { return; }
+    crate::flash(if ok { crate::trf("langTemplateSaved", &[("path", &label)]) } else { crate::tr("andLangTemplateFailed") });
 }
 
 #[cfg(test)]

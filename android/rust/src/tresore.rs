@@ -71,20 +71,20 @@ pub fn auswaehlen(i: i32) {
     with_st(|s| s.w().set_screen(ss("unlock")));
 }
 
-pub fn datei_oeffnen() { orte::waehlen("oeffnen", ""); }
+pub fn datei_oeffnen() { orte::waehlen("oeffnen", "", None); }
 
 pub fn ort_waehlen(i: i32) {
     let Some(p) = pfad(i) else { return };
     let name = p.file_name().map(|f| f.to_string_lossy().into_owned()).unwrap_or_default();
-    *ZIEL.lock().unwrap() = Some(p);
-    orte::waehlen("ort", &name);
+    *ZIEL.lock().unwrap() = Some(p.clone());
+    orte::waehlen("ort", &name, Some(&p));
 }
 
 pub fn kopie(i: i32) {
     let Some(p) = pfad(i) else { return };
     let name = format!("{}.kdbx", super::trf("andCopyFileName", &[("name", &stem(&p)), ("date", &chrono::Local::now().format("%Y-%m-%d").to_string())]));
-    *ZIEL.lock().unwrap() = Some(p);
-    orte::waehlen("kopie", &name);
+    *ZIEL.lock().unwrap() = Some(p.clone());
+    orte::waehlen("kopie", &name, Some(&p));
 }
 
 pub fn loesen(i: i32) {
@@ -165,7 +165,7 @@ fn eindeutig(dir: &Path, name: &str) -> PathBuf {
 }
 
 /// Ergebnis der Android-Dateiauswahl (auf dem UI-Faden).
-fn gewaehlt(modus: String, uri: Option<String>, anzeige: String) {
+pub(crate) fn gewaehlt(modus: String, uri: Option<String>, anzeige: String) {
     let ziel = ZIEL.lock().unwrap().take();
     let Some(uri) = uri else { return };
     let (dir, _) = dateien();

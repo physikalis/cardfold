@@ -31,7 +31,9 @@ pub fn code_of(e: &Entry, t: &CardType) -> Option<Zeigen> {
     Some(Zeigen { format, wert, titel, sub, name: g("Cardholder"), nummer: g(codekarte::nummer_feld(&t.id)) })
 }
 
-fn helligkeit(voll: bool) {
+pub(crate) fn helligkeit(voll: bool) {
+    #[cfg(target_os = "ios")]
+    crate::ios::hell(voll);
     with_activity(|env, act| { env.call_method(act, "setBrightness", "(Z)V", &[JValue::Bool(voll as u8)])?; Ok(()) });
 }
 

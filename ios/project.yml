@@ -2,6 +2,7 @@
 name: Cardfold
 options:
   bundleIdPrefix: de.physikalis
+  developmentLanguage: de
   deploymentTarget:
     iOS: "15.0"
 targets:
@@ -10,6 +11,9 @@ targets:
     platform: iOS
     sources:
       - path: main.m
+      - path: bruecke.m
+      - path: Assets.xcassets
+      - path: Texte
     preBuildScripts:
       - name: Rust-Bibliothek bauen
         script: bash "$SRCROOT/cargo-ios.sh"
@@ -18,18 +22,22 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.physikalis.cardfold
         PRODUCT_NAME: Cardfold
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         MARKETING_VERSION: "0.1.1"
         CURRENT_PROJECT_VERSION: "2"
         TARGETED_DEVICE_FAMILY: "1,2"
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         LIBRARY_SEARCH_PATHS: "$(BUILT_PRODUCTS_DIR)"
-        OTHER_LDFLAGS: "-lcardfold -lc++ -framework UIKit -framework Metal -framework QuartzCore -framework CoreText -framework CoreGraphics -framework CoreFoundation -framework Foundation -framework Security -framework SystemConfiguration"
+        OTHER_LDFLAGS: "-lcardfold -lc++ -framework UIKit -framework PhotosUI -framework UniformTypeIdentifiers -framework Metal -framework QuartzCore -framework CoreText -framework CoreGraphics -framework CoreFoundation -framework Foundation -framework Security -framework SystemConfiguration"
         ENABLE_BITCODE: NO
+        CLANG_ENABLE_OBJC_ARC: YES
         DEAD_CODE_STRIPPING: YES
     info:
       path: Info.plist
       properties:
         CFBundleDisplayName: Cardfold
+        CFBundleDevelopmentRegion: de
+        CFBundleLocalizations: [de, en, es]
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
         UIApplicationSceneManifest:
