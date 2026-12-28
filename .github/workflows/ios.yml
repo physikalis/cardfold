@@ -15,17 +15,11 @@ permissions:
 jobs:
   ios:
     # Mac-Rechner von GitHub sind seit November 2026 oft nicht zu bekommen (Job nach 15 min ohne Rechner abgebrochen).
-    # Darum bewirbt sich jeder Lauf um mehrere Rechnerarten zugleich; jeder, der einen bekommt, baut.
-    # Bekommt keiner einen Rechner, startet ios-wiederholen.yml den Lauf neu.
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: macos-26,       sim: arm64 }
-          - { os: macos-15,       sim: arm64 }
-          - { os: macos-26-intel, sim: x86_64 }
-          - { os: macos-15-intel, sim: x86_64 }
-    runs-on: ${{ matrix.os }}
+    # Bis 28.12.2026 bewarb sich jeder Lauf um vier Rechnerarten; gebaut hat immer nur macos-26-intel, und die drei
+    # Abbrüche ließen auch geglückte Läufe als „failed“ gelten. Darum nur noch diese eine Art.
+    # Ohne Rechner gilt der Lauf nicht als Fehler: ios-wiederholen.yml startet ihn neu. Echte Baufehler meldet „ergebnis“.
+    continue-on-error: true
+    runs-on: macos-26-intel
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -43,7 +37,7 @@ jobs:
         working-directory: ios
         run: |
           xcodebuild -project Cardfold.xcodeproj -scheme Cardfold -configuration Release \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=${{ matrix.sim }} \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=x86_64 \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
       - name: Geräte-Bau (unsigniert)
         working-directory: ios
@@ -79,8 +73,27 @@ jobs:
           ditto -c -k --keepParent Payload ../../../../Cardfold-iOS-unsigniert.ipa
       - uses: actions/upload-artifact@v4
         with:
-          name: cardfold-ios-${{ matrix.os }}
+          name: cardfold-ios-macos-26-intel
           path: |
             Cardfold-iOS-Simulator.zip
             Cardfold-iOS-unsigniert.ipa
             iphone-simulator.png
+  ergebnis:
+    needs: ios
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LAUF: repos/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Nur bei echten Baufehlern fehlschlagen
+        run: |
+          # Schritte gibt es nur, wenn ein Mac den Auftrag angenommen hat.
+          gh api "$LAUF/jobs" --jq '.jobs[] | select(.name == "ios") | "\(.conclusion) \(.steps | length)"' > stand.txt
+          read -r ausgang schritte < stand.txt
+          echo "Bau: $ausgang, Schritte: $schritte"
+          if [ "$ausgang" = success ]; then exit 0; fi
+          if [ "$schritte" = 0 ]; then echo "::notice::Kein Mac frei, es wurde nichts gebaut. Der Lauf startet von selbst neu."; exit 0; fi
+          exit 1
