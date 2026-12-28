@@ -212,7 +212,10 @@ class MainActivity : NativeActivity() {
     fun autofillState(): Int {
         val am = getSystemService(android.view.autofill.AutofillManager::class.java) ?: return 0
         return try {
-            if (!am.isAutofillSupported) 0 else if (am.hasEnabledAutofillServices()) 2 else 1
+            // hasEnabledAutofillServices() liefert nach einer Aktualisierung oder dem Beenden der App zunächst false,
+            // obwohl Cardfold gewählt ist; dann zählt die Android-Einstellung selbst.
+            val gewaehlt = try { android.provider.Settings.Secure.getString(contentResolver, "autofill_service") } catch (_: Exception) { null }
+            if (!am.isAutofillSupported) 0 else if (am.hasEnabledAutofillServices() || gewaehlt?.startsWith("$packageName/") == true) 2 else 1
         } catch (_: Exception) { 0 }
     }
 

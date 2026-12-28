@@ -12,6 +12,7 @@ export global Th {
     out property <color> on-secondary-container: dark ? #cce8e9 : #324b4d;
     out property <color> tertiary: dark ? #b6c7e9 : #4e5f7d;
     out property <color> error: dark ? #ffb4ab : #ba1a1a;
+    out property <color> on-error: dark ? #690005 : #ffffff;
     out property <color> surface: dark ? #0e1415 : #f4fafa;
     out property <color> on-surface: dark ? #dde4e4 : #161d1d;
     out property <color> on-surface-variant: dark ? #bec8c9 : #3f4949;
@@ -74,8 +75,8 @@ export component Btn inherits Rectangle {
     in property <string> kind: "filled";
     in property <bool> enabled: true;
     callback clicked;
-    property <color> fg: !enabled ? Th.on-surface.with-alpha(0.38)
-        : kind == "filled" ? Th.on-primary : kind == "tonal" ? Th.on-secondary-container : kind == "danger" ? #ffffff : Th.primary;
+    in property <color> fg: !enabled ? Th.on-surface.with-alpha(0.38)
+        : kind == "filled" ? Th.on-primary : kind == "tonal" ? Th.on-secondary-container : kind == "danger" ? Th.on-error : Th.primary;
     height: 40px;
     min-width: 64px;
     horizontal-stretch: 0;

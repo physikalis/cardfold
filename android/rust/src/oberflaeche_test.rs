@@ -431,6 +431,10 @@ fn oberflaeche_handy() {
     assert_eq!(std::fs::read_dir(daten.join("widget")).unwrap().count(), 0, "Bild ohne Widget");
     w.invoke_qr_close();
     widget_abgleich(&daten, &u);
+    // Lange Knopftexte brechen auf schmalen Handys um, statt sich zu überdecken (Wiko, 28.12.2026)
+    w.invoke_d_edit();
+    b.bild_lang("14c_wlan_bearbeiten", 1500.0);
+    w.invoke_ed_cancel();
 
     open_uuid(&u["yape"]);
     assert!(w.get_d_has_app(), "Yape ohne „App öffnen“");

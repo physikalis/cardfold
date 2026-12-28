@@ -777,7 +777,7 @@ export component AppWindow inherits Window {
         a2 := LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: L.t("masterPasswordRepeat"); input-type: password; accepted => { if !root.busy { root.adopt(root.adopt-name, a1.text, a2.text); } } }
         Text { text: root.adopt-new ? L.t("andMasterPwNoRecovery") : L.t("andMasterPwNoRecoveryOther"); wrap: word-wrap; font-size: 12px; color: Th.tertiary; }
         if root.adopt-error != "": Text { text: root.adopt-error; color: Th.error; wrap: word-wrap; }
-        HorizontalLayout { spacing: 8px; alignment: end;
+        FlexboxLayout { spacing: 8px; alignment: end;
             Btn { text: L.t("cancel"); kind: "text"; height: 44px; clicked => { root.adopt-cancel(); } }
             Btn { text: root.busy ? L.t("andSaving") : root.adopt-new ? L.t("create") : L.t("ueApply"); icon: Ic.check; height: 44px; enabled: !root.busy; clicked => { root.adopt(root.adopt-name, a1.text, a2.text); } }
         }
@@ -808,19 +808,19 @@ export component AppWindow inherits Window {
                             if v.stand != "": Text { text: v.stand; font-size: 12px; color: v.warn ? Th.error : Th.on-surface-variant; wrap: word-wrap; }
                         }
                     }
-                    if root.vlt-confirm != i: HorizontalLayout { spacing: 4px; alignment: start;
+                    if root.vlt-confirm != i: FlexboxLayout { spacing: 4px; alignment: start;
                         if !root.vault-open: Btn { text: L.t("unlockButton"); kind: "tonal"; height: 40px; enabled: !root.busy; clicked => { root.vlt-select(i); } }
                         Btn { text: v.linked ? L.t("andOtherPlace") : L.t("andChoosePlace"); kind: "text"; height: 40px; enabled: !root.busy; clicked => { root.vlt-place(i); } }
                         if v.linked: Btn { text: L.t("andReconcile"); kind: "text"; height: 40px; enabled: !root.busy; clicked => { root.vlt-sync(i); } }
                     }
-                    if root.vlt-confirm != i: HorizontalLayout { spacing: 4px; alignment: start;
+                    if root.vlt-confirm != i: FlexboxLayout { spacing: 4px; alignment: start;
                         Btn { text: L.t("andSaveCopy"); kind: "text"; height: 40px; enabled: !root.busy; clicked => { root.vlt-copy(i); } }
                         if v.linked: Btn { text: L.t("andOnlyHere"); kind: "text"; height: 40px; enabled: !root.busy; clicked => { root.vlt-unlink(i); } }
                         if !v.open: Btn { text: L.t("remove"); kind: "text"; height: 40px; enabled: !root.busy; clicked => { root.vlt-confirm = i; } }
                     }
                     if root.vlt-confirm == i: VerticalLayout { spacing: 6px;
                         Text { text: v.linked ? L.t("andRemoveLinkedConfirm") : L.t("andDeleteLocalConfirm"); wrap: word-wrap; color: Th.error; }
-                        HorizontalLayout { spacing: 8px; alignment: end;
+                        FlexboxLayout { spacing: 8px; alignment: end;
                             Btn { text: L.t("cancel"); kind: "text"; height: 40px; clicked => { root.vlt-confirm = -1; } }
                             Btn { text: v.linked ? L.t("remove") : L.t("delete"); kind: "tonal"; height: 40px; clicked => { root.vlt-remove(i); } }
                         }
@@ -1114,7 +1114,7 @@ export component AppWindow inherits Window {
                             }
                         }
                     }
-                    if root.d-is-card || root.d-qr != "" || root.d-has-app: HorizontalLayout {
+                    if root.d-is-card || root.d-qr != "" || root.d-has-app: FlexboxLayout {
                         alignment: center; spacing: 4px;
                         if root.d-is-card: Btn { text: root.d-back ? L.t("frontSide") : L.t("backSide"); icon: Ic.flip; kind: "text"; clicked => { root.d-flip(); } }
                         if root.d-is-card: Btn { text: L.t("readerFullscreen"); icon: Ic.zoom-in; kind: "text"; clicked => { root.d-card-tap(); } }
@@ -1385,7 +1385,7 @@ export component AppWindow inherits Window {
                             if f.generator: IconBtn { icon: Ic.auto-awesome-outlined; tip: L.t("generatePassword"); width: 40px; height: 44px; clicked => { root.ed-field-generate(i); } }
                             if f.custom: IconBtn { icon: Ic.remove-circle-outline; tip: L.t("removeField"); width: 40px; height: 44px; clicked => { root.ed-field-remove(i); } }
                         }
-                        if f.choose != "" || f.scan != "": HorizontalLayout { alignment: start; spacing: 4px;
+                        if f.choose != "" || f.scan != "": FlexboxLayout { alignment: start; spacing: 4px;
                             if f.scan != "": Btn { text: f.scan; icon: Ic.qr-code; kind: "text"; height: 36px; clicked => { root.ed-field-scan(i); } }
                             if f.choose != "": Btn { text: f.choose; icon: f.key == "SSID" || f.key == "Receive QR" || f.key == "otp" ? Ic.photo-library-outlined : f.list == 1 ? Ic.account-balance : Ic.expand-more; kind: "text"; height: 36px; clicked => { root.ed-field-choose(i); } }
                         }
@@ -1442,7 +1442,7 @@ export component AppWindow inherits Window {
                 Text { text: root.ue-tx-hint; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
             }
         }
-        HorizontalLayout { padding: 12px; spacing: 8px; alignment: end;
+        FlexboxLayout { padding: 12px; spacing: 8px; alignment: end;
             Btn { text: root.ue-tx-cancel; kind: "text"; height: 44px; clicked => { root.ue-cancel(); } }
             Btn { text: root.ue-tx-apply; icon: Ic.check; height: 44px; clicked => { root.ue-apply(); } }
         }
@@ -1481,7 +1481,7 @@ export component AppWindow inherits Window {
                 }
             }
         }
-        if !root.schmal: HorizontalLayout { padding: 12px; spacing: 8px; alignment: end;
+        if !root.schmal: FlexboxLayout { padding: 12px; spacing: 8px; alignment: end;
             Btn { text: L.t("cancel"); kind: "text"; height: 44px; clicked => { root.ga-cancel(); } }
             Btn { text: root.ga-run; icon: Ic.check; height: 44px; enabled: root.ga-can-run; clicked => { if root.ga-can-run { root.ga-apply(); } } }
         }
@@ -1607,7 +1607,7 @@ export component AppWindow inherits Window {
             p3 := LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: L.t("newPasswordRepeat"); input-type: password; }
             Text { text: L.t("andPwChangeHint"); wrap: word-wrap; font-size: 12px; color: Th.tertiary; }
             if root.pc-error != "": Text { text: root.pc-error; color: Th.error; wrap: word-wrap; }
-            HorizontalLayout { spacing: 8px; alignment: end;
+            FlexboxLayout { spacing: 8px; alignment: end;
                 Btn { text: L.t("cancel"); kind: "text"; height: 44px; clicked => { root.screen = root.pc-reset ? "list" : "settings"; } }
                 Btn { text: root.pc-busy ? L.t("andSaving") : L.t("andChange"); icon: Ic.check; height: 44px; enabled: !root.pc-busy; clicked => { root.pc-submit(root.pc-a, p2.text, p3.text); } }
             }
@@ -1630,7 +1630,7 @@ export component AppWindow inherits Window {
                 accepted => { root.rm-submit(root.rm-pw); }
             }
             if root.rm-error != "": Text { text: root.rm-error; color: Th.error; wrap: word-wrap; }
-            HorizontalLayout { spacing: 8px; alignment: end;
+            FlexboxLayout { spacing: 8px; alignment: end;
                 Btn { text: L.t("later"); kind: "text"; height: 44px; clicked => { root.rm-later(); } }
                 Btn { text: L.t("reminderCheck"); icon: Ic.check; height: 44px; clicked => { root.rm-submit(root.rm-pw); } }
             }
@@ -1819,7 +1819,7 @@ export component AppWindow inherits Window {
             }
             Text { text: L.t("andQrHint"); color: #555f5f; font-size: 13px; horizontal-alignment: center; wrap: word-wrap; }
             if root.widget-da: HorizontalLayout { alignment: center;
-                Btn { text: L.t("widgetAdd"); kind: "text"; clicked => { root.widget-add(); } }
+                Btn { text: L.t("widgetAdd"); kind: "text"; fg: #00696e; clicked => { root.widget-add(); } }
             }
         }
     }
@@ -1835,7 +1835,7 @@ export component AppWindow inherits Window {
             if root.code-sub != "": Text { text: root.code-sub; color: #5f6b76; font-size: 14px; horizontal-alignment: center; wrap: word-wrap; }
             HorizontalLayout { alignment: center;
                 Rectangle { height: 30px; width: bt.preferred-width + 28px; border-radius: 15px; background: #fff3d1;
-                    bt := Text { text: "☀ " + L.t("codeBrightness"); color: #6b4500; font-size: 13px; font-weight: 700; }
+                    bt := Text { text: L.t("codeBrightness"); color: #6b4500; font-size: 13px; font-weight: 700; }
                 }
             }
             HorizontalLayout { alignment: center; padding-top: 6px; padding-bottom: 6px;
@@ -1846,7 +1846,7 @@ export component AppWindow inherits Window {
             Text { text: L.t("codePlayHint"); color: #5f6b76; font-size: 14px; horizontal-alignment: center; wrap: word-wrap; }
             Text { text: L.t("codeCloseTap"); color: #8a949c; font-size: 12px; horizontal-alignment: center; }
             if root.widget-da: HorizontalLayout { alignment: center;
-                Btn { text: L.t("widgetAdd"); kind: "text"; clicked => { root.widget-add(); } }
+                Btn { text: L.t("widgetAdd"); kind: "text"; fg: #00696e; clicked => { root.widget-add(); } }
             }
         }
     }
@@ -1906,7 +1906,7 @@ export component AppWindow inherits Window {
                 }
                 if root.gen-words: WrapCheck { text: L.t("generatorCapitalize"); checked <=> root.gen-capitalize; toggled => { root.gen-refresh(); } }
                 if root.gen-words: WrapCheck { text: L.t("generatorAddDigit"); checked <=> root.gen-digit; toggled => { root.gen-refresh(); } }
-                HorizontalLayout { spacing: 8px; alignment: end;
+                FlexboxLayout { spacing: 8px; alignment: end;
                     Btn { text: L.t("cancel"); kind: "text"; clicked => { root.gen-open = false; } }
                     Btn { text: L.t("apply"); icon: Ic.check; clicked => { root.gen-apply(); } }
                 }
@@ -1930,7 +1930,7 @@ export component AppWindow inherits Window {
                     text <=> root.af-options; placeholder-text: L.t("optionsHint"); }
                 CheckBox { text: L.t("andSecretField"); checked <=> root.af-protected; }
                 if root.af-error != "": Text { text: root.af-error; color: Th.error; wrap: word-wrap; }
-                HorizontalLayout { spacing: 8px; alignment: end;
+                FlexboxLayout { spacing: 8px; alignment: end;
                     Btn { text: L.t("cancel"); kind: "text"; clicked => { root.af-open = false; } }
                     Btn { text: L.t("add"); icon: Ic.check; clicked => { root.af-ok(); } }
                 }
@@ -2009,7 +2009,7 @@ export component AppWindow inherits Window {
                 LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false }; placeholder-text: L.t("andPairAddress"); text <=> root.pair-addr-input; }
             }
             Text { text: root.pair-status; color: Th.primary; wrap: word-wrap; horizontal-alignment: center; }
-            HorizontalLayout { spacing: 8px; alignment: end;
+            FlexboxLayout { spacing: 8px; alignment: end;
                 Btn { text: L.t("cancel"); kind: "text"; height: 44px; clicked => { root.pair-cancel(); } }
                 if root.pair-mode == "join": Btn { text: root.pair-busy ? L.t("syncPairing") : L.t("syncPair"); icon: Ic.check; height: 44px; enabled: !root.pair-busy; clicked => { root.pair-start(root.pair-code-input, root.pair-addr-input, root.pair-found-index); } }
             }
@@ -2038,7 +2038,7 @@ export component AppWindow inherits Window {
                     Icon { icon: Ic.smartphone; font-size: 26px; color: Th.primary; }
                     Text { text: root.chipreq-text; wrap: word-wrap; color: Th.on-surface-variant; horizontal-stretch: 1; }
                 }
-                HorizontalLayout { spacing: 8px; alignment: end;
+                FlexboxLayout { spacing: 8px; alignment: end;
                     Btn { text: root.chipreq-tx-decline; kind: "text"; clicked => { root.chipreq-result(false); } }
                     Btn { text: root.chipreq-tx-accept; icon: Ic.check; clicked => { root.chipreq-result(true); } }
                 }
@@ -2054,7 +2054,7 @@ export component AppWindow inherits Window {
             key-pressed(e) => { if e.text == Key.Back || e.text == Key.Escape { root.confirm-result(false); return accept; } reject }
             VerticalLayout { spacing: 16px;
                 Text { text: root.confirm-text; wrap: word-wrap; color: Th.on-surface-variant; }
-                HorizontalLayout { spacing: 8px; alignment: end;
+                FlexboxLayout { spacing: 8px; alignment: end;
                     Btn { text: L.t("cancel"); kind: "text"; clicked => { root.confirm-result(false); } }
                     Btn { text: root.confirm-label; kind: root.confirm-danger ? "danger" : "filled"; clicked => { root.confirm-result(true); } }
                 }
