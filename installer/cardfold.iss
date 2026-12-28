@@ -8,12 +8,23 @@
 #define Exe "cardfold-rs.exe"
 #define Bote "cardfold-browser.exe"
 #define Version GetStringFileInfo(AddBackslash(Quelle) + Exe, "ProductVersion")
+; Fortlaufende Build-Nummer: vierte Stelle der Dateiversion (0 = beim Bauen unbekannt).
+#define VGross
+#define VMittel
+#define VKlein
+#define Build
+#expr GetVersionComponents(AddBackslash(Quelle) + Exe, VGross, VMittel, VKlein, Build)
+#if Build > 0
+  #define Name Version + " Build " + Str(Build)
+#else
+  #define Name Version
+#endif
 
 [Setup]
 AppId={{5B0E6C3B-7A4E-4C0B-9E2C-3F3A1D9B8C41}
 AppName=Cardfold
 AppVersion={#Version}
-AppVerName=Cardfold {#Version}
+AppVerName=Cardfold {#Name}
 AppPublisher=physikalis
 AppPublisherURL=https://github.com/physikalis/cardfold
 DefaultDirName={autopf}\Cardfold
@@ -26,11 +37,11 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 OutputDir=Ausgabe
-OutputBaseFilename=Cardfold Setup {#Version}
+OutputBaseFilename=Cardfold Setup {#Name}
 SetupIconFile=..\ui\cardfold.ico
 UninstallDisplayIcon={app}\{#Exe}
 UninstallDisplayName=Cardfold
-VersionInfoVersion={#Version}
+VersionInfoVersion={#Version}.{#Build}
 WizardStyle=modern
 Compression=lzma2/max
 SolidCompression=yes

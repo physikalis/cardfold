@@ -1,4 +1,4 @@
-﻿# Baut Cardfold und daraus den Installer: installer\Ausgabe\Cardfold Setup <Version>.exe
+﻿# Baut Cardfold und daraus den Installer: installer\Ausgabe\Cardfold Setup <Version> Build <Nummer>.exe
 # Läuft allein mit Windows PowerShell oder pwsh, aus jedem Ordner:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File installer\bauen.ps1
 #     -Version 0.2.0   neue Versionsnummer in Cargo.toml und Cargo.lock eintragen, dann bauen

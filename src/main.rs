@@ -269,12 +269,15 @@ fn design_logo_name(d: &CardDesign) -> Option<String> {
     }
 }
 
-/// „abc1234+ · 14.12.2026 00:35“ – Commit des Builds und Bauzeit in Ortszeit.
+/// „0.2.0 Build 172 · 28.12.2026 07:10“ – Version, fortlaufende Build-Nummer und Bauzeit in Ortszeit.
 fn build_info() -> String {
     let when = env!("CARDFOLD_BUILT").parse::<i64>().ok().and_then(|s| chrono::DateTime::from_timestamp(s, 0))
         .map(|t| t.with_timezone(&chrono::Local).format("%d.%m.%Y %H:%M").to_string()).unwrap_or_default();
-    let commit = env!("CARDFOLD_COMMIT");
-    if commit.is_empty() { when } else { format!("{commit} · {when}") }
+    let version = env!("CARGO_PKG_VERSION");
+    match env!("CARDFOLD_BUILD") {
+        "" => format!("{version} · {when}"),
+        build => format!("{version} Build {build} · {when}"),
+    }
 }
 
 fn today() -> chrono::NaiveDate { chrono::Local::now().date_naive() }

@@ -1467,7 +1467,7 @@ export component AppWindow inherits Window {
                         Text { text: L.t("appTitle"); font-size: 32px; color: Th.on-surface; vertical-alignment: center; }
                     }
                     Text { text: L.t("offlineNotice"); wrap: word-wrap; horizontal-alignment: center; color: Th.on-surface-variant; font-size: 13px; }
-                    if build-info != "": Text { text: L.t("buildLabel") + " " + build-info; horizontal-alignment: center; color: Th.outline; font-size: 12px; }
+                    if build-info != "": Text { text: build-info; horizontal-alignment: center; color: Th.outline; font-size: 12px; }
                     if locked-note: Text { text: L.t("startLocked"); wrap: word-wrap; horizontal-alignment: center; color: Th.primary; }
 
                     if start-mode == "list": VerticalLayout {

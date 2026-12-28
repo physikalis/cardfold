@@ -1,11 +1,14 @@
 fn main() {
-    // Build-Kennung: kurzer Commit (+ bei ungespeicherten Änderungen) und Bauzeit (Unix-Sekunden, Anzeige in Ortszeit).
+    // Build-Kennung: fortlaufende Nummer (Anzahl der Commits, + bei ungespeicherten Änderungen) und Bauzeit
+    // (Unix-Sekunden, Anzeige in Ortszeit). Ohne Git oder bei gekürztem Verlauf gibt es keine Nummer.
     let git = |a: &[&str]| std::process::Command::new("git").args(a).output().ok().filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string());
-    let hash = git(&["rev-parse", "--short", "HEAD"]).unwrap_or_default();
+    let build: u16 = git(&["rev-parse", "--is-shallow-repository"]).filter(|s| s == "false")
+        .and_then(|_| git(&["rev-list", "--count", "HEAD"])).and_then(|s| s.parse().ok()).unwrap_or(0);
     let dirty = git(&["status", "--porcelain", "--untracked-files=no"]).is_some_and(|s| !s.is_empty());
     let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-    println!("cargo:rustc-env=CARDFOLD_COMMIT={hash}{}", if dirty { "+" } else { "" });
+    let nummer = if build == 0 { String::new() } else { format!("{build}{}", if dirty { "+" } else { "" }) };
+    println!("cargo:rustc-env=CARDFOLD_BUILD={nummer}");
     println!("cargo:rustc-env=CARDFOLD_BUILT={secs}");
     for p in ["src", "ui", "data/l10n", "data/builtin_types.json", ".git/HEAD", ".git/refs/heads", ".git/index"] { println!("cargo:rerun-if-changed={p}"); }
     let cfg = slint_build::CompilerConfiguration::new().with_style("material".into());
@@ -15,6 +18,11 @@ fn main() {
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
         let mut res = winresource::WindowsResource::new();
         res.set_icon("ui/cardfold.ico").set("ProductName", "Cardfold").set("FileDescription", "Cardfold");
+        // Die Build-Nummer steht als vierte Stelle in der Dateiversion; der Installer liest sie dort.
+        let teil = |name: &str| std::env::var(name).ok().and_then(|s| s.parse::<u64>().ok()).unwrap_or(0);
+        let (gross, mittel, klein) = (teil("CARGO_PKG_VERSION_MAJOR"), teil("CARGO_PKG_VERSION_MINOR"), teil("CARGO_PKG_VERSION_PATCH"));
+        res.set("FileVersion", &format!("{gross}.{mittel}.{klein}.{build}"));
+        res.set_version_info(winresource::VersionInfo::FILEVERSION, gross << 48 | mittel << 32 | klein << 16 | u64::from(build));
         res.compile().expect("Programmsymbol lässt sich nicht einbauen");
     }
     // Banklogos fest einbauen, damit die exe ohne Logo-Ordner auskommt.
