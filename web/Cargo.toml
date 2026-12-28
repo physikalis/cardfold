@@ -21,7 +21,7 @@ getrandom = { version = "0.3", features = ["wasm_js"] }
 blake2 = "0.10"
 wasm-bindgen = "0.2"
 # QR-Code der WLAN-Karte (doks.rs) und zum Großzeigen; reines Rust, ohne Bildbibliothek
-qrcode = { version = "0.14", default-features = false }
+qrcode = { version = "0.15", default-features = false }
 # Zwei-Faktor-Codes (src/totp.rs): HMAC-SHA-1/-256/-512 nach RFC 6238
 sha1 = "0.10"
 sha2 = "0.10"
