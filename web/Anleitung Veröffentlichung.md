@@ -23,8 +23,9 @@ gehacktes WordPress im selben Paket könnte ihn sonst lesen.
 ## Einmalig (erledigt)
 
 Repository angelegt, Pages auf Zweig `main` eingeschaltet, beide Zeitpläne einmal erfolgreich gelaufen. In der
-Organisation `physikalis` keine zweite Seite über GitHub Pages veröffentlichen: Alle teilten sich denselben Speicher
-im Browser. Offen: Der Quelltext ist noch nicht öffentlich (die Lizenz ist GPL).
+Organisation `physikalis` möglichst keine weitere Seite über GitHub Pages veröffentlichen: Alle teilen sich denselben
+Speicher im Browser. Seit dem 28.12.2026 gibt es dort dennoch die Wappen-Werkstatt (Repo `physikalis/wappen-werkstatt`);
+ihre Content-Security-Policy lässt nur ihr eigenes Skript zu und darf nicht gelockert werden. Offen: Der Quelltext ist noch nicht öffentlich (die Lizenz ist GPL).
 
 ## Bei jeder neuen Fassung
 

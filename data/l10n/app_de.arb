@@ -1499,6 +1499,7 @@
   "readerCopied": "Kopiert – wird nach 30 s aus der Zwischenablage gelöscht.",
   "readerShow": "Zeigen",
   "readerReveal": "Nummer zeigen",
+  "readerWappenNote": "Der Leser speichert sie nicht: Nach dem Neuladen wählst du die Datei erneut.",
   "readerReadonly": "Nur lesen – Änderungen bitte in Cardfold, KeePassXC oder KeePassDX.",
   "readerAutolock": "Automatisch gesperrt (5 Minuten ohne Eingabe).",
   "readerVerifyHead": "Echtheit prüfen",

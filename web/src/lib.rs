@@ -333,6 +333,18 @@ pub fn open(name: &str, bytes: &[u8], password: &str, keyfile: Option<Vec<u8>>, 
 }
 
 /// Alles vergessen (Sperren).
+/// Wappen aus der selbst geladenen Datei (app.js), nur im Speicher dieses Tabs. Angenommen wird nur ein PNG.
+#[wasm_bindgen]
+pub fn set_coat(code: &str, uri: &str) -> bool {
+    let png = uri.strip_prefix("data:image/png;base64,").is_some_and(|b| !b.is_empty() && b.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'+' | b'/' | b'=')));
+    if !png || !(1..=3).contains(&code.len()) || !code.bytes().all(|c| c.is_ascii_uppercase()) { return false; }
+    doks::WAPPEN_MEM.lock().unwrap_or_else(|e| e.into_inner()).insert(code.into(), uri.into());
+    true
+}
+
+#[wasm_bindgen]
+pub fn clear_coats() { doks::WAPPEN_MEM.lock().unwrap_or_else(|e| e.into_inner()).clear(); }
+
 #[wasm_bindgen]
 pub fn close() { OPEN.with(|c| *c.borrow_mut() = None); }
 

@@ -1310,6 +1310,7 @@
   "readerCopied": "Copiado – se borra del portapapeles en 30 s.",
   "readerShow": "Mostrar",
   "readerReveal": "Mostrar número",
+  "readerWappenNote": "El lector no los guarda: al recargar la página, elige de nuevo el archivo.",
   "readerReadonly": "Solo lectura – haz los cambios en Tarjetero, KeePassXC o KeePassDX.",
   "readerAutolock": "Bloqueado automáticamente (5 minutos sin actividad).",
   "readerVerifyHead": "Comprobar autenticidad",

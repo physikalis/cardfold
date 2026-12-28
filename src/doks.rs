@@ -473,8 +473,12 @@ pub static LOGO_DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLo
 /// Selbst importierte Wappen (siehe wappen.rs); sie gehen denen im Logo-Ordner vor.
 pub static WAPPEN_DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
 
+/// Wappen nur im Speicher (Leser im Browser, dort gibt es keine Dateien): MRZ-Kode → data-URI.
+pub static WAPPEN_MEM: std::sync::Mutex<std::collections::BTreeMap<String, String>> = std::sync::Mutex::new(std::collections::BTreeMap::new());
+
 /// Wappen eines Landes für den Passumschlag und das Wasserzeichen, falls vorhanden.
 pub(crate) fn wappen(code: &str) -> Option<String> {
+    if let Some(u) = WAPPEN_MEM.lock().unwrap_or_else(|e| e.into_inner()).get(code) { return Some(u.clone()); }
     let name = format!("wappen {code}.svg");
     let p = [WAPPEN_DIR.get(), LOGO_DIR.get()].into_iter().flatten().map(|d| d.join(&name)).find(|p| p.exists())?;
     Some(p.to_string_lossy().into_owned())

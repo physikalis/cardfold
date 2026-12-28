@@ -41,6 +41,8 @@ fn main() {
     if let Some(freie) = &freie {
         names.retain(|p| p.file_name().is_some_and(|n| freie.contains(&*n.to_string_lossy())));
     }
+    // Staatswappen werden nie eingebaut: Der Nutzer lädt seine eigene Datei (Wappen-Werkstatt), siehe www/app.js.
+    names.retain(|p| !p.file_name().is_some_and(|n| n.to_string_lossy().starts_with("wappen ")));
     names.sort();
     let mut out = String::from("pub static LOGOS: &[(&str, &[u8])] = &[\n");
     for p in &names {

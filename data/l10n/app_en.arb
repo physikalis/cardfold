@@ -1310,6 +1310,7 @@
   "readerCopied": "Copied – cleared from the clipboard after 30 s.",
   "readerShow": "Show",
   "readerReveal": "Show number",
+  "readerWappenNote": "The reader does not store them: after reloading, choose the file again.",
   "readerReadonly": "Read only – please make changes in Cardfold, KeePassXC or KeePassDX.",
   "readerAutolock": "Locked automatically (5 minutes without input).",
   "readerVerifyHead": "Check authenticity",

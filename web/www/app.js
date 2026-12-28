@@ -162,6 +162,92 @@ function langBox() {
       el("button", { type: "button", class: "btn text", onclick: removeLangs }, glyph(G("delete_outline")), " ", R("readerLangRemove"))) : null);
 }
 
+// ---------------------------------------------------------------- Wappen
+// Selbst erzeugte Sammel-SVG (Wappen-Werkstatt), eine Ebene je Land, gelesen wie in src/wappen.rs: Schwarz deckt, Weiß
+// ist frei. Die Wappen bleiben nur im Speicher dieses Tabs. Gezeichnet wird als Bild, darin läuft kein Skript.
+const WERKSTATT = "https://physikalis.github.io/wappen-werkstatt/";
+const MAX_COAT_BYTES = 200 * 1024 * 1024, COAT_SIDE = 1600;
+const SVGNS = "http://www.w3.org/2000/svg", INKNS = "http://www.inkscape.org/namespaces/inkscape";
+let coatCount = 0, coatBusy = false, coatBoxOpen = false;
+
+const mrzCode = s => /^[A-Z]{1,3}$/.test(s || "") ? (s === "DEU" ? "D" : s) : null;
+
+async function coatImage(doc, layer) {
+  const root = doc.documentElement;
+  const kids = [...layer.children].filter(c => !["desc", "title", "metadata"].includes(c.localName));
+  const one = kids.length === 1 && kids[0].localName === "svg" && kids[0].hasAttribute("viewBox") ? kids[0] : null;
+  const vb = (one ? one.getAttribute("viewBox") : root.getAttribute("viewBox") ||
+    `0 0 ${parseFloat(root.getAttribute("width")) || 1000} ${parseFloat(root.getAttribute("height")) || 1000}`).trim().split(/[\s,]+/).map(Number);
+  if (vb.length !== 4 || !(vb[2] > 0 && vb[3] > 0)) return null;
+  const f = COAT_SIDE / Math.max(vb[2], vb[3]), w = Math.max(1, Math.round(vb[2] * f)), h = Math.max(1, Math.round(vb[3] * f));
+  let svg;
+  if (one) { svg = one.cloneNode(true); svg.removeAttribute("x"); svg.removeAttribute("y"); }
+  else {
+    svg = doc.createElementNS(SVGNS, "svg");
+    svg.setAttribute("viewBox", vb.join(" "));
+    for (const d of root.children) if (d.localName === "defs") svg.append(d.cloneNode(true));
+    const g = layer.cloneNode(true);
+    g.removeAttribute("style"); g.removeAttribute("display");
+    svg.append(g);
+  }
+  svg.setAttribute("width", w); svg.setAttribute("height", h);
+  const img = new Image();
+  await new Promise((ok, fail) => { img.onload = ok; img.onerror = () => fail(new Error("SVG")); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg)); });
+  const c = el("canvas", { width: w, height: h }), ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, w, h);
+  const pix = ctx.getImageData(0, 0, w, h), p = pix.data;
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let i = 0, x = 0, y = 0; i < p.length; i += 4) {
+    const a = Math.round(p[i + 3] * (255 - (p[i] * 299 + p[i + 1] * 587 + p[i + 2] * 114) / 1000) / 255);
+    p[i] = p[i + 1] = p[i + 2] = 0; p[i + 3] = a;
+    if (a > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (++x === w) { x = 0; y++; }
+  }
+  if (x1 < 0) return null;
+  ctx.putImageData(pix, 0, 0);
+  const cut = el("canvas", { width: x1 - x0 + 1, height: y1 - y0 + 1 });
+  cut.getContext("2d").drawImage(c, x0, y0, cut.width, cut.height, 0, 0, cut.width, cut.height);
+  return cut.toDataURL("image/png");
+}
+
+async function coatFile(f) {
+  if (!f || coatBusy) return;
+  if (f.size > MAX_COAT_BYTES) { toast(R("wappenErrTooLarge"), 8000); return; }
+  coatBusy = true;
+  const busy = toast(R("wappenRunning"), 600000);
+  try {
+    const doc = new DOMParser().parseFromString(await f.text(), "image/svg+xml");
+    if (doc.querySelector("parsererror") || doc.documentElement.localName !== "svg") throw new Error("SVG");
+    const found = new Map();
+    for (const g of doc.documentElement.getElementsByTagNameNS(SVGNS, "g")) {
+      if (g.getAttribute("class") !== "land" && g.getAttributeNS(INKNS, "groupmode") !== "layer") continue;
+      const code = mrzCode(g.getAttribute("id")) || mrzCode((g.getAttributeNS(INKNS, "label") || "").trim());
+      if (!code) continue;
+      // Eine fehlerhafte Ebene hält die übrigen nicht auf
+      try { const uri = await coatImage(doc, g); if (uri) found.set(code, uri); } catch {}
+    }
+    if (!found.size) { toast(R("wappenErrNoLayers"), 8000); return; }
+    W.clear_coats();
+    coatCount = [...found].filter(([code, uri]) => W.set_coat(code, uri)).length;
+    thumbs.clear();
+    toast(RF("wappenCount", { count: String(coatCount) }));
+    // Nur die Zeile ändern: neu zeichnen würde das eingetippte Passwort verwerfen
+    const n = $("#wcount"); if (n) n.textContent = RF("wappenCount", { count: String(coatCount) });
+  } catch (e) { toast(RF("wappenErrRead", { detail: String(e.message || e) }), 8000); }
+  finally { coatBusy = false; busy.remove(); }
+}
+
+function coatBox() {
+  const inp = el("input", { type: "file", id: "coats", hidden: true, accept: IOS ? false : ".svg,image/svg+xml", onchange: e => { const f = e.target.files[0]; e.target.value = ""; coatFile(f); } });
+  return el("details", { class: "verify langbox", open: coatBoxOpen, ontoggle: e => { coatBoxOpen = e.target.open; } },
+    el("summary", {}, R("wappenTitle")),
+    el("p", { class: "note" }, R("wappenHint"), " ", R("readerWappenNote")),
+    el("div", { class: "row wrap" },
+      el("button", { type: "button", class: "btn tonal", onclick: () => inp.click() }, glyph(G("upload_file")), " ", R("wappenImport")),
+      ext(WERKSTATT, R("wappenWeb")), inp),
+    el("span", { class: "note", id: "wcount" }, coatCount ? RF("wappenCount", { count: String(coatCount) }) : ""));
+}
+
 function render() {
   document.documentElement.lang = langCode();
   document.title = R("readerTitle");
@@ -207,7 +293,7 @@ function startView() {
     el("label", { for: "pw" }, R("masterPassword")), el("input", { id: "pw", type: "password", autocomplete: "off", spellcheck: "false" }),
     el("label", {}, R("readerKeyfile")), el("div", { class: "row" }, el("button", { type: "button", class: "btn text", title: R("keyfileChoose"), "aria-label": R("keyfileChoose"), onclick: () => kin.click() }, glyph(G("vpn_key_outlined")), " …"), el("span", { id: "kname", class: "fname" }), kin),
     msg, el("div", { class: "row end" }, el("button", { class: "btn", id: "go", type: "submit" }, glyph(G("lock_open_outlined")), " ", R("readerOpen"))));
-  return el("div", { class: "center" }, el("div", { class: "panel" }, brand(), el("p", { class: "note" }, glyph(G("info_outline")), " ", R("readerReadonly")), iosHint(), form, verifyBox(), langBox(), PWA ? el("div", { class: "row end" }, installButton()) : null));
+  return el("div", { class: "center" }, el("div", { class: "panel" }, brand(), el("p", { class: "note" }, glyph(G("info_outline")), " ", R("readerReadonly")), iosHint(), form, coatBox(), verifyBox(), langBox(), PWA ? el("div", { class: "row end" }, installButton()) : null));
 }
 
 // Anleitung zur Echtheitsprüfung: je Sprache fest von bauen.py eingebaut (mit Dateiname, Fassung, Fingerabdruck), damit
@@ -592,6 +678,7 @@ async function copy(v, label) {
 function toast(t, ms = 3500) {
   const d = el("div", { class: "toast", role: "status" }, t); document.body.append(d);
   setTimeout(() => d.remove(), ms);
+  return d;
 }
 
 // Eingebettet in fremde Seiten: Abbruch vor dem Laden des wasm-Moduls, daher fester englischer Text (Ausnahme)

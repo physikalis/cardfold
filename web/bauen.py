@@ -149,15 +149,15 @@ lizenz = ["Cardfold Reader – Lizenzen", "=========================", "",
           "  DejaVu Sans Mono – Bitstream Vera Fonts License, DejaVu-Änderungen gemeinfrei",
           "  Material Icons (Auszug) – Google, Apache License 2.0", "",
           "Rust-Bibliotheken (Name Version – Lizenz):"] + ["  " + z.replace("\t", " – ") for z in zeilen]
-# Logos und Wappen: Nachweis aller eingebetteten freien Dateien (dieselbe Auswahl wie in build.rs)
-freie = sorted(n for n, e in LOGO_LIZENZEN.items() if e.get("frei") and (LOGO_ORDNER / n).is_file())
-lizenz += ["", "Logos und Wappen", "----------------",
-           "In dieser Datei sind nur Logos und Wappen mit freiem Urheberrecht eingebettet (gemeinfrei, CC0, CC BY oder",
+# Logos: Nachweis aller eingebetteten freien Dateien (dieselbe Auswahl wie in build.rs)
+freie = sorted(n for n, e in LOGO_LIZENZEN.items() if e.get("frei") and not n.startswith("wappen ") and (LOGO_ORDNER / n).is_file())
+lizenz += ["", "Logos", "-----",
+           "In dieser Datei sind nur Logos mit freiem Urheberrecht eingebettet (gemeinfrei, CC0, CC BY oder",
            "CC BY-SA), jeweils aus Wikimedia Commons. Bearbeitete Fassungen (umgefärbt, zugeschnitten, als Prägung",
            "umgezeichnet) stehen unter derselben Lizenz wie die Vorlage.",
            "Die Logos sind Marken der jeweiligen Inhaber. Sie dienen nur dazu, die eigene Karte des Nutzers zu",
-           "kennzeichnen; eine Verbindung zu den Inhabern oder deren Zustimmung besteht nicht. Staatswappen sind",
-           "Hoheitszeichen; sie zeigen nur, zu welchem Staat ein eigenes Dokument gehört, und sind kein amtliches Zeichen.",
+           "kennzeichnen; eine Verbindung zu den Inhabern oder deren Zustimmung besteht nicht. Staatswappen sind nicht",
+           "enthalten; wer sie sehen will, lädt seine eigene Datei aus der Wappen-Werkstatt.",
            ""]
 for n in freie:
     e = LOGO_LIZENZEN[n]

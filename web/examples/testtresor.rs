@@ -8,6 +8,7 @@
 #[path = "../../src/design.rs"] #[allow(dead_code)] mod design;
 #[path = "../../src/templates.rs"] #[allow(dead_code)] mod templates;
 #[path = "../../src/types.rs"] #[allow(dead_code)] mod types;
+#[path = "../../src/i18n.rs"] #[allow(dead_code)] mod i18n;
 #[path = "../../src/vault.rs"] #[allow(dead_code)] mod vault;
 #[path = "../src/sync_stub.rs"] #[allow(dead_code)] mod sync;
 
