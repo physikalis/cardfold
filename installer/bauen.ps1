@@ -15,6 +15,22 @@ $ErrorActionPreference = 'Stop'
 $wurzel = Split-Path $PSScriptRoot
 if ($Version -and $OhneBau) { throw '-Version braucht einen neuen Bau, also ohne -OhneBau.' }
 
+# Das Setup trägt die Versionsnummer der App im Namen. Sie kommt aus Cargo.toml; Android und iOS führen eigene
+# Angaben. Bleibt der PC dahinter zurück, hieße das Setup nach einer alten Fassung: dann gar nicht erst bauen.
+$pcVersion = if ($Version) { $Version }
+    elseif ($OhneBau) { (Get-Item "$wurzel\target\release\cardfold-rs.exe").VersionInfo.ProductVersion }
+    else { [regex]::Match([IO.File]::ReadAllText("$wurzel\Cargo.toml"), '(?m)^version = "([^"]*)"').Groups[1].Value }
+foreach ($q in @(
+        @('android\app\build.gradle.kts', 'versionName\s*=\s*"(\d+\.\d+\.\d+)'),
+        @('ios\project.yml', 'MARKETING_VERSION:\s*"?(\d+\.\d+\.\d+)'))) {
+    $datei = Join-Path $wurzel $q[0]
+    if (-not (Test-Path $datei)) { continue }
+    $app = [regex]::Match([IO.File]::ReadAllText($datei), $q[1]).Groups[1].Value
+    if ($app -and [version]$app -gt [version]$pcVersion) {
+        throw "Die App ist laut $($q[0]) bei $app, dieses Setup bekäme $pcVersion. Bitte mit -Version $app bauen."
+    }
+}
+
 # Vor dem langen Bau suchen, damit ein fehlendes Inno Setup sofort auffällt.
 $iscc = @($env:ISCC
     (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source
