@@ -44,6 +44,7 @@ mod autofill;
 mod einlesen;
 mod chip_handy;
 mod codezeigen;
+mod widget;
 mod gauth;
 // Konto-Karte mit GiroCode, Visa-Tabelle, Foto der Datenseite, Feldnummern (auch vom Leser eingebunden)
 mod gemeinsam;
@@ -1030,7 +1031,7 @@ fn opened(r: Result<vault::Vault, vault::VaultError>, pw: String, unlock_ms: u12
     let (lw, lh) = (((if large { 54.0 } else { 40.0 }) * scale).round() as u32, ((if large { 32.0 } else { 24.0 }) * scale).round() as u32);
     let ipx = (28.0 * scale).round() as u32;
     let mut jobs: Vec<Job> = vec![];
-    let (generation, due) = with_st(|s| {
+    let (generation, due, widgets) = with_st(|s| {
         s.rows.clear();
         let logo_dir = s.data_dir.join("logos");
         let ts = s.cfg.text_style;
@@ -1080,13 +1081,15 @@ fn opened(r: Result<vault::Vault, vault::VaultError>, pw: String, unlock_ms: u12
         }
         let types = |id: &str| typ(&v, id);
         let due = ablauf::faellig_json(&s.cfg, &live, &types, &archive);
+        let widgets = widget::abgleich(&s.data_dir, &v.path.to_string_lossy(), &live, &types);
         s.vault = Some(v);
         s.password = pw;
         let q = s.query.clone();
         s.apply_filter(&q);
-        (s.generation, due)
+        (s.generation, due, widgets)
     }).unwrap_or_default();
     write_due(&due);
+    if widgets { call_void("refreshWidgets"); }
     let list_ms = t0.elapsed().as_millis();
     refresh_vaults(&w);
     w.set_vault_name(ss(with_st(|s| s.vault.as_ref().map(|v| v.name())).flatten().unwrap_or_default()));
@@ -2159,6 +2162,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     });
     edit::connect(w);
     codezeigen::connect(w);
+    widget::connect(w);
     gauth::connect(w);
     with_st(|s| { s.show_cfg(); s.cfg.apply_lock(); });
     w.set_bio_available(call_bool("bioAvailable"));

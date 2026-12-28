@@ -99,6 +99,45 @@ fn eintrag(v: &mut vault::Vault, typ: &str, titel: &str, ordner: &str, werte: &[
     e.uuid
 }
 
+/// Widget: folgt Änderungen der Karte, verliert sein Bild nach dem Löschen und bleibt beim Öffnen eines anderen Tresors unberührt.
+fn widget_abgleich(daten: &std::path::Path, u: &HashMap<&str, String>) {
+    let (live, tresor) = st(|s| { let v = s.vault.as_mut().unwrap(); (v.entries().0, v.path.to_string_lossy().to_string()) });
+    let typen = |id: &str| st(|s| crate::typ(s.vault.as_ref().unwrap(), id));
+    let finde = |k: &str| live.iter().find(|e| e.uuid == u[k]).unwrap().clone();
+    let gleich = |l: &[crate::vault::Entry], t: &str| crate::widget::abgleich(daten, t, l, &typen);
+    for k in ["wlan", "kunde", "mitglied"] {
+        let e = finde(k);
+        let token = crate::widget::vorbereiten(daten, &tresor, &e, &typen(&e.type_id)).expect(k);
+        let (png, json) = (daten.join(format!("widget/{token}.png")), daten.join(format!("widget/{token}.json")));
+        let bild = std::fs::read(&png).unwrap();
+        // Der Code im Bild ist lesbar und enthält den richtigen Inhalt
+        let c = crate::code_lesen::lesen_bild(&bild).unwrap().unwrap_or_else(|| panic!("{k}: Code nicht lesbar"));
+        let gelesen = format!("{c:?}");
+        assert!(gelesen.contains(match k { "wlan" => "Musternetz-5G", "kunde" => "2401778831052", _ => "TSV*M-2026-0471" }), "{k}: {gelesen}");
+        let text = std::fs::read_to_string(&json).unwrap();
+        assert!(!text.contains("Test-Kennwort"), "Kennwort im Klartext in der Beschreibung");
+        assert!(gleich(&live, &tresor));
+        assert_eq!(std::fs::read(&png).unwrap(), bild, "{k}: ohne Änderung neu gezeichnet");
+        // Anderer Tresor offen: nichts anfassen
+        gleich(&[], "anderer.kdbx");
+        assert!(png.exists(), "{k}: anderer Tresor hat das Bild gelöscht");
+        // Geändert
+        let mut neu = e.clone();
+        neu.title = "Neuer Name".into();
+        match k { "wlan" => neu.values.insert("Password".into(), "anders 456".into()), "kunde" => neu.values.insert("Barcode Value".into(), "4006381333931".into()), _ => neu.values.insert("Barcode Value".into(), "NEU".into()) };
+        gleich(&[neu], &tresor);
+        assert_ne!(std::fs::read(&png).unwrap(), bild, "{k}: Änderung nicht übernommen");
+        assert!(std::fs::read_to_string(&json).unwrap().contains("Neuer Name"));
+        // Gelöscht, dann wiederhergestellt
+        gleich(&[], &tresor);
+        assert!(!png.exists(), "{k}: Bild nach dem Löschen noch da");
+        gleich(&live, &tresor);
+        assert_eq!(std::fs::read(&png).unwrap(), bild, "{k}: nach dem Wiederherstellen kein Bild");
+        crate::widget::verwerfen(daten, &token);
+    }
+    assert!(!gleich(&live, &tresor), "Widget-Ordner nicht leer");
+}
+
 /// Tresor mit Musterdaten: Bankkarten, Ausweise, WLAN, Bezahldienst, Kundenkarte, Zugang.
 fn musterdaten(pfad: &Path) -> HashMap<&'static str, String> {
     let mut v = vault::Vault::create(pfad, PW, "Probe").unwrap();
@@ -383,7 +422,15 @@ fn oberflaeche_handy() {
     w.invoke_qr_show();
     assert!(w.get_qr_open());
     b.bild("14_wlan_qr");
+    // Als Widget: Rückfrage mit Hinweis auf das WLAN-Passwort; ohne Android bleibt nach dem Bestätigen kein Bild liegen
+    w.invoke_widget_add();
+    assert!(w.get_confirm_open(), "Widget ohne Rückfrage");
+    assert!(w.get_confirm_text().contains(&tr("widgetAskWifi")), "kein Hinweis auf das WLAN-Passwort");
+    b.bild("14b_widget_rueckfrage");
+    w.invoke_confirm_result(true);
+    assert_eq!(std::fs::read_dir(daten.join("widget")).unwrap().count(), 0, "Bild ohne Widget");
     w.invoke_qr_close();
+    widget_abgleich(&daten, &u);
 
     open_uuid(&u["yape"]);
     assert!(w.get_d_has_app(), "Yape ohne „App öffnen“");

@@ -107,7 +107,7 @@ pub struct Ed {
     pub(crate) totp_row: bool,
 }
 
-pub enum ConfirmAct { Discard, DeleteForever(String), EmptyTrash, Dissolve(String), Autofill }
+pub enum ConfirmAct { Discard, DeleteForever(String), EmptyTrash, Dissolve(String), Autofill, Widget }
 
 pub enum PickTarget { EdBank, EdValue(String, bool), Provider, FolderBank, Move(String) }
 
@@ -159,7 +159,7 @@ fn detail_uuid() -> Option<String> { with_st(|s| s.detail.as_ref().map(|d| d.uui
 
 // ---- Rückfragen und Auswahllisten ---------------------------------------------------------------
 
-fn ask(title: String, text: String, label: String, danger: bool, act: ConfirmAct) {
+pub(crate) fn ask(title: String, text: String, label: String, danger: bool, act: ConfirmAct) {
     with_st(|s| {
         let w = s.w();
         w.set_confirm_title(ss(title));
@@ -182,6 +182,7 @@ pub fn confirm_result(ok: bool) {
     match act {
         ConfirmAct::Discard => close_editor(),
         ConfirmAct::Autofill => call_void("openAutofillSettings"),
+        ConfirmAct::Widget => crate::widget::anlegen(),
         ConfirmAct::DeleteForever(uuid) => {
             let r = with_st(|s| s.vault.as_mut().map(|v| v.delete_permanently(&uuid))).flatten().unwrap_or(Ok(()));
             after_change(r, None);

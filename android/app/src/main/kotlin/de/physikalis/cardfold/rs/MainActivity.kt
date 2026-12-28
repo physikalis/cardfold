@@ -396,6 +396,12 @@ class MainActivity : NativeActivity() {
         window.attributes = lp
     }
 
+    /** Vorbereitetes Bild als Widget anlegen lassen (siehe widget.rs und CodeWidget.kt). */
+    fun pinWidget(token: String): Boolean = CodeWidget.anlegen(applicationContext, token)
+
+    /** Widgets nach einer Änderung im Tresor neu zeichnen. */
+    fun refreshWidgets() = CodeWidget.alle(applicationContext)
+
     /** Land des Geräts (für die Reihenfolge der Bankliste). */
     fun country(): String = resources.configuration.locales[0].country ?: ""
 

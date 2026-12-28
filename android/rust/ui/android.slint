@@ -374,6 +374,9 @@ export component AppWindow inherits Window {
     in property <image> qr-img;
     in property <string> qr-title;
     callback qr-show();
+    // Code als Widget auf den Startbildschirm (nur Android)
+    in property <bool> widget-da;
+    callback widget-add();
     callback qr-close();
     // Code abspielen (Kunden- und Mitgliedskarten): Code maximal groß auf weißem Grund, Helligkeit auf Maximum
     in property <bool> d-code;
@@ -1815,6 +1818,9 @@ export component AppWindow inherits Window {
                 Image { source: root.qr-img; width: min(root.width, root.height) * 0.86; height: self.width; image-fit: contain; image-rendering: pixelated; }
             }
             Text { text: L.t("andQrHint"); color: #555f5f; font-size: 13px; horizontal-alignment: center; wrap: word-wrap; }
+            if root.widget-da: HorizontalLayout { alignment: center;
+                Btn { text: L.t("widgetAdd"); kind: "text"; clicked => { root.widget-add(); } }
+            }
         }
     }
 
@@ -1839,6 +1845,9 @@ export component AppWindow inherits Window {
             if root.code-number != "": Text { text: root.code-number; color: #2f3a44; font-size: 22px; letter-spacing: 2px; horizontal-alignment: center; wrap: word-wrap; }
             Text { text: L.t("codePlayHint"); color: #5f6b76; font-size: 14px; horizontal-alignment: center; wrap: word-wrap; }
             Text { text: L.t("codeCloseTap"); color: #8a949c; font-size: 12px; horizontal-alignment: center; }
+            if root.widget-da: HorizontalLayout { alignment: center;
+                Btn { text: L.t("widgetAdd"); kind: "text"; clicked => { root.widget-add(); } }
+            }
         }
     }
 

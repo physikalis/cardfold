@@ -2,4 +2,5 @@
 <resources>
     <!-- Name unter dem Symbol; in der App selbst kommt er aus den Sprachdateien (appTitle). -->
     <string name="app_name">Cardfold</string>
+    <string name="widget_name">QR code</string>
 </resources>
