@@ -1,21 +1,22 @@
-# Online-Fassung veröffentlichen: GitHub Pages mit zwei Wächtern
+# Online-Fassung veröffentlichen: zwei gleiche Kopien mit zwei Wächtern
 
-Stand 13.12.2026 · **online** unter <https://physikalis.github.io/cardfold-reader/> · netcup-Wächter eingerichtet
+Stand 28.12.2026 · **online** unter <https://physikalis.github.io/cardfold-reader/> und <https://cardfold.physikalis.de/> ·
+beide Wächter eingerichtet
 
 Repository `physikalis/cardfold-reader` (öffentlich), lokale Kopie im Ordner `cardfold-reader` neben diesem Repository.
 
 Eine eigene Download-Datei gibt es seit dem 14.12.2026 nicht mehr. Wer prüfen will, lädt `index.html` mit Liste und
-Signatur aus dem Repository. physikalis.de zeigt noch die alte Download-Seite; der Ersatz liegt in
-„Entwurf physikalis.de Seite.html“ und ist **nicht veröffentlicht**.
+Signatur aus dem Repository. Erklärung, Startknopf und Prüfcode stehen auf <https://physikalis.de/werkzeuge/cardfold-leser/>.
 
 ## Was wo läuft
 
 | Wo | Was | Wann |
 |---|---|---|
 | GitHub Pages | die App (`dist/github/`) | immer |
-| GitHub, Zeitplan „Waechter“ | Online-Dateien gegen die signierte Liste prüfen | täglich |
+| netcup, `cardfold.physikalis.de` | dieselbe App, Datei für Datei gleich | immer |
+| GitHub, Zeitplan „Waechter“ | beide Kopien gegen die signierte Liste prüfen, dazu den Prüfcode auf der Seite von physikalis.de | täglich |
 | GitHub, Zeitplan „Wach halten“ | Lebenszeichen-Commit, beide Zeitpläne wieder einschalten | 1. und 15. |
-| netcup, geplante Aufgabe | Online-Dateien gegen die eigenen Prüfsummen prüfen, GitHub-Wächter beobachten | täglich |
+| netcup, geplante Aufgabe | beide Kopien gegen die eigenen Prüfsummen prüfen, GitHub-Wächter beobachten | täglich |
 
 Der Laptop wird nur beim Veröffentlichen gebraucht. Auf netcup liegt **kein** GitHub-Zugangsschlüssel: Ein
 gehacktes WordPress im selben Paket könnte ihn sonst lesen.
@@ -43,8 +44,21 @@ Den **Inhalt** von `dist/github/` (auch `.github`, `.nojekyll`, `.gitattributes`
 Vorher dort `git pull` (wegen der Lebenszeichen-Commits), dann committen und hochladen. Die neue Seite ist nach
 etwa zehn Minuten überall sichtbar.
 
-Danach `dist/netcup/waechter.php` neu zu netcup hochladen (Plesk, *Dateien > waechter*, vorhandene Datei ersetzen).
-Bis dahin meldet netcup zu Recht eine Abweichung.
+**Reihenfolge: erst GitHub, dann physikalis.de.** Bis beide gleich sind, lässt sich der Reader nicht neu installieren, und
+installierte behalten ihre Fassung. Danach bei netcup (Plesk, Dateimanager) möglichst gleich nacheinander:
+
+1. Zweite Kopie packen, `cardfold.physikalis.de.zip` nach `/cardfold.physikalis.de/httpdocs` hochladen, dort mit „Vorhandene
+   Dateien ersetzen“ entpacken und die ZIP-Datei löschen:
+
+   ```powershell
+   python kopie\packen.py dist\github
+   ```
+2. `fassung.json` unter dem Namen `fassung.daten` nach `/httpdocs/cardfold/` (nur für installierte Leser 0.2.0 vom 28.12.2026
+   mit dem Prüfcode 🐱 📱 🚧 🦆 🍊 🍦, die dort vergleichen).
+3. `pruefcode.json` in den Ordner der WordPress-Seite, siehe unten.
+4. `dist/netcup/waechter.php` nach `/waechter`. Bis dahin meldet netcup zu Recht eine Abweichung.
+
+Zum Schluss beide Wächter einmal von Hand starten.
 
 ## Emoji-Prüfcode
 
@@ -56,22 +70,23 @@ PBKDF2-HMAC-SHA-256 mit 1 000 000 Runden → die ersten sechs Byte wählen je ei
 Alle drei Dateien stehen in der signierten Liste. Die Wächter vergleichen nur, sie schreiben nie neue Sollwerte.
 Nach jeder neuen Fassung `pruefcode.json` auf physikalis.de ersetzen, bei netcup in
 `httpdocs/physikalis/wp-content/plugins/physikalis-werkzeuge/werkzeuge/cardfold-leser/` und in derselben Quelle unter
-`Physikalis-Web/Code`. Die Seite <https://physikalis.de/werkzeuge/cardfold-leser/> zeigt ihn an (de, en, es). Der Reader
-selbst liegt nur auf GitHub, auf physikalis.de gibt es seit 28.12.2026 keine zweite Kopie.
+`Physikalis-Web/Code`. Die Seite <https://physikalis.de/werkzeuge/cardfold-leser/> zeigt ihn an (de, en, es). Der
+GitHub-Wächter vergleicht sie mit der signierten Fassung.
 
-## Vergleich vor dem Update
+## Vergleich vor Installation und Aktualisierung
 
-`bauen.py` schreibt `fassung.json`: Stand (Bauzeit), Kennung und SHA-256 je Datei. Dieselbe Datei muss unverändert unter
-<https://physikalis.de/cardfold/fassung.json> liegen, mit `Access-Control-Allow-Origin: *` und ohne Weiterleitung.
-**Reihenfolge: erst GitHub, dann physikalis.de.** Solange physikalis.de nicht nachgezogen hat, behalten alle installierten
-Leser die alte Fassung. Der GitHub-Wächter meldet das nach zwei Tagen, verschiedene Prüfsummen beim selben Stand sofort.
+`bauen.py` schreibt `fassung.json`: Stand (Bauzeit), Kennung und SHA-256 je Datei. Jede Kopie holt vor der Installation und
+vor jeder Aktualisierung `fassung.json`, `sw.js` und alle Dateien der anderen Kopie und rechnet alles nach (Ablauf und Grenzen
+am Anfang von `www/sw.js`). Nur bei völliger Gleichheit wird die Fassung übernommen, und erst dann bekommt die Seite ihr
+Manifest, ohne das kein Browser „Als App installieren“ anbietet. Das iPhone erlaubt „Zum Home-Bildschirm“ immer; die so
+gestartete App prüft selbst und öffnet ohne bestandene Prüfung keinen Tresor.
 
-Auf netcup liegt sie als `httpdocs/cardfold/fassung.daten`: Den Inhalt von `fassung.json` unter diesem Namen hochladen und
-die alte ersetzen. Die `.htaccess` daneben liefert sie unter `/cardfold/fassung.json` aus. nginx gibt echte `.json`-Dateien
-selbst aus, ohne den nötigen Header, deshalb dort nie eine `fassung.json` ablegen. Seit 28.12.2026 eingerichtet.
+Dafür müssen beide Kopien `Access-Control-Allow-Origin: *` senden. GitHub Pages tut das von sich aus. Bei netcup liefert nginx
+bekannte Endungen direkt aus, ohne diese Kopfzeile; deshalb liegen die Dateien als `dateien/<Name>.daten` und kommen über
+`kopie/.htaccess` unter ihrem richtigen Namen. Neben der `.htaccess` nie zusätzlich eine echte `index.html` usw. ablegen.
 
-Alte und neue `sw.js` vergleichen beide (Ablauf und Grenzen stehen am Anfang von `www/sw.js`). Wer das GitHub-Konto
-beherrscht, liefert eine `sw.js` ohne Vergleich aus; dagegen hilft das nicht. Auch die erste Installation prüft nichts.
+Grenze: Wer den Server beherrscht, von dem installiert wird, kann den Vergleich aus der `sw.js` entfernen. Das bemerken nur
+die Wächter und eine schon installierte Fassung, die vor der Aktualisierung selbst vergleicht.
 
 ## netcup (eingerichtet am 14.12.2026)
 

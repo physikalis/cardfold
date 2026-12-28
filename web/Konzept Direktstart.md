@@ -37,6 +37,8 @@ Die Browser-Funktion, die das Problem lösen soll (WAICT), gibt es Mitte 2026 nu
 Liegt der Leser unter `physikalis.de/…`, teilt er sich den „Ursprung“ mit WordPress. Jedes Skript dort (Plugin,
 Theme, eingeschleuster Code) kann den Offline-Speicher der App überschreiben, auch dauerhaft über eine spätere
 Bereinigung des Servers hinaus, und ein Fenster mit dem Leser auslesen.
+(Seit 28.12.2026 umgesetzt: zweite Kopie unter <https://cardfold.physikalis.de/>, Einrichtung in `kopie/.htaccess`.)
+
 Eine Online-Fassung gehört deshalb auf eine **eigene Subdomain** (z. B. `cardfold.physikalis.de`) mit
 ausschließlich diesen Dateien.
 

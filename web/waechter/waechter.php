@@ -9,33 +9,41 @@
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 $SUMMEN = /*SUMMEN*/[];
+$ORTE = /*ORTE*/[];   // beide Kopien des Readers
 
 if ($argc < 4) { fwrite(STDERR, "Aufruf: php waechter.php <Adresse> <besitzer/name> <Mail> [test]\n"); exit(2); }
-$basis = rtrim($argv[1], '/') . '/';
+$orte = array_values(array_unique(array_merge([rtrim($argv[1], '/') . '/'], $ORTE)));
+$basis = implode(' und ', $orte);
 $repo = $argv[2];
 $mail = $argv[3];
 $test = ($argv[4] ?? '') === 'test';
 
 function lade(string $url): ?string {
     $kontext = stream_context_create(['http' => ['timeout' => 60, 'header' => "User-Agent: cardfold-waechter\r\nCache-Control: no-cache\r\n"]]);
-    $inhalt = @file_get_contents($url, false, $kontext);
-    return $inhalt === false ? null : $inhalt;
+    foreach ([30, 60, 0] as $pause) {   // ein kurzer Aussetzer ist kein Alarm
+        $inhalt = @file_get_contents($url, false, $kontext);
+        if ($inhalt !== false) { return $inhalt; }
+        sleep($pause);
+    }
+    return null;
 }
 
 $fehler = [];
 
-// 1. Online-Dateien gegen die hier gespeicherten Prüfsummen (nicht gegen das, was GitHub behauptet)
-foreach ($SUMMEN as $name => $summe) {
-    $pfade = [rawurlencode($name)];
-    if ($name === 'index.html') { $pfade[] = ''; }
-    foreach ($pfade as $pfad) {
-        $inhalt = lade($basis . $pfad);
-        $was = $pfad === '' ? "$name (Startadresse)" : $name;
-        if ($inhalt === null) { $fehler[] = "$was: nicht abrufbar."; }
-        elseif (hash('sha256', $inhalt) !== $summe) { $fehler[] = "$was: Inhalt weicht ab."; }
+// 1. Beide Kopien gegen die hier gespeicherten Prüfsummen (nicht gegen das, was GitHub behauptet)
+foreach ($orte as $ort) {
+    foreach ($SUMMEN as $name => $summe) {
+        $pfade = [rawurlencode($name)];
+        if ($name === 'index.html') { $pfade[] = ''; }
+        foreach ($pfade as $pfad) {
+            $inhalt = lade($ort . $pfad);
+            $was = $ort . $name . ($pfad === '' ? ' (Startadresse)' : '');
+            if ($inhalt === null) { $fehler[] = "$was: nicht abrufbar."; }
+            elseif (hash('sha256', $inhalt) !== $summe) { $fehler[] = "$was: Inhalt weicht ab."; }
+        }
     }
 }
-if (!$SUMMEN) { $fehler[] = 'Keine Prüfsummen eingetragen (bitte die Datei aus dist/netcup/ verwenden).'; }
+if (!$SUMMEN || count($orte) < 2) { $fehler[] = 'Keine Prüfsummen eingetragen (bitte die Datei aus dist/netcup/ verwenden).'; }
 
 // 2. Läuft der Wächter auf GitHub noch? Öffentliche Schnittstelle, ohne Anmeldung.
 $api = "https://api.github.com/repos/$repo/actions/workflows";
@@ -65,7 +73,7 @@ if ($fehler) {
           . "\n\nNach einer neuen Fassung: waechter.php neu hochladen. Sonst die Seite abschalten (GitHub > Settings > Pages) und prüfen.\n";
 } elseif ($test || date('j') === '1') {
     $betreff = 'Cardfold-Wächter läuft';
-    $text = "Alles in Ordnung bei $basis (" . count($SUMMEN) . " Dateien). Diese Nachricht kommt am Monatsersten;\nbleibt sie aus, läuft die netcup-Aufgabe nicht mehr.\n";
+    $text = "Alles in Ordnung bei $basis (je " . count($SUMMEN) . " Dateien). Diese Nachricht kommt am Monatsersten;\nbleibt sie aus, läuft die netcup-Aufgabe nicht mehr.\n";
 }
 if ($betreff !== null) {
     $kopf = "Content-Type: text/plain; charset=utf-8\r\n";

@@ -16,7 +16,8 @@ HIER = Path(__file__).resolve().parent
 WURZEL = HIER.parent
 MIT_LOGOS = "--mit-logos" in sys.argv
 DIST = HIER / ("dist-privat" if MIT_LOGOS else "dist")
-ZWEITE = "https://physikalis.de/cardfold/fassung.json"   # Prüfsummen für den Vergleich beim Update, siehe www/sw.js
+# Zwei gleiche Kopien; jede vergleicht sich vor Installation und Aktualisierung mit der anderen, siehe www/sw.js
+ORTE = ["https://physikalis.github.io/cardfold-reader/", "https://cardfold.physikalis.de/"]
 STAND = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 FINGERPRINT = "3A88 7E05 9FE0 9E32 06DB  1B23 E02A 8900 8AA8 2FD2"
 NAME = "Cardfold Reader.html" if MIT_LOGOS else "index.html"   # worauf sich „Echtheit prüfen“ bezieht
@@ -105,7 +106,7 @@ def csp(server):
 SYMBOLE = ["Cardfold Symbol 192.png", "Cardfold Symbol 512.png", "Cardfold Symbol maskierbar 512.png", "Cardfold Symbol Apple 180.png"]
 url = lambda n: urllib.parse.quote(n)
 kopf_app = f"""
-<link rel="manifest" href="manifest.webmanifest">
+<link id="manifest" rel="x-manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="{url(SYMBOLE[0])}">
 <link rel="apple-touch-icon" href="{url(SYMBOLE[3])}">
 <meta name="theme-color" content="#f4fbfa" media="(prefers-color-scheme: light)">
@@ -213,7 +214,7 @@ if not MIT_LOGOS:
     sri = [[url(n), "sha256-" + base64.b64encode(hashlib.sha256((seiten / n).read_bytes()).digest()).decode()] for n in inhalt]
     sw = (HIER / "www" / "sw.js").read_text(encoding="utf-8")
     kennung = hashlib.sha256(json.dumps(sri).encode()).hexdigest()[:16]
-    for marke, wert in (("__VERSION__", kennung), ("__STAND__", STAND), ("__ZWEITE__", ZWEITE), ("__DATEIEN__", json.dumps(sri))):
+    for marke, wert in (("__VERSION__", kennung), ("__STAND__", STAND), ("__ORTE__", json.dumps(ORTE)), ("__DATEIEN__", json.dumps(sri))):
         assert sw.count(marke) == 1, marke
         sw = sw.replace(marke, wert)
     schreibe(seiten / "sw.js", sw)
@@ -234,7 +235,7 @@ if not MIT_LOGOS:
     schreibe(seiten / "pruefcode.json", json.dumps(soll, ensure_ascii=False, indent=1) + "\n")
     summen = {n: hashlib.sha256((seiten / n).read_bytes()).hexdigest()
               for n in [*inhalt, "sw.js", "LIZENZEN.txt", "pruefen.html", "pruefcode.js", "pruefcode.json"]}
-    # Dieselbe Datei liegt auf GitHub und auf physikalis.de; die Leser vergleichen beide vor einem Update
+    # Beide Kopien enthalten dieselbe Datei; die Leser vergleichen sie vor Installation und Aktualisierung
     schreibe(seiten / "fassung.json", json.dumps({"stand": STAND, "version": version, "kennung": kennung, "dateien": summen}, ensure_ascii=False, indent=1) + "\n")
     summen["fassung.json"] = hashlib.sha256((seiten / "fassung.json").read_bytes()).hexdigest()
     schreibe(seiten / "SHA256SUMS.txt", "".join(f"{h}  {n}\n" for n, h in summen.items()))
@@ -252,7 +253,7 @@ if not MIT_LOGOS:
     feld = "[" + "".join(f"\n    '{n}' => '{h}'," for n, h in summen.items()) + "\n]"
     php = text("waechter.php")
     assert "/*SUMMEN*/[]" in php
-    schreibe(DIST / "netcup" / "waechter.php", php.replace("/*SUMMEN*/[]", feld))
+    schreibe(DIST / "netcup" / "waechter.php", php.replace("/*SUMMEN*/[]", feld).replace("/*ORTE*/[]", "['" + "', '".join(ORTE) + "']"))
 
     ziel = seiten / "index.html"
 

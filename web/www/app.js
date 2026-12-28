@@ -8,7 +8,8 @@
 // Ausnahme: Texte, die gebraucht werden, wenn das wasm-Modul nicht geladen ist (Startfehler unten, Aktualisierung einer
 // Fassung, die nicht startet) – dann nur Englisch. NOTFALL muss mit app_en.arb übereinstimmen (Test in web/src/lib.rs).
 const NOTFALL = {"readerUpdate": "The server offers a new version.", "readerUpdateNow": "Reload",
-  "readerUpdateMismatch": "Warning: GitHub and physikalis.de list different checksums for the same new version. It was not installed, you are still using the previous one."};
+  "readerUpdateMismatch": "Warning: the copies of the new version on GitHub and physikalis.de do not match. It was not installed, you are still using the previous one.",
+  "readerCheckMismatch": "Warning: the copies on GitHub and physikalis.de differ, or a checksum does not match. Installing and opening are blocked. Do not enter a password here."};
 let lang = 1;          // Sprachindex wie in W.lang_list() (0 de, 1 en, 2 es, danach nachgeladene); gemerkt wird das Kürzel
 const R = k => W ? W.tr(k, lang) : NOTFALL[k] || k;                          // Text
 const RF = (k, args) => W.trf(k, lang, JSON.stringify(args));                // Text mit Platzhaltern {name}
@@ -31,11 +32,12 @@ const glyph = (g, cls = "") => el("span", { class: "ic " + cls, "aria-hidden": "
 
 // ---------------------------------------------------------------- Vollbild und App
 const ONLINE = location.protocol === "http:" || location.protocol === "https:";   // vom Server geladen, nicht von der Festplatte
-const PWA = ONLINE && !!$('link[rel="manifest"]');                                 // nur die Online-Fassung (dist/github) hat ein Manifest
+const MANIFEST = $("#manifest");
+const PWA = ONLINE && !!MANIFEST;                                                  // nur die Online-Fassung (dist/github) hat ein Manifest
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const STANDALONE = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
 // Das iPhone hat keinen Installieren-Knopf, nur den Weg über „Teilen“.
-const iosHint = () => PWA && IOS && !STANDALONE ? el("p", { class: "note ios" }, R("readerIosHint")) : null;
+const iosHint = () => PWA && IOS && !STANDALONE && geprueft === "gleich" ? el("p", { class: "note ios" }, R("readerIosHint")) : null;
 const svgIcon = d => {
   const ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path");
   s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.setAttribute("class", "svgic"); p.setAttribute("d", d); s.append(p); return s;
@@ -49,21 +51,43 @@ function fsButton() {
 }
 addEventListener("fullscreenchange", () => document.querySelectorAll(".fs").forEach(b => { b.title = fsTitle(); b.setAttribute("aria-label", fsTitle()); b.replaceChildren(fsIcon()); }));
 
+// Vergleich beider Kopien (www/sw.js): "laeuft" · "gleich" · "anders" · "warten". Erst bei "gleich" bekommt die Seite ihr
+// Manifest, vorher bietet kein Browser die Installation als App an. Bei "anders" lässt sich auch kein Tresor öffnen, als
+// installierte App (iPhone: „Zum Home-Bildschirm“ geht immer) nur nach bestandener Prüfung.
+let geprueft = PWA ? "laeuft" : "gleich";
+const gesperrt = () => geprueft === "anders" || (PWA && STANDALONE && geprueft !== "gleich");
+function pruefstand(neu) {
+  geprueft = neu;
+  if (neu === "gleich" && PWA) MANIFEST.rel = "manifest";
+  if (!W) { if (neu === "anders") document.body.textContent = R("readerCheckMismatch"); return; }
+  document.querySelectorAll(".pruefung").forEach(b => b.replaceWith(pruefBox()));
+  document.querySelectorAll(".install").forEach(b => b.hidden = !installEvent || neu !== "gleich");
+  const go = $("#go"); if (go) go.disabled = gesperrt();
+}
+function pruefBox() {
+  if (!PWA) return null;
+  const text = geprueft === "laeuft" ? R("readerCheckRunning") : geprueft === "gleich" ? R("readerCheckOk") : geprueft === "anders" ? R("readerCheckMismatch") : R("readerCheckWait");
+  return el("div", { class: "pruefung " + geprueft, role: geprueft === "anders" ? "alert" : "status" }, el("p", {}, text),
+    geprueft === "warten" ? el("button", { type: "button", class: "btn text", onclick: () => startWorker() }, R("readerCheckAgain")) : null, iosHint());
+}
+
 let installEvent = null;
 function installButton() {
-  return el("button", { type: "button", class: "btn text install", hidden: !installEvent, onclick: async () => {
+  return el("button", { type: "button", class: "btn text install", hidden: !installEvent || geprueft !== "gleich", onclick: async () => {
     const ev = installEvent; if (!ev) return;
     installEvent = null; document.querySelectorAll(".install").forEach(b => b.hidden = true);
     await ev.prompt();
   } }, R("readerInstall"));
 }
-addEventListener("beforeinstallprompt", e => { if (!PWA) return; e.preventDefault(); installEvent = e; document.querySelectorAll(".install").forEach(b => b.hidden = false); });
+addEventListener("beforeinstallprompt", e => { if (!PWA) return; e.preventDefault(); installEvent = e; document.querySelectorAll(".install").forEach(b => b.hidden = geprueft !== "gleich"); });
 
 // Offline: Der Service Worker hält die Programmdateien lokal vor. Er ist eine Bequemlichkeit, kein Schutz –
 // der Server kann ihn jederzeit austauschen. Vor dem Angebot „Neu laden“ vergleicht die laufende Fassung die neue mit
 // den Prüfsummen von GitHub und physikalis.de (www/sw.js); die Seite selbst hat keinen Netzzugriff.
 function startWorker() {
-  if (!PWA || !("serviceWorker" in navigator)) return;
+  if (!PWA) return;
+  if (!("serviceWorker" in navigator)) { pruefstand("warten"); return; }   // z. B. privates Fenster in Firefox
+  pruefstand("laeuft");
   let reload = false;
   const offer = w => {
     if ($("#update")) return;
@@ -81,13 +105,23 @@ function startWorker() {
   // Die neue Fassung hat sich beim Installieren selbst abgelehnt und den Merker gesetzt (www/sw.js)
   const abgelehnt = async () => { if (await caches.delete("cardfold-abweichung")) warne(); };
   const folge = w => w.addEventListener("statechange", () => { if (w.state === "installed") pruefe(w); else if (w.state === "redundant") abgelehnt(); });
+  // Erste Installation: Die sw.js wird nur aktiv, wenn beide Kopien gleich sind. Lehnt sie sich ab, sagt der Merker, warum.
+  const erste = w => w.addEventListener("statechange", async () => {
+    if (w.state === "installed" || w.state === "activated") pruefstand("gleich");
+    else if (w.state === "redundant" && geprueft === "laeuft") pruefstand(await caches.delete("cardfold-abweichung") ? "anders" : "warten");
+  });
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (reload) location.reload(); });
   navigator.serviceWorker.register("sw.js").then(reg => {
+    if (!reg.active && !reg.waiting) {
+      if (reg.installing) erste(reg.installing); else pruefstand("warten");
+      return;
+    }
+    pruefstand("gleich");   // die laufende Fassung hat die Prüfung bestanden
     abgelehnt();
     if (reg.waiting) pruefe(reg.waiting);
     if (reg.installing) folge(reg.installing);   // läuft schon, bevor diese Seite so weit war
     reg.addEventListener("updatefound", () => folge(reg.installing));
-  }).catch(e => console.warn("Offline-Speicher nicht verfügbar:", e));
+  }).catch(e => { console.warn("Offline-Speicher nicht verfügbar:", e); if (geprueft === "laeuft") pruefstand("warten"); });
 }
 
 let W = null;          // wasm_bindgen-Exporte
@@ -288,7 +322,7 @@ function brand() {
 function warnView() {
   return el("div", { class: "center" }, el("div", { class: "panel" }, brand(),
     el("div", { class: "warn" }, el("h2", {}, glyph(G("warning_amber_rounded")), " ", R("readerWarnHead")), (ONLINE ? [R("readerWarnOnline1"), R("readerWarnOnline2"), R("readerWarnOnline3"), R("readerWarnOnline4")] : [R("readerWarn1"), R("readerWarn2"), R("readerWarn3"), R("readerWarn4")]).map(t => el("p", {}, t)),
-      ONLINE ? el("p", {}, ext("https://keepassium.com", "KeePassium (iPhone)"), " · ", ext("https://www.keepassdx.com", "KeePassDX (Android)"), " · ", ext("https://keepassxc.org", "KeePassXC (PC)")) : null), iosHint(),
+      ONLINE ? el("p", {}, ext("https://keepassium.com", "KeePassium (iPhone)"), " · ", ext("https://www.keepassdx.com", "KeePassDX (Android)"), " · ", ext("https://keepassxc.org", "KeePassXC (PC)")) : null), pruefBox(),
     el("div", { class: "row end" }, el("button", { class: "btn", onclick: () => { sessionStorage.setItem("cf.warned", "1"); render(); } }, R("readerUnderstood"))), langBox()));
 }
 
@@ -307,8 +341,8 @@ function startView() {
     el("label", {}, R("readerFile")), drop,
     el("label", { for: "pw" }, R("masterPassword")), el("input", { id: "pw", type: "password", autocomplete: "off", spellcheck: "false" }),
     el("label", {}, R("readerKeyfile")), el("div", { class: "row" }, el("button", { type: "button", class: "btn text", title: R("keyfileChoose"), "aria-label": R("keyfileChoose"), onclick: () => kin.click() }, glyph(G("vpn_key_outlined")), " …"), el("span", { id: "kname", class: "fname" }), kin),
-    msg, el("div", { class: "row end" }, el("button", { class: "btn", id: "go", type: "submit" }, glyph(G("lock_open_outlined")), " ", R("readerOpen"))));
-  return el("div", { class: "center" }, el("div", { class: "panel" }, brand(), el("p", { class: "note" }, glyph(G("info_outline")), " ", R("readerReadonly")), iosHint(), form, coatBox(), verifyBox(), langBox(), PWA ? el("div", { class: "row end" }, installButton()) : null));
+    msg, el("div", { class: "row end" }, el("button", { class: "btn", id: "go", type: "submit", disabled: gesperrt() }, glyph(G("lock_open_outlined")), " ", R("readerOpen"))));
+  return el("div", { class: "center" }, el("div", { class: "panel" }, brand(), el("p", { class: "note" }, glyph(G("info_outline")), " ", R("readerReadonly")), pruefBox(), form, coatBox(), verifyBox(), langBox(), PWA ? el("div", { class: "row end" }, installButton()) : null));
 }
 
 // Anleitung zur Echtheitsprüfung: je Sprache fest von bauen.py eingebaut (mit Dateiname, Fassung, Fingerabdruck), damit
@@ -319,6 +353,7 @@ function verifyBox() {
 }
 
 async function doOpen() {
+  if (gesperrt()) return;
   const msg = $("#msg"), go = $("#go"), pw = $("#pw");
   if (!fileBytes) { msg.textContent = R("readerNoFile"); return; }
   go.disabled = true; go.textContent = R("readerOpening"); msg.textContent = "";

@@ -1,0 +1,38 @@
+# Zweite Kopie des Cardfold Readers unter https://cardfold.physikalis.de/
+# nginx liefert bekannte Endungen (.html, .js, .json, .png …) direkt aus, ohne diese Kopfzeilen. Deshalb liegen alle Dateien
+# als dateien/<Name>.daten und werden über Apache unter ihrem richtigen Namen ausgeliefert. Neben dieser Datei nie zusätzlich
+# eine echte index.html, sw.js usw. ablegen, sie hätte Vorrang.
+Options -Indexes
+RewriteEngine On
+RewriteRule ^\.well-known/ - [L]
+RewriteRule ^$ dateien/index.html.daten [END]
+RewriteRule ^dateien/ - [R=404,L]
+RewriteCond %{DOCUMENT_ROOT}/dateien/$1.daten -f
+RewriteRule ^([^/]+)$ dateien/$1.daten [END]
+
+<IfModule mod_headers.c>
+# Die Kopie auf GitHub und die Wächter dürfen die Dateien lesen und vergleichen
+Header set Access-Control-Allow-Origin "*"
+Header set Cache-Control "no-cache"
+Header set X-Content-Type-Options "nosniff"
+Header set X-Frame-Options "DENY"
+Header set Strict-Transport-Security "max-age=31536000"
+</IfModule>
+<FilesMatch "\.html\.daten$">
+ForceType "text/html; charset=utf-8"
+</FilesMatch>
+<FilesMatch "\.js\.daten$">
+ForceType "text/javascript; charset=utf-8"
+</FilesMatch>
+<FilesMatch "\.json\.daten$">
+ForceType application/json
+</FilesMatch>
+<FilesMatch "\.webmanifest\.daten$">
+ForceType application/manifest+json
+</FilesMatch>
+<FilesMatch "\.png\.daten$">
+ForceType image/png
+</FilesMatch>
+<FilesMatch "\.(txt|asc|py|md)\.daten$">
+ForceType "text/plain; charset=utf-8"
+</FilesMatch>
