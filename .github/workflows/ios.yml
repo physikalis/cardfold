@@ -1,106 +1,27 @@
-# Cardfold für iPhone/iPad (Vorstufe): unsignierter Bau auf einem macOS-Rechner von GitHub.
-# Ergebnis als Artefakt: Simulator-App, unsignierte Geräte-App und ein Bildschirmfoto aus dem iPhone-Simulator.
-# Signieren und Verteilen (App Store / App Fair) braucht ein Apple-Konto und ist hier bewusst nicht enthalten.
+# Verteiler für den iOS-Bau: fragt alle Mac-Arten zugleich an und stellt die Anfragen neu, wenn keiner frei ist.
+# Gebaut wird in ios-mac.yml, dort liegen auch die Ergebnisse. Begründung in .github/ios_verteiler.py.
 name: iOS
 on:
   workflow_dispatch:
   push:
     branches: [main, "claude/ios-*"]
-    paths: ["android/rust/**", "src/**", "data/**", "ios/**", ".github/workflows/ios.yml"]
+    paths: ["android/rust/**", "src/**", "data/**", "ios/**", ".github/workflows/ios*.yml", ".github/ios_verteiler.py"]
 concurrency:
   group: ios-${{ github.ref_name }}
   cancel-in-progress: false
 permissions:
   contents: read
+  actions: write
 jobs:
-  ios:
-    # Mac-Rechner von GitHub sind seit November 2026 oft nicht zu bekommen (Job nach 15 min ohne Rechner abgebrochen).
-    # Darum bewirbt sich jeder Lauf um mehrere Rechnerarten zugleich; jeder, der einen bekommt, baut.
-    # Ohne Rechner gilt ein Job nicht als Fehler. Bekommt keiner einen, startet ios-wiederholen.yml den Lauf neu;
-    # echte Baufehler meldet „ergebnis“.
-    continue-on-error: true
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: macos-26,       sim: arm64 }
-          - { os: macos-15,       sim: arm64 }
-          - { os: macos-26-intel, sim: x86_64 }
-          - { os: macos-15-intel, sim: x86_64 }
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-      - name: Rust-Ziele für iOS
-        run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: android/rust
-      - name: XcodeGen
-        run: brew install xcodegen
-      - name: Xcode-Projekt erzeugen
-        working-directory: ios
-        run: xcodegen generate
-      - name: Simulator-Bau
-        working-directory: ios
-        run: |
-          xcodebuild -project Cardfold.xcodeproj -scheme Cardfold -configuration Release \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=${{ matrix.sim }} \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
-      - name: Geräte-Bau (unsigniert)
-        working-directory: ios
-        run: |
-          xcodebuild -project Cardfold.xcodeproj -scheme Cardfold -configuration Release \
-            -sdk iphoneos -destination 'generic/platform=iOS' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
-      - name: Im iPhone-Simulator starten und fotografieren
-        working-directory: ios
-        run: |
-          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
-          xcrun simctl boot "$UDID"
-          xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl install "$UDID" build/Build/Products/Release-iphonesimulator/Cardfold.app
-          xcrun simctl launch "$UDID" de.physikalis.cardfold
-          sleep 20
-          xcrun simctl io "$UDID" screenshot ../iphone-simulator.png
-          # Ergebnis lesbar ohne Artefakt-Download: läuft die App noch, Absturzberichte, kleines Bild als Base64 in der Zusammenfassung
-          {
-            echo "## iPhone-Simulator"
-            echo '```'
-            xcrun simctl spawn "$UDID" launchctl list | grep -i cardfold || echo "Cardfold läuft NICHT mehr"
-            ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i cardfold || echo "kein Absturzbericht"
-            echo '```'
-            sips -Z 420 -s format jpeg -s formatOptions 55 ../iphone-simulator.png --out ../klein.jpg >/dev/null
-            echo "BILD-ANFANG"; base64 -i ../klein.jpg | tr -d '\n'; echo; echo "BILD-ENDE"
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: Pakete
-        working-directory: ios/build/Build/Products
-        run: |
-          ditto -c -k --keepParent Release-iphonesimulator/Cardfold.app ../../../../Cardfold-iOS-Simulator.zip
-          mkdir -p Payload && cp -R Release-iphoneos/Cardfold.app Payload/
-          ditto -c -k --keepParent Payload ../../../../Cardfold-iOS-unsigniert.ipa
-      - uses: actions/upload-artifact@v4
-        with:
-          name: cardfold-ios-${{ matrix.os }}
-          path: |
-            Cardfold-iOS-Simulator.zip
-            Cardfold-iOS-unsigniert.ipa
-            iphone-simulator.png
-  ergebnis:
-    needs: ios
-    if: always()
+  verteiler:
     runs-on: ubuntu-latest
-    permissions:
-      actions: read
+    timeout-minutes: 355
     env:
       GH_TOKEN: ${{ github.token }}
-      LAUF: repos/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
-      - name: Nur bei echten Baufehlern fehlschlagen
-        run: |
-          # Schritte gibt es nur, wenn ein Mac den Auftrag angenommen hat.
-          gh api "$LAUF/jobs" --jq '.jobs[] | select(.name | startswith("ios")) | "\(.conclusion) \(.steps | length) \(.name)"' > stand.txt
-          cat stand.txt
-          if grep -q '^success ' stand.txt; then exit 0; fi
-          if ! grep -qvE '^[a-z_]+ 0 ' stand.txt; then echo "::notice::Kein Mac frei, es wurde nichts gebaut. Der Lauf startet von selbst neu."; exit 0; fi
-          exit 1
+      - uses: actions/checkout@v4
+      - name: Macs anfragen und auf einen Bau warten
+        run: python3 -u .github/ios_verteiler.py
+      - name: Offene Anfragen zurückziehen
+        if: cancelled()
+        run: python3 -u .github/ios_verteiler.py aufraeumen
