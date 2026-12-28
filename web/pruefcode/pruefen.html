@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="__CSP__">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cardfold Reader – Check</title>
+<link rel="icon" type="image/png" href="Cardfold%20Symbol%20192.png">
+<style>
+:root { color-scheme: light dark; --bg: #f4fbfa; --fg: #161d1d; --leise: #3f4948; --rand: #6f7979; --akzent: #006a6a; --auf: #ffffff; --flaeche: #e3eae9; --gut: #0b6b2e; --schlecht: #ba1a1a; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0e1514; --fg: #dde4e3; --leise: #bec9c8; --rand: #889392; --akzent: #80d5d4; --auf: #003737; --flaeche: #1f2726; --gut: #7fdb95; --schlecht: #ffb4ab; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 44rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+nav { display: flex; gap: .5rem; justify-content: flex-end; }
+nav button { background: none; border: 1px solid transparent; border-radius: 1rem; color: var(--akzent); font: inherit; padding: .3rem .8rem; cursor: pointer; }
+nav button[aria-pressed=true] { border-color: var(--rand); }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: .6rem 0; } h2 { font-size: 1.1rem; margin: 1.8rem 0 .5rem; }
+.code { display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; padding: 0; margin: .5rem 0; list-style: none; }
+.code li { background: var(--flaeche); border-radius: .75rem; padding: .6rem .25rem; text-align: center; font-size: .8rem; line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
+.code span { display: block; font: 2.2rem/1.25 "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; }
+@media (max-width: 32rem) { .code { grid-template-columns: repeat(3, 1fr); } }
+#feld { display: block; border: 2px dashed var(--rand); border-radius: 1rem; padding: 1.8rem 1rem; text-align: center; cursor: pointer; }
+#feld.drueber, #feld:focus-within { border-color: var(--akzent); background: var(--flaeche); }
+#feld b { display: inline-block; background: var(--akzent); color: var(--auf); border-radius: 1.5rem; padding: .55rem 1.3rem; margin-bottom: .5rem; }
+#datei { position: absolute; opacity: 0; width: 1px; height: 1px; }
+#urteil { font-size: 1.2rem; font-weight: 700; margin: 1.2rem 0 .3rem; } #urteil.gut { color: var(--gut); } #urteil.schlecht { color: var(--schlecht); }
+small, .leise { color: var(--leise); } code { overflow-wrap: anywhere; font-size: .85rem; } a { color: var(--akzent); }
+</style>
+</head>
+<body>
+<main>
+<nav><button type="button" data-l="de">Deutsch</button><button type="button" data-l="en">English</button><button type="button" data-l="es">Español</button></nav>
+<h1 data-t="titel"></h1>
+<p data-t="wozu"></p>
+<h2 data-t="soll"></h2>
+<ul class="code" id="sollcode"></ul>
+<p class="leise">Cardfold __VERSION__ · SHA-256 <code id="sollsumme"></code></p>
+<h2 data-t="pruefen"></h2>
+<label id="feld"><input type="file" id="datei"><b data-t="waehlen"></b><br><span data-t="ziehen"></span></label>
+<div id="ergebnis" aria-live="polite"></div>
+<h2 data-t="grenzen"></h2>
+<ul><li data-t="g1"></li><li data-t="g2"></li><li data-t="g3"></li><li data-t="g4"></li></ul>
+<noscript>JavaScript is needed to compute the code. Otherwise compare the SHA-256 checksum by hand.</noscript>
+</main>
+<script>__SKRIPT__</script>
+</body>
+</html>

@@ -46,6 +46,27 @@ etwa zehn Minuten überall sichtbar.
 Danach `dist/netcup/waechter.php` neu zu netcup hochladen (Plesk, *Dateien > waechter*, vorhandene Datei ersetzen).
 Bis dahin meldet netcup zu Recht eine Abweichung.
 
+## Emoji-Prüfcode
+
+`bauen.py` berechnet aus der SHA-256 von `index.html` sechs Emojis und schreibt sie in die README, in `pruefen.html`
+(Prüffeld) und in `pruefcode.json` (Sollwert). Verfahren und Liste stehen nur in `pruefcode/pruefcode.js`: SHA-256 →
+PBKDF2-HMAC-SHA-256 mit 1 000 000 Runden → die ersten sechs Byte wählen je eines von 256 Emojis (48 Bit). Jede
+Änderung daran ändert alle Codes, dann `VERFAHREN` und `SALT` erhöhen.
+
+Alle drei Dateien stehen in der signierten Liste. Die Wächter vergleichen nur, sie schreiben nie neue Sollwerte.
+Nach jeder neuen Fassung auch auf physikalis.de den Inhalt von `pruefcode.json` neu eintragen, **fest eingetragen**
+aus der signierten Fassung und nicht online geladen.
+
+## Vergleich vor dem Update
+
+`bauen.py` schreibt `fassung.json`: Stand (Bauzeit), Kennung und SHA-256 je Datei. Dieselbe Datei muss unverändert unter
+<https://physikalis.de/cardfold/fassung.json> liegen, mit `Access-Control-Allow-Origin: *` und ohne Weiterleitung.
+**Reihenfolge: erst GitHub, dann physikalis.de.** Solange physikalis.de nicht nachgezogen hat, behalten alle installierten
+Leser die alte Fassung. Der GitHub-Wächter meldet das nach zwei Tagen, verschiedene Prüfsummen beim selben Stand sofort.
+
+Alte und neue `sw.js` vergleichen beide (Ablauf und Grenzen stehen am Anfang von `www/sw.js`). Wer das GitHub-Konto
+beherrscht, liefert eine `sw.js` ohne Vergleich aus; dagegen hilft das nicht. Auch die erste Installation prüft nichts.
+
 ## netcup (eingerichtet am 14.12.2026)
 
 Plesk (CCP > Produkte > Webhosting > *Auto-Login WEB*):

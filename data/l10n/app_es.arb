@@ -1360,6 +1360,7 @@
   "readerInstall": "Instalar como app",
   "readerUpdate": "El servidor ofrece una versión nueva.",
   "readerUpdateNow": "Recargar",
+  "readerUpdateMismatch": "Atención: GitHub y physikalis.de indican sumas de comprobación distintas para la misma versión nueva. No se instaló; sigues usando la anterior.",
   "readerFooterOnline": "Versión en línea: estás confiando en el servidor.",
   "readerVerifyOnline": "No puedes comprobar de forma fiable esta versión en línea.\n\nPara comprobarla, descarga index.html, SHA256SUMS.txt y SHA256SUMS.txt.asc de github.com/physikalis/cardfold-reader, verifícalos con GnuPG y abre index.html desde tu propio disco.",
   "readerWarn1": "Esta página descifra tu bóveda solo dentro de esta ventana del navegador. No envía nada: la página se prohíbe a sí misma cualquier conexión de red (Content Security Policy).",

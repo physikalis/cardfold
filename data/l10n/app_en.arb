@@ -1360,6 +1360,7 @@
   "readerInstall": "Install as app",
   "readerUpdate": "The server offers a new version.",
   "readerUpdateNow": "Reload",
+  "readerUpdateMismatch": "Warning: GitHub and physikalis.de list different checksums for the same new version. It was not installed, you are still using the previous one.",
   "readerFooterOnline": "Online version: you are trusting the server.",
   "readerVerifyOnline": "You cannot reliably verify this online version yourself.\n\nTo verify, download index.html, SHA256SUMS.txt and SHA256SUMS.txt.asc from github.com/physikalis/cardfold-reader, check them with GnuPG and open index.html from your own disk.",
   "readerWarn1": "This page decrypts your vault only inside this browser window. It sends nothing anywhere: the page forbids itself any network connection (Content Security Policy).",

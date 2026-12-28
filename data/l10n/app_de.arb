@@ -1549,6 +1549,7 @@
   "readerInstall": "Als App installieren",
   "readerUpdate": "Der Server liefert eine neue Fassung.",
   "readerUpdateNow": "Neu laden",
+  "readerUpdateMismatch": "Achtung: GitHub und physikalis.de nennen für dieselbe neue Fassung verschiedene Prüfsummen. Sie wurde nicht übernommen, du benutzt weiter die bisherige.",
   "readerFooterOnline": "Online-Fassung: Du vertraust dabei dem Server.",
   "readerVerifyOnline": "Diese Online-Fassung kannst du nicht selbst zuverlässig prüfen.\n\nWenn du prüfen willst, lade index.html, SHA256SUMS.txt und SHA256SUMS.txt.asc von github.com/physikalis/cardfold-reader herunter, prüfe sie mit GnuPG und öffne index.html von der eigenen Festplatte.",
   "readerWarn1": "Diese Seite entschlüsselt deinen Tresor ausschließlich in diesem Browserfenster. Sie sendet nichts weg: Die Seite verbietet sich selbst jede Netzwerkverbindung (Content-Security-Policy).",

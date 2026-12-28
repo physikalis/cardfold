@@ -9,13 +9,15 @@ Aufruf: python bauen.py            öffentliche Fassung → dist/, nur Logos/Wap
 Logo-Ordner: Umgebungsvariable CARDFOLD_LOGOS, sonst ../data/logos (z. B. CARDFOLD_LOGOS auf den Hauptordner
 setzen, wenn in einem Worktree gebaut wird).
 """
-import base64, hashlib, json, os, subprocess, sys, urllib.parse
+import base64, datetime, hashlib, json, os, re, subprocess, sys, urllib.parse
 from pathlib import Path
 
 HIER = Path(__file__).resolve().parent
 WURZEL = HIER.parent
 MIT_LOGOS = "--mit-logos" in sys.argv
 DIST = HIER / ("dist-privat" if MIT_LOGOS else "dist")
+ZWEITE = "https://physikalis.de/cardfold/fassung.json"   # Prüfsummen für den Vergleich beim Update, siehe www/sw.js
+STAND = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 FINGERPRINT = "3A88 7E05 9FE0 9E32 06DB  1B23 E02A 8900 8AA8 2FD2"
 NAME = "Cardfold Reader.html" if MIT_LOGOS else "index.html"   # worauf sich „Echtheit prüfen“ bezieht
 
@@ -34,7 +36,7 @@ def lauf(*cmd):
     subprocess.run(cmd, cwd=HIER, env=env, check=True)
 
 lauf(r"C:\Apps\x64\Rust\cargo\bin\cargo.exe", "build", "--release")
-wasm_in = HIER / "target" / "wasm32-unknown-unknown" / "release" / "cardfold_web.wasm"
+wasm_in = Path(env.get("CARGO_TARGET_DIR") or HIER / "target") / "wasm32-unknown-unknown" / "release" / "cardfold_web.wasm"
 pkg = HIER / "pkg"
 lauf(r"C:\Apps\x64\Rust\cargo\bin\wasm-bindgen.exe", "--target", "no-modules", "--no-typescript", "--out-dir", str(pkg), str(wasm_in))
 
@@ -136,6 +138,15 @@ def seite(server):
 </body>
 </html>
 """
+
+def pruefcode(summe, js):
+    """Emoji-Prüfcode zu einer SHA-256-Prüfsumme; Liste, Salt und Runden stehen nur in pruefcode/pruefcode.js."""
+    liste = json.loads(re.search(r"/\*LISTE\*/(.*?)/\*ENDE\*/", js, re.S)[1])
+    assert len(liste) == 256 and all(len({e[k].lower() for e in liste}) == 256 for k in range(4)), "Emoji-Liste nicht eindeutig"
+    salt, runden = re.search(r'SALT = "([^"]+)"', js)[1], int(re.search(r"RUNDEN = (\d+)", js)[1])
+    roh = hashlib.pbkdf2_hmac("sha256", bytes.fromhex(summe), salt.encode(), runden, 32)
+    return int(re.search(r"VERFAHREN = (\d+)", js)[1]), [dict(zip(("emoji", "de", "en", "es"), liste[i])) for i in roh[:6]]
+
 DIST.mkdir(exist_ok=True)
 # Lizenzen: Bibliotheken laut cargo tree, dazu Schriften
 baum = subprocess.run([r"C:\Apps\x64\Rust\cargo\bin\cargo.exe", "tree", "--target", "wasm32-unknown-unknown", "-e", "normal",
@@ -201,15 +212,38 @@ if not MIT_LOGOS:
     inhalt = ["index.html", "manifest.webmanifest", *SYMBOLE]
     sri = [[url(n), "sha256-" + base64.b64encode(hashlib.sha256((seiten / n).read_bytes()).digest()).decode()] for n in inhalt]
     sw = (HIER / "www" / "sw.js").read_text(encoding="utf-8")
-    sw = sw.replace("__VERSION__", hashlib.sha256(json.dumps(sri).encode()).hexdigest()[:16]).replace("__DATEIEN__", json.dumps(sri))
+    kennung = hashlib.sha256(json.dumps(sri).encode()).hexdigest()[:16]
+    for marke, wert in (("__VERSION__", kennung), ("__STAND__", STAND), ("__ZWEITE__", ZWEITE), ("__DATEIEN__", json.dumps(sri))):
+        assert sw.count(marke) == 1, marke
+        sw = sw.replace(marke, wert)
     schreibe(seiten / "sw.js", sw)
-    summen = {n: hashlib.sha256((seiten / n).read_bytes()).hexdigest() for n in [*inhalt, "sw.js", "LIZENZEN.txt"]}
+    # Emoji-Prüfcode für index.html: Prüffeld (pruefen.html), Berechnung (pruefcode.js) und Sollwert (pruefcode.json).
+    # Alle drei stehen mit in der signierten Liste, die Wächter prüfen sie also wie jede andere Datei.
+    pc = lambda n: (HIER / "pruefcode" / n).read_text(encoding="utf-8")
+    index_summe = hashlib.sha256((seiten / "index.html").read_bytes()).hexdigest()
+    verfahren, code = pruefcode(index_summe, pc("pruefcode.js"))
+    soll = {"verfahren": verfahren, "version": version, "datei": "index.html", "sha256": index_summe, "code": code}
+    skript = pc("pruefcode.js") + pc("pruefen.js").replace("__SOLL__", json.dumps(soll, ensure_ascii=False))
+    feld_seite = pc("pruefen.html").replace("__VERSION__", version)
+    csp_quelle = lambda s: "'sha256-" + base64.b64encode(hashlib.sha256(s.encode("utf-8")).digest()).decode() + "'"
+    stil = re.search(r"<style>(.*?)</style>", feld_seite, re.S)[1]
+    feld_csp = (f"default-src 'none'; script-src {csp_quelle(skript)}; style-src {csp_quelle(stil)}; img-src 'self'; "
+                "connect-src 'none'; form-action 'none'; base-uri 'none'")
+    schreibe(seiten / "pruefen.html", feld_seite.replace("__CSP__", feld_csp).replace("__SKRIPT__", skript))
+    schreibe(seiten / "pruefcode.js", pc("pruefcode.js"))
+    schreibe(seiten / "pruefcode.json", json.dumps(soll, ensure_ascii=False, indent=1) + "\n")
+    summen = {n: hashlib.sha256((seiten / n).read_bytes()).hexdigest()
+              for n in [*inhalt, "sw.js", "LIZENZEN.txt", "pruefen.html", "pruefcode.js", "pruefcode.json"]}
+    # Dieselbe Datei liegt auf GitHub und auf physikalis.de; die Leser vergleichen beide vor einem Update
+    schreibe(seiten / "fassung.json", json.dumps({"stand": STAND, "version": version, "kennung": kennung, "dateien": summen}, ensure_ascii=False, indent=1) + "\n")
+    summen["fassung.json"] = hashlib.sha256((seiten / "fassung.json").read_bytes()).hexdigest()
     schreibe(seiten / "SHA256SUMS.txt", "".join(f"{h}  {n}\n" for n, h in summen.items()))
     w = HIER / "waechter"
     text = lambda n: (w / n).read_text(encoding="utf-8")
     schreibe(seiten / ".nojekyll", "")
     schreibe(seiten / ".gitattributes", "* -text\n")   # Git darf keine Zeilenenden ändern, sonst passen die Prüfsummen nicht
-    schreibe(seiten / "README.md", text("Liesmich.md"))
+    tabelle = lambda s: "| " + " | ".join(c["emoji"] for c in code) + " |\n" + "|" + ":-:|" * 6 + "\n| " + " | ".join(c[s] for c in code) + " |"
+    schreibe(seiten / "README.md", text("Liesmich.md").replace("__VERSION__", version).replace("__CODE_EN__", tabelle("en")).replace("__CODE_DE__", tabelle("de")))
     schreibe(seiten / "pruefen.py", text("pruefen.py"))
     schreibe(seiten / "Signaturschlüssel.asc", text("Signaturschlüssel.asc"))
     for n in ("waechter.yml", "wach-halten.yml"):
@@ -223,3 +257,4 @@ if not MIT_LOGOS:
     ziel = seiten / "index.html"
 
 print(f"fertig: {ziel} ({ziel.stat().st_size // 1024} KB)\nSHA-256 {hashlib.sha256(ziel.read_bytes()).hexdigest()}")
+if not MIT_LOGOS: print("Prüfcode " + " ".join(c["emoji"] + " " + c["de"] for c in code))

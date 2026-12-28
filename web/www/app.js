@@ -7,7 +7,8 @@
 // (Beschriftungen dort XML-maskiert).
 // Ausnahme: Texte, die gebraucht werden, wenn das wasm-Modul nicht geladen ist (Startfehler unten, Aktualisierung einer
 // Fassung, die nicht startet) – dann nur Englisch. NOTFALL muss mit app_en.arb übereinstimmen (Test in web/src/lib.rs).
-const NOTFALL = {"readerUpdate": "The server offers a new version.", "readerUpdateNow": "Reload"};
+const NOTFALL = {"readerUpdate": "The server offers a new version.", "readerUpdateNow": "Reload",
+  "readerUpdateMismatch": "Warning: GitHub and physikalis.de list different checksums for the same new version. It was not installed, you are still using the previous one."};
 let lang = 1;          // Sprachindex wie in W.lang_list() (0 de, 1 en, 2 es, danach nachgeladene); gemerkt wird das Kürzel
 const R = k => W ? W.tr(k, lang) : NOTFALL[k] || k;                          // Text
 const RF = (k, args) => W.trf(k, lang, JSON.stringify(args));                // Text mit Platzhaltern {name}
@@ -59,19 +60,33 @@ function installButton() {
 addEventListener("beforeinstallprompt", e => { if (!PWA) return; e.preventDefault(); installEvent = e; document.querySelectorAll(".install").forEach(b => b.hidden = false); });
 
 // Offline: Der Service Worker hält die Programmdateien lokal vor. Er ist eine Bequemlichkeit, kein Schutz –
-// der Server kann ihn jederzeit austauschen.
+// der Server kann ihn jederzeit austauschen. Vor dem Angebot „Neu laden“ vergleicht die laufende Fassung die neue mit
+// den Prüfsummen von GitHub und physikalis.de (www/sw.js); die Seite selbst hat keinen Netzzugriff.
 function startWorker() {
   if (!PWA || !("serviceWorker" in navigator)) return;
   let reload = false;
   const offer = w => {
-    if (!navigator.serviceWorker.controller || $("#update")) return;   // erste Installation: nichts zu melden
+    if ($("#update")) return;
     document.body.append(el("div", { class: "update", id: "update" }, el("span", {}, R("readerUpdate")),
       el("button", { class: "btn", onclick: () => { reload = true; w.postMessage("skipWaiting"); } }, R("readerUpdateNow"))));
   };
+  const warne = () => { $("#update")?.remove(); document.body.append(el("div", { class: "update warnung", id: "update", role: "alert" }, el("span", {}, R("readerUpdateMismatch")))); };
+  const pruefe = w => {
+    const alt = navigator.serviceWorker.controller;
+    if (!alt) return;   // erste Installation: nichts zu melden
+    const kanal = new MessageChannel();
+    kanal.port1.onmessage = e => { if (e.data === "gleich") offer(w); else if (e.data === "anders") warne(); };   // „warten“: beim nächsten Start erneut
+    alt.postMessage("pruefe", [kanal.port2]);
+  };
+  // Die neue Fassung hat sich beim Installieren selbst abgelehnt und den Merker gesetzt (www/sw.js)
+  const abgelehnt = async () => { if (await caches.delete("cardfold-abweichung")) warne(); };
+  const folge = w => w.addEventListener("statechange", () => { if (w.state === "installed") pruefe(w); else if (w.state === "redundant") abgelehnt(); });
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (reload) location.reload(); });
   navigator.serviceWorker.register("sw.js").then(reg => {
-    if (reg.waiting) offer(reg.waiting);
-    reg.addEventListener("updatefound", () => { const w = reg.installing; w.addEventListener("statechange", () => { if (w.state === "installed") offer(w); }); });
+    abgelehnt();
+    if (reg.waiting) pruefe(reg.waiting);
+    if (reg.installing) folge(reg.installing);   // läuft schon, bevor diese Seite so weit war
+    reg.addEventListener("updatefound", () => folge(reg.installing));
   }).catch(e => console.warn("Offline-Speicher nicht verfügbar:", e));
 }
 

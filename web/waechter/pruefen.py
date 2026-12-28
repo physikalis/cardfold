@@ -4,7 +4,7 @@ Aufruf: python pruefen.py [Adresse]   (ohne Adresse: die Pages-Seite dieses Repo
 Endet mit Fehler, sobald etwas nicht stimmt; GitHub schickt dann eine Mail über den fehlgeschlagenen Lauf.
 Er meldet nur, er verhindert nichts.
 """
-import hashlib, os, subprocess, sys, tempfile, urllib.parse, urllib.request
+import datetime, hashlib, json, os, re, subprocess, sys, tempfile, urllib.parse, urllib.request
 from pathlib import Path
 
 HIER = Path(__file__).resolve().parent
@@ -41,6 +41,42 @@ def signatur_gueltig(liste, signatur):
         return lauf.returncode == 0 and gueltig and gut
 
 
+def pruefcode(summe):
+    """Emoji-Prüfcode neu berechnen. Verfahren und Liste kommen aus pruefcode.js im Repository."""
+    js = (HIER / "pruefcode.js").read_text(encoding="utf-8")
+    liste = json.loads(re.search(r"/\*LISTE\*/(.*?)/\*ENDE\*/", js, re.S)[1])
+    salt, runden = re.search(r'SALT = "([^"]+)"', js)[1], int(re.search(r"RUNDEN = (\d+)", js)[1])
+    return [liste[i] for i in hashlib.pbkdf2_hmac("sha256", bytes.fromhex(summe), salt.encode(), runden, 32)[:6]]
+
+
+def code_fehler(summe, soll_json):
+    """Der angezeigte Code muss zur signierten Prüfsumme von index.html gehören. Der Wächter vergleicht nur, er schreibt nichts."""
+    code, fehler = pruefcode(summe), []
+    soll = json.loads(soll_json)
+    if soll["sha256"] != summe or [[c["emoji"], c["de"], c["en"], c["es"]] for c in soll["code"]] != code:
+        fehler.append("pruefcode.json: Emoji-Prüfcode gehört nicht zur signierten Prüfsumme von index.html.")
+    liesmich = (HIER / "README.md").read_text(encoding="utf-8")
+    if liesmich.count("| " + " | ".join(e[0] for e in code) + " |") != 2:
+        fehler.append("README.md: Emoji-Prüfcode fehlt oder ist falsch.")
+    return fehler
+
+
+def zweite_fehler(hier_json):
+    """physikalis.de muss dieselbe fassung.json haben. Bleibt sie länger zurück, bekommen die Leser keine neue Fassung mehr."""
+    adresse2 = os.environ.get("CF_ZWEITE") or re.search(r'const ZWEITE = "([^"]+)"', (HIER / "sw.js").read_text(encoding="utf-8"))[1]
+    hier = json.loads(hier_json)
+    alter = datetime.datetime.now(datetime.timezone.utc) - datetime.datetime.fromisoformat(hier["stand"].replace("Z", "+00:00"))
+    frist = alter > datetime.timedelta(days=2)   # nach einer Veröffentlichung darf physikalis.de kurz nachhinken
+    try:
+        dort = json.loads(lade(adresse2))
+        stand = dort["stand"]
+    except Exception as e:
+        return [f"{adresse2}: nicht lesbar ({type(e).__name__}: {e})"] if frist else []
+    if stand == hier["stand"]:
+        return [] if dort == hier else [f"{adresse2}: gleicher Stand, aber andere Prüfsummen als auf GitHub."]
+    return [f"{adresse2}: Stand {stand}, auf GitHub {hier['stand']}. Bitte fassung.json dort erneuern."] if frist else []
+
+
 def main():
     basis, fehler = adresse(), []
     try:
@@ -66,6 +102,15 @@ def main():
                 continue
             if ist != summe:
                 fehler.append(f"{name}{'' if pfad else ' (Startadresse)'}: Inhalt weicht von der signierten Prüfsumme ab.")
+    summen = {n: s for s, n in eintraege}
+    try:
+        fehler += code_fehler(summen["index.html"], lade(basis + "pruefcode.json").decode("utf-8"))
+    except Exception as e:   # auch eine kaputte Datei ist ein Alarm, kein Abbruch
+        fehler.append(f"Emoji-Prüfcode nicht prüfbar ({type(e).__name__}: {e})")
+    try:
+        fehler += zweite_fehler(lade(basis + "fassung.json"))
+    except Exception as e:
+        fehler.append(f"fassung.json nicht prüfbar ({type(e).__name__}: {e})")
     if fehler:
         print("ALARM – Cardfold Reader unter " + basis)
         print("\n".join(" - " + f for f in fehler))
