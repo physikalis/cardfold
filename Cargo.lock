@@ -922,7 +922,7 @@ dependencies = [
  "keepass",
  "lopdf",
  "minisign-verify",
- "miniz_oxide 0.8.9",
+ "miniz_oxide 0.9.1",
  "num-bigint",
  "qrcode",
  "resvg",
