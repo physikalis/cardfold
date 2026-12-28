@@ -16,6 +16,7 @@ jobs:
   ios:
     # Mac-Rechner von GitHub sind seit November 2026 oft nicht zu bekommen (Job nach 15 min ohne Rechner abgebrochen).
     # Darum bewirbt sich jeder Lauf um mehrere Rechnerarten zugleich; jeder, der einen bekommt, baut.
+    # Bekommt keiner einen Rechner, startet ios-wiederholen.yml den Lauf neu.
     strategy:
       fail-fast: false
       matrix:
