@@ -324,6 +324,8 @@ fn help_items() -> Vec<HelpPara> {
          p("title", "helpLockTitle"), p("sub", "helpLockShort"), p("text", "helpLockShortPro"), p("text", "helpLockShortCon"),
          p("sub", "helpLockLong"), p("text", "helpLockLongPro"), p("text", "helpLockLongCon"),
          p("tip", "helpRecommendation")];
+    // Den Wappen-Import gibt es auf iPhone/iPad noch nicht.
+    if !cfg!(target_os = "ios") { v.extend([p("title", "helpWappenTitle"), p("text", "helpWappen")]); }
     // ANDROID9: vor Android 10 darf jede App im Hintergrund die Zwischenablage lesen.
     if (1..29).contains(&sdk_int()) {
         v.insert(2, HelpPara { kind: ss("tip"), text: ss(tr("andHelpAndroid9")) });
@@ -2084,6 +2086,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     w.on_st_lang_template(sprache::vorlage_speichern);
     w.on_st_wappen_import(|| call_void("pickEmblemFile"));
     w.on_st_wappen_remove(wappen_entfernen);
+    w.on_st_wappen_web(|| open_url(wappen::WERKSTATT));
     w.set_st_wappen(doks::WAPPEN_DIR.get().map_or(0, |d| wappen::anzahl(d)) as i32);
     w.set_old_android((1..29).contains(&sdk_int())); // ANDROID9
     w.on_open_help(|| { with_st(|s| s.w().set_screen(ss("help"))); });

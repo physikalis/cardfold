@@ -17,3 +17,5 @@
 <li>Las referencias de campo, los marcadores de posición y las passkeys de KeePass se leen y se conservan sin cambios.</li>
 <li>Interfaz en alemán, inglés y español; se pueden cargar más idiomas.</li>
 </ul>
+<p><b>Escudos para pasaportes y documentos</b></p>
+<p>Si falta un escudo, créalo tú en el <a href="https://physikalis.github.io/wappen-werkstatt/">taller de escudos</a> de GitHub e importa el archivo en los ajustes.</p>

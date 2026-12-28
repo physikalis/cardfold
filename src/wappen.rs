@@ -11,6 +11,8 @@ use resvg::usvg::{self, roxmltree};
 
 use crate::i18n::Fehler;
 
+/// Werkzeug, mit dem man sich die Sammeldatei selbst erzeugt.
+pub const WERKSTATT: &str = "https://physikalis.github.io/wappen-werkstatt/";
 /// Größte angenommene Datei.
 pub const MAX_BYTES: u64 = 200 * 1024 * 1024;
 const HOEHE: f64 = 2000.0;

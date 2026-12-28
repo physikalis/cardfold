@@ -17,3 +17,5 @@
 <li>KeePass field references, placeholders and passkeys are read and kept unchanged.</li>
 <li>Interface in German, English and Spanish; more languages can be loaded.</li>
 </ul>
+<p><b>Coats of arms for passports and IDs</b></p>
+<p>If a coat of arms is missing, create it yourself in the <a href="https://physikalis.github.io/wappen-werkstatt/">coat of arms workshop</a> on GitHub and import the file in the settings.</p>

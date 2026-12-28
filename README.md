@@ -13,11 +13,21 @@ einem verschlüsselten Tresor auf und zeigt sie als Karten, wie sie im Portemonn
 - **Plattformen:** Windows, Android (ab 9) und ein Leser im Browser (nur lesen, läuft vollständig lokal).
 - **Sprachen:** Deutsch, Englisch, Spanisch; weitere Sprachdateien lassen sich nachladen.
 
+## Wappen für Pass und Ausweis
+
+Fehlt für ein Land das Wappen oder willst du eine andere Fassung, erzeugst du es selbst in der
+[Wappen-Werkstatt](https://physikalis.github.io/wappen-werkstatt/)
+([Quelltext](https://github.com/physikalis/wappen-werkstatt)): Länder anhaken, einsammeln, als SVG speichern und in
+Cardfold unter Einstellungen → Wappen importieren (Windows und Android). Staatswappen sind geschützte Hoheitszeichen.
+
 ## English
 
 **Cardfold** is a wallet and password manager that shows logins, bank and loyalty cards, IDs, Wi-Fi networks and
 two-factor codes as cards. It works offline, stores everything in a KeePass vault (KDBX 4) and syncs PC and phone only
 directly over your own Wi-Fi. In Spanish the app is called **Tarjetero**.
+
+If a coat of arms is missing in the passport view, create it in the
+[coat of arms workshop](https://physikalis.github.io/wappen-werkstatt/) and import the file in the settings.
 
 ## Aufbau
 

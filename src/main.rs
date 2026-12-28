@@ -4008,6 +4008,7 @@ fn main() {
     on!(on_st_lang_template, | | |a: &mut App| a.st_lang_template());
     on!(on_st_wappen_import, | | |a: &mut App| a.st_wappen_import());
     on!(on_st_wappen_remove, | | |a: &mut App| a.st_wappen_remove());
+    on!(on_st_wappen_web, | | |_a: &mut App| { let _ = std::process::Command::new("explorer").arg(wappen::WERKSTATT).spawn(); });
     on!(on_st_remove_backup, | | |a: &mut App| a.st_remove_backup());
     on!(on_st_change_password, |i| |a: &mut App| a.open_pw(i.max(0) as usize, "change"));
     on!(on_st_emergency, |i| |a: &mut App| a.st_emergency(i.max(0) as usize));

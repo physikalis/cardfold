@@ -620,6 +620,7 @@ export component AppWindow inherits Window {
     in property <bool> st-wappen-laeuft;
     callback st-wappen-import();
     callback st-wappen-remove();
+    callback st-wappen-web();
     in-out property <string> st-vault-name;
     callback st-rename(string);
     callback open-pwchange();
@@ -1670,6 +1671,7 @@ export component AppWindow inherits Window {
                         SectionHeader { text: L.t("wappenTitle"); }
                         Text { text: L.t("wappenHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                         HorizontalLayout { alignment: start; Btn { text: L.t("wappenImport"); icon: Ic.upload-file; kind: "outlined"; height: 44px; enabled: !root.st-wappen-laeuft; clicked => { root.st-wappen-import(); } } }
+                        HorizontalLayout { alignment: start; Btn { text: L.t("wappenWeb"); kind: "text"; clicked => { root.st-wappen-web(); } } }
                         if root.st-wappen > 0: HorizontalLayout { alignment: start; Btn { text: L.t("wappenRemove"); kind: "text"; enabled: !root.st-wappen-laeuft; clicked => { root.st-wappen-remove(); } } }
                     }
                     Rectangle { height: 8px; }
