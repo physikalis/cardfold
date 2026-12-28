@@ -411,6 +411,8 @@ export component AppWindow inherits Window {
     in property <bool> ed-portrait;
     in property <string> ed-recognized;
     in property <bool> ed-is-doc;
+    in property <bool> ed-can-esta;
+    callback ed-esta-pdf();
     in property <image> ed-mrz;
     in property <float> ed-mrz-ratio: 0.2;
     in property <bool> ed-mrz-show;
@@ -1291,6 +1293,9 @@ export component AppWindow inherits Window {
                 if root.ed-is-doc: VerticalLayout { spacing: 8px;
                     if !root.ios: Btn { text: root.tx-mrz-camera; icon: Ic.badge-outlined; kind: "tonal"; clicked => { root.ed-mrz-camera(); } }
                     Btn { text: root.tx-mrz-photo; icon: Ic.photo-library-outlined; kind: "outlined"; clicked => { root.ed-mrz-photo(); } }
+                }
+                if root.ed-can-esta: VerticalLayout {
+                    Btn { text: L.t("estaPdf"); icon: Ic.attach-file; kind: "tonal"; clicked => { root.ed-esta-pdf(); } }
                 }
                 if root.ed-chip-show && !root.ios: VerticalLayout {
                     Btn { text: root.tx-chip; icon: Ic.smartphone; kind: "tonal"; clicked => { root.ed-chip(); } }

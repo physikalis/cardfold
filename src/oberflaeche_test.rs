@@ -493,7 +493,24 @@ fn drehbuch(b: &Buehne) {
     assert_eq!(app(|a| a.ed.as_ref().map(|e| e.work.type_id.clone())), Some("visa".to_string()));
     assert_eq!(wert("Passport Number"), "C01X00T47");
     b.bild("29_visum_neu_aus_pass");
-    app(|a| a.close_editor());
+    // ESTA aus dem PDF: Angaben im Editor, danach Regeln in den Details; Kuba macht es unbrauchbar
+    app(|a| a.ed_esta_bytes(include_bytes!("proben/esta tabelle.pdf").to_vec()));
+    b.warten();
+    assert_eq!((wert("Document Number"), wert("Expiry Date"), wert("Issuing State")), ("AB12CD34EF56GH78".into(), "01.12.2028".into(), "USA".into()));
+    assert!(fenster().get_ed_fields().iter().any(|f| f.key.as_str() == "Restricted Countries"), "Kuba-Schalter fehlt beim ESTA");
+    b.bild("29a_esta_aus_pdf");
+    app(|a| a.ed.as_mut().unwrap().work.set("Last Entry", &today().format("%d.%m.%Y").to_string()));
+    fenster().invoke_ed_save();
+    b.warten();
+    let esta = |k: &str| fenster().get_d_fields().iter().find(|f| f.key.as_str() == k).unwrap_or_else(|| panic!("{k} fehlt"));
+    assert_eq!(app(|a| a.selected_entry().unwrap().1.attachments), vec!["ESTA.pdf".to_string()]);
+    if nur_de() { assert!(esta("esta:0").value.contains("01.12.2028") || !esta("esta:0").warn.is_empty(), "{:?}", esta("esta:0").value); }
+    if nur_de() { assert!(esta("esta:1").value.contains("noch 89 Tage")); }
+    b.bild("29b_esta_regeln");
+    app(|a| { let (vi, mut e) = a.selected_entry().unwrap(); e.set("Restricted Countries", "true"); let r = a.vaults[vi].v.upsert(&e); a.after_change(vi, r); a.refresh_detail(); });
+    b.warten();
+    if nur_de() { assert_eq!(esta("esta:0").value.as_str(), "Nicht nutzbar"); }
+    b.bild("29c_esta_kuba");
     // Führerschein USA (Nummern 4d, 4a …) und EU (4a, 4b …), Personalausweis D ohne Nummern
     let fs_us = anlegen("identity_card", "Führerschein Kalifornien", &[("Document Type", "driving_licence"), ("Issuing State", "USA"),
         ("Issuing Region", "California"), ("Document Number", "D1234567"), ("Surname", "Musterfrau"), ("Given Names", "Erika"),

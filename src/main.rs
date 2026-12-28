@@ -21,6 +21,7 @@ mod mrz_ui;
 mod chip_handy_ui;
 mod share;
 mod doks;
+mod esta;
 #[allow(dead_code)] // MRZ-Erkennung für den Ausweis-Scan; die Oberfläche baut der Hauptchat
 mod i18n;
 mod browser;
@@ -1306,6 +1307,15 @@ impl App {
                 first = false;
             }
         }
+        // ESTA: was heute gilt und die Regeln dazu (Kuba, Aufenthalt, Einreisen, neuer Pass …)
+        if esta::ist_esta(&e) {
+            for (n, z) in esta::zeilen(&e, &self.vaults[vi].live, today(), &|k, a| self.tf(k, a)).into_iter().enumerate() {
+                let header = if n == 0 { self.tf("estaHead", &[("date", esta::STAND)]).to_uppercase() } else { String::new() };
+                rows.push(DField { header: ss(header), key: ss(format!("esta:{n}")), label: ss(&z.label), value: ss(&z.wert), secret: false, revealed: false,
+                    kind: ss(if z.url { "url" } else { "text" }), warn: ss(&z.warn), verweis: ss("") });
+                copy.push((z.label, z.wert));
+            }
+        }
         // Bankkarte ↔ Konto-Karte mit GiroCode (gleiche IBAN): Verknüpfung als Chip direkt hinter der IBAN.
         let links = self.giro_links(vi, &e, &t);
         if !links.is_empty() {
@@ -1917,6 +1927,7 @@ impl App {
         let ed = self.ed.as_ref().unwrap();
         let name = vorbelegung::kartenname(ed.work.get("Issuer").unwrap_or(""), ed.work.get("Product").unwrap_or(""));
         if !name.is_empty() { return name; }
+        if esta::ist_esta(&ed.work) { return "ESTA USA".into(); }
         let t = self.ed_type();
         let pan = templates::digits(ed.work.get("Card Number").unwrap_or(""));
         if pan.len() >= 4 { return format!("{} {}", self.type_name(&t), card::mask_pan(&pan)); }
@@ -1941,7 +1952,7 @@ impl App {
         };
         // Reisepass: das frühere Textfeld „Eingetragene Visa“ nur noch, wenn darin etwas steht (sonst Visa-Tabelle)
         let visas_leer = self.ed.as_ref().unwrap().work.get("Visas").is_none_or(|v| v.trim().is_empty());
-        let passt = |f: &FieldDef| passt(f) && !(f.key == "Visas" && visas_leer);
+        let passt = |f: &FieldDef| passt(f) && !(f.key == "Visas" && visas_leer) && esta::feld_passt(&f.key, &self.ed.as_ref().unwrap().work);
         // WLAN: Benutzername, EAP-Verfahren usw. nur bei Firmennetzen (oder wenn schon etwas darin steht)
         let wl_firma = doks::wifi_enterprise(self.ed.as_ref().unwrap().work.get("WiFi Security").unwrap_or(""));
         let wl_gefuellt = |k: &str| self.ed.as_ref().unwrap().work.get(k).is_some_and(|v| !v.trim().is_empty());
@@ -2160,6 +2171,7 @@ impl App {
         w.set_ed_is_code(codekarte::ist_codekarte(&t.id));
         if t.id == "general_card" || codekarte::ist_codekarte(&t.id) { self.ed_gen_state(); }
         w.set_ed_is_doc(matches!(t.id.as_str(), "identity_card" | "passport" | "visa"));
+        w.set_ed_can_esta(t.id == "visa");
         w.set_ed_chip_phone_ok(self.ed_chip_handy_moeglich());
         w.set_ed_can_save_type(t.id == "general_card" || !self.ed.as_ref().unwrap().custom.is_empty());
         w.set_ed_title_hint(ss(self.auto_title()));
@@ -2601,6 +2613,29 @@ impl App {
         self.snack(self.tf("photoAttached", &[("name", &name)]), None);
     }
 
+    /// „ESTA aus PDF übernehmen“: Angaben eintragen und das PDF verschlüsselt anhängen.
+    fn ed_esta_pdf(&mut self) {
+        let Some(p) = rfd::FileDialog::new().set_title(self.t("estaPdf")).add_filter("PDF", &["pdf"]).pick_file() else { return };
+        match std::fs::read(&p) { Ok(b) => self.ed_esta_bytes(b), Err(_) => self.snack(self.t("estaPdfUnreadable"), None) }
+    }
+
+    pub(crate) fn ed_esta_bytes(&mut self, bytes: Vec<u8>) {
+        let dauer = self.t("estaDuration");
+        let Some(ed) = self.ed.as_mut() else { return };
+        let r = esta::aus_pdf(&bytes, ed.work.get("Passport Number").unwrap_or(""), today()).map(|a| a.eintragen(&mut ed.work, &dauer));
+        match r {
+            Ok(felder) => {
+                ed.dirty = true;
+                self.ed_attach_datei("ESTA.pdf".into(), bytes);
+                let t = self.ed_type();
+                let namen: Vec<String> = felder.iter().filter_map(|k| t.field(k)).map(|f| self.field_label(f)).collect();
+                self.ed_rebuild(true);
+                self.snack(self.tf("estaPdfDone", &[("fields", &namen.join(", "))]), None);
+            }
+            Err(f) => self.snack(self.t(f.schluessel()), None),
+        }
+    }
+
     fn ed_custom_image(&mut self) {
         let Some(p) = rfd::FileDialog::new().set_title(self.t("chooseImage")).add_filter("Bilder", &["png", "jpg", "jpeg", "webp", "gif", "svg"]).pick_file() else { return };
         let Ok(bytes) = std::fs::read(&p) else { return };
@@ -2799,6 +2834,7 @@ impl App {
     fn ed_save(&mut self) {
         let t = self.ed_type();
         let auto = self.auto_title();
+        let dauer = self.t("estaDuration");
         let w = self.w();
         let ed = self.ed.as_mut().unwrap();
         // Vielfliegerkonto: Anmeldeseite des Programms als Webadresse, solange keine eingetragen ist
@@ -2815,6 +2851,7 @@ impl App {
                 if let Some(n) = ed.work.get(&f.key).and_then(|v| normalize_date(v, &f.key)) { ed.work.set(&f.key, &n); }
             }
         }
+        esta::ergaenzen(&mut ed.work, &dauer);
         let extra = if ed.custom.is_empty() { String::new() } else { serde_json::Value::Array(ed.custom.iter().map(FieldDef::to_json).collect()).to_string() };
         ed.work.set(EXTRA_FIELDS_KEY, &extra);
         let title = w.get_ed_entry_title().trim().to_string();
@@ -3881,6 +3918,7 @@ fn main() {
     on!(on_ed_oncard, |i, on| |a: &mut App| a.ed_oncard(i as usize, on));
     on!(on_ed_gen, |act, v| |a: &mut App| a.ed_gen(&act, v));
     on!(on_ed_doc_photo, |k| |a: &mut App| a.ed_doc_photo(&k));
+    on!(on_ed_esta_pdf, | | |a: &mut App| a.ed_esta_pdf());
     on!(on_pv_pick, |id| |a: &mut App| a.pv_pick(id.to_string()));
     on!(on_pv_ok, |qr| |a: &mut App| a.pv_ok(qr));
     on!(on_d_act, |k| |a: &mut App| a.d_act(&k));

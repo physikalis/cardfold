@@ -20,6 +20,7 @@
 // Sonderkarten (Ausweise, Pass, WLAN, Bezahldienst, Allzweckkarte), Strichcodes, Bankdaten, MRZ – wie am PC.
 #[path = "../../../src/wappen.rs"] #[allow(dead_code)] mod wappen;
 #[path = "../../../src/doks.rs"] #[allow(dead_code)] mod doks;
+#[path = "../../../src/esta.rs"] #[allow(dead_code)] mod esta;
 #[path = "../../../src/vielflieger.rs"] #[allow(dead_code)] mod vielflieger;
 #[path = "../../../src/vorlagen.rs"] #[allow(dead_code)] mod vorlagen;
 #[path = "../../../src/bankdaten.rs"] #[allow(dead_code)] mod bankdaten;
@@ -1326,6 +1327,13 @@ fn open_uuid_ex(uuid: &str, show: bool) {
                     rows.push(DRow { header, label: l, value: zeile.to_string(), kind: "text".into(), copy: zeile.trim_start_matches("• ").to_string(), key: format!("ff:{n}"), ..Default::default() });
                     n += 1;
                 }
+            }
+        }
+        // ESTA: was heute gilt und die Regeln dazu, wie am PC
+        if esta::ist_esta(&e) {
+            for (n, z) in esta::zeilen(&e, &live, ablauf::today(), &|k, a| trf(k, a)).into_iter().enumerate() {
+                let header = if n == 0 { trf("estaHead", &[("date", esta::STAND)]).to_uppercase() } else { String::new() };
+                rows.push(DRow { header, label: z.label, copy: z.wert.clone(), value: z.wert, warn: z.warn, kind: if z.url { "url" } else { "text" }.into(), key: format!("esta:{n}"), ..Default::default() });
             }
         }
         // Bankkarte ↔ Konto-Karte mit GiroCode (gleiche IBAN): Verknüpfung als Zeile direkt hinter der IBAN (13.2).

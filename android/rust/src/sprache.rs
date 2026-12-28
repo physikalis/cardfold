@@ -164,7 +164,7 @@ pub fn umschalten(w: &AppWindow, i: usize) {
     crate::texte_neu(w);
 }
 
-/// „Sprachdatei laden …“: Android-Dateiauswahl; das Ergebnis kommt über `nativeLanguageFile`.
+/// „Sprachdatei laden …“: Android-Dateiauswahl; das Ergebnis kommt über `nativeLanguageFile` (auch für das ESTA-PDF).
 pub fn laden_waehlen() {
     #[cfg(target_os = "ios")]
     crate::ios::sprachdatei();
@@ -185,6 +185,7 @@ pub fn vorlage_speichern() {
 
 /// Inhalt einer gewählten Sprachdatei prüfen, übernehmen und als Kopie in `files/sprachen` ablegen.
 pub fn datei_geladen(bytes: Option<Vec<u8>>) {
+    if crate::edit::esta_datei(&bytes) { return; }
     let Some(b) = bytes else { return };
     let Some((w, dir, code)) = with_st(|s| (s.w(), s.data_dir.clone(), s.cfg.sprache.clone())) else { return };
     let text = String::from_utf8_lossy(&b).into_owned();

@@ -599,6 +599,7 @@ fn auto_title(s: &St) -> String {
     let ed = s.ed.as_ref().unwrap();
     let name = vorbelegung::kartenname(ed.work.get("Issuer").unwrap_or(""), ed.work.get("Product").unwrap_or(""));
     if !name.is_empty() { return name; }
+    if crate::esta::ist_esta(&ed.work) { return "ESTA USA".into(); }
     let t = ed_type(s);
     let pan = templates::digits(ed.work.get("Card Number").unwrap_or(""));
     if pan.len() >= 4 { return format!("{} {}", type_name(&t), card::mask_pan(&pan)); }
@@ -689,7 +690,7 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
     };
     // Reisepass: das frühere Textfeld „Eingetragene Visa“ nur noch, wenn darin etwas steht (sonst Visa-Tabelle)
     let visas_leer = s.ed.as_ref().unwrap().work.get("Visas").is_none_or(|v| v.trim().is_empty());
-    let passt = |f: &FieldDef| passt(f) && !(f.key == "Visas" && visas_leer);
+    let passt = |f: &FieldDef| passt(f) && !(f.key == "Visas" && visas_leer) && crate::esta::feld_passt(&f.key, &s.ed.as_ref().unwrap().work);
     // WLAN: Benutzername, EAP-Verfahren usw. nur bei Firmennetzen (oder wenn schon etwas darin steht) – wie am PC
     let wl_firma = crate::doks::wifi_enterprise(s.ed.as_ref().unwrap().work.get("WiFi Security").unwrap_or(""));
     let wl_gefuellt = |k: &str| s.ed.as_ref().unwrap().work.get(k).is_some_and(|v| !v.trim().is_empty());
@@ -874,6 +875,7 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
     w.set_ed_type_index(types.iter().position(|x| x.id == t.id).map_or(-1, |i| i as i32));
     w.set_ed_show_card(t.show_as_card);
     w.set_ed_is_doc(matches!(t.id.as_str(), "identity_card" | "passport" | "visa"));
+    w.set_ed_can_esta(t.id == "visa");
     // Foto der Datenseite (Visum: der Visumseite) als verschlüsselter Anhang (14.17)
     w.set_ed_code_photo(ss(if crate::codekarte::ist_codekarte(&t.id) { tr("codePhoto") } else { String::new() }));
     w.set_ed_page_photo(ss(match t.id.as_str() { "visa" => tr("visaPagePhoto"), "identity_card" | "passport" => tr("docPagePhoto"), _ => String::new() }));
@@ -1209,6 +1211,41 @@ pub fn image_picked(bytes: Vec<u8>, name: String) {
     if !msg.is_empty() { flash(msg); }
 }
 
+thread_local! {
+    /// Die nächste gewählte Datei ist ein ESTA-PDF (die Dateiauswahl teilt sich der Editor mit den Sprachdateien).
+    static ESTA_WARTET: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// „ESTA aus PDF übernehmen“: Dateiauswahl des Systems; das Ergebnis kommt über `sprache::datei_geladen`.
+pub(crate) fn esta_waehlen() { ESTA_WARTET.set(true); crate::sprache::laden_waehlen(); }
+
+/// War die Dateiauswahl für ein ESTA gedacht? Dann hier übernehmen (`None` = abgebrochen).
+pub(crate) fn esta_datei(bytes: &Option<Vec<u8>>) -> bool {
+    if !ESTA_WARTET.replace(false) { return false; }
+    if let Some(b) = bytes { esta_uebernehmen(b.clone()); }
+    true
+}
+
+/// Angaben aus dem PDF eintragen und das PDF als Anhang vormerken (wie am PC).
+pub(crate) fn esta_uebernehmen(bytes: Vec<u8>) {
+    let r = with_st(|s| {
+        let t = ed_type(s);
+        let ed = s.ed.as_mut()?;
+        Some(crate::esta::aus_pdf(&bytes, ed.work.get("Passport Number").unwrap_or(""), ablauf::today()).map(|a| {
+            let felder = a.eintragen(&mut ed.work, &tr("estaDuration"));
+            ed.pending.retain(|(n, _)| n != "ESTA.pdf");
+            ed.pending.push(("ESTA.pdf".into(), bytes));
+            ed.dirty = true;
+            felder.iter().filter_map(|k| t.field(k)).map(field_label).collect::<Vec<_>>().join(", ")
+        }))
+    }).flatten();
+    match r {
+        Some(Ok(f)) => { ed_rebuild(true); flash(trf("estaPdfDone", &[("fields", &f)])); }
+        Some(Err(f)) => flash(tr(f.schluessel())),
+        None => {}
+    }
+}
+
 /// Dateiendung nach dem Inhalt (die Bildauswahl liefert oft keinen Dateinamen mit Endung).
 fn bild_endung(bytes: &[u8]) -> Option<&'static str> {
     match image::guess_format(bytes).ok()? { image::ImageFormat::Png => Some("png"), image::ImageFormat::Jpeg => Some("jpg"), _ => None }
@@ -1538,6 +1575,7 @@ fn ed_save() {
                 if let Some(n) = ed.work.get(&f.key).and_then(|v| ablauf::normalize_date(v, &f.key)) { ed.work.set(&f.key, &n); }
             }
         }
+        crate::esta::ergaenzen(&mut ed.work, &tr("estaDuration"));
         let extra = if ed.custom.is_empty() { String::new() } else { serde_json::Value::Array(ed.custom.iter().map(FieldDef::to_json).collect()).to_string() };
         ed.work.set(EXTRA_FIELDS_KEY, &extra);
         let title = w.get_ed_entry_title().trim().to_string();
@@ -1714,6 +1752,7 @@ pub fn connect(w: &AppWindow) {
     w.on_ed_field_choose(|i| ed_choose(i as usize));
     w.on_ed_mrz_photo(ed_mrz_photo);
     w.on_ed_page_photo_pick(|| pick_image("page"));
+    w.on_ed_esta_pdf(esta_waehlen);
     w.on_ed_visa(|k| ed_visa(&k));
     w.on_ed_field_scan(|i| {
         if let Some(key) = with_st(|s| ed_field_def(s, i.max(0) as usize).map(|f| f.key)).flatten() { crate::einlesen::feld_scannen(key); }

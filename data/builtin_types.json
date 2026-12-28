@@ -677,11 +677,12 @@
    },
    {
     "key": "Visa Type",
-    "kind": "text",
+    "kind": "select_free",
     "group": "identity",
     "labelKey": "field_visaType",
     "protected": false,
-    "showOnCard": false
+    "showOnCard": false,
+    "options": ["ESTA", "eTA", "ETIAS", "e-Visa", "B1/B2"]
    },
    {
     "key": "Document Number",
@@ -749,6 +750,22 @@
     "kind": "text",
     "group": "identity",
     "labelKey": "field_durationOfStay",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Last Entry",
+    "kind": "date",
+    "group": "identity",
+    "labelKey": "field_lastEntry",
+    "protected": false,
+    "showOnCard": false
+   },
+   {
+    "key": "Restricted Countries",
+    "kind": "boolean",
+    "group": "identity",
+    "labelKey": "field_estaRestricted",
     "protected": false,
     "showOnCard": false
    },

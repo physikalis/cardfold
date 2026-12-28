@@ -1095,6 +1095,8 @@ export component AppWindow inherits Window {
     callback ed-open-type();
     in property <bool> ed-can-save-type;
     in property <bool> ed-is-doc;
+    in property <bool> ed-can-esta;
+    callback ed-esta-pdf();
     // Ausweis-Chip über das gekoppelte Handy (chip_handy_ui.rs)
     in property <bool> ed-chip-phone-ok;
     callback ed-chip-phone();
@@ -2269,6 +2271,9 @@ export component AppWindow inherits Window {
                             if ed-is-doc: HorizontalLayout { alignment: start;
                                 Btn { text: L.t("mrzFromPhoto"); icon: Ic.qr-code; kind: "tonal"; clicked => { root.ed-mrz-foto(); } }
                             }
+                            if ed-can-esta: HorizontalLayout { alignment: start;
+                                Btn { text: L.t("estaPdf"); icon: Ic.attach-file; kind: "tonal"; clicked => { root.ed-esta-pdf(); } }
+                            }
                             if ed-chip-phone-ok: HorizontalLayout { alignment: start;
                                 Btn { text: L.t("chipViaPhone"); icon: Ic.smartphone; kind: "tonal"; clicked => { root.ed-chip-phone(); } }
                             }
@@ -2314,6 +2319,9 @@ export component AppWindow inherits Window {
                                 Btn { text: L.t("mrzFromPhoto"); icon: Ic.qr-code; kind: "tonal"; clicked => { root.ed-mrz-foto(); } }
                                 Btn { text: L.t("docPortrait"); icon: Ic.image-outlined; kind: "outlined"; clicked => { root.ed-doc-photo("portrait"); } }
                                 Btn { text: L.t("docPagePhoto"); icon: Ic.photo-library-outlined; kind: "outlined"; clicked => { root.ed-doc-photo("page"); } }
+                            }
+                            if !two && ed-can-esta: HorizontalLayout { alignment: start;
+                                Btn { text: L.t("estaPdf"); icon: Ic.attach-file; kind: "tonal"; clicked => { root.ed-esta-pdf(); } }
                             }
                             if !two && ed-chip-phone-ok: HorizontalLayout { alignment: start;
                                 Btn { text: L.t("chipViaPhone"); icon: Ic.smartphone; kind: "tonal"; clicked => { root.ed-chip-phone(); } }

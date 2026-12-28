@@ -722,6 +722,26 @@ fn angleich_szenen(b: &Buehne, u: &HashMap<&'static str, String>) {
     edit::ed_rebuild(true);
     assert!(w.get_ed_fields().iter().any(|f| f.key == "Visas"), "Textfeld „Eingetragene Visa“ mit Inhalt fehlt");
     verwerfen(b);
+    // ESTA aus dem PDF: Angaben im Editor, danach Regeln in den Details; die Datei kommt über dieselbe Auswahl wie Sprachdateien
+    open_uuid(&u["pass"]);
+    w.invoke_d_visa("add".into());
+    assert!(w.get_ed_can_esta(), "Knopf „ESTA aus PDF übernehmen“ fehlt");
+    w.invoke_ed_esta_pdf();
+    crate::sprache::datei_geladen(Some(include_bytes!("../../../src/proben/esta tabelle.pdf").to_vec()));
+    b.warten();
+    assert_eq!((ed_wert("Document Number"), ed_wert("Expiry Date"), ed_wert("Issuing State")), ("AB12CD34EF56GH78".into(), "01.12.2028".into(), "USA".into()));
+    assert!(w.get_ed_fields().iter().any(|f| f.key == "Restricted Countries"), "Kuba-Schalter fehlt beim ESTA");
+    b.bild_lang("41a_esta_aus_pdf", 2300.0);
+    st(|s| { s.ed.as_mut().unwrap().work.set("Last Entry", &ablauf::today().format("%d.%m.%Y").to_string()); });
+    w.invoke_ed_save();
+    b.warten();
+    let esta = st(|s| s.vault.as_mut().unwrap().entries().0.into_iter().find(|e| e.get("Visa Type") == Some("ESTA")).unwrap());
+    assert_eq!(esta.attachments, ["ESTA.pdf"]);
+    open_uuid(&esta.uuid);
+    let zeile = |k: &str| fenster().get_d_lines().iter().find(|l| l.label == k).unwrap_or_else(|| panic!("{k} fehlt"));
+    nur_de!(assert!(zeile("Ausreise").value.contains("noch 89 Tage") && zeile("Kuba").value.contains("widerrufen")));
+    b.bild_lang("41b_esta_regeln", 2900.0);
+    w.invoke_d_close();
     w.invoke_d_close();
 
     // 14.13/14.21: Führerschein der USA mit Bundesstaat, Nummern 4d, 15 … aus der Vorlage
