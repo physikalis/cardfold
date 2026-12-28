@@ -2004,6 +2004,17 @@ export component AppWindow inherits Window {
         }
     }
 
+    // Meldung unten auf Seiten ohne eigene Meldungszeile (z. B. Einstellungen, Sicherheitsprüfung, Hilfe).
+    if root.status != "" && root.screen != "unlock" && root.screen != "vaults" && root.screen != "list" && root.screen != "detail"
+        && root.screen != "editor" && root.screen != "trash": Rectangle {
+        x: 16px; width: parent.width - 32px;
+        height: meldung.preferred-height;
+        y: parent.height - root.bottom-inset - self.height - 16px;
+        background: Th.primary-container; border-radius: 12px;
+        meldung := VerticalLayout { padding: 14px;
+            Text { text: root.status; color: Th.on-surface; wrap: word-wrap; horizontal-alignment: center; } }
+    }
+
     // Nur über die Knöpfe bzw. Zurück (= Ablehnen) schließen, nicht durch Tippen daneben.
     if chipreq-open: DialogFrame {
         title: root.chipreq-title;

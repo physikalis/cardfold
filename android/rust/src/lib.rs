@@ -1184,8 +1184,14 @@ fn flash(msg: impl Into<String>) {
     let Some(w) = with_st(|s| s.w()) else { return };
     w.set_status(ss(msg.into()));
     w.set_status_ok(true);
+    // Nur die jüngste Meldung räumt auf, sonst verschwindet eine neue mit dem Zeitgeber der vorigen.
+    thread_local!(static NR: std::cell::Cell<u32> = const { std::cell::Cell::new(0) });
+    let nr = NR.with(|n| { n.set(n.get().wrapping_add(1)); n.get() });
     let ww = w.as_weak();
-    slint::Timer::single_shot(std::time::Duration::from_secs(4), move || { if let Some(w) = ww.upgrade() { w.set_status(ss("")); w.set_status_ok(false); } });
+    slint::Timer::single_shot(std::time::Duration::from_secs(4), move || {
+        if NR.with(|n| n.get()) != nr { return; }
+        if let Some(w) = ww.upgrade() { w.set_status(ss("")); w.set_status_ok(false); }
+    });
 }
 
 /// Kopieren mit Hinweis oben in der App; die Löschzeit kommt aus den Einstellungen.

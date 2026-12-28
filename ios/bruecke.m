@@ -108,6 +108,24 @@ static void Sperren(void) {
     });
 }
 
+/// Beim Ausschalten des Bildschirms meldet iOS die Gerätesperre erst einige Sekunden später.
+/// So lange wach bleiben, sonst hält iOS die App vorher an und der Tresor bliebe offen.
+static UIBackgroundTaskIdentifier Warten;
+static bool Wartet = false;
+static void WartenEnde(void) {
+    if (!Wartet) return;
+    Wartet = false;
+    [UIApplication.sharedApplication endBackgroundTask:Warten];
+}
+static void WartenAufSperre(void) {
+    WartenEnde();
+    static int nummer = 0;
+    int n = ++nummer;
+    Warten = [UIApplication.sharedApplication beginBackgroundTaskWithExpirationHandler:^{ WartenEnde(); }];
+    Wartet = Warten != UIBackgroundTaskInvalid;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 25 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ if (n == nummer) WartenEnde(); });
+}
+
 static void Zudecken(void) {
     UIWindow *w = Fenster();
     if (!Sichtschutz || Decke || !w) return;
@@ -130,14 +148,18 @@ void cf_start(void) {
     dispatch_once(&einmal, ^{
         NSNotificationCenter *n = NSNotificationCenter.defaultCenter;
         NSOperationQueue *q = NSOperationQueue.mainQueue;
+        // Schon beim Öffnen der App-Übersicht zudecken, nicht erst nach dem Wechsel.
+        [n addObserverForName:UIApplicationWillResignActiveNotification object:nil queue:q usingBlock:^(NSNotification *x) { Zudecken(); }];
         [n addObserverForName:UIApplicationDidEnterBackgroundNotification object:nil queue:q usingBlock:^(NSNotification *x) {
             Verlassen = Uhr();
             Zudecken();
             if (SperrSekunden == 0) Sperren();
+            else if (SperreBildschirm) WartenAufSperre();
         }];
         [n addObserverForName:UIApplicationWillEnterForegroundNotification object:nil queue:q usingBlock:^(NSNotification *x) {
             if (Verlassen > 0 && SperrSekunden > 0 && Uhr() - Verlassen > SperrSekunden) cardfold_ios_sperren();
             Verlassen = 0;
+            WartenEnde();
         }];
         [n addObserverForName:UIApplicationDidBecomeActiveNotification object:nil queue:q usingBlock:^(NSNotification *x) {
             // Erst aufdecken, wenn der Sperrbildschirm gezeichnet ist.
@@ -149,6 +171,7 @@ void cf_start(void) {
         // Gerät gesperrt (nur mit Gerätecode): entspricht „Beim Ausschalten des Bildschirms“.
         [n addObserverForName:UIApplicationProtectedDataWillBecomeUnavailable object:nil queue:q usingBlock:^(NSNotification *x) {
             if (SperreBildschirm) Sperren();
+            WartenEnde();
         }];
     });
 }
