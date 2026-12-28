@@ -271,6 +271,7 @@ export component AppWindow inherits Window {
     in property <string> info;
     in property <string> due-hint;
     in property <length> top-inset: 36px;
+    in property <bool> status-ok;  // Meldung aus flash() (kein Fehler): Startbildschirm zeigt sie nicht in Rot
     in property <length> bottom-inset: 16px;
     // iPhone/iPad: Die Bildschirmtastatur liegt über dem Fenster (Android verkleinert das Fenster selbst).
     // Alle Seiten enden deshalb an der Oberkante der Tastatur, wie auf Android.
@@ -739,7 +740,7 @@ export component AppWindow inherits Window {
         }
         Btn { text: L.t("andManageVaults"); icon: Ic.folder-open; kind: "text"; height: 44px; enabled: !root.busy; clicked => { root.vlt-show(); } }
         if root.vault-list.length > 0: Btn { text: L.t("startFromDevice"); icon: Ic.devices; kind: "text"; height: 44px; enabled: !root.busy; clicked => { root.start-from-device(); } }
-        Text { text: root.status; color: Th.error; wrap: word-wrap; horizontal-alignment: center; }
+        Text { text: root.status; color: root.status-ok ? Th.primary : Th.error; wrap: word-wrap; horizontal-alignment: center; }
         Text { text: root.info; color: Th.on-surface-variant; font-size: 12px; wrap: word-wrap; horizontal-alignment: center; }
     } }
 

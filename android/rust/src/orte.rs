@@ -16,6 +16,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
+#[cfg_attr(target_os = "ios", allow(unused_imports))]
 use jni::objects::{JByteArray, JObject, JValue};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};

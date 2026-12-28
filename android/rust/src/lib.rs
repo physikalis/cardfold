@@ -960,8 +960,8 @@ fn opened(r: Result<vault::Vault, vault::VaultError>, pw: String, unlock_ms: u12
     w.set_busy(false);
     let mut v = match r {
         Ok(v) => v,
-        Err(vault::VaultError::WrongPassword) => { w.set_status(ss(tr("andWrongPassword"))); return; }
-        Err(e) => { w.set_status(ss(trf("andKtError", &[("error", &e.to_string())]))); return; }
+        Err(vault::VaultError::WrongPassword) => { w.set_status_ok(false); w.set_status(ss(tr("andWrongPassword"))); return; }
+        Err(e) => { w.set_status_ok(false); w.set_status(ss(trf("andKtError", &[("error", &e.to_string())]))); return; }
     };
     let t0 = Instant::now();
     let (mut live, _) = v.entries();
@@ -1146,8 +1146,9 @@ fn option_label(f: &types::FieldDef, v: &str) -> String {
 fn flash(msg: impl Into<String>) {
     let Some(w) = with_st(|s| s.w()) else { return };
     w.set_status(ss(msg.into()));
+    w.set_status_ok(true);
     let ww = w.as_weak();
-    slint::Timer::single_shot(std::time::Duration::from_secs(4), move || { if let Some(w) = ww.upgrade() { w.set_status(ss("")); } });
+    slint::Timer::single_shot(std::time::Duration::from_secs(4), move || { if let Some(w) = ww.upgrade() { w.set_status(ss("")); w.set_status_ok(false); } });
 }
 
 /// Kopieren mit Hinweis oben in der App; die Löschzeit kommt aus den Einstellungen.

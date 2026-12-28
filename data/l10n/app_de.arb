@@ -1894,6 +1894,7 @@
   "gaTitle": "Zwei-Faktor-Codes aus Google Authenticator übernehmen",
   "gaHint": "In Google Authenticator: Menü → „Konten übertragen“ → „Konten exportieren“. Die QR-Codes dort mit der Kamera dieses PCs lesen (Bildschirmfotos sperrt Google Authenticator) oder mit einem zweiten Gerät fotografieren und die Bilder hier wählen. Alles bleibt auf diesem Rechner, nichts geht ins Netz.",
   "gaHintHandy": "In Google Authenticator auf dem anderen Gerät: Menü → „Konten übertragen“ → „Konten exportieren“. Dann hier jeden QR-Code mit der Kamera lesen (bei mehreren nacheinander) oder Bilder davon wählen. Nichts geht ins Netz.",
+  "gaHintHandyIos": "In Google Authenticator auf dem anderen Gerät: Menü → „Konten übertragen“ → „Konten exportieren“. Die QR-Codes dort fotografieren und hier als Bilder wählen. Nichts geht ins Netz.",
   "gaFromImage": "Bilder wählen",
   "gaWarn": "Die QR-Codes enthalten alle Geheimnisse. Bilder davon nach der Übernahme löschen (auch aus Cloud-Ordnern) und nicht weitergeben.",
   "gaFound": "Konten",

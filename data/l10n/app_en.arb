@@ -1705,6 +1705,7 @@
   "gaTitle": "Import two-factor codes from Google Authenticator",
   "gaHint": "In Google Authenticator: menu → “Transfer accounts” → “Export accounts”. Read the QR codes there with this PC’s camera (Google Authenticator blocks screenshots), or photograph them with a second device and choose the pictures here. Everything stays on this computer, nothing goes online.",
   "gaHintHandy": "In Google Authenticator on the other device: menu → “Transfer accounts” → “Export accounts”. Then scan each QR code here with the camera (one after another if there are several) or choose pictures of them. Nothing goes online.",
+  "gaHintHandyIos": "In Google Authenticator on the other device: menu → “Transfer accounts” → “Export accounts”. Take photos of the QR codes there and choose them here as pictures. Nothing goes online.",
   "gaFromImage": "Choose pictures",
   "gaWarn": "The QR codes contain all secrets. Delete pictures of them after importing (also from cloud folders) and do not pass them on.",
   "gaFound": "Accounts",
