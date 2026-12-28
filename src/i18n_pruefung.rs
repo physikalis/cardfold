@@ -133,6 +133,7 @@ const RUST_AUSNAHMEN: &[(&str, &str, &str)] = &[
     ("visa_ui.rs", "{von} –", "Zeitraum mit Gedankenstrich (Formatzeichen)"),
     ("gemeinsam.rs", "{von} – {bis}", "Zeitraum mit Gedankenstrich (Formatzeichen)"),
     ("gemeinsam.rs", "{von} –", "Zeitraum mit Gedankenstrich (Formatzeichen)"),
+    ("esta.rs", "mär", "Monatsname, der aus dem ESTA-PDF gelesen wird, keine Anzeige"),
     ("mrz_lesen.rs", "lage {lage}", "Diagnoseausgabe der MRZ-Erkennung für die Entwicklung"),
     ("pass_chip.rs", "", "technische Diagnose des Chip-Protokolls (ICAO 9303); die Oberfläche zeigt übersetzte chipErr…-Meldungen"),
     ("sync.rs", "keine Chip-Anfrage", "Protokollprüfung der Chip-Anfrage; die Oberfläche zeigt übersetzte Gründe (grund::…)"),

@@ -629,7 +629,7 @@
   "autotypeNone": "No matching login for “{title}”. Choose one:",
   "autotypeAborted": "Auto-Type stopped: the window changed.",
   "autotypeFailed": "Auto-Type stopped.",
-  "autotypeHotkey": "Auto-Type: Ctrl+Alt+A types user name and password into the window in front. Cardfold finds the login by the window title.",
+  "autotypeHotkey": "Auto-Type: Ctrl+Alt+A types user name and password into the window in front. Cardfold finds the login by the window title. If the entry has a two-factor code, it is on the clipboard afterwards.",
   "autotypeHotkeyBusy": "Auto-Type: Ctrl+Alt+A is already taken (is KeePass or KeePassXC running?). The keyboard button in the detail view still works.",
   "emergencySheet": "Emergency sheet",
   "emergencyOpened": "Emergency sheet opened in the browser – print it there. It contains no passwords.",

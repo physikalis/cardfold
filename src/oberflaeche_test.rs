@@ -499,6 +499,8 @@ fn drehbuch(b: &Buehne) {
     assert_eq!((wert("Document Number"), wert("Expiry Date"), wert("Issuing State")), ("AB12CD34EF56GH78".into(), "01.12.2028".into(), "USA".into()));
     assert!(fenster().get_ed_fields().iter().any(|f| f.key.as_str() == "Restricted Countries"), "Kuba-Schalter fehlt beim ESTA");
     b.bild("29a_esta_aus_pdf");
+    // In „Alle“ speichern: in der Rubrik „Karten“ stünde das Visum nicht und bliebe nach dem Speichern nicht ausgewählt
+    app(|a| a.target = Target::Section(a.vaults[0].v.path.clone(), ALL.into()));
     app(|a| a.ed.as_mut().unwrap().work.set("Last Entry", &today().format("%d.%m.%Y").to_string()));
     fenster().invoke_ed_save();
     b.warten();
@@ -511,6 +513,7 @@ fn drehbuch(b: &Buehne) {
     b.warten();
     if nur_de() { assert_eq!(esta("esta:0").value.as_str(), "Nicht nutzbar"); }
     b.bild("29c_esta_kuba");
+    app(|a| { let p = a.vaults[0].v.path.clone(); a.go(Target::Section(p, CARDS.into())); });
     // Führerschein USA (Nummern 4d, 4a …) und EU (4a, 4b …), Personalausweis D ohne Nummern
     let fs_us = anlegen("identity_card", "Führerschein Kalifornien", &[("Document Type", "driving_licence"), ("Issuing State", "USA"),
         ("Issuing Region", "California"), ("Document Number", "D1234567"), ("Surname", "Musterfrau"), ("Given Names", "Erika"),

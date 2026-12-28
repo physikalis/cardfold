@@ -818,7 +818,7 @@
   "autotypeNone": "Keine passende Anmeldung für „{title}“. Wähle eine aus:",
   "autotypeAborted": "Auto-Type abgebrochen: Das Fenster hat gewechselt.",
   "autotypeFailed": "Auto-Type abgebrochen.",
-  "autotypeHotkey": "Auto-Type: Strg+Alt+A tippt Benutzername und Passwort in das Fenster, das gerade vorn ist. Cardfold sucht die Anmeldung am Fenstertitel.",
+  "autotypeHotkey": "Auto-Type: Strg+Alt+A tippt Benutzername und Passwort in das Fenster, das gerade vorn ist. Cardfold sucht die Anmeldung am Fenstertitel. Hat der Eintrag einen Zwei-Faktor-Code, liegt er danach in der Zwischenablage.",
   "autotypeHotkeyBusy": "Auto-Type: Strg+Alt+A ist schon belegt (läuft KeePass oder KeePassXC?). Der Tastatur-Knopf in der Detailansicht funktioniert trotzdem.",
   "emergencySheet": "Notfallblatt",
   "emergencyOpened": "Notfallblatt im Browser geöffnet – dort drucken. Es enthält keine Passwörter.",

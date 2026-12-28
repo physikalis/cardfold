@@ -85,11 +85,19 @@ impl App {
             else if k.starts_with('{') { crate::verweise::aufloesen(alle, &e, k) } else { crate::verweise::feld(alle, &e, k) })
     }
 
+    /// Einmalcode, den Auto-Type nicht selbst tippt; er kommt nach dem Tippen in die Zwischenablage.
+    fn autotype_rest(&self, vi: usize, uuid: &str, seq: &Option<String>) -> Option<crate::totp::Totp> {
+        if tippt_code(seq.as_deref()) { return None; }
+        crate::totp::from_values(&self.vaults[vi].entry(uuid)?.values)
+    }
+
     fn autotype_run(&mut self, vi: usize, uuid: &str, hwnd: isize, seq: Option<String>) {
+        let rest = self.autotype_rest(vi, uuid, &seq);
         let acts = self.autotype_acts(vi, uuid, seq);
         if acts.is_empty() { return; }
         std::thread::spawn(move || {
             let err = at::type_into(hwnd, &acts);
+            if err.is_none() { code_bereitlegen(rest); }
             if let Some(e) = err {
                 let _ = slint::invoke_from_event_loop(move || with_app(move |a| {
                     let k = if e == "focus" { "autotypeAborted" } else { "autotypeFailed" };
@@ -103,6 +111,7 @@ impl App {
     pub(crate) fn d_autotype(&mut self) {
         let Some((vi, e)) = self.selected_entry() else { return };
         let (_, def, _) = self.vaults[vi].v.autotype(&e.uuid);
+        let rest = self.autotype_rest(vi, &e.uuid, &def);
         let acts = self.autotype_acts(vi, &e.uuid, def);
         if acts.is_empty() { return; }
         self.w().window().set_minimized(true);
@@ -110,9 +119,37 @@ impl App {
             std::thread::sleep(std::time::Duration::from_millis(500));
             let h = at::foreground();
             let err = if h == 0 || at::is_own_window(h) { Some("focus".to_string()) } else { at::type_into(h, &acts) };
+            if err.is_none() { code_bereitlegen(rest); }
             if err.is_some() {
                 let _ = slint::invoke_from_event_loop(move || with_app(move |a| { a.snack(a.t("autotypeAborted"), None); }));
             }
         });
+    }
+}
+
+/// Enthält die Tippfolge den Einmalcode schon selbst?
+fn tippt_code(seq: Option<&str>) -> bool {
+    let s = seq.unwrap_or("").to_uppercase();
+    s.contains("{TOTP}") || s.contains("{TIMEOTP}")
+}
+
+/// Nach dem Tippen von Benutzername und Passwort: Einmalcode kopieren, damit Strg+V genügt. Läuft im Tipp-Thread.
+fn code_bereitlegen(rest: Option<crate::totp::Totp>) {
+    let Some(t) = rest else { return };
+    // Kurz vor dem Wechsel den nächsten Code abwarten, sonst ist er beim Einfügen schon ungültig.
+    if t.remaining() < 6 { std::thread::sleep(std::time::Duration::from_secs(t.remaining())); }
+    let _ = slint::invoke_from_event_loop(move || with_app(move |a| { let l = a.t("field_totp"); a.copy_value(&l, t.code()); }));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::tippt_code;
+
+    #[test]
+    fn einmalcode_nur_kopieren_wenn_nicht_getippt() {
+        assert!(!tippt_code(None));
+        assert!(!tippt_code(Some("{USERNAME}{TAB}{PASSWORD}{ENTER}")));
+        assert!(tippt_code(Some("{USERNAME}{TAB}{PASSWORD}{TAB}{TOTP}{ENTER}")));
+        assert!(tippt_code(Some("{Password}{Enter}{timeotp}{Enter}")));
     }
 }

@@ -629,7 +629,7 @@
   "autotypeNone": "No hay acceso que coincida con «{title}». Elige uno:",
   "autotypeAborted": "Auto-Type detenido: la ventana cambió.",
   "autotypeFailed": "Auto-Type detenido.",
-  "autotypeHotkey": "Auto-Type: Ctrl+Alt+A escribe usuario y contraseña en la ventana activa. Tarjetero busca el acceso por el título de la ventana.",
+  "autotypeHotkey": "Auto-Type: Ctrl+Alt+A escribe usuario y contraseña en la ventana activa. Tarjetero busca el acceso por el título de la ventana. Si el registro tiene un código de dos factores, después queda en el portapapeles.",
   "autotypeHotkeyBusy": "Auto-Type: Ctrl+Alt+A ya está ocupado (¿está abierto KeePass o KeePassXC?). El botón de teclado en la vista de detalle funciona igual.",
   "emergencySheet": "Hoja de emergencia",
   "emergencyOpened": "Hoja de emergencia abierta en el navegador; imprímela allí. No contiene contraseñas.",
