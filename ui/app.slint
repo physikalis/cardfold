@@ -400,8 +400,8 @@ component DFields inherits VerticalLayout {
         border-width: 1px; border-color: Th.outline-variant; border-radius: 4px;
         VerticalLayout {
             padding: 8px; spacing: 0px;
+            // Mindesthöhe steckt im Füller am Zeilenende: am Rectangle selbst ließe sie mehrzeilige Texte zusammendrücken
             for f[i] in fields: Rectangle {
-                min-height: 24px;
                 cta := TouchArea { mouse-cursor: f.secret || f.kind == "totp" ? MouseCursor.pointer : MouseCursor.default;
                     clicked => { if f.secret { root.reveal(i); } else if f.kind == "totp" { root.copy(i + card-field-count); } } }
                 HorizontalLayout {
@@ -425,7 +425,7 @@ component DFields inherits VerticalLayout {
                     if f.kind == "url" || f.kind == "email": op := IconBtn { width: 22px; height: 22px; size: 14px; opacity: cta.has-hover || op.hovered ? 1 : 0.55;
                         icon: Ic.open-in-new; tip: L.t("openLink"); clicked => { root.open-link(i + card-field-count); } }
                     if f.warn != "": Text { text: f.warn; font-size: 11px; color: Th.error; vertical-alignment: center; wrap: word-wrap; }
-                    Rectangle { horizontal-stretch: 1; }
+                    Rectangle { horizontal-stretch: 1; min-height: 24px; }
                 }
             }
         }
@@ -436,7 +436,6 @@ component DFields inherits VerticalLayout {
             Text { text: f.header; font-size: 11px; font-weight: 600; color: Th.on-surface-variant; letter-spacing: 0.5px; } }
         Rectangle {
             background: fta.has-hover ? Th.on-surface.with-alpha(0.04) : transparent;
-            min-height: 27px;
             fta := TouchArea { mouse-cursor: f.secret || f.kind == "totp" ? MouseCursor.pointer : MouseCursor.default;
                     clicked => { if f.secret { root.reveal(i); } else if f.kind == "totp" { root.copy(i + card-field-count); } } }
             HorizontalLayout {
@@ -464,7 +463,7 @@ component DFields inherits VerticalLayout {
                     icon: Ic.copy-outlined; tip: L.t("copy"); clicked => { root.copy(i + card-field-count); } }
                 if f.kind == "url" || f.kind == "email": o2 := IconBtn { width: 26px; height: 26px; size: 16px; opacity: fta.has-hover || o2.hovered ? 1 : 0.55;
                     icon: Ic.open-in-new; tip: L.t("openLink"); clicked => { root.open-link(i + card-field-count); } }
-                Rectangle { horizontal-stretch: 1; }
+                Rectangle { horizontal-stretch: 1; min-height: 27px; }
             }
             Rectangle { y: parent.height - 1px; height: 1px; background: Th.outline-variant.with-alpha(0.6); }
         }
