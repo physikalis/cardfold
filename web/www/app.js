@@ -495,7 +495,7 @@ function totpRow(f) {
     fill.classList.toggle("low", t.left <= 5); left.classList.toggle("low", t.left <= 5);
   };
   const doCopy = ev => { ev.stopPropagation(); const t = now(); if (t) copy(t.code, f.label); };
-  const cp = el("button", { class: "icon", title: L().copy, onclick: doCopy }, glyph(G("copy_outlined")));
+  const cp = el("button", { class: "icon", title: R("copy"), onclick: doCopy }, glyph(G("copy_outlined")));
   const timer = setInterval(tick, 1000);
   tick();
   return el("div", { class: "f tap", onclick: doCopy },
