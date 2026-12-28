@@ -3,14 +3,17 @@
 GitHub hat seit November 2026 oft keinen Mac frei und wertet eine Anfrage nach 15 min als Fehler (mit Mail),
 auch bei continue-on-error. Zurückgezogene Anfragen gelten nicht als Fehler. Darum: sobald ein Mac baut, werden
 die übrigen Anfragen zurückgezogen; baut nach 12 min keiner, werden alle zurückgezogen und neu gestellt.
-Dieser Lauf schlägt nur fehl, wenn ein Mac wirklich gebaut hat und scheiterte oder stundenlang keiner frei war.
+War stundenlang keiner frei, startet dieser Lauf seinen Nachfolger und endet ohne Fehler.
+Er schlägt nur fehl, wenn ein Mac wirklich gebaut hat und scheiterte oder zwei Tage lang keiner frei war.
 """
 import json, os, subprocess, sys, time
+from datetime import datetime, timezone
 
 MACS = [("macos-26", "arm64"), ("macos-15", "arm64"), ("macos-26-intel", "x86_64"), ("macos-15-intel", "x86_64")]
 WARTEN = 12 * 60        # so lange auf einen Mac warten (GitHub bricht nach 15 min ab)
 PAUSE = 3 * 60          # zwischen zwei Runden
 LETZTE_RUNDE = 260 * 60  # danach keine neue Runde mehr, damit ein Bau noch in die 6 h dieses Laufs passt
+AUFGEBEN = 48        # Stunden nach dem Commit: dann als Fehler melden
 TAKT = 45
 
 
@@ -88,7 +91,11 @@ def main():
         if ergebnis is not None:
             print("Gebaut." if ergebnis else "::error::Der Bau ist fehlgeschlagen, siehe Lauf oben."); return 0 if ergebnis else 1
         print("Kein Mac frei.", flush=True); time.sleep(PAUSE)
-    print("::error::Über vier Stunden war kein Mac frei."); return 1
+    stand = gh(f"commits/{zweig}")["commit"]["committer"]["date"].replace("Z", "+00:00")
+    if (datetime.now(timezone.utc) - datetime.fromisoformat(stand)).total_seconds() > AUFGEBEN * 3600:
+        print(f"::error::Seit {AUFGEBEN} Stunden war kein Mac frei."); return 1
+    gh("actions/workflows/ios.yml/dispatches", "-X", "POST", "-f", f"ref={zweig}")
+    print("::notice::Kein Mac frei, der nächste Lauf fragt weiter an."); return 0
 
 
 if __name__ == "__main__":
