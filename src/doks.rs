@@ -470,10 +470,14 @@ const PASS_PAD: f64 = (PASS_H * 1.5858 - PASS_W) / 2.0;
 /// Ordner mit Logos und Wappen („wappen <MRZ-Kode>.svg“, lokal, nicht im Repository); setzt jede App beim Start.
 pub static LOGO_DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
 
-/// Wappen eines Landes für den Passumschlag (Datei im Logo-Ordner), falls vorhanden.
+/// Selbst importierte Wappen (siehe wappen.rs); sie gehen denen im Logo-Ordner vor.
+pub static WAPPEN_DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+
+/// Wappen eines Landes für den Passumschlag und das Wasserzeichen, falls vorhanden.
 pub(crate) fn wappen(code: &str) -> Option<String> {
-    let p = LOGO_DIR.get()?.join(format!("wappen {code}.svg"));
-    p.exists().then(|| p.to_string_lossy().into_owned())
+    let name = format!("wappen {code}.svg");
+    let p = [WAPPEN_DIR.get(), LOGO_DIR.get()].into_iter().flatten().map(|d| d.join(&name)).find(|p| p.exists())?;
+    Some(p.to_string_lossy().into_owned())
 }
 
 /// Sprache der Umschlagbeschriftung nach Land (für Staatenbund und Passart).

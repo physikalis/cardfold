@@ -29,6 +29,7 @@ mod ewallet;
 mod import;
 mod import_ui;
 mod import_formate;
+mod wappen;
 #[cfg(windows)]
 mod clip_win;
 #[cfg(windows)]
@@ -3412,6 +3413,7 @@ impl App {
         items.extend(i18n::namen());
         w.set_st_lang_items(smodel(items));
         w.set_st_lang(lang as i32);
+        w.set_st_wappen(wappen::anzahl(&wappen_dir()) as i32);
         w.set_st_text(match self.st.global_embossed { None => 0, Some(true) => 1, Some(false) => 2 });
         w.set_st_idle(IDLE_SECS.iter().position(|s| *s == self.st.idle_secs).unwrap_or(2) as i32);
         w.set_st_bg(BG_SECS.iter().position(|s| *s == self.st.background_secs).unwrap_or(4) as i32);
@@ -3503,6 +3505,37 @@ impl App {
             }
             Err(e) => self.snack(e.text(self.lang), None),
         }
+    }
+
+    /// Sammel-SVG mit einer Ebene je Land in den Datenordner übernehmen (im Hintergrund).
+    fn st_wappen_import(&mut self) {
+        let Some(p) = rfd::FileDialog::new().set_title(self.t("wappenImport")).add_filter("SVG", &["svg"]).pick_file() else { return };
+        self.w().set_st_wappen_laeuft(true);
+        self.snack(self.t("wappenRunning"), None);
+        std::thread::spawn(move || {
+            let r = match std::fs::metadata(&p) {
+                Ok(m) if m.len() > wappen::MAX_BYTES => Err(i18n::Fehler::neu("wappenErrTooLarge", "")),
+                _ => std::fs::read(&p).map_err(|e| i18n::Fehler::neu("wappenErrRead", e.to_string())).and_then(|b| wappen::importieren(&b, &wappen_dir())),
+            };
+            let _ = slint::invoke_from_event_loop(move || with_app(move |a| {
+                a.w().set_st_wappen_laeuft(false);
+                let text = match r { Ok(n) => a.tf("wappenCount", &[("count", &n.to_string())]), Err(e) => e.text(a.lang) };
+                a.wappen_neu(text);
+            }));
+        });
+    }
+
+    fn st_wappen_remove(&mut self) {
+        wappen::entfernen(&wappen_dir());
+        let text = self.tf("wappenCount", &[("count", "0")]);
+        self.wappen_neu(text);
+    }
+
+    fn wappen_neu(&mut self, meldung: String) {
+        self.cache.clear();
+        self.refresh_all();
+        self.refresh_settings();
+        self.snack(meldung, None);
     }
 
     /// „Vorlage zum Übersetzen speichern …“: alle Schlüssel mit englischem und deutschem Text als ARB.
@@ -3704,6 +3737,9 @@ fn clear_clip_if(value: &str) {
     }
 }
 
+/// Ordner der selbst importierten Wappen (bleibt bei Updates erhalten).
+fn wappen_dir() -> PathBuf { settings::config_dir().join("wappen") }
+
 fn logo_dir() -> Option<PathBuf> {
     if let Some(p) = std::env::var_os("CARDFOLD_LOGOS").map(PathBuf::from).filter(|p| p.is_dir()) { return Some(p); }
     let exe = std::env::current_exe().ok()?;
@@ -3787,7 +3823,7 @@ fn main() {
     let (daten, daten_bisher) = bankdaten_ui::starten();
     let app = App {
         daten, daten_bisher, wahl: None, laedt: false,
-        w: w.as_weak(), st, lang, tpl: Templates::load(), logo_dir: logo_dir().inspect(|d| { let _ = doks::LOGO_DIR.set(d.clone()); }), vaults: vec![], target: Target::Settings, nav_acts: vec![], nav_sub_acts: vec![], query: String::new(),
+        w: w.as_weak(), st, lang, tpl: Templates::load(), logo_dir: { let _ = doks::WAPPEN_DIR.set(wappen_dir()); logo_dir().inspect(|d| { let _ = doks::LOGO_DIR.set(d.clone()); }) }, vaults: vec![], target: Target::Settings, nav_acts: vec![], nav_sub_acts: vec![], query: String::new(),
         items: vec![], selected: None, back: false, detail_back: false, revealed: HashSet::new(), detail_copy: vec![], d_totp: None, tile_w: 312.0, cache: HashMap::new(),
         tiles, rows, unlock_path: None, hello_available: false, nv_folder: None, ed: None, de: None, color_target: String::new(), te: None, types_vault: 0, confirm: None,
         input: None, list: None, fo: None, ed_folder_ids: vec![], gen_target: None, pw_vault: 0, snack_act: None, snack_timer: Timer::default(), clip_timer: Timer::default(), clip_value: None, clip_once: false, hidden_since: None, opened_at: Instant::now(),
@@ -3970,6 +4006,8 @@ fn main() {
     on!(on_st_choose_backup, | | |a: &mut App| a.st_choose_backup());
     on!(on_st_lang_load, | | |a: &mut App| a.st_lang_load());
     on!(on_st_lang_template, | | |a: &mut App| a.st_lang_template());
+    on!(on_st_wappen_import, | | |a: &mut App| a.st_wappen_import());
+    on!(on_st_wappen_remove, | | |a: &mut App| a.st_wappen_remove());
     on!(on_st_remove_backup, | | |a: &mut App| a.st_remove_backup());
     on!(on_st_change_password, |i| |a: &mut App| a.open_pw(i.max(0) as usize, "change"));
     on!(on_st_emergency, |i| |a: &mut App| a.st_emergency(i.max(0) as usize));

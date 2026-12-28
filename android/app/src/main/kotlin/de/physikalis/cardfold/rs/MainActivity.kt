@@ -29,6 +29,7 @@ class MainActivity : NativeActivity() {
         private const val ORT = 13
         private const val SPRACHE = 15
         private const val VORLAGE = 17
+        private const val WAPPEN = 19
     }
 
     external fun nativeBioResult(ok: Boolean, msg: String, pw: String?)
@@ -45,6 +46,7 @@ class MainActivity : NativeActivity() {
     private var ortModus = ""
     /** Inhalt der gewählten Sprachdatei (höchstens 2 MB); null = abgebrochen oder nicht lesbar. */
     external fun nativeLanguageFile(bytes: ByteArray?)
+    external fun nativeEmblemFile(path: String?)
     /** Vorlage zum Übersetzen gespeichert: ok, Anzeigename des Ziels (leer und false = abgebrochen). */
     external fun nativeTemplateSaved(ok: Boolean, label: String)
     // Text der Vorlage bis zum Ergebnis von „Speichern unter“.
@@ -272,6 +274,38 @@ class MainActivity : NativeActivity() {
         } catch (_: Exception) { scanning = false; nativeLanguageFile(null) }
     }
 
+    /** Sammel-SVG mit Wappen wählen; SVG hat nicht bei jedem Anbieter den richtigen MIME-Typ, daher alle Dateien. */
+    fun pickEmblemFile() = runOnUiThread {
+        scanning = true  // nicht sperren, während die Auswahl offen ist
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(i, WAPPEN)
+        } catch (_: Exception) { scanning = false }
+    }
+
+    /** Große Datei in den Cache-Ordner kopieren (höchstens 200 MB); Rust liest und löscht sie. */
+    private fun copyEmblemFile(uri: Uri) = Thread {
+        val f = java.io.File(cacheDir, "wappen-import.svg")
+        val ok = try {
+            contentResolver.openInputStream(uri)?.use { s ->
+                f.outputStream().use { o ->
+                    val buf = ByteArray(1 shl 16)
+                    var n = 0L
+                    while (true) {
+                        val r = s.read(buf)
+                        if (r < 0) break
+                        n += r
+                        if (n > 200L * 1024 * 1024) throw java.io.IOException("zu groß")
+                        o.write(buf, 0, r)
+                    }
+                }
+                true
+            } ?: false
+        } catch (_: Exception) { f.delete(); false }
+        nativeEmblemFile(if (ok) f.absolutePath else null)
+    }.start()
+
     /** Vorlage zum Übersetzen über „Speichern unter“ ablegen; [name] = vorgeschlagener Dateiname. */
     fun saveTemplate(name: String, text: String) = runOnUiThread {
         scanning = true  // nicht sperren, während die Auswahl offen ist
@@ -312,6 +346,11 @@ class MainActivity : NativeActivity() {
             // Höchstens 2 MB; größere Dateien gelten als nicht lesbar.
             val bytes = try { contentResolver.openInputStream(uri)?.use { s -> s.readBytes().takeIf { it.size <= 2 * 1024 * 1024 } } } catch (_: Exception) { null }
             nativeLanguageFile(bytes)
+        }
+        if (requestCode == WAPPEN) {
+            scanning = false
+            val uri = data?.data
+            if (resultCode == RESULT_OK && uri != null) copyEmblemFile(uri)
         }
         if (requestCode == VORLAGE) {
             scanning = false

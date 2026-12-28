@@ -18,6 +18,7 @@
 // Nur lesend eingebunden: Material-Symbolname → Zeichen der Ikonenschrift (gleiche Tabelle wie am PC).
 #[path = "../../../src/icons.rs"] #[allow(dead_code)] mod icons;
 // Sonderkarten (Ausweise, Pass, WLAN, Bezahldienst, Allzweckkarte), Strichcodes, Bankdaten, MRZ – wie am PC.
+#[path = "../../../src/wappen.rs"] #[allow(dead_code)] mod wappen;
 #[path = "../../../src/doks.rs"] #[allow(dead_code)] mod doks;
 #[path = "../../../src/vielflieger.rs"] #[allow(dead_code)] mod vielflieger;
 #[path = "../../../src/vorlagen.rs"] #[allow(dead_code)] mod vorlagen;
@@ -486,6 +487,42 @@ struct St {
 }
 
 thread_local! { static ST: RefCell<Option<St>> = const { RefCell::new(None) }; }
+
+// ---- Eigene Wappen (Sammel-SVG, siehe wappen.rs) --------------------------------------------
+
+/// Gewählte Datei (Kopie im Cache-Ordner); `None` = abgebrochen oder nicht lesbar.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeEmblemFile<'l>(mut env: JNIEnv<'l>, _this: JObject<'l>, path: JString<'l>) {
+    let Some(p) = (!path.is_null()).then(|| jstr(&mut env, &path)).flatten() else { return };
+    let _ = slint::invoke_from_event_loop(move || wappen_einlesen(PathBuf::from(p)));
+}
+
+fn wappen_einlesen(datei: PathBuf) {
+    let (Some(w), Some(ziel)) = (with_st(|s| s.w()), doks::WAPPEN_DIR.get()) else { return };
+    w.set_st_wappen_laeuft(true);
+    flash(tr("wappenRunning"));
+    std::thread::spawn(move || {
+        let r = std::fs::read(&datei).map_err(|e| i18n::Fehler::neu("wappenErrRead", e.to_string())).and_then(|b| wappen::importieren(&b, ziel));
+        let _ = std::fs::remove_file(&datei);
+        let _ = slint::invoke_from_event_loop(move || wappen_neu(match r {
+            Ok(n) => trf("wappenCount", &[("count", &n.to_string())]),
+            Err(e) => e.text(sprache::aktuell()),
+        }));
+    });
+}
+
+fn wappen_entfernen() {
+    if let Some(d) = doks::WAPPEN_DIR.get() { wappen::entfernen(d); }
+    wappen_neu(trf("wappenCount", &[("count", "0")]));
+}
+
+fn wappen_neu(meldung: String) {
+    let Some(w) = with_st(|s| { s.img_cache.clear(); s.w() }) else { return };
+    w.set_st_wappen_laeuft(false);
+    w.set_st_wappen(doks::WAPPEN_DIR.get().map_or(0, |d| wappen::anzahl(d)) as i32);
+    texte_neu(&w);
+    flash(meldung);
+}
 
 fn with_st<R>(f: impl FnOnce(&mut St) -> R) -> Option<R> { ST.with(|s| s.borrow_mut().as_mut().map(f)) }
 
@@ -1891,6 +1928,7 @@ fn android_main(app: slint::android::AndroidApp) {
     absturz_protokoll(data_dir.clone());
     unpack_logos(&data_dir);
     let _ = doks::LOGO_DIR.set(data_dir.join("logos"));
+    let _ = doks::WAPPEN_DIR.set(data_dir.join("wappen"));
     let _ = vault::NACH_SPEICHERN.set(orte::nach_speichern);
     let _ = APP.set(app.clone());
     slint::android::init(app).expect("Slint-Android");
@@ -2018,6 +2056,9 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     // Nur zu „eingerichtet“ wechseln: 0 hieße „gibt es nicht“ und kommt nach einem Wert 1 nicht mehr vor.
     w.on_st_autofill_check(|| { with_st(|s| { let n = autofill_state(); if n > 0 && s.w().get_st_autofill() != n { s.w().set_st_autofill(n); } }); });
     w.on_st_lang_template(sprache::vorlage_speichern);
+    w.on_st_wappen_import(|| call_void("pickEmblemFile"));
+    w.on_st_wappen_remove(wappen_entfernen);
+    w.set_st_wappen(doks::WAPPEN_DIR.get().map_or(0, |d| wappen::anzahl(d)) as i32);
     w.set_old_android((1..29).contains(&sdk_int())); // ANDROID9
     w.on_open_help(|| { with_st(|s| s.w().set_screen(ss("help"))); });
     w.on_help_close(|| { with_st(|s| s.w().set_screen(ss("settings"))); });

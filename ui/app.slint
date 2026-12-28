@@ -1295,6 +1295,10 @@ export component AppWindow inherits Window {
     callback st-choose-backup();
     callback st-lang-load();
     callback st-lang-template();
+    in property <int> st-wappen;
+    in property <bool> st-wappen-laeuft;
+    callback st-wappen-import();
+    callback st-wappen-remove();
     callback st-remove-backup();
     callback st-change-password(int);
     callback st-emergency(int);
@@ -2009,6 +2013,14 @@ export component AppWindow inherits Window {
                                 HorizontalLayout { alignment: start; spacing: 8px;
                                     Btn { text: L.t("langLoad"); icon: Ic.folder-open-outlined; kind: "outlined"; clicked => { root.st-lang-load(); } }
                                     Btn { text: L.t("langTemplate"); kind: "text"; clicked => { root.st-lang-template(); } }
+                                }
+                                VerticalLayout { spacing: 14px;
+                                    SectionHeader { text: L.t("wappenTitle"); }
+                                    Text { text: L.t("wappenHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                                    HorizontalLayout { alignment: start; spacing: 8px;
+                                        Btn { text: L.t("wappenImport"); icon: Ic.folder-open-outlined; kind: "outlined"; enabled: !root.st-wappen-laeuft; clicked => { root.st-wappen-import(); } }
+                                        if root.st-wappen > 0: Btn { text: L.t("wappenRemove"); kind: "text"; enabled: !root.st-wappen-laeuft; clicked => { root.st-wappen-remove(); } }
+                                    }
                                 }
                                 SectionHeader { text: L.t("settingsBankData"); }
                                 Labeled { label: L.t("bankCountry"); ComboBox { model: st-land-items; current-index: st-land; selected => { root.st-changed("land", self.current-index); } } }
