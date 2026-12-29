@@ -179,9 +179,11 @@ component TplStrip inherits Flickable {
     content-width: items.length * 140px;
     HorizontalLayout {
         spacing: 10px; alignment: start;
-        for t in items: VerticalLayout {
+        for t[i] in items: VerticalLayout {
             width: 130px; spacing: 2px;
-            Text { text: t.header; font-size: 11px; color: Th.primary; overflow: elide; height: 14px; }
+            // Die Überschrift darf über die folgenden Vorlagen derselben Bank reichen.
+            Rectangle { height: 14px; Text { x: 0; text: t.header; font-size: 11px; color: Th.primary; overflow: elide; height: 14px;
+                width: i + 1 >= items.length || items[i + 1].header != "" ? 130px : i + 2 >= items.length || items[i + 2].header != "" ? 270px : 410px; } }
             Rectangle {
                 height: 86px; border-radius: 9px; border-width: t.selected ? 3px : 0; border-color: Th.primary;
                 background: t.img.width > 0 ? transparent : Th.container-high;

@@ -759,6 +759,26 @@ impl Run {
 struct Planner<'a> { d: &'a CardDesign, f: &'a Face, embossed: bool, l: Layout, runs: Vec<Run> }
 
 impl Planner<'_> {
+    /// Der Produktname bleibt weg, wenn an seiner Stelle schon Logo, Kartennetz, Chip oder ein Text des Designs steht
+    /// oder das Design den Namen selbst zeigt („Classic“ bei „Visa Classic“).
+    fn produkt_verdeckt(&self, a: Anchor) -> bool {
+        const GR: f64 = 2.3;
+        let kasten = |x: f64, y: f64, w: f64, gr: f64, al: Align| MmRect::new(match al { Align::Left => x, Align::Right => x - w, Align::Center => x - w / 2.0 }, y - gr, w, gr * 1.25);
+        let name = self.f.product.as_deref().unwrap_or("").trim().to_lowercase();
+        let r = kasten(a.x, a.baseline, (name.chars().count() as f64 * GR * 0.75).min(a.max_width), GR, a.align);
+        let trifft = |b: &MmRect| r.left < b.right() && b.left < r.right() && r.top < b.bottom() && b.top < r.bottom();
+        let weg = |k: &str| match k { "logo" => HIDE_LOGO, "network" => HIDE_NETWORK, _ => HIDE_CHIP };
+        if ["logo", "network", "chip"].iter().any(|k| !self.l.hides(weg(k)) && pl_rect(self.d, false, k).is_some_and(|b| trifft(&b))) { return true; }
+        let texte = self.d.place.as_ref().and_then(|p| p.get("front")).and_then(|p| p.get("texts")).and_then(|t| t.as_array());
+        texte.into_iter().flatten().any(|t| {
+            let zahl = |k: &str, sonst: f64| t.get(k).and_then(|v| v.as_f64()).unwrap_or(sonst);
+            let s = t.get("t").and_then(|v| v.as_str()).unwrap_or("").trim().to_lowercase();
+            if s.chars().count() >= 3 && name.contains(&s) || !name.is_empty() && s.contains(&name) { return true; }
+            let al = match t.get("align").and_then(|v| v.as_str()) { Some("right") => Align::Right, Some("center") => Align::Center, _ => Align::Left };
+            let gr = zahl("size", 2.4);
+            !s.is_empty() && trifft(&kasten(zahl("x", 0.0), zahl("y", 0.0), s.chars().count() as f64 * gr * 0.55, gr, al))
+        })
+    }
     /// `motif_ersatz`: Das Banklogo steckte im fehlenden Motiv, der Bankname erscheint als Text.
     fn front(&mut self, with_issuer: bool, motif_ersatz: bool, with_network: bool) {
         let (d, f, l) = (self.d, self.f, self.l);
@@ -777,7 +797,7 @@ impl Planner<'_> {
                 self.runs.push(Run::new(f.issuer.clone().unwrap(), a.x, a.baseline, 3.6).w(700).al(a.align).max(a.max_width).op(0.95));
             }
         }
-        if has(&f.product) {
+        if has(&f.product) && !self.produkt_verdeckt(l.product_anchor(pos, data_front)) {
             let a = l.product_anchor(pos, data_front);
             self.runs.push(Run::new(f.product.as_ref().unwrap().to_uppercase(), a.x, a.baseline, 2.3).w(600).ls(0.14).al(a.align).max(a.max_width).op(0.85));
         }
