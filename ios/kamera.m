@@ -32,6 +32,7 @@ static NSString *KText(const char *s) { return s ? ([NSString stringWithUTF8Stri
 
 - (void)viewDidLoad {
     [super viewDidLoad];
+    UIApplication.sharedApplication.idleTimerDisabled = YES;  // Bildschirm bleibt an, solange die Kamera sucht
     self.view.backgroundColor = UIColor.blackColor;
     self.faden = dispatch_queue_create("de.physikalis.cardfold.kamera", DISPATCH_QUEUE_SERIAL);
     self.sitzung = [AVCaptureSession new];
@@ -184,6 +185,7 @@ static NSString *KText(const char *s) { return s ? ([NSString stringWithUTF8Stri
             return;
         }
         self.ende = true;
+        UIApplication.sharedApplication.idleTimerDisabled = NO;
         [NSNotificationCenter.defaultCenter removeObserver:self];
         AVCaptureSession *s = self.sitzung;
         dispatch_async(self.faden, ^{ if (s.isRunning) [s stopRunning]; });

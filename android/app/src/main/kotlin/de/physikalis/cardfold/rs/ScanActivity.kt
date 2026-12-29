@@ -63,6 +63,7 @@ class ScanActivity : Activity(), NfcAdapter.ReaderCallback {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) // Bildschirm bleibt an, solange die Kamera sucht
         mode = intent.getStringExtra("mode") ?: "pair"
         extra = intent.getStringExtra("extra") ?: ""
         if (mode == "qr" && extra.contains('\n')) {
