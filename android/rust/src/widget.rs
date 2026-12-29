@@ -65,22 +65,36 @@ fn name(e: &Entry, t: &CardType) -> String {
     if e.title.trim().is_empty() { type_name(t) } else { e.title.trim().to_string() }
 }
 
-/// Nur zum Erkennen von Änderungen.
+/// Höchste Bildfläche in Bildpunkten. iOS verwirft ein Widget ganz, wenn ein Bild darin zu groß ist (iPad Air:
+/// höchstens 422840 Bildpunkte, gemessen am 29.12.2026) und zeigt dann nur graue Balken. Android hat keine solche Grenze.
+const FLAECHE: u32 = if cfg!(target_os = "ios") { FLAECHE_IOS } else { u32::MAX };
+const FLAECHE_IOS: u32 = 240_000;
+
+/// Nur zum Erkennen von Änderungen. Die Bildfläche gehört dazu, damit alte, zu große Bilder ersetzt werden.
 fn marke(format: &str, wert: &str) -> String {
     let mut h = std::collections::hash_map::DefaultHasher::new();
     (format, wert).hash(&mut h);
+    if FLAECHE != u32::MAX { FLAECHE.hash(&mut h); }
     format!("{:016x}", h.finish())
 }
 
 /// PNG mit ganzen Bildpunkten je Modul, damit der Code scharf bleibt.
-fn bild(format: &str, wert: &str) -> Option<Vec<u8>> {
+fn bild(format: &str, wert: &str) -> Option<Vec<u8>> { bild_bis(format, wert, FLAECHE) }
+
+/// Wie [`bild`], höchstens `flaeche` Bildpunkte groß.
+fn bild_bis(format: &str, wert: &str, flaeche: u32) -> Option<Vec<u8>> {
     let (svg, b, h) = if format.is_empty() || format == "qr" {
         let module = qrcode::QrCode::with_error_correction_level(wert.as_bytes(), qrcode::EcLevel::M).ok()?.width() as u32 + 8;
-        let px = module * (800 / module).max(2);
+        let px = module * (flaeche.isqrt().min(800) / module).max(2);
         (sonder::qr_svg(wert, px)?, px, px)
     } else {
-        let (svg, h) = codekarte::abspiel_svg(format, wert, 1200, 500)?;
-        (svg, 1200, h)
+        let (mut b, mut hoechstens) = (1200, 500);
+        let (mut svg, mut h) = codekarte::abspiel_svg(format, wert, b, hoechstens)?;
+        while b * h > flaeche && b > 200 {
+            (b, hoechstens) = (b * 9 / 10, hoechstens * 9 / 10);
+            (svg, h) = codekarte::abspiel_svg(format, wert, b, hoechstens)?;
+        }
+        (svg, b, h)
     };
     let buf = card::rasterize(&svg, b, h)?;
     let mut out = std::io::Cursor::new(Vec::new());
@@ -175,4 +189,22 @@ pub fn connect(w: &AppWindow) {
     w.set_widget_da(true);
     w.on_widget_remove(entfernen);
     w.on_widget_add(fragen);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Zu große Bilder zeigt iOS gar nicht; kleiner gezeichnet muss jeder Code lesbar bleiben.
+    #[test]
+    fn ios_bilder_bleiben_klein_und_lesbar() {
+        let wlan = format!("WIFI:T:WPA;S:Musternetz mit einem recht langen Namen;P:{};;", "k".repeat(63));
+        for (format, wert) in [("", "4006381333931"), ("qr", wlan.as_str()), ("ean13", "4006381333931"), ("code128", "TSV-M-2026-0471-ABCDEFGH"), ("code39", "M20260471")] {
+            let png = bild_bis(format, wert, FLAECHE_IOS).unwrap_or_else(|| panic!("{format}: kein Bild"));
+            let b = image::load_from_memory(&png).unwrap();
+            assert!(b.width() * b.height() <= FLAECHE_IOS, "{format}: {}×{}", b.width(), b.height());
+            let g = crate::code_lesen::lesen_bild(&png).unwrap().unwrap_or_else(|| panic!("{format}: nicht lesbar"));
+            assert!(format!("{g:?}").contains(wert), "{format}: {g:?}");
+        }
+    }
 }

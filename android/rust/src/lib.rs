@@ -742,6 +742,7 @@ impl St {
         let c = &self.cfg;
         w.set_st_theme(c.theme as i32);
         w.set_st_bankdaten(ss(daten::stand_text(self.daten.as_deref())));
+        w.set_st_eigene(daten::eigene_da());
         w.set_st_list_icons(c.list_icons);
         w.set_st_icons_large(c.icons_large);
         w.set_st_detail_compact(c.detail_compact);
@@ -2140,6 +2141,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     w.on_st_lang_template(sprache::vorlage_speichern);
     w.on_st_wappen_import(|| call_void("pickEmblemFile"));
     w.on_st_daten_holen(daten::holen);
+    w.on_st_eigene_loeschen(daten::eigene_loeschen_fragen);
     w.on_st_daten_holen_art(daten::holen_art);
     w.on_neu_zeigen(bank::neu_zeigen);
     w.on_neu_ergebnis(bank::neu_ergebnis);

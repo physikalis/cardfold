@@ -429,6 +429,7 @@ impl App {
             }
         }
         w.set_st_bankdaten(ss(text));
+        w.set_st_eigene(datenpaket::eigene_da(&datenort::config_dir()));
         w.set_st_bankdaten_bereit(true);
     }
 
@@ -469,6 +470,20 @@ impl App {
         }
         self.refresh_bankdaten_settings();
         self.snack(meldungen.join("\n"), None);
+    }
+
+    /// „Eigene Bankdaten löschen“: nach Rückfrage alle selbst importierten Bankdateien entfernen.
+    pub(crate) fn eigene_bankdaten_loeschen(&mut self) {
+        let ja = rfd::MessageDialog::new().set_title(self.t("dataOwnDelete")).set_description(self.t("dataOwnDeleteAsk"))
+            .set_level(rfd::MessageLevel::Warning).set_buttons(rfd::MessageButtons::YesNo).show() == rfd::MessageDialogResult::Yes;
+        if !ja { return; }
+        let ordner = datenort::config_dir();
+        let text = match datenpaket::eigene_loeschen(&ordner) {
+            Ok(()) => { self.daten = bankdaten::laden(Some(&ordner)); self.refresh_detail(); self.t("dataOwnDeleted") }
+            Err(e) => e.to_string(),
+        };
+        self.refresh_bankdaten_settings();
+        self.snack(text, None);
     }
 
     /// Rückfrage vor einem Paket ohne Unterschrift.

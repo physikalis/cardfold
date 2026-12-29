@@ -236,6 +236,17 @@ pub fn gespeichert_mit(schluessel: &[&str], art: Art, ordner: &Path) -> Option<P
 
 pub fn gespeichert(art: Art, ordner: &Path) -> Option<Paket> { gespeichert_mit(VERTRAUTE_SCHLUESSEL, art, ordner) }
 
+/// Gibt es importierte eigene Bankdaten?
+pub fn eigene_da(ordner: &Path) -> bool { ordner.join(Art::Eigene.datei()).exists() }
+
+/// Alle importierten eigenen Bankdaten löschen; Bankliste, Designs und Logos bleiben.
+pub fn eigene_loeschen(ordner: &Path) -> Result<(), Fehler> {
+    match std::fs::remove_file(ordner.join(Art::Eigene.datei())) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(Fehler::Speichern(e.to_string())),
+        _ => Ok(()),
+    }
+}
+
 /// Stand aus dem Kopf der gespeicherten Datei, nur zur Anzeige (ungeprüft).
 pub fn stand_der_datei(art: Art, ordner: &Path) -> Option<String> {
     use std::io::Read;
@@ -568,10 +579,14 @@ y/rUw2y8/hOUYjZU71eHp/Wo1KZ40fGy2VJEDl34XMJM+TX48Ss/17u3IvIfbVR1FkZZSNCisQbuQY+b
         // gleicher Name ersetzt
         let ersatz = datei_zu_paket("de-meine.md", b"## meine-bank-neu\n", "2026-12-28T09:00").unwrap();
         importieren_mit(&[], &ersatz, &dir, "", |_| true).unwrap();
+        assert!(eigene_da(&dir));
         let p = gespeichert_mit(&[], Art::Eigene, &dir).unwrap();
         let namen: Vec<&str> = p.dateien.iter().map(|(n, _)| n.as_str()).collect();
         assert_eq!(namen, ["de-meine.md", "es.md"]);
         assert!(p.dateien[0].1.contains("meine-bank-neu") && !p.dateien[0].1.contains("Meine Bank"));
+        eigene_loeschen(&dir).unwrap();
+        assert!(!eigene_da(&dir) && gespeichert_mit(&[], Art::Eigene, &dir).is_none());
+        eigene_loeschen(&dir).unwrap(); // schon weg: kein Fehler
         let _ = std::fs::remove_dir_all(&dir);
     }
 

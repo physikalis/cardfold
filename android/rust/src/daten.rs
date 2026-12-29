@@ -156,10 +156,28 @@ fn fertig() {
         let d = bank::daten(s);
         let w = s.w();
         w.set_st_bankdaten(ss(stand_text(Some(&*d))));
+        w.set_st_eigene(eigene_da());
         w
     });
     if let Some(w) = fenster { crate::texte_neu(&w); }
     if !text.is_empty() { flash(text); }
+}
+
+pub fn eigene_da() -> bool { datenpaket::eigene_da(&datenort::config_dir()) }
+
+/// Knopf „Eigene Bankdaten löschen“: erst nachfragen.
+pub fn eigene_loeschen_fragen() {
+    edit::ask(tr("dataOwnDelete"), tr("dataOwnDeleteAsk"), tr("delete"), true, edit::ConfirmAct::EigeneBankdaten);
+}
+
+/// Rückfrage bejaht: Dateien löschen und die Liste ohne sie neu aufbauen.
+pub fn eigene_loeschen() {
+    let ordner = datenort::config_dir();
+    match datenpaket::eigene_loeschen(&ordner) {
+        Ok(()) => { with_st(|s| { s.daten = Some(Rc::new(bankdaten::laden(Some(&ordner)))); s.img_cache.clear(); }); meldung(tr("dataOwnDeleted")); }
+        Err(e) => meldung(e.to_string()),
+    }
+    fertig();
 }
 
 /// Die Zeilen unter „Bankdaten, Kartendesigns und Logos“ in den Einstellungen: Stand der Liste und der

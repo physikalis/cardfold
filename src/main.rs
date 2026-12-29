@@ -3986,6 +3986,7 @@ fn main() {
     on!(on_neu_ergebnis, |m| |a: &mut App| a.neu_ergebnis(m));
     on!(on_st_daten_holen, | | |a: &mut App| a.daten_holen());
     on!(on_st_daten_importieren, | | |a: &mut App| a.daten_importieren());
+    on!(on_st_eigene_loeschen, | | |a: &mut App| a.eigene_bankdaten_loeschen());
     on!(on_ed_style, |i| |a: &mut App| a.ed_style(i));
     on!(on_ed_template, |id| |a: &mut App| a.ed_template(&id));
     on!(on_ed_toggle_more, | | |a: &mut App| { if let Some(ed) = a.ed.as_mut() { ed.more = !ed.more; } a.w().set_ed_more(a.ed.as_ref().is_some_and(|e| e.more)); a.ed_templates(); });

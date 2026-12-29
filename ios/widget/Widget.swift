@@ -39,7 +39,12 @@ struct Quelle: AppIntentTimelineProvider {
     func timeline(for configuration: KarteWaehlen, in context: Context) async -> Timeline<Stand> {
         Timeline(entries: [stand(configuration)], policy: .never)
     }
-    private func stand(_ c: KarteWaehlen) -> Stand { Stand(date: Date(), karte: c.karte.flatMap { Ablage.karte($0.id) }) }
+    /// Ohne Auswahl (Widget angelegt, bevor eine Karte freigegeben war) gilt die einzige freigegebene Karte.
+    private func stand(_ c: KarteWaehlen) -> Stand {
+        if let gewaehlt = c.karte { return Stand(date: Date(), karte: Ablage.karte(gewaehlt.id)) }
+        let alle = Ablage.alle()
+        return Stand(date: Date(), karte: alle.count == 1 ? alle.first : nil)
+    }
 }
 
 struct CodeBild: View {
