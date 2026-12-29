@@ -321,6 +321,11 @@ fn oberflaeche_handy() {
     crate::refresh_vaults(&w);
     assert_eq!(w.get_vault_list().row_count(), 1);
 
+    // Getipptes, nicht abgeschicktes Hauptpasswort verschwindet, wenn das Handy sperrt
+    w.set_pw("halb getippt".into());
+    crate::with_st(|s| s.sperren());
+    assert_eq!((w.get_pw().as_str(), w.get_screen().as_str()), ("", "unlock"), "Passwort bleibt nach dem Sperren im Feld");
+
     // Entsperren
     w.invoke_unlock(PW.into());
     for _ in 0..200 { if w.get_screen() == "list" { break; } b.warten(); }

@@ -1368,6 +1368,7 @@ export component AppWindow inherits Window {
     callback im-run();
     callback im-cancel();
     in property <string> unlock-keyfile;
+    in property <int> unlock-leeren; // wird erhöht, wenn das getippte Hauptpasswort verschwinden soll
     callback unlock-choose-keyfile();
 
     // ---- Dialoge ----
@@ -1526,6 +1527,8 @@ export component AppWindow inherits Window {
                                 Text { text: unlock-due; color: Th.tertiary; wrap: word-wrap; vertical-alignment: center; horizontal-stretch: 1; }
                             }
                             pw := LineEdit {
+                                property <int> leeren: root.unlock-leeren;
+                                changed leeren => { self.text = ""; }
                                 input-type: password; placeholder-text: L.t("masterPassword"); enabled: !busy;
                                 accepted(t) => { root.unlock(t); }
                                 init => { self.focus(); }

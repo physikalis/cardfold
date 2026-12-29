@@ -932,6 +932,12 @@ impl St {
         self.vault.as_ref().map(|v| ablauf::archive_folders(v, &self.folders)).unwrap_or_default()
     }
 
+    /// Sperre durch das System (Bildschirm aus, App verlassen). Ist kein Tresor offen, bleibt die Seite stehen,
+    /// aber ein getipptes, nicht abgeschicktes Hauptpasswort verschwindet aus dem Feld.
+    fn sperren(&mut self) {
+        if self.vault.is_some() { self.lock() } else { self.w().set_pw(ss("")) }
+    }
+
     fn lock(&mut self) {
         gauth::leeren();
         self.vault = None;
@@ -1802,7 +1808,7 @@ pub extern "system" fn Java_de_physikalis_cardfold_rs_Native_decodeQr<'l>(env: J
 
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeLock<'l>(_env: JNIEnv<'l>, _this: JObject<'l>) {
-    let _ = slint::invoke_from_event_loop(|| { with_st(|s| if s.vault.is_some() { s.lock() }); });
+    let _ = slint::invoke_from_event_loop(|| { with_st(|s| s.sperren()); });
 }
 
 /// Autofill: Tresor mit dem (per Fingerabdruck entschlüsselten) Passwort öffnen und passende Anmeldungen

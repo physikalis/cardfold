@@ -202,7 +202,7 @@ pub fn start(w: &crate::AppWindow) {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn cardfold_ios_sperren() {
-    let _ = slint::invoke_from_event_loop(|| { with_st(|s| if s.vault.is_some() { s.lock() }); });
+    let _ = slint::invoke_from_event_loop(|| { with_st(|s| s.sperren()); });
 }
 
 /// App ist wieder vorn (nach dem Verlassen, nicht nach einer Systemabfrage).

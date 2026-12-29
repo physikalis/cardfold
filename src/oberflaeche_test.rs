@@ -1002,6 +1002,18 @@ fn sicherheit_und_import(b: &Buehne) {
     b.warten();
     assert_eq!(fenster().get_unlock_due(), r.due);
     b.bild("68_entsperren_ablaufhinweis");
+
+    // Getipptes, nicht abgeschicktes Hauptpasswort verschwindet nach der Sperrfrist aus dem Feld:
+    // Die Eingabetaste schickt danach nichts mehr ab (ein leeres Passwort startet kein Entsperren).
+    let versuch = |b: &Buehne| { b.taste(slint::platform::Key::Return.into()); let v = fenster().get_busy(); b.warten(); v };
+    b.tippen("falsch");
+    let frist = app(|a| std::mem::replace(&mut a.st.idle_secs, 0));
+    app(|a| a.tick());
+    b.warten();
+    assert!(!versuch(&b), "Passwort steht nach der Sperrfrist noch im Feld");
+    app(|a| a.st.idle_secs = frist);
+    b.tippen("falsch");
+    assert!(versuch(&b), "Eingabetaste schickt das Passwort nicht ab, die Prüfung davor sagt nichts aus");
 }
 
 /// Prüfungen auf deutsche Texte nur im deutschen Lauf (CARDFOLD_LANG=en/es für Stichproben).

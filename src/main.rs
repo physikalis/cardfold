@@ -467,6 +467,8 @@ struct App {
     clip_value: Option<String>,
     clip_once: bool,
     hidden_since: Option<Instant>,
+    /// Passwortfeld der Startseite ist nach Ablauf der Sperrfrist schon geleert.
+    pw_geleert: bool,
     opened_at: Instant,
     sync: sync_ui::SyncState,
     im: Option<import_ui::ImState>,
@@ -3689,7 +3691,7 @@ impl App {
             self.clip_value = None;
             self.w().set_clip_note(ss(""));
         }
-        if self.vaults.is_empty() { self.hidden_since = None; return; }
+        if self.vaults.is_empty() { self.pw_feld_tick(); return; }
         // Leerlauf zählt frühestens ab dem Entsperren, sonst sperrt eine lange Pause davor sofort wieder.
         let idle = idle_secs().min(self.opened_at.elapsed().as_secs());
         if idle >= self.st.idle_secs { self.lock(); return; }
@@ -3700,6 +3702,17 @@ impl App {
             let since = *self.hidden_since.get_or_insert_with(Instant::now);
             if since.elapsed().as_secs() >= self.st.background_secs { self.hidden_since = None; self.lock(); }
         } else { self.hidden_since = None; }
+    }
+
+    /// Kein Tresor offen: ein getipptes, nicht abgeschicktes Hauptpasswort nach denselben Fristen aus dem Feld nehmen.
+    fn pw_feld_tick(&mut self) {
+        let w = self.w();
+        let weg = if w.window().is_minimized() || screen_locked() {
+            self.hidden_since.get_or_insert_with(Instant::now).elapsed().as_secs() >= self.st.background_secs
+        } else { self.hidden_since = None; false };
+        let faellig = weg || idle_secs() >= self.st.idle_secs;
+        if faellig && !self.pw_geleert { w.set_unlock_leeren(w.get_unlock_leeren().wrapping_add(1)); }
+        self.pw_geleert = faellig;
     }
 
     /// Zwei-Faktor-Code der Detailansicht nachführen: Restzeit jede Sekunde, der Code beim Wechsel.
@@ -3868,7 +3881,7 @@ fn main() {
         w: w.as_weak(), st, lang, tpl: Templates::load_mit(&datenpaket::designs(&datenort::config_dir())), logo_dir: { let _ = doks::WAPPEN_DIR.set(wappen_dir()); logo_dir().inspect(|d| { let _ = doks::LOGO_DIR.set(d.clone()); }) }, vaults: vec![], target: Target::Settings, nav_acts: vec![], nav_sub_acts: vec![], query: String::new(),
         items: vec![], selected: None, back: false, detail_back: false, revealed: HashSet::new(), detail_copy: vec![], d_totp: None, tile_w: 312.0, cache: HashMap::new(),
         tiles, rows, unlock_path: None, hello_available: false, nv_folder: None, ed: None, de: None, color_target: String::new(), te: None, types_vault: 0, confirm: None,
-        input: None, list: None, fo: None, ed_folder_ids: vec![], gen_target: None, pw_vault: 0, snack_act: None, snack_timer: Timer::default(), clip_timer: Timer::default(), clip_value: None, clip_once: false, hidden_since: None, opened_at: Instant::now(),
+        input: None, list: None, fo: None, ed_folder_ids: vec![], gen_target: None, pw_vault: 0, snack_act: None, snack_timer: Timer::default(), clip_timer: Timer::default(), clip_value: None, clip_once: false, hidden_since: None, pw_geleert: false, opened_at: Instant::now(),
         sync: Default::default(),
         im: None, ga: None, cam: None, im_vi: 0, ed_type_map: vec![], cats_vi: 0, fx_export: None,
     };
