@@ -1217,16 +1217,30 @@ fn option_label(f: &types::FieldDef, v: &str) -> String {
     }
 }
 
-/// Kurzer Hinweis oben in der App (verschwindet nach 4 s).
+/// Anzeigedauer eines Hinweises: kurze Texte 4 s, längere nach Lesezeit, höchstens 10 s.
+fn hinweis_dauer(text: &str) -> std::time::Duration {
+    std::time::Duration::from_millis((2000 + 60 * text.chars().count() as u64).clamp(4000, 10_000))
+}
+
+#[test]
+fn hinweise_stehen_nach_lesezeit() {
+    assert_eq!(hinweis_dauer("Kopiert").as_millis(), 4000);
+    assert_eq!(hinweis_dauer(&"x".repeat(100)).as_millis(), 8000);
+    assert_eq!(hinweis_dauer(&"x".repeat(500)).as_millis(), 10_000);
+}
+
+/// Kurzer Hinweis unten in der App (verschwindet nach [`hinweis_dauer`]).
 fn flash(msg: impl Into<String>) {
     let Some(w) = with_st(|s| s.w()) else { return };
-    w.set_status(ss(msg.into()));
+    let msg = msg.into();
+    let dauer = hinweis_dauer(&msg);
+    w.set_status(ss(msg));
     w.set_status_ok(true);
     // Nur die jüngste Meldung räumt auf, sonst verschwindet eine neue mit dem Zeitgeber der vorigen.
     thread_local!(static NR: std::cell::Cell<u32> = const { std::cell::Cell::new(0) });
     let nr = NR.with(|n| { n.set(n.get().wrapping_add(1)); n.get() });
     let ww = w.as_weak();
-    slint::Timer::single_shot(std::time::Duration::from_secs(4), move || {
+    slint::Timer::single_shot(dauer, move || {
         if NR.with(|n| n.get()) != nr { return; }
         if let Some(w) = ww.upgrade() { w.set_status(ss("")); w.set_status_ok(false); }
     });

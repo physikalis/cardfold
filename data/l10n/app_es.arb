@@ -808,7 +808,7 @@
   "errPkgOutdated": "El archivo es más antiguo que los datos actuales",
   "errPkgDeclined": "Importación cancelada",
   "dataConfirmTitle": "Paquete sin firma",
-  "dataConfirmText": "{what}, a fecha {date}, {count} archivos.\nOrigen indicado: {source}\n\nEste paquete no está firmado, por lo que Cardfold no puede comprobar su procedencia. Impórtalo solo si lo has creado tú o lo has obtenido de una fuente de confianza. ¿Importar?",
+  "dataConfirmText": "{what}, a fecha {date}, archivos: {count}.\nOrigen indicado: {source}\n\nEste paquete no está firmado, por lo que Cardfold no puede comprobar su procedencia. Impórtalo solo si lo has creado tú o lo has obtenido de una fuente de confianza. ¿Importar?",
   "dataSourceUnknown": "ninguno",
   "dataKindBank": "Datos bancarios",
   "dataKindDesigns": "Diseños de tarjetas",
