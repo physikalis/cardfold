@@ -92,7 +92,7 @@ Start erneut geprüft; die Deinstallation räumt die Dateien mit weg.
 
 **Android** (`android/rust/src/daten.rs`, Dateiauswahl `pickDataFiles` in `MainActivity.kt`): gleiche Einstellungen
 wie am PC (Stand, „Im Browser holen“, „Datei importieren …“, auch mehrere Dateien auf einmal). Kotlin kopiert die
-gewählten Dateien in den Cache-Ordner (je höchstens 64 MB), Rust prüft und übernimmt sie über dasselbe
+gewählten Dateien in den Cache-Ordner (je höchstens gut 200 MB, Logo-Pakete entpackt höchstens 200 MiB), Rust prüft und übernimmt sie über dasselbe
 `datenpaket.rs`; ein Paket ohne Unterschrift fragt im App-Dialog nach, jede Datei einzeln. Beim Start gelten
 importierte Designs (`Templates::load_mit`) und Logos (über den eingebauten) sofort. Auf iOS ist der Abschnitt wie
 der Wappen-Import ausgeblendet. Auch die Hinweise „Aktualisierte Daten verfügbar“ an gespeicherten Karten gibt es auf

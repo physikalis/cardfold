@@ -7,7 +7,7 @@
 extern void cardfold_ios_daten(const char *pfade);
 extern UIViewController *CFOben(void);   // bruecke.m
 
-static const unsigned long long Hoechstens = 64ull * 1024 * 1024;
+static const unsigned long long Hoechstens = 201ull * 1024 * 1024;
 
 @interface CFDaten : NSObject <UIDocumentPickerDelegate>
 @end

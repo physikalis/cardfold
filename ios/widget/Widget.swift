@@ -61,6 +61,8 @@ struct CodeBild: View {
                     bild(b).accessibilityLabel(Text(verbatim: k.name))
                     Text(verbatim: k.name).font(.caption2).lineLimit(1).foregroundStyle(Color.black)
                 }
+                // Das Bild bringt die Ruhezone des Codes schon mit, deshalb genügt ein schmaler Rand.
+                .padding(6)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .buttonStyle(.plain)
@@ -71,6 +73,7 @@ struct CodeBild: View {
                 .minimumScaleFactor(0.6)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Color.black)
+                .padding(16)
         }
     }
 
@@ -93,5 +96,6 @@ struct CodeWidget: Widget {
             .description("Zeigt den QR- oder Strichcode einer Karte.")
             .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
             .containerBackgroundRemovable(false)
+            .contentMarginsDisabled()
     }
 }

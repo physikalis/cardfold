@@ -75,7 +75,8 @@ impl Art {
     fn hoechstens(self) -> usize {
         match self {
             Art::Bankdaten | Art::Designs | Art::Eigene | Art::Vorlagen => 8 * 1024 * 1024,
-            Art::Logos => 48 * 1024 * 1024,
+            // Rund 1700 Kartendesigns samt Logos sind entpackt schon über 50 MB groß.
+            Art::Logos => crate::wappen::MAX_BYTES as usize,
         }
     }
 
@@ -145,13 +146,14 @@ pub enum Vertrauen {
 pub struct Paket { pub art: Art, pub stand: String, pub quelle: String, pub vertrauen: Vertrauen, pub dateien: Vec<(String, String)> }
 
 #[derive(Debug, PartialEq)]
-pub enum Fehler { Signatur, Format, Veraltet, Abgelehnt, Speichern(String) }
+pub enum Fehler { Signatur, Format, ZuGross, Veraltet, Abgelehnt, Speichern(String) }
 
 impl std::fmt::Display for Fehler {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
             Fehler::Signatur => write!(f, "{}", crate::i18n::t("errPkgSignature")),
             Fehler::Format => write!(f, "{}", crate::i18n::t("errPkgFormat")),
+            Fehler::ZuGross => write!(f, "{}", crate::i18n::t("wappenErrTooLarge").trim_end_matches('.')),
             Fehler::Veraltet => write!(f, "{}", crate::i18n::t("errPkgOutdated")),
             Fehler::Abgelehnt => write!(f, "{}", crate::i18n::t("errPkgDeclined")),
             Fehler::Speichern(e) => write!(f, "{}", crate::i18n::tf("saveFailed", &[("error", &e.to_string())])),
@@ -161,7 +163,7 @@ impl std::fmt::Display for Fehler {
 
 const MARKE: &[u8] = b"\n=== signatur\n";
 /// Obergrenze für jede Datei, bevor überhaupt etwas geprüft wird.
-pub const ABSOLUT_HOECHSTENS: usize = 64 * 1024 * 1024;
+pub const ABSOLUT_HOECHSTENS: usize = crate::wappen::MAX_BYTES as usize + 4096;
 
 /// Inhalt und Signatur trennen. Gilt die letzte Marke; was davor steht, kann sie nicht vortäuschen,
 /// weil die Signatur den ganzen Inhalt abdeckt.
@@ -182,7 +184,7 @@ fn aufbau(inhalt: &[u8]) -> Result<Paket, Fehler> {
     let text = std::str::from_utf8(inhalt).map_err(|_| Fehler::Format)?;
     let mut zeilen = text.lines();
     let art = zeilen.next().and_then(Art::von_kopf).ok_or(Fehler::Format)?;
-    if inhalt.len() > art.hoechstens() { return Err(Fehler::Format); }
+    if inhalt.len() > art.hoechstens() { return Err(if art == Art::Logos { Fehler::ZuGross } else { Fehler::Format }); }
     let stand = zeilen.next().and_then(|z| z.strip_prefix("stand: ")).map(str::trim).ok_or(Fehler::Format)?;
     if stand.is_empty() || stand.len() > 32 || !stand.chars().all(|c| c.is_ascii_digit() || matches!(c, '-' | ':' | 'T')) {
         return Err(Fehler::Format);
@@ -212,7 +214,7 @@ fn aufbau(inhalt: &[u8]) -> Result<Paket, Fehler> {
 
 /// Aufbau prüfen und, falls unterschrieben, die Unterschrift gegen die vertrauten Schlüssel.
 pub fn pruefen(inhalt: &[u8], schluessel: &[&str]) -> Result<Paket, Fehler> {
-    if inhalt.len() > ABSOLUT_HOECHSTENS { return Err(Fehler::Format); }
+    if inhalt.len() > ABSOLUT_HOECHSTENS { return Err(Fehler::ZuGross); }
     let Some((roh, signatur)) = trennen(inhalt) else { return aufbau(inhalt) };
     if !schluessel.iter().any(|k| signatur_pruefen(roh, signatur, k).is_ok()) { return Err(Fehler::Signatur); }
     let mut p = aufbau(roh)?;
@@ -277,7 +279,7 @@ pub fn importieren_mit(schluessel: &[&str], inhalt: &[u8], ordner: &Path, eingeb
     let ergaenzen = paket.art == Art::Eigene || (paket.art == Art::Logos && paket.vertrauen == Vertrauen::Unsigniert);
     let ablage = if ergaenzen { zusammenfuehren(bisher, &paket) } else { inhalt.to_vec() };
     // Größer würde die Datei beim nächsten Start nicht mehr gelesen.
-    if ablage.len() > paket.art.hoechstens() + 4096 { return Err(Fehler::Format); }
+    if ablage.len() > paket.art.hoechstens() + 4096 { return Err(if paket.art == Art::Logos { Fehler::ZuGross } else { Fehler::Format }); }
     schreiben(&ordner.join(paket.art.datei()), &ablage)?;
     Ok(paket)
 }
@@ -345,7 +347,7 @@ fn bild_sicher(svg: &str) -> bool {
 /// `<svg viewBox>`; der Ebenenname ist der Logoname) als Logo-Paket.
 fn logobogen_zu_paket(name: &str, inhalt: &[u8], jetzt: &str) -> Result<Vec<u8>, Fehler> {
     use resvg::usvg::roxmltree;
-    let inhalt = crate::wappen::entpackt(inhalt, Art::Logos.hoechstens()).ok_or(Fehler::Format)?;
+    let inhalt = crate::wappen::entpackt(inhalt, Art::Logos.hoechstens()).map_err(|zu_gross| if zu_gross { Fehler::ZuGross } else { Fehler::Format })?;
     let text = std::str::from_utf8(&inhalt).map_err(|_| Fehler::Format)?;
     let doc = roxmltree::Document::parse(text).map_err(|_| Fehler::Format)?;
     let quelle: String = name.chars().filter(|c| !c.is_control()).take(200).collect();
@@ -758,7 +760,7 @@ y/rUw2y8/hOUYjZU71eHp/Wo1KZ40fGy2VJEDl34XMJM+TX48Ss/17u3IvIfbVR1FkZZSNCisQbuQY+b
         assert_eq!(datei_zu_paket("x.svg", bogen(ebene("boese", "<script/>")).as_bytes(), "2026-12-28").err(), Some(Fehler::Format));
         let mit_dtd = format!(r##"<!DOCTYPE svg>{}"##, bogen(ebene("gut", "")));
         assert_eq!(datei_zu_paket("x.svg", mit_dtd.as_bytes(), "2026-12-28").err(), Some(Fehler::Format), "DTD");
-        assert_eq!(datei_zu_paket("x.svg", &vec![b' '; Art::Logos.hoechstens() + 1], "2026-12-28").err(), Some(Fehler::Format), "zu groß");
+        assert_eq!(datei_zu_paket("x.svg", &vec![b' '; Art::Logos.hoechstens() + 1], "2026-12-28").err(), Some(Fehler::ZuGross), "zu groß");
 
         // Gepackt (.svgz) gilt dasselbe; die Grenze zählt nach dem Entpacken.
         let packen = |b: &[u8]| {
@@ -772,7 +774,14 @@ y/rUw2y8/hOUYjZU71eHp/Wo1KZ40fGy2VJEDl34XMJM+TX48Ss/17u3IvIfbVR1FkZZSNCisQbuQY+b
         assert_eq!(datei_zu_paket("x.svgz", &gepackt[..gepackt.len() / 2], "2026-12-28").err(), Some(Fehler::Format), "beschädigt");
         let bombe = packen(&vec![b' '; Art::Logos.hoechstens() + 1]);
         assert!(bombe.len() < 1024 * 1024);
-        assert_eq!(datei_zu_paket("x.svgz", &bombe, "2026-12-28").err(), Some(Fehler::Format), "entpackt zu groß");
+        assert_eq!(datei_zu_paket("x.svgz", &bombe, "2026-12-28").err(), Some(Fehler::ZuGross), "entpackt zu groß");
+
+        // Große Sammlungen (entpackt über 50 MB) werden angenommen und beim nächsten Start wieder gelesen.
+        let gross = bogen(ebene("gross", &format!("<rect width=\"1\" height=\"1\"/><desc>{}</desc>", "x".repeat(60 << 20))));
+        let paket = datei_zu_paket("x.svgz", &packen(gross.as_bytes()), "2026-12-29").unwrap();
+        assert!(paket.len() > 60 << 20);
+        importieren_mit(&[], &paket, &dir, "", |_| true).unwrap();
+        assert_eq!(gespeichert_mit(&[], Art::Logos, &dir).unwrap().dateien[0].0, "gross.svg");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

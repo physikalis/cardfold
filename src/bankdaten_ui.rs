@@ -461,7 +461,7 @@ impl App {
             let jetzt = chrono::Local::now().format("%Y-%m-%dT%H:%M").to_string();
             // Übergroße Dateien gar nicht erst einlesen.
             let gelesen = match std::fs::metadata(&p) {
-                Ok(m) if m.len() > datenpaket::ABSOLUT_HOECHSTENS as u64 => Err(datenpaket::Fehler::Format),
+                Ok(m) if m.len() > datenpaket::ABSOLUT_HOECHSTENS as u64 => Err(datenpaket::Fehler::ZuGross),
                 _ => std::fs::read(&p).map_err(|e| datenpaket::Fehler::Speichern(e.to_string())),
             };
             let r = gelesen

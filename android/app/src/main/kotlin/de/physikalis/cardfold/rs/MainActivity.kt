@@ -300,7 +300,8 @@ class MainActivity : NativeActivity() {
         } catch (_: Exception) { scanning = false; nativeDataFiles(null) }
     }
 
-    /** Gewählte Dateien samt Namen in den Cache-Ordner kopieren (je höchstens 64 MB); Rust liest und löscht sie. */
+    /** Gewählte Dateien samt Namen in den Cache-Ordner kopieren (höchstens gut 200 MB; darüber wird
+     *  abgeschnitten, Rust meldet die Datei dann als zu groß); Rust liest und löscht sie. */
     private fun copyDataFiles(uris: List<Uri>) = Thread {
         val dir = java.io.File(cacheDir, "daten-import")
         dir.deleteRecursively()
@@ -321,8 +322,8 @@ class MainActivity : NativeActivity() {
                             val r = s.read(buf)
                             if (r < 0) break
                             n += r
-                            if (n > 64L * 1024 * 1024) throw java.io.IOException("zu groß")
                             o.write(buf, 0, r)
+                            if (n > 201L * 1024 * 1024) break
                         }
                     }
                     true

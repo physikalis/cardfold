@@ -25,14 +25,14 @@ fn mrz_kode(id: &str) -> Option<&str> {
     Some(if id == "DEU" { "D" } else { id })
 }
 
-/// Gepackte SVG (gzip, „.svgz“) entpacken; alles andere bleibt, wie es ist. `None`, wenn die Datei
-/// beschädigt oder entpackt größer als `hoechstens` ist. Auch für die Sammeldatei der Logos.
-pub(crate) fn entpackt(datei: &[u8], hoechstens: usize) -> Option<Cow<'_, [u8]>> {
-    if !datei.starts_with(&[0x1f, 0x8b]) { return (datei.len() <= hoechstens).then(|| Cow::Borrowed(datei)); }
+/// Gepackte SVG (gzip, „.svgz“) entpacken; alles andere bleibt, wie es ist. `Err(false)`, wenn die
+/// Datei beschädigt ist, `Err(true)`, wenn sie entpackt größer als `hoechstens` ist. Auch für die Sammeldatei der Logos.
+pub(crate) fn entpackt(datei: &[u8], hoechstens: usize) -> Result<Cow<'_, [u8]>, bool> {
+    if !datei.starts_with(&[0x1f, 0x8b]) { return if datei.len() <= hoechstens { Ok(Cow::Borrowed(datei)) } else { Err(true) }; }
     let mut aus = Vec::new();
     // Nie mehr als erlaubt entpacken, auch wenn die Datei winzig ist.
-    flate2::read::GzDecoder::new(datei).take(hoechstens as u64 + 1).read_to_end(&mut aus).ok()?;
-    (aus.len() <= hoechstens).then(|| Cow::Owned(aus))
+    flate2::read::GzDecoder::new(datei).take(hoechstens as u64 + 1).read_to_end(&mut aus).map_err(|_| false)?;
+    if aus.len() <= hoechstens { Ok(Cow::Owned(aus)) } else { Err(true) }
 }
 
 /// Liest die Sammeldatei und legt ein Wappen je Ebene in `ziel` ab; frühere Importe werden ersetzt.
@@ -40,7 +40,7 @@ pub(crate) fn entpackt(datei: &[u8], hoechstens: usize) -> Option<Cow<'_, [u8]>>
 pub fn importieren(datei: &[u8], ziel: &Path) -> Result<usize, Fehler> {
     if datei.len() as u64 > MAX_BYTES { return Err(Fehler::neu("wappenErrTooLarge", "")); }
     let unlesbar = |e: String| Fehler::neu("wappenErrRead", e);
-    let datei = entpackt(datei, MAX_BYTES as usize).ok_or_else(|| unlesbar("gzip".into()))?;
+    let datei = entpackt(datei, MAX_BYTES as usize).map_err(|zu_gross| if zu_gross { Fehler::neu("wappenErrTooLarge", "") } else { unlesbar("gzip".into()) })?;
     let text = std::str::from_utf8(&datei).map_err(|e| unlesbar(e.to_string()))?;
     let doc = roxmltree::Document::parse(text).map_err(|e| unlesbar(e.to_string()))?;
     let ebenen: Vec<_> = doc.root_element().descendants().filter(ist_ebene).filter_map(|n| Some((kode(&n)?, n))).collect();
