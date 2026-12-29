@@ -290,7 +290,8 @@ pub fn ordner() -> PathBuf {
 fn eingebaut() -> Vec<Vorlage> { EINGEBAUT.iter().filter_map(|(_, s)| Vorlage::lesen(s)).collect() }
 
 /// Eingebaute Vorlagen, darüber die importierten (Paket „Ausweisvorlagen“); gleiche `id` ersetzt.
-/// In Tests nie die echten Dateien des Benutzers lesen.
+/// In Tests nie die echten Dateien des Benutzers lesen. Der Browser-Leser hat keinen Import.
+#[cfg(not(target_arch = "wasm32"))]
 fn eingebaut_und_paket() -> Vec<Vorlage> {
     let mut liste = eingebaut();
     if cfg!(test) { return liste; }
@@ -300,6 +301,9 @@ fn eingebaut_und_paket() -> Vec<Vorlage> {
     }
     liste
 }
+
+#[cfg(target_arch = "wasm32")]
+fn eingebaut_und_paket() -> Vec<Vorlage> { eingebaut() }
 
 fn eigene() -> Vec<Vorlage> {
     let mut v: Vec<Vorlage> = std::fs::read_dir(ordner()).map(|r| r.flatten().map(|e| e.path())
