@@ -346,7 +346,7 @@ function zeigeProbe(name,text){$("vorschau").hidden=false;let f=proben.get(name)
   const sp=f.querySelector("span");sp.textContent="";einblenden(sp,text)}
 function aktualisiere(){const n=sammlung.size;$("paket").disabled=!n;$("nachweis").disabled=!n;listeBeschriften()}
 const regionen=(()=>{try{return new Intl.DisplayNames(["de"],{type:"region"})}catch(e){return null}})();
-const landName=c=>c==="ZZ"?"Weitere Marken und Programme":(regionen?regionen.of(c):c);
+const landName=c=>c==="ZZ"?"Weitere Marken und Programme":(regionen&&/^[A-Z]{2}$/.test(c)?regionen.of(c):c);
 function listeBeschriften(){for(const o of $("bank").options){const e=LISTE[+o.value];o.textContent=(sammlung.has(e.f)?"✓ ":"")+e.n}}
 function banken(){const l=$("land").value;return LISTE.map((e,i)=>[e,i]).filter(([e])=>l==="*"||e.l===l)}
 function bankenFuellen(){const s=$("bank");s.textContent="";for(const[e,i]of banken()){const o=document.createElement("option");o.value=i;o.textContent=e.n;s.appendChild(o)}listeBeschriften();if(s.options.length)anzeigen()}

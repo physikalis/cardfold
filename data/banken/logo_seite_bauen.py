@@ -104,6 +104,9 @@ def eintraege() -> list[dict]:
                 e["r"] = r
             if not treffer:
                 out[f] = {"f": f, "n": n, "k": "", "l": land, "w": "", "q": "", "c": "", "r": r}
+    for e in out.values():
+        if len(e["l"]) != 2:    # z. B. „INT“: kein Ländercode, daran stürzt die Länderanzeige ab
+            e["l"] = "ZZ"
     return sorted(out.values(), key=lambda e: (e["l"] == "ZZ", e["l"], e["n"].lower()))
 
 
