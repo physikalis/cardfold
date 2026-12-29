@@ -997,7 +997,7 @@
   "errPkgOutdated": "Die Datei ist älter als der vorhandene Stand",
   "errPkgDeclined": "Import abgebrochen",
   "dataConfirmTitle": "Paket ohne Unterschrift",
-  "dataConfirmText": "{what}, Stand {date}, {count} Dateien.\\nAngegebene Quelle: {source}\\n\\nDieses Paket ist nicht unterschrieben, Cardfold kann seine Herkunft nicht prüfen. Importiere es nur, wenn du es selbst erstellt oder aus einer Quelle geholt hast, der du vertraust. Importieren?",
+  "dataConfirmText": "{what}, Stand {date}, {count} Dateien.\nAngegebene Quelle: {source}\n\nDieses Paket ist nicht unterschrieben, Cardfold kann seine Herkunft nicht prüfen. Importiere es nur, wenn du es selbst erstellt oder aus einer Quelle geholt hast, der du vertraust. Importieren?",
   "dataSourceUnknown": "keine",
   "dataKindBank": "Bankdaten",
   "dataKindDesigns": "Kartendesigns",
