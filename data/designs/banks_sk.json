@@ -1,0 +1,687 @@
+{
+ "version": 1,
+ "country": "SK",
+ "banks": [
+  {
+   "id": "mbank-sk",
+   "name": "mBank",
+   "country": "SK",
+   "bins": [],
+   "products": [
+    {
+     "product": "Kreditná karta Mastercard World",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.mbank-sk.world",
+      "name": "Kreditná karta Mastercard World",
+      "base": {
+       "colors": [
+        "#EEEEEE",
+        "#EEEEEE"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#141414",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         8.2,
+         6.4,
+         31.7,
+         7.4
+        ],
+        "chip": [
+         9.6,
+         18.5,
+         10.6,
+         8
+        ],
+        "contactless": [
+         80.8,
+         5.3,
+         5.8
+        ],
+        "network": [
+         62.5,
+         36.5,
+         19.6,
+         15.3
+        ],
+        "texts": [
+         {
+          "t": "world",
+          "x": 82,
+          "y": 20.6,
+          "size": 3.6,
+          "color": "#141414",
+          "weight": 700,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/mbank wort.svg",
+      "logoTint": "#4D4D4D",
+      "networkLogoRef": "asset:logos/mastercard schrift weiss.svg",
+      "motif": "asset:logos/mbank-sk motiv world zeichen.svg"
+     },
+     "notes": "Bild der Bank (312 px).",
+     "sources": [
+      "https://www.mbank.sk/individualni/karty/kreditne-karty/"
+     ]
+    },
+    {
+     "product": "Kreditná karta Mastercard Standard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.mbank-sk.kredit",
+      "name": "Kreditná karta Mastercard Standard",
+      "base": {
+       "colors": [
+        "#E41B13",
+        "#E41B13"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         7.1,
+         6.4,
+         31,
+         7.4
+        ],
+        "chip": [
+         9.7,
+         18.6,
+         10.6,
+         8
+        ],
+        "contactless": [
+         79,
+         5.2,
+         5.8
+        ],
+        "network": [
+         61.6,
+         36.3,
+         19.4,
+         15.3
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/mbank wort.svg",
+      "networkLogoRef": "asset:logos/mastercard schrift weiss.svg",
+      "motif": "asset:logos/mbank-sk motiv kredit zeichen.svg"
+     },
+     "notes": "Bild der Bank (312 px).",
+     "sources": [
+      "https://www.mbank.sk/individualni/karty/kreditne-karty/"
+     ]
+    },
+    {
+     "product": "Kreditná karta Mastercard Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.mbank-sk.gold",
+      "name": "Mastercard Gold",
+      "base": {
+       "colors": [
+        "#100C08",
+        "#100C08"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         3.6,
+         4.8,
+         30.4,
+         6.7
+        ],
+        "chip": [
+         9.9,
+         17.7,
+         10.5,
+         9.5
+        ],
+        "contactless": [
+         79.3,
+         6.3,
+         5.6
+        ],
+        "network": [
+         64.4,
+         38,
+         17.6,
+         13.6
+        ],
+        "texts": [
+         {
+          "t": "gold",
+          "x": 82,
+          "y": 21.5,
+          "size": 3.9,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/mbank wort.svg",
+      "networkLogoRef": "asset:logos/mastercard schrift weiss.svg",
+      "motif": "asset:logos/mbank-sk motiv gold form.svg"
+     },
+     "notes": "Bild der Bank (312 px).",
+     "sources": [
+      "https://www.mbank.sk/individualni/karty/kreditne-karty/",
+      "https://www.mbank.sk/images/cards/may2018/mkarta_zlata.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "slsp",
+   "name": "Slovenská sporiteľňa",
+   "country": "SK",
+   "bins": [],
+   "products": [
+    {
+     "product": "Debetná karta Visa (elektronická, modrá)",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.slsp.debit",
+      "name": "Debetná karta Visa (elektronická, modrá)",
+      "base": {
+       "colors": [
+        "#0076C0",
+        "#0076C0"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         4.5,
+         4.2,
+         26.6,
+         7.33
+        ],
+        "texts": [],
+        "chip": [
+         10,
+         18.2,
+         11.1,
+         8.5
+        ],
+        "network": [
+         63.5,
+         44.2,
+         18.8,
+         6
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/slsp.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Vorschaubild der Bank (570 px), gerade.",
+     "sources": [
+      "https://www.slsp.sk/sk/ludia/debetne-karty"
+     ]
+    },
+    {
+     "product": "Debetná karta Visa Standard",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.slsp.debit-standard",
+      "name": "Debetná karta Visa Standard",
+      "base": {
+       "colors": [
+        "#831F83",
+        "#831F83"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         4.95,
+         2.9,
+         29.6,
+         8.2
+        ],
+        "texts": [],
+        "chip": [
+         9.8,
+         18.5,
+         11.2,
+         8.6
+        ],
+        "network": [
+         65,
+         45.4,
+         18.5,
+         5.9
+        ],
+        "hide": [
+         "contactless"
+        ],
+        "number": [
+         7.7,
+         35.2
+        ],
+        "numberWidth": 68.6,
+        "expiry": [
+         43,
+         6.2,
+         12.3
+        ],
+        "holder": [
+         6.1,
+         47.2
+        ],
+        "expiryLabel": "valid"
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/slsp.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Vorschaubild der Bank (570 px), gerade.",
+     "sources": [
+      "https://www.slsp.sk/sk/ludia/debetne-karty"
+     ]
+    },
+    {
+     "product": "Debetná karta Visa Platinum",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.slsp.debit-platinum",
+      "name": "Debetná karta Visa Platinum",
+      "base": {
+       "colors": [
+        "#1A3560",
+        "#182F4D",
+        "#101C26"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         3.8,
+         3.2,
+         27,
+         7.5
+        ],
+        "texts": [],
+        "chip": [
+         9.3,
+         18.4,
+         11.3,
+         8.8
+        ],
+        "network": [
+         63.9,
+         41.3,
+         18.8,
+         6
+        ],
+        "label": [
+         83,
+         50.6,
+         2.9
+        ],
+        "hide": [
+         "contactless"
+        ],
+        "number": [
+         7.6,
+         34.8
+        ],
+        "numberWidth": 68.6,
+        "expiry": [
+         42.7,
+         6,
+         12.1
+        ],
+        "holder": [
+         5.9,
+         46.9
+        ],
+        "expiryLabel": "valid",
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/slsp.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#DADDE2",
+      "networkLabel": "Platinum",
+      "motif": "asset:logos/slsp motiv debit-platinum flaechen.svg"
+     },
+     "notes": "Vorschaubild der Bank (570 px), gerade.",
+     "sources": [
+      "https://www.slsp.sk/sk/ludia/debetne-karty"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vub",
+   "name": "VÚB banka",
+   "country": "SK",
+   "bins": [],
+   "products": [
+    {
+     "product": "Debetná karta Visa Gold",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.vub.debit-gold",
+      "name": "Debetná karta Visa Gold",
+      "base": {
+       "colors": [
+        "#A8864C",
+        "#B28B4B",
+        "#B08949"
+       ],
+       "angle": 130
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         5,
+         4.1,
+         34,
+         7.6
+        ],
+        "network": [
+         60.3,
+         39,
+         21,
+         6.6
+        ],
+        "label": [
+         81.7,
+         50.4,
+         3.2
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/vub.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "networkLabel": "Debit",
+      "motif": "asset:logos/vub motiv debit-gold form.svg"
+     },
+     "notes": "Aus dem Gruppenbild der Bank entzerrt; auf dem Bild kein Chip. Linienschar nachgebildet.",
+     "sources": [
+      "https://www.vub.sk/ludia/platobne-karty.html"
+     ]
+    },
+    {
+     "product": "Kreditná karta Mastercard Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.vub.kredit-gold",
+      "name": "Kreditná karta Mastercard Gold",
+      "base": {
+       "colors": [
+        "#9E8547",
+        "#AF934C",
+        "#B79A50"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M0 17.3C28 19 56 13 85.6 3.2V5.2C60 15 32 25 0 23.4Z",
+        "fill": "#D8CDB0",
+        "opacity": 0.65
+       },
+       {
+        "d": "M0 29.5C30 23 62 14 85.6 6.5V8C62 17 32 27 0 33Z",
+        "fill": "#D8CDB0",
+        "opacity": 0.3
+       },
+       {
+        "d": "M0 38.5C35 29 62 19 85.6 6",
+        "stroke": "#8C7438",
+        "strokeWidth": 0.8,
+        "opacity": 0.55
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         4.2,
+         5,
+         35,
+         8.4
+        ],
+        "contactless": [
+         79,
+         7.8,
+         6.6
+        ],
+        "network": [
+         66,
+         40.8,
+         18.2,
+         11.5
+        ],
+        "hide": [],
+        "number": [
+         7.4,
+         35.4
+        ],
+        "numberWidth": 67.2,
+        "expiry": [
+         41.6,
+         36.9,
+         42.3
+        ],
+        "holder": [
+         7.4,
+         47.4
+        ],
+        "expiryLabel": "valid",
+        "texts": []
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/vub.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Aus dem Gruppenbild der Bank entzerrt, Musternummer weggelassen; auf dem Bild kein Chip.",
+     "sources": [
+      "https://www.vub.sk/ludia/platobne-karty.html"
+     ]
+    }
+   ]
+  }
+ ]
+}

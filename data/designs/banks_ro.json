@@ -1,0 +1,1427 @@
+{
+ "version": 1,
+ "country": "RO",
+ "banks": [
+  {
+   "id": "banca-transilvania",
+   "name": "Banca Transilvania",
+   "country": "RO",
+   "bins": [],
+   "products": [
+    {
+     "product": "BT Visa Classic",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.banca-transilvania.visa-classic",
+      "name": "BT Visa Classic",
+      "base": {
+       "colors": [
+        "#F7B500"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#231D10",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/banca-transilvania kurz.svg",
+      "logoTint": "#231D10",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#1A1A1A",
+      "place": {
+       "front": {
+        "logo": [
+         3.8,
+         3.6,
+         7.6,
+         8
+        ],
+        "chip": [
+         8.6,
+         18.4,
+         10.8,
+         8.4
+        ],
+        "network": [
+         64.4,
+         45,
+         18.6,
+         6.1
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/banca-transilvania motiv visa-classic form.svg"
+     },
+     "notes": "Vorn nach der Kartenansicht in der App BT Pay (App Store, schräg, entzerrt); bancatransilvania.ro weist Abrufe ab. Die Ansicht zeigt keinen Chip; er steht an der Normlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://apps.apple.com/ro/app/bt-pay/id1326751685"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bcr",
+   "name": "BCR",
+   "country": "RO",
+   "bins": [],
+   "products": [
+    {
+     "product": "George card de debit (Mastercard Standard)",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bcr.george-debit",
+      "name": "George card de debit (Mastercard Standard)",
+      "base": {
+       "colors": [
+        "#12337F"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "network": [
+         64.4,
+         39.6,
+         18.2,
+         11.4
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "texts": [
+         {
+          "t": "George",
+          "x": 4.8,
+          "y": 7.7,
+          "size": 3.0,
+          "weight": 400,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "debit",
+          "x": 78.8,
+          "y": 28,
+          "size": 3.5,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "chip": [
+         8.6,
+         18.4,
+         10.8,
+         8.4
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         69.0,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bcr motiv george-debit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; dort ohne Chip, er steht an der Normlage. Rückseite ohne Foto. Den Standard gibt es auch in Grün, Rosa und Cyan.",
+     "sources": [
+      "https://bcr.ro/en/individuals/account-and-operations/debit-cards/visa-clasic"
+     ]
+    },
+    {
+     "product": "George Gold (Mastercard Gold)",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bcr.george-gold",
+      "name": "George Gold (Mastercard Gold)",
+      "base": {
+       "colors": [
+        "#B49859"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "network": [
+         64.4,
+         39.6,
+         18.2,
+         11.4
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "texts": [
+         {
+          "t": "George",
+          "x": 4.8,
+          "y": 7.7,
+          "size": 3.0,
+          "weight": 400,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "debit",
+          "x": 78.8,
+          "y": 28,
+          "size": 3.5,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "chip": [
+         8.6,
+         18.4,
+         10.8,
+         8.4
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         69.0,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bcr motiv george-gold form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; dort ohne Chip, er steht an der Normlage. Rückseite ohne Foto. Vorlage schräg und klein.",
+     "sources": [
+      "https://bcr.ro/en/individuals/account-and-operations/debit-cards/mastercard-gold"
+     ]
+    },
+    {
+     "product": "George Platinum (Visa Platinum)",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bcr.george-platinum",
+      "name": "George Platinum (Visa Platinum)",
+      "base": {
+       "colors": [
+        "#77787B"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "network": [
+         65,
+         44.4,
+         17.6,
+         5.7
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "texts": [
+         {
+          "t": "George",
+          "x": 4.8,
+          "y": 7.7,
+          "size": 3.0,
+          "weight": 400,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "Platinum",
+          "x": 82.3,
+          "y": 53.2,
+          "size": 2.7,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "chip": [
+         8.6,
+         18.4,
+         10.8,
+         8.4
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         69.0,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bcr motiv george-platinum form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; dort ohne Chip, er steht an der Normlage. Rückseite ohne Foto. Vorlage schräg und klein.",
+     "sources": [
+      "https://bcr.ro/en/individuals/account-and-operations/debit-cards/visa-platinum"
+     ]
+    },
+    {
+     "product": "Card de credit Visa Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bcr.visa-gold-credit",
+      "name": "Card de credit Visa Gold",
+      "base": {
+       "colors": [
+        "#D3BC82"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#7A6437",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/bcr.svg",
+      "logoTint": "#7A6437",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "network": [
+         65,
+         45,
+         17.6,
+         5.7
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [],
+        "chip": [
+         10.6,
+         18.4,
+         11.2,
+         8.4
+        ],
+        "logo": [
+         5,
+         3.8,
+         19.6,
+         7.6
+        ],
+        "expiry": [
+         44.5,
+         33.5,
+         33.5
+        ],
+        "expirySize": 3,
+        "expiryLabel": "VALID\nTHRU",
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bcr motiv visa-gold-credit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank (schräge Ansicht, entzerrt). Name und Nummer stehen dort nicht vorn. Rückseite ohne Foto.",
+     "sources": [
+      "https://bcr.ro/en/individuals/credit-cards/cardul-bun-de-plata"
+     ]
+    },
+    {
+     "product": "Card de credit Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bcr.visa-credit",
+      "name": "Card de credit Visa",
+      "base": {
+       "colors": [
+        "#4F86C6",
+        "#2F5E9E"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/bcr.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "network": [
+         66.4,
+         2.8,
+         16.4,
+         5.3
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 82.6,
+          "y": 11.6,
+          "size": 2.7,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "chip": [
+         8.6,
+         18.4,
+         10.8,
+         8.4
+        ],
+        "logo": [
+         4.8,
+         5.6,
+         18.4,
+         7.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bcr motiv visa-credit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; dort ohne Chip, er steht an der Normlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://bcr.ro/en/individuals/credit-cards/cardul-bun-de-plata"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "brd",
+   "name": "BRD",
+   "country": "RO",
+   "bins": [],
+   "products": [
+    {
+     "product": "Card de credit BRD Mastercard Standard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.brd.mc-standard-credit",
+      "name": "Card de credit BRD Mastercard Standard",
+      "base": {
+       "colors": [
+        "#231F20"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossedSilver",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/brd weiss.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         3.6,
+         3.2,
+         26.6,
+         7.7
+        ],
+        "chip": [
+         9.6,
+         18.4,
+         10.8,
+         8.6
+        ],
+        "network": [
+         63.6,
+         39.4,
+         18.4,
+         11.5
+        ],
+        "hide": [
+         "issuer",
+         "contactless",
+         "holder"
+        ],
+        "number": [
+         9.6,
+         35.4
+        ],
+        "numberWidth": 64,
+        "expirySize": 3.2,
+        "expiry": [
+         46.6,
+         32,
+         38.6
+        ],
+        "expiryLabel": "VALID\nTHRU",
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/brd motiv mc-standard-credit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild auf brd.ro (klein, mit älterem MasterCard-Zeichen; hier das heutige). Mit geprägter Nummer und Datum vorn, ohne Namen. Rückseite ohne Foto. Das Bild kann veraltet sein.",
+     "sources": [
+      "https://www.brd.ro/card-de-credit-brd"
+     ]
+    },
+    {
+     "product": "Card de credit BRD Mastercard Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.brd.mc-gold-credit",
+      "name": "Card de credit BRD Mastercard Gold",
+      "base": {
+       "colors": [
+        "#231F20"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossedGold",
+      "textColor": "#B8955A",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/brd weiss.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         3.6,
+         3.2,
+         26.6,
+         7.7
+        ],
+        "chip": [
+         9.6,
+         18.4,
+         10.8,
+         8.6
+        ],
+        "network": [
+         63.6,
+         39.4,
+         18.4,
+         11.5
+        ],
+        "hide": [
+         "issuer",
+         "contactless",
+         "holder"
+        ],
+        "number": [
+         9.6,
+         35.4
+        ],
+        "numberWidth": 64,
+        "expirySize": 3.2,
+        "expiry": [
+         44.8,
+         32,
+         38.6
+        ],
+        "expiryLabel": "none",
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/brd motiv mc-gold-credit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild auf brd.ro (klein, mit älterem MasterCard-Zeichen; hier das heutige). Mit geprägter Nummer und Datum vorn, ohne Namen. Rückseite ohne Foto. Das Bild kann veraltet sein.",
+     "sources": [
+      "https://www.brd.ro/card-de-credit-brd"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ing-ro",
+   "name": "ING Bank",
+   "country": "RO",
+   "bins": [],
+   "products": [
+    {
+     "product": "ING card de debit Visa",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "low",
+     "design": {
+      "id": "bank.ing-ro.visa-debit",
+      "name": "ING card de debit Visa",
+      "base": {
+       "colors": [
+        "#FF6200"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/ing weiss.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         5,
+         5.6,
+         28,
+         7.6
+        ],
+        "chip": [
+         8.6,
+         18.4,
+         10.8,
+         8.4
+        ],
+        "network": [
+         61,
+         39.8,
+         19,
+         6.2
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorn nach der kleinen Kartendarstellung im Anleitungsbild auf ing.ro (quer, Orange mit ING-Löwe). Seit April 2026 gibt ING laut Presse neue Hochkantkarten aus; davon wurde kein Bild gefunden. Schwach belegt. Rückseite ohne Foto.",
+     "sources": [
+      "https://ing.ro/persoane-fizice/carduri-si-conturi/carduri-virtuale-ING"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "raiffeisen-ro",
+   "name": "Raiffeisen Bank",
+   "country": "RO",
+   "bins": [],
+   "products": [
+    {
+     "product": "Card de debit Visa",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.raiffeisen-ro.visa-debit",
+      "name": "Card de debit Visa",
+      "base": {
+       "colors": [
+        "#FFE600"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#2D2A26",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/raiffeisen-bank zweizeilig gross.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         5.1,
+         5.1,
+         30.2,
+         7.3
+        ],
+        "chip": [
+         9.9,
+         19.2,
+         11.2,
+         8.2
+        ],
+        "network": [
+         64.4,
+         45.3,
+         18,
+         5.9
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "DEBIT",
+          "x": 5.2,
+          "y": 32.8,
+          "size": 2.15,
+          "weight": 500,
+          "color": "#2D2A26"
+         },
+         {
+          "t": "RON",
+          "x": 5.2,
+          "y": 35.7,
+          "size": 2.15,
+          "weight": 500,
+          "color": "#2D2A26"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/raiffeisen-ro motiv visa-debit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.raiffeisen.ro/ro/persoane-fizice/produsele-noastre/carduri.html"
+     ]
+    },
+    {
+     "product": "Card de debit Visa Gold",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.raiffeisen-ro.visa-gold-debit",
+      "name": "Card de debit Visa Gold",
+      "base": {
+       "colors": [
+        "#FFE600"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#2D2A26",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/raiffeisen-bank zweizeilig gross.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#86878B",
+      "place": {
+       "front": {
+        "logo": [
+         5.1,
+         5.1,
+         30.2,
+         7.3
+        ],
+        "chip": [
+         9.9,
+         19.2,
+         11.2,
+         8.2
+        ],
+        "network": [
+         64.4,
+         41.4,
+         18,
+         5.9
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "DEBIT",
+          "x": 5.2,
+          "y": 32.8,
+          "size": 2.15,
+          "weight": 500,
+          "color": "#2D2A26"
+         },
+         {
+          "t": "RON",
+          "x": 5.2,
+          "y": 35.7,
+          "size": 2.15,
+          "weight": 500,
+          "color": "#2D2A26"
+         },
+         {
+          "t": "Gold",
+          "x": 82.6,
+          "y": 51.3,
+          "size": 2.7,
+          "weight": 500,
+          "color": "#8C8A86",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "logoTint": "#A7A5A0",
+      "motif": "asset:logos/raiffeisen-ro motiv visa-gold-debit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.raiffeisen.ro/ro/persoane-fizice/produsele-noastre/carduri/card-debit-visa-gold.html"
+     ]
+    },
+    {
+     "product": "Card de credit Visa Standard",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.raiffeisen-ro.standard-credit",
+      "name": "Card de credit Visa Standard",
+      "base": {
+       "colors": [
+        "#FFD300"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#2D2A26",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/raiffeisen-bank zweizeilig gross.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         5.1,
+         5.1,
+         30.2,
+         7.3
+        ],
+        "chip": [
+         9.9,
+         19.2,
+         11.2,
+         8.2
+        ],
+        "network": [
+         64.4,
+         45.3,
+         18,
+         5.9
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "CREDIT RON",
+          "x": 9.1,
+          "y": 50.8,
+          "size": 2.15,
+          "weight": 500,
+          "color": "#2D2A26"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/raiffeisen-ro motiv standard-credit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.raiffeisen.ro/ro/persoane-fizice/produsele-noastre/carduri/carduri-de-cumparaturi.html"
+     ]
+    },
+    {
+     "product": "Card de credit Visa Platinum",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.raiffeisen-ro.platinum-credit",
+      "name": "Card de credit Visa Platinum",
+      "base": {
+       "colors": [
+        "#B5ADA8"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#2D2A26",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/raiffeisen-bank zweizeilig gross.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#2D2A26",
+      "place": {
+       "front": {
+        "logo": [
+         5.1,
+         5.1,
+         30.2,
+         7.3
+        ],
+        "chip": [
+         9.9,
+         19.2,
+         11.2,
+         8.2
+        ],
+        "network": [
+         64.4,
+         41.4,
+         18,
+         5.9
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "CREDIT RON",
+          "x": 9.1,
+          "y": 50.8,
+          "size": 2.15,
+          "weight": 500,
+          "color": "#2D2A26"
+         },
+         {
+          "t": "Platinum",
+          "x": 82.6,
+          "y": 51.3,
+          "size": 2.7,
+          "weight": 500,
+          "color": "#2D2A26",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/raiffeisen-ro motiv platinum-credit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.raiffeisen.ro/ro/persoane-fizice/produsele-noastre/carduri/carduri-de-cumparaturi.html"
+     ]
+    },
+    {
+     "product": "Card de credit Visa Signature",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.raiffeisen-ro.signature-credit",
+      "name": "Card de credit Visa Signature",
+      "base": {
+       "colors": [
+        "#2D2A28"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/raiffeisen-bank zweizeilig gross.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         5.1,
+         5.1,
+         30.2,
+         7.3
+        ],
+        "chip": [
+         9.9,
+         19.2,
+         11.2,
+         8.2
+        ],
+        "network": [
+         64.4,
+         41.4,
+         18,
+         5.9
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "CREDIT RON",
+          "x": 9.1,
+          "y": 50.8,
+          "size": 2.15,
+          "weight": 500,
+          "color": "#8E8B86"
+         },
+         {
+          "t": "Signature",
+          "x": 82.6,
+          "y": 51.3,
+          "size": 2.7,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/raiffeisen-ro motiv signature-credit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.raiffeisen.ro/ro/persoane-fizice/produsele-noastre/carduri/carduri-de-cumparaturi.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "unicredit-ro",
+   "name": "UniCredit Bank",
+   "country": "RO",
+   "bins": [],
+   "products": [
+    {
+     "product": "Card de debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.unicredit-ro.mc-debit",
+      "name": "Card de debit Mastercard",
+      "base": {
+       "colors": [
+        "#FFFFFF"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#2A2A2C",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/unicredit-karte.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         56.4,
+         2.9,
+         25.4,
+         5
+        ],
+        "network": [
+         63.9,
+         11,
+         17.5,
+         11
+        ],
+        "chip": [
+         65,
+         27.3,
+         11.2,
+         8.1
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 81.8,
+          "y": 31.4,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#8A8C8F",
+          "align": "center",
+          "rotate": -90
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/unicredit-ro motiv mc-debit form.svg"
+     },
+     "notes": "Vorn nach dem App-Store-Bild „UniCredit RO Mobile Banking“: Die Karte ist dort teils verdeckt, Chip und rechter Rand sind nach dem gleichen Kartensystem der Gruppe ergänzt. unicredit.ro weist Abrufe ab. Rückseite ohne Foto.",
+     "sources": [
+      "https://apps.apple.com/ro/app/unicredit-ro-mobile-banking/id555013028"
+     ]
+    },
+    {
+     "product": "Card de credit Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.unicredit-ro.mc-credit",
+      "name": "Card de credit Mastercard",
+      "base": {
+       "colors": [
+        "#BD0F1E",
+        "#8E0E18"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/unicredit-karte-weiss.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         56.4,
+         2.9,
+         25.4,
+         5
+        ],
+        "network": [
+         63.9,
+         11,
+         17.5,
+         11
+        ],
+        "chip": [
+         65,
+         27.3,
+         11.2,
+         8.1
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 72.6,
+          "y": 26,
+          "size": 3,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "center"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/unicredit-ro motiv mc-credit form.svg"
+     },
+     "notes": "Vorn nach dem App-Store-Bild „UniCredit RO Mobile Banking“: Die Karte ist dort teils verdeckt, Chip und rechter Rand sind nach dem gleichen Kartensystem der Gruppe ergänzt. unicredit.ro weist Abrufe ab. Rückseite ohne Foto.",
+     "sources": [
+      "https://apps.apple.com/ro/app/unicredit-ro-mobile-banking/id555013028"
+     ]
+    }
+   ]
+  }
+ ]
+}

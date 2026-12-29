@@ -30,6 +30,7 @@ class MainActivity : NativeActivity() {
         private const val SPRACHE = 15
         private const val VORLAGE = 17
         private const val WAPPEN = 19
+        private const val DATEN = 21
     }
 
     external fun nativeBioResult(ok: Boolean, msg: String, pw: String?)
@@ -47,6 +48,8 @@ class MainActivity : NativeActivity() {
     /** Inhalt der gewählten Sprachdatei (höchstens 2 MB); null = abgebrochen oder nicht lesbar. */
     external fun nativeLanguageFile(bytes: ByteArray?)
     external fun nativeEmblemFile(path: String?)
+    /** Gewählte Datenpakete und Bankdateien (Kopien im Cache-Ordner, ein Pfad je Zeile); null = abgebrochen oder nicht lesbar. */
+    external fun nativeDataFiles(paths: String?)
     /** Vorlage zum Übersetzen gespeichert: ok, Anzeigename des Ziels (leer und false = abgebrochen). */
     external fun nativeTemplateSaved(ok: Boolean, label: String)
     // Text der Vorlage bis zum Ergebnis von „Speichern unter“.
@@ -287,6 +290,49 @@ class MainActivity : NativeActivity() {
         } catch (_: Exception) { scanning = false }
     }
 
+    /** Datenpakete (.paket) und eigene Bankdateien (.md, .csv) wählen, auch mehrere auf einmal. */
+    fun pickDataFiles() = runOnUiThread {
+        scanning = true  // nicht sperren, während die Auswahl offen ist
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(i, DATEN)
+        } catch (_: Exception) { scanning = false; nativeDataFiles(null) }
+    }
+
+    /** Gewählte Dateien samt Namen in den Cache-Ordner kopieren (je höchstens 64 MB); Rust liest und löscht sie. */
+    private fun copyDataFiles(uris: List<Uri>) = Thread {
+        val dir = java.io.File(cacheDir, "daten-import")
+        dir.deleteRecursively()
+        dir.mkdirs()
+        val paths = ArrayList<String>()
+        for ((k, uri) in uris.withIndex()) {
+            val name = try {
+                contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+            } catch (_: Exception) { null } ?: "datei"
+            // Pfadzeichen im Namen sind ungültig; der Name entscheidet in Rust, ob es ein Paket, eine .md oder eine .csv ist.
+            val f = java.io.File(dir, "$k-" + name.replace(Regex("[\\/:*?\"<>|\n\r]"), "_"))
+            val ok = try {
+                contentResolver.openInputStream(uri)?.use { s ->
+                    f.outputStream().use { o ->
+                        val buf = ByteArray(1 shl 16)
+                        var n = 0L
+                        while (true) {
+                            val r = s.read(buf)
+                            if (r < 0) break
+                            n += r
+                            if (n > 64L * 1024 * 1024) throw java.io.IOException("zu groß")
+                            o.write(buf, 0, r)
+                        }
+                    }
+                    true
+                } ?: false
+            } catch (_: Exception) { f.delete(); false }
+            if (ok) paths.add(f.absolutePath)
+        }
+        nativeDataFiles(if (paths.isEmpty()) null else paths.joinToString("\n"))
+    }.start()
+
     /** Große Datei in den Cache-Ordner kopieren (höchstens 200 MB); Rust liest und löscht sie. */
     private fun copyEmblemFile(uri: Uri) = Thread {
         val f = java.io.File(cacheDir, "wappen-import.svg")
@@ -354,6 +400,13 @@ class MainActivity : NativeActivity() {
             scanning = false
             val uri = data?.data
             if (resultCode == RESULT_OK && uri != null) copyEmblemFile(uri)
+        }
+        if (requestCode == DATEN) {
+            scanning = false
+            val uris = ArrayList<Uri>()
+            data?.clipData?.let { c -> for (k in 0 until c.itemCount) uris.add(c.getItemAt(k).uri) }
+            data?.data?.let { if (uris.isEmpty()) uris.add(it) }
+            if (resultCode == RESULT_OK && uris.isNotEmpty()) copyDataFiles(uris) else nativeDataFiles(null)
         }
         if (requestCode == VORLAGE) {
             scanning = false

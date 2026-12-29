@@ -1,0 +1,1876 @@
+{
+ "version": 1,
+ "country": "FI",
+ "banks": [
+  {
+   "id": "aktia",
+   "name": "Aktia",
+   "country": "FI",
+   "bins": [],
+   "products": [
+    {
+     "product": "Aktia Visa Credit/Debit",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.aktia.credit-debit",
+      "name": "Aktia Visa Credit/Debit",
+      "base": {
+       "colors": [
+        "#4B4F53",
+        "#43474A"
+       ],
+       "angle": 165
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "bankLogoRef": "asset:logos/aktia karte.svg",
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9.5,
+         7.9,
+         11.1
+        ],
+        "network": [
+         3.1,
+         74.7,
+         19.3,
+         6.1
+        ],
+        "logo": [
+         0,
+         19.4,
+         53.98,
+         24
+        ],
+        "texts": [
+         {
+          "t": "Credit/Debit",
+          "x": 50.9,
+          "y": 80.6,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/aktia motiv credit-debit form.svg"
+     },
+     "notes": "Vorn nach Produktbild der Bank: angeschnittener Schriftzug über die Kartenbreite, gekörnte Fläche. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.aktia.fi/images/default-source/physical/credit-debit-front-final.png",
+      "https://www.aktia.fi/fi/kortit"
+     ]
+    },
+    {
+     "product": "Aktia Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.aktia.debit",
+      "name": "Aktia Visa Debit",
+      "base": {
+       "colors": [
+        "#C6CCD0",
+        "#B6BCC0"
+       ],
+       "angle": 165
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "bankLogoRef": "asset:logos/aktia karte.svg",
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9.5,
+         7.9,
+         11.1
+        ],
+        "network": [
+         3.1,
+         74.7,
+         19.3,
+         6.1
+        ],
+        "logo": [
+         0,
+         19.4,
+         53.98,
+         24
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 50.9,
+          "y": 80.6,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/aktia motiv debit form.svg"
+     },
+     "notes": "Vorn nach Produktbild der Bank: angeschnittener Schriftzug über die Kartenbreite, gekörnte Fläche. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.aktia.fi/images/default-source/physical/debit-front-final.png",
+      "https://www.aktia.fi/fi/kortit"
+     ]
+    },
+    {
+     "product": "Aktia Visa Credit",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.aktia.credit",
+      "name": "Aktia Visa Credit",
+      "base": {
+       "colors": [
+        "#6C7276",
+        "#63686C"
+       ],
+       "angle": 165
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "bankLogoRef": "asset:logos/aktia karte.svg",
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9.5,
+         7.9,
+         11.1
+        ],
+        "network": [
+         3.1,
+         74.7,
+         19.3,
+         6.1
+        ],
+        "logo": [
+         0,
+         19.4,
+         53.98,
+         24
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 50.9,
+          "y": 80.6,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/aktia motiv credit form.svg"
+     },
+     "notes": "Vorn nach Produktbild der Bank: angeschnittener Schriftzug über die Kartenbreite, gekörnte Fläche. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.aktia.fi/images/default-source/physical/credit-front-final.png",
+      "https://www.aktia.fi/fi/kortit"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alandsbanken",
+   "name": "Ålandsbanken",
+   "country": "FI",
+   "bins": [],
+   "products": [
+    {
+     "product": "Mastercard Gold Credit/Debit",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.alandsbanken.gold",
+      "name": "Mastercard Gold Credit/Debit",
+      "base": {
+       "colors": [
+        "#00544F",
+        "#024A46"
+       ],
+       "angle": 120
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/alandsbanken.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.3,
+         18.2,
+         11.1,
+         10.4
+        ],
+        "network": [
+         64.6,
+         39.8,
+         18,
+         11.2
+        ],
+        "logo": [
+         71.1,
+         2.7,
+         11.6,
+         9.6
+        ],
+        "texts": [
+         {
+          "t": "credit | debit",
+          "x": 2.6,
+          "y": 5.6,
+          "size": 3.5,
+          "weight": 700,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "ÖSTERSJÖPROJEKTET",
+          "x": 48.1,
+          "y": 5.6,
+          "size": 2.42,
+          "weight": 500,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "BALTICSEAPROJECT",
+          "x": 48.1,
+          "y": 8.8,
+          "size": 2.42,
+          "weight": 500,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "ITÄMERIPROJEKTI",
+          "x": 48.1,
+          "y": 12.1,
+          "size": 2.42,
+          "weight": 500,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "gold",
+          "x": 70.4,
+          "y": 36,
+          "size": 3.6,
+          "weight": 600,
+          "color": "#FFFFFF"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/alandsbanken motiv gold form.svg"
+     },
+     "notes": "Vorn nach Bild der Kartenseite (kleines Bild): großes Å unter Wasser mit Lichtbahnen und Luftblasen (Ostseeprojekt). Rückseite ohne Foto.",
+     "sources": [
+      "https://assets.alandsbanken.com/images/_1029xAUTO_crop_center-center_82_none/4553895/Group-4.webp",
+      "https://www.alandsbanken.fi/pankkipalvelut/kortit"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "danske-bank-fi",
+   "name": "Danske Bank",
+   "country": "FI",
+   "bins": [],
+   "products": [
+    {
+     "product": "Danske Mastercard Debit",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.danske-bank-fi.debit",
+      "name": "Danske Mastercard Debit",
+      "base": {
+       "colors": [
+        "#0C1A2A",
+        "#0A2B45",
+        "#112032"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/danske-bank karte credit.svg",
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9.1,
+         8.3,
+         11.3
+        ],
+        "contactless": [
+         31.2,
+         4.7,
+         4.8
+        ],
+        "network": [
+         32.9,
+         71.1,
+         17.9,
+         11.2
+        ],
+        "logo": [
+         13.5,
+         23.5,
+         26.9,
+         4.1
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 2.7,
+          "y": 77.8,
+          "size": 3.8,
+          "weight": 700,
+          "color": "#E8E8EA"
+         }
+        ],
+        "hide": [
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/danske-bank-fi motiv debit form.svg"
+     },
+     "notes": "Vorn nach Produktbild der Bank: große schräge Buchstabenformen aus waagrechten Balken auf gebürstetem Metall. Rückseite ohne Foto.",
+     "sources": [
+      "https://danskebank.fi/-/media/danske-bank/images/fi/personal/cards/2021-design/db04428-debit.png",
+      "https://danskebank.fi/sinulle/paivittaispalvelut/kortit"
+     ]
+    },
+    {
+     "product": "Danske Mastercard Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.danske-bank-fi.gold",
+      "name": "Danske Mastercard Gold",
+      "base": {
+       "colors": [
+        "#AC8426",
+        "#C29C3E",
+        "#A87F22"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/danske-bank karte gold.svg",
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9.1,
+         8.3,
+         11.3
+        ],
+        "contactless": [
+         31.2,
+         4.7,
+         4.8
+        ],
+        "network": [
+         32.9,
+         71.1,
+         17.9,
+         11.2
+        ],
+        "logo": [
+         13.5,
+         23.5,
+         26.9,
+         4.1
+        ],
+        "texts": [],
+        "hide": [
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/danske-bank-fi motiv gold form.svg"
+     },
+     "notes": "Vorn nach Produktbild der Bank: große schräge Buchstabenformen aus waagrechten Balken auf gebürstetem Metall. Rückseite ohne Foto.",
+     "sources": [
+      "https://danskebank.fi/-/media/danske-bank/images/fi/personal/cards/2021-design/db04458-combo.png",
+      "https://danskebank.fi/sinulle/paivittaispalvelut/kortit"
+     ]
+    },
+    {
+     "product": "Danske Mastercard Platinum",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.danske-bank-fi.platinum",
+      "name": "Danske Mastercard Platinum",
+      "base": {
+       "colors": [
+        "#A2A2A4",
+        "#C8C8CA",
+        "#9C9C9E"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/danske-bank karte credit.svg",
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9.1,
+         8.3,
+         11.3
+        ],
+        "contactless": [
+         31.2,
+         4.7,
+         4.8
+        ],
+        "network": [
+         32.9,
+         71.1,
+         17.9,
+         11.2
+        ],
+        "logo": [
+         13.5,
+         23.5,
+         26.9,
+         4.1
+        ],
+        "texts": [],
+        "hide": [
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "logoTint": "#EEEEF0",
+      "motif": "asset:logos/danske-bank-fi motiv platinum form.svg"
+     },
+     "notes": "Vorn nach Produktbild der Bank: große schräge Buchstabenformen aus waagrechten Balken auf gebürstetem Metall. Rückseite ohne Foto.",
+     "sources": [
+      "https://danskebank.fi/-/media/danske-bank/images/fi/personal/cards/2021-design/db04463-combo.png",
+      "https://danskebank.fi/sinulle/paivittaispalvelut/kortit"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nordea-fi",
+   "name": "Nordea",
+   "country": "FI",
+   "bins": [],
+   "products": [
+    {
+     "product": "Nordea Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nordea-fi.debit",
+      "name": "Nordea Debit",
+      "base": {
+       "colors": [
+        "#0E0E35",
+        "#0F0E22"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "bankLogoRef": "asset:logos/nordea.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9.2,
+         8,
+         11
+        ],
+        "contactless": [
+         39.8,
+         14.8,
+         4.6
+        ],
+        "network": [
+         1.1,
+         74.9,
+         19.8,
+         6.8
+        ],
+        "logo": [
+         3,
+         3.2,
+         14.6,
+         3.1
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 51,
+          "y": 6,
+          "size": 2.7,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/nordea-fi motiv debit form.svg"
+     },
+     "notes": "Vorn nach Produktbild der Bank; Balken (Kapseln) als Formen gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.nordea.fi/Images/146-493095/nordea-debit-640x360-white-bg.jpg",
+      "https://www.nordea.fi/henkiloasiakkaat/palvelumme/maksu-luottokortit/"
+     ]
+    },
+    {
+     "product": "Nordea Credit",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nordea-fi.credit",
+      "name": "Nordea Credit",
+      "base": {
+       "colors": [
+        "#00008E",
+        "#0000A0",
+        "#000066"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/nordea.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9.2,
+         8,
+         11
+        ],
+        "contactless": [
+         39.8,
+         14.8,
+         4.6
+        ],
+        "network": [
+         3.1,
+         71.7,
+         17.9,
+         11.2
+        ],
+        "logo": [
+         3,
+         3.2,
+         14.6,
+         3.1
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 51,
+          "y": 6,
+          "size": 2.7,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/nordea-fi motiv credit form.svg"
+     },
+     "notes": "Vorn nach Produktbild der Bank; Balken (Kapseln) als Formen gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.nordea.fi/Images/146-480267/nordea-credit-640x360.png",
+      "https://www.nordea.fi/henkiloasiakkaat/palvelumme/maksu-luottokortit/"
+     ]
+    },
+    {
+     "product": "Nordea Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nordea-fi.gold",
+      "name": "Nordea Gold",
+      "base": {
+       "colors": [
+        "#C7A169",
+        "#E0B87E",
+        "#B38B4C"
+       ],
+       "angle": 150
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/nordea.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9.2,
+         8,
+         11
+        ],
+        "contactless": [
+         39.8,
+         14.8,
+         4.6
+        ],
+        "network": [
+         3.1,
+         71.7,
+         17.9,
+         11.2
+        ],
+        "logo": [
+         3,
+         3.2,
+         14.6,
+         3.1
+        ],
+        "texts": [
+         {
+          "t": "gold",
+          "x": 51,
+          "y": 6,
+          "size": 2.7,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/nordea-fi motiv gold form.svg"
+     },
+     "notes": "Vorn nach Produktbild der Bank; Balken (Kapseln) als Formen gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.nordea.fi/Images/146-479533/nordea-gold-640x360.png",
+      "https://www.nordea.fi/henkiloasiakkaat/palvelumme/maksu-luottokortit/"
+     ]
+    },
+    {
+     "product": "Nordea Platinum",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nordea-fi.platinum",
+      "name": "Nordea Platinum",
+      "base": {
+       "colors": [
+        "#7A7A7A",
+        "#8E8E8E",
+        "#5A5A5A"
+       ],
+       "angle": 155
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard silber nordea.svg",
+      "bankLogoRef": "asset:logos/nordea.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9.2,
+         8,
+         11
+        ],
+        "contactless": [
+         39.8,
+         14.8,
+         4.6
+        ],
+        "network": [
+         3.7,
+         68.4,
+         17,
+         13.4
+        ],
+        "logo": [
+         3,
+         3.2,
+         14.6,
+         3.1
+        ],
+        "texts": [
+         {
+          "t": "platinum",
+          "x": 51,
+          "y": 6,
+          "size": 2.7,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/nordea-fi motiv platinum form.svg"
+     },
+     "notes": "Vorn nach Produktbild der Bank; Balken (Kapseln) als Formen gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.nordea.fi/Images/146-497388/nordea-platimun-transparent.png",
+      "https://www.nordea.fi/henkiloasiakkaat/palvelumme/maksu-luottokortit/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "oma-saastopankki",
+   "name": "Oma Säästöpankki",
+   "country": "FI",
+   "bins": [],
+   "products": [
+    {
+     "product": "Oma Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.oma-saastopankki.debit",
+      "name": "Oma Visa Debit",
+      "base": {
+       "colors": [
+        "#E2E7E6",
+        "#D8DEDE"
+       ],
+       "angle": 130
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1B2A3C",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#1B2A3C",
+      "bankLogoRef": "asset:logos/oma-saastopankki.svg",
+      "logoTint": "#58C283",
+      "place": {
+       "front": {
+        "chip": [
+         9.7,
+         18.6,
+         11,
+         8.4
+        ],
+        "network": [
+         62.1,
+         40.9,
+         18.5,
+         6
+        ],
+        "logo": [
+         4.1,
+         2.9,
+         24.3,
+         9.3
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 80.5,
+          "y": 50,
+          "size": 3,
+          "weight": 500,
+          "color": "#1B2A3C",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/oma-saastopankki motiv debit form.svg"
+     },
+     "notes": "Vorn nach Pressefoto der Bank (schräg gehaltene Karte, entzerrt; Daumen verdeckt unten einen Teil). Punktfeld als Kreise. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.omasp.fi/sites/default/files/images/2023/2c4a0592.jpg",
+      "https://www.omasp.fi/en/private-customers/daily-banking/cards/visa-debit"
+     ]
+    },
+    {
+     "product": "Oma Visa Credit",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.oma-saastopankki.credit",
+      "name": "Oma Visa Credit",
+      "base": {
+       "colors": [
+        "#DCE1E3",
+        "#D4DADD"
+       ],
+       "angle": 130
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#22304A",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#22304A",
+      "bankLogoRef": "asset:logos/oma-saastopankki.svg",
+      "logoTint": "#58C283",
+      "place": {
+       "front": {
+        "chip": [
+         9.7,
+         18.6,
+         11,
+         8.4
+        ],
+        "network": [
+         62.1,
+         40.9,
+         18.5,
+         6
+        ],
+        "logo": [
+         4.1,
+         2.9,
+         24.3,
+         9.3
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 80.5,
+          "y": 50,
+          "size": 3,
+          "weight": 500,
+          "color": "#22304A",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/oma-saastopankki motiv credit form.svg"
+     },
+     "notes": "Vorn nach Pressefoto der Bank (schräg gehaltene Karte, entzerrt; Daumen verdeckt unten einen Teil). Punktfeld als Kreise. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.omasp.fi/sites/default/files/images/2023/2c4a9654.jpg",
+      "https://www.omasp.fi/en/private-customers/daily-banking/cards/visa-credit"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "op",
+   "name": "OP",
+   "country": "FI",
+   "bins": [],
+   "products": [
+    {
+     "product": "OP-Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.op.classic",
+      "name": "OP-Visa",
+      "base": {
+       "colors": [
+        "#8C8C8C",
+        "#6C6C6C",
+        "#727272"
+       ],
+       "angle": 170
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "bankLogoRef": "asset:logos/op duenn.svg",
+      "place": {
+       "front": {
+        "chip": [
+         18.8,
+         65,
+         8.2,
+         10.9
+        ],
+        "network": [
+         32.4,
+         5.2,
+         18.8,
+         6.1
+        ],
+        "logo": [
+         5.1,
+         5.1,
+         8.8,
+         6.2
+        ],
+        "texts": [],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "notchAt": [
+         "top",
+         39
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/op motiv classic form.svg"
+     },
+     "notes": "Vorn nach Produktbild der Bank: Münze mit OP-Zeichen und Drehglanz. Debit-Fassung ohne eigenes Bild. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.op.fi/documents/10208/1150453522/OP_Classic_1600x900.jpg",
+      "https://op.fi/private-customers/daily-banking/cards/op-visa-debit"
+     ]
+    },
+    {
+     "product": "OP Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.op.gold",
+      "name": "OP Gold",
+      "base": {
+       "colors": [
+        "#E2D09E",
+        "#D0B57B",
+        "#CEB177"
+       ],
+       "angle": 170
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "bankLogoRef": "asset:logos/op duenn.svg",
+      "place": {
+       "front": {
+        "chip": [
+         18.8,
+         65,
+         8.2,
+         10.9
+        ],
+        "network": [
+         32.4,
+         5.2,
+         18.8,
+         6.1
+        ],
+        "logo": [
+         5.1,
+         5.1,
+         8.8,
+         6.2
+        ],
+        "texts": [
+         {
+          "t": "OP GOLD",
+          "x": 5.1,
+          "y": 80.7,
+          "size": 2.5,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "ls": 0.2
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "notchAt": [
+         "top",
+         39
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/op motiv gold form.svg"
+     },
+     "notes": "Vorn nach Produktbild der Bank: Münze mit OP-Zeichen und Drehglanz. Debit-Fassung ohne eigenes Bild. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.op.fi/documents/10208/1150453522/OP_Gold_1600x900.jpg",
+      "https://op.fi/private-customers/daily-banking/cards/op-visa-debit"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pop-pankki",
+   "name": "POP Pankki",
+   "country": "FI",
+   "bins": [],
+   "products": [
+    {
+     "product": "POP Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.pop-pankki.debit",
+      "name": "POP Visa Debit",
+      "base": {
+       "colors": [
+        "#DAA5AF"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "bankLogoRef": "asset:logos/pop-pankki.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         18.6,
+         65.6,
+         8.3,
+         11.4
+        ],
+        "network": [
+         30.4,
+         66,
+         18.8,
+         6.2
+        ],
+        "logo": [
+         14.5,
+         8.2,
+         25.6,
+         5.8
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 49.2,
+          "y": 75.7,
+          "size": 2.9,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "notchAt": [
+         "top",
+         35
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/pop-pankki motiv debit form.svg"
+     },
+     "notes": "Vorn nach Produktbild der Bank: großes „PO“ Ton in Ton, Kontaktlos- und Click-to-Pay-Zeichen. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.poppankki.fi/hubfs/Palvelut/Tilit%2C%20kortit%20ja%20maksaminen/Kortit/POP%20Visa%20Debit.png",
+      "https://www.poppankki.fi/palvelut/tilit-kortit-ja-maksut/kortit"
+     ]
+    },
+    {
+     "product": "POP Visa Debit/Credit",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.pop-pankki.debit-credit",
+      "name": "POP Visa Debit/Credit",
+      "base": {
+       "colors": [
+        "#623089"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "bankLogoRef": "asset:logos/pop-pankki.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         18.6,
+         65.6,
+         8.3,
+         11.4
+        ],
+        "network": [
+         30.4,
+         66,
+         18.8,
+         6.2
+        ],
+        "logo": [
+         14.5,
+         8.2,
+         25.6,
+         5.8
+        ],
+        "texts": [
+         {
+          "t": "Credit / Debit",
+          "x": 49.2,
+          "y": 75.7,
+          "size": 2.9,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "notchAt": [
+         "top",
+         35
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/pop-pankki motiv debit-credit form.svg"
+     },
+     "notes": "Vorn nach Produktbild der Bank: großes „PO“ Ton in Ton, Kontaktlos- und Click-to-Pay-Zeichen. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.poppankki.fi/hubfs/Palvelut/Tilit%2C%20kortit%20ja%20maksaminen/Kortit/POP%20Visa%20DebitCredit.png",
+      "https://www.poppankki.fi/palvelut/tilit-kortit-ja-maksut/kortit"
+     ]
+    },
+    {
+     "product": "POP Visa Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.pop-pankki.gold",
+      "name": "POP Visa Gold",
+      "base": {
+       "colors": [
+        "#AF9564"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#D9B46A",
+      "bankLogoRef": "asset:logos/pop-pankki.svg",
+      "logoTint": "#E2BC74",
+      "place": {
+       "front": {
+        "chip": [
+         18.6,
+         65.6,
+         8.3,
+         11.4
+        ],
+        "network": [
+         30.4,
+         66,
+         18.8,
+         6.2
+        ],
+        "logo": [
+         14.5,
+         8.2,
+         25.6,
+         5.8
+        ],
+        "texts": [
+         {
+          "t": "Gold",
+          "x": 49.2,
+          "y": 75.7,
+          "size": 2.9,
+          "weight": 600,
+          "color": "#7C5A28",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "notchAt": [
+         "top",
+         35
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/pop-pankki motiv gold form.svg"
+     },
+     "notes": "Vorn nach Produktbild der Bank: großes „PO“ Ton in Ton, Kontaktlos- und Click-to-Pay-Zeichen. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.poppankki.fi/hubfs/Palvelut/Tilit%2C%20kortit%20ja%20maksaminen/Kortit/POP%20Visa%20Gold.png",
+      "https://www.poppankki.fi/palvelut/tilit-kortit-ja-maksut/kortit"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s-pankki",
+   "name": "S-Pankki",
+   "country": "FI",
+   "bins": [],
+   "products": [
+    {
+     "product": "S-Etukortti Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.s-pankki.etukortti-debit",
+      "name": "S-Etukortti Visa Debit",
+      "base": {
+       "colors": [
+        "#00AA46"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "bankLogoRef": "asset:logos/s-pankki hoch.svg",
+      "place": {
+       "front": {
+        "chip": [
+         19.3,
+         64.3,
+         9.3,
+         12.6
+        ],
+        "network": [
+         32.1,
+         3,
+         18.8,
+         6.1
+        ],
+        "logo": [
+         17.1,
+         16,
+         19.8,
+         42.5
+        ],
+        "texts": [
+         {
+          "t": "S-ETUKORTTI",
+          "x": 2.8,
+          "y": 7,
+          "size": 3.75,
+          "weight": 700,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "Bonus",
+          "x": 2.6,
+          "y": 82.4,
+          "size": 3.3,
+          "weight": 500,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "Debit",
+          "x": 50.9,
+          "y": 82.4,
+          "size": 3.3,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorn nach Produktbild von s-etukortti.fi. Gibt es auch als Credit und Credit/Debit mit entsprechendem Schriftzug. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.ctfassets.net/469xmchuii2n/sFjzg8JNNoxB9Dxz9bxTB/b946d35f95e0c55090637ab8daf209bb/S-Etukortti_Visa.webp",
+      "https://s-etukortti.fi/en/support/card-types"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "saastopankki",
+   "name": "Säästöpankki",
+   "country": "FI",
+   "bins": [],
+   "products": [
+    {
+     "product": "Säästöpankki Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.saastopankki.debit",
+      "name": "Säästöpankki Visa Debit",
+      "base": {
+       "colors": [
+        "#E4E5E7",
+        "#F3F4F4"
+       ],
+       "angle": 100
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1478A0",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#7D8FBB",
+      "place": {
+       "front": {
+        "chip": [
+         7.6,
+         17.4,
+         11.6,
+         9.1
+        ],
+        "network": [
+         62.8,
+         1.7,
+         19.6,
+         6.4
+        ],
+        "texts": [
+         {
+          "t": "Säästöpankki",
+          "x": 1.8,
+          "y": 5.1,
+          "size": 3.85,
+          "weight": 700,
+          "color": "#1478A0"
+         },
+         {
+          "t": "Sparbanken",
+          "x": 2.8,
+          "y": 8.9,
+          "size": 3.85,
+          "weight": 700,
+          "color": "#1478A0"
+         },
+         {
+          "t": "Debit",
+          "x": 82.3,
+          "y": 11.6,
+          "size": 3,
+          "weight": 500,
+          "color": "#7D8FBB",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/saastopankki motiv debit form.svg"
+     },
+     "notes": "Vorn nach Produktbild der Bank (schräg liegende Karte, entzerrt, 440 px): Baumzeichen groß und angeschnitten. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.saastopankki.fi/-/media/kuvat/tuotekuvat/saastopankki-visa-debit-kortti.png",
+      "https://www.saastopankki.fi/fi-fi/tilit-kortit-ja-maksaminen/kortit/visa-debit"
+     ]
+    }
+   ]
+  }
+ ]
+}

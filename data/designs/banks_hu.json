@@ -1,0 +1,2407 @@
+{
+ "version": 1,
+ "country": "HU",
+ "banks": [
+  {
+   "id": "cib",
+   "name": "CIB Bank",
+   "country": "HU",
+   "bins": [],
+   "products": [
+    {
+     "product": "CIB Visa Inspire betéti kártya",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.cib.visa-debit",
+      "name": "CIB Visa Inspire betéti kártya",
+      "base": {
+       "colors": [
+        "#FFFFFF"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#3A3A3C",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/cib.svg",
+      "logoTint": "#3A3A3C",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#00498F",
+      "place": {
+       "front": {
+        "logo": [
+         3.9,
+         3.8,
+         28.2,
+         4.9
+        ],
+        "chip": [
+         8.6,
+         18.4,
+         10.8,
+         8.4
+        ],
+        "network": [
+         62.6,
+         40,
+         18.8,
+         6.2
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Intesa Sanpaolo Group",
+          "x": 10.2,
+          "y": 10.9,
+          "size": 2.35,
+          "weight": 500,
+          "color": "#3A3A3C"
+         },
+         {
+          "t": "Debit",
+          "x": 81.5,
+          "y": 49.7,
+          "size": 3,
+          "weight": 500,
+          "color": "#00498F",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/cib motiv visa-debit form.svg"
+     },
+     "notes": "Vorn nach der Kartenansicht auf der Seite der Bank (Bild der App); dort ohne Chip, er steht an der Normlage. Grundfarbe ist wirklich Weiß. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.cib.hu/en/Maganszemelyek/bankkartyak/visa_dombornyomott_bankkartya.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "erste-hu",
+   "name": "Erste Bank",
+   "country": "HU",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa Classic betéti kártya",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.erste-hu.visa-debit",
+      "name": "Visa Classic betéti kártya",
+      "base": {
+       "colors": [
+        "#007DC3"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/erste-bank-pl.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         4.1,
+         2.7,
+         28.8,
+         8.5
+        ],
+        "chip": [
+         10.2,
+         19.3,
+         9.3,
+         9.3
+        ],
+        "network": [
+         64,
+         45,
+         18.6,
+         6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 82.5,
+          "y": 10.6,
+          "size": 3.4,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank (Produktkachel, Rückseite dort verdeckt); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.erstebank.hu/hu/ebh-nyito/mindennapi-penzugyek/bankkartyak/visa-beteti-kartyak/visa-classic-bankkartya"
+     ]
+    },
+    {
+     "product": "Mastercard Standard betéti kártya",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.erste-hu.mc-debit",
+      "name": "Mastercard Standard betéti kártya",
+      "base": {
+       "colors": [
+        "#007DC3"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/erste-bank-pl.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         4.1,
+         2.7,
+         28.8,
+         8.5
+        ],
+        "chip": [
+         9.3,
+         18.2,
+         11.5,
+         8.8
+        ],
+        "network": [
+         64.4,
+         39.6,
+         18.2,
+         11.4
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 82.5,
+          "y": 10.6,
+          "size": 3.4,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank (Produktkachel, Rückseite dort verdeckt); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.erstebank.hu/hu/ebh-nyito/mindennapi-penzugyek/bankkartyak"
+     ]
+    },
+    {
+     "product": "George Mastercard betéti kártya",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.erste-hu.george",
+      "name": "George Mastercard betéti kártya",
+      "base": {
+       "colors": [
+        "#822990"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/erste-bank-pl.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         4.1,
+         2.7,
+         28.8,
+         8.5
+        ],
+        "chip": [
+         9.4,
+         18.2,
+         11.3,
+         8.8
+        ],
+        "network": [
+         64.4,
+         39.6,
+         18.2,
+         11.4
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "George",
+          "x": 82.5,
+          "y": 7.1,
+          "size": 3.3,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "debit",
+          "x": 82.5,
+          "y": 10.6,
+          "size": 3.3,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/erste-hu motiv george form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank (Produktkachel, Rückseite dort verdeckt); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.erstebank.hu/hu/ebh-nyito/mindennapi-penzugyek/bankkartyak"
+     ]
+    },
+    {
+     "product": "Visa Gold betéti kártya",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.erste-hu.visa-gold",
+      "name": "Visa Gold betéti kártya",
+      "base": {
+       "colors": [
+        "#C9B57A",
+        "#B29A5C"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/erste-bank-pl.svg",
+      "logoTint": "#D4D2CE",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#D4D2CE",
+      "place": {
+       "front": {
+        "logo": [
+         4.1,
+         2.7,
+         28.8,
+         8.5
+        ],
+        "chip": [
+         10.2,
+         19.3,
+         9.3,
+         9.3
+        ],
+        "network": [
+         64,
+         40.6,
+         18.6,
+         6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Gold",
+          "x": 82.5,
+          "y": 7.1,
+          "size": 3.3,
+          "weight": 700,
+          "color": "#D4D2CE",
+          "align": "right"
+         },
+         {
+          "t": "Debit",
+          "x": 82.5,
+          "y": 10.6,
+          "size": 3.3,
+          "weight": 700,
+          "color": "#D4D2CE",
+          "align": "right"
+         },
+         {
+          "t": "Gold",
+          "x": 82.5,
+          "y": 50.8,
+          "size": 2.6,
+          "weight": 700,
+          "color": "#D4D2CE",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/erste-hu motiv visa-gold form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank (Produktkachel, Rückseite dort verdeckt); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.erstebank.hu/hu/ebh-nyito/mindennapi-penzugyek/bankkartyak/visa-beteti-kartyak/visa-gold-bankkartya"
+     ]
+    },
+    {
+     "product": "Erste Max hitelkártya",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.erste-hu.max-credit",
+      "name": "Erste Max hitelkártya",
+      "base": {
+       "colors": [
+        "#00B5BC"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/erste-bank-pl.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         4.1,
+         2.7,
+         28.8,
+         8.5
+        ],
+        "chip": [
+         9.3,
+         18.2,
+         11.5,
+         8.8
+        ],
+        "network": [
+         64,
+         45,
+         18.6,
+         6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Max",
+          "x": 82.5,
+          "y": 7.1,
+          "size": 3.3,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "Credit",
+          "x": 82.5,
+          "y": 10.6,
+          "size": 3.3,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank (Produktkachel, Rückseite dort verdeckt); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.erstebank.hu/hu/ebh-nyito/mindennapi-penzugyek/hitelkartyak/erste-max-hitelkartya"
+     ]
+    },
+    {
+     "product": "Erste Signature hitelkártya",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.erste-hu.signature-credit",
+      "name": "Erste Signature hitelkártya",
+      "base": {
+       "colors": [
+        "#1C1A1B"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/erste-bank-pl.svg",
+      "logoTint": "#D9D9DC",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#D9D9DC",
+      "metallicLogos": true,
+      "place": {
+       "front": {
+        "logo": [
+         4.1,
+         2.7,
+         28.8,
+         8.5
+        ],
+        "chip": [
+         10.2,
+         19.3,
+         9.3,
+         9.3
+        ],
+        "network": [
+         64,
+         40.6,
+         18.6,
+         6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Signature",
+          "x": 82.5,
+          "y": 7.1,
+          "size": 3.3,
+          "weight": 700,
+          "color": "#E4E4E6",
+          "align": "right"
+         },
+         {
+          "t": "Credit",
+          "x": 82.5,
+          "y": 10.6,
+          "size": 3.3,
+          "weight": 700,
+          "color": "#E4E4E6",
+          "align": "right"
+         },
+         {
+          "t": "Signature",
+          "x": 82.5,
+          "y": 50.8,
+          "size": 2.6,
+          "weight": 700,
+          "color": "#D0D0D2",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/erste-hu motiv signature-credit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank (Produktkachel, Rückseite dort verdeckt); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.erstebank.hu/hu/ebh-nyito/mindennapi-penzugyek/hitelkartyak/erste-signature-hitelkartya"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "granit-hu",
+   "name": "Gránit Bank",
+   "country": "HU",
+   "bins": [],
+   "products": [
+    {
+     "product": "Gránit Hello betéti kártya",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.granit-hu.hello",
+      "name": "Gránit Hello betéti kártya",
+      "base": {
+       "colors": [
+        "#46247F"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/granit-hu.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "logo": [
+         3.2,
+         2.6,
+         23.4,
+         8.6
+        ],
+        "network": [
+         65.4,
+         39.4,
+         18,
+         11.4
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 78.8,
+          "y": 26.4,
+          "size": 3.7,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/granit-hu motiv hello form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild auf granitbank.hu (hello-card, schräge Ansicht, entzerrt). Das Bild zeigt keinen Chip. Rückseite ohne Foto.",
+     "sources": [
+      "https://granitbank.hu/"
+     ]
+    },
+    {
+     "product": "Gránit Plusz betéti kártya",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.granit-hu.plusz",
+      "name": "Gránit Plusz betéti kártya",
+      "base": {
+       "colors": [
+        "#FF4FCB"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/granit-hu.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "logo": [
+         4.7,
+         73.4,
+         21.5,
+         8.2
+        ],
+        "chip": [
+         26.8,
+         9.8,
+         8.4,
+         11
+        ],
+        "network": [
+         32.8,
+         72,
+         18,
+         11.1
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 31,
+          "y": 24.9,
+          "size": 3.7,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "center"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/granit-hu motiv plusz form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild auf granitbank.hu (plusz-card, schräge Ansicht, entzerrt).  Rückseite ohne Foto.",
+     "sources": [
+      "https://granitbank.hu/"
+     ]
+    },
+    {
+     "product": "Gránit Platinum betéti kártya",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.granit-hu.platinum",
+      "name": "Gránit Platinum betéti kártya",
+      "base": {
+       "colors": [
+        "#4C4C4E"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/granit-hu.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "logo": [
+         3.6,
+         2.8,
+         23.2,
+         8.6
+        ],
+        "chip": [
+         9.7,
+         18.5,
+         10.9,
+         7.6
+        ],
+        "network": [
+         65.4,
+         39.7,
+         17.8,
+         11
+        ],
+        "texts": [
+         {
+          "t": "platinum",
+          "x": 68.8,
+          "y": 26.2,
+          "size": 3.7,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "debit",
+          "x": 79.1,
+          "y": 26.2,
+          "size": 3.7,
+          "weight": 500,
+          "color": "#D8D8DA",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/granit-hu motiv platinum form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild auf granitbank.hu (premium-card, schräge Ansicht, entzerrt).  Rückseite ohne Foto.",
+     "sources": [
+      "https://granitbank.hu/"
+     ]
+    },
+    {
+     "product": "Gránit World Elite betéti kártya",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.granit-hu.world-elite",
+      "name": "Gránit World Elite betéti kártya",
+      "base": {
+       "colors": [
+        "#3A3A3C"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/granit-hu.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard silber schrift.svg",
+      "place": {
+       "front": {
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "logo": [
+         3.6,
+         2.8,
+         23,
+         8.8
+        ],
+        "chip": [
+         27.1,
+         9.7,
+         8.4,
+         10.9
+        ],
+        "network": [
+         32,
+         68.5,
+         18.4,
+         14.4
+        ],
+        "texts": [
+         {
+          "t": "world elite",
+          "x": 2.9,
+          "y": 79.6,
+          "size": 3,
+          "weight": 700,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "debit",
+          "x": 2.9,
+          "y": 82.6,
+          "size": 3,
+          "weight": 500,
+          "color": "#BDBDC0"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/granit-hu motiv world-elite form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild auf granitbank.hu (prestige-card, schräge Ansicht, entzerrt).  Rückseite ohne Foto.",
+     "sources": [
+      "https://granitbank.hu/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kh",
+   "name": "K&H Bank",
+   "country": "HU",
+   "bins": [],
+   "products": [
+    {
+     "product": "K&H Mastercard betéti kártya",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.kh.mc-debit",
+      "name": "K&H Mastercard betéti kártya",
+      "base": {
+       "colors": [
+        "#009FE3"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/kh.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         68.9,
+         1.9,
+         13.3,
+         13.3
+        ],
+        "chip": [
+         8.6,
+         17.4,
+         10.8,
+         8.4
+        ],
+        "network": [
+         64,
+         40.3,
+         18.4,
+         11.4
+        ],
+        "holder": [
+         5.6,
+         48.2
+        ],
+        "holderSize": 3.5,
+        "hide": [
+         "issuer",
+         "contactless",
+         "number",
+         "expiry"
+        ],
+        "texts": []
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorn nach der Kartenansicht in der App „K&H mobilbank“ (App Store und Google Play); kh.hu weist Abrufe ab. Nummer und Datum stehen laut Bericht (economx.hu, 2021) hinten. Die App-Ansicht zeigt keinen Chip; er steht an der Normlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://apps.apple.com/hu/app/k-h-mobilbank/id653553830",
+      "https://play.google.com/store/apps/details?id=hu.khb"
+     ]
+    },
+    {
+     "product": "K&H Mastercard arany betéti kártya",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.kh.mc-gold",
+      "name": "K&H Mastercard arany betéti kártya",
+      "base": {
+       "colors": [
+        "#BCA258"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/kh.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         68.9,
+         1.9,
+         13.3,
+         13.3
+        ],
+        "chip": [
+         8.6,
+         17.4,
+         10.8,
+         8.4
+        ],
+        "network": [
+         64,
+         40.3,
+         18.4,
+         11.4
+        ],
+        "holder": [
+         5.6,
+         48.2
+        ],
+        "holderSize": 3.5,
+        "hide": [
+         "issuer",
+         "contactless",
+         "number",
+         "expiry"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 17.3,
+          "y": 29.8,
+          "size": 3.3,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "center"
+         }
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorn nach der Kartenansicht in der App „K&H mobilbank“ (App Store und Google Play); kh.hu weist Abrufe ab. Nummer und Datum stehen laut Bericht (economx.hu, 2021) hinten. Die App-Ansicht zeigt keinen Chip; er steht an der Normlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://apps.apple.com/hu/app/k-h-mobilbank/id653553830",
+      "https://play.google.com/store/apps/details?id=hu.khb"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mbh",
+   "name": "MBH Bank",
+   "country": "HU",
+   "bins": [],
+   "products": [
+    {
+     "product": "Mastercard Standard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.mbh.mc-standard",
+      "name": "Mastercard Standard",
+      "base": {
+       "colors": [
+        "#63C9C0",
+        "#1F4A73"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/mbh.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         4.1,
+         3.8,
+         27.2,
+         5.5
+        ],
+        "chip": [
+         8.6,
+         18.4,
+         10.8,
+         8.4
+        ],
+        "network": [
+         64.6,
+         39.6,
+         18.2,
+         11.4
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 82.8,
+          "y": 6.6,
+          "size": 3.2,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/mbh motiv mc-standard form.svg"
+     },
+     "notes": "Vorn nach der Kartenansicht in der „MBH Bank App“ (App Store); mbhbank.hu weist Abrufe ab. Die Ansicht zeigt keinen Chip; er steht an der Normlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://apps.apple.com/hu/app/mbh-bank-app/id1173353774"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "otp-hu",
+   "name": "OTP Bank",
+   "country": "HU",
+   "bins": [],
+   "products": [
+    {
+     "product": "Mastercard Standard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.otp-hu.mc-standard",
+      "name": "Mastercard Standard",
+      "base": {
+       "colors": [
+        "#AFD2B1"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#E4E8E4",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/otp-hu.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         3.9,
+         4.0,
+         31.6,
+         6.6
+        ],
+        "chip": [
+         8.1,
+         17,
+         10.7,
+         9
+        ],
+        "network": [
+         64.7,
+         39.5,
+         16.8,
+         10.6
+        ],
+        "number": [
+         6,
+         34.9
+        ],
+        "numberWidth": 66.8,
+        "numberSize": 4.9,
+        "expiry": [
+         44.2,
+         6,
+         6
+        ],
+        "expirySize": 3.5,
+        "expiryLabel": "none",
+        "holder": [
+         6,
+         50.3
+        ],
+        "holderSize": 3.5,
+        "hide": [
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "VALID THRU",
+          "x": 6.2,
+          "y": 39.3,
+          "size": 1.25,
+          "weight": 700,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "debit",
+          "x": 81,
+          "y": 18.8,
+          "size": 3.1,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/otp-hu motiv mc-standard form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; Rückseite ohne Foto. Name und Nummer sind Musterfelder.",
+     "sources": [
+      "https://www.otpbank.hu/static/portal/sw/pic/MC_Standard_84_213x134.webp",
+      "https://www.otpbank.hu/portal/hu/bankkartyak/beteti-kartya"
+     ]
+    },
+    {
+     "product": "Mastercard Online Next",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.otp-hu.mc-online",
+      "name": "Mastercard Online Next",
+      "base": {
+       "colors": [
+        "#ACD79F"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/otp-hu.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         3.9,
+         4.0,
+         31.6,
+         6.6
+        ],
+        "chip": [
+         8.1,
+         17,
+         10.7,
+         9
+        ],
+        "network": [
+         64.7,
+         39.5,
+         16.8,
+         10.6
+        ],
+        "number": [
+         6,
+         34.9
+        ],
+        "numberWidth": 66.8,
+        "numberSize": 4.9,
+        "expiry": [
+         44.2,
+         6,
+         6
+        ],
+        "expirySize": 3.5,
+        "expiryLabel": "none",
+        "holder": [
+         6,
+         50.3
+        ],
+        "holderSize": 3.5,
+        "hide": [
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "VALID THRU",
+          "x": 6.2,
+          "y": 39.3,
+          "size": 1.25,
+          "weight": 700,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "debit",
+          "x": 81,
+          "y": 18.8,
+          "size": 3.1,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/otp-hu motiv mc-online form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; Rückseite ohne Foto. Name und Nummer sind Musterfelder.",
+     "sources": [
+      "https://www.otpbank.hu/static/portal/sw/pic/MCO_Next_56_213x134.webp",
+      "https://www.otpbank.hu/portal/hu/bankkartyak/beteti-kartya"
+     ]
+    },
+    {
+     "product": "Mastercard Gold",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.otp-hu.mc-gold",
+      "name": "Mastercard Gold",
+      "base": {
+       "colors": [
+        "#A8854C"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#E9DDBE",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/otp-hu.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         3.9,
+         4.0,
+         31.6,
+         6.6
+        ],
+        "chip": [
+         8.1,
+         17,
+         10.7,
+         9
+        ],
+        "network": [
+         64.7,
+         39.5,
+         16.8,
+         10.6
+        ],
+        "number": [
+         6,
+         34.9
+        ],
+        "numberWidth": 66.8,
+        "numberSize": 4.9,
+        "expiry": [
+         44.2,
+         6,
+         6
+        ],
+        "expirySize": 3.5,
+        "expiryLabel": "none",
+        "holder": [
+         6,
+         50.3
+        ],
+        "holderSize": 3.5,
+        "hide": [
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "VALID THRU",
+          "x": 6.2,
+          "y": 39.3,
+          "size": 1.25,
+          "weight": 700,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "debit",
+          "x": 81,
+          "y": 18.5,
+          "size": 3.1,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/otp-hu motiv mc-gold form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; Rückseite ohne Foto. Name und Nummer sind Musterfelder.",
+     "sources": [
+      "https://www.otpbank.hu/static/portal/sw/pic/MCGold_TE/OTP-hero-mockup_gold-1920x696.webp",
+      "https://www.otpbank.hu/portal/hu/bankkartyak/beteti-kartya/mc-gold"
+     ]
+    },
+    {
+     "product": "OTP Bonus Hitelkártya",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.otp-hu.bonus",
+      "name": "OTP Bonus Hitelkártya",
+      "base": {
+       "colors": [
+        "#E7ECEF"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#77797D",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/otp-hu.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         53.6,
+         3.6,
+         29,
+         6.3
+        ],
+        "chip": [
+         8.1,
+         17,
+         10.7,
+         9
+        ],
+        "network": [
+         64.7,
+         39.5,
+         16.8,
+         10.6
+        ],
+        "number": [
+         6,
+         34.9
+        ],
+        "numberWidth": 66.8,
+        "numberSize": 4.9,
+        "expiry": [
+         44.2,
+         6,
+         6
+        ],
+        "expirySize": 3.5,
+        "expiryLabel": "none",
+        "holder": [
+         6,
+         50.3
+        ],
+        "holderSize": 3.5,
+        "hide": [
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "VALID THRU",
+          "x": 6.2,
+          "y": 39.3,
+          "size": 1.25,
+          "weight": 700,
+          "color": "#77797D"
+         },
+         {
+          "t": "BONUS",
+          "x": 5,
+          "y": 7.1,
+          "size": 3.8,
+          "weight": 800,
+          "color": "#1778CF"
+         },
+         {
+          "t": "credit",
+          "x": 81.2,
+          "y": 28.4,
+          "size": 3.2,
+          "weight": 500,
+          "color": "#75787D",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/otp-hu motiv bonus form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; Rückseite ohne Foto. Name und Nummer sind Musterfelder.",
+     "sources": [
+      "https://www.otpbank.hu/static/portal/sw/pic/Bonus_220x139.webp",
+      "https://www.otpbank.hu/portal/hu/hitelkartyak"
+     ]
+    },
+    {
+     "product": "OTP BonusGold Hitelkártya",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.otp-hu.bonus-gold",
+      "name": "OTP BonusGold Hitelkártya",
+      "base": {
+       "colors": [
+        "#77602C"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#E6D6A6",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/otp-hu.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         53.6,
+         3.6,
+         29,
+         6.3
+        ],
+        "chip": [
+         8.1,
+         17,
+         10.7,
+         9
+        ],
+        "network": [
+         64.7,
+         39.5,
+         16.8,
+         10.6
+        ],
+        "number": [
+         6,
+         34.9
+        ],
+        "numberWidth": 66.8,
+        "numberSize": 4.9,
+        "expiry": [
+         44.2,
+         6,
+         6
+        ],
+        "expirySize": 3.5,
+        "expiryLabel": "none",
+        "holder": [
+         6,
+         50.3
+        ],
+        "holderSize": 3.5,
+        "hide": [
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "VALID THRU",
+          "x": 6.2,
+          "y": 39.3,
+          "size": 1.25,
+          "weight": 700,
+          "color": "#EBDCAE"
+         },
+         {
+          "t": "BONUS",
+          "x": 3.9,
+          "y": 7.1,
+          "size": 3.5,
+          "weight": 400,
+          "color": "#2F2308"
+         },
+         {
+          "t": "GOLD",
+          "x": 16.9,
+          "y": 7.1,
+          "size": 3.5,
+          "weight": 800,
+          "color": "#EBDCAE"
+         },
+         {
+          "t": "credit",
+          "x": 81.2,
+          "y": 28.4,
+          "size": 3.2,
+          "weight": 500,
+          "color": "#F1E3BC",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/otp-hu motiv bonus-gold form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; Rückseite ohne Foto. Name und Nummer sind Musterfelder.",
+     "sources": [
+      "https://www.otpbank.hu/static/portal/sw/pic/BonusGold_220x139.webp",
+      "https://www.otpbank.hu/portal/hu/hitelkartyak/otp-bonusgold"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "raiffeisen-hu",
+   "name": "Raiffeisen Bank",
+   "country": "HU",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa Classic Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.raiffeisen-hu.visa-debit",
+      "name": "Visa Classic Debit",
+      "base": {
+       "colors": [
+        "#FFEE00"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1E1D1C",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/raiffeisen-bank zweizeilig gross.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         6,
+         5.6,
+         29.6,
+         7.2
+        ],
+        "chip": [
+         8.6,
+         19,
+         10.8,
+         8.4
+        ],
+        "network": [
+         62.2,
+         44.6,
+         18,
+         5.9
+        ],
+        "contactless": [
+         78.7,
+         25.3,
+         4.6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer"
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 76.6,
+          "y": 10,
+          "size": 3.4,
+          "weight": 700,
+          "color": "#1E1D1C",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/raiffeisen-hu motiv visa-debit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank (schräge Ansicht, entzerrt; dort ohne Chip, er steht an der Normlage). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.raiffeisen.hu/documents/10165/4290301/raiffeisen_visa_classic_debit_pi.png",
+      "https://www.raiffeisen.hu/maganszemelyek/bankkartya/visa"
+     ]
+    },
+    {
+     "product": "Visa Platinum Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.raiffeisen-hu.visa-platinum-debit",
+      "name": "Visa Platinum Debit",
+      "base": {
+       "colors": [
+        "#8B8785"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1E1D1C",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/raiffeisen-bank zweizeilig feld.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         6,
+         5.6,
+         29.6,
+         7.2
+        ],
+        "chip": [
+         8.6,
+         19,
+         10.8,
+         8.4
+        ],
+        "network": [
+         62.2,
+         44.6,
+         18,
+         5.9
+        ],
+        "contactless": [
+         78.7,
+         25.3,
+         4.6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer"
+        ],
+        "texts": [
+         {
+          "t": "Platinum",
+          "x": 72.8,
+          "y": 9.1,
+          "size": 3.3,
+          "weight": 700,
+          "color": "#1E1D1C",
+          "align": "center"
+         },
+         {
+          "t": "Debit",
+          "x": 72.8,
+          "y": 12.7,
+          "size": 3.2,
+          "weight": 500,
+          "color": "#1E1D1C",
+          "align": "center"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/raiffeisen-hu motiv visa-platinum-debit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank (schräge Ansicht, entzerrt; dort ohne Chip, er steht an der Normlage). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.raiffeisen.hu/documents/10165/4290301/raiffeisen_visa_platinum_debit_pi.png",
+      "https://www.raiffeisen.hu/maganszemelyek/bankkartya/visa"
+     ]
+    },
+    {
+     "product": "Visa Classic hitelkártya",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.raiffeisen-hu.visa-credit",
+      "name": "Visa Classic hitelkártya",
+      "base": {
+       "colors": [
+        "#FFFFFF"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1E1D1C",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/raiffeisen-bank zweizeilig gross.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#14529C",
+      "place": {
+       "front": {
+        "logo": [
+         6,
+         5.6,
+         29.6,
+         7.2
+        ],
+        "chip": [
+         8.6,
+         19,
+         10.8,
+         8.4
+        ],
+        "network": [
+         62.2,
+         44.6,
+         18,
+         5.9
+        ],
+        "contactless": [
+         78.7,
+         25.3,
+         4.6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer"
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 76.6,
+          "y": 10,
+          "size": 3.4,
+          "weight": 700,
+          "color": "#1E1D1C",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/raiffeisen-hu motiv visa-credit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank (schräge Ansicht, entzerrt; dort ohne Chip, er steht an der Normlage). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.raiffeisen.hu/documents/10165/0/White_creditcard.png",
+      "https://www.raiffeisen.hu/maganszemelyek/bankkartya/visa"
+     ]
+    },
+    {
+     "product": "Visa Platinum hitelkártya",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.raiffeisen-hu.visa-platinum-credit",
+      "name": "Visa Platinum hitelkártya",
+      "base": {
+       "colors": [
+        "#52575E"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/raiffeisen-bank zweizeilig feld weiss.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         6,
+         5.6,
+         29.6,
+         7.2
+        ],
+        "chip": [
+         8.6,
+         19,
+         10.8,
+         8.4
+        ],
+        "network": [
+         62.2,
+         44.6,
+         18,
+         5.9
+        ],
+        "contactless": [
+         78.7,
+         25.3,
+         4.6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer"
+        ],
+        "texts": [
+         {
+          "t": "Platinum",
+          "x": 72.8,
+          "y": 9.1,
+          "size": 3.3,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "center"
+         },
+         {
+          "t": "Credit",
+          "x": 72.8,
+          "y": 12.7,
+          "size": 3.2,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "center"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/raiffeisen-hu motiv visa-platinum-credit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank (schräge Ansicht, entzerrt; dort ohne Chip, er steht an der Normlage). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.raiffeisen.hu/documents/10165/0/gray_creditcard.png",
+      "https://www.raiffeisen.hu/maganszemelyek/bankkartya/visa"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "unicredit-hu",
+   "name": "UniCredit Bank",
+   "country": "HU",
+   "bins": [],
+   "products": [
+    {
+     "product": "Mastercard Standard betéti kártya",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.unicredit-hu.mc-debit",
+      "name": "Mastercard Standard betéti kártya",
+      "base": {
+       "colors": [
+        "#FFFFFF"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#2A2A2C",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/unicredit-karte.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         56.4,
+         2.9,
+         25.4,
+         5
+        ],
+        "network": [
+         63.9,
+         12.2,
+         17.5,
+         11
+        ],
+        "chip": [
+         65,
+         27.3,
+         11.2,
+         8.1
+        ],
+        "notchAt": [
+         "left",
+         15.8
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 81.8,
+          "y": 31.4,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#8A8C8F",
+          "align": "center",
+          "rotate": -90
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/unicredit-hu motiv mc-debit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank (flache Vorlage). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.unicreditbank.hu/content/dam/cee2020-pws-hu/Maganszemelyek/Napi_penzugyek/bankartyak/MC_Standard_card_kerettel-arnyekkal.png",
+      "https://www.unicreditbank.hu/en/individual/banking/bank_card.html"
+     ]
+    },
+    {
+     "product": "Mastercard Gold betéti kártya",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.unicredit-hu.mc-gold",
+      "name": "Mastercard Gold betéti kártya",
+      "base": {
+       "colors": [
+        "#FFFFFF"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#2A2A2C",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/unicredit-karte.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         56.4,
+         2.9,
+         25.4,
+         5
+        ],
+        "network": [
+         63.9,
+         12.2,
+         17.5,
+         11
+        ],
+        "chip": [
+         65,
+         27.3,
+         11.2,
+         8.1
+        ],
+        "notchAt": [
+         "left",
+         15.8
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 81.8,
+          "y": 31.4,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#8A8C8F",
+          "align": "center",
+          "rotate": -90
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/unicredit-hu motiv mc-gold form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank (flache Vorlage). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.unicreditbank.hu/content/dam/cee2020-pws-hu/Maganszemelyek/Napi_penzugyek/bankartyak/MC_Gold_card_kerettel-arnyekkal.png",
+      "https://www.unicreditbank.hu/en/individual/banking/bank_card.html"
+     ]
+    }
+   ]
+  }
+ ]
+}

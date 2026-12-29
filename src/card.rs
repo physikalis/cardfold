@@ -3,6 +3,8 @@
 //! svg_export.dart. Gezeichnet wird die SVG mit resvg (Kredit + Manrope geladen),
 //! dadurch sehen Rust- und Flutter-Fassung gleich aus.
 
+#[path = "motive.rs"] pub mod motive;
+
 use crate::design::*;
 use std::f64::consts::PI;
 use std::fmt::Write as _;
@@ -570,6 +572,7 @@ fn tipping_colors(t: u32) -> [u32; 3] {
 
 fn finish_overlays(f: FinishKind) -> Vec<(f64, Vec<(f64, u32)>)> {
     match f {
+        FinishKind::Plain => vec![],
         FinishKind::Matte => vec![(180.0, vec![(0.0, 0x0DFFFFFF), (1.0, 0x14000000)])],
         FinishKind::Gloss => vec![
             (118.0, vec![(0.0, 0x52FFFFFF), (0.28, 0x1FFFFFFF), (0.40, 0x05FFFFFF), (0.62, 0x00FFFFFF), (1.0, 0x29000000)]),
@@ -756,14 +759,23 @@ impl Run {
 struct Planner<'a> { d: &'a CardDesign, f: &'a Face, embossed: bool, l: Layout, runs: Vec<Run> }
 
 impl Planner<'_> {
-    fn front(&mut self, with_issuer: bool, with_network: bool) {
+    /// `motif_ersatz`: Das Banklogo steckte im fehlenden Motiv, der Bankname erscheint als Text.
+    fn front(&mut self, with_issuer: bool, motif_ersatz: bool, with_network: bool) {
         let (d, f, l) = (self.d, self.f, self.l);
         let np = d.number_placement;
         let data_front = l.shows_holder_on_front(np);
         let pos = d.bank_logo_position;
-        if with_issuer && has(&f.issuer) && !l.hides(HIDE_ISSUER) {
-            let a = l.issuer_anchor(pos, data_front);
-            self.runs.push(Run::new(f.issuer.clone().unwrap(), a.x, a.baseline, 3.6).w(700).al(a.align).max(a.max_width).op(0.95));
+        // Ohne Logo steht immer der Bankname da: im Feld „issuer“ (Logo steckt im Motiv), sonst im Logofeld, sonst an der üblichen Stelle.
+        let im_motiv = pl_rect(d, false, "issuer").filter(|_| l.hides(HIDE_LOGO));
+        let logo_fehlt = with_issuer && !l.hides(HIDE_LOGO) && d.bank_logo_ref.is_some();
+        let zeigen = if im_motiv.is_some() { motif_ersatz } else { with_issuer && (!l.hides(HIDE_ISSUER) || logo_fehlt) };
+        if zeigen && has(&f.issuer) {
+            if let Some(b) = im_motiv.or_else(|| pl_rect(d, false, "logo")) {
+                self.issuer_in_box(b);
+            } else {
+                let a = l.issuer_anchor(pos, data_front);
+                self.runs.push(Run::new(f.issuer.clone().unwrap(), a.x, a.baseline, 3.6).w(700).al(a.align).max(a.max_width).op(0.95));
+            }
         }
         if has(&f.product) {
             let a = l.product_anchor(pos, data_front);
@@ -782,7 +794,32 @@ impl Planner<'_> {
             r.color = d.network_tint;
             self.runs.push(r);
         }
-        if with_network && !l.hides(HIDE_NETWORK) { self.wordmark(l.network_baseline, 1.0, l.network_max_width); }
+        if with_network && !l.hides(HIDE_NETWORK) {
+            if let Some(b) = pl_rect(d, false, "network") { self.wordmark_in_box(b); } else { self.wordmark(l.network_baseline, 1.0, l.network_max_width); }
+        }
+    }
+
+    /// Bankname anstelle eines fehlenden Logos: im vorgesehenen Logofeld, bei schmalen Feldern (Bildmarken) zur Kartenmitte hin verlängert.
+    fn issuer_in_box(&mut self, b: MmRect) {
+        let l = self.l;
+        let rechts = b.left + b.width / 2.0 > l.width * 0.6;
+        let breite = b.width.max(24.0).min(if rechts { b.right() - 3.0 } else { l.width - 3.0 - b.left });
+        let size = (b.height * 0.62).clamp(1.8, 3.6);
+        let mut r = Run::new(self.f.issuer.clone().unwrap(), if rechts { b.right() } else { b.left }, b.top + b.height / 2.0 + size * 0.36, size)
+            .w(700).al(if rechts { Align::Right } else { Align::Left }).max(breite).op(0.95);
+        r.color = issuer_color(self.d);
+        self.runs.push(r);
+    }
+
+    /// Name des Kartennetzes anstelle eines fehlenden Logos: rechtsbündig im vorgesehenen Feld.
+    fn wordmark_in_box(&mut self, b: MmRect) {
+        let Some(wm) = wordmark(self.f.network.as_deref()) else { return };
+        let size = wm.size.min(b.height * 0.7).max(1.6);
+        let mut r = Run::new(wm.text, b.right(), b.top + b.height / 2.0 + size * 0.36, size)
+            .w(wm.weight).ls(wm.ls_em * size).al(Align::Right).max(b.width).op(0.95);
+        r.italic = wm.italic;
+        r.color = self.d.network_tint;
+        self.runs.push(r);
     }
 
     fn back(&mut self, with_network: bool) {
@@ -956,9 +993,11 @@ impl Planner<'_> {
 
 /// Logos als Dateipfade (SVG), die in die Karte eingesetzt werden.
 /// `short`: Kurzform für kleine Flächen (z. B. Löwenkopf, „c“), `motif`: großes Kartenmotiv,
+/// `motif_logos`: Logo-Ebene über einem eingebauten Motiv (aus dem Logopaket, „<Motiv> logos.svg“),
+/// `motif_ersatz`: das volle Motiv samt Logo fehlt, der Bankname kommt als Text in das Feld `place.front.issuer`,
 /// `dove`: Visa-Taube der Rückseite („visa taube.svg“, sonst einfache Ersatzform).
 #[derive(Clone, Default)]
-pub struct Logos { pub bank: Option<String>, pub network: Option<String>, pub short: Option<String>, pub motif: Option<String>, pub dove: Option<String> }
+pub struct Logos { pub bank: Option<String>, pub network: Option<String>, pub short: Option<String>, pub motif: Option<String>, pub motif_logos: Option<String>, pub motif_ersatz: bool, pub dove: Option<String> }
 
 /// Sucht die Logos eines Designs. `f` liefert zu einem Logonamen (ohne .svg) die Quelle, falls vorhanden.
 /// Kurzform: „<Name> kurz.svg“.
@@ -967,10 +1006,19 @@ pub fn logos_with(d: &CardDesign, network: Option<&str>, f: impl Fn(&str) -> Opt
     let bank_name = bank_logo_name(d);
     let bank = bank_name.as_deref().and_then(&f);
     let short = bank_name.as_deref().and_then(|n| f(&format!("{} kurz", n.trim_end_matches(" kurz"))));
-    let motif = name_of(&d.motif).and_then(|n| f(&n));
+    // Volles Motiv aus dem Logo-Ordner, sonst die eingebaute freie Zeichnung und darüber die nachgeladenen Logos
+    let motif_name = name_of(&d.motif);
+    let mut motif = motif_name.as_deref().and_then(&f);
+    let mut motif_logos = None;
+    let mut motif_ersatz = false;
+    if let (None, Some(n)) = (&motif, &motif_name) {
+        motif = motive::quelle(n);
+        motif_logos = f(&format!("{n} logos"));
+        motif_ersatz = motif_logos.is_none();
+    }
     let dove = network.filter(|n| n.to_lowercase().contains("visa")).and_then(|_| f("visa taube"));
     let network = name_of(&d.network_logo_ref).and_then(|n| f(&n)).or_else(|| network.and_then(&f));
-    Logos { bank, network, short, motif, dove }
+    Logos { bank, network, short, motif, motif_logos, motif_ersatz, dove }
 }
 
 /// Name des Banklogos eines Designs: aus „bankLogoRef“ oder aus der Vorlagen-ID „bank.<bank>.…“.
@@ -1023,6 +1071,33 @@ impl Svg<'_> {
         let n = g.colors.len();
         let stops: Vec<(f64, u32)> = g.colors.iter().enumerate().map(|(i, c)| (i as f64 / (n - 1) as f64, *c)).collect();
         format!("fill=\"url(#{})\"", self.linear(line, &stops))
+    }
+
+    /// Freie Flächen und Linien der Vorlage (`areas`).
+    fn areas(&mut self) {
+        let (d, back) = (self.d, self.back);
+        for a in d.areas.iter().filter(|a| a.back == back && a.opacity > 0.0) {
+            let f = match (&a.fill, a.radial) {
+                (None, _) => "fill=\"none\"".to_string(),
+                (Some(g), _) if g.is_solid() => self.fill(g),
+                (Some(g), radial) => {
+                    let id = self.id();
+                    let _ = match radial {
+                        Some([x, y, r]) => write!(self.defs, "<radialGradient id=\"{id}\" gradientUnits=\"userSpaceOnUse\" cx=\"{}\" cy=\"{}\" r=\"{}\">", n2(x), n2(y), n2(r.max(0.01))),
+                        None => { let l = gradient_line(g.angle, 0.0, 0.0, 1.0, 1.0);
+                            write!(self.defs, "<linearGradient id=\"{id}\" x1=\"{}\" y1=\"{}\" x2=\"{}\" y2=\"{}\">", n3(l.x1), n3(l.y1), n3(l.x2), n3(l.y2)) }
+                    };
+                    let n = g.colors.len();
+                    for (i, c) in g.colors.iter().enumerate() {
+                        let _ = write!(self.defs, "<stop offset=\"{}\" stop-color=\"{}\"{}/>", n3(i as f64 / (n - 1) as f64), rgb_hex(*c), Self::attr("stop-opacity", opacity(*c)));
+                    }
+                    self.defs.push_str(if radial.is_some() { "</radialGradient>" } else { "</linearGradient>" });
+                    format!("fill=\"url(#{id})\"")
+                }
+            };
+            let st = a.stroke.map(|c| format!(" stroke=\"{}\"{} stroke-width=\"{}\"", rgb_hex(c), Self::attr("stroke-opacity", opacity(c)), n3(a.stroke_width))).unwrap_or_default();
+            let _ = write!(self.body, "<path d=\"{}\" fill-rule=\"evenodd\" {f}{st}{}/>", a.d, Self::op(a.opacity));
+        }
     }
 
     fn tile(&mut self, t: &Tile, color: u32) -> String {
@@ -1230,7 +1305,7 @@ pub fn field_at(d: &CardDesign, face: &Face, back: bool, style: Option<TextStyle
     let embossed = style.unwrap_or(d.text_style) == TextStyleKind::Embossed;
     let mut p = Planner { d, f: face, embossed, l, runs: vec![] };
     if is_special(d, back) { special_runs(&mut p, back, true); }
-    else if back { p.back(false); } else { p.front(false, false); }
+    else if back { p.back(false); } else { p.front(false, false, false); }
     let (x, y) = (fx * l.width, fy * l.height);
     const PAD: f64 = 1.6;
     let mut zones: Vec<(&'static str, MmRect)> = p.runs.iter().filter_map(|r| {
@@ -1267,6 +1342,7 @@ pub fn design_to_svg(d: &CardDesign, face: &Face, back: bool, style: Option<Text
         let f = s.fill(&layer.fill);
         let _ = write!(s.body, "<path d=\"{}\" {f}{}/>", shape_path(layer, l.width, l.height).to_svg(), Svg::op(layer.opacity));
     }
+    s.areas();
     if let Some(p) = d.pattern.as_ref().filter(|p| p.kind != PatternKind::None && p.opacity > 0.0) {
         let id = s.tile(&pattern_tile(p.kind, p.scale), p.color);
         s.rect(&format!("fill=\"url(#{id})\""), p.opacity * opacity(p.color));
@@ -1281,6 +1357,7 @@ pub fn design_to_svg(d: &CardDesign, face: &Face, back: bool, style: Option<Text
             // Hausmotiv (z. B. großes „C“ oder „S“), als SVG über die ganze Seite oder in das place-Feld „motif“
             let b = l.motif.unwrap_or(MmRect::new(0.0, 0.0, l.width, l.height));
             s.logo(m, b, Align::Center);
+            if let Some(o) = &logos.motif_logos { s.logo(o, b, Align::Center); }
         }
         if d.chip != ChipKind::None && !l.hides(HIDE_CHIP) { s.chip(); }
         if d.contactless && !l.hides(HIDE_CONTACTLESS) {
@@ -1296,9 +1373,13 @@ pub fn design_to_svg(d: &CardDesign, face: &Face, back: bool, style: Option<Text
     let _ = write!(s.body, "<path d=\"{outline}\" fill=\"none\" stroke=\"#fff\"{} stroke-width=\"{}\"/>",
         Svg::attr("stroke-opacity", opacity(EDGE_HIGHLIGHT)), n2(EDGE_WIDTH * 2.0));
 
+    // Das Banklogo steckte im fehlenden Motiv: Ein einzeln nachgeladenes Banklogo ersetzt den Banknamen an dessen Platz.
+    let ersatzlogo = logos.bank.as_ref().filter(|_| !special && !back && logos.motif_ersatz && l.hides(HIDE_LOGO))
+        .and_then(|b| ersatzlogo_feld(d).map(|(feld, farbe)| (b, feld, farbe)));
+
     let mut p = Planner { d, f: face, embossed, l, runs: vec![] };
     if special { special_runs(&mut p, back, logos.network.is_none()); }
-    else if back { p.back(logos.network.is_none()); } else { p.front(logos.bank.is_none(), logos.network.is_none()); }
+    else if back { p.back(logos.network.is_none()); } else { p.front(logos.bank.is_none(), logos.motif_ersatz && ersatzlogo.is_none(), logos.network.is_none()); }
     p.extra_texts(back);
     p.place_iban(back);
     for r in &p.runs { s.text(r); }
@@ -1309,6 +1390,10 @@ pub fn design_to_svg(d: &CardDesign, face: &Face, back: bool, style: Option<Text
     } else if !back {
         if let Some(b) = logos.bank.as_ref().filter(|_| !l.hides(HIDE_LOGO)) {
             s.logo_tinted(b, l.logo.unwrap_or(l.logo_box(d.bank_logo_position, data_front)), Layout::logo_align(d.bank_logo_position), d.logo_tint);
+        }
+        if let Some((b, feld, farbe)) = ersatzlogo {
+            let rechts = feld.left + feld.width / 2.0 > l.width * 0.6;
+            s.logo_paint(b, feld, if rechts { Align::Right } else { Align::Left }, farbe, false);
         }
         if let Some(n) = logos.network.as_ref().filter(|_| !l.hides(HIDE_NETWORK)) { s.logo_tinted(n, l.network_logo_box, Align::Right, d.network_tint); }
     } else {
@@ -1346,6 +1431,22 @@ pub fn design_to_svg(d: &CardDesign, face: &Face, back: bool, style: Option<Text
 /// Zeichnen die Mustertypen diese Seite selbst? (großes Logo: nur vorn, hinten klassisch quer)
 /// Mustertyp der Seite (die Rückseite kann einen eigenen haben).
 fn kind(d: &CardDesign, back: bool) -> LayoutKind { if back { d.back_layout.unwrap_or(d.layout) } else { d.layout } }
+
+/// Farbe des Banknamens bzw. Banklogos im Feld `place.front.issuer`.
+fn issuer_color(d: &CardDesign) -> Option<u32> {
+    d.place.as_ref().and_then(|p| p.get("front")).and_then(|p| p.get("issuerColor")).and_then(parse_color).or(d.logo_tint)
+}
+
+/// Platz und Farbe eines nachgeladenen Banklogos, dessen Motiv fehlt. `issuerLogo`: „original“ = nicht einfärben,
+/// „none“ = die Logodatei passt nicht zu dieser Karte, der Name bleibt stehen.
+fn ersatzlogo_feld(d: &CardDesign) -> Option<(MmRect, Option<u32>)> {
+    let feld = pl_rect(d, false, "issuer")?;
+    match d.place.as_ref().and_then(|p| p.get("front")).and_then(|p| p.get("issuerLogo")).and_then(|v| v.as_str()) {
+        Some("none") => None,
+        Some("original") => Some((feld, None)),
+        _ => Some((feld, Some(issuer_color(d).unwrap_or(d.text_color)))),
+    }
+}
 
 fn is_special(d: &CardDesign, back: bool) -> bool {
     match kind(d, back) {

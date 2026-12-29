@@ -1,0 +1,5381 @@
+{
+ "version": 1,
+ "country": "FR",
+ "banks": [
+  {
+   "id": "banque-populaire",
+   "name": "Banque Populaire",
+   "country": "FR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa Classic",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.banque-populaire.visa-classic",
+      "name": "Visa Classic",
+      "base": {
+       "colors": [
+        "#1D2B41",
+        "#1D2B41"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/banque-populaire zweizeilig.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/banque-populaire motiv visa-classic form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         3.4,
+         5.6,
+         30,
+         7.6
+        ],
+        "chip": [
+         9.5,
+         18.7,
+         10.5,
+         8.6
+        ],
+        "contactless": [
+         4.3,
+         22.8,
+         6.4
+        ],
+        "network": [
+         63,
+         45,
+         18.5,
+         6.3
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Querformat mit X-Wirbel (nachgezeichnetes Motiv). Vorlage aus einem Stimmungsfoto der Bank (Karte schräg, etwa 250 Pixel breit). Rückseite ohne Foto.",
+     "sources": [
+      "https://bp-prod.cloudimg.io/_images_/app/uploads/sites/5/2024/12/04140445/part-visa-carte-bloc-mock-up-classic.png",
+      "https://www.banquepopulaire.fr/comptes-cartes/carte-bancaire-internationale-visa-classic/"
+     ]
+    },
+    {
+     "product": "Visa Premier",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.banque-populaire.visa-premier",
+      "name": "Visa Premier",
+      "base": {
+       "colors": [
+        "#CAB362",
+        "#CAB362"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/banque-populaire zweizeilig.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/banque-populaire motiv visa-premier form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         3.4,
+         5.6,
+         30,
+         7.6
+        ],
+        "chip": [
+         9.5,
+         18.7,
+         10.5,
+         8.6
+        ],
+        "contactless": [
+         4.3,
+         22.8,
+         6.4
+        ],
+        "network": [
+         62.6,
+         41.8,
+         18.8,
+         6.1
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "Premier",
+          "x": 81,
+          "y": 51.3,
+          "size": 2.6,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Querformat mit X-Wirbel (nachgezeichnetes Motiv). Vorlage aus einem Stimmungsfoto der Bank (Karte schräg, etwa 250 Pixel breit). Rückseite ohne Foto.",
+     "sources": [
+      "https://bp-prod.cloudimg.io/_images_/app/uploads/sites/5/2024/12/04140456/part-visa-carte-bloc-mock-up-premier.jpg",
+      "https://www.banquepopulaire.fr/comptes-cartes/carte-bancaire-visa-premier/"
+     ]
+    },
+    {
+     "product": "Visa Infinite",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.banque-populaire.visa-infinite",
+      "name": "Visa Infinite",
+      "base": {
+       "colors": [
+        "#242424",
+        "#242424"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/banque-populaire zweizeilig hellgrau.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#E6E6E6",
+      "motif": "asset:logos/banque-populaire motiv visa-infinite form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         3.4,
+         5.6,
+         30,
+         7.6
+        ],
+        "chip": [
+         9.5,
+         18.7,
+         10.5,
+         8.6
+        ],
+        "contactless": [
+         4.3,
+         22.8,
+         6.4
+        ],
+        "network": [
+         62.6,
+         41.8,
+         18.8,
+         6.1
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "Infinite",
+          "x": 81,
+          "y": 51.3,
+          "size": 2.6,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Querformat mit X-Wirbel (nachgezeichnetes Motiv). Vorlage aus einem Stimmungsfoto der Bank (Karte schräg, etwa 250 Pixel breit). Rückseite ohne Foto.",
+     "sources": [
+      "https://bp-prod.cloudimg.io/_images_/app/uploads/sites/5/2024/12/04140449/part-visa-carte-bloc-mock-up-infinite.jpg",
+      "https://www.banquepopulaire.fr/comptes-cartes/carte-bancaire-haut-de-gamme-visa-infinite/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bforbank",
+   "name": "BforBank",
+   "country": "FR",
+   "bins": [],
+   "products": [
+    {
+     "product": "BforBasic",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bforbank.bforbasic",
+      "name": "BforBasic",
+      "base": {
+       "colors": [
+        "#1A1C2F",
+        "#1A1C2F"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/bforbank.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/bforbank motiv bforbasic form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         4,
+         3.8,
+         24.5,
+         7
+        ],
+        "chip": [
+         10,
+         20,
+         9.6,
+         8
+        ],
+        "contactless": [
+         23.8,
+         24.2,
+         5
+        ],
+        "network": [
+         63,
+         43.3,
+         18.8,
+         6.4
+        ],
+        "notchAt": [
+         "right",
+         33.7
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Querformat, Ringe um das Markenzeichen als nachgezeichnetes Motiv, ohne CB auf der Vorlage, Griffmulde rechts. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/bforbasic-bforbank.png",
+      "https://www.bforbank.com/"
+     ]
+    },
+    {
+     "product": "BforZen",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bforbank.bforzen",
+      "name": "BforZen",
+      "base": {
+       "colors": [
+        "#CBA54F",
+        "#CBA54F"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/bforbank.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/bforbank motiv bforzen form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         4,
+         3.8,
+         24.5,
+         7
+        ],
+        "chip": [
+         10,
+         20,
+         9.6,
+         8
+        ],
+        "contactless": [
+         23.8,
+         24.2,
+         5
+        ],
+        "network": [
+         63,
+         43.3,
+         18.8,
+         6.4
+        ],
+        "notchAt": [
+         "right",
+         33.7
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Querformat, Ringe um das Markenzeichen als nachgezeichnetes Motiv, ohne CB auf der Vorlage, Griffmulde rechts. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/bforzen-bforbank.png",
+      "https://www.bforbank.com/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bnp-paribas",
+   "name": "BNP Paribas",
+   "country": "FR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa Classic",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bnp-paribas.visa-classic",
+      "name": "Visa Classic",
+      "base": {
+       "colors": [
+        "#8CC464",
+        "#8CC464"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/bnp-paribas karte 2.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/bnp-paribas motiv visa-classic form.svg",
+      "place": {
+       "front": {
+        "network": [
+         3,
+         3,
+         19,
+         6.2
+        ],
+        "chip": [
+         27,
+         9.3,
+         8.8,
+         11.7
+        ],
+        "logo": [
+         16,
+         74.3,
+         35.2,
+         7.6
+        ],
+        "notchAt": [
+         "bottom",
+         14.5
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Hochformat, Gestaltung ab 2024: VISA oben links, CB oben rechts, Schwalben, Logo unten, Griffmulde unten. Vorn ohne Name und Nummer. Rückseite ohne Foto. Metallschimmer und Schwalben als nachgezeichnetes Motiv.",
+     "sources": [
+      "https://mabanque.bnpparibas/content/dam/mabanque/visuels-2025/home/mabanque-carte-visa-classic.webp",
+      "https://mabanque.bnpparibas/"
+     ]
+    },
+    {
+     "product": "Visa Origin",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bnp-paribas.origin",
+      "name": "Visa Origin",
+      "base": {
+       "colors": [
+        "#3C7790",
+        "#3C7790"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/bnp-paribas karte 2.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/bnp-paribas motiv origin form.svg",
+      "place": {
+       "front": {
+        "network": [
+         3,
+         3,
+         19,
+         6.2
+        ],
+        "chip": [
+         27,
+         9.3,
+         8.8,
+         11.7
+        ],
+        "logo": [
+         16,
+         74.3,
+         35.2,
+         7.6
+        ],
+        "notchAt": [
+         "bottom",
+         14.5
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Hochformat, Gestaltung ab 2024: VISA oben links, CB oben rechts, Schwalben, Logo unten, Griffmulde unten. Vorn ohne Name und Nummer. Rückseite ohne Foto. Metallschimmer und Schwalben als nachgezeichnetes Motiv.",
+     "sources": [
+      "https://mabanque.bnpparibas/content/dam/mabanque/visuels-2025/home/mabanque-carte-visa-origin.webp",
+      "https://mabanque.bnpparibas/"
+     ]
+    },
+    {
+     "product": "Visa Premier",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bnp-paribas.visa-premier",
+      "name": "Visa Premier",
+      "base": {
+       "colors": [
+        "#BFA94A",
+        "#BFA94A"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/bnp-paribas karte 2.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/bnp-paribas motiv visa-premier form.svg",
+      "place": {
+       "front": {
+        "network": [
+         3,
+         3,
+         19,
+         6.2
+        ],
+        "chip": [
+         27,
+         9.3,
+         8.8,
+         11.7
+        ],
+        "logo": [
+         16,
+         74.3,
+         35.2,
+         7.6
+        ],
+        "notchAt": [
+         "bottom",
+         14.5
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Hochformat, Gestaltung ab 2024: VISA oben links, CB oben rechts, Schwalben, Logo unten, Griffmulde unten. Vorn ohne Name und Nummer. Rückseite ohne Foto. Metallschimmer und Schwalben als nachgezeichnetes Motiv.",
+     "sources": [
+      "https://mabanque.bnpparibas/content/dam/mabanque/visuels-2025/home/mabanque-carte-visa-premier.webp",
+      "https://mabanque.bnpparibas/"
+     ]
+    },
+    {
+     "product": "Visa Infinite",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bnp-paribas.visa-infinite",
+      "name": "Visa Infinite",
+      "base": null,
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/bnp-paribas karte 2.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "areas": [],
+      "place": {
+       "front": {
+        "network": [
+         3,
+         3,
+         19,
+         6.2
+        ],
+        "chip": [
+         27,
+         9.3,
+         8.8,
+         11.7
+        ],
+        "logo": [
+         16,
+         74.3,
+         35.2,
+         7.6
+        ],
+        "notchAt": [
+         "bottom",
+         14.5
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bnp-paribas motiv visa-infinite form.svg"
+     },
+     "notes": "Hochformat, Gestaltung ab 2024: VISA oben links, CB oben rechts, Schwalben, Logo unten, Griffmulde unten. Vorn ohne Name und Nummer. Rückseite ohne Foto. Vergleichsbild ist ein Ausschnitt aus dem Gruppenfoto der Bank (kleine Auflösung).",
+     "sources": [
+      "https://mabanque.bnpparibas/content/dam/bnpparibas-neo-mabanque-part-acquisition/components/hp-visa-infinite/infinite.webp",
+      "https://mabanque.bnpparibas/content/dam/mabanque/rsc/contrib/image/cartes-paiements-juin2024.jpg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "boursobank",
+   "name": "BoursoBank",
+   "country": "FR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Welcome",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.boursobank.welcome",
+      "name": "Welcome",
+      "base": {
+       "colors": [
+        "#31457F",
+        "#263454"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/boursobank.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         7.5,
+         77,
+         39,
+         6.5
+        ],
+        "chip": [
+         26,
+         8.3,
+         8.4,
+         11.2
+        ],
+        "contactless": [
+         40,
+         13.6,
+         5.5
+        ],
+        "network": [
+         4,
+         11,
+         18,
+         6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Hochformat ohne Name und Nummer vorn: VISA links oben, Logo unten. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.boursobank.com/build/img/card/welcome-card.f401a7a682959d0457ba946401d08474.png",
+      "https://www.boursobank.com/welcome/"
+     ]
+    },
+    {
+     "product": "Ultim",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.boursobank.ultim",
+      "name": "Ultim",
+      "base": {
+       "colors": [
+        "#363434",
+        "#1C1A1B"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/boursobank.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         7.5,
+         77,
+         39,
+         6.5
+        ],
+        "chip": [
+         26,
+         8.3,
+         8.4,
+         11.2
+        ],
+        "contactless": [
+         40,
+         13.6,
+         5.5
+        ],
+        "network": [
+         4,
+         11,
+         18,
+         6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Hochformat ohne Name und Nummer vorn: VISA links oben, Logo unten. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/ultim-boursobank.png",
+      "https://www.boursobank.com/ultim/"
+     ]
+    },
+    {
+     "product": "Metal",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.boursobank.metal",
+      "name": "Metal",
+      "base": {
+       "colors": [
+        "#CDCECD",
+        "#8E9091",
+        "#676B6C"
+       ],
+       "angle": 165
+      },
+      "finish": "metallic",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/boursobank.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         7.5,
+         77,
+         39,
+         6.5
+        ],
+        "chip": [
+         26,
+         8.3,
+         8.4,
+         11.2
+        ],
+        "contactless": [
+         40,
+         13.6,
+         5.5
+        ],
+        "network": [
+         4,
+         11,
+         18,
+         6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/boursobank motiv metal form.svg",
+      "areas": []
+     },
+     "notes": "Hochformat ohne Name und Nummer vorn: VISA links oben, Logo unten. Gebürstetes Metall als Verlauf; die Bank bietet daneben eine rosafarbene Fassung an. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/metal-boursobank.png",
+      "https://www.boursobank.com/ultim-metal/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "caisse-d-epargne",
+   "name": "Caisse d’Epargne",
+   "country": "FR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa Classic",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.caisse-d-epargne.visa-classic",
+      "name": "Visa Classic",
+      "base": {
+       "colors": [
+        "#691F26",
+        "#6E232A",
+        "#6A1C24"
+       ],
+       "angle": 160
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/caisse-d-epargne.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "areas": [
+       {
+        "d": "M30.0 27a5.0 5.0 0 1 0 10.0 0a5.0 5.0 0 1 0 -10.0 0ZM28.85 27a6.15 6.15 0 1 0 12.3 0a6.15 6.15 0 1 0 -12.3 0ZM27.7 27a7.3 7.3 0 1 0 14.6 0a7.3 7.3 0 1 0 -14.6 0ZM26.55 27a8.45 8.45 0 1 0 16.9 0a8.45 8.45 0 1 0 -16.9 0ZM25.4 27a9.6 9.6 0 1 0 19.2 0a9.6 9.6 0 1 0 -19.2 0ZM24.25 27a10.75 10.75 0 1 0 21.5 0a10.75 10.75 0 1 0 -21.5 0ZM23.1 27a11.9 11.9 0 1 0 23.8 0a11.9 11.9 0 1 0 -23.8 0ZM21.95 27a13.05 13.05 0 1 0 26.1 0a13.05 13.05 0 1 0 -26.1 0ZM20.8 27a14.2 14.2 0 1 0 28.4 0a14.2 14.2 0 1 0 -28.4 0ZM19.65 27a15.35 15.35 0 1 0 30.7 0a15.35 15.35 0 1 0 -30.7 0ZM18.5 27a16.5 16.5 0 1 0 33.0 0a16.5 16.5 0 1 0 -33.0 0ZM17.35 27a17.65 17.65 0 1 0 35.3 0a17.65 17.65 0 1 0 -35.3 0ZM16.2 27a18.8 18.8 0 1 0 37.6 0a18.8 18.8 0 1 0 -37.6 0ZM15.05 27a19.95 19.95 0 1 0 39.9 0a19.95 19.95 0 1 0 -39.9 0ZM13.899999999999999 27a21.1 21.1 0 1 0 42.2 0a21.1 21.1 0 1 0 -42.2 0ZM12.75 27a22.25 22.25 0 1 0 44.5 0a22.25 22.25 0 1 0 -44.5 0ZM11.600000000000001 27a23.4 23.4 0 1 0 46.8 0a23.4 23.4 0 1 0 -46.8 0ZM10.45 27a24.55 24.55 0 1 0 49.1 0a24.55 24.55 0 1 0 -49.1 0ZM9.3 27a25.7 25.7 0 1 0 51.4 0a25.7 25.7 0 1 0 -51.4 0ZM8.149999999999999 27a26.85 26.85 0 1 0 53.7 0a26.85 26.85 0 1 0 -53.7 0ZM7.0 27a28.0 28.0 0 1 0 56.0 0a28.0 28.0 0 1 0 -56.0 0ZM5.850000000000001 27a29.15 29.15 0 1 0 58.3 0a29.15 29.15 0 1 0 -58.3 0ZM4.699999999999999 27a30.3 30.3 0 1 0 60.6 0a30.3 30.3 0 1 0 -60.6 0ZM3.5500000000000007 27a31.45 31.45 0 1 0 62.9 0a31.45 31.45 0 1 0 -62.9 0ZM2.3999999999999986 27a32.6 32.6 0 1 0 65.2 0a32.6 32.6 0 1 0 -65.2 0ZM1.25 27a33.75 33.75 0 1 0 67.5 0a33.75 33.75 0 1 0 -67.5 0ZM0.10000000000000142 27a34.9 34.9 0 1 0 69.8 0a34.9 34.9 0 1 0 -69.8 0ZM-1.0499999999999972 27a36.05 36.05 0 1 0 72.1 0a36.05 36.05 0 1 0 -72.1 0ZM-2.200000000000003 27a37.2 37.2 0 1 0 74.4 0a37.2 37.2 0 1 0 -74.4 0ZM-3.3500000000000014 27a38.35 38.35 0 1 0 76.7 0a38.35 38.35 0 1 0 -76.7 0ZM-4.5 27a39.5 39.5 0 1 0 79.0 0a39.5 39.5 0 1 0 -79.0 0ZM-5.649999999999999 27a40.65 40.65 0 1 0 81.3 0a40.65 40.65 0 1 0 -81.3 0ZM47.0 27a5.0 5.0 0 1 0 10.0 0a5.0 5.0 0 1 0 -10.0 0ZM45.85 27a6.15 6.15 0 1 0 12.3 0a6.15 6.15 0 1 0 -12.3 0ZM44.7 27a7.3 7.3 0 1 0 14.6 0a7.3 7.3 0 1 0 -14.6 0ZM43.55 27a8.45 8.45 0 1 0 16.9 0a8.45 8.45 0 1 0 -16.9 0ZM42.4 27a9.6 9.6 0 1 0 19.2 0a9.6 9.6 0 1 0 -19.2 0ZM41.25 27a10.75 10.75 0 1 0 21.5 0a10.75 10.75 0 1 0 -21.5 0ZM40.1 27a11.9 11.9 0 1 0 23.8 0a11.9 11.9 0 1 0 -23.8 0ZM38.95 27a13.05 13.05 0 1 0 26.1 0a13.05 13.05 0 1 0 -26.1 0ZM37.8 27a14.2 14.2 0 1 0 28.4 0a14.2 14.2 0 1 0 -28.4 0ZM36.65 27a15.35 15.35 0 1 0 30.7 0a15.35 15.35 0 1 0 -30.7 0ZM35.5 27a16.5 16.5 0 1 0 33.0 0a16.5 16.5 0 1 0 -33.0 0ZM34.35 27a17.65 17.65 0 1 0 35.3 0a17.65 17.65 0 1 0 -35.3 0ZM33.2 27a18.8 18.8 0 1 0 37.6 0a18.8 18.8 0 1 0 -37.6 0ZM32.05 27a19.95 19.95 0 1 0 39.9 0a19.95 19.95 0 1 0 -39.9 0ZM30.9 27a21.1 21.1 0 1 0 42.2 0a21.1 21.1 0 1 0 -42.2 0ZM29.75 27a22.25 22.25 0 1 0 44.5 0a22.25 22.25 0 1 0 -44.5 0ZM28.6 27a23.4 23.4 0 1 0 46.8 0a23.4 23.4 0 1 0 -46.8 0ZM27.45 27a24.55 24.55 0 1 0 49.1 0a24.55 24.55 0 1 0 -49.1 0ZM26.3 27a25.7 25.7 0 1 0 51.4 0a25.7 25.7 0 1 0 -51.4 0ZM25.15 27a26.85 26.85 0 1 0 53.7 0a26.85 26.85 0 1 0 -53.7 0ZM24.0 27a28.0 28.0 0 1 0 56.0 0a28.0 28.0 0 1 0 -56.0 0ZM22.85 27a29.15 29.15 0 1 0 58.3 0a29.15 29.15 0 1 0 -58.3 0ZM21.7 27a30.3 30.3 0 1 0 60.6 0a30.3 30.3 0 1 0 -60.6 0ZM20.55 27a31.45 31.45 0 1 0 62.9 0a31.45 31.45 0 1 0 -62.9 0ZM19.4 27a32.6 32.6 0 1 0 65.2 0a32.6 32.6 0 1 0 -65.2 0ZM18.25 27a33.75 33.75 0 1 0 67.5 0a33.75 33.75 0 1 0 -67.5 0ZM17.1 27a34.9 34.9 0 1 0 69.8 0a34.9 34.9 0 1 0 -69.8 0ZM15.950000000000003 27a36.05 36.05 0 1 0 72.1 0a36.05 36.05 0 1 0 -72.1 0ZM14.799999999999997 27a37.2 37.2 0 1 0 74.4 0a37.2 37.2 0 1 0 -74.4 0ZM13.649999999999999 27a38.35 38.35 0 1 0 76.7 0a38.35 38.35 0 1 0 -76.7 0ZM12.5 27a39.5 39.5 0 1 0 79.0 0a39.5 39.5 0 1 0 -79.0 0ZM11.350000000000001 27a40.65 40.65 0 1 0 81.3 0a40.65 40.65 0 1 0 -81.3 0Z",
+        "stroke": "#30FFFFFF",
+        "strokeWidth": 0.16
+       },
+       {
+        "d": "M2 44.3 5.3 38.5 5.3 50.5Z",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.4
+       },
+       {
+        "d": "M37.65 46a0.35 0.35 0 1 0 0.7 0a0.35 0.35 0 1 0 -0.7 0Z",
+        "fill": "#C0FFFFFF"
+       },
+       {
+        "d": "M40.15 46a0.35 0.35 0 1 0 0.7 0a0.35 0.35 0 1 0 -0.7 0Z",
+        "fill": "#C0FFFFFF"
+       },
+       {
+        "d": "M44.15 46a0.35 0.35 0 1 0 0.7 0a0.35 0.35 0 1 0 -0.7 0Z",
+        "fill": "#C0FFFFFF"
+       },
+       {
+        "d": "M46.65 48.3a0.35 0.35 0 1 0 0.7 0a0.35 0.35 0 1 0 -0.7 0Z",
+        "fill": "#C0FFFFFF"
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         2.7,
+         5,
+         32.5,
+         10.3
+        ],
+        "chip": [
+         9.3,
+         18.7,
+         11,
+         8.4
+        ],
+        "contactless": [
+         4.3,
+         23,
+         5.6
+        ],
+        "network": [
+         61.3,
+         45,
+         18.5,
+         6.3
+        ],
+        "notchAt": [
+         "right",
+         40
+        ],
+        "number": [
+         8,
+         34.3
+        ],
+        "numberSize": 4.4,
+        "numberWidth": 52,
+        "holder": [
+         8,
+         48
+        ],
+        "holderSize": 3,
+        "expiry": [
+         43.6,
+         26,
+         34.3
+        ],
+        "texts": [
+         {
+          "t": "CREDIT",
+          "x": 29,
+          "y": 39,
+          "size": 2,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "center"
+         },
+         {
+          "t": "EXPIRE",
+          "x": 29.6,
+          "y": 42.5,
+          "size": 1.45,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "A FIN",
+          "x": 29.6,
+          "y": 44.2,
+          "size": 1.45,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [],
+        "expiryLabel": "none",
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/caisse-d-epargne motiv visa-classic flaechen.svg"
+     },
+     "notes": "Feines Kreislinienmuster als Flächen, Griffmulde rechts. Nummer, Gültigkeit und Name vorn, CB oben rechts. Logo nach dem Kartenbild nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://ce-prod.cloudimg.io/_images_/app/uploads/sites/3/2026/08/12180347/visuel-carte-visa-classic.jpg",
+      "https://www.caisse-epargne.fr/comptes-cartes/carte-visa-classic/"
+     ]
+    },
+    {
+     "product": "Visa Premier",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.caisse-d-epargne.visa-premier",
+      "name": "Visa Premier",
+      "base": {
+       "colors": [
+        "#C9B16B",
+        "#D2BA73",
+        "#CFB771"
+       ],
+       "angle": 160
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/caisse-d-epargne.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "areas": [
+       {
+        "d": "M30.0 27a5.0 5.0 0 1 0 10.0 0a5.0 5.0 0 1 0 -10.0 0ZM28.85 27a6.15 6.15 0 1 0 12.3 0a6.15 6.15 0 1 0 -12.3 0ZM27.7 27a7.3 7.3 0 1 0 14.6 0a7.3 7.3 0 1 0 -14.6 0ZM26.55 27a8.45 8.45 0 1 0 16.9 0a8.45 8.45 0 1 0 -16.9 0ZM25.4 27a9.6 9.6 0 1 0 19.2 0a9.6 9.6 0 1 0 -19.2 0ZM24.25 27a10.75 10.75 0 1 0 21.5 0a10.75 10.75 0 1 0 -21.5 0ZM23.1 27a11.9 11.9 0 1 0 23.8 0a11.9 11.9 0 1 0 -23.8 0ZM21.95 27a13.05 13.05 0 1 0 26.1 0a13.05 13.05 0 1 0 -26.1 0ZM20.8 27a14.2 14.2 0 1 0 28.4 0a14.2 14.2 0 1 0 -28.4 0ZM19.65 27a15.35 15.35 0 1 0 30.7 0a15.35 15.35 0 1 0 -30.7 0ZM18.5 27a16.5 16.5 0 1 0 33.0 0a16.5 16.5 0 1 0 -33.0 0ZM17.35 27a17.65 17.65 0 1 0 35.3 0a17.65 17.65 0 1 0 -35.3 0ZM16.2 27a18.8 18.8 0 1 0 37.6 0a18.8 18.8 0 1 0 -37.6 0ZM15.05 27a19.95 19.95 0 1 0 39.9 0a19.95 19.95 0 1 0 -39.9 0ZM13.899999999999999 27a21.1 21.1 0 1 0 42.2 0a21.1 21.1 0 1 0 -42.2 0ZM12.75 27a22.25 22.25 0 1 0 44.5 0a22.25 22.25 0 1 0 -44.5 0ZM11.600000000000001 27a23.4 23.4 0 1 0 46.8 0a23.4 23.4 0 1 0 -46.8 0ZM10.45 27a24.55 24.55 0 1 0 49.1 0a24.55 24.55 0 1 0 -49.1 0ZM9.3 27a25.7 25.7 0 1 0 51.4 0a25.7 25.7 0 1 0 -51.4 0ZM8.149999999999999 27a26.85 26.85 0 1 0 53.7 0a26.85 26.85 0 1 0 -53.7 0ZM7.0 27a28.0 28.0 0 1 0 56.0 0a28.0 28.0 0 1 0 -56.0 0ZM5.850000000000001 27a29.15 29.15 0 1 0 58.3 0a29.15 29.15 0 1 0 -58.3 0ZM4.699999999999999 27a30.3 30.3 0 1 0 60.6 0a30.3 30.3 0 1 0 -60.6 0ZM3.5500000000000007 27a31.45 31.45 0 1 0 62.9 0a31.45 31.45 0 1 0 -62.9 0ZM2.3999999999999986 27a32.6 32.6 0 1 0 65.2 0a32.6 32.6 0 1 0 -65.2 0ZM1.25 27a33.75 33.75 0 1 0 67.5 0a33.75 33.75 0 1 0 -67.5 0ZM0.10000000000000142 27a34.9 34.9 0 1 0 69.8 0a34.9 34.9 0 1 0 -69.8 0ZM-1.0499999999999972 27a36.05 36.05 0 1 0 72.1 0a36.05 36.05 0 1 0 -72.1 0ZM-2.200000000000003 27a37.2 37.2 0 1 0 74.4 0a37.2 37.2 0 1 0 -74.4 0ZM-3.3500000000000014 27a38.35 38.35 0 1 0 76.7 0a38.35 38.35 0 1 0 -76.7 0ZM-4.5 27a39.5 39.5 0 1 0 79.0 0a39.5 39.5 0 1 0 -79.0 0ZM-5.649999999999999 27a40.65 40.65 0 1 0 81.3 0a40.65 40.65 0 1 0 -81.3 0ZM47.0 27a5.0 5.0 0 1 0 10.0 0a5.0 5.0 0 1 0 -10.0 0ZM45.85 27a6.15 6.15 0 1 0 12.3 0a6.15 6.15 0 1 0 -12.3 0ZM44.7 27a7.3 7.3 0 1 0 14.6 0a7.3 7.3 0 1 0 -14.6 0ZM43.55 27a8.45 8.45 0 1 0 16.9 0a8.45 8.45 0 1 0 -16.9 0ZM42.4 27a9.6 9.6 0 1 0 19.2 0a9.6 9.6 0 1 0 -19.2 0ZM41.25 27a10.75 10.75 0 1 0 21.5 0a10.75 10.75 0 1 0 -21.5 0ZM40.1 27a11.9 11.9 0 1 0 23.8 0a11.9 11.9 0 1 0 -23.8 0ZM38.95 27a13.05 13.05 0 1 0 26.1 0a13.05 13.05 0 1 0 -26.1 0ZM37.8 27a14.2 14.2 0 1 0 28.4 0a14.2 14.2 0 1 0 -28.4 0ZM36.65 27a15.35 15.35 0 1 0 30.7 0a15.35 15.35 0 1 0 -30.7 0ZM35.5 27a16.5 16.5 0 1 0 33.0 0a16.5 16.5 0 1 0 -33.0 0ZM34.35 27a17.65 17.65 0 1 0 35.3 0a17.65 17.65 0 1 0 -35.3 0ZM33.2 27a18.8 18.8 0 1 0 37.6 0a18.8 18.8 0 1 0 -37.6 0ZM32.05 27a19.95 19.95 0 1 0 39.9 0a19.95 19.95 0 1 0 -39.9 0ZM30.9 27a21.1 21.1 0 1 0 42.2 0a21.1 21.1 0 1 0 -42.2 0ZM29.75 27a22.25 22.25 0 1 0 44.5 0a22.25 22.25 0 1 0 -44.5 0ZM28.6 27a23.4 23.4 0 1 0 46.8 0a23.4 23.4 0 1 0 -46.8 0ZM27.45 27a24.55 24.55 0 1 0 49.1 0a24.55 24.55 0 1 0 -49.1 0ZM26.3 27a25.7 25.7 0 1 0 51.4 0a25.7 25.7 0 1 0 -51.4 0ZM25.15 27a26.85 26.85 0 1 0 53.7 0a26.85 26.85 0 1 0 -53.7 0ZM24.0 27a28.0 28.0 0 1 0 56.0 0a28.0 28.0 0 1 0 -56.0 0ZM22.85 27a29.15 29.15 0 1 0 58.3 0a29.15 29.15 0 1 0 -58.3 0ZM21.7 27a30.3 30.3 0 1 0 60.6 0a30.3 30.3 0 1 0 -60.6 0ZM20.55 27a31.45 31.45 0 1 0 62.9 0a31.45 31.45 0 1 0 -62.9 0ZM19.4 27a32.6 32.6 0 1 0 65.2 0a32.6 32.6 0 1 0 -65.2 0ZM18.25 27a33.75 33.75 0 1 0 67.5 0a33.75 33.75 0 1 0 -67.5 0ZM17.1 27a34.9 34.9 0 1 0 69.8 0a34.9 34.9 0 1 0 -69.8 0ZM15.950000000000003 27a36.05 36.05 0 1 0 72.1 0a36.05 36.05 0 1 0 -72.1 0ZM14.799999999999997 27a37.2 37.2 0 1 0 74.4 0a37.2 37.2 0 1 0 -74.4 0ZM13.649999999999999 27a38.35 38.35 0 1 0 76.7 0a38.35 38.35 0 1 0 -76.7 0ZM12.5 27a39.5 39.5 0 1 0 79.0 0a39.5 39.5 0 1 0 -79.0 0ZM11.350000000000001 27a40.65 40.65 0 1 0 81.3 0a40.65 40.65 0 1 0 -81.3 0Z",
+        "stroke": "#78FFFFFF",
+        "strokeWidth": 0.16
+       },
+       {
+        "d": "M37.65 46a0.35 0.35 0 1 0 0.7 0a0.35 0.35 0 1 0 -0.7 0Z",
+        "fill": "#C0FFFFFF"
+       },
+       {
+        "d": "M40.15 46a0.35 0.35 0 1 0 0.7 0a0.35 0.35 0 1 0 -0.7 0Z",
+        "fill": "#C0FFFFFF"
+       },
+       {
+        "d": "M44.15 46a0.35 0.35 0 1 0 0.7 0a0.35 0.35 0 1 0 -0.7 0Z",
+        "fill": "#C0FFFFFF"
+       },
+       {
+        "d": "M46.65 48.3a0.35 0.35 0 1 0 0.7 0a0.35 0.35 0 1 0 -0.7 0Z",
+        "fill": "#C0FFFFFF"
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         2.7,
+         5,
+         32.5,
+         10.3
+        ],
+        "chip": [
+         9.3,
+         18.7,
+         11,
+         8.4
+        ],
+        "contactless": [
+         4.3,
+         23,
+         5.6
+        ],
+        "network": [
+         61.3,
+         42.8,
+         18.5,
+         6.3
+        ],
+        "notchAt": [
+         "right",
+         40
+        ],
+        "texts": [
+         {
+          "t": "Premier",
+          "x": 79.8,
+          "y": 51.8,
+          "size": 2.6,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "motif": null
+     },
+     "notes": "Feines Kreislinienmuster als Flächen, Griffmulde rechts. Vorn ohne Nummer und CB. Logo nach dem Kartenbild nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://ce-prod.cloudimg.io/_images_/app/uploads/sites/3/2026/08/12180955/visuel-carte-visa-premier-720x720-1.jpg",
+      "https://www.caisse-epargne.fr/comptes-cartes/carte-visa-premier/"
+     ]
+    },
+    {
+     "product": "Visa Platinum",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.caisse-d-epargne.visa-platinum",
+      "name": "Visa Platinum",
+      "base": {
+       "colors": [
+        "#8C8E8D",
+        "#909193",
+        "#8E8F91"
+       ],
+       "angle": 160
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/caisse-d-epargne.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "areas": [
+       {
+        "d": "M30.0 27a5.0 5.0 0 1 0 10.0 0a5.0 5.0 0 1 0 -10.0 0ZM28.85 27a6.15 6.15 0 1 0 12.3 0a6.15 6.15 0 1 0 -12.3 0ZM27.7 27a7.3 7.3 0 1 0 14.6 0a7.3 7.3 0 1 0 -14.6 0ZM26.55 27a8.45 8.45 0 1 0 16.9 0a8.45 8.45 0 1 0 -16.9 0ZM25.4 27a9.6 9.6 0 1 0 19.2 0a9.6 9.6 0 1 0 -19.2 0ZM24.25 27a10.75 10.75 0 1 0 21.5 0a10.75 10.75 0 1 0 -21.5 0ZM23.1 27a11.9 11.9 0 1 0 23.8 0a11.9 11.9 0 1 0 -23.8 0ZM21.95 27a13.05 13.05 0 1 0 26.1 0a13.05 13.05 0 1 0 -26.1 0ZM20.8 27a14.2 14.2 0 1 0 28.4 0a14.2 14.2 0 1 0 -28.4 0ZM19.65 27a15.35 15.35 0 1 0 30.7 0a15.35 15.35 0 1 0 -30.7 0ZM18.5 27a16.5 16.5 0 1 0 33.0 0a16.5 16.5 0 1 0 -33.0 0ZM17.35 27a17.65 17.65 0 1 0 35.3 0a17.65 17.65 0 1 0 -35.3 0ZM16.2 27a18.8 18.8 0 1 0 37.6 0a18.8 18.8 0 1 0 -37.6 0ZM15.05 27a19.95 19.95 0 1 0 39.9 0a19.95 19.95 0 1 0 -39.9 0ZM13.899999999999999 27a21.1 21.1 0 1 0 42.2 0a21.1 21.1 0 1 0 -42.2 0ZM12.75 27a22.25 22.25 0 1 0 44.5 0a22.25 22.25 0 1 0 -44.5 0ZM11.600000000000001 27a23.4 23.4 0 1 0 46.8 0a23.4 23.4 0 1 0 -46.8 0ZM10.45 27a24.55 24.55 0 1 0 49.1 0a24.55 24.55 0 1 0 -49.1 0ZM9.3 27a25.7 25.7 0 1 0 51.4 0a25.7 25.7 0 1 0 -51.4 0ZM8.149999999999999 27a26.85 26.85 0 1 0 53.7 0a26.85 26.85 0 1 0 -53.7 0ZM7.0 27a28.0 28.0 0 1 0 56.0 0a28.0 28.0 0 1 0 -56.0 0ZM5.850000000000001 27a29.15 29.15 0 1 0 58.3 0a29.15 29.15 0 1 0 -58.3 0ZM4.699999999999999 27a30.3 30.3 0 1 0 60.6 0a30.3 30.3 0 1 0 -60.6 0ZM3.5500000000000007 27a31.45 31.45 0 1 0 62.9 0a31.45 31.45 0 1 0 -62.9 0ZM2.3999999999999986 27a32.6 32.6 0 1 0 65.2 0a32.6 32.6 0 1 0 -65.2 0ZM1.25 27a33.75 33.75 0 1 0 67.5 0a33.75 33.75 0 1 0 -67.5 0ZM0.10000000000000142 27a34.9 34.9 0 1 0 69.8 0a34.9 34.9 0 1 0 -69.8 0ZM-1.0499999999999972 27a36.05 36.05 0 1 0 72.1 0a36.05 36.05 0 1 0 -72.1 0ZM-2.200000000000003 27a37.2 37.2 0 1 0 74.4 0a37.2 37.2 0 1 0 -74.4 0ZM-3.3500000000000014 27a38.35 38.35 0 1 0 76.7 0a38.35 38.35 0 1 0 -76.7 0ZM-4.5 27a39.5 39.5 0 1 0 79.0 0a39.5 39.5 0 1 0 -79.0 0ZM-5.649999999999999 27a40.65 40.65 0 1 0 81.3 0a40.65 40.65 0 1 0 -81.3 0ZM47.0 27a5.0 5.0 0 1 0 10.0 0a5.0 5.0 0 1 0 -10.0 0ZM45.85 27a6.15 6.15 0 1 0 12.3 0a6.15 6.15 0 1 0 -12.3 0ZM44.7 27a7.3 7.3 0 1 0 14.6 0a7.3 7.3 0 1 0 -14.6 0ZM43.55 27a8.45 8.45 0 1 0 16.9 0a8.45 8.45 0 1 0 -16.9 0ZM42.4 27a9.6 9.6 0 1 0 19.2 0a9.6 9.6 0 1 0 -19.2 0ZM41.25 27a10.75 10.75 0 1 0 21.5 0a10.75 10.75 0 1 0 -21.5 0ZM40.1 27a11.9 11.9 0 1 0 23.8 0a11.9 11.9 0 1 0 -23.8 0ZM38.95 27a13.05 13.05 0 1 0 26.1 0a13.05 13.05 0 1 0 -26.1 0ZM37.8 27a14.2 14.2 0 1 0 28.4 0a14.2 14.2 0 1 0 -28.4 0ZM36.65 27a15.35 15.35 0 1 0 30.7 0a15.35 15.35 0 1 0 -30.7 0ZM35.5 27a16.5 16.5 0 1 0 33.0 0a16.5 16.5 0 1 0 -33.0 0ZM34.35 27a17.65 17.65 0 1 0 35.3 0a17.65 17.65 0 1 0 -35.3 0ZM33.2 27a18.8 18.8 0 1 0 37.6 0a18.8 18.8 0 1 0 -37.6 0ZM32.05 27a19.95 19.95 0 1 0 39.9 0a19.95 19.95 0 1 0 -39.9 0ZM30.9 27a21.1 21.1 0 1 0 42.2 0a21.1 21.1 0 1 0 -42.2 0ZM29.75 27a22.25 22.25 0 1 0 44.5 0a22.25 22.25 0 1 0 -44.5 0ZM28.6 27a23.4 23.4 0 1 0 46.8 0a23.4 23.4 0 1 0 -46.8 0ZM27.45 27a24.55 24.55 0 1 0 49.1 0a24.55 24.55 0 1 0 -49.1 0ZM26.3 27a25.7 25.7 0 1 0 51.4 0a25.7 25.7 0 1 0 -51.4 0ZM25.15 27a26.85 26.85 0 1 0 53.7 0a26.85 26.85 0 1 0 -53.7 0ZM24.0 27a28.0 28.0 0 1 0 56.0 0a28.0 28.0 0 1 0 -56.0 0ZM22.85 27a29.15 29.15 0 1 0 58.3 0a29.15 29.15 0 1 0 -58.3 0ZM21.7 27a30.3 30.3 0 1 0 60.6 0a30.3 30.3 0 1 0 -60.6 0ZM20.55 27a31.45 31.45 0 1 0 62.9 0a31.45 31.45 0 1 0 -62.9 0ZM19.4 27a32.6 32.6 0 1 0 65.2 0a32.6 32.6 0 1 0 -65.2 0ZM18.25 27a33.75 33.75 0 1 0 67.5 0a33.75 33.75 0 1 0 -67.5 0ZM17.1 27a34.9 34.9 0 1 0 69.8 0a34.9 34.9 0 1 0 -69.8 0ZM15.950000000000003 27a36.05 36.05 0 1 0 72.1 0a36.05 36.05 0 1 0 -72.1 0ZM14.799999999999997 27a37.2 37.2 0 1 0 74.4 0a37.2 37.2 0 1 0 -74.4 0ZM13.649999999999999 27a38.35 38.35 0 1 0 76.7 0a38.35 38.35 0 1 0 -76.7 0ZM12.5 27a39.5 39.5 0 1 0 79.0 0a39.5 39.5 0 1 0 -79.0 0ZM11.350000000000001 27a40.65 40.65 0 1 0 81.3 0a40.65 40.65 0 1 0 -81.3 0Z",
+        "stroke": "#78FFFFFF",
+        "strokeWidth": 0.16
+       },
+       {
+        "d": "M37.65 46a0.35 0.35 0 1 0 0.7 0a0.35 0.35 0 1 0 -0.7 0Z",
+        "fill": "#C0FFFFFF"
+       },
+       {
+        "d": "M40.15 46a0.35 0.35 0 1 0 0.7 0a0.35 0.35 0 1 0 -0.7 0Z",
+        "fill": "#C0FFFFFF"
+       },
+       {
+        "d": "M44.15 46a0.35 0.35 0 1 0 0.7 0a0.35 0.35 0 1 0 -0.7 0Z",
+        "fill": "#C0FFFFFF"
+       },
+       {
+        "d": "M46.65 48.3a0.35 0.35 0 1 0 0.7 0a0.35 0.35 0 1 0 -0.7 0Z",
+        "fill": "#C0FFFFFF"
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         2.7,
+         5,
+         32.5,
+         10.3
+        ],
+        "chip": [
+         9.3,
+         18.7,
+         11,
+         8.4
+        ],
+        "contactless": [
+         4.3,
+         23,
+         5.6
+        ],
+        "network": [
+         61.3,
+         42.8,
+         18.5,
+         6.3
+        ],
+        "notchAt": [
+         "right",
+         40
+        ],
+        "texts": [
+         {
+          "t": "Platinum",
+          "x": 79.8,
+          "y": 51.8,
+          "size": 2.6,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "motif": null
+     },
+     "notes": "Feines Kreislinienmuster als Flächen, Griffmulde rechts. Vorn ohne Nummer und CB. Logo nach dem Kartenbild nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://ce-prod.cloudimg.io/_images_/app/uploads/sites/3/2026/08/12180948/visuel-carte-visa-platinum-720x720-1.jpg",
+      "https://www.caisse-epargne.fr/comptes-cartes/carte-visa-platinum/"
+     ]
+    },
+    {
+     "product": "Visa Infinite",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.caisse-d-epargne.visa-infinite",
+      "name": "Visa Infinite",
+      "base": {
+       "colors": [
+        "#222222",
+        "#242424",
+        "#232323"
+       ],
+       "angle": 160
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/caisse-d-epargne mono.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "areas": [
+       {
+        "d": "M30.0 27a5.0 5.0 0 1 0 10.0 0a5.0 5.0 0 1 0 -10.0 0ZM28.85 27a6.15 6.15 0 1 0 12.3 0a6.15 6.15 0 1 0 -12.3 0ZM27.7 27a7.3 7.3 0 1 0 14.6 0a7.3 7.3 0 1 0 -14.6 0ZM26.55 27a8.45 8.45 0 1 0 16.9 0a8.45 8.45 0 1 0 -16.9 0ZM25.4 27a9.6 9.6 0 1 0 19.2 0a9.6 9.6 0 1 0 -19.2 0ZM24.25 27a10.75 10.75 0 1 0 21.5 0a10.75 10.75 0 1 0 -21.5 0ZM23.1 27a11.9 11.9 0 1 0 23.8 0a11.9 11.9 0 1 0 -23.8 0ZM21.95 27a13.05 13.05 0 1 0 26.1 0a13.05 13.05 0 1 0 -26.1 0ZM20.8 27a14.2 14.2 0 1 0 28.4 0a14.2 14.2 0 1 0 -28.4 0ZM19.65 27a15.35 15.35 0 1 0 30.7 0a15.35 15.35 0 1 0 -30.7 0ZM18.5 27a16.5 16.5 0 1 0 33.0 0a16.5 16.5 0 1 0 -33.0 0ZM17.35 27a17.65 17.65 0 1 0 35.3 0a17.65 17.65 0 1 0 -35.3 0ZM16.2 27a18.8 18.8 0 1 0 37.6 0a18.8 18.8 0 1 0 -37.6 0ZM15.05 27a19.95 19.95 0 1 0 39.9 0a19.95 19.95 0 1 0 -39.9 0ZM13.899999999999999 27a21.1 21.1 0 1 0 42.2 0a21.1 21.1 0 1 0 -42.2 0ZM12.75 27a22.25 22.25 0 1 0 44.5 0a22.25 22.25 0 1 0 -44.5 0ZM11.600000000000001 27a23.4 23.4 0 1 0 46.8 0a23.4 23.4 0 1 0 -46.8 0ZM10.45 27a24.55 24.55 0 1 0 49.1 0a24.55 24.55 0 1 0 -49.1 0ZM9.3 27a25.7 25.7 0 1 0 51.4 0a25.7 25.7 0 1 0 -51.4 0ZM8.149999999999999 27a26.85 26.85 0 1 0 53.7 0a26.85 26.85 0 1 0 -53.7 0ZM7.0 27a28.0 28.0 0 1 0 56.0 0a28.0 28.0 0 1 0 -56.0 0ZM5.850000000000001 27a29.15 29.15 0 1 0 58.3 0a29.15 29.15 0 1 0 -58.3 0ZM4.699999999999999 27a30.3 30.3 0 1 0 60.6 0a30.3 30.3 0 1 0 -60.6 0ZM3.5500000000000007 27a31.45 31.45 0 1 0 62.9 0a31.45 31.45 0 1 0 -62.9 0ZM2.3999999999999986 27a32.6 32.6 0 1 0 65.2 0a32.6 32.6 0 1 0 -65.2 0ZM1.25 27a33.75 33.75 0 1 0 67.5 0a33.75 33.75 0 1 0 -67.5 0ZM0.10000000000000142 27a34.9 34.9 0 1 0 69.8 0a34.9 34.9 0 1 0 -69.8 0ZM-1.0499999999999972 27a36.05 36.05 0 1 0 72.1 0a36.05 36.05 0 1 0 -72.1 0ZM-2.200000000000003 27a37.2 37.2 0 1 0 74.4 0a37.2 37.2 0 1 0 -74.4 0ZM-3.3500000000000014 27a38.35 38.35 0 1 0 76.7 0a38.35 38.35 0 1 0 -76.7 0ZM-4.5 27a39.5 39.5 0 1 0 79.0 0a39.5 39.5 0 1 0 -79.0 0ZM-5.649999999999999 27a40.65 40.65 0 1 0 81.3 0a40.65 40.65 0 1 0 -81.3 0ZM47.0 27a5.0 5.0 0 1 0 10.0 0a5.0 5.0 0 1 0 -10.0 0ZM45.85 27a6.15 6.15 0 1 0 12.3 0a6.15 6.15 0 1 0 -12.3 0ZM44.7 27a7.3 7.3 0 1 0 14.6 0a7.3 7.3 0 1 0 -14.6 0ZM43.55 27a8.45 8.45 0 1 0 16.9 0a8.45 8.45 0 1 0 -16.9 0ZM42.4 27a9.6 9.6 0 1 0 19.2 0a9.6 9.6 0 1 0 -19.2 0ZM41.25 27a10.75 10.75 0 1 0 21.5 0a10.75 10.75 0 1 0 -21.5 0ZM40.1 27a11.9 11.9 0 1 0 23.8 0a11.9 11.9 0 1 0 -23.8 0ZM38.95 27a13.05 13.05 0 1 0 26.1 0a13.05 13.05 0 1 0 -26.1 0ZM37.8 27a14.2 14.2 0 1 0 28.4 0a14.2 14.2 0 1 0 -28.4 0ZM36.65 27a15.35 15.35 0 1 0 30.7 0a15.35 15.35 0 1 0 -30.7 0ZM35.5 27a16.5 16.5 0 1 0 33.0 0a16.5 16.5 0 1 0 -33.0 0ZM34.35 27a17.65 17.65 0 1 0 35.3 0a17.65 17.65 0 1 0 -35.3 0ZM33.2 27a18.8 18.8 0 1 0 37.6 0a18.8 18.8 0 1 0 -37.6 0ZM32.05 27a19.95 19.95 0 1 0 39.9 0a19.95 19.95 0 1 0 -39.9 0ZM30.9 27a21.1 21.1 0 1 0 42.2 0a21.1 21.1 0 1 0 -42.2 0ZM29.75 27a22.25 22.25 0 1 0 44.5 0a22.25 22.25 0 1 0 -44.5 0ZM28.6 27a23.4 23.4 0 1 0 46.8 0a23.4 23.4 0 1 0 -46.8 0ZM27.45 27a24.55 24.55 0 1 0 49.1 0a24.55 24.55 0 1 0 -49.1 0ZM26.3 27a25.7 25.7 0 1 0 51.4 0a25.7 25.7 0 1 0 -51.4 0ZM25.15 27a26.85 26.85 0 1 0 53.7 0a26.85 26.85 0 1 0 -53.7 0ZM24.0 27a28.0 28.0 0 1 0 56.0 0a28.0 28.0 0 1 0 -56.0 0ZM22.85 27a29.15 29.15 0 1 0 58.3 0a29.15 29.15 0 1 0 -58.3 0ZM21.7 27a30.3 30.3 0 1 0 60.6 0a30.3 30.3 0 1 0 -60.6 0ZM20.55 27a31.45 31.45 0 1 0 62.9 0a31.45 31.45 0 1 0 -62.9 0ZM19.4 27a32.6 32.6 0 1 0 65.2 0a32.6 32.6 0 1 0 -65.2 0ZM18.25 27a33.75 33.75 0 1 0 67.5 0a33.75 33.75 0 1 0 -67.5 0ZM17.1 27a34.9 34.9 0 1 0 69.8 0a34.9 34.9 0 1 0 -69.8 0ZM15.950000000000003 27a36.05 36.05 0 1 0 72.1 0a36.05 36.05 0 1 0 -72.1 0ZM14.799999999999997 27a37.2 37.2 0 1 0 74.4 0a37.2 37.2 0 1 0 -74.4 0ZM13.649999999999999 27a38.35 38.35 0 1 0 76.7 0a38.35 38.35 0 1 0 -76.7 0ZM12.5 27a39.5 39.5 0 1 0 79.0 0a39.5 39.5 0 1 0 -79.0 0ZM11.350000000000001 27a40.65 40.65 0 1 0 81.3 0a40.65 40.65 0 1 0 -81.3 0Z",
+        "stroke": "#14FFFFFF",
+        "strokeWidth": 0.16
+       },
+       {
+        "d": "M37.65 46a0.35 0.35 0 1 0 0.7 0a0.35 0.35 0 1 0 -0.7 0Z",
+        "fill": "#C0FFFFFF"
+       },
+       {
+        "d": "M40.15 46a0.35 0.35 0 1 0 0.7 0a0.35 0.35 0 1 0 -0.7 0Z",
+        "fill": "#C0FFFFFF"
+       },
+       {
+        "d": "M44.15 46a0.35 0.35 0 1 0 0.7 0a0.35 0.35 0 1 0 -0.7 0Z",
+        "fill": "#C0FFFFFF"
+       },
+       {
+        "d": "M46.65 48.3a0.35 0.35 0 1 0 0.7 0a0.35 0.35 0 1 0 -0.7 0Z",
+        "fill": "#C0FFFFFF"
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         2.7,
+         5,
+         32.5,
+         10.3
+        ],
+        "chip": [
+         9.3,
+         18.7,
+         11,
+         8.4
+        ],
+        "contactless": [
+         4.3,
+         23,
+         5.6
+        ],
+        "network": [
+         61.3,
+         42.8,
+         18.5,
+         6.3
+        ],
+        "notchAt": [
+         "right",
+         40
+        ],
+        "texts": [
+         {
+          "t": "Infinite",
+          "x": 79.8,
+          "y": 51.8,
+          "size": 2.6,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Feines Kreislinienmuster als Flächen, Griffmulde rechts. Vorn ohne Nummer und CB. Logo nach dem Kartenbild nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://ce-prod.cloudimg.io/_images_/app/uploads/sites/3/2026/08/12180941/visuel-carte-visa-infinite-720x720-1.jpg",
+      "https://www.caisse-epargne.fr/comptes-cartes/carte-visa-infinite/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "carrefour-banque",
+   "name": "Carrefour Banque",
+   "country": "FR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Carte PASS Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.carrefour-banque.pass",
+      "name": "Carte PASS Mastercard",
+      "base": {
+       "colors": [
+        "#27232E",
+        "#27232E"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/carrefour-banque pass.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/carrefour-banque motiv pass form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         32.8,
+         23,
+         23.5,
+         8
+        ],
+        "contactless": [
+         8,
+         9,
+         5.2
+        ],
+        "network": [
+         64.4,
+         39.5,
+         18,
+         11.4
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "CARTE DE CRÉDIT",
+          "x": 82.5,
+          "y": 5,
+          "size": 2.1,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Querformat, dunkles Violett mit großem Carrefour-Wasserzeichen (Motiv). Abbildung ohne Chip. Rückseite ohne Foto.",
+     "sources": [
+      "https://hupewsykvhhehlprwxsc.supabase.co/storage/v1/object/public/legacy-media/2026/10/carte-carrefour-banque-pass.png",
+      "https://milesopedia.fr/banque/carrefour-banque/carte-carrefour-banque-pass/"
+     ]
+    },
+    {
+     "product": "Carte PASS Premium Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.carrefour-banque.pass-premium",
+      "name": "Carte PASS Premium Mastercard",
+      "base": {
+       "colors": [
+        "#DFC280",
+        "#DFC280"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/carrefour-banque pass premium.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/carrefour-banque motiv pass-premium.svg",
+      "place": {
+       "front": {
+        "logo": [
+         2.8,
+         70,
+         23.5,
+         13
+        ],
+        "chip": [
+         24.2,
+         8.3,
+         8.6,
+         11.2
+        ],
+        "contactless": [
+         38,
+         14.2,
+         5.6
+        ],
+        "network": [
+         33,
+         72,
+         18,
+         11
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "CARTE DE CRÉDIT",
+          "x": 3,
+          "y": 68.8,
+          "size": 2,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "left"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Hochformat, Gold mit Carrefour-Wasserzeichen (Motiv), Einschubpfeil oben. Rückseite ohne Foto.",
+     "sources": [
+      "https://hupewsykvhhehlprwxsc.supabase.co/storage/v1/object/public/legacy-media/2026/10/carte-carrefour-banque-pass-premium.png",
+      "https://milesopedia.fr/banque/carrefour-banque/carte-carrefour-banque-pass/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ccf",
+   "name": "CCF",
+   "country": "FR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa One",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ccf.visa",
+      "name": "Visa One",
+      "base": {
+       "colors": [
+        "#001F63",
+        "#001F63"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/ccf.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/ccf motiv visa form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         3.5,
+         3.2,
+         19,
+         5.2
+        ],
+        "chip": [
+         26,
+         9,
+         10.5,
+         12
+        ],
+        "contactless": [
+         47.5,
+         6.5,
+         5
+        ],
+        "network": [
+         35,
+         76,
+         15.5,
+         5.5
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Hochformat, CCF-Monogramm als nachgezeichnetes Motiv, ohne CB auf der Vorlage. Foto ist eine Schrägansicht (entzerrt). Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/visa-one-ccf.png",
+      "https://www.ccf.fr/"
+     ]
+    },
+    {
+     "product": "Visa Premier",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ccf.visa-premier",
+      "name": "Visa Premier",
+      "base": {
+       "colors": [
+        "#CAB16E",
+        "#CAB16E"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/ccf.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#C9A040",
+      "motif": "asset:logos/ccf motiv visa-premier form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         3.5,
+         3.2,
+         19,
+         5.2
+        ],
+        "chip": [
+         26,
+         9,
+         10.5,
+         12
+        ],
+        "contactless": [
+         47.5,
+         6.5,
+         5
+        ],
+        "network": [
+         35,
+         76,
+         15.5,
+         5.5
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Hochformat, CCF-Monogramm als nachgezeichnetes Motiv, ohne CB auf der Vorlage. Foto ist eine Schrägansicht (entzerrt). Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/visa-premier-ccf.png",
+      "https://www.ccf.fr/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cic",
+   "name": "CIC",
+   "country": "FR",
+   "bins": [],
+   "products": [
+    {
+     "product": "CB Mastercard (Lignes)",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.cic.mastercard-lignes",
+      "name": "CB Mastercard (Lignes)",
+      "base": {
+       "colors": [
+        "#011C29",
+        "#072A36"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/cic.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         5.5,
+         26.5,
+         17.5,
+         8.3
+        ],
+        "chip": [
+         27,
+         9.3,
+         9,
+         11.8
+        ],
+        "contactless": [
+         41,
+         15,
+         5.6
+        ],
+        "network": [
+         32,
+         70.7,
+         18.3,
+         12
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "texts": [
+         {
+          "t": "DEBIT",
+          "x": 26.7,
+          "y": 83.3,
+          "size": 2,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "center"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/cic motiv mastercard-lignes form.svg"
+     },
+     "notes": "Hochformat, CB unten links, Griffmulde. Chevron-Linien als Flächen. CIC-Zeichen dreifarbig. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/visa-classic-cic.png",
+      "https://www.cic.fr/"
+     ]
+    },
+    {
+     "product": "CB Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.cic.mastercard",
+      "name": "CB Mastercard",
+      "base": {
+       "colors": [
+        "#274858",
+        "#224B58"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/cic.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         5.5,
+         26.5,
+         17.5,
+         8.3
+        ],
+        "chip": [
+         27,
+         9.3,
+         9,
+         11.8
+        ],
+        "contactless": [
+         41,
+         15,
+         5.6
+        ],
+        "network": [
+         32,
+         70.7,
+         18.3,
+         12
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "texts": [
+         {
+          "t": "DEBIT",
+          "x": 26.7,
+          "y": 83.3,
+          "size": 2,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "center"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/cic motiv mastercard flaechen.svg"
+     },
+     "notes": "Hochformat, CB unten links, Griffmulde. CIC-Zeichen dreifarbig. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/moa-cb-mastercard-cic.png",
+      "https://www.cic.fr/"
+     ]
+    },
+    {
+     "product": "CB Visa Premier",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.cic.visa-premier",
+      "name": "CB Visa Premier",
+      "base": {
+       "colors": [
+        "#7E6201",
+        "#7E6201"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/cic karte mono.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "logoTint": "#1E1A0C",
+      "networkTint": "#FFFFFF",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         6,
+         25.5,
+         17.8,
+         8.7
+        ],
+        "chip": [
+         27,
+         9.3,
+         9,
+         11.8
+        ],
+        "contactless": [
+         41,
+         15,
+         5.6
+        ],
+        "network": [
+         32,
+         70.5,
+         18.5,
+         6.3
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "texts": [
+         {
+          "t": "DEBIT",
+          "x": 26.7,
+          "y": 83.3,
+          "size": 2,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "center"
+         },
+         {
+          "t": "Premier",
+          "x": 50.8,
+          "y": 80.3,
+          "size": 3,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/cic motiv visa-premier form.svg"
+     },
+     "notes": "Hochformat, CB unten links, Griffmulde. Chevron-Linien als Flächen. CIC-Zeichen als Rahmenfassung einfarbig. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/visa-premier-cic.png",
+      "https://www.cic.fr/"
+     ]
+    },
+    {
+     "product": "CB Visa Infinite",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.cic.visa-infinite",
+      "name": "CB Visa Infinite",
+      "base": {
+       "colors": [
+        "#030A0A",
+        "#030A0A"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/cic karte mono.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "logoTint": "#D0D2D4",
+      "networkTint": "#D8D8D8",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         6,
+         25.5,
+         17.8,
+         8.7
+        ],
+        "chip": [
+         27,
+         9.3,
+         9,
+         11.8
+        ],
+        "contactless": [
+         41,
+         15,
+         5.6
+        ],
+        "network": [
+         32,
+         70.5,
+         18.5,
+         6.3
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "texts": [
+         {
+          "t": "Infinite",
+          "x": 50.8,
+          "y": 80.3,
+          "size": 3,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/cic motiv visa-infinite form.svg"
+     },
+     "notes": "Hochformat, CB unten links, Griffmulde. Chevron-Linien als Flächen. CIC-Zeichen als Rahmenfassung einfarbig. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/visa-infinite-cic.png",
+      "https://www.cic.fr/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "credit-agricole",
+   "name": "Crédit Agricole",
+   "country": "FR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Carte Mastercard (Essentiel)",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "low",
+     "design": {
+      "id": "bank.credit-agricole.essentiel",
+      "name": "Carte Mastercard (Essentiel)",
+      "base": {
+       "colors": [
+        "#046446",
+        "#349975"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/credit-agricole icon.svg",
+      "networkLogoRef": "asset:logos/mastercard schrift weiss.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         7.5,
+         4.5,
+         14.5,
+         9
+        ],
+        "chip": [
+         8.5,
+         16.7,
+         11,
+         9.2
+        ],
+        "contactless": [
+         26,
+         22.6,
+         6
+        ],
+        "network": [
+         64,
+         37,
+         19,
+         14
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/credit-agricole motiv essentiel flaechen.svg"
+     },
+     "notes": "Unsicher (low): Die Quelle zeigt nur Grundfläche und CA-Zeichen. Chip, Kontaktlos, CB und Netzzeichen sind an der Carte Eko derselben Bank ausgerichtet. Kein besseres Bild gefunden. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/essentiel-credit-agricole.png",
+      "https://www.credit-agricole.fr/particulier/compte/cartes-bancaires.html"
+     ]
+    },
+    {
+     "product": "Carte Gold Mastercard (Premium)",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "low",
+     "design": {
+      "id": "bank.credit-agricole.premium",
+      "name": "Carte Gold Mastercard (Premium)",
+      "base": {
+       "colors": [
+        "#907238",
+        "#C9A970"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/credit-agricole icon.svg",
+      "networkLogoRef": "asset:logos/mastercard schrift weiss.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         7.5,
+         4.5,
+         14.5,
+         9
+        ],
+        "chip": [
+         8.5,
+         16.7,
+         11,
+         9.2
+        ],
+        "contactless": [
+         26,
+         22.6,
+         6
+        ],
+        "network": [
+         64,
+         37,
+         19,
+         14
+        ],
+        "texts": [
+         {
+          "t": "gold",
+          "x": 80,
+          "y": 30,
+          "size": 4,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/credit-agricole motiv premium flaechen.svg"
+     },
+     "notes": "Unsicher (low): Die Quelle zeigt nur Grundfläche und CA-Zeichen. Chip, Kontaktlos, CB und Netzzeichen sind an der Carte Eko derselben Bank ausgerichtet. Kein besseres Bild gefunden. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/premium-credit-agricole.png",
+      "https://www.credit-agricole.fr/particulier/compte/cartes-bancaires.html"
+     ]
+    },
+    {
+     "product": "Carte Visa Infinite (Prestige)",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "low",
+     "design": {
+      "id": "bank.credit-agricole.prestige",
+      "name": "Carte Visa Infinite (Prestige)",
+      "base": {
+       "colors": [
+        "#28303D",
+        "#202735"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/credit-agricole icon.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         7.5,
+         4.5,
+         14.5,
+         9
+        ],
+        "chip": [
+         8.5,
+         16.7,
+         11,
+         9.2
+        ],
+        "contactless": [
+         26,
+         22.6,
+         6
+        ],
+        "network": [
+         63,
+         42,
+         19,
+         8
+        ],
+        "texts": [
+         {
+          "t": "VISA INFINITE",
+          "x": 8,
+          "y": 37,
+          "size": 3.4,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "left",
+          "ls": 0.6
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/credit-agricole motiv prestige flaechen.svg"
+     },
+     "notes": "Unsicher (low): Die Quelle zeigt nur Grundfläche und CA-Zeichen. Chip, Kontaktlos, CB und Netzzeichen sind an der Carte Eko derselben Bank ausgerichtet. Kein besseres Bild gefunden. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/prestige-credit-agricole.png",
+      "https://www.credit-agricole.fr/particulier/compte/cartes-bancaires.html"
+     ]
+    },
+    {
+     "product": "Carte Mastercard Eko",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.credit-agricole.eko",
+      "name": "Carte Mastercard Eko",
+      "base": {
+       "colors": [
+        "#55595C",
+        "#2D2F31"
+       ],
+       "angle": 160
+      },
+      "finish": "matte",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/credit-agricole icon.svg",
+      "networkLogoRef": "asset:logos/mastercard schrift weiss.svg",
+      "logoTint": "#FFFFFF",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         7.5,
+         4.5,
+         14.5,
+         9
+        ],
+        "chip": [
+         8.5,
+         16.7,
+         13,
+         12
+        ],
+        "contactless": [
+         30,
+         22.8,
+         6
+        ],
+        "network": [
+         63,
+         36,
+         19,
+         15
+        ],
+        "number": [
+         8.5,
+         35.5
+        ],
+        "numberSize": 4.4,
+        "numberWidth": 68,
+        "holder": [
+         6,
+         50.5
+        ],
+        "holderSize": 3.2,
+        "expiry": [
+         42,
+         33,
+         40.7
+        ],
+        "texts": [
+         {
+          "t": "DEBIT",
+          "x": 4.8,
+          "y": 46,
+          "size": 2.2,
+          "color": "#FFFFFF",
+          "weight": 700,
+          "align": "left",
+          "rotate": -90
+         },
+         {
+          "t": "EXPIRE",
+          "x": 36.6,
+          "y": 40.9,
+          "size": 1.45,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "A FIN",
+          "x": 36.6,
+          "y": 42.6,
+          "size": 1.45,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "expiryLabel": "none"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/credit-agricole motiv eko form.svg"
+     },
+     "notes": "Prägekarte mit Nummer vorn, Pfeil links, DEBIT senkrecht, farbiges CB-Zeichen. Schriftzug eko als Pfad. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/eko-credit-agricole.png",
+      "https://www.credit-agricole.fr/particulier/compte/cartes-bancaires.html"
+     ]
+    },
+    {
+     "product": "Carte Globe Trotter",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.credit-agricole.globe-trotter",
+      "name": "Carte Globe Trotter",
+      "base": {
+       "colors": [
+        "#048893",
+        "#048893"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/credit-agricole icon.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "logoTint": "#FFFFFF",
+      "motif": "asset:logos/credit-agricole motiv globe-trotter form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         7.5,
+         4.5,
+         14.5,
+         9
+        ],
+        "chip": [
+         8.5,
+         16.7,
+         13,
+         12
+        ],
+        "contactless": [
+         30,
+         22.8,
+         6
+        ],
+        "network": [
+         63,
+         36,
+         19,
+         15
+        ],
+        "number": [
+         8.5,
+         35.5
+        ],
+        "numberSize": 4.4,
+        "numberWidth": 68,
+        "holder": [
+         6,
+         50.5
+        ],
+        "holderSize": 3.2,
+        "expiry": [
+         42,
+         33,
+         40.7
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "DEBIT",
+          "x": 4.8,
+          "y": 46,
+          "size": 2.2,
+          "color": "#FFFFFF",
+          "weight": 700,
+          "align": "left",
+          "rotate": -90
+         },
+         {
+          "t": "EXPIRE",
+          "x": 36.6,
+          "y": 40.9,
+          "size": 1.45,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "A FIN",
+          "x": 36.6,
+          "y": 42.6,
+          "size": 1.45,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [],
+        "expiryLabel": "none"
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Prägekarte mit Nummer vorn, Pfeil links, DEBIT senkrecht, farbiges CB-Zeichen. Schriftzug GLOBE TROTTER nachgezeichnet, Höhenlinien als Motiv. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/globe-trotter-credit-agricole.png",
+      "https://www.credit-agricole.fr/particulier/compte/cartes-bancaires.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "credit-mutuel",
+   "name": "Crédit Mutuel",
+   "country": "FR",
+   "bins": [],
+   "products": [
+    {
+     "product": "CB Visa Classic",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.credit-mutuel.visa-classic",
+      "name": "CB Visa Classic",
+      "base": {
+       "colors": [
+        "#3D48A2",
+        "#3D48A2"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/credit-mutuel karte blau.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#E8E8EE",
+      "motif": "asset:logos/credit-mutuel motiv visa-classic form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         7,
+         25.6,
+         29.4,
+         8.6
+        ],
+        "chip": [
+         27,
+         9.5,
+         9,
+         12
+        ],
+        "network": [
+         32,
+         75.5,
+         19,
+         6.3
+        ],
+        "notchAt": [
+         "bottom",
+         14.5
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Hochformat, Strahlenkranz mit Dreikreismotiv als nachgezeichnetes Motiv, CB unten links, VISA unten rechts, Griffmulde. Foto ist ein schräg gestellter Fächer der Bank (entzerrt, geringe Auflösung). Rückseite ohne Foto.",
+     "sources": [
+      "https://cdnwmsi.e-i.com/SITW/wm/global/1.0.0/af/assets/produits/carte-visa-classic/cm_carte.png",
+      "https://www.creditmutuel.fr/fr/particuliers/comptes/carte-visa-classic.html"
+     ]
+    },
+    {
+     "product": "CB Visa Premier",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.credit-mutuel.visa-premier",
+      "name": "CB Visa Premier",
+      "base": {
+       "colors": [
+        "#CBAA5A",
+        "#CBAA5A"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/credit-mutuel karte gold.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/credit-mutuel motiv visa-premier form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         7,
+         25.6,
+         29.4,
+         8.6
+        ],
+        "chip": [
+         27,
+         9.5,
+         9,
+         12
+        ],
+        "network": [
+         32,
+         72.5,
+         19,
+         6.3
+        ],
+        "notchAt": [
+         "bottom",
+         16
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "Premier",
+          "x": 50.5,
+          "y": 81.5,
+          "size": 2.6,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Hochformat, Strahlenkranz mit Dreikreismotiv als nachgezeichnetes Motiv, CB unten links, VISA unten rechts, Griffmulde. Foto ist ein schräg gestellter Fächer der Bank (entzerrt, geringe Auflösung). Rückseite ohne Foto.",
+     "sources": [
+      "https://cdnwmsi.e-i.com/SITW/wm/global/1.0.0/af/assets/produits/carte-visa-premier/cm_visuel2.png",
+      "https://www.creditmutuel.fr/fr/particuliers/comptes/carte-visa-premier.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "floa",
+   "name": "Floa",
+   "country": "FR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Carte Cdiscount Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.floa.cdiscount",
+      "name": "Carte Cdiscount Mastercard",
+      "base": {
+       "colors": [
+        "#00508E",
+        "#006BAA",
+        "#278AC9"
+       ],
+       "angle": 90
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/floa.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "areas": [
+       {
+        "d": "M0 68.3H53.98V85.6H0Z",
+        "fill": "#0060AB"
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         3,
+         74.2,
+         18.5,
+         6
+        ],
+        "chip": [
+         27.5,
+         9.8,
+         8.4,
+         11.2
+        ],
+        "network": [
+         33,
+         70.5,
+         18,
+         12
+        ],
+        "texts": [
+         {
+          "t": "CARTE DE CRÉDIT",
+          "x": 51.3,
+          "y": 67,
+          "size": 2.1,
+          "color": "#FFFFFF",
+          "weight": 700,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/floa motiv cdiscount.svg"
+     },
+     "notes": "Hochformat, blauer Verlauf, Cdiscount-Schriftzug (nachgezeichnet) oben links, Fußbalken mit FLOA. Rückseite ohne Foto.",
+     "sources": [
+      "https://hupewsykvhhehlprwxsc.supabase.co/storage/v1/object/public/legacy-media/2026/10/carte-floa-cdiscount.png",
+      "https://milesopedia.fr/banque/floa/carte-floa-cdiscount/"
+     ]
+    },
+    {
+     "product": "Carte Gold Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.floa.gold",
+      "name": "Carte Gold Mastercard",
+      "base": {
+       "colors": [
+        "#C8A25B",
+        "#DFB870",
+        "#F2CC86"
+       ],
+       "angle": 90
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/floa.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "areas": [
+       {
+        "d": "M0 68.3H53.98V85.6H0Z",
+        "fill": "#BB914C"
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         3,
+         74.2,
+         18.5,
+         6
+        ],
+        "chip": [
+         27.5,
+         9.8,
+         8.4,
+         11.2
+        ],
+        "network": [
+         33,
+         70.5,
+         18,
+         12
+        ],
+        "texts": [
+         {
+          "t": "CARTE DE CRÉDIT",
+          "x": 51.3,
+          "y": 67,
+          "size": 2.1,
+          "color": "#FFFFFF",
+          "weight": 700,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Hochformat, Goldverlauf mit dunklerem Fußbalken. Rückseite ohne Foto.",
+     "sources": [
+      "https://hupewsykvhhehlprwxsc.supabase.co/storage/v1/object/public/legacy-media/2026/10/carte-floa-gold.png",
+      "https://milesopedia.fr/banque/floa/carte-floa-cdiscount/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fortuneo",
+   "name": "Fortuneo",
+   "country": "FR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Fosfo Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.fortuneo.fosfo",
+      "name": "Fosfo Mastercard",
+      "base": {
+       "colors": [
+        "#2A646E",
+        "#2A646E"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/fortuneo.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "logoTint": "#FFFFFF",
+      "motif": "asset:logos/fortuneo motiv fosfo form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         9.5,
+         3.8,
+         25.5,
+         7.8
+        ],
+        "chip": [
+         9.5,
+         18.7,
+         11.5,
+         9
+        ],
+        "network": [
+         64,
+         36.8,
+         19,
+         12
+        ],
+        "holder": [
+         9.6,
+         44.5
+        ],
+        "holderSize": 3.6,
+        "holderCase": "mixed",
+        "holderWeight": 400,
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "FOSFO",
+          "x": 9.6,
+          "y": 39.3,
+          "size": 2.3,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "left",
+          "ls": 0.2
+         }
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "number"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Querformat, Keilform mit Linienfächer als nachgezeichnetes Motiv, Produktname über dem Namen, kein CB-Zeichen und kein Kontaktlos-Zeichen auf der Vorlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/fosfo-fortuneo.png",
+      "https://www.fortuneo.fr/"
+     ]
+    },
+    {
+     "product": "Gold CB Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.fortuneo.gold",
+      "name": "Gold CB Mastercard",
+      "base": {
+       "colors": [
+        "#D4AF60",
+        "#D4AF60"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/fortuneo.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "logoTint": "#FFFFFF",
+      "motif": "asset:logos/fortuneo motiv gold form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         9.5,
+         3.8,
+         25.5,
+         7.8
+        ],
+        "chip": [
+         9.5,
+         18.7,
+         11.5,
+         9
+        ],
+        "network": [
+         64,
+         36.8,
+         19,
+         12
+        ],
+        "holder": [
+         9.6,
+         44.5
+        ],
+        "holderSize": 3.6,
+        "holderCase": "mixed",
+        "holderWeight": 400,
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "GOLD",
+          "x": 9.6,
+          "y": 39.3,
+          "size": 2.3,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "left",
+          "ls": 0.2
+         }
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "number"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Querformat, Keilform mit Linienfächer als nachgezeichnetes Motiv, Produktname über dem Namen, kein CB-Zeichen und kein Kontaktlos-Zeichen auf der Vorlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/gold-fortuneo.png",
+      "https://www.fortuneo.fr/"
+     ]
+    },
+    {
+     "product": "World Elite CB Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.fortuneo.world-elite",
+      "name": "World Elite CB Mastercard",
+      "base": {
+       "colors": [
+        "#1A1A1A",
+        "#1A1A1A"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/fortuneo.svg",
+      "networkLogoRef": "asset:logos/mastercard silber schrift.svg",
+      "logoTint": "#FFFFFF",
+      "motif": "asset:logos/fortuneo motiv world-elite form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         9.5,
+         3.8,
+         25.5,
+         7.8
+        ],
+        "chip": [
+         9.5,
+         18.7,
+         11.5,
+         9
+        ],
+        "network": [
+         64,
+         36.6,
+         18.6,
+         14.2
+        ],
+        "holder": [
+         9.6,
+         44.5
+        ],
+        "holderSize": 3.6,
+        "holderCase": "mixed",
+        "holderWeight": 400,
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "WORLD ELITE",
+          "x": 9.6,
+          "y": 39.3,
+          "size": 2.3,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "left",
+          "ls": 0.2
+         }
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "number"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Querformat, Keilform mit Linienfächer als nachgezeichnetes Motiv, Produktname über dem Namen, kein CB-Zeichen und kein Kontaktlos-Zeichen auf der Vorlage. Rückseite ohne Foto. Mastercard-Zeichen silbern.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/world-elite-fortuneo.png",
+      "https://www.fortuneo.fr/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hello-bank",
+   "name": "Hello bank!",
+   "country": "FR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Hello One",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hello-bank.hello-one",
+      "name": "Hello One",
+      "base": {
+       "colors": [
+        "#F5F5F5",
+        "#F5F5F5"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#8C8C8C",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/hello-bank.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#8C8C8C",
+      "areas": [
+       {
+        "d": "M0.25 3V53.73H82",
+        "stroke": "#22C5D8",
+        "strokeWidth": 0.5
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         10,
+         4,
+         11.5,
+         11.8
+        ],
+        "chip": [
+         10,
+         18.5,
+         11.5,
+         8.6
+        ],
+        "contactless": [
+         5,
+         22,
+         7
+        ],
+        "network": [
+         64,
+         44,
+         18,
+         6.3
+        ],
+        "texts": [
+         {
+          "t": "DEBIT",
+          "x": 10,
+          "y": 38.3,
+          "size": 2,
+          "color": "#A0A0A0",
+          "weight": 700,
+          "align": "left"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hello-bank motiv hello-one flaechen.svg"
+     },
+     "notes": "Offizielles Kartenbild der Bank: einfarbig, CB oben rechts grau, DEBIT. Türkise Kartenkante links und unten. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.hellobank.fr/content/dam/hellobank-neo-aquisition/components/comparator/card-one.webp",
+      "https://www.hellobank.fr/"
+     ]
+    },
+    {
+     "product": "Hello Prime",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hello-bank.hello-prime",
+      "name": "Hello Prime",
+      "base": {
+       "colors": [
+        "#313131",
+        "#313131"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#8C8C8C",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/hello-bank prime.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "logoTint": "#D8D8D8",
+      "networkTint": "#8C8C8C",
+      "areas": [
+       {
+        "d": "M0.25 3V53.73H82",
+        "stroke": "#22C5D8",
+        "strokeWidth": 0.5
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         9.6,
+         4,
+         11,
+         12
+        ],
+        "chip": [
+         10,
+         18.5,
+         11.5,
+         8.6
+        ],
+        "contactless": [
+         5,
+         22,
+         7
+        ],
+        "network": [
+         64,
+         44,
+         18,
+         6.3
+        ],
+        "texts": [
+         {
+          "t": "DEBIT",
+          "x": 10,
+          "y": 38.3,
+          "size": 2,
+          "color": "#8C8C8C",
+          "weight": 700,
+          "align": "left"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hello-bank motiv hello-prime flaechen.svg"
+     },
+     "notes": "Offizielles Kartenbild der Bank: einfarbig, CB oben rechts grau, DEBIT. Türkise Kartenkante links und unten. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.hellobank.fr/content/dam/hellobank-neo-aquisition/components/comparator/card-prime.webp",
+      "https://www.hellobank.fr/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "la-banque-postale",
+   "name": "La Banque Postale",
+   "country": "FR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa Classic",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.la-banque-postale.visa-classic",
+      "name": "Visa Classic",
+      "base": {
+       "colors": [
+        "#263E7A",
+        "#263E7A"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/la-banque-postale karte.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/la-banque-postale motiv visa-classic form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         1.2,
+         69,
+         20,
+         13.8
+        ],
+        "chip": [
+         26.8,
+         9.3,
+         8.4,
+         11
+        ],
+        "contactless": [
+         30.6,
+         3.6,
+         4.2
+        ],
+        "network": [
+         31,
+         76,
+         19.7,
+         6.3
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Hochformat, Verläufe und Wellen als nachgezeichnetes Motiv, Einschubpfeil oben links, CB neben dem Chip. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/visa-classic-banque-postale.png",
+      "https://www.labanquepostale.fr/particulier/comptes-et-cartes/cartes-bancaires.html"
+     ]
+    },
+    {
+     "product": "Visa Premier",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.la-banque-postale.visa-premier",
+      "name": "Visa Premier",
+      "base": {
+       "colors": [
+        "#BBA16E",
+        "#BBA16E"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/la-banque-postale weiss.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/la-banque-postale motiv visa-premier form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         1.2,
+         69,
+         20,
+         13.8
+        ],
+        "chip": [
+         26.8,
+         9.3,
+         8.4,
+         11
+        ],
+        "contactless": [
+         30.6,
+         3.6,
+         4.2
+        ],
+        "network": [
+         31,
+         72,
+         19.7,
+         6.3
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "Premier",
+          "x": 49.8,
+          "y": 81.5,
+          "size": 2.6,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Hochformat, Verläufe und Wellen als nachgezeichnetes Motiv, Einschubpfeil oben links, CB neben dem Chip. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/visa-premier-banque-postale.png",
+      "https://www.labanquepostale.fr/particulier/comptes-et-cartes/cartes-bancaires.html"
+     ]
+    },
+    {
+     "product": "Visa Platinum",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.la-banque-postale.visa-platinum",
+      "name": "Visa Platinum",
+      "base": {
+       "colors": [
+        "#B3BAC5",
+        "#B3BAC5"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/la-banque-postale weiss.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/la-banque-postale motiv visa-platinum form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         1.2,
+         69,
+         20,
+         13.8
+        ],
+        "chip": [
+         26.8,
+         9.3,
+         8.4,
+         11
+        ],
+        "contactless": [
+         30.6,
+         3.6,
+         4.2
+        ],
+        "network": [
+         31,
+         72,
+         19.7,
+         6.3
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "Platinum",
+          "x": 49.8,
+          "y": 81.5,
+          "size": 2.6,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Hochformat, Verläufe und Wellen als nachgezeichnetes Motiv, Einschubpfeil oben links, ohne CB-Zeichen auf der Vorlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/visa-platinum-banque-postale.png",
+      "https://www.labanquepostale.fr/particulier/comptes-et-cartes/cartes-bancaires.html"
+     ]
+    },
+    {
+     "product": "Visa Infinite",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.la-banque-postale.visa-infinite",
+      "name": "Visa Infinite",
+      "base": {
+       "colors": [
+        "#151515",
+        "#151515"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/la-banque-postale grau.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#D8D8D8",
+      "motif": "asset:logos/la-banque-postale motiv visa-infinite form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         1.2,
+         69,
+         20,
+         13.8
+        ],
+        "chip": [
+         26.8,
+         9.3,
+         8.4,
+         11
+        ],
+        "contactless": [
+         30.6,
+         3.6,
+         4.2
+        ],
+        "network": [
+         31,
+         72,
+         19.7,
+         6.3
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "Infinite",
+          "x": 49.8,
+          "y": 81.5,
+          "size": 2.6,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Hochformat, Verläufe und Wellen als nachgezeichnetes Motiv, Einschubpfeil oben links, ohne CB-Zeichen auf der Vorlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/visa-infinite-banque-postale.png",
+      "https://www.labanquepostale.fr/particulier/comptes-et-cartes/cartes-bancaires.html"
+     ]
+    },
+    {
+     "product": "Carte Réalys",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.la-banque-postale.realys",
+      "name": "Carte Réalys",
+      "base": {
+       "colors": [
+        "#37B5CE",
+        "#37B5CE"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/la-banque-postale karte.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/la-banque-postale motiv realys form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         1.2,
+         69,
+         20,
+         13.8
+        ],
+        "chip": [
+         26.8,
+         9.3,
+         8.4,
+         11
+        ],
+        "contactless": [
+         30.6,
+         3.6,
+         4.2
+        ],
+        "network": [
+         31,
+         76,
+         19.7,
+         6.3
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "REALYS",
+          "x": 3.7,
+          "y": 52.9,
+          "size": 3.96,
+          "color": "#B0FFFFFF",
+          "weight": 500,
+          "align": "left",
+          "ls": 0.4
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Hochformat, Verläufe und Wellen als nachgezeichnetes Motiv, Einschubpfeil oben links, CB neben dem Chip. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/realys-banque-postale.png",
+      "https://www.labanquepostale.fr/particulier/comptes-et-cartes/cartes-bancaires.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lcl",
+   "name": "LCL",
+   "country": "FR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa Cléo",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.lcl.visa-cleo",
+      "name": "Visa Cléo",
+      "base": {
+       "colors": [
+        "#172B57",
+        "#171D40"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/lcl karte.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         3.4,
+         4.4,
+         16.6,
+         12
+        ],
+        "chip": [
+         27.3,
+         9.2,
+         8,
+         11
+        ],
+        "contactless": [
+         40,
+         14.7,
+         6
+        ],
+        "network": [
+         32,
+         76.2,
+         18,
+         6
+        ],
+        "holder": [
+         3.5,
+         66
+        ],
+        "holderSize": 2.6,
+        "texts": [
+         {
+          "t": "CLEO",
+          "x": 11.8,
+          "y": 20,
+          "size": 2,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "center"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/lcl motiv visa-cleo form.svg"
+     },
+     "notes": "Hochformat, LCL-Bogen oben links, Pfeil über dem Chip, Name vorn, CB unten links. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/visa-cleo-lcl.png",
+      "https://www.lcl.fr/cartes-bancaires"
+     ]
+    },
+    {
+     "product": "Visa Premier",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.lcl.visa-premier",
+      "name": "Visa Premier",
+      "base": {
+       "colors": [
+        "#B0A180",
+        "#A59272"
+       ],
+       "angle": 200
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/lcl karte.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         3.4,
+         4.4,
+         16.6,
+         12
+        ],
+        "chip": [
+         27.3,
+         9.2,
+         8,
+         11
+        ],
+        "contactless": [
+         40,
+         14.7,
+         6
+        ],
+        "network": [
+         32,
+         71,
+         18,
+         6
+        ],
+        "holder": [
+         3.5,
+         65
+        ],
+        "holderSize": 2.6,
+        "texts": [
+         {
+          "t": "Premier",
+          "x": 49.3,
+          "y": 80,
+          "size": 2.6,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "pattern": {
+       "kind": "dots",
+       "color": "#FFFFFF",
+       "opacity": 0.08,
+       "scale": 0.4
+      },
+      "motif": "asset:logos/lcl motiv visa-premier form.svg"
+     },
+     "notes": "Hochformat, LCL-Bogen oben links, Pfeil über dem Chip, Name vorn, CB unten links. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/visa-premier-lcl.png",
+      "https://www.lcl.fr/cartes-bancaires"
+     ]
+    },
+    {
+     "product": "Visa Infinite",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.lcl.visa-infinite",
+      "name": "Visa Infinite",
+      "base": {
+       "colors": [
+        "#0F0F0F",
+        "#0F0F0F"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/lcl karte.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/lcl motiv visa-infinite form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         3.4,
+         4.4,
+         16.6,
+         12
+        ],
+        "chip": [
+         9.2,
+         18.8,
+         11,
+         8.2
+        ],
+        "network": [
+         63,
+         41.8,
+         18.8,
+         6.3
+        ],
+        "holder": [
+         7.3,
+         48
+        ],
+        "holderSize": 2.9,
+        "contactless": [
+         24.5,
+         23,
+         6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "Infinite",
+          "x": 82,
+          "y": 51,
+          "size": 2.6,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Querformat, schwarze Holzmaserung als nachgezeichnetes Motiv, Name vorn, CB oben rechts. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/visa-infinite-lcl.png",
+      "https://www.lcl.fr/cartes-bancaires"
+     ]
+    },
+    {
+     "product": "Mastercard Platinum+",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.lcl.platinum",
+      "name": "Mastercard Platinum+",
+      "base": {
+       "colors": [
+        "#2C3A3F",
+        "#2C3A3F"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/lcl karte.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/lcl motiv platinum form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         3.4,
+         4.4,
+         16.6,
+         12
+        ],
+        "chip": [
+         9.2,
+         18.8,
+         11,
+         8.2
+        ],
+        "network": [
+         64,
+         39,
+         18,
+         11.5
+        ],
+        "holder": [
+         7.3,
+         48
+        ],
+        "holderSize": 2.9,
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "PLATINUM+",
+          "x": 82.7,
+          "y": 23.9,
+          "size": 2.2,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right",
+          "ls": 0.85
+         }
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Querformat, Sternenhimmel als nachgezeichnetes Motiv, Name vorn, CB oben rechts. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/platinumplus-lcl.png",
+      "https://www.lcl.fr/cartes-bancaires"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "monabanq",
+   "name": "Monabanq",
+   "country": "FR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa Classic (Pratiq+)",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.monabanq.pratiq",
+      "name": "Visa Classic (Pratiq+)",
+      "base": {
+       "colors": [
+        "#A9C1D7",
+        "#A9C1D7"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/monabanq karte.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/monabanq motiv pratiq form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         4,
+         44.3,
+         26,
+         6.2
+        ],
+        "chip": [
+         8.8,
+         19,
+         12.4,
+         9
+        ],
+        "contactless": [
+         78.5,
+         23.7,
+         7.5
+        ],
+        "network": [
+         64.8,
+         41.8,
+         17,
+         5.8
+        ],
+        "notchAt": [
+         "right",
+         39
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "CLASSIC",
+          "x": 81.8,
+          "y": 50.4,
+          "size": 2,
+          "color": "#FFFFFF",
+          "weight": 700,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Querformat, großes m als nachgezeichnetes Motiv, CB oben rechts, CLASSIC unter VISA, Griffmulde rechts. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/pratiqplus-monabanq.png",
+      "https://www.monabanq.com/"
+     ]
+    },
+    {
+     "product": "Visa Classic (Uniq)",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.monabanq.uniq",
+      "name": "Visa Classic (Uniq)",
+      "base": {
+       "colors": [
+        "#8FA330",
+        "#8FA330"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/monabanq karte.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/monabanq motiv uniq form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         4,
+         44.3,
+         26,
+         6.2
+        ],
+        "chip": [
+         8.8,
+         19,
+         12.4,
+         9
+        ],
+        "contactless": [
+         78.5,
+         23.7,
+         7.5
+        ],
+        "network": [
+         64.8,
+         41.8,
+         17,
+         5.8
+        ],
+        "notchAt": [
+         "right",
+         40.4
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "CLASSIC",
+          "x": 81.8,
+          "y": 50.4,
+          "size": 2,
+          "color": "#FFFFFF",
+          "weight": 700,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Querformat, großes m als nachgezeichnetes Motiv, CB oben rechts, CLASSIC unter VISA, Griffmulde rechts. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/uniq-monabanq.png",
+      "https://www.monabanq.com/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nickel",
+   "name": "Nickel",
+   "country": "FR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Carte Nickel",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nickel.classic",
+      "name": "Carte Nickel",
+      "base": {
+       "colors": [
+        "#FE5F00",
+        "#FE5F00"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/nickel.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "logoTint": "#FFFFFF",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         22.3,
+         55.3,
+         29,
+         9.5
+        ],
+        "chip": [
+         27,
+         8.3,
+         8.6,
+         11.2
+        ],
+        "contactless": [
+         45,
+         14,
+         6.3
+        ],
+        "network": [
+         32.5,
+         71.5,
+         19,
+         12
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/nickel motiv classic form.svg"
+     },
+     "notes": "Hochformat, abgerundete Balken am linken Rand, ohne Name und Nummer vorn, ohne CB. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/nickel-classic.png",
+      "https://nickel.eu/fr"
+     ]
+    },
+    {
+     "product": "Carte Nickel Chrome",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nickel.chrome",
+      "name": "Carte Nickel Chrome",
+      "base": {
+       "colors": [
+        "#C8AF66",
+        "#C8AF66"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/nickel.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "logoTint": "#FFFFFF",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         22.3,
+         55.3,
+         29,
+         9.5
+        ],
+        "chip": [
+         27,
+         8.3,
+         8.6,
+         11.2
+        ],
+        "contactless": [
+         45,
+         14,
+         6.3
+        ],
+        "network": [
+         32.5,
+         71.5,
+         19,
+         12
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/nickel motiv chrome form.svg"
+     },
+     "notes": "Hochformat, abgerundete Balken am linken Rand, ohne Name und Nummer vorn, ohne CB. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/chrome-nickel.png",
+      "https://nickel.eu/fr"
+     ]
+    },
+    {
+     "product": "Carte Nickel Metal",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nickel.metal",
+      "name": "Carte Nickel Metal",
+      "base": {
+       "colors": [
+        "#939393",
+        "#D3D3D3"
+       ],
+       "angle": 90
+      },
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/nickel.svg",
+      "networkLogoRef": "asset:logos/mastercard silber.svg",
+      "logoTint": "#FFFFFF",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         22.3,
+         55.3,
+         29,
+         9.5
+        ],
+        "chip": [
+         27,
+         8.3,
+         8.6,
+         11.2
+        ],
+        "contactless": [
+         45,
+         14,
+         6.3
+        ],
+        "network": [
+         33.2,
+         68.6,
+         17,
+         10.5
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/nickel motiv metal form.svg"
+     },
+     "notes": "Hochformat, abgerundete Balken am linken Rand, ohne Name und Nummer vorn, ohne CB. Metallkarte mit grauem Mastercard-Zeichen. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/metal-nickel.png",
+      "https://nickel.eu/fr"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "oney",
+   "name": "Oney",
+   "country": "FR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Carte Auchan Waaoh! (Oney)",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.oney.auchan",
+      "name": "Carte Auchan Waaoh! (Oney)",
+      "base": {
+       "colors": [
+        "#000000",
+        "#000000"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/oney.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         61,
+         2.5,
+         19.5,
+         7.6
+        ],
+        "chip": [
+         9.6,
+         18.3,
+         11,
+         8.4
+        ],
+        "contactless": [
+         26,
+         22.6,
+         6
+        ],
+        "network": [
+         62.3,
+         44.5,
+         18.8,
+         6.4
+        ],
+        "notchAt": [
+         "right",
+         39
+        ],
+        "texts": [
+         {
+          "t": "CARTE DE CRÉDIT",
+          "x": 80.5,
+          "y": 40.8,
+          "size": 1.9,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Querformat, einfarbig, oney oben rechts, Griffmulde rechts. Ohne CB auf der Vorlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://hupewsykvhhehlprwxsc.supabase.co/storage/v1/object/public/legacy-media/2026/10/carte-auchan-waaoh-plus.png",
+      "https://milesopedia.fr/banque/oney/"
+     ]
+    },
+    {
+     "product": "Carte Auchan Waaoh! Premier (Oney)",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.oney.auchan-premier",
+      "name": "Carte Auchan Waaoh! Premier (Oney)",
+      "base": {
+       "colors": [
+        "#E3C495",
+        "#E3C495"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/oney.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         61,
+         2.5,
+         19.5,
+         7.6
+        ],
+        "chip": [
+         9.6,
+         18.3,
+         11,
+         8.4
+        ],
+        "contactless": [
+         26,
+         22.6,
+         6
+        ],
+        "network": [
+         62.3,
+         44.5,
+         18.8,
+         6.4
+        ],
+        "notchAt": [
+         "right",
+         39
+        ],
+        "texts": [
+         {
+          "t": "CARTE DE CRÉDIT",
+          "x": 80.5,
+          "y": 40.8,
+          "size": 1.9,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/oney motiv auchan-premier flaechen.svg"
+     },
+     "notes": "Querformat, einfarbig, oney oben rechts, Griffmulde rechts. Weltkarte und PREMIER nachgezeichnet. Ohne CB auf der Vorlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://hupewsykvhhehlprwxsc.supabase.co/storage/v1/object/public/legacy-media/2026/10/carte-auchan-waaoh-plus-premier.png",
+      "https://milesopedia.fr/banque/oney/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "societe-generale",
+   "name": "SG (Société Générale)",
+   "country": "FR",
+   "bins": [],
+   "products": [
+    {
+     "product": "CB Visa",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.societe-generale.visa",
+      "name": "CB Visa",
+      "base": {
+       "colors": [
+        "#CECCCB",
+        "#CECCCB"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#3A3A3C",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/societe-generale karte.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/societe-generale motiv visa form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         3.7,
+         4.6,
+         18.3,
+         8.3
+        ],
+        "chip": [
+         9,
+         18,
+         11.3,
+         8.5
+        ],
+        "contactless": [
+         3.8,
+         22,
+         6
+        ],
+        "network": [
+         63.7,
+         42.8,
+         18.3,
+         7
+        ],
+        "number": [
+         9,
+         35.3
+        ],
+        "numberSize": 4.6,
+        "numberWidth": 67,
+        "holder": [
+         8.7,
+         46.8
+        ],
+        "holderSize": 3.3,
+        "expiry": [
+         42,
+         37,
+         44
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [],
+        "expiryLabel": "none",
+        "texts": [
+         {
+          "t": "EXPIRE",
+          "x": 40.6,
+          "y": 40.9,
+          "size": 1.45,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "A FIN",
+          "x": 40.6,
+          "y": 42.6,
+          "size": 1.45,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "contactlessColor": "#FFFFFF"
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "SG-Zeichen links oben, CB oben rechts, Prägenummer vorn, Einschubpfeil links unten; Oberflächenstruktur als Motiv. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/sobrio-classic-societe-generale.png",
+      "https://particuliers.sg.fr/ouvrir-compte-bancaire-en-ligne/moyens-paiement"
+     ]
+    },
+    {
+     "product": "CB Visa Évolution",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.societe-generale.visa-evolution",
+      "name": "CB Visa Évolution",
+      "base": {
+       "colors": [
+        "#59233C",
+        "#59233C"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/societe-generale karte weiss.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/societe-generale motiv visa-evolution form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         3.7,
+         4.6,
+         18.3,
+         8.3
+        ],
+        "chip": [
+         9,
+         18,
+         11.3,
+         8.5
+        ],
+        "contactless": [
+         3.8,
+         22,
+         6
+        ],
+        "network": [
+         63.7,
+         42.8,
+         18.3,
+         7
+        ],
+        "number": [
+         9,
+         35.3
+        ],
+        "numberSize": 4.6,
+        "numberWidth": 67,
+        "holder": [
+         8.7,
+         46.8
+        ],
+        "holderSize": 3.3,
+        "expiry": [
+         42,
+         37,
+         44
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [],
+        "expiryLabel": "none",
+        "texts": [
+         {
+          "t": "EXPIRE",
+          "x": 40.6,
+          "y": 40.9,
+          "size": 1.45,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "A FIN",
+          "x": 40.6,
+          "y": 42.6,
+          "size": 1.45,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "contactlessColor": "#FFFFFF"
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "SG-Zeichen links oben, CB oben rechts, Prägenummer vorn, Einschubpfeil links unten; Oberflächenstruktur als Motiv. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/sobrio-evolution-societe-generale.png",
+      "https://particuliers.sg.fr/ouvrir-compte-bancaire-en-ligne/moyens-paiement"
+     ]
+    },
+    {
+     "product": "CB Visa Premier",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.societe-generale.visa-premier",
+      "name": "CB Visa Premier",
+      "base": {
+       "colors": [
+        "#D0AF65",
+        "#D0AF65"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#5A4A22",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/societe-generale karte.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/societe-generale motiv visa-premier form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         3.7,
+         4.6,
+         18.3,
+         8.3
+        ],
+        "chip": [
+         9,
+         18,
+         11.3,
+         8.5
+        ],
+        "contactless": [
+         3.8,
+         22,
+         6
+        ],
+        "network": [
+         63.7,
+         42.8,
+         18.3,
+         7
+        ],
+        "number": [
+         9,
+         35.3
+        ],
+        "numberSize": 4.6,
+        "numberWidth": 67,
+        "holder": [
+         8.7,
+         46.8
+        ],
+        "holderSize": 3.3,
+        "expiry": [
+         42,
+         37,
+         44
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [],
+        "expiryLabel": "none",
+        "texts": [
+         {
+          "t": "EXPIRE",
+          "x": 40.6,
+          "y": 40.9,
+          "size": 1.45,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "A FIN",
+          "x": 40.6,
+          "y": 42.6,
+          "size": 1.45,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "contactlessColor": "#FFFFFF"
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "SG-Zeichen links oben, CB oben rechts, Prägenummer vorn, Einschubpfeil links unten; Oberflächenstruktur als Motiv. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/sobrio-premier-societe-generale.png",
+      "https://particuliers.sg.fr/ouvrir-compte-bancaire-en-ligne/moyens-paiement"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sumeria",
+   "name": "Sumeria (Lydia)",
+   "country": "FR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Carte Sumeria",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.sumeria.standard",
+      "name": "Carte Sumeria",
+      "base": {
+       "colors": [
+        "#155B5E",
+        "#155B5E"
+       ],
+       "angle": 180
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/sumeria.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/sumeria motiv standard form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         5.6,
+         5,
+         26,
+         7.4
+        ],
+        "chip": [
+         9.8,
+         20,
+         11.5,
+         8.5
+        ],
+        "contactless": [
+         5.2,
+         24,
+         6
+        ],
+        "network": [
+         64.3,
+         45,
+         18.5,
+         6.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Querformat, Petrol mit großem SU als nachgezeichnetes Motiv. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.comparabanques.fr/fr-finance/cartes-bancaires/basique-sumeria.png",
+      "https://sumeria.eu/"
+     ]
+    }
+   ]
+  }
+ ]
+}

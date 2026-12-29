@@ -1,0 +1,2216 @@
+{
+ "version": 1,
+ "country": "MX",
+ "banks": [
+  {
+   "id": "banamex",
+   "name": "Banamex",
+   "country": "MX",
+   "bins": [],
+   "products": [
+    {
+     "product": "Banamex LineUp Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.banamex.lineup",
+      "name": "Banamex LineUp Visa",
+      "base": {
+       "colors": [
+        "#080204",
+        "#0C0304",
+        "#080204"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "bankLogoRef": "asset:logos/banamex rot-weiss.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.4,
+         18,
+         11,
+         8.4
+        ],
+        "contactless": [
+         26.8,
+         22.4,
+         5.6
+        ],
+        "network": [
+         63.7,
+         44.4,
+         19,
+         6.3
+        ],
+        "logo": [
+         4.9,
+         4.4,
+         38.4,
+         7.6
+        ],
+        "texts": [],
+        "hide": [
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/banamex motiv lineup form.svg"
+     },
+     "notes": "Vorn nach kleinem Kartenbild (kardmatch), Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://blog.kardmatch.com.mx/mejores-tarjetas-de-credito",
+      "https://blog.kardmatch.com.mx/tarjeta-de-credito-en-linea"
+     ]
+    },
+    {
+     "product": "Banamex Explora Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.banamex.explora",
+      "name": "Banamex Explora Mastercard",
+      "base": {
+       "colors": [
+        "#747476",
+        "#6A6A6C"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/banamex.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         9.5,
+         18.4,
+         11,
+         7.6
+        ],
+        "contactless": [
+         5.4,
+         22.4,
+         4.6
+        ],
+        "network": [
+         64.8,
+         39.8,
+         18,
+         11.2
+        ],
+        "logo": [
+         4.8,
+         4.6,
+         38,
+         7.6
+        ],
+        "texts": [
+         {
+          "t": "EXPLORA",
+          "x": 4.8,
+          "y": 49.6,
+          "size": 2.6,
+          "weight": 700,
+          "color": "#F0F0F0",
+          "ls": 0.7
+         }
+        ],
+        "hide": [
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/banamex motiv explora form.svg"
+     },
+     "notes": "Vorn nach kleinem Kartenbild (kardmatch), Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://blog.kardmatch.com.mx/mejores-tarjetas-de-credito",
+      "https://blog.kardmatch.com.mx/tarjeta-de-credito-en-linea"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bancoppel",
+   "name": "BanCoppel",
+   "country": "MX",
+   "bins": [],
+   "products": [
+    {
+     "product": "BanCoppel Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bancoppel.visa",
+      "name": "BanCoppel Visa",
+      "base": {
+       "colors": [
+        "#0A3C84",
+        "#0C4C94",
+        "#062460"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         58.6,
+         27.6,
+         12.4,
+         8.8
+        ],
+        "contactless": [
+         6,
+         48,
+         4
+        ],
+        "network": [
+         67.4,
+         43,
+         13.8,
+         4.6
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 81.4,
+          "y": 51.4,
+          "size": 2.2,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         62.5,
+         3.6,
+         18.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bancoppel motiv visa form.svg"
+     },
+     "notes": "Vorn nach kleinem Kartenbild (kardmatch), Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://blog.kardmatch.com.mx/mejores-tarjetas-de-credito",
+      "https://blog.kardmatch.com.mx/tarjeta-de-credito-en-linea"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "banorte",
+   "name": "Banorte",
+   "country": "MX",
+   "bins": [],
+   "products": [
+    {
+     "product": "Banorte Oro Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.banorte.oro",
+      "name": "Banorte Oro Visa",
+      "base": {
+       "colors": [
+        "#E0B24A",
+        "#E4B756",
+        "#DEB046"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#E4E4E8",
+      "bankLogoRef": "asset:logos/banorte.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         10.9,
+         18.8,
+         10.5,
+         8.4
+        ],
+        "contactless": [
+         27.9,
+         23.2,
+         5.8
+        ],
+        "network": [
+         64.3,
+         43.8,
+         18.2,
+         6.4
+        ],
+        "logo": [
+         4.8,
+         4.3,
+         44,
+         5.4
+        ],
+        "texts": [
+         {
+          "t": "ORO",
+          "x": 72,
+          "y": 7.9,
+          "size": 3,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "center"
+         }
+        ],
+        "hide": [
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/banorte motiv oro form.svg"
+     },
+     "notes": "Vorn nach kleinem Kartenbild (kardmatch), Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://blog.kardmatch.com.mx/mejores-tarjetas-de-credito",
+      "https://blog.kardmatch.com.mx/tarjeta-de-credito-en-linea"
+     ]
+    },
+    {
+     "product": "Banorte Platinum Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.banorte.platinum",
+      "name": "Banorte Platinum Visa",
+      "base": {
+       "colors": [
+        "#939190",
+        "#DBDAD8",
+        "#EFEEEC",
+        "#9D9B99"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "bankLogoRef": "asset:logos/banorte.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         10,
+         18.5,
+         11,
+         8.2
+        ],
+        "contactless": [
+         27.7,
+         22,
+         5.8
+        ],
+        "network": [
+         64,
+         43,
+         19,
+         6.6
+        ],
+        "logo": [
+         4.3,
+         4,
+         45,
+         5.5
+        ],
+        "texts": [
+         {
+          "t": "PLATINUM",
+          "x": 73.4,
+          "y": 7.4,
+          "size": 2.9,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "center"
+         }
+        ],
+        "hide": [
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/banorte motiv platinum form.svg"
+     },
+     "notes": "Vorn nach kleinem Kartenbild (kardmatch), Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://blog.kardmatch.com.mx/mejores-tarjetas-de-credito",
+      "https://blog.kardmatch.com.mx/tarjeta-de-credito-en-linea"
+     ]
+    },
+    {
+     "product": "Banorte One Up Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.banorte.one-up",
+      "name": "Banorte One Up Visa",
+      "base": {
+       "colors": [
+        "#E20E2C"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#D8D8DC",
+      "bankLogoRef": "asset:logos/banorte.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         19,
+         64,
+         8.8,
+         11.2
+        ],
+        "contactless": [
+         11,
+         70,
+         6
+        ],
+        "network": [
+         32.6,
+         77.6,
+         19.4,
+         6.4
+        ],
+        "logo": [
+         3.9,
+         4.6,
+         45.6,
+         5.6
+        ],
+        "texts": [],
+        "hide": [
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/banorte motiv one-up form.svg"
+     },
+     "notes": "Vorn nach kleinem Kartenbild (kardmatch), Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://blog.kardmatch.com.mx/mejores-tarjetas-de-credito",
+      "https://blog.kardmatch.com.mx/tarjeta-de-credito-en-linea"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "banregio",
+   "name": "Banregio",
+   "country": "MX",
+   "bins": [],
+   "products": [
+    {
+     "product": "Banregio Platinum Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.banregio.platinum",
+      "name": "Banregio Platinum Visa",
+      "base": {
+       "colors": [
+        "#56565C",
+        "#4A4A50",
+        "#3C3C42"
+       ],
+       "angle": 120
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#D4D4D8",
+      "place": {
+       "front": {
+        "chip": [
+         8.7,
+         17.7,
+         12.2,
+         9.1
+        ],
+        "network": [
+         63.7,
+         40.6,
+         19.5,
+         6.6
+        ],
+        "texts": [
+         {
+          "t": "Platinum",
+          "x": 82.6,
+          "y": 51,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#C8C8CC",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/banregio motiv platinum form.svg"
+     },
+     "notes": "Vorn nach kleinem Kartenbild (kardmatch), Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://blog.kardmatch.com.mx/mejores-tarjetas-de-credito",
+      "https://blog.kardmatch.com.mx/tarjeta-de-credito-en-linea"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bbva-mx",
+   "name": "BBVA México",
+   "country": "MX",
+   "bins": [],
+   "products": [
+    {
+     "product": "BBVA Azul Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bbva-mx.azul",
+      "name": "BBVA Azul Visa",
+      "base": {
+       "colors": [
+        "#003A78",
+        "#005494",
+        "#007CB4"
+       ],
+       "angle": 120
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#C8CCD2",
+      "bankLogoRef": "asset:logos/bbva-pe.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         9.4,
+         17.9,
+         11.4,
+         9.1
+        ],
+        "contactless": [
+         5,
+         22.7,
+         5.5
+        ],
+        "network": [
+         64.3,
+         45,
+         17.8,
+         6
+        ],
+        "logo": [
+         3.1,
+         3.7,
+         20.8,
+         5.6
+        ],
+        "texts": [],
+        "hide": [
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bbva-mx motiv azul form.svg"
+     },
+     "notes": "Vorn nach kleinem Kartenbild (kardmatch), Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://blog.kardmatch.com.mx/mejores-tarjetas-de-credito",
+      "https://blog.kardmatch.com.mx/tarjeta-de-credito-en-linea"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hey-banco",
+   "name": "Hey Banco",
+   "country": "MX",
+   "bins": [],
+   "products": [
+    {
+     "product": "Hey Banco Crédito Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hey-banco.credito",
+      "name": "Hey Banco Crédito Visa",
+      "base": {
+       "colors": [
+        "#0A0A0A"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#CBBE80",
+      "place": {
+       "front": {
+        "chip": [
+         7.3,
+         17,
+         8.8,
+         8.8
+        ],
+        "network": [
+         65,
+         44.6,
+         19.2,
+         6.4
+        ],
+        "texts": [],
+        "hide": [
+         "contactless",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         18.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hey-banco motiv credito form.svg"
+     },
+     "notes": "Vorn nach kleinem Kartenbild (kardmatch), Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://blog.kardmatch.com.mx/mejores-tarjetas-de-credito",
+      "https://blog.kardmatch.com.mx/tarjeta-de-credito-en-linea"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hsbc-mx",
+   "name": "HSBC México",
+   "country": "MX",
+   "bins": [],
+   "products": [
+    {
+     "product": "HSBC Clásica Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hsbc-mx.clasica",
+      "name": "HSBC Clásica Visa",
+      "base": {
+       "colors": [
+        "#E8E8E8",
+        "#F4F4F4"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#4A4C50",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#14195C",
+      "bankLogoRef": "asset:logos/hsbc serif.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.4,
+         18.4,
+         11,
+         8
+        ],
+        "network": [
+         63,
+         44.2,
+         18.6,
+         6.1
+        ],
+        "logo": [
+         54.6,
+         3,
+         28.8,
+         5.2
+        ],
+        "number": [
+         8.6,
+         29.6
+        ],
+        "numberSize": 4.6,
+        "numberWidth": 68,
+        "expiry": [
+         41.6,
+         26,
+         34
+        ],
+        "expiryLabel": "valid",
+        "expirySize": 2.6,
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 81.6,
+          "y": 16,
+          "size": 3.1,
+          "weight": 600,
+          "color": "#141414",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hsbc-mx motiv clasica form.svg"
+     },
+     "notes": "Vorn nach kleinem Kartenbild (kardmatch), Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://blog.kardmatch.com.mx/mejores-tarjetas-de-credito",
+      "https://blog.kardmatch.com.mx/tarjeta-de-credito-en-linea"
+     ]
+    },
+    {
+     "product": "HSBC 2Now Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hsbc-mx.2now",
+      "name": "HSBC 2Now Mastercard",
+      "base": {
+       "colors": [
+        "#0E0E10",
+        "#161618",
+        "#0A0A0C"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/hsbc-mx weiss.svg",
+      "place": {
+       "front": {
+        "chip": [
+         18.6,
+         65,
+         8.2,
+         11
+        ],
+        "network": [
+         34.6,
+         69.6,
+         15.6,
+         9.8
+        ],
+        "logo": [
+         3.4,
+         2.6,
+         24.4,
+         6.5
+        ],
+        "texts": [
+         {
+          "t": "2Now",
+          "x": 3.4,
+          "y": 22.2,
+          "size": 8.4,
+          "weight": 400,
+          "color": "#FFFFFF"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hsbc-mx motiv 2now form.svg"
+     },
+     "notes": "Vorn nach sehr kleinem Kartenbild (kardmatch), Rückseite ohne Foto.",
+     "sources": [
+      "https://blog.kardmatch.com.mx/mejores-tarjetas-de-credito",
+      "https://blog.kardmatch.com.mx/tarjeta-de-credito-en-linea"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "inbursa",
+   "name": "Inbursa",
+   "country": "MX",
+   "bins": [],
+   "products": [
+    {
+     "product": "Inbursa Platinum Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.inbursa.platinum",
+      "name": "Inbursa Platinum Visa",
+      "base": {
+       "colors": [
+        "#C8CACD",
+        "#BCBFC2",
+        "#A8ABAE"
+       ],
+       "angle": 140
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         7.2,
+         19,
+         12.2,
+         8.6
+        ],
+        "contactless": [
+         3.7,
+         24,
+         5
+        ],
+        "network": [
+         65.2,
+         40.8,
+         19.3,
+         6.6
+        ],
+        "texts": [
+         {
+          "t": "Platinum",
+          "x": 82.4,
+          "y": 50.2,
+          "size": 3,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         14.7,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/inbursa motiv platinum form.svg"
+     },
+     "notes": "Vorn nach kleinem Kartenbild (kardmatch), Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://blog.kardmatch.com.mx/mejores-tarjetas-de-credito",
+      "https://blog.kardmatch.com.mx/tarjeta-de-credito-en-linea"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "invex",
+   "name": "Invex",
+   "country": "MX",
+   "bins": [],
+   "products": [
+    {
+     "product": "Invex Now Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.invex.now",
+      "name": "Invex Now Mastercard",
+      "base": {
+       "colors": [
+        "#9060B0"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         18.2,
+         68,
+         9,
+         10
+        ],
+        "network": [
+         33.3,
+         2.4,
+         18.5,
+         12
+        ],
+        "texts": [
+         {
+          "t": "crédito",
+          "x": 42.5,
+          "y": 20.8,
+          "size": 3.1,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "center"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/invex motiv now form.svg"
+     },
+     "notes": "Vorn nach kleinem Kartenbild (kardmatch), Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://blog.kardmatch.com.mx/mejores-tarjetas-de-credito",
+      "https://blog.kardmatch.com.mx/tarjeta-de-credito-en-linea"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "klar",
+   "name": "Klar",
+   "country": "MX",
+   "bins": [],
+   "products": [
+    {
+     "product": "Klar Platino Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.klar.platino",
+      "name": "Klar Platino Mastercard",
+      "base": {
+       "colors": [
+        "#000000"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard silber schrift.svg",
+      "place": {
+       "front": {
+        "chip": [
+         6.8,
+         16,
+         14,
+         12
+        ],
+        "network": [
+         65.2,
+         37,
+         18.6,
+         14.6
+        ],
+        "texts": [],
+        "hide": [
+         "contactless",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/klar motiv platino form.svg"
+     },
+     "notes": "Vorn nach kleinem Kartenbild (kardmatch), Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://blog.kardmatch.com.mx/mejores-tarjetas-de-credito",
+      "https://blog.kardmatch.com.mx/tarjeta-de-credito-en-linea"
+     ]
+    },
+    {
+     "product": "Klar Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.klar.credito",
+      "name": "Klar Mastercard",
+      "base": {
+       "colors": [
+        "#F2F2F0"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#101010",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         27.4,
+         9,
+         9,
+         11.2
+        ],
+        "network": [
+         33.2,
+         71.6,
+         19,
+         11.4
+        ],
+        "texts": [],
+        "hide": [
+         "contactless",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         21.0,
+         24,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/klar motiv credito form.svg"
+     },
+     "notes": "Vorn nach kleinem Kartenbild (kardmatch), Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://blog.kardmatch.com.mx/mejores-tarjetas-de-credito",
+      "https://blog.kardmatch.com.mx/tarjeta-de-credito-en-linea"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mercadopago-mx",
+   "name": "Mercado Pago",
+   "country": "MX",
+   "bins": [],
+   "products": [
+    {
+     "product": "Mercado Pago Crédito Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.mercadopago-mx.credito",
+      "name": "Mercado Pago Crédito Visa",
+      "base": {
+       "colors": [
+        "#06243C",
+        "#031420",
+        "#020C14"
+       ],
+       "angle": 130
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#C4CCD4",
+      "place": {
+       "front": {
+        "chip": [
+         27.7,
+         9.7,
+         8.5,
+         10.9
+        ],
+        "contactless": [
+         47.8,
+         15,
+         5
+        ],
+        "network": [
+         34.4,
+         70.4,
+         16.2,
+         5.4
+        ],
+        "texts": [
+         {
+          "t": "crédito",
+          "x": 50.4,
+          "y": 79.9,
+          "size": 2.8,
+          "weight": 700,
+          "color": "#E8C840",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         24.4,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/mercadopago-mx motiv credito form.svg"
+     },
+     "notes": "Vorn nach Werbebild der Anbieterseite (gekippt, entzerrt); Rückseite schlicht.",
+     "sources": [
+      "https://www.mercadopago.com.mx/tarjeta-de-credito"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nu-mx",
+   "name": "Nu",
+   "country": "MX",
+   "bins": [],
+   "products": [
+    {
+     "product": "Nu Tarjeta de crédito Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nu-mx.credito",
+      "name": "Nu Tarjeta de crédito Mastercard",
+      "base": {
+       "colors": [
+        "#AC16D0",
+        "#9C10C8",
+        "#860AB4"
+       ],
+       "angle": 105
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/nubank.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         65,
+         27.8,
+         11.2,
+         8.4
+        ],
+        "contactless": [
+         77.8,
+         45.8,
+         3.4
+        ],
+        "network": [
+         62.6,
+         6.4,
+         16.4,
+         10.2
+        ],
+        "logo": [
+         6.4,
+         7,
+         16.6,
+         9.2
+        ],
+        "holder": [
+         6.4,
+         46.9
+        ],
+        "holderSize": 3.2,
+        "holderCase": "mixed",
+        "texts": [
+         {
+          "t": "crédito",
+          "x": 62.4,
+          "y": 46.9,
+          "size": 3,
+          "weight": 600,
+          "color": "#FFFFFF"
+         }
+        ],
+        "hide": [
+         "issuer",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/nu-mx motiv credito form.svg"
+     },
+     "notes": "Vorn nach kleinem Kartenbild (kardmatch), Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://blog.kardmatch.com.mx/mejores-tarjetas-de-credito",
+      "https://blog.kardmatch.com.mx/tarjeta-de-credito-en-linea"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "plata-card",
+   "name": "Plata",
+   "country": "MX",
+   "bins": [],
+   "products": [
+    {
+     "product": "Plata Card Crédito Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.plata-card.credito",
+      "name": "Plata Card Crédito Mastercard",
+      "base": {
+       "colors": [
+        "#E4E6E8",
+        "#F8F9FA",
+        "#F0F1F3"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#8C9096",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.4,
+         18,
+         11.7,
+         8.6
+        ],
+        "contactless": [
+         77.5,
+         22.3,
+         5.4
+        ],
+        "network": [
+         65.2,
+         40.5,
+         16.8,
+         10.5
+        ],
+        "texts": [
+         {
+          "t": "crédito",
+          "x": 8.8,
+          "y": 48,
+          "size": 4.6,
+          "weight": 600,
+          "color": "#A4A8AE"
+         }
+        ],
+        "hide": [
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/plata-card motiv credito form.svg"
+     },
+     "notes": "Vorn nach kleinem Kartenbild (kardmatch), Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://blog.kardmatch.com.mx/mejores-tarjetas-de-credito",
+      "https://blog.kardmatch.com.mx/tarjeta-de-credito-en-linea"
+     ]
+    },
+    {
+     "product": "Plata Débito Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.plata-card.debito",
+      "name": "Plata Débito Mastercard",
+      "base": {
+       "colors": [
+        "#101011",
+        "#161617",
+        "#262628"
+       ],
+       "angle": 60
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#B8BABE",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         8.4,
+         17.8,
+         11.8,
+         8.6
+        ],
+        "contactless": [
+         76.2,
+         22.3,
+         5.4
+        ],
+        "network": [
+         65,
+         39.8,
+         17.2,
+         10.7
+        ],
+        "texts": [
+         {
+          "t": "débito",
+          "x": 4.6,
+          "y": 49,
+          "size": 4.2,
+          "weight": 600,
+          "color": "#B8BABE"
+         }
+        ],
+        "hide": [
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/plata-card motiv debito form.svg"
+     },
+     "notes": "Vorn nach kleinem Kartenbild (kardmatch), Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://blog.kardmatch.com.mx/mejores-tarjetas-de-credito",
+      "https://blog.kardmatch.com.mx/tarjeta-de-credito-en-linea"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rappicard",
+   "name": "RappiCard",
+   "country": "MX",
+   "bins": [],
+   "products": [
+    {
+     "product": "RappiCard Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.rappicard.visa",
+      "name": "RappiCard Visa",
+      "base": {
+       "colors": [
+        "#050505"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#D0D2D6",
+      "place": {
+       "front": {
+        "chip": [
+         7.3,
+         18.6,
+         11.2,
+         8.6
+        ],
+        "network": [
+         63.6,
+         44.6,
+         18.6,
+         6.1
+        ],
+        "texts": [],
+        "hide": [
+         "contactless",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         18.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/rappicard motiv visa form.svg"
+     },
+     "notes": "Vorn nach kleinem Kartenbild (kardmatch), Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://blog.kardmatch.com.mx/tarjeta-rappicard"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "santander-mx",
+   "name": "Santander",
+   "country": "MX",
+   "bins": [],
+   "products": [
+    {
+     "product": "Santander LikeU Débito Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.santander-mx.likeu-debito",
+      "name": "Santander LikeU Débito Mastercard",
+      "base": {
+       "colors": [
+        "#F6F8FA",
+        "#EEF0FA",
+        "#F4F4F8"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#D8282E",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         19,
+         65,
+         8.7,
+         11.4
+        ],
+        "contactless": [
+         5.2,
+         4,
+         4.6
+        ],
+        "network": [
+         34.6,
+         72.8,
+         19,
+         11.8
+        ],
+        "texts": [
+         {
+          "t": "‹Débito LikeU›",
+          "x": 6,
+          "y": 41.8,
+          "size": 2.8,
+          "weight": 700,
+          "color": "#D8282E",
+          "rotate": -90,
+          "ls": 0.5
+         }
+        ],
+        "hide": [
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         30.8,
+         3.6,
+         18.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/santander-mx motiv likeu-debito form.svg"
+     },
+     "notes": "Vorn nach kleinem Kartenbild (kardmatch), Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://blog.kardmatch.com.mx/mejores-tarjetas-de-credito",
+      "https://blog.kardmatch.com.mx/tarjeta-de-credito-en-linea"
+     ]
+    },
+    {
+     "product": "Santander LikeU Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.santander-mx.likeu",
+      "name": "Santander LikeU Mastercard",
+      "base": {
+       "colors": [
+        "#E3141C",
+        "#E5161F"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         17.4,
+         65.3,
+         8.4,
+         11.4
+        ],
+        "contactless": [
+         4,
+         80.4,
+         6
+        ],
+        "network": [
+         32.8,
+         72,
+         19,
+         12
+        ],
+        "texts": [],
+        "hide": [
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         18.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/santander-mx motiv likeu form.svg"
+     },
+     "notes": "Vorn nach kleinem Kartenbild (kardmatch), Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://blog.kardmatch.com.mx/mejores-tarjetas-de-credito",
+      "https://blog.kardmatch.com.mx/tarjeta-de-credito-en-linea"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "spin-oxxo",
+   "name": "Spin by OXXO",
+   "country": "MX",
+   "bins": [],
+   "products": [
+    {
+     "product": "Spin by OXXO Visa",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.spin-oxxo.visa",
+      "name": "Spin by OXXO Visa",
+      "base": {
+       "colors": [
+        "#9020D4",
+        "#7C10C0",
+        "#6408A8"
+       ],
+       "angle": 110
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         9.5,
+         23,
+         10.8,
+         8.1
+        ],
+        "contactless": [
+         81.3,
+         8.4,
+         5.6
+        ],
+        "network": [
+         65,
+         47,
+         19.4,
+         6.3
+        ],
+        "number": [
+         9.8,
+         40.6
+        ],
+        "numberSize": 4.6,
+        "numberWidth": 70.6,
+        "expiry": [
+         45.6,
+         40,
+         47
+        ],
+        "expiryLabel": "valid",
+        "expirySize": 2.6,
+        "texts": [
+         {
+          "t": "VÁLIDA",
+          "x": 43.6,
+          "y": 44.3,
+          "size": 1.5,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "HASTA",
+          "x": 43.6,
+          "y": 46.2,
+          "size": 1.5,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "logo",
+         "issuer",
+         "holder"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         56.6,
+         12,
+         24.4,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/spin-oxxo motiv visa form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Anbieterseite (leicht gekippt, entzerrt); Rückseite schlicht.",
+     "sources": [
+      "https://www.spinbyoxxo.com.mx/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stori",
+   "name": "Stori",
+   "country": "MX",
+   "bins": [],
+   "products": [
+    {
+     "product": "Stori Black Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.stori.black",
+      "name": "Stori Black Mastercard",
+      "base": {
+       "colors": [
+        "#333334",
+        "#343435",
+        "#242425"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         27,
+         8.7,
+         8.7,
+         11
+        ],
+        "contactless": [
+         39.5,
+         14.3,
+         4.6
+        ],
+        "network": [
+         2.4,
+         1.8,
+         18.4,
+         11.6
+        ],
+        "texts": [],
+        "hide": [
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         37.4,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/stori motiv black form.svg"
+     },
+     "notes": "Vorn nach kleinem Kartenbild (kardmatch), Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://blog.kardmatch.com.mx/mejores-tarjetas-de-credito",
+      "https://blog.kardmatch.com.mx/tarjeta-de-credito-en-linea"
+     ]
+    }
+   ]
+  }
+ ]
+}

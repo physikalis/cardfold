@@ -1,3 +1,5 @@
 "CFBundleDisplayName" = "Cardfold";
 "NSLocalNetworkUsageDescription" = "Cardfold syncs vaults directly with your own devices on the Wi-Fi network.";
 "NSFaceIDUsageDescription" = "Cardfold unlocks your vault with Face ID.";
+"NSCameraUsageDescription" = "Cardfold uses the camera to read QR codes, barcodes and the lines on ID documents. No pictures are stored.";
+"NFCReaderUsageDescription" = "Cardfold reads the chip in your passport or ID card and enters the data in your vault.";

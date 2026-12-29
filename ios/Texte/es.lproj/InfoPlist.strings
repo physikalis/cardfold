@@ -1,3 +1,5 @@
 "CFBundleDisplayName" = "Tarjetero";
 "NSLocalNetworkUsageDescription" = "Tarjetero sincroniza las bóvedas directamente con tus propios dispositivos en la red wifi.";
-"NSFaceIDUsageDescription" = "Cardfold desbloquea tu bóveda con Face ID.";
+"NSFaceIDUsageDescription" = "Tarjetero desbloquea tu bóveda con Face ID.";
+"NSCameraUsageDescription" = "Tarjetero lee con la cámara códigos QR, códigos de barras y las líneas de los documentos. No se guarda ninguna imagen.";
+"NFCReaderUsageDescription" = "Tarjetero lee el chip de tu pasaporte o documento de identidad e introduce los datos en tu bóveda.";

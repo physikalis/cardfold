@@ -31,13 +31,23 @@ jobs:
         run: brew install xcodegen
       - name: Xcode-Projekt erzeugen
         working-directory: ios
-        run: xcodegen generate
+        run: CARDFOLD_WIDGET=YES xcodegen generate
       - name: Simulator-Bau
         working-directory: ios
         run: |
-          xcodebuild -project Cardfold.xcodeproj -scheme Cardfold -configuration Release \
+          # Scheitert der Bau mit Widget, entsteht die App ohne Widget; die Fehler stehen dann in der Zusammenfassung.
+          set -o pipefail
+          bauen() {
+            xcodebuild -project Cardfold.xcodeproj -scheme Cardfold -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=${{ inputs.sim }} \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$(git rev-list --count HEAD)" build
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$(git rev-list --count HEAD)" build 2>&1 | tee ../bau.log
+          }
+          if ! bauen; then
+            { echo "## Bau mit Widget gescheitert"; echo '```'; grep -E "error:|Undefined symbol|ld: " ../bau.log | sort -u | head -60; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            rm -rf build/Build/Products/*/Cardfold.app   # sonst bliebe das halbe Widget darin liegen
+            CARDFOLD_WIDGET=NO xcodegen generate
+            bauen
+          fi
       - name: Geräte-Bau (unsigniert)
         working-directory: ios
         run: |
@@ -68,7 +78,12 @@ jobs:
         working-directory: ios/build/Build/Products
         run: |
           ditto -c -k --keepParent Release-iphonesimulator/Cardfold.app ../../../../Cardfold-iOS-Simulator.zip
-          mkdir -p Payload && cp -R Release-iphoneos/Cardfold.app Payload/
+          # Berechtigung für den gemeinsamen Ordner von App und Widget; beim Signieren fürs Gerät liest das Programm sie hier ab.
+          APP=Release-iphoneos/Cardfold.app
+          for T in "$APP"/PlugIns/*.appex "$APP"; do
+            if [ -d "$T" ]; then codesign --force --sign - --entitlements "$GITHUB_WORKSPACE/ios/Cardfold.entitlements" --generate-entitlement-der "$T"; fi
+          done
+          mkdir -p Payload && cp -R "$APP" Payload/
           ditto -c -k --keepParent Payload ../../../../Cardfold-iOS-unsigniert.ipa
       - uses: actions/upload-artifact@v4
         with:

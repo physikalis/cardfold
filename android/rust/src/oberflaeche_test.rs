@@ -399,6 +399,49 @@ fn oberflaeche_handy() {
     assert!(w.invoke_back(), "Zurück aus dem Ordner");
     assert_eq!(w.get_l_folder(), "");
 
+    // Aktualisierte Bankdaten: früherer Banknamen → Hinweis, ansehen, übernehmen; ablehnen; beide behalten
+    {
+        let neuer = |titel: &str, werte: &[(&str, &str)]| {
+            let uuid = st(|s| eintrag(s.vault.as_mut().unwrap(), "credit_card", titel, "", werte));
+            crate::reload_list();
+            uuid
+        };
+        let uuid = neuer("Barclays Visa", &[("Issuer", "Barclays"), ("Cardholder", "ERIKA MUSTERFRAU"), ("Card Number", "4242424242424242"), ("Network", "visa")]);
+        open_uuid(&uuid);
+        assert!(w.get_d_neuigkeit(), "kein Hinweis „Aktualisierte Daten verfügbar“");
+        b.bild("11a_hinweis_bankdaten");
+        w.invoke_neu_zeigen();
+        assert!(w.get_neu_open() && w.get_neu_zeilen().row_count() > 0, "Dialog ohne Zeilen");
+        b.bild("11b_vorher_nachher");
+        w.invoke_neu_ergebnis(1);
+        let wert = |u: &str, k: &str| st(|s| s.vault.as_mut().unwrap().entries().0.into_iter().find(|e| e.uuid == u).unwrap().get(k).unwrap_or("").to_string());
+        assert_eq!(wert(&uuid, "Issuer"), "easybank");
+        open_uuid(&uuid);
+        assert!(!w.get_neu_open() && !w.get_d_neuigkeit(), "Hinweis bleibt nach dem Übernehmen");
+        // Ablehnen: derselbe Hinweis kommt nicht wieder
+        st(|s| { let v = s.vault.as_mut().unwrap(); let mut e = v.entries().0.into_iter().find(|e| e.uuid == uuid).unwrap(); e.set("Issuer", "Barclays"); v.upsert(&e).unwrap(); });
+        crate::reload_list();
+        open_uuid(&uuid);
+        assert!(w.get_d_neuigkeit());
+        w.invoke_neu_ergebnis(0);
+        open_uuid(&uuid);
+        assert!(!w.get_d_neuigkeit(), "Hinweis kommt nach „Nicht mehr anzeigen“ wieder");
+        st(|s| { s.vault.as_mut().unwrap().delete_permanently(&uuid).unwrap(); });
+        // Beide behalten: neue Sperrnummer übernehmen, die alte mit Datum in die Notizen
+        let uuid = neuer("Pichincha Visa", &[("Issuer", "Banco Pichincha Perú"), ("Cardholder", "ERIKA MUSTERFRAU"), ("Block Hotline Domestic", "0801-00222"), ("Notes", "Meine Notiz")]);
+        open_uuid(&uuid);
+        assert!(w.get_d_neuigkeit(), "kein Hinweis zur alten Sperrnummer");
+        w.invoke_neu_zeigen();
+        b.bild("11c_quelle_beide_behalten");
+        w.invoke_neu_ergebnis(2);
+        let (nummer, notiz) = (wert(&uuid, "Block Hotline Domestic"), wert(&uuid, "Notes"));
+        assert_eq!(nummer, "01 612-2222");
+        assert!(notiz.starts_with("Meine Notiz") && notiz.contains("0801-00222") && notiz.contains("01 612-2222"), "{notiz}");
+        st(|s| { s.vault.as_mut().unwrap().delete_permanently(&uuid).unwrap(); });
+        crate::reload_list();
+        w.set_screen("list".into());
+    }
+
     // Pass: Umschlag in der Liste, Datenseite im Detail, MRZ, 6-Monats-Hinweis, Visum
     open_uuid(&u["pass"]);
     assert!(w.get_d_mrz_show(), "MRZ fehlt");
@@ -643,6 +686,28 @@ fn oberflaeche_handy() {
     open_uuid(&u["pass"]);
     w.invoke_d_edit();
     assert!(!w.get_ed_chip_show(), "„Chip lesen“ ohne NFC");
+    // Gerät ohne NFC (iPad): „Chip mit Handy lesen“, Wartedialog, Annahme, Absage und Abbruch
+    let frage = |id: &str| {
+        st(|s| s.sync.chip_frage = Some(chip_handy::Frage { id: id.into(), uuid: u["pass"].clone() }));
+        w.set_chipwait_text(tr("chipPhoneWaiting").as_str().into());
+        w.set_chipwait_open(true);
+    };
+    w.set_ed_chip_show(true);
+    w.set_ed_chip_fern(true);
+    b.bild_lang("34b_chip_mit_handy", 1400.0);
+    frage("t1");
+    chip_handy::angenommen("fremd", "Anderes");
+    assert_eq!(w.get_chipwait_text(), tr("chipPhoneWaiting"), "fremde Kennung ändert den Dialog");
+    chip_handy::angenommen("t1", "Wiko");
+    assert!(w.get_chipwait_text().contains("Wiko"));
+    b.bild("34c_chip_warten");
+    chip_handy::ergebnis("fremd", "Wiko", Err(crate::sync::ChipAbsage::neu(crate::sync::grund::ABGELEHNT, "")));
+    assert!(w.get_chipwait_open(), "fremde Antwort schließt den Dialog");
+    chip_handy::ergebnis("t1", "Wiko", Err(crate::sync::ChipAbsage::neu(crate::sync::grund::ABGELEHNT, "")));
+    assert!(!w.get_chipwait_open() && w.get_status().contains("Wiko"), "Absage ohne Meldung");
+    frage("t2");
+    w.invoke_chipwait_cancel();
+    assert!(!w.get_chipwait_open() && st(|s| s.sync.chip_frage.is_none()), "Abbrechen lässt die Anfrage offen");
     verwerfen(&b);
     w.invoke_d_close();
     einlesen::NFC_TEST.with(|c| c.set(Some(2)));
@@ -685,6 +750,46 @@ fn oberflaeche_handy() {
     w.set_screen("list".into());
     w.invoke_open_settings();
     b.bild_lang("26_einstellungen", 2600.0);
+    // Daten importieren: Stand in den Einstellungen, Rückfrage bei Dateien ohne Unterschrift, Ja und Abbrechen
+    nur_de!(assert!(w.get_st_bankdaten().starts_with("Stand: "), "Stand der Bankdaten: {}", w.get_st_bankdaten()));
+    {
+        let eingang = daten.join("import-test");
+        std::fs::create_dir_all(&eingang).unwrap();
+        let md = "# Testland\n\n## testbank\n\n| Feld | Wert | Status | Geprüft | Quelle | Anmerkung |\n|---|---|---|---|---|---|\n| name | Testbank | belegt | 28.12.2026 | https://example.org/ | |\n";
+        let a = eingang.join("0-xx-eins.md");
+        let c = eingang.join("1-xx-zwei.md");
+        std::fs::write(&a, md).unwrap();
+        std::fs::write(&c, md.replace("Testbank", "Zweitbank")).unwrap();
+        crate::daten::gewaehlt(vec![a.clone(), c.clone()]);
+        assert!(w.get_confirm_open(), "keine Rückfrage vor der Datei ohne Unterschrift");
+        assert!(w.get_confirm_text().contains("xx-eins.md"), "Text der Rückfrage: {}", w.get_confirm_text());
+        crate::edit::confirm_result(true);
+        assert!(w.get_confirm_open(), "die zweite Datei fragt einzeln nach");
+        crate::edit::confirm_result(false);
+        assert!(!w.get_confirm_open());
+        let gespeichert = crate::datenpaket::gespeichert(crate::datenpaket::Art::Eigene, &daten).expect("eigene Bankdaten gespeichert");
+        assert_eq!(gespeichert.dateien.iter().map(|d| d.0.as_str()).collect::<Vec<_>>(), ["xx-eins.md"], "nur die bestätigte Datei");
+        assert!(!a.exists() && !c.exists(), "Kopien im Cache-Ordner nicht gelöscht");
+        nur_de!(assert!(w.get_st_bankdaten().contains("Eigene Bankdaten: Stand: "), "Stand nach Import: {}", w.get_st_bankdaten()));
+        // Sperren während der Rückfrage verwirft den Dialog; die nächste Auswahl darf trotzdem nicht hängen
+        std::fs::create_dir_all(&eingang).unwrap();
+        std::fs::write(&a, md).unwrap();
+        crate::daten::gewaehlt(vec![a.clone()]);
+        st(|s| crate::edit::reset(s));
+        std::fs::write(&c, md).unwrap();
+        crate::daten::gewaehlt(vec![c.clone()]);
+        assert!(w.get_confirm_open(), "nach verworfener Rückfrage fragt die nächste Datei nicht");
+        assert!(w.get_confirm_text().contains("xx-zwei.md"), "Text der Rückfrage: {}", w.get_confirm_text());
+        crate::edit::confirm_result(false);
+        let _ = std::fs::remove_dir_all(&eingang);
+        let _ = std::fs::remove_file(daten.join("eigene.paket"));
+        w.invoke_open_settings();
+    }
+    // iPhone/iPad: der Abschnitt zum Importieren mit je einem Knopf zum Holen
+    w.set_ios(true);
+    b.bild_lang("26c_einstellungen_ios", 2600.0);
+    for nr in 0..3 { w.invoke_st_daten_holen_art(nr); }
+    w.set_ios(false);
     // Autofill-Abschnitt: am PC gibt es keinen Autofill-Dienst (0 = ausgeblendet), Zustand „nicht eingerichtet“ vorgeben
     assert_eq!(w.get_st_autofill(), 0);
     w.set_st_autofill(1);

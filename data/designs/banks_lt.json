@@ -1,0 +1,905 @@
+{
+ "version": 1,
+ "country": "LT",
+ "banks": [
+  {
+   "id": "artea",
+   "name": "Artea (Šiaulių bankas)",
+   "country": "LT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Artea Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.artea.debit",
+      "name": "Artea Debit Mastercard",
+      "base": {
+       "colors": [
+        "#8AA6DA"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#0E1424",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/artea.svg",
+      "logoTint": "#0E1424",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         28,
+         8.9,
+         8.2,
+         11.5
+        ],
+        "chipColor": "#45464A",
+        "network": [
+         33.6,
+         71.6,
+         17.2,
+         10.8
+        ],
+        "logo": [
+         3.4,
+         39.2,
+         23.8,
+         5.6
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 3.5,
+          "y": 81.8,
+          "size": 3.6,
+          "weight": 500,
+          "color": "#0E1424"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/artea motiv debit form.svg"
+     },
+     "notes": "Vorn nach den Kartenaufnahmen der Gestaltungsagentur (Film, Farben aufgehellt); Debit- und Kreditkarte der Privatkunden bzw. der Leasingtochter. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bounty-hunters.co.uk/portfolio/artea",
+      "https://www.artea.lt/"
+     ]
+    },
+    {
+     "product": "Artea Lizingas Mastercard Kreditkarte",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.artea.lizingas",
+      "name": "Artea Lizingas Mastercard Kreditkarte",
+      "base": {
+       "colors": [
+        "#BBCFD8"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#0E1424",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/artea.svg",
+      "logoTint": "#0E1424",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         28,
+         8.9,
+         8.2,
+         11.5
+        ],
+        "chipColor": "#45464A",
+        "network": [
+         33.6,
+         71.6,
+         17.2,
+         10.8
+        ],
+        "logo": [
+         3.4,
+         39.2,
+         23.8,
+         5.6
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 3.5,
+          "y": 81.8,
+          "size": 3.6,
+          "weight": 500,
+          "color": "#0E1424"
+         },
+         {
+          "t": "Lizingas",
+          "x": 26.9,
+          "y": 47.6,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#0E1424",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/artea motiv lizingas form.svg"
+     },
+     "notes": "Vorn nach den Kartenaufnahmen der Gestaltungsagentur (Film, Farben aufgehellt); Debit- und Kreditkarte der Privatkunden bzw. der Leasingtochter. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bounty-hunters.co.uk/portfolio/artea",
+      "https://www.artea.lt/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "citadele-lt",
+   "name": "Citadele",
+   "country": "LT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Citadele C smart",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.citadele-lt.smart",
+      "name": "Citadele C smart",
+      "base": {
+       "colors": [
+        "#E7E7E8"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1A1A1C",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#1A1A1C",
+      "place": {
+       "front": {
+        "chip": [
+         62.5,
+         26.5,
+         11.6,
+         8.6
+        ],
+        "network": [
+         62.8,
+         42.3,
+         16.4,
+         5.5
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "SMART",
+          "x": 5.4,
+          "y": 6.3,
+          "size": 5.5,
+          "weight": 700,
+          "color": "#6E6E72",
+          "rotate": 90,
+          "ls": -0.32
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "notchAt": [
+         "left",
+         13
+        ],
+        "issuer": [
+         64.4,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/citadele-lt motiv smart form.svg"
+     },
+     "notes": "Vorn nach dem Pressebild der Bank (in Estland, Lettland und Litauen gleiche Karten); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.citadele.lv/en/private/c-cards/",
+      "https://cblgroup.com/en/media/press-releases/2024/new-c-cards"
+     ]
+    },
+    {
+     "product": "Citadele C prime",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.citadele-lt.prime",
+      "name": "Citadele C prime",
+      "base": {
+       "colors": [
+        "#85888A"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#232326",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#232326",
+      "place": {
+       "front": {
+        "chip": [
+         65.9,
+         26.8,
+         11.4,
+         8.8
+        ],
+        "network": [
+         64.4,
+         42,
+         18.9,
+         6.3
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "PRIME",
+          "x": 5.4,
+          "y": 6.5,
+          "size": 5.5,
+          "weight": 700,
+          "color": "#141416",
+          "rotate": 90,
+          "ls": -0.32
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "notchAt": [
+         "left",
+         13
+        ],
+        "issuer": [
+         64.4,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/citadele-lt motiv prime form.svg"
+     },
+     "notes": "Vorn nach dem Pressebild der Bank (in Estland, Lettland und Litauen gleiche Karten); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.citadele.lv/en/private/c-cards/",
+      "https://cblgroup.com/en/media/press-releases/2024/new-c-cards"
+     ]
+    },
+    {
+     "product": "Citadele C supreme",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.citadele-lt.supreme",
+      "name": "Citadele C supreme",
+      "base": {
+       "colors": [
+        "#C6A06D"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         65.4,
+         25.6,
+         10.8,
+         8.6
+        ],
+        "network": [
+         64.4,
+         43.8,
+         18.8,
+         6.3
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "SUPREME",
+          "x": 6,
+          "y": 5.2,
+          "size": 5.5,
+          "weight": 700,
+          "color": "#F6D98C",
+          "rotate": 90,
+          "ls": -0.5
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "notchAt": [
+         "left",
+         13
+        ],
+        "issuer": [
+         64.4,
+         3.6,
+         16.6,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/citadele-lt motiv supreme form.svg"
+     },
+     "notes": "Vorn nach dem Pressebild der Bank (in Estland, Lettland und Litauen gleiche Karten); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.citadele.lv/en/private/c-cards/",
+      "https://cblgroup.com/en/media/press-releases/2024/new-c-cards"
+     ]
+    },
+    {
+     "product": "Citadele Visa Infinite",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.citadele-lt.infinite",
+      "name": "Citadele Visa Infinite",
+      "base": {
+       "colors": [
+        "#1C1C1E"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#E4E4E6",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#E4E4E6",
+      "place": {
+       "front": {
+        "chip": [
+         64.5,
+         24,
+         11,
+         9
+        ],
+        "network": [
+         64.8,
+         42.4,
+         18.6,
+         6.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "Infinite",
+          "x": 83.2,
+          "y": 51.4,
+          "size": 2.8,
+          "weight": 600,
+          "color": "#C9C9CC",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/citadele-lt motiv infinite form.svg"
+     },
+     "notes": "Vorn nach dem Pressebild der Bank (in Estland, Lettland und Litauen gleiche Karten); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.citadele.lv/en/private/c-cards/",
+      "https://cblgroup.com/en/media/press-releases/2024/new-c-cards"
+     ]
+    },
+    {
+     "product": "Citadele airBaltic",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.citadele-lt.airbaltic",
+      "name": "Citadele airBaltic",
+      "base": {
+       "colors": [
+        "#0E5A6C"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         65,
+         25.3,
+         10.8,
+         8.7
+        ],
+        "network": [
+         65,
+         43.8,
+         17.8,
+         6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "notchAt": [
+         "left",
+         13
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/citadele-lt motiv airbaltic form.svg"
+     },
+     "notes": "Vorn nach dem Pressebild der Bank (in Estland, Lettland und Litauen gleiche Karten); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.citadele.lv/en/private/c-cards/",
+      "https://cblgroup.com/en/media/press-releases/2024/new-c-cards"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "seb-lt",
+   "name": "SEB",
+   "country": "LT",
+   "bins": [],
+   "products": [
+    {
+     "product": "SEB Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.seb-lt.debit",
+      "name": "SEB Debit Mastercard",
+      "base": {
+       "colors": [
+        "#B4CDE4",
+        "#8DB2D8"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1B1B1F",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/seb.svg",
+      "logoTint": "#1B1B1F",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/seb motiv debit-limited form.svg",
+      "place": {
+       "front": {
+        "network": [
+         61.6,
+         38.6,
+         17.4,
+         10.8
+        ],
+        "logo": [
+         6.5,
+         3.7,
+         17,
+         6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 79,
+          "y": 8.6,
+          "size": 4.6,
+          "weight": 400,
+          "color": "#1B1B1F",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "chip",
+         "contactless"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorn nach dem Kartenbild der SEB-App des Baltikums: Küstenlandschaft wie die schwedische Debitkarte ohne Chipbild.",
+     "sources": [
+      "https://apps.apple.com/lt/search?term=seb",
+      "http://www.eriknorrhede.com/work/seb-cards"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "swedbank-lt",
+   "name": "Swedbank",
+   "country": "LT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Swedbank Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.swedbank-lt.debit",
+      "name": "Swedbank Debit Mastercard",
+      "base": {
+       "colors": [
+        "#F74302"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/swedbank.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/swedbank-baltikum motiv debit form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9,
+         18.4,
+         11.3,
+         8.7
+        ],
+        "contactless": [
+         25.5,
+         22.6,
+         7
+        ],
+        "network": [
+         64.2,
+         40.6,
+         19.6,
+         11.2
+        ],
+        "logo": [
+         42.5,
+         4.6,
+         30,
+         5.6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "number": [
+         4.3,
+         45.4
+        ],
+        "numberSize": 3.6,
+        "numberWidth": 39.6,
+        "holder": [
+         4.3,
+         51.3
+        ],
+        "holderSize": 2.8,
+        "holderCase": "none",
+        "hide": [
+         "expiry",
+         "issuer"
+        ],
+        "texts": []
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorn nach dem Kartenbild der Swedbank-App des Baltikums (App Store): Eiche wie die schwedische Debitkarte, Nummer und Name vorn unten links. Das Kartenbild zeigt den Chip nicht; er steht an der Normlage.",
+     "sources": [
+      "https://apps.apple.com/lt/search?term=swedbank",
+      "https://www.swedbank.ee/private/cards"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "urbo",
+   "name": "Urbo bankas",
+   "country": "LT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Urbo Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.urbo.debit",
+      "name": "Urbo Visa Debit",
+      "base": {
+       "colors": [
+        "#237260"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         9,
+         20,
+         11,
+         8.5
+        ],
+        "network": [
+         4.6,
+         4,
+         19.4,
+         6.6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "issuer": [
+         58.5,
+         3.6,
+         22.4,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/urbo motiv debit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Urbo-App (App Store). Das Kartenbild zeigt den Chip nicht; er steht an der Normlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://apps.apple.com/lt/search?term=urbo%20bankas",
+      "https://www.urbo.lt/"
+     ]
+    }
+   ]
+  }
+ ]
+}

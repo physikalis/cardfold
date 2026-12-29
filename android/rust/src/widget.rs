@@ -1,9 +1,11 @@
-//! Code einer Karte (QR oder Strichcode) als Widget auf dem Startbildschirm (nur Android).
+//! Code einer Karte (QR oder Strichcode) als Widget auf dem Startbildschirm.
 //!
 //! Das Widget muss den Code auch bei gesperrtem Tresor zeigen. Deshalb liegt das fertige Bild unverschlüsselt im
 //! App-Speicher: `widget/<token>.png` und `widget/<token>.json` (Eintrag, Tresor, Name). Vor dem Anlegen warnt eine Rückfrage.
 //! Nach jedem Entsperren und jeder Änderung gleicht `abgleich` ab: geänderter Code → neues Bild, gelöschte Karte → Bild weg.
 //! Welches Widget welches Token zeigt, merkt sich CodeWidget.kt; es löscht auch die Dateien entfernter Widgets.
+//! Auf iPhone und iPad liegt der Ordner in der App-Gruppe. Apps können dort kein Widget ablegen und erfahren nicht, wenn
+//! eins entfernt wird: Man fügt es selbst hinzu, und derselbe Knopf löscht das Bild wieder (`ios/widget`).
 
 use crate::types::CardType;
 use crate::vault::Entry;
@@ -12,6 +14,46 @@ use serde_json::{Value, json};
 use std::hash::{Hash, Hasher};
 
 const ORDNER: &str = "widget";
+
+/// Ordner, unter dem `widget/` liegt.
+pub(crate) fn ablage(daten: &Path) -> PathBuf {
+    #[cfg(target_os = "ios")]
+    if let Some(g) = ios::widget_ordner() { return g; }
+    daten.to_path_buf()
+}
+
+/// Kennung des Tresors. Auf iPhone und iPad nur der Dateiname: Der Ordner der App heißt dort nach jeder Aktualisierung anders.
+pub(crate) fn tresor(pfad: &Path) -> String {
+    if cfg!(target_os = "ios") { pfad.file_name().unwrap_or_default().to_string_lossy().into_owned() } else { pfad.to_string_lossy().into_owned() }
+}
+
+/// Token der Bilder, die zu diesem Eintrag schon abgelegt sind.
+pub(crate) fn abgelegt(dir: &Path, uuid: &str) -> Vec<String> {
+    let Ok(liste) = std::fs::read_dir(dir.join(ORDNER)) else { return vec![] };
+    liste.flatten().map(|d| d.path()).filter(|p| p.extension().is_some_and(|x| x == "json"))
+        .filter(|p| std::fs::read_to_string(p).ok().and_then(|s| serde_json::from_str::<Value>(&s).ok()).is_some_and(|j| j["uuid"] == uuid))
+        .filter_map(|p| Some(p.file_stem()?.to_str()?.to_string())).collect()
+}
+
+/// iPhone und iPad: Knopf unter dem großen Code auf „anlegen“ oder „entfernen“ stellen.
+pub(crate) fn stand() {
+    if !cfg!(target_os = "ios") { return; }
+    let _ = slint::invoke_from_event_loop(|| { with_st(|s| {
+        let da = s.detail.as_ref().is_some_and(|d| !abgelegt(&ablage(&s.data_dir), &d.uuid).is_empty());
+        s.w().set_widget_schon(da);
+    }); });
+}
+
+/// iPhone und iPad: Bild der offenen Karte löschen; das Widget zeigt danach nur noch den Hinweis.
+fn entfernen() {
+    with_st(|s| if let Some(d) = s.detail.as_ref() {
+        let dir = ablage(&s.data_dir);
+        for t in abgelegt(&dir, &d.uuid) { verwerfen(&dir, &t); }
+    });
+    call_void("refreshWidgets");
+    stand();
+    flash(tr("widgetRemovedIos"));
+}
 
 /// Art und Inhalt des Codes, den die Detailansicht für diesen Eintrag groß zeigt.
 fn code(e: &Entry, t: &CardType) -> Option<(String, String)> {
@@ -103,6 +145,7 @@ pub(crate) fn abgleich(dir: &Path, tresor: &str, live: &[Entry], typ: &dyn Fn(&s
 fn fragen() {
     let wlan = with_st(|s| { let d = s.detail.as_ref()?; Some(d.qr.as_ref()?.1.starts_with("WIFI:")) }).flatten().unwrap_or(false);
     let text = if wlan { format!("{} {}", tr("widgetAskText"), tr("widgetAskWifi")) } else { tr("widgetAskText") };
+    let text = if cfg!(target_os = "ios") { format!("{text}\n\n{}", tr("widgetHowIos")) } else { text };
     edit::ask(tr("widgetAskTitle"), text, tr("widgetCreate"), false, edit::ConfirmAct::Widget);
 }
 
@@ -113,8 +156,11 @@ pub(crate) fn anlegen() {
         let uuid = s.detail.as_ref()?.uuid.clone();
         let e = v.entries().0.into_iter().find(|e| e.uuid == uuid)?;
         let t = typ(v, &e.type_id);
-        Some((s.data_dir.clone(), vorbereiten(&s.data_dir, &v.path.to_string_lossy(), &e, &t)?))
+        let dir = ablage(&s.data_dir);
+        let token = vorbereiten(&dir, &tresor(&v.path), &e, &t)?;
+        Some((dir, token))
     }).flatten() else { flash(tr("widgetFailed")); return };
+    if cfg!(target_os = "ios") { call_void("refreshWidgets"); stand(); flash(tr("widgetReadyIos")); return; }
     let ok = with_activity(|env, act| {
         let j = env.new_string(&token)?;
         env.call_method(act, "pinWidget", "(Ljava/lang/String;)Z", &[JValue::Object(&j)])?.z()
@@ -123,6 +169,10 @@ pub(crate) fn anlegen() {
 }
 
 pub fn connect(w: &AppWindow) {
-    w.set_widget_da(!cfg!(target_os = "ios"));
+    #[cfg(target_os = "ios")]
+    w.set_widget_da(ios::widget_ordner().is_some());
+    #[cfg(not(target_os = "ios"))]
+    w.set_widget_da(true);
+    w.on_widget_remove(entfernen);
     w.on_widget_add(fragen);
 }

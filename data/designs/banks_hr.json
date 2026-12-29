@@ -1,0 +1,2147 @@
+{
+ "version": 1,
+ "country": "HR",
+ "banks": [
+  {
+   "id": "erste-hr",
+   "name": "Erste Bank",
+   "country": "HR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa Classic Debit (tekući račun)",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.erste-hr.visa-debit",
+      "name": "Visa Classic Debit (tekući račun)",
+      "base": {
+       "colors": [
+        "#0A4BD8",
+        "#2A6EE6"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/erste-bank-hr.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         4.8,
+         2.7,
+         19.6,
+         10.5
+        ],
+        "chip": [
+         9.5,
+         21.2,
+         11,
+         8.6
+        ],
+        "network": [
+         61.9,
+         45.2,
+         18.9,
+         6.1
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 81,
+          "y": 7.6,
+          "size": 2.9,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/erste-hr motiv visa-debit form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.erstebank.hr/en/private-clients/accounts-and-cards/cards/"
+     ]
+    },
+    {
+     "product": "Visa Classic Debit (žiro račun)",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.erste-hr.visa-ziro",
+      "name": "Visa Classic Debit (žiro račun)",
+      "base": {
+       "colors": [
+        "#08764E",
+        "#299472"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/erste-bank-hr.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         4.8,
+         2.7,
+         19.6,
+         10.5
+        ],
+        "chip": [
+         9.5,
+         21.2,
+         11,
+         8.6
+        ],
+        "network": [
+         61.9,
+         45.2,
+         18.9,
+         6.1
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 81,
+          "y": 7.6,
+          "size": 2.9,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/erste-hr motiv visa-ziro form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.erstebank.hr/en/private-clients/accounts-and-cards/cards/"
+     ]
+    },
+    {
+     "product": "Visa Gold Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.erste-hr.visa-gold-debit",
+      "name": "Visa Gold Debit",
+      "base": {
+       "colors": [
+        "#876731",
+        "#A3895A"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/erste-bank-hr.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         4.8,
+         2.7,
+         19.6,
+         10.5
+        ],
+        "chip": [
+         9.5,
+         21.2,
+         11,
+         8.6
+        ],
+        "network": [
+         61.9,
+         42.4,
+         18.9,
+         6.1
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 81,
+          "y": 7.6,
+          "size": 2.9,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "Gold",
+          "x": 81,
+          "y": 51.6,
+          "size": 2.6,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/erste-hr motiv visa-gold-debit form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.erstebank.hr/en/private-clients/accounts-and-cards/cards/"
+     ]
+    },
+    {
+     "product": "Visa Classic (kreditna)",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.erste-hr.visa-classic-credit",
+      "name": "Visa Classic (kreditna)",
+      "base": {
+       "colors": [
+        "#3D5572",
+        "#5F748D"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/erste-bank-hr.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         4.8,
+         2.7,
+         19.6,
+         10.5
+        ],
+        "chip": [
+         9.5,
+         16.8,
+         11,
+         8.5
+        ],
+        "network": [
+         63.5,
+         45.2,
+         18.9,
+         6.1
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 82.4,
+          "y": 7.6,
+          "size": 2.9,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/erste-hr motiv visa-classic-credit form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.erstebank.hr/en/private-clients/accounts-and-cards/cards/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "otp-hr",
+   "name": "OTP banka",
+   "country": "HR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.otp-hr.visa-debit",
+      "name": "Visa Debit",
+      "base": {
+       "colors": [
+        "#7DB987"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/otp-banka.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         4.2,
+         8.2,
+         37,
+         8.4
+        ],
+        "chip": [
+         8.8,
+         18.6,
+         10.8,
+         8.4
+        ],
+        "network": [
+         56,
+         6,
+         24.6,
+         8
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/otp-hr motiv visa-debit weich.svg"
+     },
+     "notes": "Vorn nach der kleinen Kartenansicht der Banking-App (App Store); otpbanka.hr weist Abrufe ab. Chip an der Normlage, Rückseite ohne Foto.",
+     "sources": [
+      "https://apps.apple.com/hr/app/otp-mbanking-hr/id1011640111"
+     ]
+    },
+    {
+     "product": "Visa Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.otp-hr.visa-gold",
+      "name": "Visa Gold",
+      "base": {
+       "colors": [
+        "#8A6128"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/otp-banka.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         4.2,
+         5.6,
+         27.6,
+         6.3
+        ],
+        "chip": [
+         8.8,
+         18.6,
+         10.8,
+         8.4
+        ],
+        "network": [
+         66.4,
+         5.2,
+         15.4,
+         5
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/otp-hr motiv visa-gold weich.svg"
+     },
+     "notes": "Vorn nach der kleinen Kartenansicht der Banking-App (App Store); otpbanka.hr weist Abrufe ab. Chip an der Normlage, Rückseite ohne Foto.",
+     "sources": [
+      "https://apps.apple.com/hr/app/otp-mbanking-hr/id1011640111"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pbz-card",
+   "name": "PBZ Card",
+   "country": "HR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Premium Visa Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.pbz-card.visa-gold-premium",
+      "name": "Premium Visa Gold",
+      "base": {
+       "colors": [
+        "#7A5518"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossedSilver",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#F4EBD8",
+      "place": {
+       "front": {
+        "chip": [
+         10.4,
+         18.8,
+         9.4,
+         9.2
+        ],
+        "contactless": [
+         80.2,
+         6,
+         6
+        ],
+        "network": [
+         63.8,
+         40.8,
+         19,
+         6.2
+        ],
+        "holder": [
+         10.2,
+         46.8
+        ],
+        "hide": [
+         "number",
+         "issuer",
+         "expiry",
+         "logo"
+        ],
+        "texts": [
+         {
+          "t": "Gold",
+          "x": 82.6,
+          "y": 51.6,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/pbz-card motiv visa-gold-premium weich.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild (Löwe, „PREMIUM“, Name vorn; kein Banklogo). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.pbzcard.hr/izdavanje-kartica/premium-visa/premium-visa-gold/"
+     ]
+    },
+    {
+     "product": "Premium Visa Platinum",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.pbz-card.visa-platinum-premium",
+      "name": "Premium Visa Platinum",
+      "base": {
+       "colors": [
+        "#8C8E90"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossedSilver",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#E6E7E9",
+      "place": {
+       "front": {
+        "chip": [
+         10.4,
+         18.8,
+         9.4,
+         9.2
+        ],
+        "contactless": [
+         80.2,
+         6,
+         6
+        ],
+        "network": [
+         63.8,
+         40.8,
+         19,
+         6.2
+        ],
+        "holder": [
+         10.2,
+         46.8
+        ],
+        "hide": [
+         "number",
+         "issuer",
+         "expiry",
+         "logo"
+        ],
+        "texts": [
+         {
+          "t": "Platinum",
+          "x": 82.6,
+          "y": 51.6,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/pbz-card motiv visa-platinum-premium weich.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild (Löwe, „PREMIUM“, Name vorn; kein Banklogo). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.pbzcard.hr/izdavanje-kartica/premium-visa/premium-visa-platinum/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pbz",
+   "name": "Privredna banka Zagreb",
+   "country": "HR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa Inspire Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.pbz.visa-inspire",
+      "name": "Visa Inspire Debit",
+      "base": {
+       "colors": [
+        "#FFFFFF"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#4A4A4C",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/pbz-banka.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#000000",
+      "place": {
+       "front": {
+        "logo": [
+         4.1,
+         3.7,
+         71.2,
+         8.3
+        ],
+        "chip": [
+         9.1,
+         18.6,
+         11.1,
+         8.6
+        ],
+        "contactless": [
+         24.6,
+         22.8,
+         5
+        ],
+        "network": [
+         63,
+         42,
+         18.8,
+         6.2
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "issuer"
+        ],
+        "expiry": [
+         42.2,
+         22.6,
+         33.6
+        ],
+        "expiryLabel": "none",
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 81.9,
+          "y": 51.4,
+          "size": 3.2,
+          "weight": 500,
+          "color": "#000000",
+          "align": "right"
+         },
+         {
+          "t": "VRIJEDI DO",
+          "x": 22.6,
+          "y": 41,
+          "size": 1.7,
+          "weight": 500,
+          "color": "#2A2A2C"
+         },
+         {
+          "t": "VALID THRU",
+          "x": 22.6,
+          "y": 42.9,
+          "size": 1.7,
+          "weight": 500,
+          "color": "#2A2A2C"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/pbz motiv visa-inspire form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.pbzcard.hr/izdavanje-kartica/visa/"
+     ]
+    },
+    {
+     "product": "Visa Classic Debit (žiro)",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.pbz.visa-classic-ziro",
+      "name": "Visa Classic Debit (žiro)",
+      "base": {
+       "colors": [
+        "#2F7486"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/pbz-banka kurz.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         3,
+         3.6,
+         56,
+         4
+        ],
+        "chip": [
+         10.4,
+         19.4,
+         10.8,
+         8.2
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "issuer"
+        ],
+        "expiry": [
+         42.2,
+         33.9,
+         44.9
+        ],
+        "expiryLabel": "none",
+        "network": [
+         63.7,
+         3.4,
+         18.8,
+         6.1
+        ],
+        "contactless": [
+         80.6,
+         23,
+         4.4
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 82.6,
+          "y": 12.5,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "VRIJEDI DO",
+          "x": 33.9,
+          "y": 41,
+          "size": 1.7,
+          "weight": 500,
+          "color": "#2A2A2C"
+         },
+         {
+          "t": "VALID THRU",
+          "x": 33.9,
+          "y": 42.9,
+          "size": 1.7,
+          "weight": 500,
+          "color": "#2A2A2C"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/pbz motiv visa-classic-ziro weich.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.pbzcard.hr/izdavanje-kartica/visa/"
+     ]
+    },
+    {
+     "product": "Visa Classic Debit (devizna)",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.pbz.visa-classic-devizna",
+      "name": "Visa Classic Debit (devizna)",
+      "base": {
+       "colors": [
+        "#8E1C1C"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/pbz-banka kurz.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         3,
+         3.6,
+         56,
+         4
+        ],
+        "chip": [
+         10.4,
+         19.4,
+         10.8,
+         8.2
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "issuer"
+        ],
+        "expiry": [
+         42.2,
+         33.9,
+         44.9
+        ],
+        "expiryLabel": "none",
+        "network": [
+         63.7,
+         3.4,
+         18.8,
+         6.1
+        ],
+        "contactless": [
+         80.6,
+         23,
+         4.4
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 82.6,
+          "y": 12.5,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "VRIJEDI DO",
+          "x": 33.9,
+          "y": 41,
+          "size": 1.7,
+          "weight": 500,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "VALID THRU",
+          "x": 33.9,
+          "y": 42.9,
+          "size": 1.7,
+          "weight": 500,
+          "color": "#FFFFFF"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/pbz motiv visa-classic-devizna weich.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.pbzcard.hr/izdavanje-kartica/visa/"
+     ]
+    },
+    {
+     "product": "Mastercard Revolving",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.pbz.mc-credit",
+      "name": "Mastercard Revolving",
+      "base": {
+       "colors": [
+        "#A8481C"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/pbz-banka kurz.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         3.4,
+         3.6,
+         63,
+         4.5
+        ],
+        "chip": [
+         10.4,
+         19.2,
+         10.8,
+         8.2
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "issuer"
+        ],
+        "expiry": [
+         42.2,
+         28.4,
+         39.4
+        ],
+        "expiryLabel": "none",
+        "network": [
+         63.4,
+         39.6,
+         18.6,
+         11.5
+        ],
+        "contactless": [
+         80.8,
+         5.6,
+         6
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 78.8,
+          "y": 29.4,
+          "size": 3.6,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "VRIJEDI DO",
+          "x": 28.4,
+          "y": 41,
+          "size": 1.7,
+          "weight": 500,
+          "color": "#2A2A2C"
+         },
+         {
+          "t": "VALID THRU",
+          "x": 28.4,
+          "y": 42.9,
+          "size": 1.7,
+          "weight": 500,
+          "color": "#2A2A2C"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/pbz motiv mc-credit weich.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.pbzcard.hr/izdavanje-kartica/mastercard/"
+     ]
+    },
+    {
+     "product": "Mastercard Charge",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.pbz.mc-credit-kornati",
+      "name": "Mastercard Charge",
+      "base": {
+       "colors": [
+        "#43607A"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/pbz-banka kurz.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         3.4,
+         3.6,
+         63,
+         4.5
+        ],
+        "chip": [
+         10.4,
+         19.2,
+         10.8,
+         8.2
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "issuer"
+        ],
+        "expiry": [
+         42.2,
+         36.6,
+         47.6
+        ],
+        "expiryLabel": "none",
+        "network": [
+         63.4,
+         39.6,
+         18.6,
+         11.5
+        ],
+        "contactless": [
+         80.8,
+         5.6,
+         6
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 78.8,
+          "y": 29.4,
+          "size": 3.6,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "VALID THRU",
+          "x": 36.6,
+          "y": 41,
+          "size": 1.7,
+          "weight": 500,
+          "color": "#2A2A2C"
+         },
+         {
+          "t": "VRIJEDI DO",
+          "x": 36.6,
+          "y": 42.9,
+          "size": 1.7,
+          "weight": 500,
+          "color": "#2A2A2C"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/pbz motiv mc-credit-kornati weich.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.pbzcard.hr/izdavanje-kartica/mastercard/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rba-hr",
+   "name": "Raiffeisenbank Austria",
+   "country": "HR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Debit Mastercard (tekući račun)",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.rba-hr.mc-tekuci",
+      "name": "Debit Mastercard (tekući račun)",
+      "base": {
+       "colors": [
+        "#FBEC1E"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#211E12",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/raiffeisen-bank zweizeilig gross.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         6,
+         6.3,
+         28,
+         6.6
+        ],
+        "chip": [
+         64.8,
+         27.4,
+         11,
+         8.4
+        ],
+        "network": [
+         6.2,
+         41.1,
+         13.5,
+         8.5
+        ],
+        "notchAt": [
+         "left",
+         15
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 79.2,
+          "y": 31.6,
+          "size": 2.4,
+          "weight": 500,
+          "color": "#211E12",
+          "align": "center",
+          "rotate": -90
+         },
+         {
+          "t": "tekući račun",
+          "x": 76.2,
+          "y": 49.6,
+          "size": 2.2,
+          "weight": 500,
+          "color": "#211E12",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/rba-hr motiv mc-tekuci form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.rba.hr/hr/gradani/proizvodi-i-usluge/racuni-i-kartice/rba-kartice.html"
+     ]
+    },
+    {
+     "product": "Debit Mastercard (žiro račun)",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.rba-hr.mc-ziro",
+      "name": "Debit Mastercard (žiro račun)",
+      "base": {
+       "colors": [
+        "#FCE983"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#211E12",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/raiffeisen-bank zweizeilig gross.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         6,
+         6.3,
+         28,
+         6.6
+        ],
+        "chip": [
+         64.8,
+         27.4,
+         11,
+         8.4
+        ],
+        "network": [
+         6.2,
+         41.1,
+         13.5,
+         8.5
+        ],
+        "notchAt": [
+         "left",
+         15
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 79.2,
+          "y": 31.6,
+          "size": 2.4,
+          "weight": 500,
+          "color": "#211E12",
+          "align": "center",
+          "rotate": -90
+         },
+         {
+          "t": "žiro račun",
+          "x": 75,
+          "y": 49.6,
+          "size": 2.2,
+          "weight": 500,
+          "color": "#211E12",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/rba-hr motiv mc-ziro form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.rba.hr/hr/gradani/proizvodi-i-usluge/racuni-i-kartice/rba-kartice.html"
+     ]
+    },
+    {
+     "product": "Debit Mastercard (multivalutni račun)",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.rba-hr.mc-multivalutni",
+      "name": "Debit Mastercard (multivalutni račun)",
+      "base": {
+       "colors": [
+        "#FCD302"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#211E12",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/raiffeisen-bank zweizeilig gross.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         6,
+         6.3,
+         28,
+         6.6
+        ],
+        "chip": [
+         64.8,
+         27.4,
+         11,
+         8.4
+        ],
+        "network": [
+         6.2,
+         41.1,
+         13.5,
+         8.5
+        ],
+        "notchAt": [
+         "left",
+         15
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 79.2,
+          "y": 31.6,
+          "size": 2.4,
+          "weight": 500,
+          "color": "#211E12",
+          "align": "center",
+          "rotate": -90
+         },
+         {
+          "t": "multivalutni račun",
+          "x": 78.7,
+          "y": 48.3,
+          "size": 2.2,
+          "weight": 500,
+          "color": "#211E12",
+          "align": "right"
+         },
+         {
+          "t": "u EUR",
+          "x": 78.7,
+          "y": 50.9,
+          "size": 2.2,
+          "weight": 500,
+          "color": "#211E12",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/rba-hr motiv mc-multivalutni form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.rba.hr/hr/gradani/proizvodi-i-usluge/racuni-i-kartice/rba-kartice.html"
+     ]
+    },
+    {
+     "product": "Debit Mastercard (maloljetni)",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.rba-hr.mc-maloljetni",
+      "name": "Debit Mastercard (maloljetni)",
+      "base": {
+       "colors": [
+        "#FFFFFF"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#211E12",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/raiffeisen-bank zweizeilig feld.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         6,
+         6.3,
+         28,
+         6.6
+        ],
+        "chip": [
+         64.8,
+         27.4,
+         11,
+         8.4
+        ],
+        "network": [
+         6.2,
+         41.1,
+         13.5,
+         8.5
+        ],
+        "notchAt": [
+         "left",
+         15
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 79.2,
+          "y": 31.6,
+          "size": 2.4,
+          "weight": 500,
+          "color": "#211E12",
+          "align": "center",
+          "rotate": -90
+         },
+         {
+          "t": "tekući račun",
+          "x": 78.5,
+          "y": 49.8,
+          "size": 2.2,
+          "weight": 500,
+          "color": "#211E12",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/rba-hr motiv mc-maloljetni form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.rba.hr/hr/gradani/proizvodi-i-usluge/racuni-i-kartice/rba-kartice.html"
+     ]
+    },
+    {
+     "product": "Debit Mastercard (račun posebnih namjena)",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.rba-hr.mc-posebni",
+      "name": "Debit Mastercard (račun posebnih namjena)",
+      "base": {
+       "colors": [
+        "#FCD304"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#211E12",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/raiffeisen-bank zweizeilig gross.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         6,
+         6.3,
+         28,
+         6.6
+        ],
+        "chip": [
+         64.8,
+         27.4,
+         11,
+         8.4
+        ],
+        "network": [
+         6.2,
+         41.1,
+         13.5,
+         8.5
+        ],
+        "notchAt": [
+         "left",
+         15
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 79.2,
+          "y": 31.6,
+          "size": 2.4,
+          "weight": 500,
+          "color": "#211E12",
+          "align": "center",
+          "rotate": -90
+         },
+         {
+          "t": "račun posebnih",
+          "x": 78.7,
+          "y": 48.3,
+          "size": 2.2,
+          "weight": 500,
+          "color": "#211E12",
+          "align": "right"
+         },
+         {
+          "t": "namjena",
+          "x": 78.7,
+          "y": 50.9,
+          "size": 2.2,
+          "weight": 500,
+          "color": "#211E12",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/rba-hr motiv mc-posebni form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.rba.hr/hr/gradani/proizvodi-i-usluge/racuni-i-kartice/rba-kartice.html"
+     ]
+    },
+    {
+     "product": "World Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.rba-hr.mc-world",
+      "name": "World Mastercard",
+      "base": {
+       "colors": [
+        "#D5D4D4"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#211E12",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/raiffeisen-bank zweizeilig feld.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         4.4,
+         4,
+         28.4,
+         6.7
+        ],
+        "chip": [
+         64.3,
+         26,
+         11.2,
+         8.6
+        ],
+        "network": [
+         4.6,
+         41,
+         13,
+         8.2
+        ],
+        "notchAt": [
+         "left",
+         15
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 78.8,
+          "y": 29.6,
+          "size": 2.4,
+          "weight": 500,
+          "color": "#211E12",
+          "align": "center",
+          "rotate": -90
+         },
+         {
+          "t": "world",
+          "x": 73.3,
+          "y": 49,
+          "size": 2.4,
+          "weight": 700,
+          "color": "#211E12",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/rba-hr motiv mc-world form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.rba.hr/hr/gradani/proizvodi-i-usluge/racuni-i-kartice/kreditne-kartice.html"
+     ]
+    },
+    {
+     "product": "World Elite Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.rba-hr.mc-world-elite",
+      "name": "World Elite Mastercard",
+      "base": {
+       "colors": [
+        "#222012"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/raiffeisen-bank zweizeilig gross.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "logoTint": "#FFED00",
+      "place": {
+       "front": {
+        "logo": [
+         4.4,
+         3.3,
+         28.4,
+         6.7
+        ],
+        "chip": [
+         64.3,
+         26,
+         11.2,
+         8.6
+        ],
+        "network": [
+         4.6,
+         41,
+         13,
+         8.2
+        ],
+        "notchAt": [
+         "left",
+         15
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless",
+         "network"
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 78.8,
+          "y": 29.6,
+          "size": 2.4,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "center",
+          "rotate": -90
+         },
+         {
+          "t": "world elite",
+          "x": 75,
+          "y": 49,
+          "size": 2.4,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/rba-hr motiv mc-world-elite form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.rba.hr/hr/gradani/proizvodi-i-usluge/racuni-i-kartice/kreditne-kartice.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zaba",
+   "name": "Zagrebačka banka",
+   "country": "HR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "low",
+     "design": {
+      "id": "bank.zaba.mc-debit",
+      "name": "Debit Mastercard",
+      "base": {
+       "colors": [
+        "#FFFFFF"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#2A2A2C",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/zaba.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         50,
+         2.9,
+         31.8,
+         6.4
+        ],
+        "network": [
+         63.9,
+         12.2,
+         17.5,
+         11
+        ],
+        "chip": [
+         65,
+         27.3,
+         11.2,
+         8.1
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 81.8,
+          "y": 31.4,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#8A8C8F",
+          "align": "center",
+          "rotate": -90
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/zaba motiv mc-debit form.svg"
+     },
+     "notes": "Ohne Foto der Bank (zaba.hr weist Abrufe ab, die App zeigt keine Karte): Aufbau nach dem Kartensystem der UniCredit-Gruppe.",
+     "sources": [
+      "https://www.zaba.hr/"
+     ]
+    },
+    {
+     "product": "Mastercard kreditna kartica",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "low",
+     "design": {
+      "id": "bank.zaba.mc-credit",
+      "name": "Mastercard kreditna kartica",
+      "base": {
+       "colors": [
+        "#FFFFFF"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#2A2A2C",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/zaba.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         50,
+         2.9,
+         31.8,
+         6.4
+        ],
+        "network": [
+         63.9,
+         12.2,
+         17.5,
+         11
+        ],
+        "chip": [
+         65,
+         27.3,
+         11.2,
+         8.1
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 81.8,
+          "y": 31.4,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#8A8C8F",
+          "align": "center",
+          "rotate": -90
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/zaba motiv mc-credit form.svg"
+     },
+     "notes": "Ohne Foto der Bank (zaba.hr weist Abrufe ab, die App zeigt keine Karte): Aufbau nach dem Kartensystem der UniCredit-Gruppe.",
+     "sources": [
+      "https://www.zaba.hr/"
+     ]
+    }
+   ]
+  }
+ ]
+}

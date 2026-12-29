@@ -27,3 +27,6 @@ web/dist-alt/
 installer/Ausgabe/
 
 __pycache__/
+
+# Nachgesetzte Markenschriftzüge der Logo-Werkstatt: nur lokal
+data/banken/logo-schrift.json

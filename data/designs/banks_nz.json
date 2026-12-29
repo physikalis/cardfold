@@ -1,0 +1,2145 @@
+{
+ "version": 1,
+ "country": "NZ",
+ "banks": [
+  {
+   "id": "anz-nz",
+   "name": "ANZ",
+   "country": "NZ",
+   "bins": [],
+   "products": [
+    {
+     "product": "Low Rate Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.anz-nz.low-rate",
+      "name": "Low Rate Visa",
+      "base": {
+       "colors": [
+        "#0484C6"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#E6E6E8",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/anz-nz.svg",
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "place": {
+       "front": {
+        "chip": [
+         7.8,
+         17,
+         13.4,
+         11.4
+        ],
+        "logo": [
+         55.4,
+         4.7,
+         25,
+         7.9
+        ],
+        "contactless": [
+         80.4,
+         26,
+         7
+        ],
+        "network": [
+         61.7,
+         44.6,
+         18.8,
+         6.2
+        ],
+        "number": [
+         8.7,
+         34.5
+        ],
+        "numberWidth": 67.6,
+        "expiry": [
+         42.8,
+         29.4,
+         34.3
+        ],
+        "expirySize": 3.5,
+        "expiryLabel": "valid",
+        "holder": [
+         6.5,
+         50.9
+        ],
+        "holderSize": 3.4,
+        "notchAt": [
+         "right",
+         39
+        ],
+        "hide": [],
+        "texts": [
+         {
+          "t": "LOW RATE",
+          "x": 8.5,
+          "y": 12.2,
+          "size": 3.95,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "ls": 0.3
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/anz-nz motiv low-rate form.svg"
+     },
+     "notes": "Vorn nach Kartenbild eines Vergleichsportals (2019, mit Musternummer); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.creditcard.co.nz/wp-content/uploads/2019/07/anz-low-rate-visa-credit-card.png",
+      "https://www.creditcard.co.nz"
+     ]
+    },
+    {
+     "product": "CashBack Visa Platinum",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.anz-nz.cashback-platinum",
+      "name": "CashBack Visa Platinum",
+      "base": {
+       "colors": [
+        "#3B3D3F"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#E6E6E8",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/anz-nz.svg",
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "place": {
+       "front": {
+        "chip": [
+         7.8,
+         17,
+         13.4,
+         11.4
+        ],
+        "logo": [
+         55.4,
+         4.7,
+         25,
+         7.9
+        ],
+        "contactless": [
+         80.4,
+         26,
+         7
+        ],
+        "network": [
+         61.7,
+         41.1,
+         18.8,
+         6.2
+        ],
+        "number": [
+         8.7,
+         34.5
+        ],
+        "numberWidth": 67.6,
+        "expiry": [
+         42.8,
+         29.4,
+         34.3
+        ],
+        "expirySize": 3.5,
+        "expiryLabel": "valid",
+        "holder": [
+         6.5,
+         50.9
+        ],
+        "holderSize": 3.4,
+        "notchAt": [
+         "right",
+         39
+        ],
+        "hide": [],
+        "texts": [
+         {
+          "t": "CASHBACK",
+          "x": 8.5,
+          "y": 12.2,
+          "size": 3.95,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "ls": 0.28
+         },
+         {
+          "t": "Platinum",
+          "x": 80.4,
+          "y": 50.7,
+          "size": 2.8,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/anz-nz motiv cashback-platinum form.svg"
+     },
+     "notes": "Vorn nach Kartenbild eines Vergleichsportals (2019, mit Musternummer); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.creditcard.co.nz/wp-content/uploads/2019/07/anz-cashback-visa-platinum-credit-card.png",
+      "https://www.creditcard.co.nz"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "asb",
+   "name": "ASB",
+   "country": "NZ",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa Flex",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.asb.flex",
+      "name": "Visa Flex",
+      "base": {
+       "colors": [
+        "#FBFF3C"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#111111",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkTint": "#111111",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "place": {
+       "front": {
+        "chip": [
+         27.4,
+         9.6,
+         9.3,
+         10.9
+        ],
+        "network": [
+         32.2,
+         76.2,
+         19.2,
+         6.3
+        ],
+        "notchAt": [
+         "bottom",
+         14.2
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo"
+        ],
+        "texts": [
+         {
+          "t": "Flex",
+          "x": 50.2,
+          "y": 7.2,
+          "size": 3.8,
+          "weight": 500,
+          "color": "#111111",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/asb motiv flex form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.asb.co.nz/content/dam/asb/images/web/700x430/creditcard/2024/asb-visa-flex-card-740x430.png",
+      "https://www.asb.co.nz/credit-cards"
+     ]
+    },
+    {
+     "product": "Visa Light",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.asb.light",
+      "name": "Visa Light",
+      "base": {
+       "colors": [
+        "#DDE0E1"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#2B2C2F",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkTint": "#2B2C2F",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "place": {
+       "front": {
+        "chip": [
+         27.4,
+         9.6,
+         9.3,
+         10.9
+        ],
+        "network": [
+         32.2,
+         76.2,
+         19.2,
+         6.3
+        ],
+        "notchAt": [
+         "bottom",
+         14.2
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo"
+        ],
+        "texts": [
+         {
+          "t": "Light",
+          "x": 50.2,
+          "y": 7.2,
+          "size": 3.8,
+          "weight": 500,
+          "color": "#2B2C2F",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/asb motiv light form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.asb.co.nz/content/dam/asb/images/web/700x430/creditcard/2022/asb-774-visa-light-card-740x430.png",
+      "https://www.asb.co.nz/credit-cards"
+     ]
+    },
+    {
+     "product": "Visa Rewards Platinum",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.asb.rewards-platinum",
+      "name": "Visa Rewards Platinum",
+      "base": {
+       "colors": [
+        "#242527"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "place": {
+       "front": {
+        "chip": [
+         27.4,
+         9.6,
+         9.3,
+         10.9
+        ],
+        "network": [
+         32.2,
+         76.2,
+         19.2,
+         6.3
+        ],
+        "notchAt": [
+         "bottom",
+         14.2
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo"
+        ],
+        "texts": [
+         {
+          "t": "Platinum",
+          "x": 50.2,
+          "y": 7.2,
+          "size": 3.8,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/asb motiv rewards-platinum form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.asb.co.nz/content/dam/asb/images/web/700x430/creditcard/2022/asb-visa-rewards-platinum-740x430.png",
+      "https://www.asb.co.nz/credit-cards"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bnz",
+   "name": "BNZ",
+   "country": "NZ",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bnz.debit",
+      "name": "Visa Debit",
+      "base": {
+       "colors": [
+        "#07326B"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/bnz.svg",
+      "logoTint": "#ADA1CF",
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "place": {
+       "front": {
+        "logo": [
+         17.5,
+         31.9,
+         20.2,
+         21.8
+        ],
+        "network": [
+         31.2,
+         76.7,
+         19.6,
+         6.5
+        ],
+        "notchAt": [
+         "bottom",
+         14.8
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number",
+         "chip"
+        ],
+        "texts": [
+         {
+          "t": "DEBIT",
+          "x": 3.6,
+          "y": 5.35,
+          "size": 2.45,
+          "weight": 800,
+          "color": "#FFFFFF",
+          "ls": 0.28
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bnz motiv debit form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank (dort ohne Chip dargestellt); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bnz.co.nz/assets/bnz/personal-banking/credit-cards/images/compare/Debit_Minor-feature2x.png",
+      "https://www.bnz.co.nz/personal-banking/credit-cards/compare-credit-cards"
+     ]
+    },
+    {
+     "product": "Lite Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bnz.lite",
+      "name": "Lite Visa",
+      "base": {
+       "colors": [
+        "#FDFDFD",
+        "#C9BFE4"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#0A2D6E",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/bnz.svg",
+      "logoTint": "#0A2D6E",
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "place": {
+       "front": {
+        "logo": [
+         17.5,
+         31.9,
+         20.2,
+         21.8
+        ],
+        "chip": [
+         26.5,
+         9.2,
+         8.8,
+         11.4
+        ],
+        "network": [
+         31.2,
+         76.7,
+         19.6,
+         6.5
+        ],
+        "notchAt": [
+         "bottom",
+         14.8
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "LITE",
+          "x": 3.6,
+          "y": 5.35,
+          "size": 2.45,
+          "weight": 800,
+          "color": "#0A2D6E",
+          "ls": 0.28
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bnz motiv lite form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.bnz.co.nz/assets/bnz/personal-banking/credit-cards/images/compare/Lite-Minor-feature-2x__ResizedImageWzYwMCwzMDdd.png",
+      "https://www.bnz.co.nz/personal-banking/credit-cards/compare-credit-cards"
+     ]
+    },
+    {
+     "product": "Platinum Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bnz.platinum",
+      "name": "Platinum Visa",
+      "base": {
+       "colors": [
+        "#000000",
+        "#4A4299"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/bnz.svg",
+      "logoTint": "#6358BE",
+      "networkTint": "#C3C5D2",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "place": {
+       "front": {
+        "logo": [
+         17.5,
+         31.9,
+         20.2,
+         21.8
+        ],
+        "chip": [
+         27.4,
+         9.6,
+         8.2,
+         10.7
+        ],
+        "network": [
+         31.4,
+         76,
+         19.9,
+         6.7
+        ],
+        "notchAt": [
+         "bottom",
+         14.8
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "PLATINUM",
+          "x": 3.6,
+          "y": 5.35,
+          "size": 2.45,
+          "weight": 800,
+          "color": "#FFFFFF",
+          "ls": 0.28
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bnz motiv platinum form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.bnz.co.nz/assets/bnz/personal-banking/credit-cards/images/compare/PlatinumCC-Minor-feature-2x__ResizedImageWzYwMCwzMDdd.png",
+      "https://www.bnz.co.nz/personal-banking/credit-cards/compare-credit-cards"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "co-operative-bank-nz",
+   "name": "The Co-operative Bank",
+   "country": "NZ",
+   "bins": [],
+   "products": [
+    {
+     "product": "Fair Rate Credit Card",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.co-operative-bank-nz.fair-rate",
+      "name": "Fair Rate Credit Card",
+      "base": {
+       "colors": [
+        "#26282A"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#D8D8DA",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard schrift weiss.svg",
+      "place": {
+       "front": {
+        "chip": [
+         8.2,
+         16.5,
+         13.3,
+         12
+        ],
+        "network": [
+         64.7,
+         36.5,
+         18,
+         14
+        ],
+        "number": [
+         9.2,
+         34.9
+        ],
+        "numberWidth": 68,
+        "expiry": [
+         42.6,
+         33.7,
+         39.7
+        ],
+        "expirySize": 3.5,
+        "expiryLabel": "none",
+        "texts": [
+         {
+          "t": "EXPIRES",
+          "x": 33.9,
+          "y": 40.9,
+          "size": 1.45,
+          "weight": 500,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "END OF",
+          "x": 33.9,
+          "y": 42.6,
+          "size": 1.45,
+          "weight": 500,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "The",
+          "x": 3.9,
+          "y": 5.25,
+          "size": 3.05,
+          "weight": 500,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "C",
+          "x": 9.8,
+          "y": 5.25,
+          "size": 3.05,
+          "weight": 800,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "perative",
+          "x": 15.75,
+          "y": 5.25,
+          "size": 3.05,
+          "weight": 800,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "Bank",
+          "x": 28.7,
+          "y": 5.25,
+          "size": 3.05,
+          "weight": 500,
+          "color": "#FFFFFF"
+         }
+        ],
+        "holder": [
+         6.7,
+         46.6
+        ],
+        "holderSize": 3.3,
+        "hide": [
+         "contactless",
+         "issuer",
+         "logo"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         41.0,
+         3.6,
+         40,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/co-operative-bank-nz motiv fair-rate form.svg"
+     },
+     "notes": "Vorn nach Kartenbild eines Vergleichsportals (2020); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.creditcard.co.nz/wp-content/uploads/2020/06/co-operativebank-fair-rate-creditcard2.png",
+      "https://www.creditcard.co.nz"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kiwibank",
+   "name": "Kiwibank",
+   "country": "NZ",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa Debit Harakeke Green",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.kiwibank.debit",
+      "name": "Visa Debit Harakeke Green",
+      "base": {
+       "colors": [
+        "#000000"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/kiwibank rahmen.svg",
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "place": {
+       "front": {
+        "logo": [
+         66,
+         3.6,
+         14.8,
+         15
+        ],
+        "network": [
+         64.3,
+         44.7,
+         18.7,
+         6.3
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number",
+         "chip"
+        ],
+        "texts": [
+         {
+          "t": "DEBIT",
+          "x": 10.6,
+          "y": 7.1,
+          "size": 2.7,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "ls": 0.25
+         },
+         {
+          "t": "Kiwi",
+          "x": 68.4,
+          "y": 12.2,
+          "size": 4,
+          "weight": 700,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "bank.",
+          "x": 68.4,
+          "y": 15.9,
+          "size": 4,
+          "weight": 700,
+          "color": "#FFFFFF"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/kiwibank motiv debit form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank (dort mit den letzten vier Ziffern der digitalen Karte und ohne Chip); Rückseite ohne Foto.",
+     "sources": [
+      "https://media.kiwibank.co.nz/media/images/Visa-debit-cards-transparentV3.2e16d0ba.fill-480x480.webp",
+      "https://www.kiwibank.co.nz/personal-banking/accounts/everyday-accounts/visa-debit-card/"
+     ]
+    },
+    {
+     "product": "Visa Debit Night Sky",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.kiwibank.debit-night-sky",
+      "name": "Visa Debit Night Sky",
+      "base": {
+       "colors": [
+        "#000000"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/kiwibank rahmen.svg",
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "place": {
+       "front": {
+        "logo": [
+         66,
+         3.6,
+         14.8,
+         15
+        ],
+        "network": [
+         64.3,
+         44.7,
+         18.7,
+         6.3
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number",
+         "chip"
+        ],
+        "texts": [
+         {
+          "t": "DEBIT",
+          "x": 10.6,
+          "y": 7.1,
+          "size": 2.7,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "ls": 0.25
+         },
+         {
+          "t": "Kiwi",
+          "x": 68.4,
+          "y": 12.2,
+          "size": 4,
+          "weight": 700,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "bank.",
+          "x": 68.4,
+          "y": 15.9,
+          "size": 4,
+          "weight": 700,
+          "color": "#FFFFFF"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/kiwibank motiv debit-night-sky form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank (dort mit den letzten vier Ziffern der digitalen Karte und ohne Chip); Rückseite ohne Foto.",
+     "sources": [
+      "https://media.kiwibank.co.nz/media/images/Visa-debit-cards-transparentV3.2e16d0ba.fill-480x480.webp",
+      "https://www.kiwibank.co.nz/personal-banking/accounts/everyday-accounts/visa-debit-card/"
+     ]
+    },
+    {
+     "product": "Visa Debit Dusk",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.kiwibank.debit-dusk",
+      "name": "Visa Debit Dusk",
+      "base": {
+       "colors": [
+        "#000000"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/kiwibank rahmen.svg",
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "place": {
+       "front": {
+        "logo": [
+         66,
+         3.6,
+         14.8,
+         15
+        ],
+        "network": [
+         64.3,
+         44.7,
+         18.7,
+         6.3
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number",
+         "chip"
+        ],
+        "texts": [
+         {
+          "t": "DEBIT",
+          "x": 10.6,
+          "y": 7.1,
+          "size": 2.7,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "ls": 0.25
+         },
+         {
+          "t": "Kiwi",
+          "x": 68.4,
+          "y": 12.2,
+          "size": 4,
+          "weight": 700,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "bank.",
+          "x": 68.4,
+          "y": 15.9,
+          "size": 4,
+          "weight": 700,
+          "color": "#FFFFFF"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/kiwibank motiv debit-dusk form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank (dort mit den letzten vier Ziffern der digitalen Karte und ohne Chip); Rückseite ohne Foto.",
+     "sources": [
+      "https://media.kiwibank.co.nz/media/images/Visa-debit-cards-transparentV3.2e16d0ba.fill-480x480.webp",
+      "https://www.kiwibank.co.nz/personal-banking/accounts/everyday-accounts/visa-debit-card/"
+     ]
+    },
+    {
+     "product": "Visa Debit Rainbow",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.kiwibank.debit-rainbow",
+      "name": "Visa Debit Rainbow",
+      "base": {
+       "colors": [
+        "#000000"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/kiwibank rahmen.svg",
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "place": {
+       "front": {
+        "logo": [
+         66,
+         3.6,
+         14.8,
+         15
+        ],
+        "network": [
+         64.3,
+         44.7,
+         18.7,
+         6.3
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number",
+         "chip"
+        ],
+        "texts": [
+         {
+          "t": "DEBIT",
+          "x": 10.6,
+          "y": 7.1,
+          "size": 2.7,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "ls": 0.25
+         },
+         {
+          "t": "Kiwi",
+          "x": 68.4,
+          "y": 12.2,
+          "size": 4,
+          "weight": 700,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "bank.",
+          "x": 68.4,
+          "y": 15.9,
+          "size": 4,
+          "weight": 700,
+          "color": "#FFFFFF"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/kiwibank motiv debit-rainbow form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank (dort mit den letzten vier Ziffern der digitalen Karte und ohne Chip); Rückseite ohne Foto.",
+     "sources": [
+      "https://media.kiwibank.co.nz/media/images/Visa-debit-cards-transparentV3.2e16d0ba.fill-480x480.webp",
+      "https://www.kiwibank.co.nz/personal-banking/accounts/everyday-accounts/visa-debit-card/"
+     ]
+    },
+    {
+     "product": "Zero Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.kiwibank.zero",
+      "name": "Zero Visa",
+      "base": {
+       "colors": [
+        "#FEFEFE"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#231F20",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/kiwibank rahmen.svg",
+      "networkTint": "#BFC2C1",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "place": {
+       "front": {
+        "logo": [
+         66,
+         4.6,
+         14.8,
+         15
+        ],
+        "network": [
+         62,
+         44.2,
+         18.8,
+         6.2
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "ZERO",
+          "x": 11.2,
+          "y": 8.4,
+          "size": 2.9,
+          "weight": 700,
+          "color": "#2FCB90",
+          "ls": 0.25
+         },
+         {
+          "t": "Kiwi",
+          "x": 68.4,
+          "y": 13.2,
+          "size": 4,
+          "weight": 700,
+          "color": "#231F20"
+         },
+         {
+          "t": "bank.",
+          "x": 68.4,
+          "y": 16.9,
+          "size": 4,
+          "weight": 700,
+          "color": "#231F20"
+         }
+        ],
+        "chip": [
+         9.9,
+         18.4,
+         11.7,
+         9
+        ],
+        "notchAt": [
+         "right",
+         39
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/kiwibank motiv zero form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://media.kiwibank.co.nz/media/images/V3_final_Zero_visa_product_promo_image.max-190x120.webp",
+      "https://www.kiwibank.co.nz/personal-banking/credit-cards/"
+     ]
+    },
+    {
+     "product": "Platinum Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.kiwibank.platinum",
+      "name": "Platinum Visa",
+      "base": {
+       "colors": [
+        "#04140F"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/kiwibank rahmen.svg",
+      "networkTint": "#D3D5D4",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "place": {
+       "front": {
+        "logo": [
+         66,
+         4.6,
+         14.8,
+         15
+        ],
+        "network": [
+         61.3,
+         44.8,
+         19.4,
+         6.5
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "PLATINUM",
+          "x": 9.2,
+          "y": 6.9,
+          "size": 3,
+          "weight": 700,
+          "color": "#E4E8E6",
+          "ls": 0.25
+         },
+         {
+          "t": "Kiwi",
+          "x": 68.4,
+          "y": 13.2,
+          "size": 4,
+          "weight": 700,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "bank.",
+          "x": 68.4,
+          "y": 16.9,
+          "size": 4,
+          "weight": 700,
+          "color": "#FFFFFF"
+         }
+        ],
+        "chip": [
+         9.9,
+         18.2,
+         12.4,
+         9
+        ],
+        "notchAt": [
+         "right",
+         38.5
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/kiwibank motiv platinum form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://media.kiwibank.co.nz/media/images/Platinum_Front_190x120.max-190x120_pFjPolp.webp",
+      "https://www.kiwibank.co.nz/personal-banking/credit-cards/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sbs",
+   "name": "SBS Bank",
+   "country": "NZ",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa Credit Card",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.sbs.visa-credit",
+      "name": "Visa Credit Card",
+      "base": {
+       "colors": [
+        "#231F20"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#C9C9CB",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         8.1,
+         16.4,
+         13.1,
+         11.9
+        ],
+        "contactless": [
+         79.3,
+         39.2,
+         6.3
+        ],
+        "network": [
+         63.7,
+         45,
+         19,
+         6.1
+        ],
+        "number": [
+         9.4,
+         35.4
+        ],
+        "numberWidth": 66,
+        "expiry": [
+         43.1,
+         9.8,
+         14.9
+        ],
+        "expirySize": 3.4,
+        "expiryLabel": "valid",
+        "holder": [
+         9.6,
+         47.8
+        ],
+        "holderSize": 3.1,
+        "hide": [
+         "issuer",
+         "logo"
+        ],
+        "texts": [
+         {
+          "t": "CREDIT",
+          "x": 8,
+          "y": 14.1,
+          "size": 2.6,
+          "weight": 500,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "BANK",
+          "x": 66.3,
+          "y": 19.3,
+          "size": 2.55,
+          "weight": 400,
+          "color": "#FFFFFF"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/sbs motiv visa-credit form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.sbsbank.co.nz/assets/Uploads/Credit-Card_Front_400px-wide.png",
+      "https://www.sbsbank.co.nz/everyday/sbs-visa-credit-card"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tsb-nz",
+   "name": "TSB",
+   "country": "NZ",
+   "bins": [],
+   "products": [
+    {
+     "product": "Low Rate Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.tsb-nz.low-rate",
+      "name": "Low Rate Mastercard",
+      "base": {
+       "colors": [
+        "#1A124D"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/tsb-nz stern.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         8.8,
+         17.9,
+         11.1,
+         8.5
+        ],
+        "logo": [
+         68.2,
+         2.3,
+         12.7,
+         8.4
+        ],
+        "network": [
+         64.1,
+         40.1,
+         18.1,
+         11.2
+        ],
+        "notchAt": [
+         "right",
+         38.6
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "low rate",
+          "x": 8.8,
+          "y": 7.8,
+          "size": 3.85,
+          "weight": 700,
+          "color": "#CB99F5"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/tsb-nz motiv low-rate form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.tsb.co.nz/sites/default/files/styles/compare_card_image_desktop_1x/public/2026-11/tsb-low-rate-mastercard-credit-card.png",
+      "https://www.tsb.co.nz/credit-cards"
+     ]
+    },
+    {
+     "product": "Platinum Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.tsb-nz.platinum",
+      "name": "Platinum Mastercard",
+      "base": {
+       "colors": [
+        "#090429"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/tsb-nz stern.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         8.8,
+         17.9,
+         11.1,
+         8.5
+        ],
+        "logo": [
+         68.2,
+         2.3,
+         12.7,
+         8.4
+        ],
+        "network": [
+         64.1,
+         40.1,
+         18.1,
+         11.2
+        ],
+        "notchAt": [
+         "right",
+         38.6
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "platinum",
+          "x": 8.8,
+          "y": 7.8,
+          "size": 3.85,
+          "weight": 700,
+          "color": "#FFFFFF"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/tsb-nz motiv platinum form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.tsb.co.nz/sites/default/files/styles/compare_card_image_desktop_1x/public/2026-11/tsb-platinum-mastercard-credit-card.png",
+      "https://www.tsb.co.nz/credit-cards"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "westpac-nz",
+   "name": "Westpac",
+   "country": "NZ",
+   "bins": [],
+   "products": [
+    {
+     "product": "Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.westpac-nz.debit",
+      "name": "Debit Mastercard",
+      "base": {
+       "colors": [
+        "#DA1710"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/westpac-nz w.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard rand weiss.svg",
+      "place": {
+       "front": {
+        "logo": [
+         66,
+         4.45,
+         14.8,
+         6.1
+        ],
+        "chip": [
+         9.8,
+         18.5,
+         10.9,
+         8
+        ],
+        "network": [
+         62.8,
+         39.7,
+         18.2,
+         11.3
+        ],
+        "notchAt": [
+         "right",
+         39
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 73.4,
+          "y": 17,
+          "size": 3.9,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "center"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/westpac-nz motiv debit form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.westpac.co.nz/assets/Personal/accounts-cards/images/Westpac-debit-card-180x120.png",
+      "https://www.westpac.co.nz/bank-accounts/debit-cards/"
+     ]
+    },
+    {
+     "product": "Debit Mastercard Pink",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.westpac-nz.debit-pink",
+      "name": "Debit Mastercard Pink",
+      "base": {
+       "colors": [
+        "#FF3DDB"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/westpac-nz w.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard rand weiss.svg",
+      "place": {
+       "front": {
+        "logo": [
+         66,
+         4.45,
+         14.8,
+         6.1
+        ],
+        "chip": [
+         9.8,
+         18.5,
+         10.9,
+         8
+        ],
+        "network": [
+         62.8,
+         39.7,
+         18.2,
+         11.3
+        ],
+        "notchAt": [
+         "right",
+         39
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 73.4,
+          "y": 17,
+          "size": 3.9,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "center"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/westpac-nz motiv debit-pink form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.westpac.co.nz/assets/Personal/credit-cards/images/card-simplification/Product-Page-Header_1042x668_DebitPink.png",
+      "https://www.westpac.co.nz/bank-accounts/debit-cards/"
+     ]
+    },
+    {
+     "product": "EFTPOS Card",
+     "network": "other",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.westpac-nz.eftpos",
+      "name": "EFTPOS Card",
+      "base": {
+       "colors": [
+        "#990000"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/westpac-nz w.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         66,
+         4.45,
+         14.8,
+         6.1
+        ],
+        "notchAt": [
+         "right",
+         39
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number",
+         "chip",
+         "network"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/westpac-nz motiv eftpos form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.westpac.co.nz/assets/Personal/accounts-cards/images/Westpac-eftpos-card.png",
+      "https://www.westpac.co.nz/bank-accounts/debit-cards/"
+     ]
+    },
+    {
+     "product": "Low Rate Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.westpac-nz.low-rate",
+      "name": "Low Rate Mastercard",
+      "base": {
+       "colors": [
+        "#1F1B4E"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/westpac-nz w.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         66,
+         4.45,
+         14.8,
+         6.1
+        ],
+        "chip": [
+         9.8,
+         18.5,
+         10.9,
+         8
+        ],
+        "network": [
+         62.8,
+         39.7,
+         18.2,
+         11.3
+        ],
+        "notchAt": [
+         "right",
+         39
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/westpac-nz motiv low-rate form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.westpac.co.nz/assets/Personal/credit-cards/images/card-simplification/Credit-stack-Carousel-Image-Tiles_370x2473__ScaleMaxHeightWzI1MF0.jpg",
+      "https://www.westpac.co.nz/credit-cards/"
+     ]
+    }
+   ]
+  }
+ ]
+}

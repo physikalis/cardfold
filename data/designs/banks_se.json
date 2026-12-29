@@ -1,0 +1,3094 @@
+{
+ "version": 1,
+ "country": "SE",
+ "banks": [
+  {
+   "id": "circle-k-se",
+   "name": "Circle K",
+   "country": "SE",
+   "bins": [],
+   "products": [
+    {
+     "product": "Circle K Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.circle-k-se.mastercard",
+      "name": "Circle K Mastercard",
+      "base": {
+       "colors": [
+        "#AC8C42",
+        "#C48A24"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/circle-k.svg",
+      "motif": "asset:logos/circle-k-se motiv mastercard form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.6,
+         18.3,
+         10.2,
+         7.8
+        ],
+        "contactless": [
+         73.3,
+         25.2,
+         6
+        ],
+        "network": [
+         63.9,
+         40,
+         19,
+         12
+        ],
+        "logo": [
+         2.8,
+         3.4,
+         20.6,
+         8.4
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "number": [
+         7.5,
+         34.6
+        ],
+        "numberSize": 5.4,
+        "holder": [
+         6,
+         48.5
+        ],
+        "holderSize": 3.2,
+        "expiry": [
+         42.5,
+         33,
+         39.5
+        ],
+        "expiryLabel": "valid",
+        "expirySize": 3,
+        "hide": []
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Bild des Vergleichsportals Börskollen (kreditio). Rückseite ohne Foto.",
+     "sources": [
+      "https://kreditio.se/images/operators/circle-k-mastercard.webp",
+      "https://www.borskollen.se/basta-kreditkortet"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "collector-se",
+   "name": "Collector",
+   "country": "SE",
+   "bins": [],
+   "products": [
+    {
+     "product": "Collector Black",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.collector-se.black",
+      "name": "Collector Black",
+      "base": {
+       "colors": [
+        "#191B1B",
+        "#191B1B",
+        "#1C1E1F",
+        "#64686C",
+        "#64686C"
+       ],
+       "angle": 55
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkTint": "#FFFFFF",
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/collector.svg",
+      "place": {
+       "front": {
+        "chip": [
+         8.4,
+         19.8,
+         10.3,
+         8
+        ],
+        "network": [
+         63.4,
+         45,
+         18.8,
+         6.6
+        ],
+        "logo": [
+         2.6,
+         1.8,
+         80,
+         17
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "logo",
+         "number"
+        ],
+        "texts": [],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         62.5,
+         3.6,
+         18.6,
+         5.4
+        ],
+        "issuerColor": "#FFFFFF"
+       },
+       "back": {}
+      },
+      "logoTint": "#2B2D2E",
+      "motif": "asset:logos/collector-se motiv black form.svg"
+     },
+     "notes": "Vorderseite nach Bild des Vergleichsportals Börskollen (großer angeschnittener Schriftzug, diagonaler Lichtverlauf). Rückseite ohne Foto.",
+     "sources": [
+      "https://kreditio.se/images/operators/collector-black-kreditkort.webp",
+      "https://www.borskollen.se/basta-kreditkortet"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coop-se",
+   "name": "Coop",
+   "country": "SE",
+   "bins": [],
+   "products": [
+    {
+     "product": "Coop Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.coop-se.mastercard",
+      "name": "Coop Mastercard",
+      "base": {
+       "colors": [
+        "#036043",
+        "#015F3F"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/coop-se.svg",
+      "motif": "asset:logos/coop-se motiv mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         8.9,
+         18.1,
+         11.1,
+         8.3
+        ],
+        "contactless": [
+         27.4,
+         22,
+         6.4
+        ],
+        "network": [
+         64.4,
+         39.9,
+         17.9,
+         11.2
+        ],
+        "logo": [
+         28.6,
+         5,
+         28.4,
+         9
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Bild des Vergleichsportals Börskollen (kreditio). Rückseite ohne Foto.",
+     "sources": [
+      "https://kreditio.se/images/operators/coop-mastercard.webp",
+      "https://www.borskollen.se/basta-kreditkortet"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "danske-bank-se",
+   "name": "Danske Bank",
+   "country": "SE",
+   "bins": [],
+   "products": [
+    {
+     "product": "Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.danske-bank-se.credit",
+      "name": "Mastercard",
+      "base": {
+       "colors": [
+        "#082C46",
+        "#082C46"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/danske-bank karte credit.svg",
+      "motif": "asset:logos/danske-bank-se motiv credit form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9.3,
+         8.2,
+         11.1
+        ],
+        "contactless": [
+         31,
+         4.8,
+         5
+        ],
+        "network": [
+         32.9,
+         71,
+         18,
+         11.1
+        ],
+        "logo": [
+         13.4,
+         23.5,
+         27.2,
+         4.5
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Produktbild der Bank (Linienmotiv und Schriftzug im Kasten aus dem Bild nachgezeichnet). Rückseite ohne Foto.",
+     "sources": [
+      "https://danskebank.se/-/media/danske-bank-images/dbse/images/generic/kort/mastercard-credit.png",
+      "https://danskebank.se/privat/produkter/betala/kort"
+     ]
+    },
+    {
+     "product": "Mastercard Guld",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.danske-bank-se.gold",
+      "name": "Mastercard Guld",
+      "base": {
+       "colors": [
+        "#B0892A",
+        "#B1862A"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/danske-bank karte gold.svg",
+      "motif": "asset:logos/danske-bank-se motiv gold form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9.3,
+         8.2,
+         11.1
+        ],
+        "contactless": [
+         31,
+         4.8,
+         5
+        ],
+        "network": [
+         32.9,
+         71,
+         18,
+         11.1
+        ],
+        "logo": [
+         13.4,
+         23.5,
+         27.2,
+         4.5
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Produktbild der Bank (Linienmotiv und Schriftzug im Kasten aus dem Bild nachgezeichnet). Rückseite ohne Foto.",
+     "sources": [
+      "https://danskebank.se/-/media/danske-bank-images/dbse/images/generic/kort/mastercard-gold.png",
+      "https://danskebank.se/privat/produkter/betala/kort"
+     ]
+    },
+    {
+     "product": "Mastercard Platinum",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.danske-bank-se.platinum",
+      "name": "Mastercard Platinum",
+      "base": {
+       "colors": [
+        "#A8A8AA",
+        "#A8A9AB"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/danske-bank karte platinum.svg",
+      "motif": "asset:logos/danske-bank-se motiv platinum form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9.3,
+         8.2,
+         11.1
+        ],
+        "contactless": [
+         31,
+         4.8,
+         5
+        ],
+        "network": [
+         32.9,
+         71,
+         18,
+         11.1
+        ],
+        "logo": [
+         13.4,
+         23.5,
+         27.2,
+         4.5
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Produktbild der Bank (Linienmotiv und Schriftzug im Kasten aus dem Bild nachgezeichnet). Rückseite ohne Foto.",
+     "sources": [
+      "https://danskebank.se/-/media/danske-bank-images/dbse/images/generic/mastercard-platinum.png",
+      "https://danskebank.se/privat/produkter/betala/kort"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "forex-se",
+   "name": "Forex",
+   "country": "SE",
+   "bins": [],
+   "products": [
+    {
+     "product": "Forex Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.forex-se.mastercard",
+      "name": "Forex Mastercard",
+      "base": {
+       "colors": [
+        "#3C3C3C",
+        "#3C3C3C"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "motif": "asset:logos/forex-se motiv mastercard form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         8.9,
+         18.1,
+         11.1,
+         8.3
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "network",
+         "number"
+        ],
+        "notchAt": [
+         "right",
+         39.0
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Bild des Vergleichsportals Börskollen (Weltkarte, gelbes Feld mit Schriftzug und Kontaktlos-Zeichen im Motiv). Rückseite ohne Foto.",
+     "sources": [
+      "https://kreditio.se/images/operators/forex-kreditkort-2026.webp",
+      "https://www.borskollen.se/basta-kreditkortet"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "handelsbanken",
+   "name": "Handelsbanken",
+   "country": "SE",
+   "bins": [],
+   "products": [
+    {
+     "product": "Bankkort Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.handelsbanken.debit",
+      "name": "Bankkort Mastercard",
+      "base": {
+       "colors": [
+        "#2DB9DE",
+        "#008AC6"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/handelsbanken.svg",
+      "logoTint": "#FFFFFF",
+      "motif": "asset:logos/handelsbanken motiv debit form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         27.2,
+         9.4,
+         8.5,
+         11.2
+        ],
+        "network": [
+         33,
+         71.6,
+         18.3,
+         11.3
+        ],
+        "logo": [
+         4.2,
+         30.9,
+         41.6,
+         6
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "texts": [
+         {
+          "t": "Bankkort",
+          "x": 4.3,
+          "y": 39.9,
+          "size": 3.5,
+          "color": "#FFFFFF",
+          "weight": 400
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless"
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Vorderseite nach Produktbild der Bank (Farbfelder am oberen Rand, Verlauf). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.handelsbanken.se/tron/public/info/contents/v1/image/32-136523?variantId=500",
+      "https://www.handelsbanken.se/sv/privat/konton-kort-och-betalningar/bankkort-och-kreditkort"
+     ]
+    },
+    {
+     "product": "Allkort Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.handelsbanken.allkort",
+      "name": "Allkort Mastercard",
+      "base": {
+       "colors": [
+        "#012342",
+        "#012444"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/handelsbanken.svg",
+      "logoTint": "#FFFFFF",
+      "motif": "asset:logos/handelsbanken motiv allkort form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         27.2,
+         9.4,
+         8.5,
+         11.2
+        ],
+        "network": [
+         33,
+         71.6,
+         18.3,
+         11.3
+        ],
+        "logo": [
+         4.2,
+         30.9,
+         41.6,
+         6
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "texts": [
+         {
+          "t": "Allkort",
+          "x": 4.3,
+          "y": 39.9,
+          "size": 3.5,
+          "color": "#FFFFFF",
+          "weight": 400
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Produktbild der Bank (Farbfelder am oberen Rand, Verlauf). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.handelsbanken.se/tron/public/info/contents/v1/image/35-136517?variantId=500",
+      "https://www.handelsbanken.se/sv/privat/konton-kort-och-betalningar/bankkort-och-kreditkort"
+     ]
+    },
+    {
+     "product": "Platinum Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.handelsbanken.platinum",
+      "name": "Platinum Mastercard",
+      "base": {
+       "colors": [
+        "#4D4D4D",
+        "#4D4D4D"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/handelsbanken.svg",
+      "logoTint": "#B9B9B9",
+      "motif": "asset:logos/handelsbanken motiv platinum form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         27.2,
+         9.4,
+         8.5,
+         11.2
+        ],
+        "logo": [
+         4.2,
+         30.9,
+         41.6,
+         6
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "texts": [
+         {
+          "t": "Platinum",
+          "x": 4.3,
+          "y": 39.9,
+          "size": 3.5,
+          "color": "#B9B9B9",
+          "weight": 400
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless"
+        ],
+        "network": [
+         34.2,
+         69.4,
+         16.9,
+         13.5
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard dunkel schrift.svg"
+     },
+     "notes": "Vorderseite nach Produktbild der Bank (Farbfelder am oberen Rand, Verlauf); silbernes Mastercard-Zeichen im Motiv. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.handelsbanken.se/tron/public/info/contents/v1/image/35-136520?variantId=500",
+      "https://www.handelsbanken.se/sv/privat/konton-kort-och-betalningar/bankkort-och-kreditkort"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ica-banken",
+   "name": "ICA Banken",
+   "country": "SE",
+   "bins": [],
+   "products": [
+    {
+     "product": "Bankkort Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ica-banken.debit",
+      "name": "Bankkort Mastercard",
+      "base": {
+       "colors": [
+        "#C52914",
+        "#EBD0C6"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M45 8L47.3 12H42.7Z",
+        "fill": "#FFFFFF"
+       }
+      ],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/ica-banken.svg",
+      "motif": "asset:logos/ica-banken motiv debit form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         27,
+         9.5,
+         8.8,
+         11.2
+        ],
+        "contactless": [
+         45,
+         18.4,
+         4.5
+        ],
+        "network": [
+         3.98,
+         8.38,
+         19.43,
+         12.63
+        ],
+        "logo": [
+         21.6,
+         76,
+         28.8,
+         5.6
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 4.3,
+          "y": 80.7,
+          "size": 3.2,
+          "color": "#B3160F",
+          "weight": 700
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard rand weiss.svg"
+     },
+     "notes": "Vorderseite nach Produktbild der Bank; Netzlogo oben links. Rückseite ohne Foto.",
+     "sources": [
+      "https://assets.icanet.se/cumulus/Banken/E94A7FFFD4628/bankkort-staende-produktpuff",
+      "https://www.icabanken.se/kort/"
+     ]
+    },
+    {
+     "product": "ICA Kreditkort",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ica-banken.kredit",
+      "name": "ICA Kreditkort",
+      "base": {
+       "colors": [
+        "#B0ADBC",
+        "#C8C8D3"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M45 8L47.3 12H42.7Z",
+        "fill": "#FFFFFF"
+       }
+      ],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/ica-banken.svg",
+      "motif": "asset:logos/ica-banken motiv kredit form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         27,
+         9.5,
+         8.8,
+         11.2
+        ],
+        "contactless": [
+         45,
+         18.4,
+         4.5
+        ],
+        "network": [
+         4.5,
+         8.9,
+         18.4,
+         11.6
+        ],
+        "logo": [
+         21.6,
+         76,
+         28.8,
+         5.6
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 4.3,
+          "y": 80.7,
+          "size": 3.2,
+          "color": "#1C1C1E",
+          "weight": 700
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Produktbild der Bank; Netzlogo oben links. Rückseite ohne Foto.",
+     "sources": [
+      "https://assets.icanet.se/cumulus/Banken/E94B036F70/kreditkort-staende-produktpuff",
+      "https://www.icabanken.se/kort/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lansforsakringar",
+   "name": "Länsförsäkringar",
+   "country": "SE",
+   "bins": [],
+   "products": [
+    {
+     "product": "Bankkort",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.lansforsakringar.debit",
+      "name": "Bankkort",
+      "base": {
+       "colors": [
+        "#043BA3",
+        "#0237A0"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/lansforsakringar karte.svg",
+      "motif": "asset:logos/lansforsakringar motiv debit flaechen.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.4,
+         18.6,
+         11.2,
+         8.6
+        ],
+        "contactless": [
+         25.7,
+         22.7,
+         5.6
+        ],
+        "network": [
+         62.7,
+         40.1,
+         18.2,
+         11.2
+        ],
+        "logo": [
+         10.9,
+         5.2,
+         8.3,
+         8.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "notchAt": [
+         "right",
+         39
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 82.7,
+          "y": 5.5,
+          "size": 3,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Vorderseite nach Produktbild der Bank (Rautenmotiv nachgezeichnet, Bildmarke mit weißem Rand im Motivfeld). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.lansforsakringar.se/49b918/globalassets/aa-global/bilder/bank/kort/privat-debit_skugga_5x2.webp",
+      "https://www.lansforsakringar.se/privat/bank/kort--betalningar/bankkort/"
+     ]
+    },
+    {
+     "product": "Kreditkort",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.lansforsakringar.credit",
+      "name": "Kreditkort",
+      "base": {
+       "colors": [
+        "#0C1D3C",
+        "#0C1C3A"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/lansforsakringar karte.svg",
+      "motif": "asset:logos/lansforsakringar motiv credit flaechen.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.4,
+         18.6,
+         11.2,
+         8.6
+        ],
+        "contactless": [
+         25.7,
+         22.7,
+         5.6
+        ],
+        "network": [
+         62.7,
+         40.1,
+         18.2,
+         11.2
+        ],
+        "logo": [
+         10.9,
+         5.2,
+         8.3,
+         8.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "notchAt": [
+         "right",
+         39
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 82.7,
+          "y": 5.5,
+          "size": 3,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Produktbild der Bank (Rautenmotiv nachgezeichnet, Bildmarke mit weißem Rand im Motivfeld). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.lansforsakringar.se/49b918/globalassets/aa-global/bilder/bank/kort/privat-credit_skugga_5x2.webp",
+      "https://www.lansforsakringar.se/privat/bank/kort--betalningar/kreditkort/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nordea-se",
+   "name": "Nordea",
+   "country": "SE",
+   "bins": [],
+   "products": [
+    {
+     "product": "Nordea Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nordea-se.debit",
+      "name": "Nordea Debit",
+      "base": {
+       "colors": [
+        "#0E0E35",
+        "#0F0E22"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkTint": "#FFFFFF",
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/nordea.svg",
+      "logoTint": "#FFFFFF",
+      "motif": "asset:logos/nordea-se motiv debit form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         26,
+         9.4,
+         8.1,
+         10
+        ],
+        "contactless": [
+         38.6,
+         14.3,
+         4.5
+        ],
+        "network": [
+         1.2,
+         74.9,
+         19.8,
+         6.8
+        ],
+        "logo": [
+         2.4,
+         3.9,
+         14.4,
+         3.4
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 49.6,
+          "y": 6.4,
+          "size": 2.5,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Vorderseite nach Produktbild der Bank (Schrägansicht, entzerrt; Balkenmotiv nachgezeichnet). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.nordea.se/Images/154-493095/nordea-debit-640x360-white-bg.jpg",
+      "https://www.nordea.se/privat/produkter/kreditkort-bankkort/bankkort.html"
+     ]
+    },
+    {
+     "product": "Nordea Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nordea-se.gold",
+      "name": "Nordea Gold",
+      "base": {
+       "colors": [
+        "#E7D391",
+        "#BB8B2E"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/nordea.svg",
+      "logoTint": "#FFFFFF",
+      "motif": "asset:logos/nordea-se motiv gold form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         26,
+         9.4,
+         8.1,
+         10
+        ],
+        "contactless": [
+         38.6,
+         14.3,
+         4.5
+        ],
+        "logo": [
+         2.4,
+         3.9,
+         14.4,
+         3.4
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "gold",
+          "x": 49.6,
+          "y": 6.4,
+          "size": 2.5,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "network": [
+         1.3,
+         70,
+         18.8,
+         11.7
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Vorderseite nach Produktbild der Bank (Schrägansicht, entzerrt; Balkenmotiv nachgezeichnet, Mastercard-Zeichen im Motiv). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.nordea.se/Images/154-493096/nordea-gold-640x360-white-bg.jpg",
+      "https://www.nordea.se/privat/produkter/kreditkort-bankkort/bankkort.html"
+     ]
+    },
+    {
+     "product": "Nordea Premium",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nordea-se.premium",
+      "name": "Nordea Premium",
+      "base": {
+       "colors": [
+        "#D4D5D9",
+        "#797D84"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/nordea.svg",
+      "logoTint": "#FFFFFF",
+      "motif": "asset:logos/nordea-se motiv premium form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         26,
+         9.4,
+         8.1,
+         10
+        ],
+        "contactless": [
+         38.6,
+         14.3,
+         4.5
+        ],
+        "logo": [
+         2.4,
+         3.9,
+         14.4,
+         3.4
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "premium",
+          "x": 49.6,
+          "y": 6.4,
+          "size": 2.5,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "network": [
+         2,
+         66.8,
+         18.2,
+         14.6
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard dunkel schrift.svg"
+     },
+     "notes": "Vorderseite nach Produktbild der Bank (Schrägansicht, entzerrt; Balkenmotiv nachgezeichnet, Mastercard-Zeichen im Motiv). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.nordea.se/Images/154-493098/nordea-premium-640x360-white-bg.jpg",
+      "https://www.nordea.se/privat/produkter/kreditkort-bankkort/bankkort.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "northmill-se",
+   "name": "Northmill",
+   "country": "SE",
+   "bins": [],
+   "products": [
+    {
+     "product": "Northmill Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.northmill-se.visa",
+      "name": "Northmill Visa",
+      "base": {
+       "colors": [
+        "#AA85D8",
+        "#8B5AC8"
+       ],
+       "angle": 150
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkTint": "#E8E8EC",
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/northmill.svg",
+      "place": {
+       "front": {
+        "chip": [
+         10.3,
+         19,
+         11.3,
+         9.8
+        ],
+        "network": [
+         63.4,
+         44.8,
+         19.2,
+         6.3
+        ],
+        "logo": [
+         26.8,
+         16.4,
+         50,
+         19.8
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "logo",
+         "number"
+        ],
+        "texts": [],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         62.5,
+         3.6,
+         18.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "logoTint": "#E8E8EC",
+      "motif": "asset:logos/northmill-se motiv visa form.svg"
+     },
+     "notes": "Vorderseite nach Bild des Vergleichsportals Börskollen (kreditio). Rückseite ohne Foto.",
+     "sources": [
+      "https://kreditio.se/images/operators/northmill-kreditkort.webp",
+      "https://www.borskollen.se/basta-kreditkortet"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "okq8",
+   "name": "OKQ8",
+   "country": "SE",
+   "bins": [],
+   "products": [
+    {
+     "product": "OKQ8 Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.okq8.visa",
+      "name": "OKQ8 Visa",
+      "base": {
+       "colors": [
+        "#421109",
+        "#2D0D07"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkTint": "#FFFFFF",
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/okq8 form.svg",
+      "motif": "asset:logos/okq8 motiv visa form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.3,
+         18.6,
+         11.4,
+         8.5
+        ],
+        "contactless": [
+         27,
+         22.7,
+         6.4
+        ],
+        "network": [
+         64,
+         45,
+         18.7,
+         6.1
+        ],
+        "logo": [
+         3,
+         2.9,
+         29.4,
+         8.6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "number": [
+         9,
+         35.3
+        ],
+        "numberSize": 5.4,
+        "holder": [
+         6.6,
+         49
+        ],
+        "holderSize": 3.6,
+        "expiry": [
+         44.5,
+         23,
+         32
+        ],
+        "expiryLabel": "good",
+        "expirySize": 3.4,
+        "hide": []
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Bild des Vergleichsportals Börskollen (kreditio). Rückseite ohne Foto.",
+     "sources": [
+      "https://kreditio.se/images/operators/okq8-visa-kreditkort.webp",
+      "https://www.borskollen.se/basta-kreditkortet"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "preem",
+   "name": "Preem",
+   "country": "SE",
+   "bins": [],
+   "products": [
+    {
+     "product": "Preem Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.preem.mastercard",
+      "name": "Preem Mastercard",
+      "base": {
+       "colors": [
+        "#FECD60",
+        "#FEC854"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#14523A",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/preem logo.svg",
+      "motif": "asset:logos/preem motiv mastercard form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         8.6,
+         18,
+         11.2,
+         8.6
+        ],
+        "contactless": [
+         27.4,
+         22.3,
+         6.4
+        ],
+        "network": [
+         64.6,
+         40.1,
+         17.9,
+         11.2
+        ],
+        "logo": [
+         4.4,
+         3.8,
+         26.6,
+         8.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "Privat",
+          "x": 80.8,
+          "y": 8.1,
+          "size": 3.6,
+          "color": "#35321F",
+          "weight": 700,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Bild des Vergleichsportals Börskollen (kreditio). Rückseite ohne Foto.",
+     "sources": [
+      "https://kreditio.se/images/operators/preem-mastercard-kreditkort.webp",
+      "https://www.borskollen.se/basta-kreditkortet"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "remember-se",
+   "name": "re:member",
+   "country": "SE",
+   "bins": [],
+   "products": [
+    {
+     "product": "re:member flex",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.remember-se.flex",
+      "name": "re:member flex",
+      "base": {
+       "colors": [
+        "#191919",
+        "#191919"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/remember farbig.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9,
+         18.1,
+         11.1,
+         8.4
+        ],
+        "contactless": [
+         79.9,
+         10.5,
+         6.6
+        ],
+        "network": [
+         64.6,
+         40,
+         18,
+         11.2
+        ],
+        "logo": [
+         7,
+         4.8,
+         56.2,
+         9.4
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "flex",
+          "x": 62.4,
+          "y": 24.2,
+          "size": 11.6,
+          "weight": 700,
+          "color": "#070707",
+          "align": "right"
+         }
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Bild des Vergleichsportals Börskollen (kreditio). Rückseite ohne Foto.",
+     "sources": [
+      "https://kreditio.se/images/operators/remember-flex-kreditkort.webp",
+      "https://www.borskollen.se/basta-kreditkortet"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "resurs-bank",
+   "name": "Resurs Bank",
+   "country": "SE",
+   "bins": [],
+   "products": [
+    {
+     "product": "Resurs Gold / Classic",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.resurs-bank.gold",
+      "name": "Resurs Gold / Classic",
+      "base": {
+       "colors": [
+        "#4FBAA6",
+        "#003E3E"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/resurs-bank hoch.svg",
+      "motif": "asset:logos/resurs-bank motiv gold.svg",
+      "place": {
+       "front": {
+        "chip": [
+         27.4,
+         8.9,
+         8.2,
+         11.2
+        ],
+        "contactless": [
+         41.9,
+         14.4,
+         5
+        ],
+        "network": [
+         33,
+         72.3,
+         18.3,
+         11.4
+        ],
+        "logo": [
+         2.9,
+         64.3,
+         4.7,
+         19.4
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "CREDIT",
+          "x": 3.2,
+          "y": 5.1,
+          "size": 2.3,
+          "color": "#24424A",
+          "weight": 500
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Produktbild der Bank (Gold und Classic sehen gleich aus); Werbeschild des Bildes entfernt. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.resursbank.se/image/1200xAUTO/uploads/2026/09/11112112/Resurs-Card-Gold-samla-poang-4.png",
+      "https://www.resursbank.se/kreditkort"
+     ]
+    },
+    {
+     "product": "Resurs Family",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.resurs-bank.family",
+      "name": "Resurs Family",
+      "base": {
+       "colors": [
+        "#AB9E94",
+        "#CCC1B8"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#3C3A39",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/resurs-bank.svg",
+      "logoTint": "#3C3A39",
+      "motif": "asset:logos/resurs-bank motiv family form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         27.4,
+         8.9,
+         8.2,
+         11.2
+        ],
+        "contactless": [
+         41.8,
+         14.4,
+         5
+        ],
+        "network": [
+         32.9,
+         72.2,
+         18.3,
+         11.4
+        ],
+        "logo": [
+         3.6,
+         2.9,
+         14,
+         3.2
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Produktbild der Bank; Werbeschild entfernt. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.resursbank.se/image/1200xAUTO/uploads/2026/11/03090904/Resurs_Family_vinnare.png",
+      "https://www.resursbank.se/kreditkort"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sas-eurobonus-se",
+   "name": "SAS EuroBonus",
+   "country": "SE",
+   "bins": [],
+   "products": [
+    {
+     "product": "SAS EuroBonus World Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.sas-eurobonus-se.world",
+      "name": "SAS EuroBonus World Mastercard",
+      "base": {
+       "colors": [
+        "#CBCBCB",
+        "#CBCBCB"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/sas-eurobonus.svg",
+      "motif": "asset:logos/sas-eurobonus-se motiv world form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.6,
+         18.7,
+         10.8,
+         8.3
+        ],
+        "logo": [
+         9.6,
+         32.8,
+         11.4,
+         17
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "notchAt": [
+         "right",
+         39
+        ],
+        "texts": [
+         {
+          "t": "world",
+          "x": 67.4,
+          "y": 16.4,
+          "size": 2.6,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "rotate": -90
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Von SEB Kort ausgegeben. Vorderseite nach Bild des Vergleichsportals Börskollen; Mastercard-Zeichen hochgestellt. Rückseite ohne Foto.",
+     "sources": [
+      "https://kreditio.se/images/operators/sas-eurobonus-world-mastercard.webp",
+      "https://www.borskollen.se/basta-kreditkortet"
+     ]
+    },
+    {
+     "product": "SAS EuroBonus Mastercard Premium",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.sas-eurobonus-se.premium",
+      "name": "SAS EuroBonus Mastercard Premium",
+      "base": {
+       "colors": [
+        "#CBCBCB",
+        "#CBCBCB"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/sas-eurobonus.svg",
+      "motif": "asset:logos/sas-eurobonus-se motiv premium form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.6,
+         18.7,
+         10.8,
+         8.3
+        ],
+        "logo": [
+         9.6,
+         32.8,
+         11.4,
+         17
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "notchAt": [
+         "right",
+         39
+        ],
+        "texts": [
+         {
+          "t": "world",
+          "x": 67.4,
+          "y": 16.4,
+          "size": 2.6,
+          "weight": 600,
+          "color": "#E8E8E8",
+          "rotate": -90
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Von SEB Kort ausgegeben. Vorderseite nach Bild des Vergleichsportals Börskollen; Mastercard-Zeichen hochgestellt. Rückseite ohne Foto.",
+     "sources": [
+      "https://kreditio.se/images/operators/sas-eurobonus-mastercard-premium.webp",
+      "https://www.borskollen.se/basta-kreditkortet"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "seb",
+   "name": "SEB",
+   "country": "SE",
+   "bins": [],
+   "products": [
+    {
+     "product": "SEB Debit",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.seb.debit",
+      "name": "SEB Debit",
+      "base": {
+       "colors": [
+        "#184F33",
+        "#13452D"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/seb.svg",
+      "logoTint": "#FFFFFF",
+      "motif": "asset:logos/seb motiv debit form.svg",
+      "place": {
+       "front": {
+        "network": [
+         62,
+         39,
+         17,
+         10.4
+        ],
+        "logo": [
+         6.6,
+         4.2,
+         14.2,
+         5.8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 79.4,
+          "y": 8.8,
+          "size": 4.4,
+          "color": "#FFFFFF",
+          "weight": 400,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "chip",
+         "contactless"
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Vorderseite nach Produktbild der Bank (Landschaftsfeld nachgezeichnet, kein Chip auf der Vorderseite). Rückseite ohne Foto.",
+     "sources": [
+      "https://images1.cmp.optimizely.com/assets/SEB_PrivateCards_Overview.jpg",
+      "https://seb.se/privat/betalningar-konton-och-kort/kreditkort-och-bankkort"
+     ]
+    },
+    {
+     "product": "SEB Debit Limited",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.seb.debit-limited",
+      "name": "SEB Debit Limited",
+      "base": {
+       "colors": [
+        "#B4CDE4",
+        "#8DB2D8"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/seb.svg",
+      "logoTint": "#1B1B1F",
+      "motif": "asset:logos/seb motiv debit-limited form.svg",
+      "place": {
+       "front": {
+        "network": [
+         62,
+         39,
+         17,
+         10.4
+        ],
+        "logo": [
+         6.6,
+         4.2,
+         14.2,
+         5.8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "Debit Limited",
+          "x": 79.4,
+          "y": 8.8,
+          "size": 4.4,
+          "color": "#1B1B1F",
+          "weight": 400,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "chip",
+         "contactless"
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Vorderseite nach Produktbild der Bank (Landschaftsfeld nachgezeichnet, kein Chip auf der Vorderseite). Rückseite ohne Foto.",
+     "sources": [
+      "https://images1.cmp.optimizely.com/assets/SEB_PrivateCards_Overview.jpg",
+      "https://seb.se/privat/betalningar-konton-och-kort/kreditkort-och-bankkort"
+     ]
+    },
+    {
+     "product": "SEB Credit",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.seb.credit",
+      "name": "SEB Credit",
+      "base": {
+       "colors": [
+        "#787E83",
+        "#63696E"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/seb.svg",
+      "logoTint": "#FFFFFF",
+      "motif": "asset:logos/seb motiv credit form.svg",
+      "place": {
+       "front": {
+        "network": [
+         62,
+         39,
+         17,
+         10.4
+        ],
+        "logo": [
+         6.6,
+         4.2,
+         14.2,
+         5.8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 79.4,
+          "y": 8.8,
+          "size": 4.4,
+          "color": "#FFFFFF",
+          "weight": 400,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "chip",
+         "contactless"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Produktbild der Bank (Landschaftsfeld nachgezeichnet, kein Chip auf der Vorderseite). Rückseite ohne Foto.",
+     "sources": [
+      "https://images1.cmp.optimizely.com/assets/SEB_PrivateCards_Overview.jpg",
+      "https://seb.se/privat/betalningar-konton-och-kort/kreditkort-och-bankkort"
+     ]
+    },
+    {
+     "product": "SEB Invited",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.seb.invited",
+      "name": "SEB Invited",
+      "base": {
+       "colors": [
+        "#AEB9CC",
+        "#B5BBCE"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/seb.svg",
+      "logoTint": "#111114",
+      "motif": "asset:logos/seb motiv invited form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         6.6,
+         4.2,
+         14.2,
+         5.8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "Invited",
+          "x": 79.4,
+          "y": 8.8,
+          "size": 4.4,
+          "color": "#111114",
+          "weight": 400,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "chip",
+         "contactless"
+        ],
+        "network": [
+         61.6,
+         38.6,
+         17.6,
+         13.7
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard dunkel schrift.svg"
+     },
+     "notes": "Vorderseite nach Produktbild der Bank (Landschaftsfeld nachgezeichnet, kein Chip auf der Vorderseite). Silbernes Mastercard-Zeichen im Motiv. Rückseite ohne Foto.",
+     "sources": [
+      "https://images1.cmp.optimizely.com/assets/SEB_PrivateCards_Overview.jpg",
+      "https://seb.se/privat/betalningar-konton-och-kort/kreditkort-och-bankkort"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "swedbank",
+   "name": "Swedbank",
+   "country": "SE",
+   "bins": [],
+   "products": [
+    {
+     "product": "Bankkort Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.swedbank.debit",
+      "name": "Bankkort Mastercard",
+      "base": {
+       "colors": [
+        "#F74302",
+        "#F74301"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/swedbank.svg",
+      "logoTint": "#FFFFFF",
+      "motif": "asset:logos/swedbank motiv debit form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9,
+         18.4,
+         11.3,
+         8.7
+        ],
+        "contactless": [
+         25.7,
+         22.7,
+         7
+        ],
+        "network": [
+         62.07,
+         39.07,
+         20.05,
+         12.65
+        ],
+        "logo": [
+         51.7,
+         5.2,
+         22.4,
+         5.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "notchAt": [
+         "right",
+         39
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 77,
+          "y": 35.8,
+          "size": 3.6,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard rand weiss.svg"
+     },
+     "notes": "Vorderseite nach Produktbild der Bank (Eiche als Motiv nachgezeichnet, Münzzeichen im Motiv). Rückseite ohne Foto.",
+     "sources": [
+      "https://s7g10.scene7.com/is/image/swedbank/Bankkort-Mastercard",
+      "https://www.swedbank.se/privat/kort.html"
+     ]
+    },
+    {
+     "product": "Bankkort Mastercard Ung",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.swedbank.debit-ung",
+      "name": "Bankkort Mastercard Ung",
+      "base": {
+       "colors": [
+        "#89B2D5",
+        "#93B8D6"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/swedbank.svg",
+      "logoTint": "#FFFFFF",
+      "motif": "asset:logos/swedbank motiv debit-ung form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9,
+         18.4,
+         11.3,
+         8.7
+        ],
+        "contactless": [
+         25.7,
+         22.7,
+         7
+        ],
+        "network": [
+         62.6,
+         39.6,
+         19,
+         11.6
+        ],
+        "logo": [
+         51.7,
+         5.2,
+         22.4,
+         5.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "notchAt": [
+         "right",
+         39
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 77,
+          "y": 35.8,
+          "size": 3.6,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Vorderseite nach Produktbild der Bank (Eiche als Motiv nachgezeichnet, Münzzeichen im Motiv). Rückseite ohne Foto.",
+     "sources": [
+      "https://s7g10.scene7.com/is/image/swedbank/Bankkort-Mastercard-ung-laying",
+      "https://www.swedbank.se/privat/kort.html"
+     ]
+    },
+    {
+     "product": "Betal- och kreditkort Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.swedbank.kredit",
+      "name": "Betal- och kreditkort Mastercard",
+      "base": {
+       "colors": [
+        "#FAB604",
+        "#FAB301"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/swedbank.svg",
+      "logoTint": "#FFFFFF",
+      "motif": "asset:logos/swedbank motiv kredit form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9,
+         18.4,
+         11.3,
+         8.7
+        ],
+        "contactless": [
+         25.7,
+         22.7,
+         7
+        ],
+        "network": [
+         61.47,
+         38.67,
+         20.05,
+         12.65
+        ],
+        "logo": [
+         42.7,
+         4.6,
+         29.8,
+         6.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "notchAt": [
+         "right",
+         39
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 5.6,
+          "y": 8,
+          "size": 3.4,
+          "color": "#FFFFFF",
+          "weight": 600
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard rand weiss.svg"
+     },
+     "notes": "Vorderseite nach Produktbild der Bank (Eiche als Motiv nachgezeichnet, Münzzeichen im Motiv). Rückseite ohne Foto.",
+     "sources": [
+      "https://s7g10.scene7.com/is/image/swedbank/Betal-och-kreditkort-mastercard",
+      "https://www.swedbank.se/privat/kort.html"
+     ]
+    },
+    {
+     "product": "Betal- och kreditkort Mastercard Guld",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.swedbank.gold",
+      "name": "Betal- och kreditkort Mastercard Guld",
+      "base": {
+       "colors": [
+        "#EBC25B",
+        "#EBC25B"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/swedbank.svg",
+      "logoTint": "#FFFFFF",
+      "motif": "asset:logos/swedbank motiv gold form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9,
+         18.4,
+         11.3,
+         8.7
+        ],
+        "contactless": [
+         25.7,
+         22.7,
+         7
+        ],
+        "network": [
+         61.47,
+         38.67,
+         20.05,
+         12.65
+        ],
+        "logo": [
+         42.7,
+         4.6,
+         29.8,
+         6.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "notchAt": [
+         "right",
+         39
+        ],
+        "texts": [
+         {
+          "t": "gold",
+          "x": 5.6,
+          "y": 8,
+          "size": 3.4,
+          "color": "#FFFFFF",
+          "weight": 600
+         },
+         {
+          "t": "credit",
+          "x": 5.6,
+          "y": 12,
+          "size": 3.4,
+          "color": "#FFFFFF",
+          "weight": 600
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard rand weiss.svg"
+     },
+     "notes": "Vorderseite nach Produktbild der Bank (Eiche als Motiv nachgezeichnet, Münzzeichen im Motiv). Rückseite ohne Foto.",
+     "sources": [
+      "https://s7g10.scene7.com/is/image/swedbank/Betal-och-kreditkort-mastercard-guld",
+      "https://www.swedbank.se/privat/kort.html"
+     ]
+    },
+    {
+     "product": "Betal- och kreditkort Mastercard Platinum",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.swedbank.platinum",
+      "name": "Betal- och kreditkort Mastercard Platinum",
+      "base": {
+       "colors": [
+        "#5A6067",
+        "#5A6067"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLabel": "",
+      "bankLogoRef": "asset:logos/swedbank.svg",
+      "logoTint": "#FFFFFF",
+      "motif": "asset:logos/swedbank motiv platinum form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9,
+         18.4,
+         11.3,
+         8.7
+        ],
+        "contactless": [
+         25.7,
+         22.7,
+         7
+        ],
+        "network": [
+         61.47,
+         38.77,
+         20.06,
+         12.86
+        ],
+        "logo": [
+         42.7,
+         4.6,
+         29.8,
+         6.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "notchAt": [
+         "right",
+         39
+        ],
+        "texts": [
+         {
+          "t": "platinum",
+          "x": 5.6,
+          "y": 7.4,
+          "size": 3,
+          "color": "#FFFFFF",
+          "weight": 600
+         },
+         {
+          "t": "credit",
+          "x": 5.6,
+          "y": 10.8,
+          "size": 3,
+          "color": "#FFFFFF",
+          "weight": 600
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard rand weiss.svg"
+     },
+     "notes": "Vorderseite nach Produktbild der Bank (Eiche als Motiv nachgezeichnet, Münzzeichen im Motiv). Rückseite ohne Foto.",
+     "sources": [
+      "https://s7g10.scene7.com/is/image/swedbank/Betal-och-kreditkort-mastercard-platinum",
+      "https://www.swedbank.se/privat/kort.html"
+     ]
+    }
+   ]
+  }
+ ]
+}

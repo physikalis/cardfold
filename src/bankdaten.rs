@@ -1,6 +1,6 @@
 //! Bankdaten: Banken und Kartenherausgeber aus `data/banken/`, Erkennung von Kartennetz
 //! und Bank, Vorbelegung neuer Einträge, Vergleich mit gespeicherten Einträgen und
-//! Nachladen einer signierten Liste. Format: `data/banken/README.md`,
+//! Importieren einer signierten Liste. Format: `data/banken/README.md`,
 //! Einbindung in die Oberfläche: `data/banken/Einbindung.md`.
 //!
 //! Die Nummernbereiche folgen der Tabelle unter
@@ -31,6 +31,8 @@ const LAENDER: &[(&str, &str)] = &[
     ("LI", "Liechtenstein"), ("LT", "Litauen"), ("LU", "Luxemburg"), ("LV", "Lettland"), ("MT", "Malta"),
     ("NL", "Niederlande"), ("NO", "Norwegen"), ("PE", "Peru"), ("PL", "Polen"), ("PT", "Portugal"),
     ("RO", "Rumänien"), ("SE", "Schweden"), ("SI", "Slowenien"), ("SK", "Slowakei"),
+    ("US", "Vereinigte Staaten"), ("CA", "Kanada"), ("AU", "Australien"), ("NZ", "Neuseeland"), ("JP", "Japan"),
+    ("KR", "Südkorea"), ("SG", "Singapur"), ("HK", "Hongkong"), ("TW", "Taiwan"), ("IL", "Israel"),
 ];
 
 /// Name des Landes in der Sprache der App (Schlüssel design_country_…); unbekannte Länder als Kürzel.
@@ -254,7 +256,7 @@ impl Bankdaten {
         for (name, text) in dateien {
             if name == "bins.csv" {
                 bins_lesen(text, &mut bins);
-            } else if let Some(land) = name.strip_suffix(".md").filter(|l| l.len() == 2) {
+            } else if let Some(land) = laenderkuerzel(name) {
                 land_lesen(&land.to_uppercase(), text, &mut banken);
             }
         }
@@ -536,100 +538,51 @@ impl Bankdaten {
     }
 }
 
-// ---- Nachladen ohne Programm-Update ----------------------------------------------------
+// ---- Importieren ohne Programm-Update ----------------------------------------------------
+// Aufbau, Signatur und Ablage der Pakete: `datenpaket.rs`.
 
-/// Ein Paket aus allen Länderdateien (`data/banken/paket_bauen.py`), daneben `.minisig`.
-/// Eigenes öffentliches Repository nur für die Daten; der Programmcode bleibt privat.
-pub const PAKET_ADRESSE: &str = "https://raw.githubusercontent.com/physikalis/cardfold-bankdaten/main/bankdaten.paket";
+pub use crate::datenpaket::Fehler;
+use crate::datenpaket::{self, Art, Paket};
 
-/// Öffentlicher minisign-Schlüssel (Zeile 2 der `.pub`-Datei). Ohne Schlüssel wird nichts nachgeladen.
-pub const PRUEFSCHLUESSEL: Option<&str> = None;
+/// Länderkürzel aus dem Dateinamen: `de.md` oder `de-meine.md` → `de`.
+fn laenderkuerzel(name: &str) -> Option<&str> {
+    let stamm = name.strip_suffix(".md")?;
+    let kuerzel = stamm.get(..2).filter(|k| k.bytes().all(|b| b.is_ascii_alphabetic()))?;
+    (stamm.len() == 2 || stamm.as_bytes().get(2) == Some(&b'-')).then_some(kuerzel)
+}
 
-const PAKET_KOPF: &str = "cardfold-bankdaten 1";
-const PAKET_DATEI: &str = "bankdaten.paket";
-/// Obergrenze gegen unsinnig große Antworten
-const PAKET_HOECHSTENS: usize = 8 * 1024 * 1024;
+impl Bankdaten {
+    /// Aus einem geprüften Paket der Art Bankdaten oder Eigene.
+    pub fn aus_paket(p: &Paket) -> Result<Bankdaten, Fehler> {
+        if !matches!(p.art, Art::Bankdaten | Art::Eigene) { return Err(Fehler::Format); }
+        let mut daten = Bankdaten::aus_dateien(p.dateien.iter().map(|(n, t)| (n.as_str(), t.as_str())));
+        if daten.banken.is_empty() && (p.art == Art::Bankdaten || daten.bins.is_empty()) { return Err(Fehler::Format); }
+        daten.stand = p.stand.clone();
+        Ok(daten)
+    }
 
-#[derive(Debug, PartialEq)]
-pub enum Fehler { KeinSchluessel, Abruf(String), Signatur, Format, Veraltet, Speichern(String) }
-
-impl std::fmt::Display for Fehler {
-    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        match self {
-            Fehler::KeinSchluessel => write!(f, "{}", crate::i18n::t("errBankNoKey")),
-            Fehler::Abruf(e) => write!(f, "{}", crate::i18n::tf("errBankDownload", &[("error", &e.to_string())])),
-            Fehler::Signatur => write!(f, "{}", crate::i18n::t("errBankSignature")),
-            Fehler::Format => write!(f, "{}", crate::i18n::t("errBankFormat")),
-            Fehler::Veraltet => write!(f, "{}", crate::i18n::t("errBankOutdated")),
-            Fehler::Speichern(e) => write!(f, "{}", crate::i18n::tf("saveFailed", &[("error", &e.to_string())])),
-        }
+    /// Eigene Ergänzungen darüberlegen: eine Bank mit gleicher Kennung ersetzt die der Liste, neue
+    /// kommen dazu, eigene Nummernanfänge gehen vor. Der Stand der Liste bleibt.
+    pub fn mit_eigenen(mut self, eigene: Bankdaten) -> Bankdaten {
+        self.banken.retain(|b| !eigene.banken.iter().any(|e| e.id == b.id));
+        self.banken.extend(eigene.banken);
+        self.bins.extend(eigene.bins);
+        self
     }
 }
 
-fn signatur_pruefen(inhalt: &[u8], signatur: &str, schluessel: &str) -> Result<(), Fehler> {
-    let key = minisign_verify::PublicKey::from_base64(schluessel).map_err(|_| Fehler::Signatur)?;
-    let sig = minisign_verify::Signature::decode(signatur).map_err(|_| Fehler::Signatur)?;
-    key.verify(inhalt, &sig, false).map_err(|_| Fehler::Signatur)
-}
-
-fn paket_lesen(inhalt: &[u8]) -> Result<Bankdaten, Fehler> {
-    let text = std::str::from_utf8(inhalt).map_err(|_| Fehler::Format)?;
-    let mut zeilen = text.lines();
-    if zeilen.next() != Some(PAKET_KOPF) { return Err(Fehler::Format); }
-    let stand = zeilen.next().and_then(|z| z.strip_prefix("stand: ")).ok_or(Fehler::Format)?.trim().to_string();
-    let mut dateien: Vec<(&str, String)> = vec![];
-    for z in zeilen {
-        if let Some(name) = z.strip_prefix("=== ") {
-            dateien.push((name.trim(), String::new()));
-        } else if let Some((_, inhalt)) = dateien.last_mut() {
-            inhalt.push_str(z);
-            inhalt.push('\n');
-        }
-    }
-    let mut daten = Bankdaten::aus_dateien(dateien.iter().map(|(n, t)| (*n, t.as_str())));
-    if daten.banken.is_empty() { return Err(Fehler::Format); }
-    daten.stand = stand;
-    Ok(daten)
-}
-
-/// Signatur, Aufbau und Alter prüfen (Schutz vor dem Unterschieben eines alten Pakets).
-fn paket_pruefen(inhalt: &[u8], signatur: &str, schluessel: &str, mindestens: &str) -> Result<Bankdaten, Fehler> {
-    signatur_pruefen(inhalt, signatur, schluessel)?;
-    let daten = paket_lesen(inhalt)?;
-    if daten.stand.as_str() < mindestens { return Err(Fehler::Veraltet); }
-    Ok(daten)
-}
-
-fn schreiben(ziel: &Path, inhalt: &[u8]) -> Result<(), Fehler> {
-    let neu = ziel.with_extension("neu");
-    std::fs::write(&neu, inhalt).and_then(|()| std::fs::rename(&neu, ziel)).map_err(|e| Fehler::Speichern(e.to_string()))
-}
-
-/// Einstellung „Bankdaten aktualisieren“. `holen` lädt eine HTTPS-Adresse (stellt das Programm bereit).
-/// Gespeichert und zurückgegeben wird nur ein Paket mit gültiger Signatur.
-pub fn nachladen(holen: &dyn Fn(&str) -> Result<Vec<u8>, String>, ordner: &Path, bisher: &Bankdaten) -> Result<Bankdaten, Fehler> {
-    let schluessel = PRUEFSCHLUESSEL.ok_or(Fehler::KeinSchluessel)?;
-    let inhalt = holen(PAKET_ADRESSE).map_err(Fehler::Abruf)?;
-    if inhalt.len() > PAKET_HOECHSTENS { return Err(Fehler::Format); }
-    let signatur = holen(&format!("{PAKET_ADRESSE}.minisig")).map_err(Fehler::Abruf)?;
-    let signatur = String::from_utf8(signatur).map_err(|_| Fehler::Signatur)?;
-    let daten = paket_pruefen(&inhalt, &signatur, schluessel, &bisher.stand)?;
-    std::fs::create_dir_all(ordner).map_err(|e| Fehler::Speichern(e.to_string()))?;
-    schreiben(&ordner.join(PAKET_DATEI), &inhalt)?;
-    schreiben(&ordner.join(format!("{PAKET_DATEI}.minisig")), signatur.as_bytes())?;
-    Ok(daten)
-}
-
-/// Beim Start: das gespeicherte Paket, wenn es echt und nicht älter als der eingebaute Stand ist.
+/// Beim Start: das importierte Paket, wenn es echt und nicht älter als der eingebaute Stand ist,
+/// dazu die eigenen Ergänzungen.
 pub fn laden(ordner: Option<&Path>) -> Bankdaten {
     let eingebaut = Bankdaten::eingebaut();
     let gespeichert = || {
-        let ordner = ordner?;
-        let inhalt = std::fs::read(ordner.join(PAKET_DATEI)).ok()?;
-        let signatur = std::fs::read_to_string(ordner.join(format!("{PAKET_DATEI}.minisig"))).ok()?;
-        paket_pruefen(&inhalt, &signatur, PRUEFSCHLUESSEL?, &eingebaut.stand).ok()
+        let p = datenpaket::gespeichert(Art::Bankdaten, ordner?)?;
+        if p.stand < eingebaut.stand { return None; }
+        Bankdaten::aus_paket(&p).ok()
     };
-    gespeichert().unwrap_or(eingebaut)
+    let basis = gespeichert().unwrap_or(eingebaut);
+    let eigene = ordner.and_then(|o| datenpaket::gespeichert(Art::Eigene, o)).and_then(|p| Bankdaten::aus_paket(&p).ok());
+    match eigene { Some(e) => basis.mit_eigenen(e), None => basis }
 }
 
 // ---- Tests -------------------------------------------------------------------------------
@@ -821,28 +774,59 @@ mod tests {
     }
 
     #[test]
-    fn paket_und_signatur() {
-        let paket = format!("{PAKET_KOPF}\nstand: 2026-12-20\n=== de.md\n{DE}=== bins.csv\n{BINS}");
-        let d = paket_lesen(paket.as_bytes()).unwrap();
+    fn bankliste_aus_paket() {
+        let paket = |art, dateien: &[(&str, &str)]| Paket {
+            art, stand: "2026-12-20".into(), quelle: String::new(), vertrauen: crate::datenpaket::Vertrauen::Unsigniert, dateien: dateien.iter().map(|(n, t)| (n.to_string(), t.to_string())).collect(),
+        };
+        let d = Bankdaten::aus_paket(&paket(Art::Bankdaten, &[("de.md", DE), ("bins.csv", BINS)])).unwrap();
         assert_eq!((d.stand.as_str(), d.banken.len()), ("2026-12-20", 1));
         assert!(d.aus_nummer("424242", &HashMap::new()).is_some());
-        assert_eq!(paket_lesen(b"etwas anderes").err(), Some(Fehler::Format));
-        // Beispiel aus der Dokumentation von minisign-verify (signierter Inhalt: „test“)
-        let schluessel = "RWQf6LRCGA9i53mlYecO4IzT51TGPpvWucNSCh1CBM0QTaLn73Y7GFO3";
-        let signatur = "untrusted comment: signature from minisign secret key
-RUQf6LRCGA9i559r3g7V1qNyJDApGip8MfqcadIgT9CuhV3EMhHoN1mGTkUidF/z7SrlQgXdy8ofjb7bNJJylDOocrCo8KLzZwo=
-trusted comment: timestamp:1556193335\tfile:test
-y/rUw2y8/hOUYjZU71eHp/Wo1KZ40fGy2VJEDl34XMJM+TX48Ss/17u3IvIfbVR1FkZZSNCisQbuQY+bHwhEBg==";
-        assert_eq!(signatur_pruefen(b"test", signatur, schluessel), Ok(()));
-        assert_eq!(signatur_pruefen(b"Test", signatur, schluessel), Err(Fehler::Signatur));
-        assert_eq!(paket_pruefen(paket.as_bytes(), signatur, schluessel, "").err(), Some(Fehler::Signatur));
+        assert_eq!(Bankdaten::aus_paket(&paket(Art::Logos, &[("de.md", DE)])).err(), Some(Fehler::Format));
+        assert_eq!(Bankdaten::aus_paket(&paket(Art::Bankdaten, &[("x.txt", "nichts")])).err(), Some(Fehler::Format));
     }
 
     #[test]
-    fn ohne_schluessel_wird_nichts_geladen() {
-        if PRUEFSCHLUESSEL.is_some() { return; }
-        let holen = |_: &str| -> Result<Vec<u8>, String> { panic!("darf nicht abgerufen werden") };
-        assert_eq!(nachladen(&holen, Path::new("unbenutzt"), &probe()).err(), Some(Fehler::KeinSchluessel));
+    fn eigene_ergaenzungen_ueberlagern_die_liste() {
+        let eigene = Bankdaten::aus_dateien([
+            ("de-meine.md", "## dkb\n| Feld | Wert | Status | Geprüft | Quelle | Anmerkung |\n|---|---|---|---|---|---|\n| name | Meine DKB | belegt | 01.01.2026 | https://example.org |  |\n\n## meine-bank\n| Feld | Wert | Status | Geprüft | Quelle | Anmerkung |\n|---|---|---|---|---|---|\n| name | Meine Bank | belegt | 01.01.2026 | https://example.org |  |\n"),
+            ("bins.csv", ""),
+        ].into_iter());
+        let basis = Bankdaten::eingebaut();
+        let n = basis.banken.len();
+        assert!(basis.bank("dkb").is_some() && basis.bank("meine-bank").is_none());
+        let stand = basis.stand.clone();
+        let d = basis.mit_eigenen(eigene);
+        assert_eq!(d.banken.len(), n + 1, "dkb ersetzt, meine-bank neu");
+        assert_eq!(d.bank("dkb").unwrap().gueltig("name").next().unwrap().wert, "Meine DKB");
+        assert!(d.bank("meine-bank").is_some());
+        assert_eq!(d.stand, stand, "der Stand der Liste bleibt");
+        assert_eq!(d.bank("meine-bank").unwrap().land, "DE");
+    }
+
+    #[test]
+    fn laenderkuerzel_aus_dateinamen() {
+        for (n, k) in [("de.md", Some("de")), ("de-meine.md", Some("de")), ("pe-x-y.md", Some("pe")), ("d.md", None), ("deu.md", None), ("de.txt", None), ("1a.md", None)] {
+            assert_eq!(laenderkuerzel(n), k, "{n}");
+        }
+    }
+
+    #[test]
+    fn laden_legt_eigene_datei_ueber_die_liste() {
+        let dir = std::env::temp_dir().join(format!("cardfold-eigene-laden-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let paket = datenpaket::datei_zu_paket("de-meine.md",
+            "## meine-bank\n| Feld | Wert | Status | Geprüft | Quelle | Anmerkung |\n|---|---|---|---|---|---|\n| name | Meine Bank | belegt | 01.01.2026 | https://example.org |  |\n".as_bytes(),
+            "2026-12-28T09:00").unwrap();
+        datenpaket::importieren_mit(&[], &paket, &dir, "", |_| true).unwrap();
+        let d = laden(Some(&dir));
+        assert!(d.bank("meine-bank").is_some() && d.bank("dkb").is_some());
+        assert_eq!(d.stand, Bankdaten::eingebaut().stand);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn ohne_datei_bleibt_die_eingebaute_liste() {
+        assert_eq!(laden(Some(Path::new("gibt-es-nicht"))).stand, Bankdaten::eingebaut().stand);
     }
 
     /// Die ausgelieferte Liste selbst: Aufbau, Kennungen, Quellen.

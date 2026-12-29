@@ -1,0 +1,1 @@
+Nuevos diseños de tarjetas para bancos de muchos países. Los datos bancarios, diseños y logotipos se pueden importar como archivo. Códigos QR y de barras como widget. Lectura del chip del documento con un móvil vinculado.

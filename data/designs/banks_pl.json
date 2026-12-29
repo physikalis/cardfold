@@ -1,0 +1,2244 @@
+{
+ "version": 1,
+ "country": "PL",
+ "banks": [
+  {
+   "id": "alior",
+   "name": "Alior Bank",
+   "country": "PL",
+   "bins": [],
+   "products": [
+    {
+     "product": "Karta kredytowa OK! Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.alior.karta-ok",
+      "name": "Karta kredytowa OK! Mastercard",
+      "base": {
+       "colors": [
+        "#84619E",
+        "#9070AA",
+        "#A588BB",
+        "#C5ACD4"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M66.6 0h11.9v12.5h-11.9Z",
+        "fill": "#692144"
+       },
+       {
+        "d": "M54.6 12.4h12v11.9h-12Z",
+        "fill": "#FEC617"
+       },
+       {
+        "d": "M66.6 12.4h11.9v11.6h-11.9Z",
+        "fill": "#733255"
+       },
+       {
+        "d": "M42.8 24h11.8v11.6h-11.8Z",
+        "fill": "#956E9D"
+       },
+       {
+        "d": "M30.9 35.5h11.9v11.5h-11.9Z",
+        "fill": "#CDA263"
+       },
+       {
+        "d": "M54.6 35.5h12v11.6h-12Z",
+        "fill": "#692144"
+       },
+       {
+        "d": "M54.6 47h12v7h-12Z",
+        "fill": "#FEC617"
+       },
+       {
+        "d": "M78.5 35.6h4.4v11.6h-4.4Z",
+        "fill": "#95658C"
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         7.6,
+         1.5,
+         29,
+         14
+        ],
+        "network": [
+         3.9,
+         38,
+         17.4,
+         10.8
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 7.6,
+          "y": 34.4,
+          "size": 2.9,
+          "color": "#FFFFFF",
+          "weight": 600
+         }
+        ],
+        "notchAt": [
+         "right",
+         38
+        ],
+        "chip": [
+         10,
+         18.5,
+         10,
+         8
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/alior.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Bild der Bank (schräg, entzerrt). Chip auf dem Bild nicht gezeichnet, an der Lage des Kartenbilds mit Chip (karta-platnicza-tlo) ergänzt.",
+     "sources": [
+      "https://www.aliorbank.pl/klienci-indywidualni/karty.html",
+      "https://bank.pl/?p=523696"
+     ]
+    },
+    {
+     "product": "Karta kredytowa Mastercard TU i TAM",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.alior.tu-i-tam",
+      "name": "Karta kredytowa Mastercard TU i TAM",
+      "base": {
+       "colors": [
+        "#ECDC40",
+        "#F3E15D",
+        "#F7EA81",
+        "#FEF5AD"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1E1E1E",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M66.8 0h11.9v12.1h-11.9Z",
+        "fill": "#510020"
+       },
+       {
+        "d": "M54.8 12h12v12h-12Z",
+        "fill": "#FEC617"
+       },
+       {
+        "d": "M66.8 12h11.9v12h-11.9Z",
+        "fill": "#853E4F"
+       },
+       {
+        "d": "M42.8 24h12v12.2h-12Z",
+        "fill": "#D7B57F"
+       },
+       {
+        "d": "M30.8 36.3h12v12.1h-12Z",
+        "fill": "#FAD645"
+       },
+       {
+        "d": "M54.8 36.3h12v12.1h-12Z",
+        "fill": "#510020"
+       },
+       {
+        "d": "M54.8 48.3h12v5.7h-12Z",
+        "fill": "#FEC617"
+       },
+       {
+        "d": "M79 36.2h4.6v12h-4.6Z",
+        "fill": "#BA877D"
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         6.3,
+         0,
+         30.2,
+         15
+        ],
+        "network": [
+         2.7,
+         40.5,
+         17.8,
+         11
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 6.6,
+          "y": 35,
+          "size": 3,
+          "color": "#1E1E1E",
+          "weight": 600
+         }
+        ],
+        "notchAt": [
+         "right",
+         38
+        ],
+        "chip": [
+         10,
+         18.6,
+         10,
+         8.5
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/alior.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Bild der Bank (Werbefoto, gerade Karte).",
+     "sources": [
+      "https://www.aliorbank.pl/klienci-indywidualni/karty.html",
+      "https://bank.pl/?p=523696"
+     ]
+    },
+    {
+     "product": "Karta debetowa Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.alior.debit",
+      "name": "Karta debetowa Mastercard",
+      "base": {
+       "colors": [
+        "#C0C0C0",
+        "#CDCDCD",
+        "#E2E2E2",
+        "#FEFEFE"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#4A4A48",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M67 0h11.7v10.6h-11.7Z",
+        "fill": "#510020"
+       },
+       {
+        "d": "M55 10.4h12v12.2h-12Z",
+        "fill": "#FBCA29"
+       },
+       {
+        "d": "M67 10.4h11.7v12.2h-11.7Z",
+        "fill": "#824A61"
+       },
+       {
+        "d": "M43.2 22.4h12v12.4h-12Z",
+        "fill": "#C7B6BB"
+       },
+       {
+        "d": "M30.9 34.8h12.4v12.7h-12.4Z",
+        "fill": "#ECCF77"
+       },
+       {
+        "d": "M55.4 34.8h12.2v12.5h-12.2Z",
+        "fill": "#510020"
+       },
+       {
+        "d": "M55.6 47.3h12.2v6.7h-12.2Z",
+        "fill": "#FBCA29"
+       },
+       {
+        "d": "M79.3 34.8h4.6v12.4h-4.6Z",
+        "fill": "#B898A5"
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         6.3,
+         0,
+         30.5,
+         13.2
+        ],
+        "network": [
+         2.1,
+         39,
+         18.8,
+         11.6
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 6.8,
+          "y": 33.4,
+          "size": 3.3,
+          "color": "#4A4A48",
+          "weight": 600
+         }
+        ],
+        "notchAt": [
+         "right",
+         38
+        ],
+        "chip": [
+         10,
+         18.5,
+         10,
+         8
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/alior.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Bild der Bank (oberste Karte eines Stapels, schräg entzerrt). Chip auf dem Bild nicht gezeichnet, an der üblichen Lage ergänzt.",
+     "sources": [
+      "https://www.aliorbank.pl/klienci-indywidualni/karty.html",
+      "https://bank.pl/?p=523696"
+     ]
+    },
+    {
+     "product": "Karta debetowa Mastercard World Elite",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.alior.world-elite-debit",
+      "name": "Karta debetowa Mastercard World Elite",
+      "base": {
+       "colors": [
+        "#656565",
+        "#3D3B37",
+        "#2A2622",
+        "#1C1812",
+        "#100E08",
+        "#0C0D06"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M55 11.8H79M42.8 23.8H79M30.8 35.8H67M79 35.8H85.6M30.8 47.8H42.8M55 47.8H67M79 47.8H85.6M30.8 35.8V47.8M42.8 23.8V47.8M55 11.8V54M67 0V23.8M67 35.8V54M79 0V23.8M79 35.8V47.8",
+        "stroke": "#8F8F8C",
+        "strokeWidth": 0.28
+       },
+       {
+        "d": "M66.55 11.350000000000001h0.9v0.9h-0.9Z",
+        "fill": "#D8D8D5"
+       },
+       {
+        "d": "M54.55 23.35h0.9v0.9h-0.9Z",
+        "fill": "#D8D8D5"
+       },
+       {
+        "d": "M66.55 23.35h0.9v0.9h-0.9Z",
+        "fill": "#D8D8D5"
+       },
+       {
+        "d": "M42.349999999999994 35.349999999999994h0.9v0.9h-0.9Z",
+        "fill": "#D8D8D5"
+       },
+       {
+        "d": "M54.55 35.349999999999994h0.9v0.9h-0.9Z",
+        "fill": "#D8D8D5"
+       },
+       {
+        "d": "M54.55 47.349999999999994h0.9v0.9h-0.9Z",
+        "fill": "#D8D8D5"
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         6.4,
+         0,
+         30,
+         14.8
+        ],
+        "network": [
+         2.9,
+         37,
+         17.8,
+         15
+        ],
+        "texts": [
+         {
+          "t": "world elite",
+          "x": 6.4,
+          "y": 33.3,
+          "size": 3.65,
+          "color": "#FFFFFF",
+          "weight": 700
+         },
+         {
+          "t": "debit",
+          "x": 26.3,
+          "y": 33.3,
+          "size": 3.65,
+          "color": "#E8E8E8",
+          "weight": 400
+         }
+        ],
+        "notchAt": [
+         "right",
+         38
+        ],
+        "chip": [
+         10.4,
+         18.4,
+         9,
+         8.4
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/alior grau.svg",
+      "networkLogoRef": "asset:logos/mastercard silber schrift.svg"
+     },
+     "notes": "Bild der Bank, gerade. Glanzpunkte der Gitterlinien als kleine Quadrate.",
+     "sources": [
+      "https://www.aliorbank.pl/klienci-indywidualni/karty.html",
+      "https://bank.pl/?p=523696"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bnp-paribas-pl",
+   "name": "BNP Paribas Bank Polska",
+   "country": "PL",
+   "bins": [],
+   "products": [
+    {
+     "product": "Karta debetowa Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bnp-paribas-pl.debit",
+      "name": "Karta debetowa Mastercard",
+      "base": {
+       "colors": [
+        "#007E63",
+        "#007E63"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         3.8,
+         4.1,
+         43.4,
+         10
+        ],
+        "chip": [
+         9.7,
+         18.1,
+         11,
+         8.4
+        ],
+        "network": [
+         63.3,
+         39.9,
+         18.4,
+         11.5
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 22.6,
+          "y": 26.4,
+          "size": 3.9,
+          "color": "#E6E6E6",
+          "weight": 600
+         }
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/bnp-paribas pl.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/bnp-paribas-pl motiv debit flaechen.svg"
+     },
+     "notes": "Bild der Bank (kleine Auflösung, ca. 175 px breit), Stern als Fläche nachgezeichnet.",
+     "sources": [
+      "https://www.bnpparibas.pl/klienci-indywidualni/karty/karta-debetowa"
+     ]
+    },
+    {
+     "product": "Karta debetowa Mastercard (graue Ausführung)",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bnp-paribas-pl.debit-grau",
+      "name": "Karta debetowa Mastercard (graue Ausführung)",
+      "base": {
+       "colors": [
+        "#777F82",
+        "#777F82"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         3.8,
+         4.1,
+         43.4,
+         10
+        ],
+        "chip": [
+         9.7,
+         18.1,
+         11,
+         8.4
+        ],
+        "network": [
+         63.3,
+         39.9,
+         18.4,
+         11.5
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 22.6,
+          "y": 26.4,
+          "size": 3.9,
+          "color": "#E6E6E6",
+          "weight": 600
+         }
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/bnp-paribas pl.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/bnp-paribas-pl motiv debit-grau flaechen.svg"
+     },
+     "notes": "Bild der Bank (kleine Auflösung, ca. 175 px breit), Stern als Fläche nachgezeichnet.",
+     "sources": [
+      "https://www.bnpparibas.pl/klienci-indywidualni/karty/karta-debetowa"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "credit-agricole-pl",
+   "name": "Credit Agricole Bank Polska",
+   "country": "PL",
+   "bins": [],
+   "products": [
+    {
+     "product": "Karta kredytowa Mastercard Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.credit-agricole-pl.gold-mc",
+      "name": "Karta kredytowa Mastercard Gold",
+      "base": {
+       "colors": [
+        "#060102",
+        "#060102"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         8.9,
+         4.5,
+         9.3,
+         6.6
+        ],
+        "chip": [
+         7.9,
+         18,
+         12.9,
+         11.6
+        ],
+        "network": [
+         64.6,
+         2.8,
+         18.2,
+         14
+        ],
+        "texts": [
+         {
+          "t": "CRÉDIT",
+          "x": 19.4,
+          "y": 8.0,
+          "size": 4.4,
+          "color": "#FFFFFF",
+          "weight": 700
+         },
+         {
+          "t": "AGRICOLE",
+          "x": 19.4,
+          "y": 11.4,
+          "size": 4.4,
+          "color": "#FFFFFF",
+          "weight": 700
+         }
+        ],
+        "hide": [
+         "contactless"
+        ],
+        "number": [
+         8.3,
+         34.5
+        ],
+        "numberWidth": 68.6,
+        "expiry": [
+         42,
+         30.2,
+         35.2
+        ],
+        "holder": [
+         9.2,
+         46.6
+        ],
+        "expiryLabel": "good",
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/credit-agricole icon.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard schrift weiss.svg",
+      "motif": "asset:logos/credit-agricole-pl motiv gold-mc flaechen.svg"
+     },
+     "notes": "Bild der Bank (nur 149 x 95 px, gerade). Schriftzug als Flächen nachgezeichnet, Nummer und Name des Musters weggelassen.",
+     "sources": [
+      "https://www.credit-agricole.pl/klienci-indywidualni/karty-kredytowe/karta-kredytowa-gold",
+      "https://www.credit-agricole.pl/klienci-indywidualni/karty-kredytowe/karta-kredytowa-silver"
+     ]
+    },
+    {
+     "product": "Karta kredytowa Visa Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.credit-agricole-pl.gold-visa",
+      "name": "Karta kredytowa Visa Gold",
+      "base": {
+       "colors": [
+        "#060102",
+        "#060102"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         8.9,
+         4.5,
+         9.3,
+         6.6
+        ],
+        "chip": [
+         7.9,
+         18,
+         12.9,
+         11.6
+        ],
+        "network": [
+         65,
+         3.3,
+         17.2,
+         5.6
+        ],
+        "texts": [
+         {
+          "t": "CRÉDIT",
+          "x": 19.4,
+          "y": 8.0,
+          "size": 4.4,
+          "color": "#FFFFFF",
+          "weight": 700
+         },
+         {
+          "t": "AGRICOLE",
+          "x": 19.4,
+          "y": 11.4,
+          "size": 4.4,
+          "color": "#FFFFFF",
+          "weight": 700
+         }
+        ],
+        "label": [
+         82.6,
+         12.8,
+         2.7
+        ],
+        "hide": [
+         "contactless"
+        ],
+        "number": [
+         8.3,
+         34.5
+        ],
+        "numberWidth": 68.6,
+        "expiry": [
+         42,
+         30.2,
+         35.2
+        ],
+        "holder": [
+         9.2,
+         46.6
+        ],
+        "expiryLabel": "good",
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/credit-agricole icon.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "networkLabel": "Credit",
+      "motif": "asset:logos/credit-agricole-pl motiv gold-visa flaechen.svg"
+     },
+     "notes": "Bild der Bank (nur 149 x 95 px, gerade). Schriftzug als Flächen nachgezeichnet, Nummer und Name des Musters weggelassen.",
+     "sources": [
+      "https://www.credit-agricole.pl/klienci-indywidualni/karty-kredytowe/karta-kredytowa-gold",
+      "https://www.credit-agricole.pl/klienci-indywidualni/karty-kredytowe/karta-kredytowa-silver"
+     ]
+    },
+    {
+     "product": "Karta kredytowa Mastercard Silver",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.credit-agricole-pl.silver-mc",
+      "name": "Karta kredytowa Mastercard Silver",
+      "base": {
+       "colors": [
+        "#060102",
+        "#060102"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         8.9,
+         4.5,
+         9.3,
+         6.6
+        ],
+        "chip": [
+         7.9,
+         18,
+         12.9,
+         11.6
+        ],
+        "network": [
+         64.6,
+         2.8,
+         18.2,
+         14
+        ],
+        "texts": [
+         {
+          "t": "CRÉDIT",
+          "x": 19.4,
+          "y": 8.0,
+          "size": 4.4,
+          "color": "#FFFFFF",
+          "weight": 700
+         },
+         {
+          "t": "AGRICOLE",
+          "x": 19.4,
+          "y": 11.4,
+          "size": 4.4,
+          "color": "#FFFFFF",
+          "weight": 700
+         }
+        ],
+        "hide": [
+         "contactless"
+        ],
+        "number": [
+         8.3,
+         34.5
+        ],
+        "numberWidth": 68.6,
+        "expiry": [
+         42,
+         30.2,
+         35.2
+        ],
+        "holder": [
+         9.2,
+         46.6
+        ],
+        "expiryLabel": "good",
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/credit-agricole icon.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard schrift weiss.svg",
+      "motif": "asset:logos/credit-agricole-pl motiv silver-mc flaechen.svg"
+     },
+     "notes": "Bild der Bank (nur 149 x 95 px, gerade). Schriftzug als Flächen nachgezeichnet, Nummer und Name des Musters weggelassen.",
+     "sources": [
+      "https://www.credit-agricole.pl/klienci-indywidualni/karty-kredytowe/karta-kredytowa-gold",
+      "https://www.credit-agricole.pl/klienci-indywidualni/karty-kredytowe/karta-kredytowa-silver"
+     ]
+    },
+    {
+     "product": "Karta kredytowa Visa Silver",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.credit-agricole-pl.silver-visa",
+      "name": "Karta kredytowa Visa Silver",
+      "base": {
+       "colors": [
+        "#060102",
+        "#060102"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         8.9,
+         4.5,
+         9.3,
+         6.6
+        ],
+        "chip": [
+         7.9,
+         18,
+         12.9,
+         11.6
+        ],
+        "network": [
+         65,
+         3.3,
+         17.2,
+         5.6
+        ],
+        "texts": [
+         {
+          "t": "CRÉDIT",
+          "x": 19.4,
+          "y": 8.0,
+          "size": 4.4,
+          "color": "#FFFFFF",
+          "weight": 700
+         },
+         {
+          "t": "AGRICOLE",
+          "x": 19.4,
+          "y": 11.4,
+          "size": 4.4,
+          "color": "#FFFFFF",
+          "weight": 700
+         }
+        ],
+        "label": [
+         82.6,
+         12.8,
+         2.7
+        ],
+        "hide": [
+         "contactless"
+        ],
+        "number": [
+         8.3,
+         34.5
+        ],
+        "numberWidth": 68.6,
+        "expiry": [
+         42,
+         30.2,
+         35.2
+        ],
+        "holder": [
+         9.2,
+         46.6
+        ],
+        "expiryLabel": "good",
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/credit-agricole icon.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "networkLabel": "Credit",
+      "motif": "asset:logos/credit-agricole-pl motiv silver-visa flaechen.svg"
+     },
+     "notes": "Bild der Bank (nur 149 x 95 px, gerade). Schriftzug als Flächen nachgezeichnet, Nummer und Name des Musters weggelassen.",
+     "sources": [
+      "https://www.credit-agricole.pl/klienci-indywidualni/karty-kredytowe/karta-kredytowa-gold",
+      "https://www.credit-agricole.pl/klienci-indywidualni/karty-kredytowe/karta-kredytowa-silver"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "erste-pl",
+   "name": "Erste Bank Polska",
+   "country": "PL",
+   "bins": [],
+   "products": [
+    {
+     "product": "Karta kredytowa Mastercard World Credit",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.erste-pl.world",
+      "name": "Karta kredytowa Mastercard World Credit",
+      "base": {
+       "colors": [
+        "#046A6E",
+        "#046A6E"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         4.9,
+         72.9,
+         25,
+         6.8
+        ],
+        "chip": [
+         28.3,
+         10.3,
+         7.4,
+         10
+        ],
+        "network": [
+         33,
+         68.4,
+         17.2,
+         10.8
+        ],
+        "texts": [
+         {
+          "t": "world",
+          "x": 4.9,
+          "y": 8.2,
+          "size": 3.7,
+          "color": "#FFFFFF",
+          "weight": 700
+         },
+         {
+          "t": "Credit",
+          "x": 4.9,
+          "y": 11.1,
+          "size": 2.4,
+          "color": "#FFFFFF",
+          "weight": 600
+         }
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/erste-bank-pl.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Bild der Bank (schräge Produktansicht, entzerrt, kleine Auflösung).",
+     "sources": [
+      "https://www.erste.pl/klient-indywidualny/karty-platnosci-i-kantor/karta-kredytowa",
+      "https://www.erste.pl/_fileserver/item/webp/1526442"
+     ]
+    },
+    {
+     "product": "Karta kredytowa Visa Bonus Credit",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.erste-pl.bonus",
+      "name": "Karta kredytowa Visa Bonus Credit",
+      "base": {
+       "colors": [
+        "#02A4A4",
+        "#02A4A4"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         4.9,
+         72.9,
+         25,
+         6.8
+        ],
+        "chip": [
+         28.3,
+         10.3,
+         7.4,
+         10
+        ],
+        "network": [
+         33,
+         72.3,
+         17.5,
+         5.8
+        ],
+        "texts": [
+         {
+          "t": "Bonus",
+          "x": 4.9,
+          "y": 8.2,
+          "size": 3.7,
+          "color": "#FFFFFF",
+          "weight": 700
+         },
+         {
+          "t": "Credit",
+          "x": 4.9,
+          "y": 11.1,
+          "size": 2.4,
+          "color": "#FFFFFF",
+          "weight": 600
+         }
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/erste-bank-pl.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Bild der Bank (schräge Produktansicht, entzerrt, kleine Auflösung).",
+     "sources": [
+      "https://www.erste.pl/klient-indywidualny/karty-platnosci-i-kantor/karta-kredytowa",
+      "https://www.erste.pl/_fileserver/item/webp/1526442"
+     ]
+    },
+    {
+     "product": "Karta kredytowa Visa Credit",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.erste-pl.credit",
+      "name": "Karta kredytowa Visa Credit",
+      "base": {
+       "colors": [
+        "#064FA1",
+        "#064FA1"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         4.9,
+         72.9,
+         25,
+         6.8
+        ],
+        "chip": [
+         28.3,
+         10.3,
+         7.4,
+         10
+        ],
+        "network": [
+         33,
+         72.3,
+         17.5,
+         5.8
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 4.9,
+          "y": 8.2,
+          "size": 3.7,
+          "color": "#FFFFFF",
+          "weight": 700
+         }
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/erste-bank-pl.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Bild der Bank (schräge Produktansicht, entzerrt, kleine Auflösung).",
+     "sources": [
+      "https://www.erste.pl/klient-indywidualny/karty-platnosci-i-kantor/karta-kredytowa",
+      "https://www.erste.pl/_fileserver/item/webp/1526442"
+     ]
+    },
+    {
+     "product": "Karta kredytowa Visa Platinum Credit",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.erste-pl.platinum",
+      "name": "Karta kredytowa Visa Platinum Credit",
+      "base": {
+       "colors": [
+        "#03344A",
+        "#03344A"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         4.9,
+         72.9,
+         25,
+         6.8
+        ],
+        "chip": [
+         28.3,
+         10.3,
+         7.4,
+         10
+        ],
+        "network": [
+         33,
+         72.3,
+         17.5,
+         5.8
+        ],
+        "texts": [
+         {
+          "t": "Platinum",
+          "x": 4.9,
+          "y": 8.2,
+          "size": 3.7,
+          "color": "#FFFFFF",
+          "weight": 700
+         },
+         {
+          "t": "Credit",
+          "x": 4.9,
+          "y": 11.1,
+          "size": 2.4,
+          "color": "#FFFFFF",
+          "weight": 600
+         }
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/erste-bank-pl.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Bild der Bank (schräge Produktansicht, entzerrt, kleine Auflösung).",
+     "sources": [
+      "https://www.erste.pl/klient-indywidualny/karty-platnosci-i-kantor/karta-kredytowa",
+      "https://www.erste.pl/_fileserver/item/webp/1526442"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mbank",
+   "name": "mBank",
+   "country": "PL",
+   "bins": [],
+   "products": [
+    {
+     "product": "Karta Visa mBank Podróże",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.mbank.visa-debit",
+      "name": "Karta Visa mBank Podróże",
+      "base": {
+       "colors": [
+        "#FFFFFF",
+        "#FFFFFF"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#0B5BA8",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         2.8,
+         46.2,
+         19.3,
+         4.5
+        ],
+        "chip": [
+         7,
+         20,
+         11,
+         8.5
+        ],
+        "network": [
+         62,
+         42.3,
+         19,
+         6.6
+        ],
+        "label": [
+         81,
+         52.2,
+         3
+        ],
+        "notchAt": [
+         "right",
+         40
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/mbank wort.svg",
+      "logoTint": "#000000",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#0B5BA8",
+      "networkLabel": "Debit",
+      "motif": "asset:logos/mbank motiv visa-debit form.svg"
+     },
+     "notes": "Bild der Bank (420 px). Chip auf dem Herstellerbild nicht gezeichnet, an der Normlage ergänzt.",
+     "sources": [
+      "https://www.mbank.pl/graphics/karty/karty_png/karta-mass-visa-podroze-przod-wciecie.webp",
+      "https://www.mbank.pl/indywidualny/karty/karty-debetowe/"
+     ]
+    },
+    {
+     "product": "Karta Visa Platinum (mKonto Intensive)",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.mbank.visa-platinum",
+      "name": "Karta Visa Platinum (mKonto Intensive)",
+      "base": {
+       "colors": [
+        "#1F1F1F",
+        "#1F1F1F"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#BDBDBD",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         2.5,
+         4.9,
+         15.1,
+         3.4
+        ],
+        "chip": [
+         7,
+         20,
+         11,
+         8.5
+        ],
+        "network": [
+         62.8,
+         40.7,
+         18,
+         6.4
+        ],
+        "label": [
+         81,
+         50.8,
+         2.9
+        ],
+        "notchAt": [
+         "right",
+         40
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/mbank wort.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#C9C9C9",
+      "networkLabel": "Platinum",
+      "motif": "asset:logos/mbank motiv visa-platinum form.svg"
+     },
+     "notes": "Bild der Bank (1954 px). Chip auf dem Herstellerbild nicht gezeichnet, an der Normlage ergänzt.",
+     "sources": [
+      "https://www.mbank.pl/graphics/karty/mass/intensive/karta_czarna_front.webp",
+      "https://www.mbank.pl/indywidualny/karty/karty-debetowe/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "millennium",
+   "name": "Bank Millennium",
+   "country": "PL",
+   "bins": [],
+   "products": [
+    {
+     "product": "Karta debetowa do Konta 360° Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.millennium.debit",
+      "name": "Karta debetowa do Konta 360° Mastercard",
+      "base": {
+       "colors": [
+        "#1C2442",
+        "#5C1E47",
+        "#981854"
+       ],
+       "angle": 60
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         9.6,
+         17.6,
+         11,
+         8.1
+        ],
+        "network": [
+         61,
+         40,
+         18.2,
+         11.2
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 66,
+          "y": 8.8,
+          "size": 3.9,
+          "color": "#FFFFFF",
+          "weight": 600
+         }
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         30.2,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/millennium motiv debit form.svg"
+     },
+     "notes": "Bild der Bank (obere von zwei Karten, schräg entzerrt). Kein Bankname auf der Vorderseite, nur die Bildmarke.",
+     "sources": [
+      "https://www.bankmillennium.pl/documents/10184/26811088/Karty-Nowe-MC-Visa.png",
+      "https://www.bankmillennium.pl/klienci-indywidualni/karty-platnicze"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nest",
+   "name": "Nest Bank",
+   "country": "PL",
+   "bins": [],
+   "products": [
+    {
+     "product": "Karta do Nest Konta",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "low",
+     "design": {
+      "id": "bank.nest.debit",
+      "name": "Karta do Nest Konta",
+      "base": {
+       "colors": [
+        "#66D0EC",
+        "#56BFE0"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         26.9,
+         8.1,
+         8.4,
+         11
+        ],
+        "texts": [
+         {
+          "t": "BANK",
+          "x": 24.6,
+          "y": 45,
+          "size": 2.3,
+          "color": "#FFFFFF",
+          "weight": 700,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "network",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         76,
+         18.6,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/nest motiv debit form.svg"
+     },
+     "notes": "Vorlage aus einer Pressebildaufnahme (Karte schräg, teils vom Daumen verdeckt); Netzlogo vorn nicht sichtbar. Aktualität des Designs nicht bestätigt.",
+     "sources": [
+      "https://direct.money.pl/artykuly/porady/nest-bank-odswieza-szate-graficzna-kart-platniczych-i-zapowiada-wprowadzenie-karty-wirtualnej"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pekao",
+   "name": "Bank Pekao",
+   "country": "PL",
+   "bins": [],
+   "products": [
+    {
+     "product": "Karta kredytowa z Żubrem Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.pekao.zubr",
+      "name": "Karta kredytowa z Żubrem Mastercard",
+      "base": {
+       "colors": [
+        "#63C9BB",
+        "#6ACDC0",
+        "#62C9BA"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.3,
+         9.7,
+         8.4,
+         11
+        ],
+        "contactless": [
+         41.5,
+         15.2,
+         4.2
+        ],
+        "network": [
+         33,
+         71.6,
+         18,
+         11.2
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         20.5,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/pekao motiv zubr form.svg"
+     },
+     "notes": "Vorderseite als Visualisierung der Bank (PEKAO_Front_Green). Kein Bankname auf der Vorderseite.",
+     "sources": [
+      "https://www.pekao.com.pl/klient-indywidualny/codzienne-bankowanie/karty-kredytowe-debetowe/karta-kredytowa-z-zubrem.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pko-bp",
+   "name": "PKO Bank Polski",
+   "country": "PL",
+   "bins": [],
+   "products": [
+    {
+     "product": "Karta debetowa do konta (wzór standardowy)",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.pko-bp.visa-debit",
+      "name": "Karta debetowa do konta (wzór standardowy)",
+      "base": {
+       "colors": [
+        "#011C55",
+        "#011C55"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         6.1,
+         4.9,
+         29.5,
+         10.9
+        ],
+        "chip": [
+         11.2,
+         19.2,
+         9.9,
+         7
+        ],
+        "network": [
+         63.6,
+         41,
+         18.6,
+         6.3
+        ],
+        "label": [
+         82.3,
+         50.9,
+         3
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/pko-bp karte.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "networkLabel": "Debit",
+      "motif": "asset:logos/pko-bp motiv visa-debit form.svg"
+     },
+     "notes": "Neuer Standardentwurf ab 10.12.2026, Bild der Bank. Kontaktloszeichen auf dem Bild nicht vorhanden.",
+     "sources": [
+      "https://www.pkobp.pl/api/public/83858983-9e8f-4dd3-8e79-6b53b0a7f516.png",
+      "https://www.pkobp.pl/aktualnosci/nowe-wzory-kart-debetowych"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "velobank",
+   "name": "VeloBank",
+   "country": "PL",
+   "bins": [],
+   "products": [
+    {
+     "product": "Karta kredytowa Visa Classic",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.velobank.visa-classic",
+      "name": "Karta kredytowa Visa Classic",
+      "base": {
+       "colors": [
+        "#DCDCDC",
+        "#FDFDFD",
+        "#FFFFFF"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#00A038",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         63.5,
+         4,
+         11.3,
+         13
+        ],
+        "chip": [
+         8.5,
+         18.8,
+         11,
+         8.5
+        ],
+        "network": [
+         63.6,
+         41.2,
+         17.8,
+         6.2
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 63.4,
+          "y": 34.6,
+          "size": 2.9,
+          "color": "#00A038",
+          "weight": 700
+         }
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/velobank.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#10308C",
+      "motif": "asset:logos/velobank motiv visa-classic form.svg"
+     },
+     "notes": "Bild der Bank (404 x 220 px, schräg, entzerrt). Chip auf dem Werbebild nicht gezeichnet, an der Normlage ergänzt.",
+     "sources": [
+      "https://www.velobank.pl/klienci-indywidualni/karty/karty-kredytowe.html"
+     ]
+    },
+    {
+     "product": "Karta kredytowa Mastercard World",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.velobank.mc-world",
+      "name": "Karta kredytowa Mastercard World",
+      "base": {
+       "colors": [
+        "#E8E8E8",
+        "#E8E8E8"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#00A038",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         63.5,
+         4,
+         11.3,
+         13
+        ],
+        "chip": [
+         8.5,
+         18.8,
+         11,
+         8.5
+        ],
+        "network": [
+         63,
+         38.7,
+         18.2,
+         11.2
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 63.4,
+          "y": 34.6,
+          "size": 2.9,
+          "color": "#00A038",
+          "weight": 700
+         }
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/velobank.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/velobank motiv mc-world form.svg"
+     },
+     "notes": "Bild der Bank (404 x 220 px, schräg, entzerrt). Chip auf dem Werbebild nicht gezeichnet, an der Normlage ergänzt.",
+     "sources": [
+      "https://www.velobank.pl/klienci-indywidualni/karty/karty-kredytowe.html"
+     ]
+    },
+    {
+     "product": "Karta kredytowa Mastercard World Elite (Private Banking)",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.velobank.mc-elite",
+      "name": "Karta kredytowa Mastercard World Elite (Private Banking)",
+      "base": {
+       "colors": [
+        "#14130E",
+        "#14130E"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         63.5,
+         4,
+         11.3,
+         11.3
+        ],
+        "chip": [
+         8.5,
+         18.8,
+         11,
+         8.5
+        ],
+        "network": [
+         63.5,
+         37.5,
+         18.5,
+         11.5
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 63.4,
+          "y": 34.6,
+          "size": 2.9,
+          "color": "#FFFFFF",
+          "weight": 700
+         },
+         {
+          "t": "PRIVATE",
+          "x": 63.6,
+          "y": 18,
+          "size": 1.55,
+          "color": "#B8946A",
+          "weight": 700
+         },
+         {
+          "t": "BANKING",
+          "x": 63.6,
+          "y": 20,
+          "size": 1.55,
+          "color": "#B8946A",
+          "weight": 700
+         }
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/velobank gold.svg",
+      "networkLogoRef": "asset:logos/mastercard silber.svg",
+      "motif": "asset:logos/velobank motiv mc-elite form.svg"
+     },
+     "notes": "Bild der Bank (404 x 220 px, schräg, entzerrt). Chip auf dem Werbebild nicht gezeichnet, an der Normlage ergänzt.",
+     "sources": [
+      "https://www.velobank.pl/klienci-indywidualni/karty/karty-kredytowe.html"
+     ]
+    }
+   ]
+  }
+ ]
+}

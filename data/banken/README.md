@@ -66,15 +66,13 @@ Selbst gepflegte Nummernanfänge kommen als Feld `bin` in die Länderdatei und g
 ## Veröffentlichen (Nachladen ohne Programm-Update)
 
 ```powershell
-python data/banken/paket_bauen.py
+python data/banken/paket_bauen.py bankdaten
 ```
 
-```powershell
-minisign -Sm data/banken/bankdaten.paket
-```
-
-`bankdaten.paket` und `bankdaten.paket.minisig` gemeinsam veröffentlichen. Einzelheiten:
-`Einbindung.md`.
+Das Skript schreibt `bankdaten.paket` (ebenso `designs`, `vorlagen` und `logos`). Mit `--signieren` fragt es
+`minisign` nach dem Passwort und hängt eine Unterschrift an; ohne sie fragt Cardfold beim Import nach.
+Die Datei wird im Browser heruntergeladen und in Cardfold importiert.
+Einzelheiten: `Einbindung.md`.
 
 ## Regeln
 

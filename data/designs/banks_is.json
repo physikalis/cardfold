@@ -1,0 +1,777 @@
+{
+ "version": 1,
+ "country": "IS",
+ "banks": [
+  {
+   "id": "arion-banki",
+   "name": "Arion banki",
+   "country": "IS",
+   "bins": [],
+   "products": [
+    {
+     "product": "Almennt kort",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.arion-banki.almennt",
+      "name": "Almennt kort",
+      "base": {
+       "colors": [
+        "#0056A5",
+        "#0057A5",
+        "#004F97"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/arion-banki weiss.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/arion-banki motiv almennt flaechen.svg",
+      "place": {
+       "front": {
+        "logo": [
+         8.48,
+         8.87,
+         27.8,
+         6.23
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "chip",
+         "contactless"
+        ],
+        "network": [
+         62.9,
+         43.0,
+         17.6,
+         5.8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         54.0
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Kartenbild; Hintergrund als Flächen und Verläufe, Schriften nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.ctfassets.net/prx79dovc0yi/4CpYLo1R05hFnCuYcyz2s3/b0e57725a1ae360c41957f9a0e2bb19e/kreditkort-almennt.png",
+      "https://www.arionbanki.is/en/individuals/individuals-cards/credit-cards"
+     ]
+    },
+    {
+     "product": "Bláa kortið",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.arion-banki.blaa-kortid",
+      "name": "Bláa kortið",
+      "base": {
+       "colors": [
+        "#6C96AE",
+        "#6B96AE",
+        "#62899E"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/arion-banki weiss.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/arion-banki motiv blaa-kortid flaechen.svg",
+      "place": {
+       "front": {
+        "logo": [
+         8.48,
+         8.87,
+         27.8,
+         6.23
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "chip",
+         "contactless"
+        ],
+        "network": [
+         62.9,
+         43.0,
+         17.6,
+         5.8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         54.0
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Kartenbild; Hintergrund als Flächen und Verläufe, Schriften nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.ctfassets.net/prx79dovc0yi/2gHRyCksENPpUjwj1V3t6D/b3805a745a3aa8597a972120bda3ba9f/kreditkort-blaa-kortid.png",
+      "https://www.arionbanki.is/en/individuals/individuals-cards/credit-cards"
+     ]
+    },
+    {
+     "product": "Gullkort",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.arion-banki.gull",
+      "name": "Gullkort",
+      "base": {
+       "colors": [
+        "#867046",
+        "#867146",
+        "#7A6640"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/arion-banki weiss.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/arion-banki motiv gull flaechen.svg",
+      "place": {
+       "front": {
+        "logo": [
+         8.48,
+         8.87,
+         27.8,
+         6.23
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "chip",
+         "contactless"
+        ],
+        "network": [
+         62.9,
+         43.0,
+         17.6,
+         5.8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         54.0
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Kartenbild; Hintergrund als Flächen und Verläufe, Schriften nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.ctfassets.net/prx79dovc0yi/6Ssd2oe7jVS982Os6lRfO7/958c1197dab9dd3b975505f720d87781/kreditkort-gull.png",
+      "https://www.arionbanki.is/en/individuals/individuals-cards/credit-cards"
+     ]
+    },
+    {
+     "product": "Platinum",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.arion-banki.platinum",
+      "name": "Platinum",
+      "base": {
+       "colors": [
+        "#B7B6B7",
+        "#B7B7B7",
+        "#A6A6A7"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/arion-banki weiss.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/arion-banki motiv platinum flaechen.svg",
+      "place": {
+       "front": {
+        "logo": [
+         8.48,
+         8.87,
+         27.8,
+         6.23
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "chip",
+         "contactless"
+        ],
+        "network": [
+         62.9,
+         43.0,
+         17.6,
+         5.8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         54.0
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Kartenbild; Hintergrund als Flächen und Verläufe, Schriften nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.ctfassets.net/prx79dovc0yi/IXqsaj5xaG9yt3i6MxIql/1cd4d00b2396ec8b3bb584d88aab1f0d/kreditkort-platinum.png",
+      "https://www.arionbanki.is/en/individuals/individuals-cards/credit-cards"
+     ]
+    },
+    {
+     "product": "Premium World",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.arion-banki.premium-world",
+      "name": "Premium World",
+      "base": {
+       "colors": [
+        "#000000",
+        "#000000",
+        "#000000"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/arion-banki stern grau.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#8E9192",
+      "motif": "asset:logos/arion-banki motiv premium-world flaechen.svg",
+      "place": {
+       "front": {
+        "logo": [
+         2.38,
+         3.25,
+         7.52,
+         7.48
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "chip",
+         "contactless"
+        ],
+        "network": [
+         62.9,
+         43.0,
+         17.6,
+         5.8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         54.0
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Kartenbild; Hintergrund als Flächen und Verläufe, Schriften nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.ctfassets.net/prx79dovc0yi/2JvedmdLJ3fQSmyeCi5dhx/43b68ae3810be8d925d3ec0e4cdf7080/kreditkort-premium-world.png",
+      "https://www.arionbanki.is/en/individuals/individuals-cards/credit-cards"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "indo",
+   "name": "Indó",
+   "country": "IS",
+   "bins": [],
+   "products": [
+    {
+     "product": "Indó debetkort",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.indo.debit",
+      "name": "Indó debetkort",
+      "base": {
+       "colors": [
+        "#5FF0D5",
+        "#5FF0D5"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/indo.svg",
+      "motif": "asset:logos/indo motiv debit form.svg",
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "contactless",
+         "network"
+        ],
+        "logo": [
+         5.08,
+         72.83,
+         44.42,
+         11.65
+        ],
+        "chip": [
+         21.4,
+         6.52,
+         12.64,
+         14.88
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Hochformat, nach Werbebild (entzerrt); Farbe türkis (weitere Farbwahl möglich); ohne Rückseitenfoto.",
+     "sources": [
+      "https://indo.is/how-indo/shadow_cards.png",
+      "https://indo.is/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "islandsbanki",
+   "name": "Íslandsbanki",
+   "country": "IS",
+   "bins": [],
+   "products": [
+    {
+     "product": "Debetkort",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.islandsbanki.debit",
+      "name": "Debetkort",
+      "base": {
+       "colors": [
+        "#FFFFFF",
+        "#FFFFFF"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#D01030",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/islandsbanki rot.svg",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard schrift schwarz.svg",
+      "motif": "asset:logos/islandsbanki motiv debit form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         4.57,
+         39.97,
+         16.51,
+         5.66
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "chip",
+         "contactless"
+        ],
+        "network": [
+         34.9,
+         70.8,
+         14.1,
+         10.9
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Kartenbild; Hintergrund als Flächen und Verläufe, Schriften nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.prismic.io/isb-website%2F00f82738-c692-49ff-9f86-2b19cc06e168_debit_nytt.png",
+      "https://islandsbanki.is/en/product/cards/debit"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "landsbankinn",
+   "name": "Landsbankinn",
+   "country": "IS",
+   "bins": [],
+   "products": [
+    {
+     "product": "Debetkort",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.landsbankinn.debet",
+      "name": "Debetkort",
+      "base": {
+       "colors": [
+        "#335676",
+        "#1F4264",
+        "#1F3956",
+        "#1E2C43"
+       ],
+       "angle": 165
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/landsbankinn marke rot.svg",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/landsbankinn motiv gitter debet.svg",
+      "place": {
+       "front": {
+        "logo": [
+         7.97,
+         7.65,
+         6.1,
+         6.2
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "chip",
+         "contactless"
+        ],
+        "network": [
+         62.4,
+         44.1,
+         16.6,
+         5.6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         54
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Kartenbild; Hintergrund als Flächen und Verläufe, Schriften nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.prismic.io/landsbankinn/797b0ad6-a2cf-4144-9e7b-029094633247_LB_Lendingarsida_Kort_Debet_1920x1920_large1920x1920+grunnur.png",
+      "https://www.landsbankinn.is/einstaklingar/greidslukort"
+     ]
+    },
+    {
+     "product": "Kreditkort",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.landsbankinn.kredit",
+      "name": "Kreditkort",
+      "base": {
+       "colors": [
+        "#335675",
+        "#1E4366",
+        "#1E3958",
+        "#1D2C4A"
+       ],
+       "angle": 165
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/landsbankinn marke rot.svg",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/landsbankinn motiv gitter kredit.svg",
+      "place": {
+       "front": {
+        "logo": [
+         8.58,
+         7.43,
+         6.02,
+         6.14
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "chip",
+         "contactless"
+        ],
+        "network": [
+         62.4,
+         44.1,
+         16.6,
+         5.6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         54
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Kartenbild; Hintergrund als Flächen und Verläufe, Schriften nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://images.prismic.io/landsbankinn/797b0ad6-a2cf-4144-9e7b-029094633247_LB_Lendingarsida_Kort_Debet_1920x1920_large1920x1920+grunnur.png",
+      "https://www.landsbankinn.is/einstaklingar/greidslukort"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sparisjodirnir",
+   "name": "Sparisjóðirnir",
+   "country": "IS",
+   "bins": [],
+   "products": [
+    {
+     "product": "Gullkort",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.sparisjodirnir.gull",
+      "name": "Gullkort",
+      "base": {
+       "colors": [
+        "#B59B5D",
+        "#B59B5D"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/sparisjodirnir weiss.svg",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/sparisjodirnir motiv gull form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         5.37,
+         5.25,
+         31.43,
+         6.22
+        ],
+        "hide": [],
+        "chip": [
+         9.2,
+         20.5,
+         10.6,
+         7.9
+        ],
+        "contactless": [
+         77.2,
+         22.5,
+         7.2
+        ],
+        "network": [
+         61.1,
+         40.7,
+         19.1,
+         6.8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "number": [
+         9.2,
+         34.2
+        ],
+        "numberWidth": 68.6,
+        "expiry": [
+         42.4,
+         24.5,
+         35
+        ],
+        "holder": [
+         9.2,
+         48.4
+        ],
+        "expiryLabel": "none",
+        "texts": [
+         {
+          "t": "GULL / GOLD",
+          "x": 80.2,
+          "y": 38.3,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "Credit",
+          "x": 80.2,
+          "y": 50.4,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Kartenbild; Hintergrund als Flächen und Verläufe, Schriften nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.spar.is/static/extras/images/md/kredit-gold36.png",
+      "https://www.spar.is/sparisjodur-s-thingeyinga/einstaklingar/kort/kreditkort"
+     ]
+    }
+   ]
+  }
+ ]
+}

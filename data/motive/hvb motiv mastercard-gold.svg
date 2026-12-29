@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 85.6 53.98" width="85.6mm" height="53.98mm">
+<defs>
+<linearGradient id="h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#83754F" /><stop offset="1" stop-color="#83754F" /></linearGradient>
+<linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A89B78" /><stop offset="1" stop-color="#9C8F6D" /></linearGradient>
+<linearGradient id="l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#A39877" /><stop offset="0.5" stop-color="#C3BBAC" /><stop offset="1" stop-color="#A99E85" /></linearGradient>
+<linearGradient id="r" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#968B72" /><stop offset="1" stop-color="#BEB6A1" /></linearGradient>
+<linearGradient id="d" x1="0" y1="0" x2="1" y2="0"><stop offset="0.82" stop-color="#6A5F44" stop-opacity="0" /><stop offset="1" stop-color="#6A5F44" stop-opacity="0.5" /></linearGradient>
+<pattern id="s" width="2" height="0.95" patternUnits="userSpaceOnUse"><rect width="2" height="0.42" fill="#5E5338" opacity="0.32" /></pattern>
+</defs>
+<rect width="85.6" height="53.98" fill="url(#b)" />
+<rect width="85.6" height="53.98" fill="url(#s)" />
+<polygon points="4.76,13.89 46.05,13.89 27.39,21.04 16.28,53.59 4.76,53.59" fill="url(#l)" />
+<polygon points="73.05,19.85 82.58,53.99 42.88,53.99" fill="url(#r)" />
+<rect width="85.6" height="53.98" fill="url(#d)" />
+<rect width="85.6" height="13.3" fill="url(#h)" />
+<rect y="13.3" width="85.6" height="0.35" fill="#6F644B" />
+</svg>

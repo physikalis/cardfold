@@ -1,3 +1,5 @@
+include!("../../src/bauhilfe.rs");
+
 fn main() {
     slint_build::compile_with_config("ui/android.slint", slint_build::CompilerConfiguration::new().with_style("material".into())).unwrap();
     // Skia ist C++: libc++_shared.so als Abhängigkeit eintragen (wird in jniLibs mitgeliefert).
@@ -14,6 +16,7 @@ fn main() {
     let dir = if !nur_frei && data.join("logos").is_dir() { data.join("logos") } else { data.join("logos-frei") };
     println!("cargo:rerun-if-changed={}", dir.display());
     let mut names: Vec<_> = std::fs::read_dir(&dir).map(|r| r.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "svg")).collect()).unwrap_or_default();
+    nur_benutzte_motive(&mut names, &data.join("designs"));
     names.sort();
     let mut out = String::from("pub static LOGOS: &[(&str, &[u8])] = &[\n");
     for p in names {

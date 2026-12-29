@@ -1,3 +1,5 @@
+include!("src/bauhilfe.rs");
+
 fn main() {
     // Build-Kennung: fortlaufende Nummer (Anzahl der Commits, + bei ungespeicherten Änderungen) und Bauzeit
     // (Unix-Sekunden, Anzeige in Ortszeit). Ohne Git oder bei gekürztem Verlauf gibt es keine Nummer.
@@ -29,6 +31,7 @@ fn main() {
     let dir = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("data/logos");
     println!("cargo:rerun-if-changed={}", dir.display());
     let mut names: Vec<_> = std::fs::read_dir(&dir).map(|r| r.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "svg")).collect()).unwrap_or_default();
+    nur_benutzte_motive(&mut names, &dir.with_file_name("designs"));
     names.sort();
     let mut out = String::from("pub static LOGOS: &[(&str, &[u8])] = &[\n");
     for p in names {

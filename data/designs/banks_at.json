@@ -1,0 +1,6106 @@
+{
+ "version": 1,
+ "country": "AT",
+ "banks": [
+  {
+   "id": "bank-austria",
+   "name": "Bank Austria",
+   "country": "AT",
+   "bins": [],
+   "products": [
+    {
+     "product": "BankCard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "high",
+     "design": {
+      "id": "bank.bank-austria.bankcard",
+      "name": "BankCard",
+      "base": {
+       "colors": [
+        "#FFFFFF",
+        "#FFFFFF"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1A1A1A",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         56.3,
+         2.6,
+         26,
+         5.4
+        ],
+        "chip": [
+         65.2,
+         27.4,
+         11.2,
+         8
+        ],
+        "network": [
+         64,
+         12,
+         17.6,
+         11.2
+        ],
+        "notchAt": [
+         "left",
+         14
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 82.2,
+          "y": 35.5,
+          "size": 3,
+          "weight": 600,
+          "color": "#9A9A9E",
+          "rotate": -90
+         },
+         {
+          "t": "BankCard",
+          "x": 82,
+          "y": 50.7,
+          "size": 3.2,
+          "weight": 600,
+          "color": "#1A1A1A",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {
+        "stripe": [
+         0,
+         37.4,
+         85.6,
+         11.6
+        ],
+        "number": [
+         11.4,
+         17
+        ],
+        "holder": [
+         2,
+         10
+        ],
+        "expiry": [
+         26.6,
+         47,
+         57
+        ],
+        "expiryLabel": "valid",
+        "cvv": [
+         56,
+         31,
+         8,
+         4.4
+        ],
+        "hide": [
+         "signature",
+         "issuer",
+         "network",
+         "phone"
+        ],
+        "texts": [
+         {
+          "t": "Karten-Nr.",
+          "x": 2,
+          "y": 16.9,
+          "size": 1.7,
+          "color": "#1A1A1A"
+         },
+         {
+          "t": "IBAN",
+          "x": 2,
+          "y": 21.2,
+          "size": 1.7,
+          "color": "#1A1A1A"
+         },
+         {
+          "t": "Verfüger-Nr.",
+          "x": 2,
+          "y": 25.3,
+          "size": 1.7,
+          "color": "#1A1A1A"
+         },
+         {
+          "t": "Folge-Nr.",
+          "x": 30,
+          "y": 25.3,
+          "size": 1.7,
+          "color": "#1A1A1A"
+         },
+         {
+          "t": "CHIP",
+          "x": 2,
+          "y": 29.2,
+          "size": 1.7,
+          "color": "#1A1A1A"
+         },
+         {
+          "t": "Bank Austria",
+          "x": 3,
+          "y": 5.5,
+          "size": 2.8,
+          "weight": 700,
+          "color": "#1A1A1A"
+         },
+         {
+          "t": "24h ServiceLine: +43 (0)5 05 05-25",
+          "x": 2,
+          "y": 52.3,
+          "size": 1.6,
+          "color": "#1A1A1A"
+         },
+         {
+          "t": "BIC: BKAUATWW",
+          "x": 36,
+          "y": 52.3,
+          "size": 1.6,
+          "color": "#1A1A1A"
+         }
+        ]
+       }
+      },
+      "bankLogoRef": "asset:logos/bank-austria.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/bank-austria motiv bankcard flaechen.svg"
+     },
+     "notes": "Vorn und hinten nach Erklärbild 'Kartenbeschriftung 2025' der Bank Austria. Abweichung der Rückseite ist gewollt: Musterdaten, Hologramm, QR-Code und Prüfzeichen des Erklärbilds sind nicht übernommen.",
+     "sources": [
+      "https://www.bankaustria.at/img/2560x610_Desktop_Kartenbeschriftung_2025_sg.webp",
+      "https://www.bankaustria.at/debitkarte.jsp"
+     ]
+    },
+    {
+     "product": "Mastercard Classic",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bank-austria.classic",
+      "name": "Mastercard Classic",
+      "base": {
+       "colors": [
+        "#C10617",
+        "#C10617",
+        "#B40E1B",
+        "#760D0A"
+       ],
+       "angle": 100
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M-4.3 -4.0h1.9L1.2 0.2L-2.4 4.4h-1.9L-0.7 0.2ZM0.0 -4.0h1.9L5.5 0.2L1.9 4.4h-1.9L3.6 0.2ZM4.3 -4.0h1.9L9.8 0.2L6.2 4.4h-1.9L7.9 0.2ZM8.6 -4.0h1.9L14.1 0.2L10.5 4.4h-1.9L12.2 0.2ZM12.9 -4.0h1.9L18.4 0.2L14.8 4.4h-1.9L16.5 0.2ZM17.2 -4.0h1.9L22.7 0.2L19.1 4.4h-1.9L20.8 0.2ZM21.5 -4.0h1.9L27.0 0.2L23.4 4.4h-1.9L25.1 0.2ZM25.8 -4.0h1.9L31.3 0.2L27.7 4.4h-1.9L29.4 0.2ZM30.1 -4.0h1.9L35.6 0.2L32.0 4.4h-1.9L33.7 0.2ZM34.4 -4.0h1.9L39.9 0.2L36.3 4.4h-1.9L38.0 0.2ZM38.7 -4.0h1.9L44.2 0.2L40.6 4.4h-1.9L42.3 0.2ZM43.0 -4.0h1.9L48.5 0.2L44.9 4.4h-1.9L46.6 0.2ZM47.3 -4.0h1.9L52.8 0.2L49.2 4.4h-1.9L50.9 0.2ZM51.6 -4.0h1.9L57.1 0.2L53.5 4.4h-1.9L55.2 0.2ZM55.9 -4.0h1.9L61.4 0.2L57.8 4.4h-1.9L59.5 0.2ZM60.2 -4.0h1.9L65.7 0.2L62.1 4.4h-1.9L63.8 0.2ZM64.5 -4.0h1.9L70.0 0.2L66.4 4.4h-1.9L68.1 0.2ZM68.8 -4.0h1.9L74.3 0.2L70.7 4.4h-1.9L72.4 0.2ZM73.1 -4.0h1.9L78.6 0.2L75.0 4.4h-1.9L76.7 0.2ZM77.4 -4.0h1.9L82.9 0.2L79.3 4.4h-1.9L81.0 0.2ZM81.7 -4.0h1.9L87.2 0.2L83.6 4.4h-1.9L85.3 0.2ZM-4.3 5.2h1.9L1.2 9.4L-2.4 13.6h-1.9L-0.7 9.4ZM0.0 5.2h1.9L5.5 9.4L1.9 13.6h-1.9L3.6 9.4ZM4.3 5.2h1.9L9.8 9.4L6.2 13.6h-1.9L7.9 9.4ZM8.6 5.2h1.9L14.1 9.4L10.5 13.6h-1.9L12.2 9.4ZM12.9 5.2h1.9L18.4 9.4L14.8 13.6h-1.9L16.5 9.4ZM17.2 5.2h1.9L22.7 9.4L19.1 13.6h-1.9L20.8 9.4ZM21.5 5.2h1.9L27.0 9.4L23.4 13.6h-1.9L25.1 9.4ZM25.8 5.2h1.9L31.3 9.4L27.7 13.6h-1.9L29.4 9.4ZM30.1 5.2h1.9L35.6 9.4L32.0 13.6h-1.9L33.7 9.4ZM34.4 5.2h1.9L39.9 9.4L36.3 13.6h-1.9L38.0 9.4ZM38.7 5.2h1.9L44.2 9.4L40.6 13.6h-1.9L42.3 9.4ZM43.0 5.2h1.9L48.5 9.4L44.9 13.6h-1.9L46.6 9.4ZM47.3 5.2h1.9L52.8 9.4L49.2 13.6h-1.9L50.9 9.4ZM51.6 5.2h1.9L57.1 9.4L53.5 13.6h-1.9L55.2 9.4ZM55.9 5.2h1.9L61.4 9.4L57.8 13.6h-1.9L59.5 9.4ZM60.2 5.2h1.9L65.7 9.4L62.1 13.6h-1.9L63.8 9.4ZM64.5 5.2h1.9L70.0 9.4L66.4 13.6h-1.9L68.1 9.4ZM68.8 5.2h1.9L74.3 9.4L70.7 13.6h-1.9L72.4 9.4ZM73.1 5.2h1.9L78.6 9.4L75.0 13.6h-1.9L76.7 9.4ZM77.4 5.2h1.9L82.9 9.4L79.3 13.6h-1.9L81.0 9.4ZM81.7 5.2h1.9L87.2 9.4L83.6 13.6h-1.9L85.3 9.4ZM-4.3 14.3h1.9L1.2 18.5L-2.4 22.7h-1.9L-0.7 18.5ZM0.0 14.3h1.9L5.5 18.5L1.9 22.7h-1.9L3.6 18.5ZM4.3 14.3h1.9L9.8 18.5L6.2 22.7h-1.9L7.9 18.5ZM8.6 14.3h1.9L14.1 18.5L10.5 22.7h-1.9L12.2 18.5ZM12.9 14.3h1.9L18.4 18.5L14.8 22.7h-1.9L16.5 18.5ZM17.2 14.3h1.9L22.7 18.5L19.1 22.7h-1.9L20.8 18.5ZM21.5 14.3h1.9L27.0 18.5L23.4 22.7h-1.9L25.1 18.5ZM25.8 14.3h1.9L31.3 18.5L27.7 22.7h-1.9L29.4 18.5ZM30.1 14.3h1.9L35.6 18.5L32.0 22.7h-1.9L33.7 18.5ZM34.4 14.3h1.9L39.9 18.5L36.3 22.7h-1.9L38.0 18.5ZM38.7 14.3h1.9L44.2 18.5L40.6 22.7h-1.9L42.3 18.5ZM43.0 14.3h1.9L48.5 18.5L44.9 22.7h-1.9L46.6 18.5ZM47.3 14.3h1.9L52.8 18.5L49.2 22.7h-1.9L50.9 18.5ZM51.6 14.3h1.9L57.1 18.5L53.5 22.7h-1.9L55.2 18.5ZM55.9 14.3h1.9L61.4 18.5L57.8 22.7h-1.9L59.5 18.5ZM60.2 14.3h1.9L65.7 18.5L62.1 22.7h-1.9L63.8 18.5ZM64.5 14.3h1.9L70.0 18.5L66.4 22.7h-1.9L68.1 18.5ZM68.8 14.3h1.9L74.3 18.5L70.7 22.7h-1.9L72.4 18.5ZM73.1 14.3h1.9L78.6 18.5L75.0 22.7h-1.9L76.7 18.5ZM77.4 14.3h1.9L82.9 18.5L79.3 22.7h-1.9L81.0 18.5ZM81.7 14.3h1.9L87.2 18.5L83.6 22.7h-1.9L85.3 18.5ZM-4.3 23.5h1.9L1.2 27.7L-2.4 31.9h-1.9L-0.7 27.7ZM0.0 23.5h1.9L5.5 27.7L1.9 31.9h-1.9L3.6 27.7ZM4.3 23.5h1.9L9.8 27.7L6.2 31.9h-1.9L7.9 27.7ZM8.6 23.5h1.9L14.1 27.7L10.5 31.9h-1.9L12.2 27.7ZM12.9 23.5h1.9L18.4 27.7L14.8 31.9h-1.9L16.5 27.7ZM17.2 23.5h1.9L22.7 27.7L19.1 31.9h-1.9L20.8 27.7ZM21.5 23.5h1.9L27.0 27.7L23.4 31.9h-1.9L25.1 27.7ZM25.8 23.5h1.9L31.3 27.7L27.7 31.9h-1.9L29.4 27.7ZM30.1 23.5h1.9L35.6 27.7L32.0 31.9h-1.9L33.7 27.7ZM34.4 23.5h1.9L39.9 27.7L36.3 31.9h-1.9L38.0 27.7ZM38.7 23.5h1.9L44.2 27.7L40.6 31.9h-1.9L42.3 27.7ZM43.0 23.5h1.9L48.5 27.7L44.9 31.9h-1.9L46.6 27.7ZM47.3 23.5h1.9L52.8 27.7L49.2 31.9h-1.9L50.9 27.7ZM51.6 23.5h1.9L57.1 27.7L53.5 31.9h-1.9L55.2 27.7ZM55.9 23.5h1.9L61.4 27.7L57.8 31.9h-1.9L59.5 27.7ZM60.2 23.5h1.9L65.7 27.7L62.1 31.9h-1.9L63.8 27.7ZM64.5 23.5h1.9L70.0 27.7L66.4 31.9h-1.9L68.1 27.7ZM68.8 23.5h1.9L74.3 27.7L70.7 31.9h-1.9L72.4 27.7ZM73.1 23.5h1.9L78.6 27.7L75.0 31.9h-1.9L76.7 27.7ZM77.4 23.5h1.9L82.9 27.7L79.3 31.9h-1.9L81.0 27.7ZM81.7 23.5h1.9L87.2 27.7L83.6 31.9h-1.9L85.3 27.7ZM-4.3 32.7h1.9L1.2 36.9L-2.4 41.1h-1.9L-0.7 36.9ZM0.0 32.7h1.9L5.5 36.9L1.9 41.1h-1.9L3.6 36.9ZM4.3 32.7h1.9L9.8 36.9L6.2 41.1h-1.9L7.9 36.9ZM8.6 32.7h1.9L14.1 36.9L10.5 41.1h-1.9L12.2 36.9ZM12.9 32.7h1.9L18.4 36.9L14.8 41.1h-1.9L16.5 36.9ZM17.2 32.7h1.9L22.7 36.9L19.1 41.1h-1.9L20.8 36.9ZM21.5 32.7h1.9L27.0 36.9L23.4 41.1h-1.9L25.1 36.9ZM25.8 32.7h1.9L31.3 36.9L27.7 41.1h-1.9L29.4 36.9ZM30.1 32.7h1.9L35.6 36.9L32.0 41.1h-1.9L33.7 36.9ZM34.4 32.7h1.9L39.9 36.9L36.3 41.1h-1.9L38.0 36.9ZM38.7 32.7h1.9L44.2 36.9L40.6 41.1h-1.9L42.3 36.9ZM43.0 32.7h1.9L48.5 36.9L44.9 41.1h-1.9L46.6 36.9ZM47.3 32.7h1.9L52.8 36.9L49.2 41.1h-1.9L50.9 36.9ZM51.6 32.7h1.9L57.1 36.9L53.5 41.1h-1.9L55.2 36.9ZM55.9 32.7h1.9L61.4 36.9L57.8 41.1h-1.9L59.5 36.9ZM60.2 32.7h1.9L65.7 36.9L62.1 41.1h-1.9L63.8 36.9ZM64.5 32.7h1.9L70.0 36.9L66.4 41.1h-1.9L68.1 36.9ZM68.8 32.7h1.9L74.3 36.9L70.7 41.1h-1.9L72.4 36.9ZM73.1 32.7h1.9L78.6 36.9L75.0 41.1h-1.9L76.7 36.9ZM77.4 32.7h1.9L82.9 36.9L79.3 41.1h-1.9L81.0 36.9ZM81.7 32.7h1.9L87.2 36.9L83.6 41.1h-1.9L85.3 36.9ZM-4.3 41.9h1.9L1.2 46.1L-2.4 50.3h-1.9L-0.7 46.1ZM0.0 41.9h1.9L5.5 46.1L1.9 50.3h-1.9L3.6 46.1ZM4.3 41.9h1.9L9.8 46.1L6.2 50.3h-1.9L7.9 46.1ZM8.6 41.9h1.9L14.1 46.1L10.5 50.3h-1.9L12.2 46.1ZM12.9 41.9h1.9L18.4 46.1L14.8 50.3h-1.9L16.5 46.1ZM17.2 41.9h1.9L22.7 46.1L19.1 50.3h-1.9L20.8 46.1ZM21.5 41.9h1.9L27.0 46.1L23.4 50.3h-1.9L25.1 46.1ZM25.8 41.9h1.9L31.3 46.1L27.7 50.3h-1.9L29.4 46.1ZM30.1 41.9h1.9L35.6 46.1L32.0 50.3h-1.9L33.7 46.1ZM34.4 41.9h1.9L39.9 46.1L36.3 50.3h-1.9L38.0 46.1ZM38.7 41.9h1.9L44.2 46.1L40.6 50.3h-1.9L42.3 46.1ZM43.0 41.9h1.9L48.5 46.1L44.9 50.3h-1.9L46.6 46.1ZM47.3 41.9h1.9L52.8 46.1L49.2 50.3h-1.9L50.9 46.1ZM51.6 41.9h1.9L57.1 46.1L53.5 50.3h-1.9L55.2 46.1ZM55.9 41.9h1.9L61.4 46.1L57.8 50.3h-1.9L59.5 46.1ZM60.2 41.9h1.9L65.7 46.1L62.1 50.3h-1.9L63.8 46.1ZM64.5 41.9h1.9L70.0 46.1L66.4 50.3h-1.9L68.1 46.1ZM68.8 41.9h1.9L74.3 46.1L70.7 50.3h-1.9L72.4 46.1ZM73.1 41.9h1.9L78.6 46.1L75.0 50.3h-1.9L76.7 46.1ZM77.4 41.9h1.9L82.9 46.1L79.3 50.3h-1.9L81.0 46.1ZM81.7 41.9h1.9L87.2 46.1L83.6 50.3h-1.9L85.3 46.1ZM-4.3 51.0h1.9L1.2 55.2L-2.4 59.4h-1.9L-0.7 55.2ZM0.0 51.0h1.9L5.5 55.2L1.9 59.4h-1.9L3.6 55.2ZM4.3 51.0h1.9L9.8 55.2L6.2 59.4h-1.9L7.9 55.2ZM8.6 51.0h1.9L14.1 55.2L10.5 59.4h-1.9L12.2 55.2ZM12.9 51.0h1.9L18.4 55.2L14.8 59.4h-1.9L16.5 55.2ZM17.2 51.0h1.9L22.7 55.2L19.1 59.4h-1.9L20.8 55.2ZM21.5 51.0h1.9L27.0 55.2L23.4 59.4h-1.9L25.1 55.2ZM25.8 51.0h1.9L31.3 55.2L27.7 59.4h-1.9L29.4 55.2ZM30.1 51.0h1.9L35.6 55.2L32.0 59.4h-1.9L33.7 55.2ZM34.4 51.0h1.9L39.9 55.2L36.3 59.4h-1.9L38.0 55.2ZM38.7 51.0h1.9L44.2 55.2L40.6 59.4h-1.9L42.3 55.2ZM43.0 51.0h1.9L48.5 55.2L44.9 59.4h-1.9L46.6 55.2ZM47.3 51.0h1.9L52.8 55.2L49.2 59.4h-1.9L50.9 55.2ZM51.6 51.0h1.9L57.1 55.2L53.5 59.4h-1.9L55.2 55.2ZM55.9 51.0h1.9L61.4 55.2L57.8 59.4h-1.9L59.5 55.2ZM60.2 51.0h1.9L65.7 55.2L62.1 59.4h-1.9L63.8 55.2ZM64.5 51.0h1.9L70.0 55.2L66.4 59.4h-1.9L68.1 55.2ZM68.8 51.0h1.9L74.3 55.2L70.7 59.4h-1.9L72.4 55.2ZM73.1 51.0h1.9L78.6 55.2L75.0 59.4h-1.9L76.7 55.2ZM77.4 51.0h1.9L82.9 55.2L79.3 59.4h-1.9L81.0 55.2ZM81.7 51.0h1.9L87.2 55.2L83.6 59.4h-1.9L85.3 55.2Z",
+        "fill": "#FFFFFF",
+        "opacity": 0.045
+       },
+       {
+        "d": "M62.75 17.75a6.15 6.15 0 1 0 12.3 0a6.15 6.15 0 1 0 -12.3 0Z",
+        "fill": "#FFFFFF"
+       },
+       {
+        "d": "M69.75 17.75a6.15 6.15 0 1 0 12.3 0a6.15 6.15 0 1 0 -12.3 0Z",
+        "fill": "#FFFFFF"
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         56.3,
+         2.9,
+         26.5,
+         5.3
+        ],
+        "chip": [
+         65,
+         27.2,
+         11,
+         8.2
+        ],
+        "network": [
+         63.1,
+         11.9,
+         18.2,
+         11.7
+        ],
+        "notchAt": [
+         "left",
+         14
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 81.8,
+          "y": 36,
+          "size": 3,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "rotate": -90
+         },
+         {
+          "t": "Classic",
+          "x": 81.6,
+          "y": 50.6,
+          "size": 3.1,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/bank-austria weiss.svg",
+      "motif": "asset:logos/bank-austria motiv classic flaechen.svg"
+     },
+     "notes": "Vorn nach Kartenbild (Standardmotiv rot). Fischgratmuster als Linien angenähert.",
+     "sources": [
+      "https://cdn.capitalo.at/credit-cards/bankaustria-classic.png",
+      "https://www.bankaustria.at/mastercard.jsp"
+     ]
+    },
+    {
+     "product": "Mastercard Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bank-austria.gold",
+      "name": "Mastercard Gold",
+      "base": {
+       "colors": [
+        "#C00616",
+        "#C00616",
+        "#B40E1B",
+        "#780F0C"
+       ],
+       "angle": 100
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M-4.3 -4.0h1.9L1.2 0.2L-2.4 4.4h-1.9L-0.7 0.2ZM0.0 -4.0h1.9L5.5 0.2L1.9 4.4h-1.9L3.6 0.2ZM4.3 -4.0h1.9L9.8 0.2L6.2 4.4h-1.9L7.9 0.2ZM8.6 -4.0h1.9L14.1 0.2L10.5 4.4h-1.9L12.2 0.2ZM12.9 -4.0h1.9L18.4 0.2L14.8 4.4h-1.9L16.5 0.2ZM17.2 -4.0h1.9L22.7 0.2L19.1 4.4h-1.9L20.8 0.2ZM21.5 -4.0h1.9L27.0 0.2L23.4 4.4h-1.9L25.1 0.2ZM25.8 -4.0h1.9L31.3 0.2L27.7 4.4h-1.9L29.4 0.2ZM30.1 -4.0h1.9L35.6 0.2L32.0 4.4h-1.9L33.7 0.2ZM34.4 -4.0h1.9L39.9 0.2L36.3 4.4h-1.9L38.0 0.2ZM38.7 -4.0h1.9L44.2 0.2L40.6 4.4h-1.9L42.3 0.2ZM43.0 -4.0h1.9L48.5 0.2L44.9 4.4h-1.9L46.6 0.2ZM47.3 -4.0h1.9L52.8 0.2L49.2 4.4h-1.9L50.9 0.2ZM51.6 -4.0h1.9L57.1 0.2L53.5 4.4h-1.9L55.2 0.2ZM55.9 -4.0h1.9L61.4 0.2L57.8 4.4h-1.9L59.5 0.2ZM60.2 -4.0h1.9L65.7 0.2L62.1 4.4h-1.9L63.8 0.2ZM64.5 -4.0h1.9L70.0 0.2L66.4 4.4h-1.9L68.1 0.2ZM68.8 -4.0h1.9L74.3 0.2L70.7 4.4h-1.9L72.4 0.2ZM73.1 -4.0h1.9L78.6 0.2L75.0 4.4h-1.9L76.7 0.2ZM77.4 -4.0h1.9L82.9 0.2L79.3 4.4h-1.9L81.0 0.2ZM81.7 -4.0h1.9L87.2 0.2L83.6 4.4h-1.9L85.3 0.2ZM-4.3 5.2h1.9L1.2 9.4L-2.4 13.6h-1.9L-0.7 9.4ZM0.0 5.2h1.9L5.5 9.4L1.9 13.6h-1.9L3.6 9.4ZM4.3 5.2h1.9L9.8 9.4L6.2 13.6h-1.9L7.9 9.4ZM8.6 5.2h1.9L14.1 9.4L10.5 13.6h-1.9L12.2 9.4ZM12.9 5.2h1.9L18.4 9.4L14.8 13.6h-1.9L16.5 9.4ZM17.2 5.2h1.9L22.7 9.4L19.1 13.6h-1.9L20.8 9.4ZM21.5 5.2h1.9L27.0 9.4L23.4 13.6h-1.9L25.1 9.4ZM25.8 5.2h1.9L31.3 9.4L27.7 13.6h-1.9L29.4 9.4ZM30.1 5.2h1.9L35.6 9.4L32.0 13.6h-1.9L33.7 9.4ZM34.4 5.2h1.9L39.9 9.4L36.3 13.6h-1.9L38.0 9.4ZM38.7 5.2h1.9L44.2 9.4L40.6 13.6h-1.9L42.3 9.4ZM43.0 5.2h1.9L48.5 9.4L44.9 13.6h-1.9L46.6 9.4ZM47.3 5.2h1.9L52.8 9.4L49.2 13.6h-1.9L50.9 9.4ZM51.6 5.2h1.9L57.1 9.4L53.5 13.6h-1.9L55.2 9.4ZM55.9 5.2h1.9L61.4 9.4L57.8 13.6h-1.9L59.5 9.4ZM60.2 5.2h1.9L65.7 9.4L62.1 13.6h-1.9L63.8 9.4ZM64.5 5.2h1.9L70.0 9.4L66.4 13.6h-1.9L68.1 9.4ZM68.8 5.2h1.9L74.3 9.4L70.7 13.6h-1.9L72.4 9.4ZM73.1 5.2h1.9L78.6 9.4L75.0 13.6h-1.9L76.7 9.4ZM77.4 5.2h1.9L82.9 9.4L79.3 13.6h-1.9L81.0 9.4ZM81.7 5.2h1.9L87.2 9.4L83.6 13.6h-1.9L85.3 9.4ZM-4.3 14.3h1.9L1.2 18.5L-2.4 22.7h-1.9L-0.7 18.5ZM0.0 14.3h1.9L5.5 18.5L1.9 22.7h-1.9L3.6 18.5ZM4.3 14.3h1.9L9.8 18.5L6.2 22.7h-1.9L7.9 18.5ZM8.6 14.3h1.9L14.1 18.5L10.5 22.7h-1.9L12.2 18.5ZM12.9 14.3h1.9L18.4 18.5L14.8 22.7h-1.9L16.5 18.5ZM17.2 14.3h1.9L22.7 18.5L19.1 22.7h-1.9L20.8 18.5ZM21.5 14.3h1.9L27.0 18.5L23.4 22.7h-1.9L25.1 18.5ZM25.8 14.3h1.9L31.3 18.5L27.7 22.7h-1.9L29.4 18.5ZM30.1 14.3h1.9L35.6 18.5L32.0 22.7h-1.9L33.7 18.5ZM34.4 14.3h1.9L39.9 18.5L36.3 22.7h-1.9L38.0 18.5ZM38.7 14.3h1.9L44.2 18.5L40.6 22.7h-1.9L42.3 18.5ZM43.0 14.3h1.9L48.5 18.5L44.9 22.7h-1.9L46.6 18.5ZM47.3 14.3h1.9L52.8 18.5L49.2 22.7h-1.9L50.9 18.5ZM51.6 14.3h1.9L57.1 18.5L53.5 22.7h-1.9L55.2 18.5ZM55.9 14.3h1.9L61.4 18.5L57.8 22.7h-1.9L59.5 18.5ZM60.2 14.3h1.9L65.7 18.5L62.1 22.7h-1.9L63.8 18.5ZM64.5 14.3h1.9L70.0 18.5L66.4 22.7h-1.9L68.1 18.5ZM68.8 14.3h1.9L74.3 18.5L70.7 22.7h-1.9L72.4 18.5ZM73.1 14.3h1.9L78.6 18.5L75.0 22.7h-1.9L76.7 18.5ZM77.4 14.3h1.9L82.9 18.5L79.3 22.7h-1.9L81.0 18.5ZM81.7 14.3h1.9L87.2 18.5L83.6 22.7h-1.9L85.3 18.5ZM-4.3 23.5h1.9L1.2 27.7L-2.4 31.9h-1.9L-0.7 27.7ZM0.0 23.5h1.9L5.5 27.7L1.9 31.9h-1.9L3.6 27.7ZM4.3 23.5h1.9L9.8 27.7L6.2 31.9h-1.9L7.9 27.7ZM8.6 23.5h1.9L14.1 27.7L10.5 31.9h-1.9L12.2 27.7ZM12.9 23.5h1.9L18.4 27.7L14.8 31.9h-1.9L16.5 27.7ZM17.2 23.5h1.9L22.7 27.7L19.1 31.9h-1.9L20.8 27.7ZM21.5 23.5h1.9L27.0 27.7L23.4 31.9h-1.9L25.1 27.7ZM25.8 23.5h1.9L31.3 27.7L27.7 31.9h-1.9L29.4 27.7ZM30.1 23.5h1.9L35.6 27.7L32.0 31.9h-1.9L33.7 27.7ZM34.4 23.5h1.9L39.9 27.7L36.3 31.9h-1.9L38.0 27.7ZM38.7 23.5h1.9L44.2 27.7L40.6 31.9h-1.9L42.3 27.7ZM43.0 23.5h1.9L48.5 27.7L44.9 31.9h-1.9L46.6 27.7ZM47.3 23.5h1.9L52.8 27.7L49.2 31.9h-1.9L50.9 27.7ZM51.6 23.5h1.9L57.1 27.7L53.5 31.9h-1.9L55.2 27.7ZM55.9 23.5h1.9L61.4 27.7L57.8 31.9h-1.9L59.5 27.7ZM60.2 23.5h1.9L65.7 27.7L62.1 31.9h-1.9L63.8 27.7ZM64.5 23.5h1.9L70.0 27.7L66.4 31.9h-1.9L68.1 27.7ZM68.8 23.5h1.9L74.3 27.7L70.7 31.9h-1.9L72.4 27.7ZM73.1 23.5h1.9L78.6 27.7L75.0 31.9h-1.9L76.7 27.7ZM77.4 23.5h1.9L82.9 27.7L79.3 31.9h-1.9L81.0 27.7ZM81.7 23.5h1.9L87.2 27.7L83.6 31.9h-1.9L85.3 27.7ZM-4.3 32.7h1.9L1.2 36.9L-2.4 41.1h-1.9L-0.7 36.9ZM0.0 32.7h1.9L5.5 36.9L1.9 41.1h-1.9L3.6 36.9ZM4.3 32.7h1.9L9.8 36.9L6.2 41.1h-1.9L7.9 36.9ZM8.6 32.7h1.9L14.1 36.9L10.5 41.1h-1.9L12.2 36.9ZM12.9 32.7h1.9L18.4 36.9L14.8 41.1h-1.9L16.5 36.9ZM17.2 32.7h1.9L22.7 36.9L19.1 41.1h-1.9L20.8 36.9ZM21.5 32.7h1.9L27.0 36.9L23.4 41.1h-1.9L25.1 36.9ZM25.8 32.7h1.9L31.3 36.9L27.7 41.1h-1.9L29.4 36.9ZM30.1 32.7h1.9L35.6 36.9L32.0 41.1h-1.9L33.7 36.9ZM34.4 32.7h1.9L39.9 36.9L36.3 41.1h-1.9L38.0 36.9ZM38.7 32.7h1.9L44.2 36.9L40.6 41.1h-1.9L42.3 36.9ZM43.0 32.7h1.9L48.5 36.9L44.9 41.1h-1.9L46.6 36.9ZM47.3 32.7h1.9L52.8 36.9L49.2 41.1h-1.9L50.9 36.9ZM51.6 32.7h1.9L57.1 36.9L53.5 41.1h-1.9L55.2 36.9ZM55.9 32.7h1.9L61.4 36.9L57.8 41.1h-1.9L59.5 36.9ZM60.2 32.7h1.9L65.7 36.9L62.1 41.1h-1.9L63.8 36.9ZM64.5 32.7h1.9L70.0 36.9L66.4 41.1h-1.9L68.1 36.9ZM68.8 32.7h1.9L74.3 36.9L70.7 41.1h-1.9L72.4 36.9ZM73.1 32.7h1.9L78.6 36.9L75.0 41.1h-1.9L76.7 36.9ZM77.4 32.7h1.9L82.9 36.9L79.3 41.1h-1.9L81.0 36.9ZM81.7 32.7h1.9L87.2 36.9L83.6 41.1h-1.9L85.3 36.9ZM-4.3 41.9h1.9L1.2 46.1L-2.4 50.3h-1.9L-0.7 46.1ZM0.0 41.9h1.9L5.5 46.1L1.9 50.3h-1.9L3.6 46.1ZM4.3 41.9h1.9L9.8 46.1L6.2 50.3h-1.9L7.9 46.1ZM8.6 41.9h1.9L14.1 46.1L10.5 50.3h-1.9L12.2 46.1ZM12.9 41.9h1.9L18.4 46.1L14.8 50.3h-1.9L16.5 46.1ZM17.2 41.9h1.9L22.7 46.1L19.1 50.3h-1.9L20.8 46.1ZM21.5 41.9h1.9L27.0 46.1L23.4 50.3h-1.9L25.1 46.1ZM25.8 41.9h1.9L31.3 46.1L27.7 50.3h-1.9L29.4 46.1ZM30.1 41.9h1.9L35.6 46.1L32.0 50.3h-1.9L33.7 46.1ZM34.4 41.9h1.9L39.9 46.1L36.3 50.3h-1.9L38.0 46.1ZM38.7 41.9h1.9L44.2 46.1L40.6 50.3h-1.9L42.3 46.1ZM43.0 41.9h1.9L48.5 46.1L44.9 50.3h-1.9L46.6 46.1ZM47.3 41.9h1.9L52.8 46.1L49.2 50.3h-1.9L50.9 46.1ZM51.6 41.9h1.9L57.1 46.1L53.5 50.3h-1.9L55.2 46.1ZM55.9 41.9h1.9L61.4 46.1L57.8 50.3h-1.9L59.5 46.1ZM60.2 41.9h1.9L65.7 46.1L62.1 50.3h-1.9L63.8 46.1ZM64.5 41.9h1.9L70.0 46.1L66.4 50.3h-1.9L68.1 46.1ZM68.8 41.9h1.9L74.3 46.1L70.7 50.3h-1.9L72.4 46.1ZM73.1 41.9h1.9L78.6 46.1L75.0 50.3h-1.9L76.7 46.1ZM77.4 41.9h1.9L82.9 46.1L79.3 50.3h-1.9L81.0 46.1ZM81.7 41.9h1.9L87.2 46.1L83.6 50.3h-1.9L85.3 46.1ZM-4.3 51.0h1.9L1.2 55.2L-2.4 59.4h-1.9L-0.7 55.2ZM0.0 51.0h1.9L5.5 55.2L1.9 59.4h-1.9L3.6 55.2ZM4.3 51.0h1.9L9.8 55.2L6.2 59.4h-1.9L7.9 55.2ZM8.6 51.0h1.9L14.1 55.2L10.5 59.4h-1.9L12.2 55.2ZM12.9 51.0h1.9L18.4 55.2L14.8 59.4h-1.9L16.5 55.2ZM17.2 51.0h1.9L22.7 55.2L19.1 59.4h-1.9L20.8 55.2ZM21.5 51.0h1.9L27.0 55.2L23.4 59.4h-1.9L25.1 55.2ZM25.8 51.0h1.9L31.3 55.2L27.7 59.4h-1.9L29.4 55.2ZM30.1 51.0h1.9L35.6 55.2L32.0 59.4h-1.9L33.7 55.2ZM34.4 51.0h1.9L39.9 55.2L36.3 59.4h-1.9L38.0 55.2ZM38.7 51.0h1.9L44.2 55.2L40.6 59.4h-1.9L42.3 55.2ZM43.0 51.0h1.9L48.5 55.2L44.9 59.4h-1.9L46.6 55.2ZM47.3 51.0h1.9L52.8 55.2L49.2 59.4h-1.9L50.9 55.2ZM51.6 51.0h1.9L57.1 55.2L53.5 59.4h-1.9L55.2 55.2ZM55.9 51.0h1.9L61.4 55.2L57.8 59.4h-1.9L59.5 55.2ZM60.2 51.0h1.9L65.7 55.2L62.1 59.4h-1.9L63.8 55.2ZM64.5 51.0h1.9L70.0 55.2L66.4 59.4h-1.9L68.1 55.2ZM68.8 51.0h1.9L74.3 55.2L70.7 59.4h-1.9L72.4 55.2ZM73.1 51.0h1.9L78.6 55.2L75.0 59.4h-1.9L76.7 55.2ZM77.4 51.0h1.9L82.9 55.2L79.3 59.4h-1.9L81.0 55.2ZM81.7 51.0h1.9L87.2 55.2L83.6 59.4h-1.9L85.3 55.2Z",
+        "fill": "#FFFFFF",
+        "opacity": 0.045
+       },
+       {
+        "d": "M62.75 17.75a6.15 6.15 0 1 0 12.3 0a6.15 6.15 0 1 0 -12.3 0Z",
+        "fill": "#FFFFFF"
+       },
+       {
+        "d": "M69.75 17.75a6.15 6.15 0 1 0 12.3 0a6.15 6.15 0 1 0 -12.3 0Z",
+        "fill": "#FFFFFF"
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         56.3,
+         2.9,
+         26.5,
+         5.3
+        ],
+        "chip": [
+         65,
+         27.2,
+         11,
+         8.2
+        ],
+        "network": [
+         63.1,
+         11.9,
+         18.2,
+         11.7
+        ],
+        "notchAt": [
+         "left",
+         14
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 81.8,
+          "y": 36,
+          "size": 3,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "rotate": -90
+         },
+         {
+          "t": "Gold",
+          "x": 81.6,
+          "y": 50.6,
+          "size": 3.1,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/bank-austria weiss.svg",
+      "motif": "asset:logos/bank-austria motiv gold flaechen.svg"
+     },
+     "notes": "Vorn nach Kartenbild (Standardmotiv rot). Fischgratmuster als Linien angenähert.",
+     "sources": [
+      "https://www.bankaustria.at/img/300x189_Kreditkarte-Gold.png",
+      "https://www.bankaustria.at/mastercard.jsp"
+     ]
+    },
+    {
+     "product": "Mastercard Platinum",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bank-austria.platinum",
+      "name": "Mastercard Platinum",
+      "base": {
+       "colors": [
+        "#323735",
+        "#212525"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         2,
+         2.8,
+         32.5,
+         6.4
+        ],
+        "chip": [
+         7.5,
+         17,
+         11,
+         8.4
+        ],
+        "contactless": [
+         23.8,
+         21.2,
+         6.6
+        ],
+        "network": [
+         62.8,
+         1.8,
+         19.8,
+         12
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "texts": [
+         {
+          "t": "Platinum",
+          "x": 82.3,
+          "y": 49.5,
+          "size": 3.6,
+          "weight": 500,
+          "color": "#C9CACC",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/bank-austria weiss.svg",
+      "motif": "asset:logos/bank-austria motiv platinum komplett.svg"
+     },
+     "notes": "Vorn nach Kartenbild (capitalo). Flechtmuster als Linien angenähert.",
+     "sources": [
+      "https://cdn.capitalo.at/credit-cards/bankaustria-platinum.png",
+      "https://www.bankaustria.at/mastercard.jsp"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bank99",
+   "name": "bank99",
+   "country": "AT",
+   "bins": [],
+   "products": [
+    {
+     "product": "bank99 Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bank99.debit",
+      "name": "bank99 Debit Mastercard",
+      "base": {
+       "colors": [
+        "#13100D",
+        "#13100D"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         67.4,
+         3.8,
+         11.4,
+         23.3
+        ],
+        "chip": [
+         9.4,
+         17.4,
+         10.9,
+         8.6
+        ],
+        "network": [
+         64.6,
+         39.2,
+         18,
+         11.3
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 72.8,
+          "y": 35.3,
+          "size": 3.3,
+          "weight": 700,
+          "color": "#9B9A98",
+          "align": "center"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/bank99.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/bank99 motiv debit flaechen.svg"
+     },
+     "notes": "Vorn nach Produktbild (perspektivisch, entzerrt). Große 99 nachgezeichnet, gelbe Kante nicht dargestellt.",
+     "sources": [
+      "https://bank99media.imgix.net/bankkarte-24-pvc.png",
+      "https://bank99.at/debitkarte"
+     ]
+    },
+    {
+     "product": "bank99 Kreditkarte Classic",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bank99.classic",
+      "name": "bank99 Kreditkarte Classic",
+      "base": {
+       "colors": [
+        "#C6C6C9",
+        "#D0D0D2",
+        "#BEBEC1"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1A1A1A",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         67.8,
+         4.4,
+         11.4,
+         23.5
+        ],
+        "chip": [
+         9.3,
+         18.4,
+         11,
+         8.5
+        ],
+        "network": [
+         64.6,
+         39.7,
+         18,
+         11.3
+        ],
+        "number": [
+         8.3,
+         34.4
+        ],
+        "numberSize": 5.2,
+        "numberWidth": 69,
+        "holder": [
+         7.2,
+         47.6
+        ],
+        "holderSize": 3.2,
+        "expiry": [
+         42.7,
+         32.5,
+         37.5
+        ],
+        "expiryLabel": "valid",
+        "hide": [
+         "contactless"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/bank99.svg",
+      "pattern": {
+       "kind": "brushed",
+       "color": "#FFFFFF",
+       "opacity": 0.15,
+       "scale": 1
+      },
+      "motif": "asset:logos/bank99 motiv classic flaechen.svg"
+     },
+     "notes": "Vorn nach Produktbild (perspektivisch, entzerrt), gebürstete Fläche mit blasser 99, geprägte Nummer.",
+     "sources": [
+      "https://bank99media.imgix.net/Kreditkarte-Angle-A-silver.png",
+      "https://bank99.at/kreditkarten"
+     ]
+    },
+    {
+     "product": "bank99 Kreditkarte Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bank99.gold",
+      "name": "bank99 Kreditkarte Gold",
+      "base": {
+       "colors": [
+        "#BF9E45",
+        "#BFA352",
+        "#B1923F"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#14110A",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         67.8,
+         4.4,
+         11.4,
+         23.5
+        ],
+        "chip": [
+         9.3,
+         18.4,
+         11,
+         8.5
+        ],
+        "network": [
+         64.6,
+         39.7,
+         18,
+         11.3
+        ],
+        "number": [
+         8.3,
+         34.4
+        ],
+        "numberSize": 5.2,
+        "numberWidth": 69,
+        "holder": [
+         7.2,
+         47.6
+        ],
+        "holderSize": 3.2,
+        "expiry": [
+         42.7,
+         32.5,
+         37.5
+        ],
+        "expiryLabel": "valid",
+        "hide": [
+         "contactless"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/bank99.svg",
+      "pattern": {
+       "kind": "brushed",
+       "color": "#FFFFFF",
+       "opacity": 0.15,
+       "scale": 1
+      },
+      "motif": "asset:logos/bank99 motiv gold flaechen.svg"
+     },
+     "notes": "Vorn nach Produktbild (perspektivisch, entzerrt), gebürstete Fläche mit blasser 99, geprägte Nummer.",
+     "sources": [
+      "https://bank99media.imgix.net/Kreditkarte-Angle-A-gold.png",
+      "https://bank99.at/kreditkarten"
+     ]
+    },
+    {
+     "product": "bank99 Kreditkarte Platinum",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bank99.platinum",
+      "name": "bank99 Kreditkarte Platinum",
+      "base": {
+       "colors": [
+        "#4D4E53",
+        "#5C5B60",
+        "#5A5B5F"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#0C0C0E",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         67.8,
+         4.4,
+         11.4,
+         23.5
+        ],
+        "chip": [
+         9.3,
+         18.4,
+         11,
+         8.5
+        ],
+        "network": [
+         64.6,
+         39.7,
+         18,
+         11.3
+        ],
+        "number": [
+         8.3,
+         34.4
+        ],
+        "numberSize": 5.2,
+        "numberWidth": 69,
+        "holder": [
+         7.2,
+         47.6
+        ],
+        "holderSize": 3.2,
+        "expiry": [
+         42.7,
+         32.5,
+         37.5
+        ],
+        "expiryLabel": "valid",
+        "hide": [
+         "contactless"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/bank99.svg",
+      "pattern": {
+       "kind": "brushed",
+       "color": "#FFFFFF",
+       "opacity": 0.15,
+       "scale": 1
+      },
+      "motif": "asset:logos/bank99 motiv platinum flaechen.svg"
+     },
+     "notes": "Vorn nach Produktbild (perspektivisch, entzerrt), gebürstete Fläche mit blasser 99, geprägte Nummer.",
+     "sources": [
+      "https://bank99media.imgix.net/Kreditkarte-Angle-A-dark.png",
+      "https://bank99.at/kreditkarten"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bawag",
+   "name": "BAWAG",
+   "country": "AT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Kontokarte (Debit Mastercard)",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "high",
+     "design": {
+      "id": "bank.bawag.debit",
+      "name": "Kontokarte (Debit Mastercard)",
+      "base": {
+       "colors": [
+        "#019E97",
+        "#019D96"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#3D3D3D",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M0 0H85.6V53.98H0Z",
+        "fill": "#D9ECEC",
+        "back": true
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         30.5,
+         21.2,
+         25.8,
+         11.6
+        ],
+        "chip": [
+         9.5,
+         18.3,
+         11,
+         8.4
+        ],
+        "network": [
+         64.5,
+         2.9,
+         18,
+         11.1
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 82.6,
+          "y": 50.8,
+          "size": 3.9,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {
+        "stripe": [
+         0,
+         7,
+         85.6,
+         12
+        ],
+        "hide": [
+         "signature",
+         "issuer",
+         "network"
+        ],
+        "number": [
+         2.5,
+         44.5
+        ],
+        "holder": [
+         2.5,
+         39.5
+        ],
+        "texts": [
+         {
+          "t": "Service Telefon: +43 (0) 5 99 05 995",
+          "x": 2.5,
+          "y": 3.5,
+          "size": 1.9,
+          "weight": 700,
+          "color": "#1A1A1A"
+         },
+         {
+          "t": "BIC: BAWAATWW",
+          "x": 2.5,
+          "y": 23,
+          "size": 2,
+          "weight": 600,
+          "color": "#1A1A1A"
+         }
+        ]
+       }
+      },
+      "bankLogoRef": "asset:logos/bawag karte weiss.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/bawag motiv debit zeichen.svg"
+     },
+     "notes": "Vorn und hinten nach Erklärbild der BAWAG (rote Hinweisrahmen nicht übernommen). Abweichung der Rückseite ist gewollt: Rahmen, Musterdaten, CE-Zeichen und Kontaktlos-Zeichen des Erklärbilds sind nicht übernommen.",
+     "sources": [
+      "https://www.bawag.at/resource/blob/86474/905f0daf682f0d10978a644de8c3df02/sibw24210b-abbildungen-debit-mastercard-website-240705-1207-150dpi-data.jpg",
+      "https://www.bawag.at/bawag/privatkunden/konto-karte/kontokarte"
+     ]
+    },
+    {
+     "product": "Kreditkarte Classic (Visa Credit)",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bawag.kreditkarte",
+      "name": "Kreditkarte Classic (Visa Credit)",
+      "base": {
+       "colors": [
+        "#F2F2F4",
+        "#EEEEEE"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1A1A1C",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         30.3,
+         21.2,
+         25.6,
+         11.6
+        ],
+        "chip": [
+         9.4,
+         18.3,
+         10.9,
+         8.5
+        ],
+        "network": [
+         63.5,
+         3,
+         19,
+         6
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 82.4,
+          "y": 51.3,
+          "size": 3.7,
+          "weight": 600,
+          "color": "#1A1A1C",
+          "align": "right"
+         }
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/bawag karte.svg",
+      "networkTint": "#111111"
+     },
+     "notes": "Vorn nach Kartenbild (capitalo); beim Gold-Design Logo einfarbig gold.",
+     "sources": [
+      "https://cdn.capitalo.at/credit-cards/bawag-kreditkarte-weiss.png",
+      "https://www.bawag.at/bawag/privatkunden/kreditkarte/kreditkarte-gold"
+     ]
+    },
+    {
+     "product": "Kreditkarte GOLD",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bawag.gold",
+      "name": "Kreditkarte GOLD",
+      "base": {
+       "colors": [
+        "#1D1D1F",
+        "#1C1C1E"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#C9A256",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         30.3,
+         21.2,
+         25.6,
+         11.6
+        ],
+        "chip": [
+         9.4,
+         18.3,
+         10.9,
+         8.5
+        ],
+        "network": [
+         63.5,
+         3,
+         19,
+         6
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 82.4,
+          "y": 51.3,
+          "size": 3.7,
+          "weight": 600,
+          "color": "#C9A256",
+          "align": "right"
+         }
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/bawag karte.svg",
+      "networkTint": "#C9A256",
+      "logoTint": "#C9A256"
+     },
+     "notes": "Vorn nach Kartenbild (capitalo); beim Gold-Design Logo einfarbig gold.",
+     "sources": [
+      "https://cdn.capitalo.at/credit-cards/bawag-kreditkarte-gold.png",
+      "https://www.bawag.at/bawag/privatkunden/kreditkarte/kreditkarte-gold"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "card-complete",
+   "name": "card complete",
+   "country": "AT",
+   "bins": [],
+   "products": [
+    {
+     "product": "card complete Classic Card",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.card-complete.classic",
+      "name": "card complete Classic Card",
+      "base": {
+       "colors": [
+        "#BBB8BB",
+        "#A9A7AA",
+        "#7E7D80"
+       ],
+       "angle": 170
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#F2F2F2",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M0 16C12 13 24 15 30 24C35 32 34 45 33 54L0 54Z",
+        "fill": "#000000",
+        "opacity": 0.07
+       },
+       {
+        "d": "M47 54C44 42 46 26 56 17C65 9 76 8 85.6 9V54Z",
+        "fill": "#000000",
+        "opacity": 0.1
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         70,
+         17,
+         12.5,
+         12.5
+        ],
+        "network": [
+         64.6,
+         3,
+         18.2,
+         6
+        ],
+        "chip": [
+         8.4,
+         18.6,
+         11.2,
+         8.6
+        ],
+        "contactless": [
+         24.5,
+         22.8,
+         6.6
+        ],
+        "number": [
+         8,
+         35.2
+        ],
+        "numberSize": 5.2,
+        "numberWidth": 68,
+        "holder": [
+         7.6,
+         47.5
+        ],
+        "holderSize": 3.4,
+        "expiry": [
+         43.2,
+         31,
+         38
+        ],
+        "expiryLabel": "valid",
+        "hide": [
+         "issuer"
+        ],
+        "texts": [
+         {
+          "t": "MONTH / YEAR",
+          "x": 46.2,
+          "y": 38.6,
+          "size": 1.5,
+          "weight": 500,
+          "color": "#F4F4F4",
+          "align": "center"
+         }
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/card-complete icon.svg",
+      "logoTint": "#E8E8EC",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Vorn nach Kartenbild; kein Bankschriftzug auf der Vorderseite, Taube unten rechts neben der Nummer.",
+     "sources": [
+      "https://cardcomplete.com/storage/app/resources/resize/684_500_crop/img_61dc4db05a2ece1d46986ace5e27907b.webp",
+      "https://cardcomplete.com/privatkarten/kartenuebersicht"
+     ]
+    },
+    {
+     "product": "card complete Gold Card",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.card-complete.gold",
+      "name": "card complete Gold Card",
+      "base": {
+       "colors": [
+        "#E5C787",
+        "#C9AF78",
+        "#928057"
+       ],
+       "angle": 170
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#F2F2F2",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M0 16C12 13 24 15 30 24C35 32 34 45 33 54L0 54Z",
+        "fill": "#000000",
+        "opacity": 0.07
+       },
+       {
+        "d": "M47 54C44 42 46 26 56 17C65 9 76 8 85.6 9V54Z",
+        "fill": "#000000",
+        "opacity": 0.1
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         70,
+         17,
+         12.5,
+         12.5
+        ],
+        "network": [
+         64.6,
+         3,
+         18.2,
+         6
+        ],
+        "chip": [
+         8.4,
+         18.6,
+         11.2,
+         8.6
+        ],
+        "contactless": [
+         24.5,
+         22.8,
+         6.6
+        ],
+        "number": [
+         8,
+         35.2
+        ],
+        "numberSize": 5.2,
+        "numberWidth": 68,
+        "holder": [
+         7.6,
+         47.5
+        ],
+        "holderSize": 3.4,
+        "expiry": [
+         43.2,
+         31,
+         38
+        ],
+        "expiryLabel": "valid",
+        "hide": [
+         "issuer"
+        ],
+        "texts": [
+         {
+          "t": "MONTH / YEAR",
+          "x": 46.2,
+          "y": 38.6,
+          "size": 1.5,
+          "weight": 500,
+          "color": "#F4F4F4",
+          "align": "center"
+         }
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/card-complete icon.svg",
+      "logoTint": "#F6E6A8",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Vorn nach Kartenbild; kein Bankschriftzug auf der Vorderseite, Taube unten rechts neben der Nummer.",
+     "sources": [
+      "https://cardcomplete.com/storage/app/resources/resize/684_500_crop/img_64685cf856d6692aa929932741867944.webp",
+      "https://cardcomplete.com/privatkarten/kartenuebersicht"
+     ]
+    },
+    {
+     "product": "card complete Platinum / Premium Card (schwarz)",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.card-complete.premium",
+      "name": "card complete Platinum / Premium Card (schwarz)",
+      "base": {
+       "colors": [
+        "#272727",
+        "#1A1A1A"
+       ],
+       "angle": 170
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#F2F2F2",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M0 16C12 13 24 15 30 24C35 32 34 45 33 54L0 54Z",
+        "fill": "#000000",
+        "opacity": 0.07
+       },
+       {
+        "d": "M47 54C44 42 46 26 56 17C65 9 76 8 85.6 9V54Z",
+        "fill": "#000000",
+        "opacity": 0.1
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         70,
+         17,
+         12.5,
+         12.5
+        ],
+        "network": [
+         64.6,
+         3,
+         18.2,
+         6
+        ],
+        "chip": [
+         8.4,
+         18.6,
+         11.2,
+         8.6
+        ],
+        "contactless": [
+         24.5,
+         22.8,
+         6.6
+        ],
+        "number": [
+         8,
+         35.2
+        ],
+        "numberSize": 5.2,
+        "numberWidth": 68,
+        "holder": [
+         7.6,
+         47.5
+        ],
+        "holderSize": 3.4,
+        "expiry": [
+         43.2,
+         31,
+         38
+        ],
+        "expiryLabel": "valid",
+        "hide": [
+         "issuer"
+        ],
+        "texts": [
+         {
+          "t": "MONTH / YEAR",
+          "x": 46.2,
+          "y": 38.6,
+          "size": 1.5,
+          "weight": 500,
+          "color": "#F4F4F4",
+          "align": "center"
+         }
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/card-complete icon.svg",
+      "logoTint": "#F4F4F4",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Vorn nach Kartenbild; kein Bankschriftzug auf der Vorderseite, Taube unten rechts neben der Nummer.",
+     "sources": [
+      "https://cdn.capitalo.at/credit-cards/cardcomplete-premium.png",
+      "https://cardcomplete.com/privatkarten/kartenuebersicht"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dadat",
+   "name": "DADAT Bank",
+   "country": "AT",
+   "bins": [],
+   "products": [
+    {
+     "product": "DADAT Debitkarte",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.dadat.debit",
+      "name": "DADAT Debitkarte",
+      "base": {
+       "colors": [
+        "#FCFCFC",
+        "#FAFBFA"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#4A4A4C",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M77.70 6.69A1.48 1.48 0 0 1 77.70 8.51M78.99 5.69A3.11 3.11 0 0 1 78.99 9.51M80.27 4.68A4.74 4.74 0 0 1 80.27 10.52M81.55 3.68A6.36 6.36 0 0 1 81.55 11.52",
+        "fill": "#00000000",
+        "stroke": "#1A1A1A",
+        "strokeWidth": 0.63
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         4,
+         3.2,
+         28.5,
+         10.6
+        ],
+        "chip": [
+         9.2,
+         17.8,
+         10.9,
+         8.1
+        ],
+        "contactless": [
+         79.5,
+         7.4,
+         7.4
+        ],
+        "network": [
+         66.4,
+         36.6,
+         16.6,
+         10.4
+        ],
+        "number": [
+         5.8,
+         34.4
+        ],
+        "numberSize": 4.6,
+        "numberWidth": 53,
+        "holder": [
+         5.8,
+         48.4
+        ],
+        "holderSize": 3.2,
+        "expiry": [
+         41.8,
+         5.8,
+         13.5
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 75.8,
+          "y": 23.6,
+          "size": 3.6,
+          "color": "#FFFFFF",
+          "align": "center",
+          "box": "#9A9A9C",
+          "boxPad": 2.6,
+          "boxRadius": 4
+         }
+        ],
+        "hide": [
+         "contactless"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/dadat.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Vorn nach Kartenbild (capitalo). Musterdaten nicht übernommen.",
+     "sources": [
+      "https://cdn.capitalo.at/credit-cards/dadat-debit.png",
+      "https://www.dad.at/konto-karte/karte/kreditkarte"
+     ]
+    },
+    {
+     "product": "DADAT Visa Classic",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.dadat.classic",
+      "name": "DADAT Visa Classic",
+      "base": {
+       "colors": [
+        "#F4F4F4",
+        "#DDDCDC"
+       ],
+       "angle": 150
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#B8B8BC",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M77.30 45.69A1.48 1.48 0 0 1 77.30 47.51M78.59 44.69A3.11 3.11 0 0 1 78.59 48.51M79.87 43.68A4.74 4.74 0 0 1 79.87 49.52M81.15 42.68A6.36 6.36 0 0 1 81.15 50.52",
+        "fill": "#00000000",
+        "stroke": "#1A1A1A",
+        "strokeWidth": 0.63
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         3.6,
+         2,
+         28.5,
+         10.6
+        ],
+        "chip": [
+         8.3,
+         16.4,
+         12.6,
+         11.6
+        ],
+        "contactless": [
+         79.6,
+         46.8,
+         7.4
+        ],
+        "network": [
+         64.2,
+         2.8,
+         18.4,
+         5.8
+        ],
+        "number": [
+         8,
+         33.6
+        ],
+        "numberSize": 5.1,
+        "numberWidth": 65.5,
+        "holder": [
+         7.8,
+         46.8
+        ],
+        "holderSize": 3.4,
+        "expiry": [
+         41.4,
+         28,
+         35.5
+        ],
+        "expiryLabel": "valid",
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 5.2,
+          "y": 26.3,
+          "size": 2.9,
+          "weight": 700,
+          "color": "#3A3A3C",
+          "rotate": -90
+         }
+        ],
+        "hide": [
+         "contactless"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/dadat.svg",
+      "networkTint": "#27348B"
+     },
+     "notes": "Vorn nach Kartenbild (capitalo), Prägung silbern.",
+     "sources": [
+      "https://cdn.capitalo.at/credit-cards/dadat-classic.png",
+      "https://www.dad.at/konto-karte/karte/kreditkarte"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "erste-bank",
+   "name": "Erste Bank und Sparkassen",
+   "country": "AT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.erste-bank.debit",
+      "name": "Debit Mastercard",
+      "base": {
+       "colors": [
+        "#347CEF",
+        "#2264EA"
+       ],
+       "angle": 170
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M59.90 44.00a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0Z",
+        "fill": "#1D55C8"
+       },
+       {
+        "d": "M60.15 43.80a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0Z",
+        "fill": "#3F80EC"
+       },
+       {
+        "d": "M56.90 47.00a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0Z",
+        "fill": "#1D55C8"
+       },
+       {
+        "d": "M57.15 46.80a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0Z",
+        "fill": "#3F80EC"
+       },
+       {
+        "d": "M56.90 50.00a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0Z",
+        "fill": "#1D55C8"
+       },
+       {
+        "d": "M57.15 49.80a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0Z",
+        "fill": "#3F80EC"
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         4.6,
+         2.8,
+         48.8,
+         5.6
+        ],
+        "chip": [
+         9.4,
+         18.3,
+         11.3,
+         8.7
+        ],
+        "network": [
+         64.6,
+         39.9,
+         18,
+         11.1
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 82.6,
+          "y": 8.2,
+          "size": 3.7,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/erste-bank.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Vorn nach Produktbild der Sparkassen-Seite (blau, Braille-Punkte, debit oben rechts). Kein Kontaktlos-Zeichen sichtbar. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.sparkasse.at/content/dam/at/spk-sgruppe/www_sparkasse_at/karten/Online_VS_Debitkarte_Braille_2023_Freisteller_RGB.png",
+      "https://www.sparkasse.at/erstebank/privatkunden/konto-karten/karten/debit-mastercard"
+     ]
+    },
+    {
+     "product": "Smartcard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.erste-bank.smartcard",
+      "name": "Smartcard",
+      "base": {
+       "colors": [
+        "#0380C5",
+        "#04529A",
+        "#172F79",
+        "#1A2B75",
+        "#172F79",
+        "#0480C4"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M0.00 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#1385C8",
+          "#037EC5",
+          "#0277BE",
+          "#0369B2",
+          "#05549D",
+          "#0B408A",
+          "#13327B",
+          "#182C75",
+          "#2C3E80"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M2.14 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#0982C8",
+          "#047EC5",
+          "#0378BE",
+          "#0369B1",
+          "#06539C",
+          "#0C3E89",
+          "#14317A",
+          "#182B74",
+          "#203379"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M4.28 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#0480C9",
+          "#047EC6",
+          "#0378BF",
+          "#0368B0",
+          "#07519A",
+          "#0D3C86",
+          "#152F78",
+          "#182A73",
+          "#1A2D75"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M6.42 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#0380C9",
+          "#047EC7",
+          "#0378BF",
+          "#0367AF",
+          "#074F98",
+          "#0E3983",
+          "#152D76",
+          "#182A73",
+          "#182B73"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M8.56 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#0380CA",
+          "#037DC8",
+          "#0378BF",
+          "#0366AE",
+          "#084B94",
+          "#0F367F",
+          "#162C75",
+          "#172A73",
+          "#182B73"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M10.70 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#0380CA",
+          "#037DC6",
+          "#0378BF",
+          "#0464AD",
+          "#084891",
+          "#10337C",
+          "#162A74",
+          "#172972",
+          "#182B73"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M12.84 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#037FC9",
+          "#037DC5",
+          "#0376BE",
+          "#0462AA",
+          "#0A438D",
+          "#12307A",
+          "#162973",
+          "#172971",
+          "#182A73"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M14.98 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#037FC9",
+          "#047DC4",
+          "#0375BC",
+          "#045EA7",
+          "#0C3E88",
+          "#142D77",
+          "#162972",
+          "#172971",
+          "#182B73"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M17.12 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#037FC9",
+          "#047CC3",
+          "#0373BA",
+          "#045AA2",
+          "#0E3983",
+          "#152B74",
+          "#162872",
+          "#172972",
+          "#192B73"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M19.26 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#037DC8",
+          "#037AC3",
+          "#0370B8",
+          "#05559E",
+          "#10347E",
+          "#162973",
+          "#162872",
+          "#172972",
+          "#192B73"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M21.40 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#027CC7",
+          "#0378C2",
+          "#046DB5",
+          "#074F98",
+          "#12307A",
+          "#162972",
+          "#162872",
+          "#172973",
+          "#192B73"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M23.54 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#027AC5",
+          "#0475BF",
+          "#0469B1",
+          "#084992",
+          "#142D76",
+          "#162872",
+          "#162872",
+          "#172973",
+          "#192B73"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M25.68 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#0377C1",
+          "#0472BA",
+          "#0564AC",
+          "#0A438D",
+          "#162B74",
+          "#162872",
+          "#162872",
+          "#172973",
+          "#192B73"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M27.82 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#0375BE",
+          "#046DB5",
+          "#055EA7",
+          "#0C3D88",
+          "#162A73",
+          "#162872",
+          "#162872",
+          "#172973",
+          "#192B73"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M29.96 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#0471BB",
+          "#0468B0",
+          "#0657A1",
+          "#0E3883",
+          "#172A72",
+          "#162872",
+          "#162872",
+          "#172973",
+          "#192B73"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M32.10 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#036DB7",
+          "#0463AC",
+          "#07509A",
+          "#10357F",
+          "#172972",
+          "#162872",
+          "#162872",
+          "#172972",
+          "#192B73"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M34.24 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#0368B2",
+          "#055DA5",
+          "#094A95",
+          "#11327C",
+          "#172972",
+          "#172973",
+          "#162973",
+          "#172972",
+          "#192B74"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M36.38 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#0463AD",
+          "#06579F",
+          "#0B448F",
+          "#13307A",
+          "#172973",
+          "#172973",
+          "#162973",
+          "#172A73",
+          "#192B74"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M38.52 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#055DA7",
+          "#085099",
+          "#0D3F8B",
+          "#142F78",
+          "#172973",
+          "#172973",
+          "#162973",
+          "#172A73",
+          "#192B74"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M40.66 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#0757A0",
+          "#0A4A94",
+          "#0F3B86",
+          "#152D77",
+          "#172973",
+          "#172973",
+          "#172973",
+          "#182A74",
+          "#192B75"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M42.80 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#0A509A",
+          "#0C458E",
+          "#113682",
+          "#162C76",
+          "#172973",
+          "#172973",
+          "#172A73",
+          "#182A74",
+          "#1A2C75"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M44.94 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#0C4A94",
+          "#0E4089",
+          "#13337D",
+          "#162B75",
+          "#172973",
+          "#162973",
+          "#172A73",
+          "#182B75",
+          "#1A2C76"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M47.08 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#0E448E",
+          "#0F3C84",
+          "#15307A",
+          "#172A74",
+          "#172973",
+          "#162973",
+          "#172A74",
+          "#182C75",
+          "#192D76"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M49.22 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#103E88",
+          "#133780",
+          "#162D77",
+          "#172A74",
+          "#172973",
+          "#162A74",
+          "#162B75",
+          "#172E77",
+          "#182E77"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M51.36 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#133882",
+          "#16327C",
+          "#172B75",
+          "#172A73",
+          "#172A73",
+          "#162C75",
+          "#152D77",
+          "#163079",
+          "#163179"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M53.50 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#17337E",
+          "#192E79",
+          "#172A74",
+          "#182A74",
+          "#172C74",
+          "#152E77",
+          "#14307A",
+          "#14337D",
+          "#15347C"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M55.64 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#19307A",
+          "#1A2C77",
+          "#172A73",
+          "#172B74",
+          "#162D77",
+          "#14307A",
+          "#12347E",
+          "#123781",
+          "#133880"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M57.78 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#1A2E78",
+          "#1A2C76",
+          "#172A73",
+          "#172C75",
+          "#15307A",
+          "#12347E",
+          "#103883",
+          "#103B85",
+          "#113C85"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M59.92 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#192D77",
+          "#1A2B75",
+          "#172A73",
+          "#162E77",
+          "#13337D",
+          "#103882",
+          "#0F3C86",
+          "#0E3E88",
+          "#104089"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M62.06 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#192C77",
+          "#192B75",
+          "#162B74",
+          "#14307A",
+          "#113781",
+          "#0E3D87",
+          "#0D3F88",
+          "#0E418A",
+          "#0E448E"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M64.20 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#192C77",
+          "#182B75",
+          "#162C75",
+          "#13337D",
+          "#0E3B85",
+          "#0C438D",
+          "#0C438C",
+          "#0D458E",
+          "#0C4A93"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M66.34 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#182C77",
+          "#182B75",
+          "#152E77",
+          "#113680",
+          "#0C408A",
+          "#0A4993",
+          "#094993",
+          "#0A4C96",
+          "#09529A"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M68.48 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#182C77",
+          "#182C76",
+          "#133079",
+          "#0F3A84",
+          "#0A448E",
+          "#084F98",
+          "#07519B",
+          "#0756A0",
+          "#0559A2"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M70.62 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#182C77",
+          "#192E78",
+          "#12327C",
+          "#0C3D87",
+          "#084993",
+          "#07549E",
+          "#0658A0",
+          "#045FA8",
+          "#0360AA"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M72.76 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#182C77",
+          "#1D337B",
+          "#10357F",
+          "#0A418A",
+          "#074E97",
+          "#065AA3",
+          "#055DA5",
+          "#0366B0",
+          "#0267B0"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M74.90 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#182C77",
+          "#1E377E",
+          "#0E3782",
+          "#08458E",
+          "#06539C",
+          "#055FA8",
+          "#0464AD",
+          "#036EB8",
+          "#026DB7"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M77.04 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#182D78",
+          "#1A357E",
+          "#0D3A85",
+          "#074992",
+          "#0557A0",
+          "#0465AE",
+          "#036DB6",
+          "#0376BF",
+          "#0374BD"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M79.18 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#192F79",
+          "#16347F",
+          "#0C3D88",
+          "#074D95",
+          "#055CA5",
+          "#036BB3",
+          "#0276BF",
+          "#037AC4",
+          "#057AC1"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M81.32 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#20357D",
+          "#143580",
+          "#0B408A",
+          "#065099",
+          "#0460A9",
+          "#0270B8",
+          "#027BC4",
+          "#037CC5",
+          "#0F81C5"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M83.46 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#2B3F82",
+          "#133681",
+          "#0B428B",
+          "#06529B",
+          "#0463AB",
+          "#0373BA",
+          "#037DC6",
+          "#037CC5",
+          "#208AC9"
+         ],
+         "angle": 180
+        }
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         5,
+         2.7,
+         58.7,
+         5.4
+        ],
+        "chip": [
+         9.4,
+         18.3,
+         11,
+         8.6
+        ],
+        "network": [
+         64.1,
+         36.9,
+         18.2,
+         10.6
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 82,
+          "y": 7,
+          "size": 3.1,
+          "weight": 500,
+          "color": "#E8EAF2",
+          "align": "right"
+         },
+         {
+          "t": "mastercard",
+          "x": 73.2,
+          "y": 50.8,
+          "size": 3.0,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "center"
+         }
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/erste-bank.svg",
+      "metallicLogos": true,
+      "networkLogoRef": "asset:logos/mastercard silber.svg"
+     },
+     "notes": "Vorn nach Kartenbild (Vergleichsportal capitalo, Design 2026 wie auf sparkasse.at benannt). Silbernes Mastercard-Zeichen mit Schriftzug. Das Bild zeigt keinen Chip; er ist wie bei der Debitkarte ergänzt. Visa-Ausgabe ohne abrufbares Bild.",
+     "sources": [
+      "https://cdn.capitalo.at/credit-cards/smartcard-mastercard.png",
+      "https://www.sparkasse.at/erstebank/privatkunden/konto-karten/s-kreditkarten"
+     ]
+    },
+    {
+     "product": "Premiumcard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.erste-bank.premiumcard",
+      "name": "Premiumcard",
+      "base": {
+       "colors": [
+        "#362567",
+        "#2C1F55",
+        "#251A4E",
+        "#1A1534",
+        "#2E205E"
+       ],
+       "angle": 125
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M0.00 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#55487C",
+          "#312261",
+          "#2E205B",
+          "#2A1D55",
+          "#251A4D",
+          "#211844",
+          "#1D163C",
+          "#1B1538",
+          "#433E5A"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M2.14 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#443571",
+          "#322362",
+          "#2F215D",
+          "#2C1E56",
+          "#261B4E",
+          "#221945",
+          "#1D163D",
+          "#1B1539",
+          "#2C2747"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M4.28 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#3B296B",
+          "#342464",
+          "#31225F",
+          "#2D1F58",
+          "#261B4F",
+          "#211945",
+          "#1E163D",
+          "#1C1439",
+          "#1E183B"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M6.42 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#3A266A",
+          "#352467",
+          "#322262",
+          "#2E1F5A",
+          "#271B4F",
+          "#211844",
+          "#1D153C",
+          "#1C1439",
+          "#1B1538"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M8.56 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#3A266B",
+          "#362569",
+          "#322264",
+          "#2E1F5B",
+          "#271C4F",
+          "#201743",
+          "#1C153B",
+          "#1B1439",
+          "#1A1438"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M10.70 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#3A276B",
+          "#37256B",
+          "#332265",
+          "#2E1F5B",
+          "#261B4F",
+          "#201742",
+          "#1B153B",
+          "#1C1439",
+          "#1B1439"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M12.84 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#3A286B",
+          "#37266C",
+          "#332366",
+          "#2E1F5C",
+          "#261B4E",
+          "#1F1641",
+          "#1B153B",
+          "#1C153A",
+          "#1C143A"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M14.98 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#3A286C",
+          "#38266C",
+          "#342367",
+          "#2E205C",
+          "#251B4D",
+          "#1E1640",
+          "#1B153B",
+          "#1C153B",
+          "#1C153B"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M17.12 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#39286C",
+          "#37266C",
+          "#342468",
+          "#2E1F5C",
+          "#251A4C",
+          "#1E153F",
+          "#1C153C",
+          "#1D163C",
+          "#1D153C"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M19.26 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#39276C",
+          "#37266C",
+          "#342367",
+          "#2D1F5B",
+          "#24194A",
+          "#1E153F",
+          "#1D153E",
+          "#1E163E",
+          "#1E163E"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M21.40 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#39276D",
+          "#37266C",
+          "#342366",
+          "#2C1E59",
+          "#231848",
+          "#1E1640",
+          "#1E1640",
+          "#1E1640",
+          "#1F1640"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M23.54 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#39276C",
+          "#37266C",
+          "#332364",
+          "#2B1D57",
+          "#221848",
+          "#1F1642",
+          "#1F1642",
+          "#201742",
+          "#201742"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M25.68 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#38276B",
+          "#37266B",
+          "#322262",
+          "#2A1D55",
+          "#221848",
+          "#211745",
+          "#211845",
+          "#211845",
+          "#211845"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M27.82 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#38276A",
+          "#362569",
+          "#302160",
+          "#281C52",
+          "#221948",
+          "#221947",
+          "#221949",
+          "#221949",
+          "#221948"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M29.96 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#372668",
+          "#352466",
+          "#2E205D",
+          "#271B50",
+          "#23194A",
+          "#231A4A",
+          "#241A4D",
+          "#241A4C",
+          "#23194B"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M32.10 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#362667",
+          "#332363",
+          "#2D1F5A",
+          "#251A4E",
+          "#231A4A",
+          "#241A4D",
+          "#261B50",
+          "#261C50",
+          "#251B4E"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M34.24 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#352564",
+          "#302260",
+          "#2B1D57",
+          "#241A4D",
+          "#23194B",
+          "#261B50",
+          "#281C53",
+          "#281D54",
+          "#271B52"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M36.38 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#332360",
+          "#2F205C",
+          "#291C54",
+          "#24194C",
+          "#23194B",
+          "#281C52",
+          "#2A1D56",
+          "#2A1D56",
+          "#291C55"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M38.52 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#30215C",
+          "#2C1F59",
+          "#271B51",
+          "#23194A",
+          "#23194C",
+          "#291D54",
+          "#2B1E59",
+          "#2C1E59",
+          "#2B1D58"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M40.66 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#2D2057",
+          "#2A1E55",
+          "#251B4E",
+          "#221949",
+          "#241A4D",
+          "#2A1D55",
+          "#2C1E5B",
+          "#2D1F5C",
+          "#2C1E5B"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M42.80 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#2B1E54",
+          "#281D52",
+          "#241A4B",
+          "#211848",
+          "#251A4E",
+          "#2A1D57",
+          "#2E1F5D",
+          "#2E1F5E",
+          "#2E1F5D"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M44.94 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#291D51",
+          "#261B4E",
+          "#221948",
+          "#211846",
+          "#251A4E",
+          "#2B1D58",
+          "#2F205F",
+          "#302061",
+          "#302060"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M47.08 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#281C4D",
+          "#241A4B",
+          "#211846",
+          "#211845",
+          "#241A4D",
+          "#2B1D58",
+          "#2F205F",
+          "#312163",
+          "#312163"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M49.22 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#261C4A",
+          "#231A48",
+          "#201744",
+          "#201744",
+          "#241A4D",
+          "#2B1E59",
+          "#302060",
+          "#322265",
+          "#332365"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M51.36 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#251B46",
+          "#221945",
+          "#1F1642",
+          "#201742",
+          "#241A4C",
+          "#2B1D59",
+          "#312162",
+          "#332367",
+          "#342468"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M53.50 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#231944",
+          "#211843",
+          "#1E1640",
+          "#1F1741",
+          "#241A4B",
+          "#2B1E59",
+          "#322163",
+          "#342369",
+          "#35246A"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M55.64 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#231942",
+          "#201741",
+          "#1D153F",
+          "#1F1741",
+          "#241A4B",
+          "#2B1E59",
+          "#322265",
+          "#35246A",
+          "#36256C"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M57.78 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#221841",
+          "#1F163F",
+          "#1D153E",
+          "#1F1741",
+          "#241A4B",
+          "#2C1E59",
+          "#332367",
+          "#36256C",
+          "#37266E"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M59.92 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#201740",
+          "#1E153D",
+          "#1D153D",
+          "#1F1740",
+          "#241A4B",
+          "#2C1E5A",
+          "#342368",
+          "#37266E",
+          "#38276F"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M62.06 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#1E163D",
+          "#1D153B",
+          "#1D153C",
+          "#1F1740",
+          "#251A4B",
+          "#2D1F5B",
+          "#342368",
+          "#38276F",
+          "#392770"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M64.20 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#1D153B",
+          "#1C1439",
+          "#1C153B",
+          "#1F1740",
+          "#251B4C",
+          "#2E205D",
+          "#342366",
+          "#39286F",
+          "#3A2871"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M66.34 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#1D1439",
+          "#1B1438",
+          "#1C143B",
+          "#1F1740",
+          "#261B4D",
+          "#2F215F",
+          "#342365",
+          "#3A2970",
+          "#3B2A71"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M68.48 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#1D1438",
+          "#1C1438",
+          "#1C143A",
+          "#1F1740",
+          "#261B4E",
+          "#312261",
+          "#342466",
+          "#3B2A71",
+          "#3B2A72"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M70.62 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#1C1537",
+          "#1E1739",
+          "#1B1439",
+          "#201741",
+          "#271C50",
+          "#312262",
+          "#352466",
+          "#3C2A72",
+          "#3C2A73"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M72.76 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#1B1536",
+          "#211B3B",
+          "#1B1438",
+          "#201842",
+          "#281D53",
+          "#322364",
+          "#352467",
+          "#3D2B74",
+          "#3C2A75"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M74.90 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#1B1435",
+          "#221C3B",
+          "#1B1438",
+          "#211843",
+          "#291D54",
+          "#332465",
+          "#36256A",
+          "#3D2B77",
+          "#3D2B76"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M77.04 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#1B1534",
+          "#1F1938",
+          "#1B1538",
+          "#211844",
+          "#2B1E56",
+          "#342466",
+          "#38276D",
+          "#3D2B77",
+          "#3D2B76"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M79.18 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#1D1735",
+          "#1B1635",
+          "#1B1538",
+          "#221946",
+          "#2C1F58",
+          "#352468",
+          "#392870",
+          "#3D2C77",
+          "#3F2E77"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M81.32 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#26213D",
+          "#1A1534",
+          "#1B1538",
+          "#231A47",
+          "#2C1F59",
+          "#352468",
+          "#3A2971",
+          "#3D2C77",
+          "#4A3A7F"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M83.46 0h2.26v54h-2.26Z",
+        "fill": {
+         "colors": [
+          "#36324B",
+          "#1A1433",
+          "#1B1537",
+          "#231A48",
+          "#2C1F59",
+          "#352468",
+          "#3A2971",
+          "#3D2B76",
+          "#5C4E8A"
+         ],
+         "angle": 180
+        }
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         4.9,
+         2.6,
+         54.3,
+         5.3
+        ],
+        "chip": [
+         9.4,
+         18.3,
+         11,
+         8.6
+        ],
+        "network": [
+         64.1,
+         36.9,
+         18.2,
+         10.6
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 82,
+          "y": 7.4,
+          "size": 3.1,
+          "weight": 500,
+          "color": "#E8EAF2",
+          "align": "right"
+         },
+         {
+          "t": "mastercard",
+          "x": 73.2,
+          "y": 50.8,
+          "size": 3.0,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "center"
+         }
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/erste-bank.svg",
+      "metallicLogos": true,
+      "networkLogoRef": "asset:logos/mastercard silber.svg"
+     },
+     "notes": "Vorn nach Kartenbild (Vergleichsportal capitalo, Design 2026 wie auf sparkasse.at benannt). Silbernes Mastercard-Zeichen mit Schriftzug. Das Bild zeigt keinen Chip; er ist wie bei der Debitkarte ergänzt. Visa-Ausgabe ohne abrufbares Bild.",
+     "sources": [
+      "https://cdn.capitalo.at/credit-cards/premiumcard-mastercard.png",
+      "https://www.sparkasse.at/erstebank/privatkunden/konto-karten/s-kreditkarten"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "oberbank",
+   "name": "Oberbank",
+   "country": "AT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Oberbank Debitkarte",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.oberbank.debit",
+      "name": "Oberbank Debitkarte",
+      "base": {
+       "colors": [
+        "#DFC389",
+        "#DCC187"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#111111",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         40.3,
+         11.5,
+         6.8,
+         31.8
+        ],
+        "chip": [
+         9.4,
+         17.8,
+         11.3,
+         8.6
+        ],
+        "contactless": [
+         26.8,
+         22.2,
+         7
+        ],
+        "network": [
+         64.6,
+         2.9,
+         17.8,
+         11
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "notchAt": [
+         "right",
+         38.3
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 38.3,
+          "y": 5.6,
+          "size": 3.8,
+          "weight": 700,
+          "color": "#111111",
+          "align": "center"
+         },
+         {
+          "t": "debit",
+          "x": 73.2,
+          "y": 28.5,
+          "size": 4.2,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "center"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/oberbank karte.svg",
+      "logoTint": "#E24636",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/oberbank motiv debit komplett.svg"
+     },
+     "notes": "Vorn nach Produktbild (schräg, entzerrt). Feine Linienkreise angenähert; silbernes Debit-Hologramm unten rechts.",
+     "sources": [
+      "https://www.oberbank.at/documents/20195/104734/MC_Debitkarte_barrierefrei_1932x1288.jpg",
+      "https://www.oberbank.at/debitkarten"
+     ]
+    },
+    {
+     "product": "Oberbank Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.oberbank.mastercard",
+      "name": "Oberbank Mastercard",
+      "base": {
+       "colors": [
+        "#C9AD6D",
+        "#C6AA6B"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#111111",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         39.8,
+         11.5,
+         6.8,
+         31.8
+        ],
+        "chip": [
+         9.2,
+         18.3,
+         11.2,
+         8.8
+        ],
+        "contactless": [
+         26.4,
+         22.7,
+         7
+        ],
+        "network": [
+         64,
+         3,
+         18,
+         11.2
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "notchAt": [
+         "right",
+         40
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 37.5,
+          "y": 5.8,
+          "size": 3.8,
+          "weight": 700,
+          "color": "#111111",
+          "align": "center"
+         },
+         {
+          "t": "Valid Thru",
+          "x": 46.5,
+          "y": 40.3,
+          "size": 1.6,
+          "weight": 500,
+          "color": "#111111"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/oberbank karte.svg",
+      "motif": "asset:logos/oberbank motiv mastercard form.svg"
+     },
+     "notes": "Vorn nach Produktbild (schräg, entzerrt). Punktraster und Hologramm angenähert.",
+     "sources": [
+      "https://www.oberbank.at/documents/20195/104734/MC_Kreditkarte_barrierefrei_1932x1288.jpg",
+      "https://www.oberbank.at/kreditkarten"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "oeamtc",
+   "name": "ÖAMTC",
+   "country": "AT",
+   "bins": [],
+   "products": [
+    {
+     "product": "ÖAMTC Clubkarte mit Kreditkartenfunktion",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.oeamtc.clubkarte-kreditkarte",
+      "name": "ÖAMTC Clubkarte mit Kreditkartenfunktion",
+      "base": {
+       "colors": [
+        "#FFE600",
+        "#FFE600"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#111008",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         3.8,
+         4,
+         57.4,
+         6.0
+        ],
+        "chip": [
+         9.4,
+         19,
+         11.2,
+         8.6
+        ],
+        "contactless": [
+         27.8,
+         23,
+         5.4
+        ],
+        "network": [
+         65,
+         2.6,
+         17.6,
+         5.8
+        ],
+        "number": [
+         5,
+         33.4
+        ],
+        "numberSize": 4.6,
+        "numberWidth": 57.5,
+        "holder": [
+         5,
+         40.4
+        ],
+        "holderSize": 3.4,
+        "expiry": [
+         49.8,
+         27.8,
+         31.6
+        ],
+        "expiryLabel": "valid",
+        "texts": [
+         {
+          "t": "WELTWEITE BETREUUNG",
+          "x": 4.6,
+          "y": 12.2,
+          "size": 1.7,
+          "weight": 700,
+          "color": "#111008"
+         },
+         {
+          "t": "www.oeamtc.at",
+          "x": 60.6,
+          "y": 11.6,
+          "size": 1.8,
+          "weight": 600,
+          "color": "#111008",
+          "align": "right"
+         },
+         {
+          "t": "Credit",
+          "x": 7,
+          "y": 27.2,
+          "size": 2.6,
+          "weight": 600,
+          "color": "#111008",
+          "rotate": -90
+         },
+         {
+          "t": "CLUBKARTEN-",
+          "x": 5.3,
+          "y": 44.2,
+          "size": 1.6,
+          "weight": 700,
+          "color": "#111008"
+         },
+         {
+          "t": "NUMMER",
+          "x": 5.3,
+          "y": 46,
+          "size": 1.6,
+          "weight": 700,
+          "color": "#111008"
+         },
+         {
+          "t": "MITGLIED",
+          "x": 5.3,
+          "y": 48.6,
+          "size": 1.6,
+          "weight": 700,
+          "color": "#111008"
+         },
+         {
+          "t": "SEIT",
+          "x": 5.3,
+          "y": 50.4,
+          "size": 1.6,
+          "weight": 700,
+          "color": "#111008"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/oeamtc karte.svg",
+      "networkTint": "#1A2B68",
+      "motif": "asset:logos/oeamtc motiv clubkarte-kreditkarte komplett.svg"
+     },
+     "notes": "Vorn nach Kopfbild der ÖAMTC-Seite (leicht gedreht, entzerrt): gelbe Karte mit weißen Schwunglinien und Taube. Herausgeber card complete. Restabweichung begründet: Das Vorlagenbild ist klein, leicht gedreht und zeigt einen dunklen Rand; die Liniengeflechte sind als Kurvenscharen nachgebildet und treffen nicht pixelgenau.",
+     "sources": [
+      "https://www.oeamtc.at/1115_26%2BBilder_Kreditkarte_Website_1440%2Bx%2B540.jpg/88.387.723",
+      "https://www.oeamtc.at/mitgliedschaft/leistungen/die-oeamtc-kreditkarte-31091443"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "paylife",
+   "name": "PayLife",
+   "country": "AT",
+   "bins": [],
+   "products": [
+    {
+     "product": "PayLife Classic",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.paylife.classic",
+      "name": "PayLife Classic",
+      "base": {
+       "colors": [
+        "#7594AE",
+        "#587C9B"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M10.6 18.4H75.0Q76.0 18.4 76.0 19.4V25.799999999999997Q76.0 26.799999999999997 75.0 26.799999999999997H10.6Q9.6 26.799999999999997 9.6 25.799999999999997V19.4Q9.6 18.4 10.6 18.4Z",
+        "fill": {
+         "colors": [
+          "#EEF1F3",
+          "#DCE3E8"
+         ],
+         "angle": 90
+        }
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         1.8,
+         15,
+         7.4,
+         15.5
+        ],
+        "chip": [
+         9.6,
+         18.4,
+         11,
+         8.5
+        ],
+        "network": [
+         64.6,
+         2.9,
+         18,
+         11.2
+        ],
+        "contactless": [
+         80.3,
+         47.6,
+         7
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "texts": []
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/paylife karte classic.svg"
+     },
+     "notes": "Vorn nach Kartenbild: heller bzw. dunkler Balken hinter dem Chip, Schriftzug senkrecht links.",
+     "sources": [
+      "https://cdn.capitalo.at/credit-cards/paylife-classic.webp",
+      "https://www.paylife.at/paylife/privat/kreditkarten"
+     ]
+    },
+    {
+     "product": "PayLife GoldPlus",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.paylife.gold",
+      "name": "PayLife GoldPlus",
+      "base": {
+       "colors": [
+        "#D3B783",
+        "#C8A669"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M10.6 18.4H75.0Q76.0 18.4 76.0 19.4V25.799999999999997Q76.0 26.799999999999997 75.0 26.799999999999997H10.6Q9.6 26.799999999999997 9.6 25.799999999999997V19.4Q9.6 18.4 10.6 18.4Z",
+        "fill": "#C29E5C"
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         1.8,
+         15,
+         7.4,
+         15.5
+        ],
+        "chip": [
+         9.6,
+         18.4,
+         11,
+         8.5
+        ],
+        "network": [
+         64.6,
+         2.9,
+         18,
+         11.2
+        ],
+        "contactless": [
+         80.3,
+         47.6,
+         7
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "texts": []
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/paylife karte gold.svg"
+     },
+     "notes": "Vorn nach Kartenbild: heller bzw. dunkler Balken hinter dem Chip, Schriftzug senkrecht links.",
+     "sources": [
+      "https://cdn.capitalo.at/credit-cards/paylife-gold.webp",
+      "https://www.paylife.at/paylife/privat/kreditkarten"
+     ]
+    },
+    {
+     "product": "PayLife Platinum",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.paylife.platinum",
+      "name": "PayLife Platinum",
+      "base": {
+       "colors": [
+        "#ADB1B4",
+        "#9EA2A6"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M10.6 18.4H75.0Q76.0 18.4 76.0 19.4V25.799999999999997Q76.0 26.799999999999997 75.0 26.799999999999997H10.6Q9.6 26.799999999999997 9.6 25.799999999999997V19.4Q9.6 18.4 10.6 18.4Z",
+        "fill": {
+         "colors": [
+          "#DDFBF5",
+          "#C5E6E4",
+          "#C3D6C2",
+          "#B7BECD"
+         ],
+         "angle": 90
+        }
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         1.8,
+         15,
+         7.4,
+         15.5
+        ],
+        "chip": [
+         9.6,
+         18.4,
+         11,
+         8.5
+        ],
+        "network": [
+         64.6,
+         2.9,
+         18,
+         11.2
+        ],
+        "contactless": [
+         80.3,
+         47.6,
+         7
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "texts": [
+         {
+          "t": "PLATINUM",
+          "x": 45,
+          "y": 10.2,
+          "size": 3.8,
+          "weight": 500,
+          "color": "#1C1C1C",
+          "align": "center",
+          "ls": 1.9
+         }
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/paylife karte platinum.svg"
+     },
+     "notes": "Vorn nach Kartenbild: heller bzw. dunkler Balken hinter dem Chip, Schriftzug senkrecht links.",
+     "sources": [
+      "https://cdn.capitalo.at/credit-cards/paylife-platinum.webp",
+      "https://www.paylife.at/paylife/privat/kreditkarten"
+     ]
+    },
+    {
+     "product": "PayLife Black",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.paylife.black",
+      "name": "PayLife Black",
+      "base": {
+       "colors": [
+        "#414141",
+        "#1A1A1A",
+        "#171717"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M10.6 18.4H75.0Q76.0 18.4 76.0 19.4V25.799999999999997Q76.0 26.799999999999997 75.0 26.799999999999997H10.6Q9.6 26.799999999999997 9.6 25.799999999999997V19.4Q9.6 18.4 10.6 18.4Z",
+        "fill": "#080808"
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         1.8,
+         15,
+         7.4,
+         15.5
+        ],
+        "chip": [
+         9.6,
+         18.4,
+         11,
+         8.5
+        ],
+        "network": [
+         64.6,
+         2.9,
+         18,
+         11.2
+        ],
+        "contactless": [
+         80.3,
+         47.6,
+         7
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "texts": [
+         {
+          "t": "mastercard",
+          "x": 73.8,
+          "y": 17.3,
+          "size": 2.8,
+          "weight": 600,
+          "color": "#D8D8D8",
+          "align": "center"
+         }
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/paylife karte black.svg",
+      "metallicLogos": true,
+      "networkLogoRef": "asset:logos/mastercard silber.svg"
+     },
+     "notes": "Vorn nach Kartenbild: heller bzw. dunkler Balken hinter dem Chip, Schriftzug senkrecht links.",
+     "sources": [
+      "https://cdn.capitalo.at/credit-cards/paylife-black.webp",
+      "https://www.paylife.at/paylife/privat/kreditkarten"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "raiffeisen-at",
+   "name": "Raiffeisen",
+   "country": "AT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Raiffeisen Kreditkarte Classic",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.raiffeisen-at.classic",
+      "name": "Raiffeisen Kreditkarte Classic",
+      "base": {
+       "colors": [
+        "#858182",
+        "#858182"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#2B2A2E",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         40.1,
+         9.6,
+         10,
+         9.9
+        ],
+        "chip": [
+         27.5,
+         9.6,
+         7.9,
+         10.8
+        ],
+        "contactless": [
+         5.8,
+         77,
+         7
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "notchAt": [
+         "bottom",
+         14.5
+        ],
+        "network": [
+         33,
+         71,
+         18,
+         11.2
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 16.2,
+          "y": 78.2,
+          "size": 3.2,
+          "weight": 600,
+          "color": "#2B2A2E"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/raiffeisen-at.svg",
+      "motif": "asset:logos/raiffeisen-at motiv classic flaechen.svg"
+     },
+     "notes": "Hochformat nach Bild des Raiffeisen Card Service: Gravurlinie, Giebelkreuz oben rechts neben dem Chip, Kerbe unten.",
+     "sources": [
+      "https://www.r-card-service.at/content/dam/rbi/cardservice/karten-und-bezahll%C3%B6sungen/Classic.jpg",
+      "https://www.r-card-service.at/de/privat/kreditkarten.html"
+     ]
+    },
+    {
+     "product": "Raiffeisen Kreditkarte Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.raiffeisen-at.gold",
+      "name": "Raiffeisen Kreditkarte Gold",
+      "base": {
+       "colors": [
+        "#C9B262",
+        "#C9B262"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#2B2A2E",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         40.1,
+         9.6,
+         10,
+         9.9
+        ],
+        "chip": [
+         27.5,
+         9.6,
+         7.9,
+         10.8
+        ],
+        "contactless": [
+         5.8,
+         77,
+         7
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless"
+        ],
+        "notchAt": [
+         "bottom",
+         14.5
+        ],
+        "network": [
+         33,
+         71,
+         18,
+         11.2
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 16.2,
+          "y": 78.2,
+          "size": 3.2,
+          "weight": 600,
+          "color": "#2B2A2E"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/raiffeisen-at.svg",
+      "motif": "asset:logos/raiffeisen-at motiv gold flaechen.svg"
+     },
+     "notes": "Hochformat nach Bild des Raiffeisen Card Service: Gravurlinie, Giebelkreuz oben rechts neben dem Chip, Kerbe unten.",
+     "sources": [
+      "https://www.r-card-service.at/content/dam/rbi/cardservice/karten-und-bezahll%C3%B6sungen/Gold.jpg",
+      "https://www.r-card-service.at/de/privat/kreditkarten.html"
+     ]
+    },
+    {
+     "product": "Raiffeisen Kreditkarte Platinum",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.raiffeisen-at.platinum",
+      "name": "Raiffeisen Kreditkarte Platinum",
+      "base": {
+       "colors": [
+        "#000000",
+        "#000000"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         40.1,
+         9.6,
+         10,
+         9.9
+        ],
+        "chip": [
+         27.5,
+         9.6,
+         7.9,
+         10.8
+        ],
+        "contactless": [
+         5.8,
+         77,
+         7
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "notchAt": [
+         "bottom",
+         14.5
+        ],
+        "network": [
+         33,
+         71,
+         18,
+         11.2
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 16.2,
+          "y": 78.2,
+          "size": 3.2,
+          "weight": 600,
+          "color": "#FFFFFF"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/raiffeisen-at.svg",
+      "motif": "asset:logos/raiffeisen-at motiv platinum flaechen.svg"
+     },
+     "notes": "Hochformat nach Bild des Raiffeisen Card Service: Gravurlinie, Giebelkreuz oben rechts neben dem Chip, Kerbe unten.",
+     "sources": [
+      "https://www.r-card-service.at/content/dam/rbi/cardservice/karten-und-bezahll%C3%B6sungen/Platinium.jpg",
+      "https://www.r-card-service.at/de/privat/kreditkarten.html"
+     ]
+    },
+    {
+     "product": "Raiffeisen Debitkarte",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.raiffeisen-at.debit",
+      "name": "Raiffeisen Debitkarte",
+      "base": {
+       "colors": [
+        "#F5C000",
+        "#EFB800"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#4A3C08",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         39.7,
+         9.6,
+         10,
+         10
+        ],
+        "chip": [
+         27.2,
+         9.3,
+         8.3,
+         11
+        ],
+        "network": [
+         32.6,
+         69.2,
+         18.2,
+         11.4
+        ],
+        "number": [
+         3,
+         51.6
+        ],
+        "numberSize": 4.3,
+        "numberWidth": 38.5,
+        "holder": [
+         3,
+         57.6
+        ],
+        "holderSize": 2.7,
+        "holderCase": "mixed",
+        "expiry": [
+         66.3,
+         3,
+         13.2
+        ],
+        "expiryLabel": "gueltig",
+        "notchAt": [
+         "bottom",
+         14.5
+        ],
+        "hide": [
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 20.4,
+          "y": 76.3,
+          "size": 4.2,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "center"
+         }
+        ],
+        "numberLines": 1,
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/raiffeisen-at schwarz.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/raiffeisen-at motiv debit zeichen.svg"
+     },
+     "notes": "Hochformat nach Werbefoto von Raiffeisen (Karte in der Hand, leicht schräg, entzerrt): großer Giebelkreuz-Kopf als dunklere Fläche, silbernes Debit-Hologramm. Foto ohne gleichmäßiges Licht; Farben gemittelt. Name und Nummer des Fotos nicht übernommen. Das Zeichen oben rechts ist ohne gelbe Fläche (schwarzer Rahmen). Restabweichung begründet: Das Foto ist unterbelichtet (an den Mastercard-Kreisen gemessen rund 0,87 der Sollwerte); der Grundton ist entsprechend aufgehellt. Nummer im Hochformat vom Programm zweizeilig gesetzt.",
+     "sources": [
+      "https://www.raiffeisen.at/rvs/de/config/header-config/jcr:content/root/responsivegrid/levelone0/flyout/image.imgTransformer/defaultImage/lg2/1795606937830/Raiffeisen_SP2_Sideshots_Karte_sRGB.jpg",
+      "https://www.raiffeisen.at/rvs/de/privatkunden/karte/debitkarte.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "santander-at",
+   "name": "Santander Consumer Bank",
+   "country": "AT",
+   "bins": [],
+   "products": [
+    {
+     "product": "BestCard Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.santander-at.bestcard-gold",
+      "name": "BestCard Gold",
+      "base": {
+       "colors": [
+        "#0D1B1A",
+        "#061212"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         45,
+         18,
+         6,
+         32
+        ],
+        "chip": [
+         11.5,
+         16.8,
+         10.6,
+         8.6
+        ],
+        "network": [
+         70.4,
+         4.4,
+         10.6,
+         16
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network"
+        ],
+        "texts": [
+         {
+          "t": "Consumer Bank",
+          "x": 54.6,
+          "y": 44.5,
+          "size": 2.9,
+          "color": "#FFFFFF",
+          "rotate": -90
+         },
+         {
+          "t": "Gold",
+          "x": 81.8,
+          "y": 49,
+          "size": 3.6,
+          "color": "#E8E8E8",
+          "rotate": -90
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/santander-at senkrecht.svg",
+      "motif": "asset:logos/santander-at motiv bestcard-gold komplett.svg"
+     },
+     "notes": "Vorn nach Kartenbild (capitalo); 'Consumer Bank' als Text gesetzt (das Vergleichsbild schreibt fehlerhaft 'Consuner'). Flechtmuster links, Mastercard-Zeichen senkrecht.",
+     "sources": [
+      "https://cdn.capitalo.at/credit-cards/santander-card.png",
+      "https://www.santanderconsumer.at/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "volksbank-at",
+   "name": "Volksbank",
+   "country": "AT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Volksbank Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.volksbank-at.debit",
+      "name": "Volksbank Debit Mastercard",
+      "base": {
+       "colors": [
+        "#021638",
+        "#032557",
+        "#104E90",
+        "#021F4B",
+        "#001535"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M0 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#041933",
+          "#00142E",
+          "#001B38",
+          "#002346",
+          "#003365",
+          "#094E91",
+          "#4077AD",
+          "#4499C6",
+          "#3069A5",
+          "#154B8E",
+          "#003470",
+          "#10375D"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M2 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#00142D",
+          "#00142E",
+          "#001B3A",
+          "#002347",
+          "#003466",
+          "#0D5093",
+          "#417AAF",
+          "#459AC7",
+          "#2F67A3",
+          "#124A8E",
+          "#00346D",
+          "#062D52"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M4 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#00122B",
+          "#00142F",
+          "#001C3C",
+          "#00254A",
+          "#02376A",
+          "#155596",
+          "#407DB1",
+          "#4397C5",
+          "#2D64A0",
+          "#0F498D",
+          "#04366C",
+          "#01274B"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M6 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#00122B",
+          "#001530",
+          "#001D3D",
+          "#00284E",
+          "#083C70",
+          "#185797",
+          "#3D7EB2",
+          "#3E91C1",
+          "#2B619E",
+          "#0F4A8D",
+          "#073769",
+          "#082C4F"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M8 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#00122B",
+          "#001531",
+          "#00203F",
+          "#062E53",
+          "#083E72",
+          "#145597",
+          "#3A7CB1",
+          "#3C8ABC",
+          "#2B5F9D",
+          "#0F4B8D",
+          "#033363",
+          "#1D4062"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M10 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#00122B",
+          "#001632",
+          "#052443",
+          "#062E53",
+          "#023A71",
+          "#125596",
+          "#3676AE",
+          "#3B82B6",
+          "#2C5F9D",
+          "#09478A",
+          "#002E5D",
+          "#375B7B"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M12 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#00122B",
+          "#001633",
+          "#082645",
+          "#002A50",
+          "#003971",
+          "#135597",
+          "#316DA8",
+          "#3D7DB2",
+          "#285C9A",
+          "#014186",
+          "#002B58",
+          "#476C8D"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M14 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#00122B",
+          "#001633",
+          "#072644",
+          "#00284F",
+          "#003972",
+          "#145697",
+          "#2D66A3",
+          "#3C75AC",
+          "#1F5797",
+          "#003E82",
+          "#002A55",
+          "#496E8F"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M16 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#00122C",
+          "#001634",
+          "#072644",
+          "#00284F",
+          "#003973",
+          "#185999",
+          "#2A63A1",
+          "#346BA5",
+          "#175394",
+          "#003B7D",
+          "#002852",
+          "#3E6282"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M18 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#00122C",
+          "#001736",
+          "#072645",
+          "#002850",
+          "#003A74",
+          "#1E5D9B",
+          "#26619F",
+          "#2C63A0",
+          "#115092",
+          "#003978",
+          "#00274F",
+          "#274967"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M20 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#00132D",
+          "#001939",
+          "#072647",
+          "#002A52",
+          "#003A75",
+          "#1F5F9C",
+          "#225E9D",
+          "#265E9D",
+          "#0B4D91",
+          "#003772",
+          "#00254C",
+          "#0D2D4B"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M22 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#00132E",
+          "#001B3E",
+          "#07274A",
+          "#042E56",
+          "#003B75",
+          "#1D5D9B",
+          "#1E5C9A",
+          "#1F5B9A",
+          "#054A8F",
+          "#00346D",
+          "#00244A",
+          "#001E3B"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M24 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#00132F",
+          "#001D42",
+          "#08294C",
+          "#083158",
+          "#003C75",
+          "#1A5C9B",
+          "#1A5B99",
+          "#195898",
+          "#01478C",
+          "#003267",
+          "#002347",
+          "#001A36"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M26 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#001330",
+          "#001E43",
+          "#07294D",
+          "#083158",
+          "#003C74",
+          "#185B9A",
+          "#175B9B",
+          "#125596",
+          "#004488",
+          "#003062",
+          "#002245",
+          "#001935"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M28 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#001331",
+          "#001D43",
+          "#07294E",
+          "#083159",
+          "#003B74",
+          "#155998",
+          "#135B9B",
+          "#0A5194",
+          "#004183",
+          "#002F5E",
+          "#002143",
+          "#001834"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M30 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#001331",
+          "#011C42",
+          "#082A50",
+          "#073159",
+          "#013B73",
+          "#145796",
+          "#0E5999",
+          "#034E92",
+          "#003E7D",
+          "#002E5C",
+          "#002042",
+          "#001833"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M32 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#001331",
+          "#021B41",
+          "#0B2B52",
+          "#073159",
+          "#023B72",
+          "#145694",
+          "#0A5797",
+          "#004B8F",
+          "#003B77",
+          "#002E5C",
+          "#002041",
+          "#001731"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M34 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#001332",
+          "#031A40",
+          "#0C2B52",
+          "#08315A",
+          "#023A71",
+          "#145493",
+          "#075496",
+          "#00488C",
+          "#003871",
+          "#002E5C",
+          "#001F3F",
+          "#00162F"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M36 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#011331",
+          "#03193F",
+          "#0B2950",
+          "#09315B",
+          "#023A71",
+          "#0F508F",
+          "#055194",
+          "#004487",
+          "#00356A",
+          "#002E5B",
+          "#001C3B",
+          "#00152F"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M38 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#021231",
+          "#03193E",
+          "#0A284F",
+          "#0A325D",
+          "#033B72",
+          "#074A8B",
+          "#034E92",
+          "#004183",
+          "#003264",
+          "#002D58",
+          "#001936",
+          "#00152E"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M40 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#031230",
+          "#04183D",
+          "#0B274E",
+          "#0A325F",
+          "#083F76",
+          "#034788",
+          "#054F92",
+          "#003F7F",
+          "#00305E",
+          "#002C55",
+          "#001733",
+          "#00142E"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M42 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#051131",
+          "#05173C",
+          "#0D274F",
+          "#0B3361",
+          "#0D427A",
+          "#024586",
+          "#0E5496",
+          "#003E7C",
+          "#002E5A",
+          "#002A52",
+          "#001632",
+          "#00142E"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M44 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#081132",
+          "#09163D",
+          "#122852",
+          "#0E3565",
+          "#0B427D",
+          "#024485",
+          "#1F5F9D",
+          "#003D78",
+          "#002C55",
+          "#00284F",
+          "#001631",
+          "#00132E"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M46 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#0B1132",
+          "#0E153C",
+          "#182A56",
+          "#15376C",
+          "#09407E",
+          "#014283",
+          "#2F6DA6",
+          "#003A74",
+          "#002A52",
+          "#00264C",
+          "#001530",
+          "#00132D"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M48 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#0E1233",
+          "#12143C",
+          "#1D2A59",
+          "#1C3873",
+          "#0E4082",
+          "#00407F",
+          "#3471A7",
+          "#00376D",
+          "#00284F",
+          "#002449",
+          "#00152F",
+          "#00152E"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M50 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#131538",
+          "#16153C",
+          "#1E2758",
+          "#233A7B",
+          "#154385",
+          "#013E7B",
+          "#28649E",
+          "#003566",
+          "#00284D",
+          "#002548",
+          "#021931",
+          "#0F243B"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M52 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#191B3F",
+          "#17153D",
+          "#1F2458",
+          "#2B3D81",
+          "#1A4487",
+          "#033D78",
+          "#1A5795",
+          "#023462",
+          "#032B4E",
+          "#032849",
+          "#091F35",
+          "#293D51"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M0 0H54V85.6H0Z",
+        "fill": {
+         "colors": [
+          "#BF7FC8FF",
+          "#007FC8FF"
+         ],
+         "radial": [
+          3,
+          52,
+          17
+         ]
+        }
+       },
+       {
+        "d": "M0 0H54V85.6H0Z",
+        "fill": {
+         "colors": [
+          "#E5E8F6FF",
+          "#00E8F6FF"
+         ],
+         "radial": [
+          49,
+          48,
+          4
+         ]
+        }
+       },
+       {
+        "d": "M0 0H54V85.6H0Z",
+        "fill": {
+         "colors": [
+          "#8C6A3A9A",
+          "#006A3A9A"
+         ],
+         "radial": [
+          52,
+          3,
+          20
+         ]
+        }
+       },
+       {
+        "d": "M0 22C12 14 28 12 54 30",
+        "fill": "#00000000",
+        "stroke": "#4F8FD0",
+        "strokeWidth": 0.3,
+        "opacity": 0.55
+       },
+       {
+        "d": "M0 33C10 24 30 22 54 38",
+        "fill": "#00000000",
+        "stroke": "#4F8FD0",
+        "strokeWidth": 0.3,
+        "opacity": 0.55
+       },
+       {
+        "d": "M0 45C14 36 30 52 54 44",
+        "fill": "#00000000",
+        "stroke": "#4F8FD0",
+        "strokeWidth": 0.3,
+        "opacity": 0.55
+       },
+       {
+        "d": "M0 52C16 44 34 62 54 50",
+        "fill": "#00000000",
+        "stroke": "#4F8FD0",
+        "strokeWidth": 0.3,
+        "opacity": 0.55
+       },
+       {
+        "d": "M0 58C18 54 36 66 54 56",
+        "fill": "#00000000",
+        "stroke": "#4F8FD0",
+        "strokeWidth": 0.3,
+        "opacity": 0.55
+       },
+       {
+        "d": "M22 0C34 14 40 26 54 30",
+        "fill": "#00000000",
+        "stroke": "#4F8FD0",
+        "strokeWidth": 0.3,
+        "opacity": 0.55
+       },
+       {
+        "d": "M0 62C20 66 40 56 54 26",
+        "fill": "#00000000",
+        "stroke": "#4F8FD0",
+        "strokeWidth": 0.3,
+        "opacity": 0.55
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         38.8,
+         3.2,
+         11.6,
+         8.6
+        ],
+        "chip": [
+         26.8,
+         9,
+         8.6,
+         11.4
+        ],
+        "network": [
+         32.5,
+         71.5,
+         18.2,
+         11.5
+        ],
+        "hide": [
+         "number",
+         "expiry",
+         "contactless"
+        ],
+        "notchAt": [
+         "bottom",
+         14
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 41.7,
+          "y": 68.8,
+          "size": 3.3,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "center"
+         }
+        ],
+        "holder": [
+         8.6,
+         49.6
+        ],
+        "holderSize": 3.3,
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/volksbank-at icon.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/volksbank-at motiv debit flaechen.svg"
+     },
+     "notes": "Hochformat nach Kartenübersicht auf volksbank.at (kleines, schräg fotografiertes Bild, ca. 170 px; Wellenlinien angenähert). Name aus dem Foto nicht übernommen.",
+     "sources": [
+      "https://www.volksbank.at/medien/zib/images/karten/12_Hero_Section_DMC_Kartenuebersicht_1440x940.jpg",
+      "https://www.volksbank.at/zib/baustein/private/private_konto_karten.page"
+     ]
+    },
+    {
+     "product": "Volksbank Debit Mastercard (dunkelblau)",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.volksbank-at.debit-dunkel",
+      "name": "Volksbank Debit Mastercard (dunkelblau)",
+      "base": {
+       "colors": [
+        "#021127",
+        "#021127"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M0 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#041329",
+          "#031127",
+          "#031229",
+          "#03132B",
+          "#031530",
+          "#041631",
+          "#19283E",
+          "#091D35",
+          "#041835",
+          "#04132A",
+          "#05142A",
+          "#07142A"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M2 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#031227",
+          "#021127",
+          "#021229",
+          "#03132B",
+          "#03152F",
+          "#071832",
+          "#16253C",
+          "#091D34",
+          "#041835",
+          "#04132A",
+          "#06152B",
+          "#061329"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M4 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#021127",
+          "#021127",
+          "#021229",
+          "#03132C",
+          "#061730",
+          "#0D1D35",
+          "#102138",
+          "#071B33",
+          "#041835",
+          "#05142B",
+          "#0B182D",
+          "#051228"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M6 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#021127",
+          "#021127",
+          "#03122A",
+          "#06162E",
+          "#0D1C33",
+          "#0E1D35",
+          "#091B33",
+          "#051931",
+          "#051835",
+          "#09172D",
+          "#0E1B30",
+          "#061329"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M8 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#021127",
+          "#021128",
+          "#05142B",
+          "#0C1B32",
+          "#0E1D33",
+          "#091831",
+          "#051832",
+          "#041831",
+          "#081A36",
+          "#0E1B31",
+          "#0A172D",
+          "#0C1B31"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M10 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#021126",
+          "#031228",
+          "#0B192F",
+          "#0E1C33",
+          "#08182F",
+          "#05152E",
+          "#041731",
+          "#071A32",
+          "#0E1E39",
+          "#0C1A2F",
+          "#05132A",
+          "#192B42"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M12 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#021126",
+          "#031228",
+          "#0F1C31",
+          "#081830",
+          "#04152C",
+          "#04142D",
+          "#051630",
+          "#0E1F35",
+          "#0E1E38",
+          "#06152C",
+          "#031129",
+          "#233953"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M14 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#021126",
+          "#031229",
+          "#0F1C32",
+          "#04152E",
+          "#03142C",
+          "#05152E",
+          "#071630",
+          "#122137",
+          "#081A35",
+          "#04132A",
+          "#031128",
+          "#243C56"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M16 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#021126",
+          "#021229",
+          "#0F1C31",
+          "#03142E",
+          "#03152C",
+          "#091931",
+          "#071630",
+          "#0D1D34",
+          "#041733",
+          "#04132A",
+          "#031128",
+          "#1C314A"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M18 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#021126",
+          "#021229",
+          "#0E1C31",
+          "#03142E",
+          "#03152D",
+          "#101F36",
+          "#05152F",
+          "#071930",
+          "#041632",
+          "#03132A",
+          "#031028",
+          "#0F2037"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M20 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#021126",
+          "#021229",
+          "#0E1C31",
+          "#05162F",
+          "#04162E",
+          "#142339",
+          "#04152D",
+          "#05162E",
+          "#031632",
+          "#03132A",
+          "#031028",
+          "#06142A"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M22 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#021026",
+          "#031229",
+          "#0F1C32",
+          "#091931",
+          "#06172F",
+          "#142238",
+          "#04142C",
+          "#04152D",
+          "#031633",
+          "#03132A",
+          "#031027",
+          "#031126"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M24 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#021026",
+          "#031229",
+          "#0F1C32",
+          "#0C1B33",
+          "#071830",
+          "#132137",
+          "#05142C",
+          "#04142D",
+          "#031633",
+          "#031329",
+          "#021027",
+          "#021025"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M26 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#021026",
+          "#031229",
+          "#0F1D32",
+          "#0D1B32",
+          "#081830",
+          "#122037",
+          "#05142B",
+          "#04152E",
+          "#031633",
+          "#031329",
+          "#021027",
+          "#021025"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M28 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#021126",
+          "#031229",
+          "#0E1C31",
+          "#0C1B31",
+          "#08182F",
+          "#132137",
+          "#04152C",
+          "#041630",
+          "#031633",
+          "#031229",
+          "#021027",
+          "#021025"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M30 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#021126",
+          "#031229",
+          "#0D1C32",
+          "#0C1B32",
+          "#08182F",
+          "#132137",
+          "#05162E",
+          "#041631",
+          "#031633",
+          "#031229",
+          "#021027",
+          "#021024"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M32 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#021126",
+          "#031229",
+          "#0D1D34",
+          "#0C1C34",
+          "#08182F",
+          "#142137",
+          "#061730",
+          "#041531",
+          "#031633",
+          "#031229",
+          "#021027",
+          "#021024"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M34 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#031127",
+          "#031229",
+          "#0F1D34",
+          "#0C1C35",
+          "#08182E",
+          "#142137",
+          "#061730",
+          "#031532",
+          "#031632",
+          "#031229",
+          "#021026",
+          "#020F23"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M36 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#031227",
+          "#031229",
+          "#0E1C33",
+          "#0C1B34",
+          "#08182E",
+          "#122036",
+          "#041630",
+          "#031633",
+          "#031631",
+          "#031229",
+          "#021026",
+          "#011024"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M38 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#041228",
+          "#031228",
+          "#0E1C31",
+          "#0C1B33",
+          "#09182E",
+          "#0D1C33",
+          "#041632",
+          "#031634",
+          "#031530",
+          "#031229",
+          "#021026",
+          "#021024"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M40 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#041329",
+          "#031128",
+          "#0E1B31",
+          "#0C1A32",
+          "#0B1B30",
+          "#091932",
+          "#031633",
+          "#031735",
+          "#031530",
+          "#02132A",
+          "#031025",
+          "#021024"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M42 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#05142A",
+          "#031127",
+          "#0E1B31",
+          "#0C1A31",
+          "#101E34",
+          "#061631",
+          "#041633",
+          "#031735",
+          "#03152F",
+          "#02132A",
+          "#031024",
+          "#031023"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M44 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#05152B",
+          "#031027",
+          "#0E1B30",
+          "#0D1B31",
+          "#101F36",
+          "#041631",
+          "#041733",
+          "#031634",
+          "#03142F",
+          "#021329",
+          "#031023",
+          "#031023"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M46 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#06162D",
+          "#031127",
+          "#0F1B31",
+          "#101D33",
+          "#0A1A34",
+          "#031632",
+          "#041734",
+          "#031631",
+          "#03142E",
+          "#021228",
+          "#021024",
+          "#021023"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M48 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#071830",
+          "#031228",
+          "#0E1B31",
+          "#0F1C33",
+          "#051732",
+          "#031531",
+          "#041835",
+          "#031530",
+          "#03142D",
+          "#021228",
+          "#021024",
+          "#031124"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M50 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#0C1D36",
+          "#031228",
+          "#0A182E",
+          "#091830",
+          "#041632",
+          "#031530",
+          "#041733",
+          "#03152F",
+          "#03132C",
+          "#031229",
+          "#041125",
+          "#091629"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M52 0h2.12v85.6h-2.12Z",
+        "fill": {
+         "colors": [
+          "#11253E",
+          "#041227",
+          "#06142B",
+          "#05152F",
+          "#041633",
+          "#031530",
+          "#041530",
+          "#03142F",
+          "#04132B",
+          "#051329",
+          "#061428",
+          "#142133"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M0 0H54V85.6H0Z",
+        "fill": {
+         "colors": [
+          "#591C5FC0",
+          "#001C5FC0"
+         ],
+         "radial": [
+          3,
+          52,
+          17
+         ]
+        }
+       },
+       {
+        "d": "M0 0H54V85.6H0Z",
+        "fill": {
+         "colors": [
+          "#3F6A3A9A",
+          "#006A3A9A"
+         ],
+         "radial": [
+          52,
+          3,
+          20
+         ]
+        }
+       },
+       {
+        "d": "M0 22C12 14 28 12 54 30",
+        "fill": "#00000000",
+        "stroke": "#0A3A86",
+        "strokeWidth": 0.3,
+        "opacity": 0.55
+       },
+       {
+        "d": "M0 33C10 24 30 22 54 38",
+        "fill": "#00000000",
+        "stroke": "#0A3A86",
+        "strokeWidth": 0.3,
+        "opacity": 0.55
+       },
+       {
+        "d": "M0 45C14 36 30 52 54 44",
+        "fill": "#00000000",
+        "stroke": "#0A3A86",
+        "strokeWidth": 0.3,
+        "opacity": 0.55
+       },
+       {
+        "d": "M0 52C16 44 34 62 54 50",
+        "fill": "#00000000",
+        "stroke": "#0A3A86",
+        "strokeWidth": 0.3,
+        "opacity": 0.55
+       },
+       {
+        "d": "M0 58C18 54 36 66 54 56",
+        "fill": "#00000000",
+        "stroke": "#0A3A86",
+        "strokeWidth": 0.3,
+        "opacity": 0.55
+       },
+       {
+        "d": "M22 0C34 14 40 26 54 30",
+        "fill": "#00000000",
+        "stroke": "#0A3A86",
+        "strokeWidth": 0.3,
+        "opacity": 0.55
+       },
+       {
+        "d": "M0 62C20 66 40 56 54 26",
+        "fill": "#00000000",
+        "stroke": "#0A3A86",
+        "strokeWidth": 0.3,
+        "opacity": 0.55
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         38.8,
+         3.2,
+         11.6,
+         8.6
+        ],
+        "chip": [
+         26.8,
+         9,
+         8.6,
+         11.4
+        ],
+        "network": [
+         32.5,
+         71.5,
+         18.2,
+         11.5
+        ],
+        "hide": [
+         "number",
+         "expiry",
+         "contactless"
+        ],
+        "notchAt": [
+         "bottom",
+         14
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 41.7,
+          "y": 68.8,
+          "size": 3.3,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "center"
+         }
+        ],
+        "holder": [
+         8.5,
+         49.8
+        ],
+        "holderSize": 3.3,
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/volksbank-at icon.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/volksbank-at motiv debit-dunkel flaechen.svg"
+     },
+     "notes": "Hochformat nach Kartenübersicht auf volksbank.at (kleines, schräg fotografiertes Bild, ca. 170 px; Wellenlinien angenähert). Name aus dem Foto nicht übernommen.",
+     "sources": [
+      "https://www.volksbank.at/medien/zib/images/karten/12_Hero_Section_DMC_Kartenuebersicht_1440x940.jpg",
+      "https://www.volksbank.at/zib/baustein/private/private_konto_karten.page"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wuestenrot",
+   "name": "Wüstenrot",
+   "country": "AT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Wüstenrot Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.wuestenrot.debit",
+      "name": "Wüstenrot Visa Debit",
+      "base": {
+       "colors": [
+        "#AF1B1B",
+        "#9B1612"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         3.8,
+         2.4,
+         30.4,
+         5.8
+        ],
+        "chip": [
+         9.6,
+         18.6,
+         11.3,
+         8.2
+        ],
+        "contactless": [
+         26.5,
+         22.6,
+         5.4
+        ],
+        "network": [
+         63,
+         41.6,
+         19.6,
+         6.6
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "texts": [
+         {
+          "t": "DEBIT",
+          "x": 82.4,
+          "y": 51.4,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/wuestenrot.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/wuestenrot motiv debit form.svg",
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Vorn nach Kartenbild (capitalo). Kamel-Figur als vektorisiertes Motiv mit Schatten, Wellenmuster als Linien.",
+     "sources": [
+      "https://cdn.capitalo.at/credit-cards/wuestenrot-debit.png",
+      "https://www.wuestenrot.at/"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -27,18 +27,40 @@ fn main() {
         pix.save_png(&out).expect("PNG schreiben");
         return;
     }
+    // Ganze Vorlagenliste: kartenbild <designs.json|banks_xx.json> <Ausgabeordner> [Breite] rendert jedes Produkt darin.
+    if id.ends_with(".json") {
+        let v: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&id).expect("Datei")).expect("JSON");
+        let mut produkte: Vec<&serde_json::Value> = vec![];
+        if let Some(a) = v.as_array() { produkte.extend(a); }
+        if let Some(a) = v.get("products").and_then(|p| p.as_array()) { produkte.extend(a); }
+        for b in v.get("banks").and_then(|b| b.as_array()).into_iter().flatten() { produkte.extend(b.get("products").and_then(|p| p.as_array()).into_iter().flatten()); }
+        if !produkte.is_empty() {
+            for p in produkte {
+                let Some(d) = p.get("design").and_then(design::CardDesign::from_json) else { eprintln!("ungültig: {}", p.get("product").and_then(|x| x.as_str()).unwrap_or("?")); continue };
+                let netz = p.get("network").and_then(|x| x.as_str()).unwrap_or("visa").to_string();
+                let stem = d.id.clone();
+                karte(d, &stem, &out, width, &netz);
+            }
+            return;
+        }
+    }
     let d = if id.ends_with(".json") {
         design::CardDesign::parse(&std::fs::read_to_string(&id).expect("Datei")).expect("Design-JSON")
     } else {
         templates::Templates::load().design_by_id(&id).expect("Vorlage").clone()
     };
+    let stem = if id.ends_with(".json") { std::path::Path::new(&id).file_stem().unwrap().to_string_lossy().to_string() } else { id.clone() };
+    karte(d, &stem, &out, width, "visa");
+}
+
+fn karte(d: design::CardDesign, stem: &str, out: &std::path::Path, width: f64, netz: &str) {
     let env = |k: &str, def: &str| -> Option<String> {
         let v = std::env::var(k).unwrap_or(def.into());
         (!v.is_empty()).then_some(v)
     };
     let face = card::Face {
         issuer: env("KB_ISSUER", "Bank"), number: env("KB_NUMBER", "4111 1111 1111 1111"), holder: env("KB_HOLDER", "ERIKA MUSTERMANN"),
-        expiry: env("KB_EXPIRY", "01/30"), cvv: env("KB_CVV", "123"), network: env("KB_NETWORK", "visa"),
+        expiry: env("KB_EXPIRY", "01/30"), cvv: env("KB_CVV", "123"), network: env("KB_NETWORK", netz),
         iban: env("KB_IBAN", ""), phone: env("KB_PHONE", ""), ..Default::default()
     };
     let dir = std::env::var("CARDFOLD_LOGOS").unwrap_or("data/logos".into());
@@ -56,7 +78,6 @@ fn main() {
         pix.save_png(&m).unwrap();
         return;
     }
-    let stem = if id.ends_with(".json") { std::path::Path::new(&id).file_stem().unwrap().to_string_lossy().to_string() } else { id.clone() };
     for (back, side) in [(false, "vorn"), (true, "hinten")] {
         let svg = card::design_to_svg(&d, &face, back, None, &logos, None);
         let o = d.side_orientation(back);

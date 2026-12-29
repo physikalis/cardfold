@@ -1,0 +1,5328 @@
+{
+ "version": 1,
+ "country": "CH",
+ "banks": [
+  {
+   "id": "alpian",
+   "name": "Alpian",
+   "country": "CH",
+   "bins": [],
+   "products": [
+    {
+     "product": "Alpian Visa Debit (Metall)",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.alpian.debit",
+      "name": "Alpian Visa Debit (Metall)",
+      "base": {
+       "colors": [
+        "#0A0B0C"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#C9CBCD",
+      "place": {
+       "front": {
+        "chip": [
+         9.4,
+         18.5,
+         11.1,
+         8.6
+        ],
+        "network": [
+         63.6,
+         45.2,
+         19.4,
+         6.2
+        ],
+        "texts": [],
+        "hide": [
+         "contactless",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         68.3,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/alpian motiv debit form.svg"
+     },
+     "notes": "Vorn nach Produktbild von Alpian (45° gedreht in der Hand, entzerrt; unten ein Finger). Schwarzes Metall mit feinem Plusraster, silberner Schriftzug. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.alpian.com/sbassets/f/123585/1442x1220/e62abe9bbf/card-activation-2.png",
+      "https://www.alpian.com/bank/metal-card"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bcv",
+   "name": "BCV (Banque Cantonale Vaudoise)",
+   "country": "CH",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bcv.debit",
+      "name": "Visa Debit",
+      "base": {
+       "colors": [
+        "#4C9A68",
+        "#52A862",
+        "#55AE68"
+       ],
+       "angle": 110
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         3.8,
+         16.4,
+         13.6,
+         12
+        ],
+        "network": [
+         58.4,
+         5.1,
+         20.2,
+         6.5
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 78.4,
+          "y": 15.4,
+          "size": 3.1,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bcv motiv debit form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank (leicht gedreht, entzerrt): Kanton Waadt mit Genfer- und Neuenburgersee, Netz aus Knoten und Linien. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bcv.ch/content/dam/bcv/ (Kartenbild der Produktseite carte-visa-debit-2024.png)",
+      "https://www.bcv.ch/en/home/personal-banking/products/payment-cards.html"
+     ]
+    },
+    {
+     "product": "World Mastercard Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bcv.world-gold",
+      "name": "World Mastercard Gold",
+      "base": {
+       "colors": [
+        "#C8A428",
+        "#E4C650",
+        "#C09C28"
+       ],
+       "angle": 100
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1C1810",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/bcv.svg",
+      "logoTint": "#2A1E10",
+      "place": {
+       "front": {
+        "chip": [
+         9.6,
+         18.8,
+         10.6,
+         8.2
+        ],
+        "logo": [
+         4.7,
+         3.8,
+         22.4,
+         6.2
+        ],
+        "holder": [
+         9.8,
+         47.2
+        ],
+        "holderSize": 3.2,
+        "holderCase": "upper",
+        "texts": [
+         {
+          "t": "mastercard",
+          "x": 77.6,
+          "y": 51.3,
+          "size": 2.7,
+          "weight": 700,
+          "color": "#D6D6D8",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "network",
+         "issuer",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bcv motiv world-gold form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank (vordere von zwei Karten, entzerrt): gebürstetes Metall, Netzzeichen silbern im Motiv. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bcv.ch/content/dam/bcv/ (Kartenbild der Produktseite cartes-visa-mc-or-2024.png)",
+      "https://www.bcv.ch/en/home/personal-banking/products/payment-cards.html"
+     ]
+    },
+    {
+     "product": "Visa Silver",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bcv.visa-silber",
+      "name": "Visa Silver",
+      "base": {
+       "colors": [
+        "#A8AAAC",
+        "#D6D6D8",
+        "#A2A4A6"
+       ],
+       "angle": 100
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1C1810",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/bcv.svg",
+      "logoTint": "#2A1E10",
+      "place": {
+       "front": {
+        "chip": [
+         9.6,
+         18.8,
+         10.6,
+         8.2
+        ],
+        "logo": [
+         4.7,
+         3.8,
+         22.4,
+         6.2
+        ],
+        "holder": [
+         9.8,
+         47.2
+        ],
+        "holderSize": 3.2,
+        "holderCase": "upper",
+        "texts": [],
+        "hide": [
+         "contactless",
+         "network",
+         "issuer",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bcv motiv visa-silber form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank (vordere von zwei Karten, entzerrt): gebürstetes Metall, Netzzeichen silbern im Motiv. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bcv.ch/content/dam/bcv/ (Kartenbild der Produktseite cartes-visa-mc-argent-reco.png)",
+      "https://www.bcv.ch/en/home/personal-banking/products/payment-cards.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bekb",
+   "name": "BEKB | BCBE",
+   "country": "CH",
+   "bins": [],
+   "products": [
+    {
+     "product": "Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bekb.debit",
+      "name": "Debit Mastercard",
+      "base": {
+       "colors": [
+        "#E4E4E5",
+        "#D8D8D9"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#111111",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/bekb.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.6,
+         18.5,
+         10.9,
+         8.3
+        ],
+        "network": [
+         63.7,
+         2.9,
+         17.9,
+         11.1
+        ],
+        "logo": [
+         8.7,
+         3.3,
+         38.2,
+         5.4
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 78.1,
+          "y": 20.5,
+          "size": 4.4,
+          "weight": 800,
+          "color": "#111111",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bekb motiv debit form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank: Berner Ansichten in Grau (Sendeturm, Kursaal, Schloss Thun, Berner Münster, Alpen, Aare). Das Kartenbild zeigt keinen Chip; er liegt wie bei der Stu-Karte. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bekb.ch/-/media/bekb/portal/images/privatkunden/konten-und-karten/karten/bekb_mastercard_debit_2025_vorderseite_rund.png",
+      "https://www.bekb.ch/privatkunden/konten-und-karten/bankkarten-und-kreditkarten/debit-mastercard"
+     ]
+    },
+    {
+     "product": "Stu Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bekb.stu",
+      "name": "Stu Debit Mastercard",
+      "base": {
+       "colors": [
+        "#000000",
+        "#000000"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/bekb weiss.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.6,
+         18.5,
+         10.9,
+         8.3
+        ],
+        "network": [
+         64.3,
+         2.9,
+         17.9,
+         11.1
+        ],
+        "logo": [
+         5.7,
+         4,
+         44.2,
+         6.2
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 77.2,
+          "y": 20.3,
+          "size": 3.2,
+          "weight": 800,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "R",
+          "x": 73.75,
+          "y": 24.75,
+          "size": 1.8,
+          "weight": 800,
+          "color": "#FFFFFF",
+          "align": "center"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bekb motiv stu form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank: Schwarz mit großem weißen „stu“, unten angeschnitten. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bekb.ch/-/media/bekb/portal/images/privatkunden/konten-und-karten/karten/bekb_stu_debit-mastercard.png",
+      "https://www.bekb.ch/privatkunden/konten-und-karten/bankkarten-und-kreditkarten/stucard"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bkb",
+   "name": "Basler Kantonalbank",
+   "country": "CH",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bkb.debit",
+      "name": "Visa Debit",
+      "base": {
+       "colors": [
+        "#000000",
+        "#000000"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/bkb.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         8.6,
+         18.3,
+         10.8,
+         8
+        ],
+        "logo": [
+         8.4,
+         3.3,
+         35,
+         7.9
+        ],
+        "holder": [
+         8.4,
+         41.5
+        ],
+        "holderSize": 3.3,
+        "holderCase": "upper",
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 82.4,
+          "y": 7.3,
+          "size": 3.7,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "network",
+         "issuer",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bkb motiv debit form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank: schwarz, Visa silbern im Motiv. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bkb.ch/de/-/media/bkb/website/images/products/symbols/visa-debit.png",
+      "https://www.bkb.ch/de/privatkunden/konten-und-karten/debitkarten/visa-debit"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cembra",
+   "name": "Cembra Money Bank",
+   "country": "CH",
+   "bins": [],
+   "products": [
+    {
+     "product": "Certo! One Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.cembra.certo-one",
+      "name": "Certo! One Mastercard",
+      "base": {
+       "colors": [
+        "#E6E5E3"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#333333",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/cembra.svg",
+      "place": {
+       "front": {
+        "logo": [
+         5,
+         5,
+         22,
+         6
+        ],
+        "chip": [
+         9.6,
+         18.5,
+         11,
+         8.6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         64.5,
+         40,
+         18,
+         11.2
+        ],
+        "notchAt": [
+         "right",
+         39.4
+        ],
+        "hide": [
+         "number",
+         "holder",
+         "expiry",
+         "contactless",
+         "issuer",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         34.1,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/cembra motiv certo-one.svg"
+     },
+     "notes": "Vorderseite nach dem Kartenbild von cembra.ch als Flächenmotiv nachgebaut (ohne Chip und Netzzeichen). Ohne Rückseitenfoto. ",
+     "sources": [
+      "https://www.cembra.ch/_assets/karten-certo-one-mastercard-teaser.CsEb0aUl_ZS1Toq.webp",
+      "https://www.cembra.ch/de/karten/"
+     ]
+    },
+    {
+     "product": "Certo! Mastercard World",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.cembra.certo-world",
+      "name": "Certo! Mastercard World",
+      "base": {
+       "colors": [
+        "#000000"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/cembra.svg",
+      "place": {
+       "front": {
+        "logo": [
+         5,
+         5,
+         22,
+         6
+        ],
+        "chip": [
+         9.6,
+         18.5,
+         11,
+         8.6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         64.5,
+         40,
+         18,
+         11.2
+        ],
+        "notchAt": [
+         "right",
+         39.4
+        ],
+        "hide": [
+         "number",
+         "holder",
+         "expiry",
+         "contactless",
+         "issuer",
+         "logo"
+        ],
+        "issuer": [
+         46.9,
+         3.6,
+         34.1,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/cembra motiv certo-world.svg"
+     },
+     "notes": "Vorderseite nach dem Kartenbild von cembra.ch als Flächenmotiv nachgebaut (ohne Chip und Netzzeichen). Ohne Rückseitenfoto. ",
+     "sources": [
+      "https://www.cembra.ch/_assets/karten-certo-mastercard-teaser.DjNI0av1_ZrNQXG.webp",
+      "https://www.cembra.ch/de/karten/"
+     ]
+    },
+    {
+     "product": "Cembra Mastercard Premium",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.cembra.premium",
+      "name": "Cembra Mastercard Premium",
+      "base": {
+       "colors": [
+        "#020202"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/cembra.svg",
+      "place": {
+       "front": {
+        "logo": [
+         5,
+         5,
+         22,
+         6
+        ],
+        "chip": [
+         9.6,
+         18.5,
+         11,
+         8.6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         64.5,
+         40,
+         18,
+         11.2
+        ],
+        "notchAt": [
+         "right",
+         39.4
+        ],
+        "hide": [
+         "number",
+         "holder",
+         "expiry",
+         "contactless",
+         "issuer",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         34.1,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/cembra motiv premium.svg"
+     },
+     "notes": "Vorderseite nach dem Kartenbild von cembra.ch als Flächenmotiv nachgebaut (ohne Chip und Netzzeichen). Ohne Rückseitenfoto. Streifen und Rahmen als Linien nachgebaut, Schriftzug aus dem Foto als Pfad.",
+     "sources": [
+      "https://www.cembra.ch/_assets/karten-cembra-mastercard-teaser.ecpJzrZv_2cbjMX.webp",
+      "https://www.cembra.ch/de/karten/"
+     ]
+    },
+    {
+     "product": "Cembra Mastercard Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.cembra.gold",
+      "name": "Cembra Mastercard Gold",
+      "base": {
+       "colors": [
+        "#050303"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/cembra.svg",
+      "place": {
+       "front": {
+        "logo": [
+         5,
+         5,
+         22,
+         6
+        ],
+        "chip": [
+         9.6,
+         18.5,
+         11,
+         8.6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         64.5,
+         40,
+         18,
+         11.2
+        ],
+        "notchAt": [
+         "right",
+         39.4
+        ],
+        "hide": [
+         "number",
+         "holder",
+         "expiry",
+         "contactless",
+         "issuer",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         34.1,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/cembra motiv gold.svg"
+     },
+     "notes": "Vorderseite nach dem Kartenbild von cembra.ch als Flächenmotiv nachgebaut (ohne Chip und Netzzeichen). Ohne Rückseitenfoto. Im Foto teilweise durch die Premium-Karte verdeckt (daher hohe Messwerte); das Mastercard-Zeichen liegt wie bei den anderen Karten unten rechts.",
+     "sources": [
+      "https://www.cembra.ch/_assets/karten-cembra-mastercard-teaser.ecpJzrZv_2cbjMX.webp",
+      "https://www.cembra.ch/de/karten/"
+     ]
+    },
+    {
+     "product": "Certo! One Mastercard Bank WIR",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.cembra.certo-wir",
+      "name": "Certo! One Mastercard Bank WIR",
+      "base": {
+       "colors": [
+        "#1D1E1D"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/cembra.svg",
+      "place": {
+       "front": {
+        "logo": [
+         5,
+         5,
+         22,
+         6
+        ],
+        "chip": [
+         9.6,
+         18.5,
+         11,
+         8.6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         64.5,
+         40,
+         18,
+         11.2
+        ],
+        "notchAt": [
+         "right",
+         39.4
+        ],
+        "hide": [
+         "number",
+         "holder",
+         "expiry",
+         "contactless",
+         "issuer",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         34.1,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/cembra motiv certo-wir.svg"
+     },
+     "notes": "Vorderseite nach dem Kartenbild von cembra.ch als Flächenmotiv nachgebaut (ohne Chip und Netzzeichen). Ohne Rückseitenfoto. Kobranding mit der Bank WIR.",
+     "sources": [
+      "https://www.cembra.ch/_assets/karten-certo-one-mastercard-card-bank-wir-teaser.DGkbdprd_1g2CTG.webp",
+      "https://www.cembra.ch/de/karten/"
+     ]
+    },
+    {
+     "product": "Confo'card Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.cembra.confo",
+      "name": "Confo'card Mastercard",
+      "base": {
+       "colors": [
+        "#000000"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/cembra.svg",
+      "place": {
+       "front": {
+        "logo": [
+         5,
+         5,
+         22,
+         6
+        ],
+        "chip": [
+         9.6,
+         18.5,
+         11,
+         8.6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         64.5,
+         40,
+         18,
+         11.2
+        ],
+        "notchAt": [
+         "right",
+         39.4
+        ],
+        "hide": [
+         "number",
+         "holder",
+         "expiry",
+         "contactless",
+         "issuer",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         34.1,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/cembra motiv confo.svg"
+     },
+     "notes": "Vorderseite nach dem Kartenbild von cembra.ch als Flächenmotiv nachgebaut (ohne Chip und Netzzeichen). Ohne Rückseitenfoto. Kobranding mit Conforama.",
+     "sources": [
+      "https://www.cembra.ch/_assets/karten-confocard-mastercard-teaser.BIwmwVHR_2kRBF1.webp",
+      "https://www.cembra.ch/de/karten/"
+     ]
+    },
+    {
+     "product": "Fnac Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.cembra.fnac",
+      "name": "Fnac Mastercard",
+      "base": {
+       "colors": [
+        "#53514C"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/cembra.svg",
+      "place": {
+       "front": {
+        "logo": [
+         5,
+         5,
+         22,
+         6
+        ],
+        "chip": [
+         9.6,
+         18.5,
+         11,
+         8.6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         64.5,
+         40,
+         18,
+         11.2
+        ],
+        "notchAt": [
+         "right",
+         39.4
+        ],
+        "hide": [
+         "number",
+         "holder",
+         "expiry",
+         "contactless",
+         "issuer",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         44,
+         34.1,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/cembra motiv fnac form.svg",
+      "areas": []
+     },
+     "notes": "Vorderseite nach dem Kartenbild von cembra.ch als Flächenmotiv nachgebaut (ohne Chip und Netzzeichen). Ohne Rückseitenfoto. Kobranding mit Fnac.",
+     "sources": [
+      "https://www.cembra.ch/_assets/karten-fnac-mastercard-teaser.CNVZ5pbN_Z1hVjar.webp",
+      "https://www.cembra.ch/de/karten/"
+     ]
+    },
+    {
+     "product": "IKEA Family Credit Card",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.cembra.ikea",
+      "name": "IKEA Family Credit Card",
+      "base": {
+       "colors": [
+        "#0077BF"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/cembra.svg",
+      "place": {
+       "front": {
+        "logo": [
+         5,
+         5,
+         22,
+         6
+        ],
+        "chip": [
+         9.6,
+         18.5,
+         11,
+         8.6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         64.5,
+         3.6,
+         18,
+         11.2
+        ],
+        "notchAt": [
+         "right",
+         39.4
+        ],
+        "hide": [
+         "number",
+         "holder",
+         "expiry",
+         "contactless",
+         "issuer",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         34.1,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/cembra motiv ikea form.svg",
+      "areas": []
+     },
+     "notes": "Vorderseite nach dem Kartenbild von cembra.ch als Flächenmotiv nachgebaut (ohne Chip und Netzzeichen). Ohne Rückseitenfoto. Kobranding mit IKEA Schweiz.",
+     "sources": [
+      "https://www.cembra.ch/_assets/karten-ikea-family-credit-card-teaser.PQmti1jn_1aIjeC.webp",
+      "https://www.cembra.ch/de/karten/"
+     ]
+    },
+    {
+     "product": "LIPO Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.cembra.lipo",
+      "name": "LIPO Mastercard",
+      "base": {
+       "colors": [
+        "#000000"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/cembra.svg",
+      "place": {
+       "front": {
+        "logo": [
+         5,
+         5,
+         22,
+         6
+        ],
+        "chip": [
+         9.6,
+         18.5,
+         11,
+         8.6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         64.5,
+         40,
+         18,
+         11.2
+        ],
+        "notchAt": [
+         "right",
+         39.4
+        ],
+        "hide": [
+         "number",
+         "holder",
+         "expiry",
+         "contactless",
+         "issuer",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         34.1,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/cembra motiv lipo.svg"
+     },
+     "notes": "Vorderseite nach dem Kartenbild von cembra.ch als Flächenmotiv nachgebaut (ohne Chip und Netzzeichen). Ohne Rückseitenfoto. Kobranding mit Lipo.",
+     "sources": [
+      "https://www.cembra.ch/_assets/karten-lipo-mastercard-teaser.aXTYGAaI_Z1yx4Jo.webp",
+      "https://www.cembra.ch/de/karten/"
+     ]
+    },
+    {
+     "product": "SPAR Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.cembra.spar",
+      "name": "SPAR Mastercard",
+      "base": {
+       "colors": [
+        "#1D1D1D"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/cembra.svg",
+      "place": {
+       "front": {
+        "logo": [
+         5,
+         5,
+         22,
+         6
+        ],
+        "chip": [
+         9.6,
+         18.5,
+         11,
+         8.6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         64.5,
+         40,
+         18,
+         11.2
+        ],
+        "notchAt": [
+         "right",
+         39.4
+        ],
+        "hide": [
+         "number",
+         "holder",
+         "expiry",
+         "contactless",
+         "issuer",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         34.1,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/cembra motiv spar form.svg",
+      "areas": []
+     },
+     "notes": "Vorderseite nach dem Kartenbild von cembra.ch als Flächenmotiv nachgebaut (ohne Chip und Netzzeichen). Ohne Rückseitenfoto. Kobranding mit SPAR Schweiz.",
+     "sources": [
+      "https://www.cembra.ch/_assets/karten-spar-mastercard-teaser.DXdc56mM_Z2oEzxr.webp",
+      "https://www.cembra.ch/de/karten/"
+     ]
+    },
+    {
+     "product": "TCS Member Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.cembra.tcs",
+      "name": "TCS Member Mastercard",
+      "base": {
+       "colors": [
+        "#FED202"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#111111",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/cembra.svg",
+      "place": {
+       "front": {
+        "logo": [
+         5,
+         5,
+         22,
+         6
+        ],
+        "chip": [
+         10.2,
+         19.2,
+         11,
+         8.6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         64.5,
+         40,
+         18,
+         11.2
+        ],
+        "notchAt": [
+         "right",
+         39.4
+        ],
+        "hide": [
+         "number",
+         "expiry",
+         "contactless",
+         "issuer",
+         "logo"
+        ],
+        "texts": [],
+        "holder": [
+         9.2,
+         42.8
+        ],
+        "holderSize": 3.6,
+        "holderWeight": 400,
+        "issuer": [
+         4.6,
+         3.6,
+         34.1,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/cembra motiv tcs form.svg",
+      "areas": []
+     },
+     "notes": "Vorderseite nach dem Kartenbild von cembra.ch als Flächenmotiv nachgebaut (ohne Chip und Netzzeichen). Ohne Rückseitenfoto. Kobranding mit dem Touring Club Schweiz; Mustername des Fotos nicht übernommen.",
+     "sources": [
+      "https://www.cembra.ch/_assets/karten-tcs-mastercard-teaser.CQ6fQWBv_Z18dIIx.webp",
+      "https://www.cembra.ch/de/karten/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coop-supercard",
+   "name": "Coop Supercard (TopCard)",
+   "country": "CH",
+   "bins": [],
+   "products": [
+    {
+     "product": "Supercard Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.coop-supercard.mastercard",
+      "name": "Supercard Mastercard",
+      "base": {
+       "colors": [
+        "#F47A20",
+        "#F89A18",
+        "#FDB813"
+       ],
+       "angle": 112
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/coop-supercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.3,
+         18.8,
+         11.2,
+         8.2
+        ],
+        "contactless": [
+         26,
+         22.8,
+         5.8
+        ],
+        "network": [
+         62.9,
+         4.5,
+         18.0,
+         11.1
+        ],
+        "logo": [
+         4.3,
+         4.3,
+         39.7,
+         4.8
+        ],
+        "texts": [],
+        "hide": [
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/coop-supercard motiv mastercard form.svg"
+     },
+     "notes": "Vorn nach Kartenbild: Orangeverlauf, Mastercard-Kreise mit weißem Rand. Die Visa-Fassung ist auf dem Bild größtenteils verdeckt und nicht gebaut. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.moneyland.ch/resources/public/dtc/media/bild_coop_suca-creditcard_2frontal.png",
+      "https://www.supercard.ch/de/app-digitale-services/supercard-kreditkarte.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cornercard",
+   "name": "Cornèrcard",
+   "country": "CH",
+   "bins": [],
+   "products": [
+    {
+     "product": "Cornèrcard Classic",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.cornercard.classic",
+      "name": "Cornèrcard Classic",
+      "base": {
+       "colors": [
+        "#BCBCBD",
+        "#BABABB"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/cornercard.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         9.7,
+         18.7,
+         10.9,
+         8
+        ],
+        "logo": [
+         4.8,
+         4.9,
+         30.2,
+         3.1
+        ],
+        "texts": [],
+        "hide": [
+         "contactless",
+         "network",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/cornercard motiv classic form.svg"
+     },
+     "notes": "Vorn nach Kartenbild: schräg liegendes Kartenfeld mit Mosaik der Kantonswappen (Figuren vereinfacht). Das Bild zeigt kein Netzzeichen, darum ohne. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.cornercard.ch/export/sites/cornercardCH2020/.content/.galleries/images/cards/ClassicSilver.webp",
+      "https://www.cornercard.ch/de/kreditkarten/cornercard-classic/"
+     ]
+    },
+    {
+     "product": "Cornèrcard Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.cornercard.gold",
+      "name": "Cornèrcard Gold",
+      "base": {
+       "colors": [
+        "#DBC79A",
+        "#D8C292"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/cornercard.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         9.7,
+         18.7,
+         10.9,
+         8
+        ],
+        "logo": [
+         4.8,
+         4.9,
+         30.2,
+         3.1
+        ],
+        "texts": [],
+        "hide": [
+         "contactless",
+         "network",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/cornercard motiv gold form.svg"
+     },
+     "notes": "Vorn nach Kartenbild: schräg liegendes Kartenfeld mit Mosaik der Kantonswappen (Figuren vereinfacht). Das Bild zeigt kein Netzzeichen, darum ohne. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.cornercard.ch/export/sites/cornercardCH2020/.content/.galleries/images/cards/Gold.webp",
+      "https://www.cornercard.ch/de/kreditkarten/cornercard-gold/"
+     ]
+    },
+    {
+     "product": "Cornèrcard Visa Platinum",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.cornercard.platinum",
+      "name": "Cornèrcard Visa Platinum",
+      "base": {
+       "colors": [
+        "#323233",
+        "#303031"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#D4D4D6",
+      "bankLogoRef": "asset:logos/cornercard.svg",
+      "logoTint": "#A9AAAC",
+      "place": {
+       "front": {
+        "chip": [
+         9.6,
+         18.7,
+         10.7,
+         7.9
+        ],
+        "network": [
+         64.1,
+         41,
+         19,
+         6.1
+        ],
+        "logo": [
+         4.6,
+         4.9,
+         30.2,
+         3.1
+        ],
+        "texts": [
+         {
+          "t": "Platinum",
+          "x": 83,
+          "y": 50.8,
+          "size": 3.1,
+          "weight": 400,
+          "color": "#A9AAAC",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/cornercard motiv platinum form.svg"
+     },
+     "notes": "Vorn nach Kartenbild: gebürstetes Anthrazit mit feiner Silberlinie eines schräg liegenden Kartenfelds. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.cornercard.ch/export/sites/cornercardCH2020/.content/.galleries/images/cards/Platinum.webp",
+      "https://www.cornercard.ch/de/kreditkarten/cornercard-platinum/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lukb",
+   "name": "Luzerner Kantonalbank",
+   "country": "CH",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa Debit Classic",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.lukb.debit-classic",
+      "name": "Visa Debit Classic",
+      "base": {
+       "colors": [
+        "#A9CBE8",
+        "#AFD0EA"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "bankLogoRef": "asset:logos/lukb.svg",
+      "place": {
+       "front": {
+        "chip": [
+         8.3,
+         16.8,
+         10.8,
+         8
+        ],
+        "network": [
+         62.3,
+         40.7,
+         19.1,
+         6.2
+        ],
+        "logo": [
+         7.4,
+         2.8,
+         30.5,
+         7.2
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 81.6,
+          "y": 51,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#E8F0F8",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/lukb motiv debit-classic form.svg"
+     },
+     "notes": "Vorn nach Foto der Bank (in der Hand, entzerrt; Daumen unten links): Dreiecksgitter. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.lukb.ch/.dam/3efd3a59-630e-4935-ab1d-c7d2720f0d68/w/1440/LUKB-Visa-Debit-classic.jpg",
+      "https://www.lukb.ch/private/zahlen-sparen/karten/debitkarten/visa-debit-classic"
+     ]
+    },
+    {
+     "product": "Visa Debit Prime",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.lukb.debit-prime",
+      "name": "Visa Debit Prime",
+      "base": {
+       "colors": [
+        "#632951",
+        "#53204A"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "bankLogoRef": "asset:logos/lukb.svg",
+      "place": {
+       "front": {
+        "chip": [
+         8.3,
+         16.8,
+         10.8,
+         8
+        ],
+        "network": [
+         62.3,
+         40.7,
+         19.1,
+         6.2
+        ],
+        "logo": [
+         7.4,
+         2.8,
+         30.5,
+         7.2
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 81.6,
+          "y": 51,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#E8F0F8",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/lukb motiv debit-prime form.svg"
+     },
+     "notes": "Vorn nach Foto der Bank (klein, liegende Karte, entzerrt): Dreiecksgitter in Violett. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.lukb.ch/.dam/3d1767a8-03ec-4638-8f66-5847f0b85cd0/w/1440/LUKB-Karten.jpg",
+      "https://www.lukb.ch/private/zahlen-sparen/karten/debitkarten/visa-debit-prime"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "migros-bank",
+   "name": "Migros Bank",
+   "country": "CH",
+   "bins": [],
+   "products": [
+    {
+     "product": "Cumulus Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.migros-bank.cumulus",
+      "name": "Cumulus Visa",
+      "base": {
+       "colors": [
+        "#213266"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#DAD8EC",
+      "bankLogoRef": "asset:logos/migros-bank.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         10,
+         19.3,
+         10.1,
+         7.7
+        ],
+        "network": [
+         63.8,
+         44.7,
+         18.9,
+         6.2
+        ],
+        "logo": [
+         62.9,
+         0.9,
+         16.8,
+         15.6
+        ],
+        "texts": [],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/migros-bank motiv cumulus form.svg"
+     },
+     "notes": "Vorn nach Kartenbild (klein, 294 px): blaue Faltflächen, Cumulus-Schriftzug, Blindenschrift-Punkte. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.moneyland.ch/resources/public/dtc/media/migros-cumulus-kreditkarte-visa.png",
+      "https://www.migrosbank.ch/de/privatpersonen/karten.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "neon-ch",
+   "name": "neon",
+   "country": "CH",
+   "bins": [],
+   "products": [
+    {
+     "product": "neon Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.neon-ch.debit",
+      "name": "neon Mastercard",
+      "base": {
+       "colors": [
+        "#F52257",
+        "#F52056"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         8.9,
+         18,
+         11.6,
+         9
+        ],
+        "contactless": [
+         79.2,
+         6.8,
+         8.8
+        ],
+        "network": [
+         65.5,
+         40.7,
+         18.5,
+         11.4
+        ],
+        "texts": [],
+        "hide": [
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/neon-ch motiv debit form.svg"
+     },
+     "notes": "Vorn nach Kartenbild: die vier Buchstaben von „neon“ als Raute (e oben, zwei n seitlich, o unten) als Linienformen. Rückseite ohne Foto.",
+     "sources": [
+      "https://reisetopia.ch/wp-content/uploads/2023/08/Neon-Free-Mastercard.png",
+      "https://www.neon-free.ch/en/card"
+     ]
+    },
+    {
+     "product": "neon green Mastercard (Holz)",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.neon-ch.green",
+      "name": "neon green Mastercard (Holz)",
+      "base": {
+       "colors": [
+        "#E2BD9F",
+        "#D9B092"
+       ],
+       "angle": 100
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         17.8,
+         65.2,
+         8.9,
+         11.6
+        ],
+        "texts": [],
+        "hide": [
+         "contactless",
+         "network",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         37.4,
+         3.6,
+         12,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/neon-ch motiv green form.svg"
+     },
+     "notes": "Vorn nach Produktbild von neon (schräg stehende Holzkarte, entzerrt; zwei Deko-Bäume verdecken Teile am Rand). Holzmaserung, Buchstabenraute, stehende Mastercard-Kreise und Funkzeichen als Formen. Rückseite ohne Foto.",
+     "sources": [
+      "https://framerusercontent.com/images/UQaEZuTAnwJUhAKWETVslXpU.png",
+      "https://www.neon-free.ch/en/card"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "postfinance",
+   "name": "PostFinance",
+   "country": "CH",
+   "bins": [],
+   "products": [
+    {
+     "product": "PostFinance Card",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "high",
+     "design": {
+      "id": "bank.postfinance.debit",
+      "name": "PostFinance Card",
+      "base": {
+       "colors": [
+        "#FDCF0F"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#141400",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/postfinance.svg",
+      "place": {
+       "front": {
+        "logo": [
+         5,
+         5,
+         40,
+         5.9
+        ],
+        "chip": [
+         9.5,
+         18.4,
+         11,
+         8.3
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         64.6,
+         39.8,
+         18,
+         11.2
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 82.6,
+          "y": 6.2,
+          "size": 3.1,
+          "weight": 700,
+          "color": "#141400",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "contactless",
+         "issuer"
+        ],
+        "holder": [
+         5,
+         40.3
+        ],
+        "holderSize": 3.3,
+        "holderWeight": 400,
+        "number": [
+         5,
+         49
+        ],
+        "numberSize": 3.1,
+        "numberWidth": 33
+       },
+       "back": {
+        "stripe": [
+         0,
+         4.4,
+         85.6,
+         8.5
+        ],
+        "cvv": [
+         51.5,
+         30,
+         12,
+         4
+        ],
+        "number": [
+         5,
+         24.4
+        ],
+        "expiry": [
+         24.4,
+         51.5,
+         51.5
+        ],
+        "texts": [
+         {
+          "t": "PostFinance, CH-4810 Zofingen, +41 58 448 14 14",
+          "x": 3,
+          "y": 2.9,
+          "size": 1.7,
+          "weight": 500,
+          "color": "#141400",
+          "align": "left"
+         },
+         {
+          "t": "postfinance.ch",
+          "x": 82.6,
+          "y": 2.9,
+          "size": 1.7,
+          "weight": 500,
+          "color": "#141400",
+          "align": "right"
+         },
+         {
+          "t": "POSTFINANCE",
+          "x": 5,
+          "y": 21.5,
+          "size": 1.9,
+          "weight": 700,
+          "color": "#141400",
+          "align": "left"
+         },
+         {
+          "t": "ID",
+          "x": 5,
+          "y": 28.9,
+          "size": 1.9,
+          "weight": 700,
+          "color": "#141400",
+          "align": "left"
+         },
+         {
+          "t": "IBAN",
+          "x": 5,
+          "y": 36.5,
+          "size": 1.9,
+          "weight": 700,
+          "color": "#141400",
+          "align": "left"
+         },
+         {
+          "t": "CVC",
+          "x": 51.5,
+          "y": 28.9,
+          "size": 1.9,
+          "weight": 700,
+          "color": "#141400",
+          "align": "left"
+         },
+         {
+          "t": "debit",
+          "x": 73.7,
+          "y": 47,
+          "size": 4,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "center",
+          "box": "#D9D6C4",
+          "boxPad": 3,
+          "boxRadius": 5
+         },
+         {
+          "t": "• •",
+          "x": 24.3,
+          "y": 46.4,
+          "size": 3,
+          "weight": 800,
+          "color": "#7A6408",
+          "align": "left"
+         },
+         {
+          "t": "•",
+          "x": 24.3,
+          "y": 48.8,
+          "size": 3,
+          "weight": 800,
+          "color": "#7A6408",
+          "align": "left"
+         },
+         {
+          "t": "•",
+          "x": 24.3,
+          "y": 51.2,
+          "size": 3,
+          "weight": 800,
+          "color": "#7A6408",
+          "align": "left"
+         }
+        ],
+        "hide": [
+         "signature",
+         "holder",
+         "issuer",
+         "network",
+         "phone"
+        ]
+       }
+      },
+      "motif": "asset:logos/postfinance motiv debit.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Vorder- und Rückseite nach dem Musterbild von postfinance.ch. Debit Mastercard; auf der Karte nur die beiden Kreise. Motiv als Fläche nachgezeichnet, tastbare Punkte als Kreise. Rückseite: Unterschriftsfeld entfällt, Kontonummer, ID und IBAN nur als Beschriftung; das Ablaufdatum zeigt das Programm bei Nummer vorn nicht hinten. Restabweichung hinten (Median dE 6): Hintergrundverlauf der Programm-Rückseite, Musterziffern, rosa Rahmen und Hologramm des Fotos.",
+     "sources": [
+      "https://www.postfinance.ch/content/dam/pfch/image/icon/pfcard_coba_sim.jpg",
+      "https://www.postfinance.ch/de/privat/zahlen-sparen/debit-kreditkarten/"
+     ]
+    },
+    {
+     "product": "PostFinance Kreditkarte Classic",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.postfinance.classic",
+      "name": "PostFinance Kreditkarte Classic",
+      "base": {
+       "colors": [
+        "#A7A7A7"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/postfinance.svg",
+      "place": {
+       "front": {
+        "logo": [
+         5,
+         5,
+         40,
+         5.9
+        ],
+        "chip": [
+         9.5,
+         18.4,
+         11,
+         8.3
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         63.5,
+         42.5,
+         18,
+         7
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 82.6,
+          "y": 6.2,
+          "size": 3.1,
+          "weight": 700,
+          "color": "#141414",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "number",
+         "holder",
+         "expiry",
+         "contactless",
+         "issuer"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/postfinance motiv classic.svg",
+      "networkTint": "#FFFFFF",
+      "logoTint": "#FFFFFF"
+     },
+     "notes": "Vorderseite nach Kartenbild von postfinance.ch (nur 150 bis 200 px breit, Form des Motivs vom großen Debitkartenbild übernommen). Visa-Fassung gezeigt; die Mastercard-Fassung trägt das Mastercard-Zeichen. Ohne Rückseitenfoto.",
+     "sources": [
+      "https://www.postfinance.ch/content/dam/pfch/image/icon/cc_classic_standard.png",
+      "https://www.postfinance.ch/de/privat/zahlen-sparen/debit-kreditkarten/"
+     ]
+    },
+    {
+     "product": "PostFinance Kreditkarte Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.postfinance.gold",
+      "name": "PostFinance Kreditkarte Gold",
+      "base": {
+       "colors": [
+        "#A4863F"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/postfinance.svg",
+      "place": {
+       "front": {
+        "logo": [
+         5,
+         5,
+         40,
+         5.9
+        ],
+        "chip": [
+         9.5,
+         18.4,
+         11,
+         8.3
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         63.5,
+         42.5,
+         18,
+         7
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 82.6,
+          "y": 6.2,
+          "size": 3.1,
+          "weight": 700,
+          "color": "#141414",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "number",
+         "holder",
+         "expiry",
+         "contactless",
+         "issuer"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/postfinance motiv gold.svg",
+      "networkTint": "#FFFFFF",
+      "logoTint": "#FFFFFF"
+     },
+     "notes": "Vorderseite nach Kartenbild von postfinance.ch (nur 150 bis 200 px breit, Form des Motivs vom großen Debitkartenbild übernommen). Visa-Fassung gezeigt; die Mastercard-Fassung trägt das Mastercard-Zeichen. Ohne Rückseitenfoto.",
+     "sources": [
+      "https://www.postfinance.ch/content/dam/pfch/image/icon/cc_gold.png",
+      "https://www.postfinance.ch/de/privat/zahlen-sparen/debit-kreditkarten/"
+     ]
+    },
+    {
+     "product": "PostFinance Kreditkarte Platinum",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.postfinance.platinum",
+      "name": "PostFinance Kreditkarte Platinum",
+      "base": {
+       "colors": [
+        "#161616"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/postfinance.svg",
+      "place": {
+       "front": {
+        "logo": [
+         5,
+         5,
+         40,
+         5.9
+        ],
+        "chip": [
+         9.5,
+         18.4,
+         11,
+         8.3
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         63.8,
+         40.5,
+         18,
+         7
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 82.6,
+          "y": 6.2,
+          "size": 3.1,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "Platinum",
+          "x": 82.6,
+          "y": 51,
+          "size": 2.6,
+          "weight": 400,
+          "color": "#E0E0E0",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "number",
+         "holder",
+         "expiry",
+         "contactless",
+         "issuer"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/postfinance motiv platinum.svg",
+      "networkTint": "#E6E6E6",
+      "logoTint": "#FFFFFF"
+     },
+     "notes": "Vorderseite nach Kartenbild von postfinance.ch (nur 150 bis 200 px breit, Form des Motivs vom großen Debitkartenbild übernommen). Visa-Fassung gezeigt; die Mastercard-Fassung trägt das Mastercard-Zeichen. Ohne Rückseitenfoto.",
+     "sources": [
+      "https://www.postfinance.ch/content/dam/pfch/image/icon/cc_platinum.png",
+      "https://www.postfinance.ch/de/privat/zahlen-sparen/debit-kreditkarten/"
+     ]
+    },
+    {
+     "product": "PostFinance Prepaidkarte",
+     "network": "mastercard",
+     "kind": "prepaid",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.postfinance.prepaid",
+      "name": "PostFinance Prepaidkarte",
+      "base": {
+       "colors": [
+        "#FFCC00"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#004B5A",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/postfinance.svg",
+      "place": {
+       "front": {
+        "logo": [
+         5,
+         5,
+         40,
+         5.9
+        ],
+        "chip": [
+         9.5,
+         18.4,
+         11,
+         8.3
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         64.6,
+         39.8,
+         18,
+         11.2
+        ],
+        "texts": [
+         {
+          "t": "prepaid",
+          "x": 82.6,
+          "y": 6.2,
+          "size": 3.1,
+          "weight": 700,
+          "color": "#004B5A",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "number",
+         "holder",
+         "expiry",
+         "contactless",
+         "issuer"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/postfinance motiv prepaid.svg"
+     },
+     "notes": "Vorderseite nach Kartenbild von postfinance.ch (200 px). Ohne Rückseitenfoto.",
+     "sources": [
+      "https://www.postfinance.ch/content/dam/pfch/image/icon/cc_prepaid.png",
+      "https://www.postfinance.ch/de/privat/zahlen-sparen/debit-kreditkarten/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "raiffeisen-ch",
+   "name": "Raiffeisen",
+   "country": "CH",
+   "bins": [],
+   "products": [
+    {
+     "product": "Raiffeisen Visa Debit Card",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.raiffeisen-ch.debit",
+      "name": "Raiffeisen Visa Debit Card",
+      "base": {
+       "colors": [
+        "#C0302A"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/raiffeisen-ch.svg",
+      "place": {
+       "front": {
+        "logo": [
+         8.7,
+         5.3,
+         31.2,
+         4.7
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         8.9,
+         18.1,
+         12.4,
+         11.2
+        ],
+        "contactless": [
+         27.2,
+         24,
+         7
+        ],
+        "network": [
+         64,
+         1.7000000000000002,
+         19.5,
+         11
+        ],
+        "number": [
+         8.9,
+         39
+        ],
+        "numberSize": 3.9,
+        "numberWidth": 52,
+        "holder": [
+         8.9,
+         45.2
+        ],
+        "holderSize": 3.1,
+        "holderCase": "mixed",
+        "holderWeight": 400,
+        "hide": [
+         "expiry",
+         "issuer"
+        ],
+        "label": [
+         83.5,
+         13.399999999999999,
+         2.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/raiffeisen-ch motiv debit form.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkLabel": "Debit"
+     },
+     "notes": "Vorderseite nach dem Kartenbild von raiffeisen.ch; gebürsteter Grund mit dem grossen R als Flächen mit gemessenen Verläufen nachgebaut (rf_formen.py). Ohne Rückseitenfoto. ",
+     "sources": [
+      "https://www.raiffeisen.ch/content/dam/www/rch/privatkunden/konten-und-bezahlen/karten/visa-debit-karte-3000x2000.jpg",
+      "https://www.raiffeisen.ch/rch/de/privatkunden/konten-und-bezahlen/karten.html"
+     ]
+    },
+    {
+     "product": "Raiffeisen Visa Card Classic",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.raiffeisen-ch.visa-silber",
+      "name": "Raiffeisen Visa Card Classic",
+      "base": {
+       "colors": [
+        "#8C827A"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/raiffeisen-ch.svg",
+      "place": {
+       "front": {
+        "logo": [
+         8.7,
+         5.3,
+         31.2,
+         4.7
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.8,
+         18.3,
+         11,
+         8.6
+        ],
+        "contactless": [
+         27,
+         22.6,
+         6.4
+        ],
+        "network": [
+         65,
+         4.3,
+         18,
+         6
+        ],
+        "number": [
+         9,
+         35.8
+        ],
+        "numberSize": 4.6,
+        "numberWidth": 70,
+        "expiry": [
+         42.4,
+         30,
+         36
+        ],
+        "holder": [
+         9,
+         47.4
+        ],
+        "holderSize": 3.6,
+        "holderWeight": 400,
+        "hide": [
+         "issuer"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/raiffeisen-ch motiv visa-silber form.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Vorderseite nach dem Kartenbild von raiffeisen.ch; gebürsteter Grund mit dem grossen R als Flächen mit gemessenen Verläufen nachgebaut (rf_formen.py). Ohne Rückseitenfoto. ",
+     "sources": [
+      "https://www.raiffeisen.ch/content/dam/www/rch/privatkunden/konten-und-bezahlen/karten/visa-gold-und-silber-karte-3000x2000.jpg",
+      "https://www.raiffeisen.ch/rch/de/privatkunden/konten-und-bezahlen/karten.html"
+     ]
+    },
+    {
+     "product": "Raiffeisen Visa Card Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.raiffeisen-ch.visa-gold",
+      "name": "Raiffeisen Visa Card Gold",
+      "base": {
+       "colors": [
+        "#A57E2C"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/raiffeisen-ch.svg",
+      "place": {
+       "front": {
+        "logo": [
+         8.7,
+         5.3,
+         31.2,
+         4.7
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.8,
+         18.3,
+         11,
+         8.6
+        ],
+        "contactless": [
+         27,
+         22.6,
+         6.4
+        ],
+        "network": [
+         65,
+         4.3,
+         18,
+         6
+        ],
+        "number": [
+         9,
+         35.8
+        ],
+        "numberSize": 4.6,
+        "numberWidth": 70,
+        "expiry": [
+         42.4,
+         30,
+         36
+        ],
+        "holder": [
+         9,
+         47.4
+        ],
+        "holderSize": 3.6,
+        "holderWeight": 400,
+        "hide": [
+         "issuer"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/raiffeisen-ch motiv visa-gold form.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Vorderseite nach dem Kartenbild von raiffeisen.ch; gebürsteter Grund mit dem grossen R als Flächen mit gemessenen Verläufen nachgebaut (rf_formen.py). Ohne Rückseitenfoto. Goldfassung im Foto teilweise durch die Silberkarte verdeckt: Motiv von der Silberkarte, Farben auf den sichtbaren Goldbereich umgerechnet (gleiches Muster); Messwerte deshalb höher.",
+     "sources": [
+      "https://www.raiffeisen.ch/content/dam/www/rch/privatkunden/konten-und-bezahlen/karten/visa-gold-und-silber-karte-3000x2000.jpg",
+      "https://www.raiffeisen.ch/rch/de/privatkunden/konten-und-bezahlen/karten.html"
+     ]
+    },
+    {
+     "product": "Raiffeisen Mastercard Silber",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.raiffeisen-ch.mastercard-silber",
+      "name": "Raiffeisen Mastercard Silber",
+      "base": {
+       "colors": [
+        "#8C827A"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/raiffeisen-ch.svg",
+      "place": {
+       "front": {
+        "logo": [
+         8.7,
+         5.3,
+         31.2,
+         4.7
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.8,
+         18.3,
+         11,
+         8.6
+        ],
+        "contactless": [
+         27,
+         22.6,
+         6.4
+        ],
+        "network": [
+         63.98,
+         2.48,
+         19.64,
+         12.54
+        ],
+        "number": [
+         9,
+         35.8
+        ],
+        "numberSize": 4.6,
+        "numberWidth": 70,
+        "expiry": [
+         42.4,
+         30,
+         36
+        ],
+        "holder": [
+         9,
+         47.4
+        ],
+        "holderSize": 3.6,
+        "holderWeight": 400,
+        "hide": [
+         "issuer"
+        ],
+        "texts": [
+         {
+          "t": "world",
+          "x": 80,
+          "y": 52,
+          "size": 3,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/raiffeisen-ch motiv visa-silber form.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard rand weiss.svg"
+     },
+     "notes": "Vorderseite nach dem Kartenbild von raiffeisen.ch; gebürsteter Grund mit dem grossen R als Flächen mit gemessenen Verläufen nachgebaut (rf_formen.py). Ohne Rückseitenfoto. ",
+     "sources": [
+      "https://www.raiffeisen.ch/content/dam/www/rch/privatkunden/konten-und-bezahlen/karten/master-gold-und-silber-world-karte-3000x2000.jpg",
+      "https://www.raiffeisen.ch/rch/de/privatkunden/konten-und-bezahlen/karten.html"
+     ]
+    },
+    {
+     "product": "Raiffeisen Mastercard Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.raiffeisen-ch.mastercard-gold",
+      "name": "Raiffeisen Mastercard Gold",
+      "base": {
+       "colors": [
+        "#A57E2C"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/raiffeisen-ch.svg",
+      "place": {
+       "front": {
+        "logo": [
+         8.7,
+         5.3,
+         31.2,
+         4.7
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.8,
+         18.3,
+         11,
+         8.6
+        ],
+        "contactless": [
+         27,
+         22.6,
+         6.4
+        ],
+        "network": [
+         63.98,
+         2.48,
+         19.64,
+         12.54
+        ],
+        "number": [
+         9,
+         35.8
+        ],
+        "numberSize": 4.6,
+        "numberWidth": 70,
+        "expiry": [
+         42.4,
+         30,
+         36
+        ],
+        "holder": [
+         9,
+         47.4
+        ],
+        "holderSize": 3.6,
+        "holderWeight": 400,
+        "hide": [
+         "issuer"
+        ],
+        "texts": [
+         {
+          "t": "world",
+          "x": 80,
+          "y": 52,
+          "size": 3,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/raiffeisen-ch motiv visa-gold form.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard rand weiss.svg"
+     },
+     "notes": "Vorderseite nach dem Kartenbild von raiffeisen.ch; gebürsteter Grund mit dem grossen R als Flächen mit gemessenen Verläufen nachgebaut (rf_formen.py). Ohne Rückseitenfoto. Goldfassung im Foto teilweise durch die Silberkarte verdeckt: Motiv von der Silberkarte, Farben auf den sichtbaren Goldbereich umgerechnet (gleiches Muster); Messwerte deshalb höher.",
+     "sources": [
+      "https://www.raiffeisen.ch/content/dam/www/rch/privatkunden/konten-und-bezahlen/karten/master-gold-und-silber-world-karte-3000x2000.jpg",
+      "https://www.raiffeisen.ch/rch/de/privatkunden/konten-und-bezahlen/karten.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sgkb",
+   "name": "St.Galler Kantonalbank",
+   "country": "CH",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.sgkb.debit",
+      "name": "Visa Debit",
+      "base": {
+       "colors": [
+        "#006C30",
+        "#007A36",
+        "#008A3E"
+       ],
+       "angle": 60
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "bankLogoRef": "asset:logos/sgkb.svg",
+      "place": {
+       "front": {
+        "chip": [
+         8.7,
+         18.5,
+         13,
+         10
+        ],
+        "network": [
+         63.3,
+         41.9,
+         18.9,
+         6.1
+        ],
+        "logo": [
+         2.7,
+         3.1,
+         34,
+         7.2
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 82.2,
+          "y": 51.3,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/sgkb motiv debit form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank (schräg, entzerrt): gebürstetes Grün. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.sgkb.ch/.dam/49350a40-ae2c-43c3-a54a-65a273214da5/w/1200/sgkb-visa-debit.jpg",
+      "https://www.sgkb.ch/debit-visa"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "swiss-bankers",
+   "name": "Swiss Bankers",
+   "country": "CH",
+   "bins": [],
+   "products": [
+    {
+     "product": "Travel Mastercard Prepaid",
+     "network": "mastercard",
+     "kind": "prepaid",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.swiss-bankers.travel",
+      "name": "Travel Mastercard Prepaid",
+      "base": {
+       "colors": [
+        "#63C2C9",
+        "#66C3CA"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/swiss-bankers.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.5,
+         18.5,
+         10.9,
+         8
+        ],
+        "network": [
+         64.1,
+         38.9,
+         18.2,
+         11.2
+        ],
+        "logo": [
+         7.6,
+         3.4,
+         54.8,
+         6.4
+        ],
+        "texts": [
+         {
+          "t": "Travel",
+          "x": 81.9,
+          "y": 7.8,
+          "size": 3.2,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/swiss-bankers motiv travel form.svg"
+     },
+     "notes": "Vorn nach Kartenbild (klein, 320 px): Matterhorn als Dreiecksnetz mit Felsflanke am Gipfel. Rückseite ohne Foto.",
+     "sources": [
+      "https://media.swissbankers.ch/filer_public/08/95/0895f263-f505-4004-9a58-b1cbf362b355/travel_prepaid_credit_card_03.webp",
+      "https://www.swissbankers.ch/de/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "swisscard",
+   "name": "Swisscard",
+   "country": "CH",
+   "bins": [],
+   "products": [
+    {
+     "product": "Cashback Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.swisscard.cashback-mastercard",
+      "name": "Cashback Mastercard",
+      "base": {
+       "colors": [
+        "#DA3678",
+        "#B82E50",
+        "#8C2420"
+       ],
+       "angle": 115
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/swisscard cashback.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.6,
+         18.5,
+         11.4,
+         8.6
+        ],
+        "network": [
+         64.6,
+         39.9,
+         17.9,
+         11.1
+        ],
+        "logo": [
+         20.6,
+         5.6,
+         44.6,
+         8.2
+        ],
+        "holder": [
+         9.3,
+         48.5
+        ],
+        "holderSize": 3.4,
+        "holderCase": "upper",
+        "number": [
+         9.2,
+         34.7
+        ],
+        "numberSize": 4.6,
+        "numberWidth": 71,
+        "texts": [
+         {
+          "t": "Valid Thru",
+          "x": 11.3,
+          "y": 39.3,
+          "size": 2.1,
+          "weight": 500,
+          "color": "#E3C050"
+         }
+        ],
+        "hide": [
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "expiry": [
+         43.4,
+         9.3,
+         9.3
+        ],
+        "expiryLabel": "none",
+        "expirySize": 3.4
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/swisscard motiv cashback-mastercard form.svg"
+     },
+     "notes": "Vorn nach amtlichem Kartenbild (mit Nummer, Datum und Name vorn). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.cashback-cards.ch/dam/jcr:742d3674-c772-4dd5-9a9d-78e74bf8a700/cashback-cards-mastercard.2024-04-12-08-14-34.png",
+      "https://www.cashback-cards.ch/de/"
+     ]
+    },
+    {
+     "product": "Cashback Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.swisscard.cashback-visa",
+      "name": "Cashback Visa",
+      "base": {
+       "colors": [
+        "#3A68AC",
+        "#2C3474",
+        "#26205C"
+       ],
+       "angle": 115
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "bankLogoRef": "asset:logos/swisscard cashback visa.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.6,
+         18.5,
+         11.4,
+         8.6
+        ],
+        "network": [
+         66.4,
+         45.4,
+         16.6,
+         5.4
+        ],
+        "logo": [
+         20.6,
+         5.6,
+         44.6,
+         8.2
+        ],
+        "holder": [
+         9.3,
+         48.5
+        ],
+        "holderSize": 3.4,
+        "holderCase": "upper",
+        "number": [
+         9.2,
+         34.7
+        ],
+        "numberSize": 4.6,
+        "numberWidth": 71,
+        "texts": [
+         {
+          "t": "Valid Thru",
+          "x": 11.3,
+          "y": 39.3,
+          "size": 2.1,
+          "weight": 500,
+          "color": "#A6D060"
+         }
+        ],
+        "hide": [
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "expiry": [
+         43.4,
+         9.3,
+         9.3
+        ],
+        "expiryLabel": "none",
+        "expirySize": 3.4
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/swisscard motiv cashback-visa form.svg"
+     },
+     "notes": "Vorn nach amtlichem Kartenbild (mit Nummer, Datum und Name vorn). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.cashback-cards.ch/dam/jcr:c4f52705-54ee-4e82-ab6a-a7e10ee064b7/cashback-cards-visa.2024-04-12-08-14-34.png",
+      "https://www.cashback-cards.ch/de/"
+     ]
+    },
+    {
+     "product": "SWISS Miles & More Gold Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.swisscard.miles-more-gold",
+      "name": "SWISS Miles & More Gold Visa",
+      "base": {
+       "colors": [
+        "#C3B56B",
+        "#BFB066",
+        "#B9AA60"
+       ],
+       "angle": 115
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "bankLogoRef": "asset:logos/swisscard miles-more.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.9,
+         18.1,
+         11.5,
+         8.5
+        ],
+        "network": [
+         63.7,
+         45.3,
+         18.2,
+         5.9
+        ],
+        "logo": [
+         50.8,
+         5,
+         30,
+         5.2
+        ],
+        "holder": [
+         9.2,
+         50.9
+        ],
+        "holderSize": 3.4,
+        "holderCase": "upper",
+        "number": [
+         9.4,
+         34.7
+        ],
+        "numberSize": 4.6,
+        "numberWidth": 69,
+        "texts": [
+         {
+          "t": "Valid Thru",
+          "x": 9.5,
+          "y": 39.8,
+          "size": 2.1,
+          "weight": 700,
+          "color": "#FFFFFF"
+         }
+        ],
+        "hide": [
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "expiry": [
+         43.3,
+         9.2,
+         9.2
+        ],
+        "expiryLabel": "none",
+        "expirySize": 3.4
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/swisscard motiv miles-more-gold form.svg"
+     },
+     "notes": "Vorn nach amtlichem Kartenbild (448 px): Heck eines Flugzeugs als Linienzeichnung mit Schweizerkreuz, SWISS-Zeichen. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.miles-and-more-cards.ch/dam/jcr:2b315e0f-d880-47d2-8aea-ede49e00029a/miles-and-more-gold-visa.d442e6bb76db75c3d2a2b9c181ab3570.png",
+      "https://www.miles-and-more-cards.ch/de/privatkunden/kreditkarten/gold"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ubs",
+   "name": "UBS",
+   "country": "CH",
+   "bins": [],
+   "products": [
+    {
+     "product": "UBS Debitkarte",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ubs.debit",
+      "name": "UBS Debitkarte",
+      "base": {
+       "colors": [
+        "#F1F2F2"
+       ],
+       "angle": 0
+      },
+      "motif": "asset:logos/ubs motiv debit.svg",
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#101010",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/ubs.svg",
+      "place": {
+       "front": {
+        "logo": [
+         8,
+         4.5,
+         20,
+         7.4
+        ],
+        "chip": [
+         9.6,
+         18.7,
+         10.6,
+         8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         64,
+         39,
+         18.3,
+         11.3
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 82.1,
+          "y": 7.6,
+          "size": 3.0,
+          "weight": 400,
+          "color": "#101010",
+          "align": "right"
+         },
+         {
+          "t": "Oberflächenstruktur des Aletschgletschers",
+          "x": 82.1,
+          "y": 12.6,
+          "size": 1.75,
+          "weight": 700,
+          "color": "#101010",
+          "align": "right"
+         },
+         {
+          "t": "8°4'16.54\"E 46°26'23.06\"N",
+          "x": 82.1,
+          "y": 14.8,
+          "size": 1.7,
+          "weight": 500,
+          "color": "#101010",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "issuer"
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Vorderseite nach Herstellerbild von ubs.com (Kartendesign mit Gebirgsstruktur, eingeführt 2026). Ohne Rückseitenfoto. Visa-Fassung trägt statt des Mastercard-Zeichens das Visa-Zeichen unten rechts, sonst gleich. Gelände als nachgezeichnetes Flächenmotiv.",
+     "sources": [
+      "https://www.ubs.com/content/sites/ch/de/services/accounts-and-cards/cards/debit-card/jcr:content/root/pagehead/imageSXS.3840.jpg/1741861502542.jpg",
+      "https://www.ubs.com/ch/de/services/accounts-and-cards/cards/debit-card.html"
+     ]
+    },
+    {
+     "product": "UBS Classic Kreditkarte",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ubs.classic-mastercard",
+      "name": "UBS Classic Kreditkarte",
+      "base": {
+       "colors": [
+        "#6F747A"
+       ],
+       "angle": 0
+      },
+      "motif": "asset:logos/ubs motiv standard.svg",
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#101010",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/ubs.svg",
+      "place": {
+       "front": {
+        "logo": [
+         8,
+         4.5,
+         20,
+         7.4
+        ],
+        "chip": [
+         9.6,
+         18.7,
+         10.6,
+         8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         64,
+         39,
+         18.3,
+         11.3
+        ],
+        "texts": [
+         {
+          "t": "Standard",
+          "x": 82.1,
+          "y": 7.6,
+          "size": 3.0,
+          "weight": 400,
+          "color": "#101010",
+          "align": "right"
+         },
+         {
+          "t": "Oberflächenstruktur des Matterhorns",
+          "x": 82.1,
+          "y": 12.6,
+          "size": 1.75,
+          "weight": 700,
+          "color": "#101010",
+          "align": "right"
+         },
+         {
+          "t": "7°40'07.10\"E 45°58'49.90\"N",
+          "x": 82.1,
+          "y": 14.8,
+          "size": 1.7,
+          "weight": 500,
+          "color": "#101010",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "issuer"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Herstellerbild von ubs.com (Kartendesign mit Gebirgsstruktur, eingeführt 2026). Ohne Rückseitenfoto. Visa-Fassung trägt statt des Mastercard-Zeichens das Visa-Zeichen unten rechts, sonst gleich. Gelände als nachgezeichnetes Flächenmotiv.",
+     "sources": [
+      "https://www.ubs.com/content/sites/ch/de/services/accounts-and-cards/cards/debit-card/jcr:content/root/contentarea/mainpar/toplevelgrid_1635591_1578053955/col_1/innergrid/col_1/teaser_copy/image.3840.png/1790698425425.png",
+      "https://www.ubs.com/ch/de/services/accounts-and-cards/cards/debit-card.html"
+     ]
+    },
+    {
+     "product": "UBS Gold Kreditkarte",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ubs.gold",
+      "name": "UBS Gold Kreditkarte",
+      "base": {
+       "colors": [
+        "#C28D08"
+       ],
+       "angle": 0
+      },
+      "motif": "asset:logos/ubs motiv gold.svg",
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#111111",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/ubs.svg",
+      "place": {
+       "front": {
+        "logo": [
+         8,
+         4.5,
+         20,
+         7.4
+        ],
+        "chip": [
+         9.6,
+         18.7,
+         10.6,
+         8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "Gold",
+          "x": 82.1,
+          "y": 7.6,
+          "size": 3.0,
+          "weight": 400,
+          "color": "#111111",
+          "align": "right"
+         },
+         {
+          "t": "Struttura della superficie del Lago di Tomeo",
+          "x": 82.1,
+          "y": 12.6,
+          "size": 1.75,
+          "weight": 700,
+          "color": "#111111",
+          "align": "right"
+         },
+         {
+          "t": "8°41'22.48\"E 46°21'48.96\"N",
+          "x": 82.1,
+          "y": 14.8,
+          "size": 1.7,
+          "weight": 500,
+          "color": "#111111",
+          "align": "right"
+         },
+         {
+          "t": "mastercard",
+          "x": 73.7,
+          "y": 49.9,
+          "size": 2.55,
+          "weight": 600,
+          "color": "#C9CBCD",
+          "align": "center"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "issuer",
+         "network"
+        ]
+       },
+       "back": {}
+      },
+      "logoTint": "#FFFFFF",
+      "networkTint": "#C9CBCD",
+      "metallicLogos": true
+     },
+     "notes": "Vorderseite nach Herstellerbild von ubs.com (Kartendesign mit Gebirgsstruktur, eingeführt 2026). Ohne Rückseitenfoto. Visa-Fassung trägt statt des Mastercard-Zeichens das Visa-Zeichen unten rechts, sonst gleich. Gelände als nachgezeichnetes Flächenmotiv. Silbernes Mastercard-Zeichen als Flächen nachgebaut.",
+     "sources": [
+      "https://www.ubs.com/content/sites/ch/de/services/accounts-and-cards/cards/debit-card/jcr:content/root/contentarea/mainpar/toplevelgrid_1635591_1578053955/col_1/innergrid/col_2/teaser_copy/image.3840.png/1790698161354.png",
+      "https://www.ubs.com/ch/de/services/accounts-and-cards/cards/debit-card.html"
+     ]
+    },
+    {
+     "product": "UBS Platinum Kreditkarte",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ubs.platinum",
+      "name": "UBS Platinum Kreditkarte",
+      "base": {
+       "colors": [
+        "#151816"
+       ],
+       "angle": 0
+      },
+      "motif": "asset:logos/ubs motiv platinum.svg",
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/ubs.svg",
+      "place": {
+       "front": {
+        "logo": [
+         8,
+         4.5,
+         20,
+         7.4
+        ],
+        "chip": [
+         9.6,
+         18.7,
+         10.6,
+         8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "Platinum",
+          "x": 82.1,
+          "y": 7.6,
+          "size": 3.0,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "Structure de la surface des Gastlosen",
+          "x": 82.1,
+          "y": 12.6,
+          "size": 1.75,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "7°16'25.49\"E 46°34'43.55\"N",
+          "x": 82.1,
+          "y": 14.8,
+          "size": 1.7,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "mastercard",
+          "x": 73.7,
+          "y": 49.9,
+          "size": 2.55,
+          "weight": 600,
+          "color": "#C9CBCD",
+          "align": "center"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "issuer",
+         "network"
+        ]
+       },
+       "back": {}
+      },
+      "logoTint": "#FFFFFF",
+      "networkTint": "#D8D8D8",
+      "metallicLogos": true
+     },
+     "notes": "Vorderseite nach Herstellerbild von ubs.com (Kartendesign mit Gebirgsstruktur, eingeführt 2026). Ohne Rückseitenfoto. Visa-Fassung trägt statt des Mastercard-Zeichens das Visa-Zeichen unten rechts, sonst gleich. Gelände als nachgezeichnetes Flächenmotiv. Silbernes Mastercard-Zeichen als Flächen nachgebaut.",
+     "sources": [
+      "https://www.ubs.com/content/sites/ch/de/services/accounts-and-cards/cards/debit-card/jcr:content/root/contentarea/mainpar/toplevelgrid_1635591_1578053955/col_1/innergrid/col_3/teaser_copy_copy/image.3840.png/1790698161302.png",
+      "https://www.ubs.com/ch/de/services/accounts-and-cards/cards/debit-card.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "valiant",
+   "name": "Valiant",
+   "country": "CH",
+   "bins": [],
+   "products": [
+    {
+     "product": "Valiant Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.valiant.debit",
+      "name": "Valiant Debit Mastercard",
+      "base": {
+       "colors": [
+        "#A995D8",
+        "#D6CDEE",
+        "#F8F6FD"
+       ],
+       "angle": 65
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/valiant.svg",
+      "logoTint": "#5B37A2",
+      "place": {
+       "front": {
+        "chip": [
+         8.8,
+         18.3,
+         11.1,
+         8.2
+        ],
+        "network": [
+         62.5,
+         4.5,
+         18.2,
+         11.2
+        ],
+        "logo": [
+         6.7,
+         6.2,
+         28.2,
+         7.2
+        ],
+        "holder": [
+         7.4,
+         46.8
+        ],
+        "holderSize": 3.3,
+        "holderCase": "mixed",
+        "texts": [
+         {
+          "t": "debit",
+          "x": 81,
+          "y": 25.8,
+          "size": 3.4,
+          "weight": 700,
+          "color": "#43238C",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "holderWeight": 600
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/valiant motiv debit form.svg"
+     },
+     "notes": "Vorn nach Produktbild der Bank (schräg gestellte Karte, entzerrt): Verlauf von Violett nach Weiß, Körnung, Blindenschrift-Punkte. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.valiant.ch/documents/35003/267794/valiant_debit_mastercard_2024.jpg",
+      "https://www.valiant.ch/privatkunden/karten"
+     ]
+    },
+    {
+     "product": "Valiant Visa Platinum",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.valiant.platinum",
+      "name": "Valiant Visa Platinum",
+      "base": {
+       "colors": [
+        "#48494A",
+        "#6E6F70",
+        "#999A9B"
+       ],
+       "angle": 65
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#E2E3E4",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#EDEEEF",
+      "bankLogoRef": "asset:logos/valiant.svg",
+      "logoTint": "#F4F5F5",
+      "place": {
+       "front": {
+        "chip": [
+         9,
+         18.5,
+         11.2,
+         8.2
+        ],
+        "network": [
+         63.7,
+         2.4,
+         19.2,
+         6.1
+        ],
+        "logo": [
+         6.6,
+         6,
+         28.8,
+         7.6
+        ],
+        "holder": [
+         7.9,
+         46.9
+        ],
+        "holderSize": 3.3,
+        "holderCase": "mixed",
+        "texts": [
+         {
+          "t": "Platinum",
+          "x": 82.8,
+          "y": 11.6,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#E4E5E6",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "holderWeight": 600
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/valiant motiv platinum form.svg"
+     },
+     "notes": "Vorn nach Produktbild der Bank (schräg gestellte Karte, entzerrt): gekörntes Grau, silberne Schrift. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.valiant.ch/documents/35003/267794/valiant-platinumkarte.jpg",
+      "https://www.valiant.ch/privatkunden/karten"
+     ]
+    },
+    {
+     "product": "Valiant World Mastercard Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.valiant.gold",
+      "name": "Valiant World Mastercard Gold",
+      "base": {
+       "colors": [
+        "#94773A",
+        "#AC9055",
+        "#D8BC7E"
+       ],
+       "angle": 65
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard silber schrift.svg",
+      "bankLogoRef": "asset:logos/valiant.svg",
+      "logoTint": "#F8E6AE",
+      "place": {
+       "front": {
+        "chip": [
+         8.7,
+         18.9,
+         11.1,
+         8.2
+        ],
+        "network": [
+         63,
+         5.6,
+         18.3,
+         14.2
+        ],
+        "logo": [
+         6.7,
+         6.8,
+         28.3,
+         7.5
+        ],
+        "holder": [
+         6.9,
+         46.7
+        ],
+        "holderSize": 3.3,
+        "holderCase": "mixed",
+        "texts": [
+         {
+          "t": "world",
+          "x": 80.9,
+          "y": 27.4,
+          "size": 3.2,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "holderWeight": 600
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/valiant motiv gold form.svg"
+     },
+     "notes": "Vorn nach Produktbild der Bank (vordere von zwei Karten, entzerrt): gekörntes Gold. Die silberne Karte dahinter ist verdeckt und nicht gebaut. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.valiant.ch/documents/35003/267794/valiant_kreditkarten_2024.jpg",
+      "https://www.valiant.ch/privatkunden/karten"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "yuh",
+   "name": "Yuh",
+   "country": "CH",
+   "bins": [],
+   "products": [
+    {
+     "product": "Yuh Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.yuh.debit",
+      "name": "Yuh Debit Mastercard",
+      "base": {
+       "colors": [
+        "#1C1F27",
+        "#1B1F26"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard schrift weiss.svg",
+      "place": {
+       "front": {
+        "chip": [
+         7.6,
+         17.7,
+         12.4,
+         11.2
+        ],
+        "network": [
+         64.4,
+         36.4,
+         18.4,
+         14.4
+        ],
+        "holder": [
+         4.9,
+         46.5
+        ],
+        "holderSize": 3.9,
+        "holderCase": "mixed",
+        "texts": [],
+        "hide": [
+         "contactless",
+         "logo",
+         "issuer",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "holderWeight": 700,
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/yuh motiv debit form.svg"
+     },
+     "notes": "Vorn nach Kartenbild: Schriftzug „yuh“ Ton in Ton mit Lichtkante von Blau nach Rosa und Schatten. Rückseite ohne Foto.",
+     "sources": [
+      "https://reisetopia.ch/wp-content/uploads/2023/07/yuh-card-Elisa-Keller.png",
+      "https://www.yuh.com/en/card/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zak",
+   "name": "Zak (Bank Cler)",
+   "country": "CH",
+   "bins": [],
+   "products": [
+    {
+     "product": "Zak Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.zak.debit",
+      "name": "Zak Visa Debit",
+      "base": {
+       "colors": [
+        "#00B3EB"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#C3C8CC",
+      "place": {
+       "front": {
+        "chip": [
+         10.3,
+         19.2,
+         11.3,
+         8.6
+        ],
+        "network": [
+         63.9,
+         4.1,
+         19,
+         6
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 82.7,
+          "y": 13.6,
+          "size": 3.1,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/zak motiv debit form.svg"
+     },
+     "notes": "Vorn nach Kartenbild: angeschnitten große Buchstaben „Zak“ als Flächen, „CLER“ oben links, silbernes Visa. Rückseite ohne Foto.",
+     "sources": [
+      "https://reisetopia.ch/wp-content/uploads/2023/09/Zak-Kreditkarte-cut.png",
+      "https://neo-banques.ch/de/zak-visa-debitkarte.htm",
+      "https://www.cler.ch/de/zak"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zkb",
+   "name": "Zürcher Kantonalbank",
+   "country": "CH",
+   "bins": [],
+   "products": [
+    {
+     "product": "ZKB Visa Debit Card",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.zkb.visa-debit",
+      "name": "ZKB Visa Debit Card",
+      "base": {
+       "colors": [
+        "#0026A0"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/zkb.svg",
+      "place": {
+       "front": {
+        "logo": [
+         8.1,
+         6,
+         27.7,
+         6.6
+        ],
+        "chip": [
+         8.2,
+         18,
+         12.9,
+         11.8
+        ],
+        "chipColor": "#97999C",
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         63,
+         40.5,
+         20,
+         11
+        ],
+        "hide": [
+         "number",
+         "expiry",
+         "contactless",
+         "issuer",
+         "holder"
+        ],
+        "label": [
+         83,
+         52.2,
+         2.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/zkb motiv visa-debit.svg",
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkLabel": "Debit",
+      "logoTint": "#FFFFFF"
+     },
+     "notes": "Vorderseite nach Kartenbild der ZKB, Tiermotiv bzw. Stadtmotiv als Flächen nachgezeichnet. Ohne Rückseitenfoto.",
+     "sources": [
+      "https://www.zkb.ch/media/zkb/bilder/mood/kern/konten-karten/kartenbilder-visa-debit.r200img.900x600.jpg/1677764154700/kartenbilder-visa-debit.jpeg",
+      "https://www.zkb.ch/de/private/konten-karten/debit-kreditkarten.html"
+     ]
+    },
+    {
+     "product": "ZKB Mastercard Standard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.zkb.standard",
+      "name": "ZKB Mastercard Standard",
+      "base": {
+       "colors": [
+        "#C8C8C8"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/zkb.svg",
+      "place": {
+       "front": {
+        "logo": [
+         8.1,
+         6,
+         27.7,
+         6.6
+        ],
+        "chip": [
+         8.2,
+         18,
+         12.9,
+         11.8
+        ],
+        "chipColor": "#97999C",
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         64.5,
+         3.1,
+         18,
+         11.2
+        ],
+        "hide": [
+         "number",
+         "expiry",
+         "contactless",
+         "issuer"
+        ],
+        "holder": [
+         8.1,
+         47.2
+        ],
+        "holderSize": 2.9,
+        "holderCase": "mixed",
+        "holderWeight": 400
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/zkb motiv standard.svg",
+      "logoTint": "#FFFFFF"
+     },
+     "notes": "Vorderseite nach Kartenbild der ZKB, Tiermotiv bzw. Stadtmotiv als Flächen nachgezeichnet. Ohne Rückseitenfoto.",
+     "sources": [
+      "https://www.zkb.ch/media/zkb/bilder/mood/kern/konten-karten/Kartenbilder_Mastercard_Silber_2400x1800.r200img.900x600.jpg/1677761101772/kartenbilder-mastercard-silber-2400x1800.jpeg",
+      "https://www.zkb.ch/de/private/konten-karten/debit-kreditkarten.html"
+     ]
+    },
+    {
+     "product": "ZKB Mastercard Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.zkb.gold",
+      "name": "ZKB Mastercard Gold",
+      "base": {
+       "colors": [
+        "#B7B080"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/zkb.svg",
+      "place": {
+       "front": {
+        "logo": [
+         8.1,
+         6,
+         27.7,
+         6.6
+        ],
+        "chip": [
+         8.2,
+         18,
+         12.9,
+         11.8
+        ],
+        "chipColor": "#97999C",
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         64.5,
+         3.1,
+         18,
+         11.2
+        ],
+        "hide": [
+         "number",
+         "expiry",
+         "contactless",
+         "issuer"
+        ],
+        "holder": [
+         8.1,
+         47.2
+        ],
+        "holderSize": 2.9,
+        "holderCase": "mixed",
+        "holderWeight": 400
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/zkb motiv gold.svg",
+      "logoTint": "#FFFFFF"
+     },
+     "notes": "Vorderseite nach Kartenbild der ZKB, Tiermotiv bzw. Stadtmotiv als Flächen nachgezeichnet. Ohne Rückseitenfoto.",
+     "sources": [
+      "https://www.zkb.ch/media/zkb/bilder/mood/kern/konten-karten/Kartenbilder_Mastercard_Gold_2400x1800.r200img.900x600.jpg/1677761091540/kartenbilder-mastercard-gold-2400x1800.jpeg",
+      "https://www.zkb.ch/de/private/konten-karten/debit-kreditkarten.html"
+     ]
+    },
+    {
+     "product": "ZKB Visa Platinum",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.zkb.platinum",
+      "name": "ZKB Visa Platinum",
+      "base": {
+       "colors": [
+        "#1A1A1C"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/zkb.svg",
+      "place": {
+       "front": {
+        "logo": [
+         8.1,
+         6,
+         27.7,
+         6.6
+        ],
+        "chip": [
+         8.2,
+         18,
+         12.9,
+         11.8
+        ],
+        "chipColor": "#97999C",
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         63.8,
+         40.6,
+         18.8,
+         7
+        ],
+        "hide": [
+         "number",
+         "expiry",
+         "contactless",
+         "issuer",
+         "holder"
+        ],
+        "texts": [
+         {
+          "t": "Platinum",
+          "x": 82.6,
+          "y": 50.3,
+          "size": 2.4,
+          "weight": 400,
+          "color": "#A0A0A2",
+          "align": "right"
+         }
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/zkb motiv platinum.svg",
+      "networkTint": "#A0A0A2",
+      "logoTint": "#FFFFFF"
+     },
+     "notes": "Vorderseite nach Kartenbild der ZKB, Tiermotiv bzw. Stadtmotiv als Flächen nachgezeichnet. Ohne Rückseitenfoto.",
+     "sources": [
+      "https://www.zkb.ch/media/zkb/bilder/content/karten-konten-zahlungsverkehr/Kartenbilder_Platin_2400x1800.r200img.900x600.jpg/1690188098259/kartenbilder-platin-2400x1800.jpeg",
+      "https://www.zkb.ch/de/private/konten-karten/debit-kreditkarten.html"
+     ]
+    },
+    {
+     "product": "ZKB Prepaid Mastercard",
+     "network": "mastercard",
+     "kind": "prepaid",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.zkb.prepaid",
+      "name": "ZKB Prepaid Mastercard",
+      "base": {
+       "colors": [
+        "#26C9D3"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/zkb.svg",
+      "place": {
+       "front": {
+        "logo": [
+         8.1,
+         6,
+         27.7,
+         6.6
+        ],
+        "chip": [
+         8.2,
+         18,
+         12.9,
+         11.8
+        ],
+        "chipColor": "#97999C",
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         64.5,
+         3.1,
+         18,
+         11.2
+        ],
+        "hide": [
+         "number",
+         "expiry",
+         "contactless",
+         "issuer"
+        ],
+        "holder": [
+         8.1,
+         47.2
+        ],
+        "holderSize": 2.9,
+        "holderCase": "mixed",
+        "holderWeight": 400
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/zkb motiv prepaid.svg",
+      "logoTint": "#FFFFFF"
+     },
+     "notes": "Vorderseite nach Kartenbild der ZKB, Tiermotiv bzw. Stadtmotiv als Flächen nachgezeichnet. Ohne Rückseitenfoto.",
+     "sources": [
+      "https://www.zkb.ch/media/zkb/bilder/mood/kern/konten-karten/Kartenbilder_PrePaid_2400x1800.r200img.900x600.jpg/1677761093764/kartenbilder-prepaid-2400x1800.jpeg",
+      "https://www.zkb.ch/de/private/konten-karten/debit-kreditkarten.html"
+     ]
+    },
+    {
+     "product": "ZKB Visa Debit Card Stu",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.zkb.stu",
+      "name": "ZKB Visa Debit Card Stu",
+      "base": {
+       "colors": [
+        "#010101"
+       ],
+       "angle": 0
+      },
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/zkb.svg",
+      "place": {
+       "front": {
+        "logo": [
+         3,
+         2.2,
+         28,
+         6.7
+        ],
+        "chip": [
+         9.5,
+         18.6,
+         11,
+         8.4
+        ],
+        "chipColor": "#97999C",
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         63,
+         2.3,
+         20,
+         11
+        ],
+        "hide": [
+         "number",
+         "expiry",
+         "contactless",
+         "issuer",
+         "holder"
+        ],
+        "label": [
+         83,
+         14.0,
+         2.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/zkb motiv stu.svg",
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkLabel": "Debit",
+      "logoTint": "#FFFFFF"
+     },
+     "notes": "Variante für Studierende (Paket Banking Young). Schriftzug stu als Fläche. Ohne Rückseitenfoto.",
+     "sources": [
+      "https://www.zkb.ch/media/zkb/bilder/produkt/Kartenbild_Stu_mit_Hintergrund.r200img.900x600.jpg/1762867739910/kartenbild-stu-mit-hintergrund.jpeg",
+      "https://www.zkb.ch/de/private/konten-karten/debit-kreditkarten.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zugerkb",
+   "name": "Zuger Kantonalbank",
+   "country": "CH",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa Classic",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.zugerkb.visa-classic",
+      "name": "Visa Classic",
+      "base": {
+       "colors": [
+        "#B4B5B7",
+        "#C8C8CA",
+        "#ADAEB0"
+       ],
+       "angle": 100
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#141414",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/zugerkb.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.7,
+         18.7,
+         10.6,
+         7.6
+        ],
+        "logo": [
+         6.5,
+         6,
+         45.2,
+         6.1
+        ],
+        "holder": [
+         10.2,
+         46.5
+        ],
+        "holderSize": 3.8,
+        "holderCase": "upper",
+        "texts": [],
+        "hide": [
+         "contactless",
+         "network",
+         "issuer",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/zugerkb motiv visa-classic form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank (Herausgeber Viseca): gebürstetes Silber, silbernes Netzzeichen im Motiv. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.zugerkb.ch/images/default-source/zahlen-und-sparen/visa-classic.png?sfvrsn=5d7d5b8c_9",
+      "https://www.zugerkb.ch/private/zahlen-und-sparen/kreditkarten/world-mastercard-silber-und-visa-classic"
+     ]
+    },
+    {
+     "product": "World Mastercard Silber",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.zugerkb.world-mastercard",
+      "name": "World Mastercard Silber",
+      "base": {
+       "colors": [
+        "#B4B5B7",
+        "#C8C8CA",
+        "#ADAEB0"
+       ],
+       "angle": 100
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#141414",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/zugerkb.svg",
+      "place": {
+       "front": {
+        "chip": [
+         10.2,
+         18.8,
+         11.9,
+         10.1
+        ],
+        "logo": [
+         6.5,
+         6,
+         45.2,
+         6.1
+        ],
+        "holder": [
+         10.2,
+         44
+        ],
+        "holderSize": 3.8,
+        "holderCase": "upper",
+        "texts": [],
+        "hide": [
+         "contactless",
+         "network",
+         "issuer",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/zugerkb motiv world-mastercard form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank (Herausgeber Viseca): gebürstetes Silber, silbernes Netzzeichen im Motiv. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.zugerkb.ch/images/default-source/zahlen-und-sparen/world-mastercard-silber.png?sfvrsn=787d5b8c_21",
+      "https://www.zugerkb.ch/private/zahlen-und-sparen/kreditkarten/world-mastercard-silber-und-visa-classic"
+     ]
+    }
+   ]
+  }
+ ]
+}

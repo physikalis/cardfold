@@ -139,6 +139,15 @@ pub fn ue_cancel() {
 pub(crate) fn scan_start(modus: &str, hinweis: &str, hinweis2: &str, extra: &str) -> bool {
     // Fehlertext, falls Kamera bzw. NFC fehlt oder die Kamera nicht erlaubt wird
     let fehler = tr(if modus == "chip" { "nfcMissing" } else { "cameraDenied" });
+    #[cfg(target_os = "ios")]
+    if modus != "chip" {
+        let text = if hinweis2.is_empty() { hinweis.to_string() } else { format!("{hinweis}\n{hinweis2}") };
+        crate::ios::kamera(modus, &text, extra, &fehler);
+        return true;
+    }
+    #[cfg(target_os = "ios")]
+    { crate::ios::chip(hinweis, hinweis2, extra); return true; }
+    #[cfg(not(target_os = "ios"))]
     with_activity(|env, act| {
         let a = [env.new_string(modus)?, env.new_string(hinweis)?, env.new_string(hinweis2)?, env.new_string(extra)?, env.new_string(&fehler)?];
         env.call_method(act, "scanStart", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
@@ -156,6 +165,9 @@ thread_local! {
 /// NFC: 0 = keins, 1 = vorhanden, aber ausgeschaltet, 2 = eingeschaltet.
 pub fn nfc_zustand() -> i32 {
     if let Some(v) = NFC_TEST.with(|c| c.get()) { return v; }
+    #[cfg(target_os = "ios")]
+    return if crate::ios::nfc_da() { 2 } else { 0 };
+    #[cfg(not(target_os = "ios"))]
     with_activity(|env, act| env.call_method(act, "nfcState", "()I", &[])?.i()).unwrap_or(0)
 }
 
@@ -194,7 +206,8 @@ pub fn chip_zugang(work: &vault::Entry) -> Option<String> {
 
 pub fn chip_lesen() {
     match nfc_zustand() {
-        0 => { flash(tr("nfcMissing")); return; }
+        // Kein NFC (iPad, iPhone mit kostenlosem Apple-Konto): ein gekoppeltes Handy lesen lassen
+        0 => { if with_st(|s| crate::chip_handy::fern_moeglich(s)).unwrap_or(false) { crate::chip_handy::anfragen() } else { flash(tr("nfcMissing")) } return; }
         // NFC aus: gleich die Einstellung öffnen; nach der Rückkehr geht es von selbst weiter (Modus „nfc“).
         1 => {
             flash(tr("nfcOff"));
@@ -349,6 +362,33 @@ pub extern "system" fn Java_de_physikalis_cardfold_rs_Native_readChip<'l>(mut en
     env.new_string(out).map(|s| s.into_raw()).unwrap_or(std::ptr::null_mut())
 }
 
+/// Laufende Kamerasuche ohne Kotlin (iPhone und iPad): dieselben Modi und Filter wie `ScanActivity.decode`.
+#[cfg_attr(not(any(target_os = "ios", test)), allow(dead_code))]
+pub struct Suche { pub modus: String, praefix: String, gesehen: Vec<String> }
+
+#[cfg_attr(not(any(target_os = "ios", test)), allow(dead_code))]
+impl Suche {
+    /// `extra`: im Modus „qr“ der verlangte Anfang des Codes, in weiteren Zeilen schon gelesene Codes.
+    pub fn neu(modus: &str, extra: &str) -> Suche {
+        if modus == "mrz" { mrz_folge_neu(); }
+        let mut z = extra.split('\n');
+        let praefix = z.next().unwrap_or("").to_lowercase();
+        Suche { modus: modus.into(), praefix, gesehen: z.filter(|c| !c.is_empty()).map(String::from).collect() }
+    }
+
+    /// Ein Kamerabild (Helligkeitsebene); `None` = weitersuchen.
+    pub fn bild(&self, y: &[u8], w: u32, h: u32, stride: u32) -> Option<String> {
+        if w == 0 || h == 0 || stride < w || y.len() < stride as usize * (h as usize - 1) + w as usize { return None; }
+        let qr = || sync_android::decode_qr(y, w as usize, h as usize, stride as usize);
+        match self.modus.as_str() {
+            "mrz" => mrz_kamerabild(y, w, h, stride),
+            "code" => crate::code_lesen::kamerabild(y, w, h, stride),
+            "qr" => qr().filter(|t| t.to_lowercase().starts_with(&self.praefix) && !self.gesehen.contains(t)),
+            _ => qr().filter(|t| t.starts_with("cardfold-pair:")),
+        }
+    }
+}
+
 static MRZ_LESER: Mutex<Option<mrz_lesen::MrzLeser>> = Mutex::new(None);
 
 /// Ein Kamerabild der MRZ-Folge auswerten (Kern von `Native.readMrz`): Zeilen, sobald die Folge sicher ist.
@@ -386,6 +426,7 @@ pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeCameraR
 pub fn connect(w: &AppWindow) {
     w.on_ed_mrz_camera(mrz_kamera);
     w.on_ed_chip(chip_lesen);
+    w.on_chipwait_cancel(crate::chip_handy::abbrechen);
     w.on_ue_toggle(|i| ue_toggle(i.max(0) as usize));
     w.on_ue_apply(ue_apply);
     w.on_ue_cancel(ue_cancel);
@@ -397,6 +438,35 @@ pub fn connect(w: &AppWindow) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// QR-Code als Helligkeitsebene 1280 × 720 mit Zeilenabstand 1344, wie sie die Kamera liefert.
+    fn qr_bild(text: &str) -> Vec<u8> {
+        let code = qrcode::QrCode::new(text.as_bytes()).unwrap();
+        let (n, farben) = (code.width(), code.to_colors());
+        let m = 560 / n;
+        let mut y = vec![235u8; 1344 * 720];
+        for (i, f) in farben.iter().enumerate() {
+            if *f != qrcode::Color::Dark { continue; }
+            for a in 0..m { for b in 0..m { y[(80 + (i / n) * m + a) * 1344 + 360 + (i % n) * m + b] = 20; } }
+        }
+        y
+    }
+
+    #[test]
+    fn kamerasuche_filtert_wie_kotlin() {
+        let lies = |modus: &str, extra: &str, text: &str| Suche::neu(modus, extra).bild(&qr_bild(text), 1280, 720, 1344);
+        assert_eq!(lies("qr", "", "hallo welt").as_deref(), Some("hallo welt"));
+        assert_eq!(lies("qr", "WIFI:", "wifi:S:Test;;").as_deref(), Some("wifi:S:Test;;"));
+        assert_eq!(lies("qr", "WIFI:", "https://example.com"), None);
+        // schon gelesene Codes überspringen (mehrteiliger Export aus Google Authenticator)
+        assert_eq!(lies("qr", "otpauth-migration:\notpauth-migration://a", "otpauth-migration://a"), None);
+        assert_eq!(lies("qr", "otpauth-migration:\notpauth-migration://a", "otpauth-migration://b").as_deref(), Some("otpauth-migration://b"));
+        assert_eq!(lies("pair", "", "cardfold-pair:1:123456:47120:192.0.2.5").as_deref(), Some("cardfold-pair:1:123456:47120:192.0.2.5"));
+        assert_eq!(lies("pair", "", "hallo"), None);
+        // zu kurzer Puffer oder falscher Zeilenabstand: kein Absturz
+        assert_eq!(Suche::neu("qr", "").bild(&[0; 10], 1280, 720, 1344), None);
+        assert_eq!(Suche::neu("qr", "").bild(&[0; 10], 1280, 720, 10), None);
+    }
 
     /// Kamerafolge wie auf dem Handy: Y-Ebene 1280 × 720 mit Zeilenabstand 1344 (Polster je Zeile wie bei
     /// vielen Kamera-HALs), synthetische Datenseite mit den BSI-Musterdaten (ERIKA MUSTERMANN, auch Poster für die virtuelle Kamera) leicht versetzt und verrauscht.

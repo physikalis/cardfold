@@ -107,7 +107,7 @@ pub struct Ed {
     pub(crate) totp_row: bool,
 }
 
-pub enum ConfirmAct { Discard, DeleteForever(String), EmptyTrash, Dissolve(String), Autofill, Widget }
+pub enum ConfirmAct { Discard, DeleteForever(String), EmptyTrash, Dissolve(String), Autofill, Widget, Daten }
 
 pub enum PickTarget { EdBank, EdValue(String, bool), Provider, FolderBank, Move(String) }
 
@@ -178,8 +178,12 @@ pub fn ask_autofill() {
 
 pub fn confirm_result(ok: bool) {
     let Some(act) = with_st(|s| { s.w().set_confirm_open(false); s.confirm.take() }).flatten() else { return };
-    if !ok { return; }
+    if !ok {
+        if matches!(act, ConfirmAct::Daten) { crate::daten::abgelehnt(); }
+        return;
+    }
     match act {
+        ConfirmAct::Daten => crate::daten::bestaetigt(),
         ConfirmAct::Discard => close_editor(),
         ConfirmAct::Autofill => call_void("openAutofillSettings"),
         ConfirmAct::Widget => crate::widget::anlegen(),
@@ -882,7 +886,10 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
     w.set_ed_page_photo(ss(match t.id.as_str() { "visa" => tr("visaPagePhoto"), "identity_card" | "passport" => tr("docPagePhoto"), _ => String::new() }));
     // „Chip lesen“: nur Reisepässe (auch Dienst- und Diplomatenpass) und nur mit NFC im Gerät
     let doktyp = s.ed.as_ref().and_then(|e| e.work.get("Document Type")).map(String::from);
-    w.set_ed_chip_show(crate::einlesen::chip_moeglich(&t.id, doktyp.as_deref()) && crate::einlesen::nfc_zustand() > 0);
+    // Ohne NFC liest ein gekoppeltes Handy.
+    let nfc = crate::einlesen::nfc_zustand() > 0;
+    w.set_ed_chip_show(crate::einlesen::chip_moeglich(&t.id, doktyp.as_deref()) && (nfc || crate::chip_handy::fern_moeglich(s)));
+    w.set_ed_chip_fern(!nfc);
     w.set_ed_title_hint(ss(auto_title(s)));
     let erk = if t.is_payment_card && !erkannt.is_empty() {
         let ed = s.ed.as_ref().unwrap();
@@ -1011,9 +1018,7 @@ fn ed_templates() {
             if bank.is_some() {
                 for (i, d) in s.tpl.base.iter().enumerate() { list.push((d.clone(), d.name.clone(), if i == 0 { tr("design_basePatterns") } else { String::new() }, face.clone())); }
             }
-            let mut banks: Vec<&templates::BankProfile> = s.tpl.banks.iter().filter(|b| Some(b.id.as_str()) != ed.bank.as_deref() && !b.products.is_empty()).collect();
-            banks.sort_by(|a, b| a.country.cmp(&b.country).then(a.name.to_lowercase().cmp(&b.name.to_lowercase())));
-            for b in banks {
+            for b in s.tpl.weitere(ed.bank.as_deref(), crate::bank::land(s).as_deref()) {
                 for (i, p) in b.products.iter().enumerate() {
                     let f = card::Face { issuer: Some(b.name.clone()), product: Some(p.product.clone()), network: p.network.clone().or(face.network.clone()), ..face.clone() };
                     let land = t_or(&format!("design_country_{}", b.country), &b.country);
@@ -1183,8 +1188,8 @@ fn ed_choose(i: usize) {
     }
 }
 
-/// Beschriftung des Kameraknopfs; leer (= kein Knopf) auf iPhone und iPad, dort gibt es die Kamera-Ansicht noch nicht.
-fn kamera_text(key: &str) -> slint::SharedString { if cfg!(target_os = "ios") { Default::default() } else { ss(tr(key)) } }
+/// Beschriftung des Kameraknopfs.
+fn kamera_text(key: &str) -> slint::SharedString { ss(tr(key)) }
 
 /// Bild für einen QR-Code bzw. die MRZ wählen (Android-Auswahl; die Antwort kommt über `image_picked`).
 fn pick_image(key: &str) {

@@ -19,6 +19,8 @@ jni = "0.21"
 log = "0.4"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 base64 = "0.22"
+# Eingebaute Kartenmotive (src/motive.rs) und gepackte Sammel-SVG („.svgz“) beim Import entpacken; steckt über andere Pakete ohnehin im Programm
+flate2 = "1.1"
 argon2 = { package = "rust-argon2", version = "3" }
 getrandom = "0.3"
 snow = "0.9"
@@ -63,6 +65,10 @@ i-slint-core = { version = "=1.19.1", features = ["svg", "image-decoders"] }
 
 [build-dependencies]
 slint-build = "1.19"
+
+# Nur für die Tests von datenpaket.rs (Signaturen erzeugen), wie am PC
+[dev-dependencies]
+minisign = "0.7"
 
 # Abhängigkeiten auch im Testbau optimiert (Schlüsselableitung beim Entsperren, wie in der PC-Fassung)
 [profile.dev.package."*"]

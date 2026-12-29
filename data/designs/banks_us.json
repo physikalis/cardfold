@@ -1,0 +1,5053 @@
+{
+ "version": 1,
+ "country": "US",
+ "banks": [
+  {
+   "id": "apple-card",
+   "name": "Apple Card",
+   "country": "US",
+   "bins": [],
+   "products": [
+    {
+     "product": "Apple Card",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.apple-card.titanium",
+      "name": "Apple Card",
+      "base": {
+       "colors": [
+        "#F2F2F2"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "metallic",
+      "textStyle": "printed",
+      "textColor": "#8A8A8A",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "none",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/apple-card motiv titanium form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         63.4,
+         26.5,
+         12.8,
+         9.0
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "issuer",
+         "logo",
+         "network",
+         "number"
+        ],
+        "holder": [
+         6.4,
+         36
+        ],
+        "holderSize": 3.4,
+        "holderCase": "mixed",
+        "issuer": [
+         4.6,
+         3.6,
+         20.5,
+         5.4
+        ]
+       },
+       "back": {
+        "stripe": [
+         0,
+         40,
+         85.6,
+         11
+        ],
+        "network": [
+         62,
+         5,
+         18,
+         13
+        ],
+        "hide": [
+         "signature",
+         "holder",
+         "issuer",
+         "phone"
+        ]
+       }
+      },
+      "networkTint": "#B5B6B8"
+     },
+     "notes": "Vorn nach der offiziellen Abbildung von Apple (Support-Seite): weißes Titan, geprägtes Apfelzeichen, Chip rechts. Rückseite nach derselben Abbildung: grauer Magnetstreifen, geprägtes Mastercard-Zeichen, weder Nummer noch Unterschriftsfeld.",
+     "sources": [
+      "https://cdsassets.apple.com/live/7WUAS350/images/apple-pay/apple-card-art-front-back.png",
+      "https://support.apple.com/102517"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bank-of-america",
+   "name": "Bank of America",
+   "country": "US",
+   "bins": [],
+   "products": [
+    {
+     "product": "Customized Cash Rewards",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bank-of-america.customized-cash",
+      "name": "Customized Cash Rewards",
+      "base": {
+       "colors": [
+        "#AB1723"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/bank-of-america motiv customized-cash form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.0,
+         17.7,
+         11.2,
+         8.6
+        ],
+        "contactless": [
+         80.0,
+         5.0,
+         5.0
+        ],
+        "network": [
+         63.8,
+         41.3,
+         19,
+         7.2
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "label": [
+         82.7,
+         51.4,
+         2.7
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         30.2,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/bank-of-america.svg",
+      "networkTint": "#D5D8DD",
+      "networkLabel": "Signature"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bankofamerica.com/content/images/ContextualSiteGraphics/CreditCardArt/en_US/Approved_PCM/8ckn_cshsigcm_v_250x158.png",
+      "https://www.bankofamerica.com/credit-cards/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "barclays-us",
+   "name": "Barclays US",
+   "country": "US",
+   "bins": [],
+   "products": [
+    {
+     "product": "AAdvantage Aviator Red World Elite Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.barclays-us.aviator",
+      "name": "AAdvantage Aviator Red World Elite Mastercard",
+      "base": {
+       "colors": [
+        "#191919"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/barclays-us motiv aviator form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.4,
+         18.0,
+         11.0,
+         8.4
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "holder": [
+         9.6,
+         47
+        ],
+        "holderSize": 3,
+        "network": [
+         64.6,
+         38.2,
+         17.2,
+         13.6
+        ],
+        "issuer": [
+         58.5,
+         3.6,
+         22.4,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard silber schrift.svg"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://cards.barclaycardus.com/content/dam/bcuspublic/card-plastic/card-front/AA2_card_rRGB_AviatorRed_WE_359x246_4074_072418.png",
+      "https://cards.barclaycardus.com/"
+     ]
+    },
+    {
+     "product": "My GM Rewards Card",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.barclays-us.gm",
+      "name": "My GM Rewards Card",
+      "base": {
+       "colors": [
+        "#F6F6F3"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#4A4640",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/barclays-us motiv gm form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.0,
+         17.5,
+         11.4,
+         8.8
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "network",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         22.4,
+         5.4
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://cards.barclaycardus.com/content/dam/bcuspublic/card-plastic/card-front/GM_Vanity_Card_Art_320x230.png",
+      "https://cards.barclaycardus.com/"
+     ]
+    },
+    {
+     "product": "Wyndham Rewards Earner Plus Visa Signature",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.barclays-us.wyndham",
+      "name": "Wyndham Rewards Earner Plus Visa Signature",
+      "base": {
+       "colors": [
+        "#28538F"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/barclays-us motiv wyndham form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.0,
+         18.0,
+         11.4,
+         8.8
+        ],
+        "network": [
+         63.0,
+         40.0,
+         20.0,
+         11.0
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "label": [
+         82.7,
+         51.4,
+         2.7
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         22.4,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#FFFFFF",
+      "networkLabel": "Signature"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://cards.barclaycardus.com/content/dam/bcuspublic/card-plastic/card-front/WYF-Earner-Plus_VS_noBleed_230x157.png",
+      "https://cards.barclaycardus.com/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "capital-one",
+   "name": "Capital One",
+   "country": "US",
+   "bins": [],
+   "products": [
+    {
+     "product": "Venture Rewards",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.capital-one.venture",
+      "name": "Venture Rewards",
+      "base": {
+       "colors": [
+        "#021D41"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/capital-one motiv venture form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         8.0,
+         16.5,
+         13.0,
+         11.8
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "network",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         22.4,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/capital-one.svg"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://ecm.capitalone.com/WCM/card/products/venture_cardart_prim_323x203-1.png",
+      "https://www.capitalone.com/credit-cards/compare/"
+     ]
+    },
+    {
+     "product": "Venture X",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.capital-one.venture-x",
+      "name": "Venture X",
+      "base": {
+       "colors": [
+        "#0C2F4D"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/capital-one motiv venture-x form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         7.8,
+         16.3,
+         13.0,
+         11.8
+        ],
+        "contactless": [
+         25.5,
+         22.0,
+         4.5
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "network",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         22.4,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/capital-one.svg",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://ecm.capitalone.com/WCM/card/products/venture-x-card-art.png",
+      "https://www.capitalone.com/credit-cards/compare/"
+     ]
+    },
+    {
+     "product": "VentureOne",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.capital-one.ventureone",
+      "name": "VentureOne",
+      "base": {
+       "colors": [
+        "#003772"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/capital-one motiv ventureone form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.0,
+         18.0,
+         10.8,
+         8.2
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "network",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         22.4,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/capital-one.svg"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://ecm.capitalone.com/WCM/card/products/ventureone_cardart_prim_323x203.png",
+      "https://www.capitalone.com/credit-cards/compare/"
+     ]
+    },
+    {
+     "product": "Quicksilver",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.capital-one.quicksilver",
+      "name": "Quicksilver",
+      "base": {
+       "colors": [
+        "#6D7B88"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/capital-one motiv quicksilver form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.0,
+         18.2,
+         11.0,
+         8.4
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "network",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         22.4,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/capital-one.svg"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://ecm.capitalone.com/WCM/card/products/quicksilver_cardart.png",
+      "https://www.capitalone.com/credit-cards/compare/"
+     ]
+    },
+    {
+     "product": "Savor",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.capital-one.savor",
+      "name": "Savor",
+      "base": {
+       "colors": [
+        "#994130"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/capital-one motiv savor form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.3,
+         18.5,
+         11.0,
+         8.3
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "network",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         22.4,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/capital-one.svg"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://ecm.capitalone.com/WCM/card/products/new-savor-card-art.png",
+      "https://www.capitalone.com/credit-cards/compare/"
+     ]
+    },
+    {
+     "product": "Platinum",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.capital-one.platinum",
+      "name": "Platinum",
+      "base": {
+       "colors": [
+        "#1B2640"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/capital-one motiv platinum form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.2,
+         18.4,
+         10.9,
+         8.4
+        ],
+        "contactless": [
+         25.0,
+         22.5,
+         4.5
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "network",
+         "logo"
+        ],
+        "issuer": [
+         58.5,
+         3.6,
+         22.4,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/capital-one.svg"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://ecm.capitalone.com/WCM/card/products/plat_cardart_prim_323x203.png",
+      "https://www.capitalone.com/credit-cards/compare/"
+     ]
+    },
+    {
+     "product": "Kohl's Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.capital-one.kohls",
+      "name": "Kohl's Visa",
+      "base": {
+       "colors": [
+        "#871839"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/capital-one motiv kohls form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.0,
+         18.4,
+         11.0,
+         8.4
+        ],
+        "network": [
+         62.0,
+         40.0,
+         20.0,
+         6.5
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "label": [
+         82.7,
+         50.6,
+         2.7
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         22.4,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/capital-one.svg",
+      "networkTint": "#D5D8DD",
+      "networkLabel": "Signature"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://ecm.capitalone.com/WCM/card/products/kohls_visa_sig_master_rgb_300x189.png",
+      "https://www.capitalone.com/credit-cards/compare/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chase",
+   "name": "Chase",
+   "country": "US",
+   "bins": [],
+   "products": [
+    {
+     "product": "Sapphire Preferred",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.chase.sapphire-preferred",
+      "name": "Sapphire Preferred",
+      "base": {
+       "colors": [
+        "#052951"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/chase motiv sapphire-preferred form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         10.6,
+         18.0,
+         11.0,
+         8.8
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "network",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/chase.svg",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://creditcards.chase.com/content/dam/jpmc-marketplace/card-art/sapphire-preferredcard2026.png",
+      "https://creditcards.chase.com/all-credit-cards"
+     ]
+    },
+    {
+     "product": "Sapphire Reserve",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.chase.sapphire-reserve",
+      "name": "Sapphire Reserve",
+      "base": {
+       "colors": [
+        "#03091A"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "metallic",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/chase motiv sapphire-reserve form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         11.0,
+         18.3,
+         10.0,
+         9.0
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "network",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/chase.svg",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://creditcards.chase.com/content/dam/jpmc-marketplace/card-art/sapphire_reserve_card_Halo.png",
+      "https://creditcards.chase.com/all-credit-cards"
+     ]
+    },
+    {
+     "product": "Freedom Unlimited",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.chase.freedom-unlimited",
+      "name": "Freedom Unlimited",
+      "base": {
+       "colors": [
+        "#15254D"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#D0D3D8",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/chase motiv freedom-unlimited form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.33,
+         17.82,
+         10.93,
+         8.86
+        ],
+        "contactless": [
+         81.14,
+         24.15,
+         7.38
+        ],
+        "network": [
+         64.7,
+         43.45,
+         18.56,
+         6.86
+        ],
+        "hide": [
+         "expiry",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "holder": [
+         7.1,
+         47
+        ],
+        "holderSize": 3.3,
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/chase.svg",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://creditcards.chase.com/content/dam/jpmc-marketplace/card-art/freedom_unlimited_card_alt.png",
+      "https://creditcards.chase.com/all-credit-cards"
+     ]
+    },
+    {
+     "product": "Freedom Flex",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.chase.freedom-flex",
+      "name": "Freedom Flex",
+      "base": {
+       "colors": [
+        "#004E8B"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/chase motiv freedom-flex form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.58,
+         18.0,
+         11.01,
+         8.8
+        ],
+        "contactless": [
+         25.07,
+         22.81,
+         4.91
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "network": [
+         65.3,
+         37.1,
+         16.4,
+         13.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/chase.svg",
+      "networkLogoRef": "asset:logos/mastercard silber schrift.svg"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://creditcards.chase.com/content/dam/jpmc-marketplace/card-art/freedom_flex_card.png",
+      "https://creditcards.chase.com/all-credit-cards"
+     ]
+    },
+    {
+     "product": "Prime Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.chase.prime-visa",
+      "name": "Prime Visa",
+      "base": {
+       "colors": [
+        "#091A31"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/chase motiv prime-visa form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         8.4,
+         16.8,
+         12.8,
+         11.6
+        ],
+        "contactless": [
+         30.5,
+         22.5,
+         4.5
+        ],
+        "network": [
+         63.0,
+         39.0,
+         19.0,
+         7.0
+        ],
+        "hide": [
+         "expiry",
+         "issuer",
+         "logo",
+         "number",
+         "contactless"
+        ],
+        "holder": [
+         8.2,
+         45.3
+        ],
+        "holderSize": 3.2,
+        "label": [
+         81.7,
+         49.2,
+         2.7
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "pattern": {
+       "kind": "brushed",
+       "color": "#FFFFFF",
+       "opacity": 0.08,
+       "scale": 1
+      },
+      "bankLogoRef": "asset:logos/amazon.svg",
+      "networkTint": "#C9CCD1",
+      "networkLabel": "Signature"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://creditcards.chase.com/content/dam/jpmc-marketplace/card-art/prime-visa.png",
+      "https://creditcards.chase.com/all-credit-cards"
+     ]
+    },
+    {
+     "product": "Amazon Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.chase.amazon-visa",
+      "name": "Amazon Visa",
+      "base": {
+       "colors": [
+        "#C5C5C5"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#333A40",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/chase motiv amazon-visa form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.67,
+         18.27,
+         10.88,
+         8.73
+        ],
+        "contactless": [
+         25.78,
+         22.53,
+         5.08
+        ],
+        "network": [
+         63.04,
+         39.18,
+         19.13,
+         7.11
+        ],
+        "hide": [
+         "expiry",
+         "issuer",
+         "logo",
+         "number",
+         "contactless"
+        ],
+        "holder": [
+         8.6,
+         44.6
+        ],
+        "holderSize": 3.2,
+        "label": [
+         81.3,
+         48.5,
+         2.7
+        ],
+        "issuer": [
+         69.0,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "pattern": {
+       "kind": "brushed",
+       "color": "#FFFFFF",
+       "opacity": 0.3,
+       "scale": 1
+      },
+      "bankLogoRef": "asset:logos/amazon.svg",
+      "networkTint": "#232F3E",
+      "networkLabel": "Signature"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://creditcards.chase.com/content/dam/jpmc-marketplace/card-art/amazon-visa.png",
+      "https://creditcards.chase.com/all-credit-cards"
+     ]
+    },
+    {
+     "product": "Freedom Rise",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.chase.freedom-rise",
+      "name": "Freedom Rise",
+      "base": {
+       "colors": [
+        "#142B56"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#D0D3D8",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/chase motiv freedom-rise form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.49,
+         18.03,
+         11.51,
+         8.97
+        ],
+        "contactless": [
+         78.67,
+         24.6,
+         7.3
+        ],
+        "network": [
+         64.81,
+         44.62,
+         18.66,
+         6.57
+        ],
+        "hide": [
+         "expiry",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "holder": [
+         7.8,
+         46.4
+        ],
+        "holderSize": 3.3,
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/chase.svg",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://creditcards.chase.com/content/dam/jpmc-marketplace/card-art/freedom_rise_alt_card2.png",
+      "https://creditcards.chase.com/all-credit-cards"
+     ]
+    },
+    {
+     "product": "Marriott Bonvoy Boundless",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.chase.marriott-boundless",
+      "name": "Marriott Bonvoy Boundless",
+      "base": {
+       "colors": [
+        "#223C5D"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/chase motiv marriott-boundless form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.0,
+         18.0,
+         11.3,
+         9.2
+        ],
+        "contactless": [
+         25.0,
+         22.5,
+         4.6
+        ],
+        "network": [
+         63.0,
+         39.5,
+         20.0,
+         7.0
+        ],
+        "hide": [
+         "expiry",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "holder": [
+         5.7,
+         47
+        ],
+        "holderSize": 3,
+        "label": [
+         82.4,
+         51,
+         2.7
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/chase.svg",
+      "networkTint": "#D5D8DD",
+      "networkLabel": "Signature"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://creditcards.chase.com/content/dam/jpmc-marketplace/card-art/marriott-bonvoy-boundless-card.png",
+      "https://creditcards.chase.com/all-credit-cards"
+     ]
+    },
+    {
+     "product": "Southwest Rapid Rewards Plus",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.chase.southwest-plus",
+      "name": "Southwest Rapid Rewards Plus",
+      "base": {
+       "colors": [
+        "#7B838A"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#E2E4E6",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/chase motiv southwest-plus form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         7.5,
+         17.5,
+         11.3,
+         8.7
+        ],
+        "contactless": [
+         24.0,
+         22.0,
+         6.8
+        ],
+        "network": [
+         63.0,
+         44.0,
+         18.5,
+         6.5
+        ],
+        "hide": [
+         "expiry",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "holder": [
+         4.6,
+         46.4
+        ],
+        "holderSize": 3.3,
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/chase.svg",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://creditcards.chase.com/content/dam/jpmc-marketplace/card-art/swa_plus_card_New.png",
+      "https://creditcards.chase.com/all-credit-cards"
+     ]
+    },
+    {
+     "product": "United Explorer",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.chase.united-explorer",
+      "name": "United Explorer",
+      "base": {
+       "colors": [
+        "#0B3F81"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/chase motiv united-explorer form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         8.4,
+         18.2,
+         11.0,
+         8.8
+        ],
+        "network": [
+         61.0,
+         40.0,
+         19.0,
+         6.5
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "label": [
+         80.6,
+         50.6,
+         2.7
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/chase.svg",
+      "networkTint": "#D5D8DD",
+      "networkLabel": "Signature"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://creditcards.chase.com/content/dam/jpmc-marketplace/card-art/united_explorer_new_card.png",
+      "https://creditcards.chase.com/all-credit-cards"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "citi-us",
+   "name": "Citi",
+   "country": "US",
+   "bins": [],
+   "products": [
+    {
+     "product": "Citi Double Cash",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.citi-us.double-cash",
+      "name": "Citi Double Cash",
+      "base": {
+       "colors": [
+        "#0E5C6B"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/citi-us motiv double-cash form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         10.0,
+         17.0,
+         12.6,
+         11.0
+        ],
+        "contactless": [
+         5.0,
+         22.5,
+         4.6
+        ],
+        "hide": [
+         "expiry",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "holder": [
+         4.3,
+         49.2
+        ],
+        "holderSize": 3.2,
+        "network": [
+         63.9,
+         36.4,
+         16.8,
+         14
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/citi.svg",
+      "networkLogoRef": "asset:logos/mastercard silber schrift.svg"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.citi.com/content/dam/cfs/uspb/usmkt/cards/en/static/images/citi-double-cash-credit-card/citi-double-cash-credit-card_306x192.webp",
+      "https://www.citi.com/credit-cards/view-all-credit-cards"
+     ]
+    },
+    {
+     "product": "Citi Strata Premier",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.citi-us.strata-premier",
+      "name": "Citi Strata Premier",
+      "base": {
+       "colors": [
+        "#66656D"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/citi-us motiv strata-premier form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         8.5,
+         19.0,
+         8.3,
+         6.5
+        ],
+        "contactless": [
+         3.5,
+         22.0,
+         4.6
+        ],
+        "hide": [
+         "expiry",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "holder": [
+         2.3,
+         51
+        ],
+        "holderSize": 3.2,
+        "network": [
+         64.2,
+         36.4,
+         19,
+         15.3
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/citi.svg",
+      "networkLogoRef": "asset:logos/mastercard silber schrift.svg"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.citi.com/content/dam/cfs/uspb/usmkt/cards/en/static/images/citi-strata-premier-credit-card/citi-strata-premier-credit-card_306x192.webp",
+      "https://www.citi.com/credit-cards/view-all-credit-cards"
+     ]
+    },
+    {
+     "product": "Citi Strata",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.citi-us.strata",
+      "name": "Citi Strata",
+      "base": {
+       "colors": [
+        "#DFE4EB"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#222222",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/citi-us motiv strata form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.0,
+         18.01,
+         11.0,
+         8.5
+        ],
+        "contactless": [
+         5.0,
+         22.51,
+         4.6
+        ],
+        "hide": [
+         "expiry",
+         "issuer",
+         "logo",
+         "network",
+         "number"
+        ],
+        "holder": [
+         4.3,
+         49.2
+        ],
+        "holderSize": 3.1,
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/citi.svg"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.citi.com/content/dam/cfs/uspb/usmkt/cards/en/static/images/citi-strata-credit-card/citi-strata-credit-card_306x192.webp",
+      "https://www.citi.com/credit-cards/view-all-credit-cards"
+     ]
+    },
+    {
+     "product": "Citi Strata Elite",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.citi-us.strata-elite",
+      "name": "Citi Strata Elite",
+      "base": {
+       "colors": [
+        "#040706"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/citi-us motiv strata-elite form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         10.0,
+         19.0,
+         8.0,
+         6.0
+        ],
+        "contactless": [
+         5.5,
+         22.0,
+         4.6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "network": [
+         63.9,
+         36.4,
+         17.6,
+         14.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/citi.svg",
+      "networkLogoRef": "asset:logos/mastercard silber schrift.svg"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.citi.com/content/dam/cfs/uspb/usmkt/cards/en/static/images/citi-strata-elite-credit-card/citi-strata-elite-credit-card_306x192.webp",
+      "https://www.citi.com/credit-cards/view-all-credit-cards"
+     ]
+    },
+    {
+     "product": "Costco Anywhere Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.citi-us.costco",
+      "name": "Costco Anywhere Visa",
+      "base": {
+       "colors": [
+        "#1E1F22"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/citi-us motiv costco form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.0,
+         17.5,
+         11.2,
+         8.6
+        ],
+        "network": [
+         64.0,
+         44.0,
+         19.0,
+         6.3
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "issuer",
+         "logo"
+        ],
+        "number": [
+         4.6,
+         37.4
+        ],
+        "numberWidth": 52.4,
+        "numberSize": 5,
+        "holder": [
+         4.6,
+         47
+        ],
+        "holderSize": 2.8,
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/citi.svg",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.citi.com/content/dam/cfs/uspb/usmkt/cards/en/static/images/citi-costco-anywhere-visa-credit-card/citi-costco-anywhere-visa-credit-card_306x192.webp",
+      "https://www.citi.com/credit-cards/view-all-credit-cards"
+     ]
+    },
+    {
+     "product": "Citi Simplicity",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.citi-us.simplicity",
+      "name": "Citi Simplicity",
+      "base": {
+       "colors": [
+        "#194580"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/citi-us motiv simplicity form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.0,
+         18.0,
+         11.0,
+         8.3
+        ],
+        "contactless": [
+         27.6,
+         22.4,
+         8
+        ],
+        "network": [
+         64.0,
+         39.0,
+         18.5,
+         12.0
+        ],
+        "hide": [
+         "expiry",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "holder": [
+         4.3,
+         47.8
+        ],
+        "holderSize": 3.2,
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/citi.svg"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.citi.com/content/dam/cfs/uspb/usmkt/cards/en/static/images/citi-simplicity-credit-card/citi-simplicity-credit-card_306x192.webp",
+      "https://www.citi.com/credit-cards/view-all-credit-cards"
+     ]
+    },
+    {
+     "product": "Citi AAdvantage Platinum Select",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.citi-us.aadvantage",
+      "name": "Citi AAdvantage Platinum Select",
+      "base": {
+       "colors": [
+        "#797D81"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/citi-us motiv aadvantage form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         8.6,
+         17.6,
+         11.0,
+         8.4
+        ],
+        "contactless": [
+         27,
+         22.3,
+         8
+        ],
+        "hide": [
+         "expiry",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "holder": [
+         33.2,
+         30.7
+        ],
+        "holderSize": 3.2,
+        "network": [
+         63.1,
+         36.4,
+         17.5,
+         14
+        ],
+        "texts": [
+         {
+          "t": "American Airlines",
+          "x": 45.8,
+          "y": 7.6,
+          "size": 2.55,
+          "weight": 600,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "Platinum Select",
+          "x": 33,
+          "y": 43.8,
+          "size": 3.1,
+          "weight": 500,
+          "color": "#FFFFFF"
+         }
+        ],
+        "issuer": [
+         69.0,
+         3.6,
+         12,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/citi.svg",
+      "networkLogoRef": "asset:logos/mastercard silber schrift.svg"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.citi.com/content/dam/cfs/uspb/usmkt/cards/en/static/images/citi-aadvantage-platinum-elite-credit-card/citi-aadvantage-platinum-elite-credit-card_306x192.webp",
+      "https://www.citi.com/credit-cards/view-all-credit-cards"
+     ]
+    },
+    {
+     "product": "My Best Buy Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.citi-us.best-buy",
+      "name": "My Best Buy Visa",
+      "base": {
+       "colors": [
+        "#012C8D"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/citi-us motiv best-buy form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         5.0,
+         22.0,
+         11.0,
+         8.6
+        ],
+        "network": [
+         64.0,
+         44.0,
+         18.0,
+         6.3
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "holder": [
+         5,
+         49.6
+        ],
+        "holderSize": 3,
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/citi.svg",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.citi.com/content/dam/cfs/uspb/usmkt/cards/en/static/images/citi-best-buy-credit-cards/citi-best-buy-credit-cards_306x192.webp",
+      "https://www.citi.com/credit-cards/view-all-credit-cards"
+     ]
+    },
+    {
+     "product": "Macy's American Express",
+     "network": "amex",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.citi-us.macys",
+      "name": "Macy's American Express",
+      "base": {
+       "colors": [
+        "#DE2022"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/citi-us motiv macys form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         10.5,
+         19.5,
+         11.5,
+         9.0
+        ],
+        "contactless": [
+         75.4,
+         27.9,
+         4.6
+        ],
+        "network": [
+         70.0,
+         39.0,
+         14.0,
+         14.0
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo",
+         "network"
+        ],
+        "texts": [
+         {
+          "t": "Star Rewards",
+          "x": 27.6,
+          "y": 9.2,
+          "size": 3.9,
+          "weight": 700,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "MEMBER SINCE",
+          "x": 52.8,
+          "y": 40.8,
+          "size": 1.5,
+          "weight": 700,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "AMERICAN",
+          "x": 83.4,
+          "y": 45.6,
+          "size": 2,
+          "weight": 700,
+          "color": "#8C9096",
+          "align": "right"
+         },
+         {
+          "t": "EXPRESS",
+          "x": 83.4,
+          "y": 48.4,
+          "size": 2,
+          "weight": 700,
+          "color": "#8C9096",
+          "align": "right"
+         }
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/citi.svg"
+     },
+     "notes": "Vorn nach der kleinen Kartenabbildung von Citi (207 px breit); Netzlogo American Express aus der Abbildung nachgezeichnet; Rückseite ohne Foto.",
+     "sources": [
+      "https://www.citi.com/content/dam/cfs/uspb/usmkt/cards/en/static/images/citi-macys-credit-card/citi-macys-credit-card_306x192.webp",
+      "https://www.citi.com/credit-cards/view-all-credit-cards"
+     ]
+    },
+    {
+     "product": "Citi Custom Cash",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.citi-us.custom-cash",
+      "name": "Citi Custom Cash",
+      "base": {
+       "colors": [
+        "#0673AF"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/citi-us motiv custom-cash form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.0,
+         18.0,
+         11.2,
+         8.6
+        ],
+        "contactless": [
+         5.0,
+         22.0,
+         4.6
+        ],
+        "hide": [
+         "expiry",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "holder": [
+         4.3,
+         49.2
+        ],
+        "holderSize": 3.2,
+        "network": [
+         63.5,
+         36.7,
+         17.1,
+         13.7
+        ],
+        "issuer": [
+         69.0,
+         16,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/citi.svg",
+      "networkLogoRef": "asset:logos/mastercard silber schrift.svg"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.citi.com/content/dam/cfs/uspb/usmkt/cards/en/static/images/citi-custom-cash-credit-card/citi-custom-cash-credit-card_306x192.webp",
+      "https://www.citi.com/credit-cards/view-all-credit-cards"
+     ]
+    },
+    {
+     "product": "Citi Diamond Preferred",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.citi-us.diamond",
+      "name": "Citi Diamond Preferred",
+      "base": {
+       "colors": [
+        "#252625"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/citi-us motiv diamond form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         10.0,
+         18.4,
+         11.0,
+         8.3
+        ],
+        "contactless": [
+         4.5,
+         22.0,
+         4.8
+        ],
+        "network": [
+         63.0,
+         38.0,
+         18.0,
+         11.5
+        ],
+        "hide": [
+         "expiry",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "holder": [
+         3.9,
+         49.2
+        ],
+        "holderSize": 3.1,
+        "issuer": [
+         69.0,
+         6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/citi.svg"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.citi.com/content/dam/cfs/uspb/usmkt/cards/en/static/images/citi-diamond-preferred-credit-card/citi-diamond-preferred-credit-card_306x192.webp",
+      "https://www.citi.com/credit-cards/view-all-credit-cards"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "discover-us",
+   "name": "Discover",
+   "country": "US",
+   "bins": [],
+   "products": [
+    {
+     "product": "Discover it Cash Back",
+     "network": "discover",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.discover-us.it-cash",
+      "name": "Discover it Cash Back",
+      "base": {
+       "colors": [
+        "#722839"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/discover-us motiv it-cash form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.0,
+         18.0,
+         11.2,
+         8.8
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "network",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "pattern": {
+       "kind": "brushed",
+       "color": "#FFFFFF",
+       "opacity": 0.16,
+       "scale": 1
+      },
+      "bankLogoRef": "asset:logos/discover.svg"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://ecm.capitalone.com/WCM/dfs-card/products/it-card.png",
+      "https://www.discover.com/credit-cards/"
+     ]
+    },
+    {
+     "product": "Discover it Chrome",
+     "network": "discover",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.discover-us.it-chrome",
+      "name": "Discover it Chrome",
+      "base": {
+       "colors": [
+        "#ABABAB"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1A1A1A",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/discover-us motiv it-chrome form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.3,
+         18.2,
+         11.0,
+         8.4
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "network",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "pattern": {
+       "kind": "brushed",
+       "color": "#FFFFFF",
+       "opacity": 0.3,
+       "scale": 1
+      },
+      "bankLogoRef": "asset:logos/discover.svg"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://ecm.capitalone.com/WCM/dfs-card/products/itchrome_card.png",
+      "https://www.discover.com/credit-cards/"
+     ]
+    },
+    {
+     "product": "Discover it Miles",
+     "network": "discover",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.discover-us.it-miles",
+      "name": "Discover it Miles",
+      "base": {
+       "colors": [
+        "#145CB5"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/discover-us motiv it-miles form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.3,
+         18.3,
+         11.0,
+         8.4
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "network",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/discover.svg"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://ecm.capitalone.com/WCM/dfs-card/products/itmiles_card.png",
+      "https://www.discover.com/credit-cards/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fifth-third",
+   "name": "Fifth Third Bank",
+   "country": "US",
+   "bins": [],
+   "products": [
+    {
+     "product": "Fifth Third Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.fifth-third.debit",
+      "name": "Fifth Third Debit Mastercard",
+      "base": {
+       "colors": [
+        "#245698"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/fifth-third motiv debit form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.4,
+         17.5,
+         11.0,
+         8.6
+        ],
+        "contactless": [
+         80.9,
+         33.7,
+         5.3
+        ],
+        "network": [
+         64.0,
+         37.5,
+         18.5,
+         13.0
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "issuer": [
+         48.8,
+         20,
+         32.2,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/fifth-third.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.53.com/content/dam/fifth-third/cd1/assets/debit-card-assets/flat%20debit%20contactless.png",
+      "https://www.53.com/content/fifth-third/en/personal-banking/bank/debit-cards.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "keybank",
+   "name": "KeyBank",
+   "country": "US",
+   "bins": [],
+   "products": [
+    {
+     "product": "Key Cashback Credit Card",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.keybank.cashback",
+      "name": "Key Cashback Credit Card",
+      "base": {
+       "colors": [
+        "#C1C2C4"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#222222",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/keybank motiv cashback form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.0,
+         18.2,
+         12.3,
+         9.0
+        ],
+        "contactless": [
+         14.5,
+         33.5,
+         6.5
+        ],
+        "network": [
+         64.2,
+         36.7,
+         18.5,
+         14.6
+        ],
+        "hide": [
+         "expiry",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "holder": [
+         4.3,
+         48.9
+        ],
+        "holderSize": 2.9,
+        "issuer": [
+         4.6,
+         3.6,
+         14.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "pattern": {
+       "kind": "brushed",
+       "color": "#FFFFFF",
+       "opacity": 0.25,
+       "scale": 1
+      },
+      "networkLogoRef": "asset:logos/mastercard schrift schwarz.svg"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.key.com/content/dam/kco/images/personal/credit_cards/cashback_credit_card_510x330_png.png",
+      "https://www.key.com/personal/credit-cards.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mt-bank",
+   "name": "M&T Bank",
+   "country": "US",
+   "bins": [],
+   "products": [
+    {
+     "product": "M&T Visa Signature",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.mt-bank.signature",
+      "name": "M&T Visa Signature",
+      "base": {
+       "colors": [
+        "#606365"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#E8ECEE",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/mt-bank motiv signature form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         10.0,
+         19.0,
+         9.0,
+         8.8
+        ],
+        "contactless": [
+         24.5,
+         23.5,
+         8.0
+        ],
+        "network": [
+         63.0,
+         41.0,
+         19.0,
+         6.5
+        ],
+        "hide": [
+         "expiry",
+         "issuer",
+         "logo"
+        ],
+        "number": [
+         6,
+         34.5
+        ],
+        "holder": [
+         6,
+         50.2
+        ],
+        "label": [
+         82,
+         51,
+         2.7
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/mt-bank.svg",
+      "networkTint": "#D5D8DD",
+      "networkLabel": "Signature"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.mtb.com/content/dam/mtb-web/images/mt-credit-card-signature.png",
+      "https://www.mtb.com/personal/credit-cards"
+     ]
+    },
+    {
+     "product": "M&T Visa Credit Card",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.mt-bank.classic",
+      "name": "M&T Visa Credit Card",
+      "base": {
+       "colors": [
+        "#37794C"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#E8ECEE",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/mt-bank motiv classic form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         10.0,
+         19.0,
+         9.0,
+         8.8
+        ],
+        "contactless": [
+         24.5,
+         23.5,
+         8.0
+        ],
+        "network": [
+         63.0,
+         43.0,
+         19.0,
+         6.5
+        ],
+        "hide": [
+         "expiry",
+         "issuer",
+         "logo"
+        ],
+        "number": [
+         6,
+         34.5
+        ],
+        "holder": [
+         6,
+         50.2
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/mt-bank.svg",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.mtb.com/content/dam/mtb-web/images/mt-credit-card.png",
+      "https://www.mtb.com/personal/credit-cards"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "navy-federal",
+   "name": "Navy Federal Credit Union",
+   "country": "US",
+   "bins": [],
+   "products": [
+    {
+     "product": "Navy Federal More Rewards American Express",
+     "network": "amex",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.navy-federal.more-rewards",
+      "name": "Navy Federal More Rewards American Express",
+      "base": {
+       "colors": [
+        "#003259"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/navy-federal motiv more-rewards form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         8.6,
+         16.4,
+         12.0,
+         9.6
+        ],
+        "network": [
+         68.0,
+         37.0,
+         14.5,
+         14.5
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "issuer": [
+         41.0,
+         20,
+         40,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/navy-federal.svg"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.navyfederal.org/content/dam/design-assets/card-art/amex/amex-no-name.svg",
+      "https://www.navyfederal.org/loans-cards/credit-cards.html"
+     ]
+    },
+    {
+     "product": "Navy Federal Platinum",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.navy-federal.platinum",
+      "name": "Navy Federal Platinum",
+      "base": {
+       "colors": [
+        "#7C838A"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/navy-federal motiv platinum form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.0,
+         18.0,
+         12.0,
+         9.6
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "network",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         40,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/navy-federal.svg",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Vorn nach der offiziellen Kartengrafik (SVG); das Netzlogo ist in der Grafik nicht sichtbar, Rückseite ohne Foto.",
+     "sources": [
+      "https://www.navyfederal.org/content/dam/design-assets/card-art/cardart-svgs/platinum/platinum_hero_cropped.svg",
+      "https://www.navyfederal.org/loans-cards/credit-cards/platinum.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pnc",
+   "name": "PNC Bank",
+   "country": "US",
+   "bins": [],
+   "products": [
+    {
+     "product": "PNC Secured Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.pnc.secured",
+      "name": "PNC Secured Visa",
+      "base": {
+       "colors": [
+        "#EBEBEB"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#0C2C74",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/pnc motiv secured form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.0,
+         18.0,
+         11.5,
+         8.7
+        ],
+        "contactless": [
+         79.5,
+         38.5,
+         6.5
+        ],
+        "network": [
+         63.0,
+         44.5,
+         19.0,
+         6.3
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/pnc.svg",
+      "networkTint": "#0C2C74"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.pnc.com/content/dam/pnc-com/images/personal/CreditCards/card_art/creditcard_secured.png",
+      "https://www.pnc.com/en/personal-banking/banking/credit-cards.html"
+     ]
+    },
+    {
+     "product": "PNC Spend Wise",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.pnc.spend-wise",
+      "name": "PNC Spend Wise",
+      "base": {
+       "colors": [
+        "#003B69"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/pnc motiv spend-wise form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.0,
+         18.0,
+         11.2,
+         8.6
+        ],
+        "network": [
+         63.0,
+         44.5,
+         19.0,
+         6.0
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/pnc.svg",
+      "networkTint": "#C8CDD3"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.pnc.com/content/dam/online-banking/card_art/credit/creditcard_spend-wise.png",
+      "https://www.pnc.com/en/personal-banking/banking/credit-cards.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "schwab",
+   "name": "Charles Schwab",
+   "country": "US",
+   "bins": [],
+   "products": [
+    {
+     "product": "Schwab Bank Investor Checking Visa Platinum Debit Card",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.schwab.debit",
+      "name": "Schwab Bank Investor Checking Visa Platinum Debit Card",
+      "base": {
+       "colors": [
+        "#747577"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/schwab motiv debit form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.5,
+         18.0,
+         11.2,
+         8.5
+        ],
+        "contactless": [
+         15.0,
+         12.3,
+         7.0
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "network",
+         "number"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         28.3,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLabel": null,
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Vorn nach der Kartenabbildung von Schwab (349 px breit); Visa-Zeichen mit „DEBIT“ liegt quer und ist samt Schwab-Feld aus der Abbildung nachgezeichnet; Rückseite ohne Foto.",
+     "sources": [
+      "https://www.schwab.com/sites/g/files/eyrktu1401/files/CARD_0.jpg",
+      "https://www.schwab.com/checking/debit-card"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "synchrony",
+   "name": "Synchrony",
+   "country": "US",
+   "bins": [],
+   "products": [
+    {
+     "product": "OnePay CashRewards Card (Walmart)",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.synchrony.walmart-onepay",
+      "name": "OnePay CashRewards Card (Walmart)",
+      "base": {
+       "colors": [
+        "#0F4463"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/synchrony motiv walmart-onepay form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         63.5,
+         26.8,
+         12.0,
+         9.0
+        ],
+        "network": [
+         3.0,
+         39.0,
+         19.0,
+         12.0
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         18.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/synchrony.svg"
+     },
+     "notes": "Vorn nach der Kartenabbildung im Werbebild auf walmart.com (klein, 304 px breit); Rückseite ohne Foto. Herausgeber ist Synchrony.",
+     "sources": [
+      "https://i5.walmartimages.com/dfw/4ff9c6c9-2048/k2-_4f76a26a-507a-4386-aa25-f4f55674940d.v1.jpg",
+      "https://www.walmart.com/cp/9435689"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "td-bank-us",
+   "name": "TD Bank",
+   "country": "US",
+   "bins": [],
+   "products": [
+    {
+     "product": "TD First Class Visa Signature",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.td-bank-us.first-class",
+      "name": "TD First Class Visa Signature",
+      "base": {
+       "colors": [
+        "#393939"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/td-bank-us motiv first-class form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.0,
+         18.0,
+         12.0,
+         9.0
+        ],
+        "network": [
+         62.0,
+         39.5,
+         20.0,
+         9.0
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "holder": [
+         9.3,
+         50
+        ],
+        "holderSize": 2.9,
+        "label": [
+         81.7,
+         50,
+         2.7
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         14.7,
+         5.4
+        ],
+        "issuerLogo": "original"
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/td-bank-us.svg",
+      "networkTint": "#D5D8DD",
+      "networkLabel": "Signature"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.td.com/content/dam/tdb/images/personal-banking/credit-cards/small/td-firstclass-visa-cc.png",
+      "https://www.td.com/us/en/personal-banking/credit-cards"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "truist",
+   "name": "Truist",
+   "country": "US",
+   "bins": [],
+   "products": [
+    {
+     "product": "Truist One Checking Debit Card",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.truist.debit",
+      "name": "Truist One Checking Debit Card",
+      "base": {
+       "colors": [
+        "#413859"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/truist motiv debit form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "chip": [
+         26.5,
+         8.7,
+         8.5,
+         11.2
+        ],
+        "contactless": [
+         22.5,
+         14.0,
+         6.0
+        ],
+        "network": [
+         30.5,
+         75.5,
+         20.0,
+         7.0
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/truist.svg",
+      "networkTint": "#FFFFFF",
+      "networkLabel": null,
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Vorn nach der schräg fotografierten Karte auf truist.com, rechnerisch entzerrt (Hochformat); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.truist.com/content/dam/truist-bank/us/en/card-art/personal/card-truist-one-checking-universal-16-9-grey-bg.jpg",
+      "https://www.truist.com/checking"
+     ]
+    },
+    {
+     "product": "Truist Future",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.truist.future",
+      "name": "Truist Future",
+      "base": {
+       "colors": [
+        "#A7A8A9"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/truist motiv future form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.6,
+         18.2,
+         10.5,
+         9.0
+        ],
+        "contactless": [
+         6.0,
+         22.6,
+         4.5
+        ],
+        "network": [
+         63.0,
+         44.5,
+         19.0,
+         6.3
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/truist.svg",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.truist.com/content/dam/truist-bank/us/en/card-art/personal/future-credit-card.png",
+      "https://www.truist.com/credit-cards"
+     ]
+    },
+    {
+     "product": "Truist Enjoy Cash",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.truist.enjoy-cash",
+      "name": "Truist Enjoy Cash",
+      "base": {
+       "colors": [
+        "#2E1946"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/truist motiv enjoy-cash form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.6,
+         18.2,
+         10.5,
+         9.0
+        ],
+        "contactless": [
+         6.0,
+         22.6,
+         4.5
+        ],
+        "network": [
+         63.0,
+         44.5,
+         19.0,
+         6.3
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/truist.svg",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.truist.com/content/dam/truist-bank/us/en/card-art/personal/enjoy-cash-platinum.png",
+      "https://www.truist.com/credit-cards"
+     ]
+    },
+    {
+     "product": "Truist Enjoy Travel",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.truist.enjoy-travel",
+      "name": "Truist Enjoy Travel",
+      "base": {
+       "colors": [
+        "#6D6F74"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/truist motiv enjoy-travel form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.6,
+         18.2,
+         10.5,
+         9.0
+        ],
+        "contactless": [
+         6.0,
+         22.6,
+         4.5
+        ],
+        "network": [
+         63.0,
+         44.5,
+         19.0,
+         6.3
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "pattern": {
+       "kind": "brushed",
+       "color": "#FFFFFF",
+       "opacity": 0.16,
+       "scale": 1
+      },
+      "bankLogoRef": "asset:logos/truist.svg",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.truist.com/content/dam/truist-bank/us/en/card-art/personal/enjoy-travel-platinum.png",
+      "https://www.truist.com/credit-cards"
+     ]
+    },
+    {
+     "product": "Truist Enjoy Beyond",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.truist.enjoy-beyond",
+      "name": "Truist Enjoy Beyond",
+      "base": {
+       "colors": [
+        "#3D3935"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/truist motiv enjoy-beyond form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.6,
+         18.2,
+         10.5,
+         9.0
+        ],
+        "contactless": [
+         6.0,
+         22.6,
+         4.5
+        ],
+        "network": [
+         63.0,
+         44.5,
+         19.0,
+         6.3
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/truist.svg",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.truist.com/content/dam/truist-bank/us/en/card-art/personal/enjoy-beyond-platinum.png",
+      "https://www.truist.com/credit-cards"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "us-bank",
+   "name": "U.S. Bank",
+   "country": "US",
+   "bins": [],
+   "products": [
+    {
+     "product": "Altitude Connect",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.us-bank.altitude-connect",
+      "name": "Altitude Connect",
+      "base": {
+       "colors": [
+        "#235AE3"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/us-bank motiv altitude-connect form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "chip": [
+         27.0,
+         9.0,
+         8.6,
+         11.0
+        ],
+        "contactless": [
+         22.0,
+         14.7,
+         4.5
+        ],
+        "network": [
+         3.0,
+         71.5,
+         19.0,
+         6.3
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "label": [
+         18.5,
+         81.5,
+         2.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         18.6,
+         5.4
+        ],
+        "issuerLogo": "none"
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/us-bank.svg",
+      "networkTint": "#D5D8DD",
+      "networkLabel": "Signature"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.usbank.com/content/dam/usbank/en/images/illustrations/card-art/credit-cards/photo-altitude-connect-consumer.png",
+      "https://www.usbank.com/credit-cards.html"
+     ]
+    },
+    {
+     "product": "Altitude Go",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.us-bank.altitude-go",
+      "name": "Altitude Go",
+      "base": {
+       "colors": [
+        "#EC1D3E"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/us-bank motiv altitude-go form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "chip": [
+         27.0,
+         9.0,
+         8.6,
+         11.3
+        ],
+        "network": [
+         3.0,
+         72.0,
+         19.0,
+         6.3
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "label": [
+         18,
+         81.5,
+         2.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         18.6,
+         5.4
+        ],
+        "issuerLogo": "none"
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/us-bank.svg",
+      "networkTint": "#E0E2E6",
+      "networkLabel": "Signature"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.usbank.com/content/dam/usbank/en/images/illustrations/card-art/credit-cards/altitude-go-visa-signature-credit-card.png",
+      "https://www.usbank.com/credit-cards.html"
+     ]
+    },
+    {
+     "product": "Cash+",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.us-bank.cash-plus",
+      "name": "Cash+",
+      "base": {
+       "colors": [
+        "#F1F2F2"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#111111",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/us-bank motiv cash-plus form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "chip": [
+         27.0,
+         9.0,
+         8.8,
+         11.5
+        ],
+        "contactless": [
+         23.5,
+         15.0,
+         4.5
+        ],
+        "network": [
+         3.0,
+         72.5,
+         18.5,
+         6.3
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "label": [
+         21.2,
+         82.5,
+         2.6
+        ],
+        "contactlessColor": "#C4C7CA",
+        "issuer": [
+         4.6,
+         3.6,
+         18.6,
+         5.4
+        ],
+        "issuerLogo": "none"
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/us-bank.svg",
+      "networkTint": "#1A34C0",
+      "networkLabel": "Signature"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.usbank.com/content/dam/usbank/en/images/illustrations/card-art/credit-cards/photo-cash-plus-signature-lg.png",
+      "https://www.usbank.com/credit-cards.html"
+     ]
+    },
+    {
+     "product": "Shield",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.us-bank.shield",
+      "name": "Shield",
+      "base": {
+       "colors": [
+        "#E8EAEC"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#111111",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/us-bank motiv shield form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "chip": [
+         27.0,
+         9.5,
+         8.3,
+         11.0
+        ],
+        "network": [
+         3.5,
+         75.5,
+         19.0,
+         6.3
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "label": [
+         18.5,
+         82.5,
+         2.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         18.6,
+         5.4
+        ],
+        "issuerLogo": "none"
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/us-bank.svg",
+      "networkTint": "#A9ABAF",
+      "networkLabel": "Signature"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.usbank.com/content/dam/usbank/en/images/illustrations/card-art/credit-cards/shield-credit-card-transparent.png",
+      "https://www.usbank.com/credit-cards.html"
+     ]
+    },
+    {
+     "product": "Smartly",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.us-bank.smartly",
+      "name": "Smartly",
+      "base": {
+       "colors": [
+        "#000000"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/us-bank motiv smartly form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "chip": [
+         24.0,
+         8.3,
+         12.0,
+         12.8
+        ],
+        "contactless": [
+         19.5,
+         14.5,
+         4.5
+        ],
+        "network": [
+         3.0,
+         71.5,
+         19.0,
+         6.5
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "label": [
+         18.9,
+         81.6,
+         2.6
+        ],
+        "issuer": [
+         4.6,
+         40,
+         18.6,
+         5.4
+        ],
+        "issuerLogo": "none"
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/us-bank.svg",
+      "networkTint": "#C9CCD1",
+      "networkLabel": "Signature"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.usbank.com/content/dam/usbank/en/images/illustrations/card-art/credit-cards/photo-bank-smartly-card-art.png",
+      "https://www.usbank.com/credit-cards.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wells-fargo",
+   "name": "Wells Fargo",
+   "country": "US",
+   "bins": [],
+   "products": [
+    {
+     "product": "Active Cash",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.wells-fargo.active-cash",
+      "name": "Active Cash",
+      "base": {
+       "colors": [
+        "#7B6464"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/wells-fargo motiv active-cash form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.0,
+         17.7,
+         11.2,
+         8.6
+        ],
+        "contactless": [
+         24.0,
+         22.0,
+         4.5
+        ],
+        "network": [
+         63.0,
+         40.5,
+         19.0,
+         6.0
+        ],
+        "hide": [
+         "expiry",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "holder": [
+         5,
+         46.7
+        ],
+        "holderSize": 3.1,
+        "label": [
+         82,
+         50.6,
+         2.7
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         22.4,
+         5.4
+        ],
+        "issuerLogo": "original"
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/wells-fargo.svg",
+      "networkTint": "#D5D8DD",
+      "networkLabel": "Signature"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://creditcards.wellsfargo.com/rv/next/images/cards/active-cash.webp",
+      "https://creditcards.wellsfargo.com/"
+     ]
+    },
+    {
+     "product": "Autograph",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.wells-fargo.autograph",
+      "name": "Autograph",
+      "base": {
+       "colors": [
+        "#62215A"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/wells-fargo motiv autograph form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.0,
+         17.7,
+         11.2,
+         8.6
+        ],
+        "contactless": [
+         24.0,
+         22.0,
+         4.5
+        ],
+        "network": [
+         63.0,
+         40.5,
+         19.0,
+         6.0
+        ],
+        "hide": [
+         "expiry",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "holder": [
+         5,
+         46.7
+        ],
+        "holderSize": 3.1,
+        "label": [
+         82,
+         50.6,
+         2.7
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         22.4,
+         5.4
+        ],
+        "issuerLogo": "original"
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/wells-fargo.svg",
+      "networkTint": "#D5D8DD",
+      "networkLabel": "Signature"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://creditcards.wellsfargo.com/rv/next/images/cards/autograph.webp",
+      "https://creditcards.wellsfargo.com/"
+     ]
+    },
+    {
+     "product": "Autograph Journey",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.wells-fargo.autograph-journey",
+      "name": "Autograph Journey",
+      "base": {
+       "colors": [
+        "#302928"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/wells-fargo motiv autograph-journey form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.0,
+         17.7,
+         11.2,
+         8.6
+        ],
+        "contactless": [
+         24.0,
+         22.0,
+         4.5
+        ],
+        "network": [
+         63.0,
+         40.5,
+         19.0,
+         6.0
+        ],
+        "hide": [
+         "expiry",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "holder": [
+         5,
+         46.7
+        ],
+        "holderSize": 3.1,
+        "label": [
+         82,
+         50.6,
+         2.7
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         22.4,
+         5.4
+        ],
+        "issuerLogo": "original"
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/wells-fargo.svg",
+      "networkTint": "#D5D8DD",
+      "networkLabel": "Signature"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://creditcards.wellsfargo.com/rv/next/images/cards/autograph-journey.webp",
+      "https://creditcards.wellsfargo.com/"
+     ]
+    },
+    {
+     "product": "Reflect",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.wells-fargo.reflect",
+      "name": "Reflect",
+      "base": {
+       "colors": [
+        "#870720"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "motif": "asset:logos/wells-fargo motiv reflect form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.0,
+         17.7,
+         11.2,
+         8.6
+        ],
+        "contactless": [
+         24.0,
+         22.0,
+         4.5
+        ],
+        "network": [
+         63.0,
+         43.0,
+         19.0,
+         6.5
+        ],
+        "hide": [
+         "expiry",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "holder": [
+         5.3,
+         46.7
+        ],
+        "holderSize": 3.1,
+        "issuer": [
+         4.6,
+         3.6,
+         22.4,
+         5.4
+        ],
+        "issuerLogo": "original"
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/wells-fargo.svg",
+      "networkTint": "#D5D8DD"
+     },
+     "notes": "Vorn nach offizieller Kartenabbildung des Herausgebers (Hintergrund und Schriftzüge daraus nachgezeichnet); Rückseite ohne Foto.",
+     "sources": [
+      "https://creditcards.wellsfargo.com/rv/next/images/cards/reflect.webp",
+      "https://creditcards.wellsfargo.com/"
+     ]
+    }
+   ]
+  }
+ ]
+}

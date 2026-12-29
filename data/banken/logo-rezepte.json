@@ -1,0 +1,5133 @@
+{
+ "_hinweis": "Rezepte für die Logo-Werkstatt: je Logoname die belegte Quelle und bei Varianten die ausgewählten Teile, der Ausschnitt (viewBox), die Farben und ein schlichter Rahmen, Drehung oder ausgeblendeter Bereich. Keine Logos, nur Verweise und Zahlen. Durch Bildvergleich geprüft, Stand 28.12.2026. hand = der Anbieter erlaubt kein automatisches Laden. ungeprueft = ohne Bildvergleich. ebenen = aus Logos zusammengesetzte Dateien für Kartenmotive (Millimeter auf der Karte), masse = Ausschnitt, auf den sich die Teile beziehen.",
+ "logos": {
+  "abanca": {
+   "n": "ABANCA",
+   "l": "ES",
+   "quelle": "commons:Abanca_logo.svg"
+  },
+  "abn-amro": {
+   "n": "ABN AMRO",
+   "l": "NL",
+   "quelle": "commons:ABN AMRO logo.svg"
+  },
+  "abn-amro weiss": {
+   "n": "ABN AMRO",
+   "l": "NL",
+   "quelle": "commons:ABN AMRO logo.svg",
+   "pfade": [
+    0,
+    1,
+    2
+   ],
+   "farbe": [
+    "#ffffff"
+   ]
+  },
+  "adac": {
+   "n": "ADAC Kreditkarte (Solaris SE)",
+   "l": "DE",
+   "quelle": "commons:ADAC-Logo.svg",
+   "pfade": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "farbe": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    "#fdd200",
+    "#fdd200",
+    "#fdd200",
+    "#fdd200"
+   ],
+   "viewBox": "29.179 27.872 551.343 190.749"
+  },
+  "adac gold": {
+   "n": "ADAC Kreditkarte (Solaris SE) (gold)",
+   "l": "DE",
+   "quelle": "commons:ADAC-Logo.svg",
+   "pfade": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "farbe": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    "#141408",
+    "#141408",
+    "#141408",
+    "#141408"
+   ],
+   "viewBox": "29.179 27.872 551.343 190.749"
+  },
+  "advanzia": {
+   "n": "Advanzia Bank (gebührenfrei.com)",
+   "l": "DE",
+   "quelle": "commons:Advanzia Bank Logo 2021.svg"
+  },
+  "aeroplan": {
+   "n": "aeroplan",
+   "l": "ZZ",
+   "quelle": "commons:Aeroplan 2020 Logo.svg"
+  },
+  "airline-5t": {
+   "n": "airline-5t",
+   "l": "ZZ",
+   "quelle": "commons:Logo Canadian North Airlines (2021).svg"
+  },
+  "airline-6e": {
+   "n": "airline-6e",
+   "l": "ZZ",
+   "quelle": "commons:IndiGo Airlines logo.svg"
+  },
+  "airline-7c": {
+   "n": "airline-7c",
+   "l": "ZZ",
+   "quelle": "commons:Jeju Air Logo.svg"
+  },
+  "airline-9v": {
+   "n": "airline-9v",
+   "l": "ZZ",
+   "quelle": "commons:Avior Airlines 2017.svg"
+  },
+  "airline-9x": {
+   "n": "airline-9x",
+   "l": "ZZ",
+   "quelle": "commons:Southern Airways Express logo.svg"
+  },
+  "airline-a3": {
+   "n": "airline-a3",
+   "l": "ZZ",
+   "quelle": "commons:Aegean Airlines Logo 2020.svg"
+  },
+  "airline-ac": {
+   "n": "airline-ac",
+   "l": "ZZ",
+   "quelle": "commons:Air Canada logo.svg"
+  },
+  "airline-ad": {
+   "n": "airline-ad",
+   "l": "ZZ",
+   "quelle": "commons:Logo da Azul Linhas Aéreas Brasileiras.svg"
+  },
+  "airline-ah": {
+   "n": "airline-ah",
+   "l": "ZZ",
+   "quelle": "commons:Air Algérie logo.svg"
+  },
+  "airline-ai": {
+   "n": "airline-ai",
+   "l": "ZZ",
+   "quelle": "commons:Air India logo (2007–2023).svg"
+  },
+  "airline-ak": {
+   "n": "airline-ak",
+   "l": "ZZ",
+   "quelle": "commons:AirAsia New Logo.svg"
+  },
+  "airline-as": {
+   "n": "airline-as",
+   "l": "ZZ",
+   "quelle": "commons:Alaska Airlines logo.svg"
+  },
+  "airline-at": {
+   "n": "airline-at",
+   "l": "ZZ",
+   "quelle": "commons:Logo Royal Air Maroc.svg"
+  },
+  "airline-ay": {
+   "n": "airline-ay",
+   "l": "ZZ",
+   "quelle": "commons:Finnair Logo.svg"
+  },
+  "airline-az": {
+   "n": "airline-az",
+   "l": "ZZ",
+   "quelle": "commons:ITA Airways inspired by Alitalia Logo.svg"
+  },
+  "airline-b6": {
+   "n": "airline-b6",
+   "l": "ZZ",
+   "quelle": "commons:JetBlue Airways Logo.svg"
+  },
+  "airline-ba": {
+   "n": "airline-ba",
+   "l": "ZZ",
+   "quelle": "commons:BRITISH AIRWAYS logo.svg"
+  },
+  "airline-bi": {
+   "n": "airline-bi",
+   "l": "ZZ",
+   "quelle": "commons:Royal Brunei Airlines logo.svg"
+  },
+  "airline-bt": {
+   "n": "airline-bt",
+   "l": "ZZ",
+   "quelle": "commons:AirBaltic Logo.svg"
+  },
+  "airline-dy": {
+   "n": "airline-dy",
+   "l": "ZZ",
+   "quelle": "commons:Norwegian Logo 2024.svg"
+  },
+  "airline-ei": {
+   "n": "airline-ei",
+   "l": "ZZ",
+   "quelle": "commons:Aer Lingus 2022 logo.svg"
+  },
+  "airline-ek": {
+   "n": "airline-ek",
+   "l": "ZZ",
+   "quelle": "commons:Emirates logo.svg"
+  },
+  "airline-et": {
+   "n": "airline-et",
+   "l": "ZZ",
+   "quelle": "commons:Ethiopian Airlines Logo.svg"
+  },
+  "airline-ew": {
+   "n": "airline-ew",
+   "l": "ZZ",
+   "quelle": "commons:Eurowings Logo.svg"
+  },
+  "airline-ey": {
+   "n": "airline-ey",
+   "l": "ZZ",
+   "quelle": "commons:Etihad-airways-logo.svg"
+  },
+  "airline-fb": {
+   "n": "airline-fb",
+   "l": "ZZ",
+   "quelle": "commons:Bulgaria Air logo.svg"
+  },
+  "airline-fi": {
+   "n": "airline-fi",
+   "l": "ZZ",
+   "quelle": "commons:Icelandairlogo.svg"
+  },
+  "airline-g3": {
+   "n": "airline-g3",
+   "l": "ZZ",
+   "quelle": "commons:Gol Linhas Aéreas Inteligentes logo (2015, without the slogan).svg"
+  },
+  "airline-g4": {
+   "n": "airline-g4",
+   "l": "ZZ",
+   "quelle": "commons:Allegiant Air logo.svg"
+  },
+  "airline-g9": {
+   "n": "airline-g9",
+   "l": "ZZ",
+   "quelle": "commons:Air Arabia logo 2018.svg"
+  },
+  "airline-i2": {
+   "n": "airline-i2",
+   "l": "ZZ",
+   "quelle": "commons:Iberia Express - Logo.svg"
+  },
+  "airline-ib": {
+   "n": "airline-ib",
+   "l": "ZZ",
+   "quelle": "commons:Logotipo de Iberia.svg"
+  },
+  "airline-jl": {
+   "n": "airline-jl",
+   "l": "ZZ",
+   "quelle": "commons:Japan Airlines Wordmark (2011).svg"
+  },
+  "airline-la": {
+   "n": "airline-la",
+   "l": "ZZ",
+   "quelle": "commons:Latam-logo -v (Indigo).svg"
+  },
+  "airline-lh": {
+   "n": "airline-lh",
+   "l": "ZZ",
+   "quelle": "commons:Lufthansa Logo 2018.svg"
+  },
+  "airline-nh": {
+   "n": "airline-nh",
+   "l": "ZZ",
+   "quelle": "commons:All Nippon Airways Logo.svg"
+  },
+  "airline-pa": {
+   "n": "airline-pa",
+   "l": "ZZ",
+   "quelle": "commons:Airblue Logo.svg"
+  },
+  "airline-pc": {
+   "n": "airline-pc",
+   "l": "ZZ",
+   "quelle": "commons:Pegasus Airlines logo.svg"
+  },
+  "airline-pr": {
+   "n": "airline-pr",
+   "l": "ZZ",
+   "quelle": "commons:Philippine Airlines logo.svg"
+  },
+  "airline-ql": {
+   "n": "airline-ql",
+   "l": "ZZ",
+   "quelle": "commons:Laser (airline) logo.svg"
+  },
+  "airline-qp": {
+   "n": "airline-qp",
+   "l": "ZZ",
+   "quelle": "commons:Akasa Air logo.svg"
+  },
+  "airline-qr": {
+   "n": "airline-qr",
+   "l": "ZZ",
+   "quelle": "commons:Qatar Airways logo.svg"
+  },
+  "airline-rx": {
+   "n": "airline-rx",
+   "l": "ZZ",
+   "quelle": "commons:Riyadh Air Logo.svg"
+  },
+  "airline-s7": {
+   "n": "airline-s7",
+   "l": "ZZ",
+   "quelle": "commons:S7 new logo.svg"
+  },
+  "airline-sn": {
+   "n": "airline-sn",
+   "l": "ZZ",
+   "quelle": "commons:Brussels airlines logo 2021.svg"
+  },
+  "airline-ss": {
+   "n": "airline-ss",
+   "l": "ZZ",
+   "quelle": "commons:Corsair 2020 logo.svg"
+  },
+  "airline-tk": {
+   "n": "airline-tk",
+   "l": "ZZ",
+   "quelle": "commons:Turkish Airlines logo 2019 compact.svg"
+  },
+  "airline-tp": {
+   "n": "airline-tp",
+   "l": "ZZ",
+   "quelle": "commons:TAP-Portugal-Logo.svg"
+  },
+  "airline-u6": {
+   "n": "airline-u6",
+   "l": "ZZ",
+   "quelle": "commons:Logo of the Ural Airlines.svg"
+  },
+  "airline-ut": {
+   "n": "airline-ut",
+   "l": "ZZ",
+   "quelle": "commons:Utair logo.svg"
+  },
+  "airline-vf": {
+   "n": "airline-vf",
+   "l": "ZZ",
+   "quelle": "commons:AJet logo.svg"
+  },
+  "airline-vy": {
+   "n": "airline-vy",
+   "l": "ZZ",
+   "quelle": "commons:Logo Vueling.svg"
+  },
+  "airline-wn": {
+   "n": "airline-wn",
+   "l": "ZZ",
+   "quelle": "commons:Southwest Airlines logo 2014.svg"
+  },
+  "airline-xy": {
+   "n": "airline-xy",
+   "l": "ZZ",
+   "quelle": "commons:Flynas Logo.svg"
+  },
+  "airline-zg": {
+   "n": "airline-zg",
+   "l": "ZZ",
+   "quelle": "commons:ZIPAIR logo.svg"
+  },
+  "alior": {
+   "n": "Alior Bank",
+   "l": "PL",
+   "quelle": "commons:Logo-Alior-Bank-SVG.svg",
+   "farbe": [
+    null,
+    "#78170e",
+    "#78170e",
+    "#ffc633",
+    "#ffc633",
+    null,
+    null,
+    "#78170e",
+    null,
+    "#78170e",
+    "#78170e"
+   ],
+   "viewBox": "19.821 71.964 214.65 105.536"
+  },
+  "alior grau": {
+   "n": "Alior Bank",
+   "l": "PL",
+   "quelle": "commons:Logo-Alior-Bank-SVG.svg",
+   "farbe": [
+    "#c6c6c6",
+    "#161616",
+    "#161616",
+    "#c6c6c6",
+    "#c6c6c6",
+    "#161616",
+    "#161616",
+    "#161616",
+    "#161616",
+    "#161616",
+    "#161616",
+    "#181818",
+    null,
+    "#c2c2c2"
+   ],
+   "viewBox": "19.821 71.964 214.65 105.536"
+  },
+  "allianz-oneworld": {
+   "n": "allianz-oneworld",
+   "l": "ZZ",
+   "quelle": "commons:Oneworld logo.svg"
+  },
+  "amazon": {
+   "n": "amazon",
+   "l": "ZZ",
+   "quelle": "commons:Amazon 2024.svg"
+  },
+  "amex": {
+   "n": "American Express Europe (Deutschland)",
+   "l": "DE",
+   "quelle": "commons:American Express logo (2018).svg"
+  },
+  "anwb": {
+   "n": "ICS",
+   "l": "NL",
+   "quelle": "https://static.anwb.nl/poncho/navigation/images/logo.svg"
+  },
+  "arion-banki stern grau": {
+   "n": "Arion banki (stern grau)",
+   "l": "IS",
+   "quelle": "en:Arion Bank Logo.svg",
+   "pfade": [
+    1
+   ],
+   "farbe": [
+    null,
+    "#8e9192"
+   ],
+   "viewBox": "0.96 0.96 126.675 126.675"
+  },
+  "atb": {
+   "n": "ATB Financial",
+   "l": "CA",
+   "quelle": "commons:ATB Financial logo.svg"
+  },
+  "au kddi": {
+   "n": "au kddi",
+   "l": "ZZ",
+   "quelle": "commons:Au 2012 newlogo.svg",
+   "ungeprueft": true
+  },
+  "banbif": {
+   "n": "BanBif",
+   "l": "PE",
+   "quelle": "commons:Banbif logo.svg"
+  },
+  "banbif kurz": {
+   "n": "BanBif (Kurzlogo)",
+   "l": "PE",
+   "quelle": "https://www.google.com/s2/favicons?domain=www.banbif.com.pe&sz=128",
+   "hand": true
+  },
+  "bancomat": {
+   "n": "bancomat",
+   "l": "ZZ",
+   "quelle": "commons:BANCOMAT Logo 2024.svg",
+   "ungeprueft": true
+  },
+  "bank-norwegian kurz": {
+   "n": "Bank Norwegian (Kurzlogo)",
+   "l": "DE",
+   "quelle": "de:Bank Norwegian logo.svg",
+   "pfade": [
+    2
+   ],
+   "viewBox": "-0.569 -0.569 39.765 39.765"
+  },
+  "bank-of-america": {
+   "n": "Bank of America",
+   "l": "US",
+   "quelle": "commons:Bank of America logo.svg"
+  },
+  "bankinter": {
+   "n": "Bankinter",
+   "l": "ES",
+   "quelle": "commons:Bankinter.svg"
+  },
+  "barclays": {
+   "n": "easybank (Deutschland, ehem. Barclays)",
+   "l": "ZZ",
+   "quelle": "commons:Barclays-Logo.svg",
+   "pfade": [
+    1,
+    2
+   ],
+   "farbe": [
+    null,
+    "#00aeef",
+    "#00aeef"
+   ],
+   "viewBox": "0 0 4984 840"
+  },
+  "barclays kurz": {
+   "n": "easybank (Deutschland, ehem. Barclays) (Kurzlogo)",
+   "l": "ZZ",
+   "quelle": "https://www.barclays.co.uk/content/dam/icons/favicons/barclays/apple-touch-icon-180x180.png",
+   "hand": true
+  },
+  "bbva-pe": {
+   "n": "BBVA",
+   "l": "ES",
+   "quelle": "commons:BBVA logo 2025.svg",
+   "farbe": "#001391"
+  },
+  "bcp": {
+   "n": "BCP – Banco de Crédito del Perú",
+   "l": "PE",
+   "quelle": "commons:Logo-bcp-vector.svg"
+  },
+  "bcp ganz weiss": {
+   "n": "BCP – Banco de Crédito del Perú (ganz weiss)",
+   "l": "PE",
+   "von": "bcp",
+   "farbe": [
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff"
+   ]
+  },
+  "bcp kurz": {
+   "n": "BCP – Banco de Crédito del Perú (Kurzlogo)",
+   "l": "PE",
+   "quelle": "https://www.google.com/s2/favicons?domain=www.viabcp.com&sz=128",
+   "hand": true
+  },
+  "bcp weiss": {
+   "n": "BCP – Banco de Crédito del Perú (weiss)",
+   "l": "PE",
+   "von": "bcp",
+   "farbe": [
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ff6a10",
+    "#ff6a10",
+    "#ffffff",
+    "#ffffff"
+   ]
+  },
+  "beobank": {
+   "n": "Beobank",
+   "l": "BE",
+   "quelle": "commons:Beobank logo.svg"
+  },
+  "bforbank": {
+   "n": "BforBank",
+   "l": "FR",
+   "quelle": "https://bforbank.cdn.prismic.io/bforbank/0340417d-6cfc-4dee-8f86-fab7441bd83c_logo-bfb.svg"
+  },
+  "bil karte": {
+   "n": "Banque Internationale à Luxembourg",
+   "l": "LU",
+   "quelle": "commons:BIL logo.svg",
+   "pfade": [
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38
+   ],
+   "farbe": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff"
+   ],
+   "viewBox": "0.022 0.021 171.865 136.136"
+  },
+  "bitpanda": {
+   "n": "Bitpanda",
+   "l": "ZZ",
+   "quelle": "https://a.storyblok.com/f/176646/300x88/e191121310/website_header-logo-01.svg"
+  },
+  "bmo": {
+   "n": "BMO",
+   "l": "CA",
+   "quelle": "commons:BMO Logo.svg"
+  },
+  "bnp-paribas karte": {
+   "n": "BNP Paribas Fortis",
+   "l": "BE",
+   "quelle": "https://mabanque.bnpparibas/content/dam/mabanque/visuels-2025/home/mabanque-carte-visa-premier.webp",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "bnp-paribas karte 2": {
+   "n": "BNP Paribas",
+   "l": "FR",
+   "quelle": "https://mabanque.bnpparibas/content/dam/mabanque/visuels-2025/home/mabanque-carte-visa-premier.webp",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "boursobank": {
+   "n": "BoursoBank",
+   "l": "FR",
+   "quelle": "https://www.boursobank.com/bundles/boursoramaui/vector/brs-svg/logo-bourso-white.svg",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "bunq": {
+   "n": "bunq",
+   "l": "DE",
+   "quelle": "commons:Bunq (bank) company logo 2017.svg",
+   "pfade": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "viewBox": "15.943 42 88.114 36"
+  },
+  "bunq kurz": {
+   "n": "bunq (Kurzlogo)",
+   "l": "DE",
+   "quelle": "commons:Bunq (bank) company logo 2017.svg",
+   "pfade": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "farbe": [
+    "#000000",
+    "#000000",
+    "#000000",
+    "#000000"
+   ],
+   "viewBox": "14.298 15.446 91.405 89.109"
+  },
+  "bybit": {
+   "n": "Bybit",
+   "l": "ZZ",
+   "quelle": "https://upload.wikimedia.org/wikipedia/commons/1/14/Bybit_Logo.svg"
+  },
+  "c24": {
+   "n": "C24 Bank",
+   "l": "DE",
+   "quelle": "commons:C24 Bank Logo.svg"
+  },
+  "caixabank icon": {
+   "n": "CaixaBank (icon)",
+   "l": "ES",
+   "quelle": "commons:Estructura la caixa.svg",
+   "pfade": [
+    11,
+    12,
+    13
+   ],
+   "farbe": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "#ffffff",
+    "#ffffff",
+    "#ffffff"
+   ],
+   "viewBox": "49.017 248.226 49.017 39.545"
+  },
+  "canadian-tire-bank": {
+   "n": "Canadian Tire Bank",
+   "l": "CA",
+   "quelle": "commons:Canadian Tire logo 2022 horizontal.svg"
+  },
+  "ccf": {
+   "n": "CCF",
+   "l": "FR",
+   "quelle": "https://www.ccf.fr/content/dam/ccf-fr/images/logos/logo-ccf-vff.svg",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "cembra": {
+   "n": "Cembra Money Bank",
+   "l": "CH",
+   "quelle": "https://www.cembra.ch/cembra-logo.svg",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "chase": {
+   "n": "Chase",
+   "l": "US",
+   "quelle": "commons:Chase logo 2007.svg"
+  },
+  "cibc": {
+   "n": "CIBC",
+   "l": "CA",
+   "quelle": "https://www.cibc.com/content/dam/global-assets/logos/cibc-logos/no-tagline/cibc-logo-colour-142x36.svg",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "cic": {
+   "n": "CIC",
+   "l": "FR",
+   "quelle": "https://cdnii.e-i.com/INGR/sd/cic_2023/11.130.9/fr/images/css/env/logo.svg"
+  },
+  "citi": {
+   "n": "Citi",
+   "l": "US",
+   "quelle": "commons:Citi.svg"
+  },
+  "comdirect": {
+   "n": "comdirect (Commerzbank)",
+   "l": "DE",
+   "quelle": "commons:Comdirect Logo 10.2019.svg",
+   "lage": [
+    null,
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ]
+   ],
+   "farbe": [
+    null,
+    "#fff010"
+   ],
+   "viewBox": "48.745 94.923 270.982 99.847"
+  },
+  "comdirect kurz": {
+   "n": "comdirect (Commerzbank) (Kurzlogo)",
+   "l": "DE",
+   "quelle": "commons:Comdirect Logo 10.2019.svg",
+   "lage": [
+    null,
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ]
+   ],
+   "farbe": [
+    null,
+    "#fff010"
+   ],
+   "viewBox": "80.1 138.1 24.4 24.4"
+  },
+  "commbank": {
+   "n": "CommBank",
+   "l": "AU",
+   "quelle": "https://www.commbank.com.au/content/dam/commbank/commBank-logo.svg",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "commerzbank": {
+   "n": "Commerzbank",
+   "l": "DE",
+   "quelle": "commons:Commerzbank (2009).svg"
+  },
+  "commerzbank kurz": {
+   "n": "Commerzbank (Kurzlogo)",
+   "l": "DE",
+   "quelle": "https://www.commerzbank.de/ms/media/favicons/apple-touch-icon-152x152_A.png",
+   "hand": true
+  },
+  "consorsbank": {
+   "n": "Consorsbank (BNP Paribas)",
+   "l": "DE",
+   "quelle": "commons:Consorsbank.png",
+   "pfade": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "farbe": [
+    "#000000",
+    "#000000",
+    null,
+    "#000000"
+   ]
+  },
+  "credit-agricole icon": {
+   "n": "Crédit Agricole",
+   "l": "ZZ",
+   "quelle": "https://www.credit-agricole.fr/content/dam/assetsca/master/public/commun/images/autre/images/CA_Logo_seul-1.svg",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "credit-mutuel karte blau": {
+   "n": "Crédit Mutuel",
+   "l": "FR",
+   "quelle": "commons:Credit mutuel 2026.svg",
+   "farbe": [
+    "#ffffff",
+    "#3a3ca8",
+    "#3a3ca8",
+    "#3a3ca8",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff"
+   ],
+   "viewBox": "105.9 105.9 982.6 270.7",
+   "lage": [
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  "credit-mutuel karte gold": {
+   "n": "Crédit Mutuel",
+   "l": "FR",
+   "quelle": "commons:Credit mutuel 2026.svg",
+   "farbe": [
+    "#ffffff",
+    "#c9a44e",
+    "#c9a44e",
+    "#c9a44e",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff"
+   ],
+   "viewBox": "105.9 105.9 982.6 270.7",
+   "lage": [
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  "crelan": {
+   "n": "Crelan",
+   "l": "BE",
+   "quelle": "commons:Crelan logo.svg"
+  },
+  "crypto-com": {
+   "n": "Crypto.com",
+   "l": "ZZ",
+   "quelle": "https://mkt-site-asset.crypto.com/assets/logo/crypto-com.svg",
+   "hand": true
+  },
+  "curve": {
+   "n": "Curve",
+   "l": "ZZ",
+   "quelle": "https://www.curve.com/images/curve-logo.svg",
+   "hand": true
+  },
+  "danske-bank": {
+   "n": "Danske Bank",
+   "l": "DK",
+   "quelle": "https://danskebank.se/-/media/danske-bank-images/logo/danske-bank-logo-svg.svg",
+   "hand": true
+  },
+  "danske-bank karte credit": {
+   "n": "Danske Bank",
+   "l": "SE",
+   "quelle": "https://danskebank.se/-/media/danske-bank-images/dbse/images/generic/kort/mastercard-credit.png",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "danske-bank karte gold": {
+   "n": "Danske Bank",
+   "l": "SE",
+   "quelle": "https://danskebank.se/-/media/danske-bank-images/dbse/images/generic/kort/mastercard-gold.png",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "danske-bank karte platinum": {
+   "n": "Danske Bank",
+   "l": "SE",
+   "quelle": "https://danskebank.se/-/media/danske-bank-images/dbse/images/generic/mastercard-platinum.png",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "desjardins": {
+   "n": "Desjardins",
+   "l": "CA",
+   "quelle": "commons:Desjardins Group logo.svg"
+  },
+  "deutsche-bank": {
+   "n": "Deutsche Bank",
+   "l": "DE",
+   "quelle": "commons:Deutsche Bank logo.svg"
+  },
+  "deutsche-bank kurz": {
+   "n": "Deutsche Bank (Kurzlogo)",
+   "l": "DE",
+   "quelle": "https://www.deutsche-bank.de/etc/designs/db-eccs-pws-pwcc/assets/favicon.svg?v=1756713258208",
+   "hand": true
+  },
+  "deutsche-bank neu": {
+   "n": "Deutsche Bank (neu)",
+   "l": "DE",
+   "quelle": "commons:Deutsche Bank logo.svg",
+   "lage": [
+    [
+     1,
+     0,
+     0,
+     1,
+     -504.64999,
+     0
+    ],
+    [
+     0.848,
+     0,
+     0,
+     0.848,
+     -210.27876,
+     -18.41104
+    ],
+    [
+     0.848,
+     0,
+     0,
+     0.848,
+     -210.27876,
+     -18.41104
+    ],
+    [
+     0.848,
+     0,
+     0,
+     0.848,
+     -210.27876,
+     -18.41104
+    ],
+    [
+     0.848,
+     0,
+     0,
+     0.848,
+     -210.27876,
+     -18.41104
+    ],
+    [
+     0.848,
+     0,
+     0,
+     0.848,
+     -210.27876,
+     -18.41104
+    ],
+    [
+     0.848,
+     0,
+     0,
+     0.848,
+     -210.27876,
+     -18.41104
+    ],
+    [
+     0.848,
+     0,
+     0,
+     0.848,
+     -210.27876,
+     -18.41104
+    ],
+    [
+     0.848,
+     0,
+     0,
+     0.848,
+     -210.27876,
+     -18.41104
+    ],
+    [
+     0.848,
+     0,
+     0,
+     0.848,
+     -210.27876,
+     -18.41104
+    ],
+    [
+     0.848,
+     0,
+     0,
+     0.848,
+     -210.27876,
+     -18.41104
+    ],
+    [
+     0.848,
+     0,
+     0,
+     0.848,
+     -210.27876,
+     -18.41104
+    ],
+    [
+     0.848,
+     0,
+     0,
+     0.848,
+     -210.27876,
+     -18.41104
+    ]
+   ],
+   "farbe": [
+    "#000088",
+    "#000088",
+    "#000088",
+    "#000088",
+    "#000088",
+    "#000088",
+    "#000088",
+    "#000088",
+    "#000088",
+    "#000088",
+    "#000088",
+    "#000088",
+    "#000088"
+   ],
+   "regel": [
+    "evenodd",
+    "evenodd",
+    "evenodd",
+    "evenodd",
+    "evenodd",
+    "evenodd",
+    "evenodd",
+    "evenodd",
+    "evenodd",
+    "evenodd",
+    "evenodd",
+    "evenodd",
+    "evenodd"
+   ],
+   "viewBox": "0 22.7 201.4 45.15"
+  },
+  "deutsche-bank neu kurz": {
+   "n": "Deutsche Bank (Kurzlogo) (neu)",
+   "l": "DE",
+   "quelle": "commons:Deutsche Bank logo.svg",
+   "pfade": [
+    0
+   ],
+   "viewBox": "199.084 0.156 51.831 51.831"
+  },
+  "diners": {
+   "n": "Diners Club International",
+   "l": "ZZ",
+   "quelle": "commons:Diners Club Logo3.svg"
+  },
+  "diners kurz": {
+   "n": "Diners Club International (Kurzlogo)",
+   "l": "ZZ",
+   "quelle": "commons:Diners Club Logo3.svg",
+   "pfade": [
+    0,
+    1,
+    39,
+    40
+   ],
+   "viewBox": "-18.873 -84.951 674.039 674.212"
+  },
+  "diners-pe kurz": {
+   "n": "Diners Club Perú (Kurzlogo)",
+   "l": "PE",
+   "quelle": "commons:Diners Club logo.svg",
+   "pfade": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "viewBox": "-1.248 -4.195 44.754 44.684"
+  },
+  "diners-pe weiss kurz": {
+   "n": "Diners Club Perú (Kurzlogo) (weiss)",
+   "l": "PE",
+   "quelle": "commons:Diners Club logo.svg",
+   "pfade": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "viewBox": "-1.248 -4.195 44.754 44.684"
+  },
+  "discover": {
+   "n": "discover",
+   "l": "ZZ",
+   "quelle": "commons:Discover Card logo.svg"
+  },
+  "dkb": {
+   "n": "DKB – Deutsche Kreditbank",
+   "l": "DE",
+   "quelle": "commons:Deutsche Kreditbank AG Logo 2016.svg"
+  },
+  "dkb kurz": {
+   "n": "DKB – Deutsche Kreditbank (kurz)",
+   "l": "DE",
+   "quelle": "commons:Deutsche Kreditbank AG Logo 2016.svg",
+   "pfade": [
+    0
+   ],
+   "viewBox": "0 0 595 223"
+  },
+  "dnb gold hoch": {
+   "n": "DNB (gold hoch)",
+   "l": "NO",
+   "quelle": "commons:DNB ASA logo.svg",
+   "pfade": [
+    1,
+    2,
+    3
+   ],
+   "farbe": [
+    null,
+    "#e6c368",
+    "#e6c368",
+    "#e6c368"
+   ],
+   "viewBox": "9.98 0.103 53.398 36.782"
+  },
+  "dnb mint hoch": {
+   "n": "DNB (mint hoch)",
+   "l": "NO",
+   "quelle": "commons:DNB ASA logo.svg",
+   "pfade": [
+    1,
+    2,
+    3
+   ],
+   "farbe": [
+    null,
+    "#a5e0dc",
+    "#a5e0dc",
+    "#a5e0dc"
+   ],
+   "viewBox": "9.98 0.103 53.398 36.782"
+  },
+  "dnb petrol hoch": {
+   "n": "DNB (petrol hoch)",
+   "l": "NO",
+   "quelle": "commons:DNB ASA logo.svg",
+   "pfade": [
+    1,
+    2,
+    3
+   ],
+   "farbe": [
+    null,
+    "#046d78",
+    "#046d78",
+    "#046d78"
+   ],
+   "viewBox": "9.98 0.103 53.398 36.782"
+  },
+  "easybank": {
+   "n": "easybank (Österreich)",
+   "l": "AT",
+   "quelle": "commons:Easybank logo.svg"
+  },
+  "easybank kurz": {
+   "n": "easybank (Österreich) (Kurzlogo)",
+   "l": "AT",
+   "quelle": "https://www.easybank.de/resource/crblob/132786/2551c71476bf5aee0a1e3de87de2d80e/favicon-data.png",
+   "hand": true
+  },
+  "easybank neu": {
+   "n": "easybank (Österreich) (neu)",
+   "l": "ZZ",
+   "quelle": "commons:Easybank logo.svg",
+   "pfade": [
+    1,
+    2
+   ],
+   "viewBox": "-7 -7 916 205"
+  },
+  "eika schwarz": {
+   "n": "Eika (schwarz)",
+   "l": "NO",
+   "quelle": "commons:Eika logo.svg",
+   "pfade": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "farbe": [
+    "#1a1a1a",
+    "#1a1a1a",
+    "#1a1a1a",
+    "#1a1a1a",
+    "#1a1a1a",
+    "#1a1a1a"
+   ]
+  },
+  "fifth-third": {
+   "n": "Fifth Third Bank",
+   "l": "US",
+   "quelle": "commons:Fifth Third Bank logo (2023, horizontal, color with blue wordmark).svg"
+  },
+  "fortuneo": {
+   "n": "Fortuneo",
+   "l": "FR",
+   "quelle": "commons:Fortuneo.svg"
+  },
+  "girocard": {
+   "n": "girocard",
+   "l": "ZZ",
+   "quelle": "commons:Girocard logo.svg"
+  },
+  "hanseatic": {
+   "n": "Hanseatic Bank",
+   "l": "ZZ",
+   "quelle": "commons:Hanseatic Bank Logo 2019.svg"
+  },
+  "hello-bank": {
+   "n": "Hello bank!",
+   "l": "FR",
+   "quelle": "https://www.hellobank.fr/content/dam/hellobankv2/components/header/HB-logo-big.svg",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "hello-bank prime": {
+   "n": "Hello bank!",
+   "l": "FR",
+   "quelle": "https://www.hellobank.fr/content/dam/hellobank-neo-aquisition/components/comparator/card-prime.webp",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "hsbc-gb": {
+   "n": "HSBC UK",
+   "l": "GB",
+   "quelle": "https://www.hsbc.co.uk/content/dam/hsbc/gb/images/logos/hsbc-uk.svg",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "hsbc-gb silber": {
+   "n": "HSBC UK",
+   "l": "GB",
+   "quelle": "https://www.hsbc.co.uk/content/dam/hsbc/gb/images/logos/hsbc-uk.svg",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "hsbc-gb weiss": {
+   "n": "HSBC UK",
+   "l": "GB",
+   "quelle": "https://www.hsbc.co.uk/content/dam/hsbc/gb/images/logos/hsbc-uk.svg",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "hvb": {
+   "n": "HypoVereinsbank (UniCredit)",
+   "l": "DE",
+   "quelle": "commons:HypoVereinsbank logo.svg"
+  },
+  "hvb kurz": {
+   "n": "HypoVereinsbank (UniCredit) (Kurzlogo)",
+   "l": "DE",
+   "quelle": "https://www.google.com/s2/favicons?domain=www.hypovereinsbank.de&sz=128",
+   "hand": true
+  },
+  "hyundai card": {
+   "n": "hyundai card",
+   "l": "ZZ",
+   "quelle": "commons:Hyundai Card logo.svg",
+   "ungeprueft": true
+  },
+  "ing": {
+   "n": "ING Deutschland",
+   "l": "DE",
+   "quelle": "commons:ING-DiBa-Logo.svg",
+   "pfade": [
+    0,
+    1,
+    2,
+    3,
+    8,
+    9,
+    10
+   ],
+   "farbe": [
+    "#000000",
+    "#000066",
+    "#000066",
+    "#000066",
+    null,
+    null,
+    null,
+    null,
+    "#ffffff",
+    "#ffffff",
+    "#ff6200",
+    null
+   ],
+   "viewBox": "-10 -10 1626 420"
+  },
+  "ing weiss": {
+   "n": "ING Deutschland (weiss)",
+   "l": "DE",
+   "von": "ing",
+   "farbe": [
+    "#000000",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#fc8452",
+    "#fc8452",
+    "#ffffff"
+   ]
+  },
+  "interbank": {
+   "n": "Interbank",
+   "l": "PE",
+   "quelle": "commons:Interbank logo.svg"
+  },
+  "interbank access": {
+   "n": "Interbank (access)",
+   "l": "PE",
+   "quelle": "commons:Interbank logo.svg",
+   "farbe": [
+    "#0060a9",
+    "#ffffff"
+   ]
+  },
+  "interbank access kurz": {
+   "n": "Interbank (Kurzlogo) (access)",
+   "l": "PE",
+   "quelle": "commons:Interbank logo.svg",
+   "pfade": [
+    0
+   ],
+   "viewBox": "-0.124 -0.029 5.105 5.085"
+  },
+  "interbank isotipo": {
+   "n": "Interbank",
+   "l": "PE",
+   "quelle": "commons:Interbank logo.svg",
+   "pfade": [
+    0
+   ],
+   "viewBox": "0 0 4.9 4.9"
+  },
+  "interbank kurz": {
+   "n": "Interbank (Kurzlogo)",
+   "l": "PE",
+   "quelle": "commons:Interbank logo.svg",
+   "pfade": [
+    0
+   ],
+   "viewBox": "-0.124 -0.029 5.105 5.085"
+  },
+  "intesa-sanpaolo": {
+   "n": "Intesa Sanpaolo",
+   "l": "IT",
+   "quelle": "commons:Intesa Sanpaolo - logo (Italy, 2007-).svg"
+  },
+  "kbc": {
+   "n": "KBC",
+   "l": "BE",
+   "quelle": "commons:KBC logo.svg"
+  },
+  "keytrade": {
+   "n": "Keytrade Bank",
+   "l": "BE",
+   "quelle": "commons:Keytrade Bank logo.svg"
+  },
+  "klarna": {
+   "n": "Klarna",
+   "l": "ZZ",
+   "quelle": "commons:Klarna_Logo_black.svg"
+  },
+  "knab": {
+   "n": "Knab",
+   "l": "NL",
+   "quelle": "https://assets-eu-01.kc-usercontent.com:443/35355cb5-f8a5-0105-c237-9bab7d11ff84/c932979e-6c6c-47ad-8d59-586e08efad54/knab-logo.svg"
+  },
+  "koho": {
+   "n": "KOHO",
+   "l": "CA",
+   "quelle": "commons:Koho-logo.svg"
+  },
+  "korean air": {
+   "n": "korean air",
+   "l": "ZZ",
+   "quelle": "commons:Korean Air 2025.svg",
+   "ungeprueft": true
+  },
+  "la-banque-postale grau": {
+   "n": "La Banque Postale",
+   "l": "FR",
+   "quelle": "commons:Logo La Banque postale 2022.svg",
+   "pfade": [
+    0,
+    1
+   ],
+   "farbe": [
+    "#a8a8a8",
+    "#a8a8a8"
+   ]
+  },
+  "la-banque-postale karte": {
+   "n": "La Banque Postale",
+   "l": "FR",
+   "quelle": "commons:Logo La Banque postale 2022.svg",
+   "pfade": [
+    0,
+    1
+   ],
+   "farbe": [
+    "#1ba0d7",
+    "#ffffff"
+   ]
+  },
+  "la-banque-postale weiss": {
+   "n": "La Banque Postale",
+   "l": "FR",
+   "quelle": "commons:Logo La Banque postale 2022.svg",
+   "pfade": [
+    0,
+    1
+   ],
+   "farbe": [
+    "#ffffff",
+    "#ffffff"
+   ]
+  },
+  "landsbankinn marke rot": {
+   "n": "Landsbankinn (marke rot)",
+   "l": "IS",
+   "quelle": "en:Landsbankinn-Logo-2014.svg",
+   "pfade": [
+    1
+   ],
+   "farbe": [
+    null,
+    "#c93a3c"
+   ],
+   "viewBox": "84.043 89.117 267.351 261.96"
+  },
+  "lansforsakringar karte": {
+   "n": "Länsförsäkringar",
+   "l": "SE",
+   "quelle": "https://www.lansforsakringar.se/4936e7/globalassets/aa-global/bilder/logotyper/lf-anvands-pa-ett-annat-stalle/logo_lansforsakringar.svg",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "lcl karte": {
+   "n": "LCL",
+   "l": "FR",
+   "quelle": "https://www.lcl.fr/assets/images/logo_lcl_footer_ellipse.svg",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "maestro": {
+   "n": "maestro",
+   "l": "ZZ",
+   "quelle": "commons:Maestro 2016.svg"
+  },
+  "mastercard": {
+   "n": "mastercard",
+   "l": "ZZ",
+   "quelle": "commons:Mastercard 2019 logo.svg"
+  },
+  "mastercard rand weiss": {
+   "n": "Raiffeisen",
+   "l": "ZZ",
+   "quelle": "commons:Mastercard 2019 logo.svg",
+   "viewBox": "-27.5 -27.5 1055 673",
+   "kontur": [
+    "#ffffff",
+    27.5
+   ]
+  },
+  "mastercard silber": {
+   "n": "Erste Bank und Sparkassen",
+   "l": "ZZ",
+   "quelle": "commons:Mastercard 2019 logo.svg",
+   "farbe": [
+    "#8e9094",
+    "#d3d5d8",
+    "#b1b3b7"
+   ]
+  },
+  "mbank wort": {
+   "n": "mBank",
+   "l": "ZZ",
+   "quelle": "commons:Mbank logo.svg",
+   "farbe": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "#ffffff"
+   ],
+   "viewBox": "16.4 13 95.2 21.2",
+   "lage": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  "miles-more": {
+   "n": "miles-more",
+   "l": "ZZ",
+   "quelle": "commons:Miles & More Lufthansa Logo.svg"
+  },
+  "miles-more neu": {
+   "n": "Deutsche Bank (neu)",
+   "l": "DE",
+   "quelle": "commons:Miles & More Lufthansa Logo.svg",
+   "lage": [
+    [
+     1,
+     0,
+     0,
+     1,
+     -319.80002,
+     -46.6
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     -321.10001,
+     -44.7
+    ],
+    [
+     0.572,
+     0,
+     0,
+     0.572,
+     641.50165,
+     83.0032
+    ],
+    [
+     0.572,
+     0,
+     0,
+     0.572,
+     641.50165,
+     83.0032
+    ],
+    [
+     0.572,
+     0,
+     0,
+     0.572,
+     641.50165,
+     83.0032
+    ],
+    [
+     0.572,
+     0,
+     0,
+     0.572,
+     641.50165,
+     83.0032
+    ],
+    [
+     0.572,
+     0,
+     0,
+     0.572,
+     641.50165,
+     83.0032
+    ],
+    [
+     0.572,
+     0,
+     0,
+     0.572,
+     641.50165,
+     83.0032
+    ],
+    [
+     0.572,
+     0,
+     0,
+     0.572,
+     641.50165,
+     83.0032
+    ],
+    [
+     0.572,
+     0,
+     0,
+     0.572,
+     641.50165,
+     83.0032
+    ],
+    [
+     0.572,
+     0,
+     0,
+     0.572,
+     641.50165,
+     83.0032
+    ],
+    [
+     0.572,
+     0,
+     0,
+     0.572,
+     641.50165,
+     83.0032
+    ]
+   ],
+   "farbe": [
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff"
+   ],
+   "regel": [
+    "evenodd",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "viewBox": "85 72 1062 76"
+  },
+  "miles-more neu kurz": {
+   "n": "Deutsche Bank (Kurzlogo) (neu)",
+   "l": "DE",
+   "quelle": "commons:Miles & More Lufthansa Logo.svg",
+   "pfade": [
+    0
+   ],
+   "farbe": [
+    "#05164d"
+   ],
+   "viewBox": "402.332 116.426 80.856 80.513"
+  },
+  "monabanq karte": {
+   "n": "Monabanq",
+   "l": "FR",
+   "quelle": "https://cdnii.e-i.com/INGR/sd/monabanq_2025/3.131.1/fr/images/css/env/logo.svg",
+   "farbe": "#ffffff",
+   "viewBox": "10.864 10.864 1266.776 219.459"
+  },
+  "monese": {
+   "n": "Monese",
+   "l": "ZZ",
+   "quelle": "commons:Monese 2017 logo.svg",
+   "pfade": [
+    6
+   ],
+   "farbe": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "#0b6efd"
+   ],
+   "viewBox": "118.645 -12.15 266.44 216.584"
+  },
+  "monzo": {
+   "n": "Monzo Bank",
+   "l": "GB",
+   "quelle": "commons:Monzo 2022 logo.svg"
+  },
+  "mt-bank": {
+   "n": "M&T Bank",
+   "l": "US",
+   "quelle": "commons:M&T Bank wordmark.svg"
+  },
+  "n26": {
+   "n": "N26",
+   "l": "DE",
+   "quelle": "commons:N26 logo.svg"
+  },
+  "nab stern": {
+   "n": "NAB",
+   "l": "AU",
+   "quelle": "https://www.creditcardcompare.com.au/cards/nab-low-rate-credit-card.jpg",
+   "pfade": [
+    4
+   ],
+   "viewBox": "506.057 21.029 108.8 111.086"
+  },
+  "national-bank-ca": {
+   "n": "National Bank of Canada",
+   "l": "CA",
+   "quelle": "https://www.nbc.ca/content/dam/bnc/commun/logo/logo-nbc-155x50.svg",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "navy-federal": {
+   "n": "Navy Federal Credit Union",
+   "l": "US",
+   "quelle": "commons:Navy Federal Credit Union Logo.svg"
+  },
+  "nexo": {
+   "n": "Nexo",
+   "l": "ZZ",
+   "quelle": "https://content.nexo.com/logos/nexo-logo-small.svg",
+   "hand": true
+  },
+  "nickel": {
+   "n": "Nickel",
+   "l": "FR",
+   "quelle": "https://nickel.eu/themes/custom/nickel_theme/logo-white.svg",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "nordea": {
+   "n": "Nordea",
+   "l": "DK",
+   "quelle": "https://www.nordea.dk/Images/144-169221/Nordea-logo",
+   "hand": true
+  },
+  "novobanco neu": {
+   "n": "novobanco (neu)",
+   "l": "PT",
+   "quelle": "commons:Novobanco logo.svg",
+   "lage": [
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ]
+   ],
+   "farbe": [
+    "#009f98",
+    "#009f98",
+    "#009f98",
+    "#009f98",
+    "#009f98",
+    "#009f98",
+    "#009f98",
+    "#009f98",
+    "#009f98"
+   ],
+   "viewBox": "0 0 212.26 31"
+  },
+  "nykredit": {
+   "n": "Nykredit",
+   "l": "DK",
+   "quelle": "commons:Nykredit logo.png",
+   "farbe": [
+    "#ffffff"
+   ],
+   "viewBox": "103.771 103.771 433.371 68.514"
+  },
+  "oh-pe alt": {
+   "n": "Financiera Oh! (Oechsle) (alt)",
+   "l": "PE",
+   "quelle": "commons:Financiera Oh logo.svg",
+   "lage": [
+    null,
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ]
+   ],
+   "farbe": [
+    null,
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff"
+   ],
+   "viewBox": "10.4 9.9 34.9 19.8"
+  },
+  "oney": {
+   "n": "Oney",
+   "l": "FR",
+   "quelle": "commons:Logo Oney.svg"
+  },
+  "payback": {
+   "n": "American Express Europe (Deutschland)",
+   "l": "DE",
+   "quelle": "commons:Payback Logo 2023.svg"
+  },
+  "paypal": {
+   "n": "PayPal",
+   "l": "ZZ",
+   "quelle": "commons:PayPal_2024.svg"
+  },
+  "paysera": {
+   "n": "Paysera",
+   "l": "ZZ",
+   "quelle": "https://www.paysera.com/v2/compiled/logo-v2.46bfedbcb8c97c6bb2a683fdae6cb7a8.svg",
+   "hand": true
+  },
+  "plutus": {
+   "n": "Plutus",
+   "l": "ZZ",
+   "quelle": "https://cdn.prod.website-files.com/65fa7967751459f6af9c52f7/65fa7ebce0379bf78d4b242f_plutus-logo.svg"
+  },
+  "pnc": {
+   "n": "PNC Bank",
+   "l": "US",
+   "quelle": "commons:PNClogo.svg"
+  },
+  "postbank": {
+   "n": "Postbank",
+   "l": "DE",
+   "quelle": "commons:Postbank-Logo.svg"
+  },
+  "postbank kurz": {
+   "n": "Postbank (Kurzlogo)",
+   "l": "DE",
+   "quelle": "https://www.postbank.de/etc/designs/pb-eccs-pb/icons/favicon.svg",
+   "hand": true
+  },
+  "postbank neu": {
+   "n": "Postbank (neu)",
+   "l": "DE",
+   "quelle": "commons:Postbank-Logo.svg",
+   "lage": [
+    null,
+    [
+     1.03124,
+     0,
+     0,
+     1.03124,
+     -9.40998,
+     -9.42404
+    ],
+    [
+     1.03124,
+     0,
+     0,
+     1.03124,
+     -9.40998,
+     -9.42404
+    ]
+   ],
+   "farbe": [
+    null,
+    "#010166",
+    "#ff0000"
+   ],
+   "regel": [
+    null,
+    "evenodd",
+    null
+   ],
+   "viewBox": "59 45.6 484.3 83"
+  },
+  "postbank neu kurz": {
+   "n": "Postbank (Kurzlogo) (neu)",
+   "l": "DE",
+   "quelle": "en:Deutsche Postbank.svg",
+   "pfade": [
+    7,
+    8,
+    9
+   ],
+   "farbe": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "#010166",
+    "#010166"
+   ],
+   "viewBox": "4.758 0.602 27.267 27.307"
+  },
+  "postfinance": {
+   "n": "PostFinance",
+   "l": "CH",
+   "quelle": "commons:PF Logo on Yellow RGB.svg",
+   "pfade": [
+    1,
+    2
+   ],
+   "viewBox": "132.571 132.571 1334.857 197.714"
+  },
+  "preem logo": {
+   "n": "Preem",
+   "l": "SE",
+   "quelle": "commons:Preem wordmark.svg"
+  },
+  "rabobank": {
+   "n": "Rabobank",
+   "l": "NL",
+   "quelle": "commons:Rabobank text logo.svg"
+  },
+  "raiffeisen-at": {
+   "n": "Raiffeisen",
+   "l": "AT",
+   "quelle": "commons:Logo Raiffeisen Bank International RBI relaunch 2023.svg",
+   "pfade": [
+    27,
+    28
+   ],
+   "farbe": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "#ffed00"
+   ],
+   "viewBox": "0 2.404 45.302 45.302"
+  },
+  "raiffeisen-ch": {
+   "n": "Raiffeisen",
+   "l": "CH",
+   "quelle": "commons:Raiffeisen Schweiz Logo.svg"
+  },
+  "raiffeisen-cz": {
+   "n": "Raiffeisenbank",
+   "l": "CZ",
+   "quelle": "commons:Logo Raiffeisen Bank International RBI relaunch 2023.svg",
+   "pfade": [
+    28
+   ],
+   "farbe": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "#ffffff"
+   ],
+   "viewBox": "5.242 8.768 34.819 32.573"
+  },
+  "rakuten-card": {
+   "n": "楽天銀行",
+   "l": "JP",
+   "quelle": "commons:Rakuten Global Brand Logo.svg"
+  },
+  "rbc": {
+   "n": "RBC Royal Bank",
+   "l": "CA",
+   "quelle": "https://www.rbcroyalbank.com/dvl/v0.2/assets/images/logos/rbc-logo-shield.svg"
+  },
+  "resurs-bank": {
+   "n": "Resurs Bank",
+   "l": "SE",
+   "quelle": "https://www.resursbank.se/assets/logos/resurs_logo_rgb_white.svg",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "resurs-bank hoch": {
+   "n": "Resurs Bank",
+   "l": "SE",
+   "quelle": "https://www.resursbank.se/image/1200xAUTO/uploads/2026/09/11112112/Resurs-Card-Gold-samla-poang-4.png",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "revolut": {
+   "n": "Revolut",
+   "l": "DE",
+   "quelle": "commons:Revolut logo.svg"
+  },
+  "revolut kurz": {
+   "n": "Revolut (Kurzlogo)",
+   "l": "DE",
+   "quelle": "https://www.google.com/s2/favicons?domain=www.revolut.com&sz=128",
+   "hand": true
+  },
+  "ripley-pe kurz": {
+   "n": "Banco Ripley Perú (Kurzlogo)",
+   "l": "PE",
+   "quelle": "https://www.bancoripley.com.pe/img/favicon/android-icon-192x192.png",
+   "hand": true
+  },
+  "sabadell karte": {
+   "n": "Sabadell (karte)",
+   "l": "ES",
+   "quelle": "commons:BSabadell Logo.svg",
+   "farbe": [
+    "#ffffff",
+    "#ffffff",
+    "#006dff"
+   ],
+   "viewBox": "8.94 9.143 386.976 74.857"
+  },
+  "santander-consumer-pe": {
+   "n": "Santander Consumer Perú (ehemals CrediScotia)",
+   "l": "PE",
+   "quelle": "commons:Santander Consumer Bank Mönchengladbach logo.svg",
+   "pfade": [
+    1
+   ],
+   "farbe": [
+    null,
+    "#ec0000"
+   ],
+   "viewBox": "12.901 8.903 176.945 53.491",
+   "weg": [
+    130.98,
+    50.9,
+    35.2,
+    11.85
+   ]
+  },
+  "santander-consumer-pe kurz": {
+   "n": "Santander Consumer Perú (ehemals CrediScotia) (Kurzlogo)",
+   "l": "PE",
+   "quelle": "https://www.santanderconsumer.com.pe/wp-content/uploads/2025/05/cropped-cropped-favicon-32x32-1-192x192.png",
+   "hand": true
+  },
+  "santander-de": {
+   "n": "Santander Consumer Bank (Deutschland)",
+   "l": "DE",
+   "quelle": "commons:Banco Santander Logotipo.svg"
+  },
+  "scotiabank-ca": {
+   "n": "Scotiabank",
+   "l": "CA",
+   "quelle": "commons:Scotiabank logo.svg"
+  },
+  "scotiabank-ca icon": {
+   "n": "scotiabank-ca icon",
+   "l": "ZZ",
+   "quelle": "https://www.scotiabank.com/etc.clientlibs/scotiacore/clientlibs/clientlib-compass/resources/icons/logo-flying-s.svg",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "scotiabank-pe": {
+   "n": "Scotiabank Perú",
+   "l": "PE",
+   "quelle": "commons:Scotiabank logo.svg"
+  },
+  "seb": {
+   "n": "SEB",
+   "l": "SE",
+   "quelle": "https://seb.se/Images/seb-wordmark-logo.svg",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "skrill": {
+   "n": "Skrill",
+   "l": "ZZ",
+   "quelle": "commons:Skrill logo 2025.svg",
+   "pfade": [
+    0,
+    1
+   ],
+   "farbe": [
+    "#f5f5f0",
+    "#f5f5f0"
+   ]
+  },
+  "slsp": {
+   "n": "Slovenská sporiteľňa",
+   "l": "SK",
+   "quelle": "https://cdn.erstegroup.com/content/dam/sk/slsp/common/icons/logo-slsp.svg"
+  },
+  "societe-generale karte": {
+   "n": "SG (Société Générale)",
+   "l": "FR",
+   "quelle": "commons:Logo-SG-Société-Générale.svg",
+   "viewBox": "0 0 94.999 42.137"
+  },
+  "societe-generale karte weiss": {
+   "n": "SG (Société Générale)",
+   "l": "FR",
+   "quelle": "commons:Logo-SG-Société-Générale.svg",
+   "farbe": [
+    "#ffffff"
+   ],
+   "viewBox": "0 0 94.999 42.137"
+  },
+  "sparebank1 farbig weiss": {
+   "n": "SpareBank 1 (farbig weiss)",
+   "l": "NO",
+   "quelle": "commons:SpareBank1.svg",
+   "pfade": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+   ],
+   "farbe": [
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    null,
+    "#ffffff",
+    "#ffffff",
+    "#c8162f",
+    "#c8162f",
+    null,
+    "#c8162f"
+   ],
+   "viewBox": "16.898 11.265 253.47 55.723"
+  },
+  "sparebank1 farbig weiss debit": {
+   "n": "SpareBank 1 (farbig weiss debit)",
+   "l": "NO",
+   "quelle": "commons:SpareBank1.svg",
+   "pfade": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+   ],
+   "farbe": [
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    null,
+    "#ffffff",
+    "#ffffff",
+    "#c8162f",
+    "#c8162f",
+    null,
+    "#c8162f"
+   ],
+   "viewBox": "16.898 11.265 253.47 55.723"
+  },
+  "sparebanken-norge gold": {
+   "n": "Sparebanken Norge (gold)",
+   "l": "NO",
+   "quelle": "commons:Sparebanken Norge logo.svg",
+   "farbe": [
+    "#c9b171",
+    "#c9b171",
+    "#c9b171",
+    "#c9b171",
+    "#c9b171",
+    "#c9b171",
+    "#c9b171",
+    "#c9b171",
+    "#c9b171",
+    "#c9b171",
+    "#c9b171",
+    "#c9b171",
+    "#c9b171",
+    "#c9b171",
+    "#c9b171",
+    "#c9b171",
+    "#c9b171",
+    "#c9b171"
+   ]
+  },
+  "sparkasse": {
+   "n": "Sparkassen",
+   "l": "DE",
+   "quelle": "commons:Sparkasse.svg"
+  },
+  "star alliance": {
+   "n": "star alliance",
+   "l": "ZZ",
+   "quelle": "commons:Logo Star Alliance cropped.svg",
+   "ungeprueft": true
+  },
+  "starling": {
+   "n": "Starling Bank",
+   "l": "GB",
+   "quelle": "https://www.starlingbank.com/_next/static/media/STARLING_logo.0bwvmurvv2vu1.svg",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "sumeria": {
+   "n": "Sumeria (Lydia)",
+   "l": "FR",
+   "quelle": "https://sumeria.eu/wp-content/uploads/2024/05/Logo-Sumeria-vert.svg",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "swedbank": {
+   "n": "Swedbank",
+   "l": "SE",
+   "quelle": "commons:Swedbank wordmark.svg"
+  },
+  "synchrony": {
+   "n": "Synchrony",
+   "l": "US",
+   "quelle": "commons:Synchrony Financial logo.svg"
+  },
+  "tangerine": {
+   "n": "Tangerine",
+   "l": "CA",
+   "quelle": "commons:Tangerine Bank logo 2026.svg"
+  },
+  "targobank": {
+   "n": "TARGOBANK",
+   "l": "DE",
+   "quelle": "commons:Targobank logo.svg"
+  },
+  "targobank kurz": {
+   "n": "TARGOBANK (Kurzlogo)",
+   "l": "DE",
+   "quelle": "https://www.targobank.de/favicon.ico",
+   "hand": true
+  },
+  "targobank weiss": {
+   "n": "TARGOBANK (weiss)",
+   "l": "DE",
+   "quelle": "commons:Targobank logo.svg",
+   "farbe": [
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#e2231a",
+    "#e2231a",
+    "#e2231a",
+    "#e2231a",
+    "#e2231a",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff"
+   ]
+  },
+  "td-bank-us": {
+   "n": "TD Bank",
+   "l": "US",
+   "quelle": "commons:TD Bank.svg"
+  },
+  "td-ca": {
+   "n": "TD Canada Trust",
+   "l": "CA",
+   "quelle": "commons:Toronto-Dominion Bank logo.svg"
+  },
+  "tf-bank kurz": {
+   "n": "TF Bank (Kurzlogo)",
+   "l": "DE",
+   "quelle": "https://tfbank.de/content/favicon/tf2021/favicon.ico",
+   "hand": true
+  },
+  "traderepublic": {
+   "n": "Trade Republic",
+   "l": "ZZ",
+   "quelle": "commons:Trade Republic Bank Logo.svg"
+  },
+  "traderepublic kurz": {
+   "n": "Trade Republic (Kurzlogo)",
+   "l": "ZZ",
+   "quelle": "commons:Trade Republic Bank Logo.svg",
+   "pfade": [
+    0,
+    1
+   ],
+   "viewBox": "447.869 -7.081 54.373 57.105"
+  },
+  "truist": {
+   "n": "Truist",
+   "l": "US",
+   "quelle": "commons:Truist Financial logo.svg"
+  },
+  "tsb": {
+   "n": "TSB",
+   "l": "GB",
+   "quelle": "https://www.tsb.co.uk/content/dam/tsb-public/images/logos/Retail-Logo.svg",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "unionpay": {
+   "n": "unionpay",
+   "l": "ZZ",
+   "quelle": "commons:UnionPay logo.svg"
+  },
+  "us-bank": {
+   "n": "U.S. Bank",
+   "l": "US",
+   "quelle": "commons:U.S. Bancorp logo.svg"
+  },
+  "vanquis": {
+   "n": "Vanquis",
+   "l": "GB",
+   "quelle": "https://www.vanquis.com/wp-content/plugins/elementor-custom-addon/assets/images/client-logo.svg"
+  },
+  "velobank": {
+   "n": "VeloBank",
+   "l": "PL",
+   "quelle": "https://www.velobank.pl/themes/velobank/images/logo-velobank-green.svg",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "velobank gold": {
+   "n": "VeloBank",
+   "l": "PL",
+   "quelle": "https://www.velobank.pl/themes/velobank/images/logo-velobank-green.svg",
+   "hand": true,
+   "ungeprueft": true
+  },
+  "visa": {
+   "n": "visa",
+   "l": "ZZ",
+   "quelle": "commons:Visa Inc. logo (2021–present).svg"
+  },
+  "vivid": {
+   "n": "Vivid Money",
+   "l": "DE",
+   "quelle": "commons:Vivid-money-logo.svg"
+  },
+  "volksbank-at icon": {
+   "n": "Volksbank (icon)",
+   "l": "AT",
+   "quelle": "commons:Volksbank Austria logo (2024).svg",
+   "pfade": [
+    4
+   ],
+   "farbe": [
+    null,
+    null,
+    null,
+    null,
+    "#ffffff"
+   ],
+   "viewBox": "0.989 -0.757 55.624 41.543"
+  },
+  "vpay": {
+   "n": "vpay",
+   "l": "ZZ",
+   "quelle": "commons:Vpay logo 2021.svg"
+  },
+  "vr": {
+   "n": "Volksbanken Raiffeisenbanken",
+   "l": "DE",
+   "quelle": "commons:BVR logo neu.svg"
+  },
+  "vr kurz": {
+   "n": "Volksbanken Raiffeisenbanken (Kurzlogo)",
+   "l": "DE",
+   "quelle": "https://www.vr.de/content/dam/vr/favicons/favicon.svg",
+   "hand": true
+  },
+  "vr neu kurz": {
+   "n": "Volksbanken Raiffeisenbanken (Kurzlogo) (neu)",
+   "l": "DE",
+   "quelle": "commons:BVR logo neu.svg",
+   "pfade": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "farbe": [
+    null,
+    null,
+    null,
+    "#ffffff",
+    "#ff6200",
+    "#ff6200",
+    "#0066b3"
+   ],
+   "viewBox": "65.33 -10.35 52.24 52.24",
+   "grund": [
+    66.81,
+    -0.986,
+    49.43,
+    33.515,
+    "#ffffff"
+   ]
+  },
+  "vr neu silber": {
+   "n": "Volksbanken Raiffeisenbanken (neu silber)",
+   "l": "DE",
+   "quelle": "commons:BVR logo neu.svg",
+   "pfade": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "farbe": [
+    null,
+    null,
+    null,
+    "#000000",
+    "#c9c9c9",
+    "#c9c9c9",
+    "#c9c9c9"
+   ],
+   "viewBox": "66.81 -0.986 49.43 33.515",
+   "grund": [
+    66.81,
+    -0.986,
+    49.43,
+    33.515,
+    "#000000"
+   ]
+  },
+  "vr neu silber kurz": {
+   "n": "Volksbanken Raiffeisenbanken (Kurzlogo) (neu silber)",
+   "l": "DE",
+   "quelle": "commons:BVR logo neu.svg",
+   "pfade": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "farbe": [
+    null,
+    null,
+    null,
+    "#ffffff",
+    "#ff6200",
+    "#ff6200",
+    "#0066b3"
+   ],
+   "viewBox": "65.33 -10.35 52.24 52.24",
+   "grund": [
+    66.81,
+    -0.986,
+    49.43,
+    33.515,
+    "#ffffff"
+   ]
+  },
+  "walmart-ca": {
+   "n": "Walmart Rewards",
+   "l": "CA",
+   "quelle": "commons:Walmart logo (2025).svg"
+  },
+  "wealthsimple": {
+   "n": "Wealthsimple",
+   "l": "CA",
+   "quelle": "commons:Wealthsimple 2026 logo.svg"
+  },
+  "wells-fargo": {
+   "n": "Wells Fargo",
+   "l": "US",
+   "quelle": "commons:Wells Fargo Logo (2020).svg"
+  },
+  "wirex": {
+   "n": "Wirex",
+   "l": "ZZ",
+   "quelle": "https://www.wirexapp.com/assets/logo-wirex.svg"
+  },
+  "wise": {
+   "n": "Wise",
+   "l": "ZZ",
+   "quelle": "commons:Wise_Logo_512x124.svg"
+  },
+  "zkb": {
+   "n": "Zürcher Kantonalbank",
+   "l": "CH",
+   "quelle": "commons:Logo Zürcher Kantonalbank.svg",
+   "viewBox": "497.829 497.829 4276.8 1003.2"
+  }
+ },
+ "ebenen": {
+  "al-sydbank motiv sydbank-mastercard-classic form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "sydbank v2",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "transform": "translate(6.2 2.7) scale(.01676)"
+    }
+   ]
+  },
+  "al-sydbank motiv sydbank-mastercard-gold form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "sydbank v2",
+     "farben": [
+      "#14284E"
+     ],
+     "transform": "translate(9.1 4.65) scale(.01676)"
+    }
+   ]
+  },
+  "alpha-bank motiv aegean-debit form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "aegean",
+     "farben": [
+      "#10038C"
+     ],
+     "x": "2.8",
+     "y": "4.2",
+     "width": "29.8",
+     "height": "4.9",
+     "viewBox": "0 0 225 46",
+     "opacity": "1"
+    },
+    {
+     "logo": "alpha-bank",
+     "farben": [
+      "#10038C"
+     ],
+     "x": "48.1",
+     "y": "2.95",
+     "width": "34",
+     "height": "6.14",
+     "viewBox": "0 0 332 60",
+     "opacity": "1"
+    }
+   ]
+  },
+  "alpha-bank motiv bonus-debit form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "alpha-bank",
+     "farben": [
+      "#80E6FF"
+     ],
+     "x": "-8.15",
+     "y": "-8.45",
+     "width": "60.7",
+     "height": "59.7",
+     "viewBox": "0 0 60 59",
+     "opacity": "1"
+    },
+    {
+     "logo": "alpha-bank",
+     "farben": [
+      "#10038C"
+     ],
+     "x": "3.4",
+     "y": "3.5",
+     "width": "31.8",
+     "height": "5.9",
+     "viewBox": "68 10 264 49",
+     "opacity": "1"
+    }
+   ]
+  },
+  "alpha-bank motiv visa-debit form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "alpha-bank",
+     "farben": [
+      "#B4EFFF"
+     ],
+     "x": "-8.15",
+     "y": "-8.45",
+     "width": "60.7",
+     "height": "59.7",
+     "viewBox": "0 0 60 59",
+     "opacity": "1"
+    },
+    {
+     "logo": "alpha-bank",
+     "farben": [
+      "#10038C"
+     ],
+     "x": "3.4",
+     "y": "3.5",
+     "width": "31.8",
+     "height": "5.9",
+     "viewBox": "68 10 264 49",
+     "opacity": "1"
+    }
+   ]
+  },
+  "amazon-jp motiv prime form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "amazon",
+     "farben": [
+      "#E2E2E2"
+     ],
+     "x": "60.2",
+     "y": "12.2",
+     "width": "20.2",
+     "height": "4.9",
+     "viewBox": "44 77 226 57"
+    }
+   ]
+  },
+  "amazon-jp motiv standard form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "amazon",
+     "farben": [
+      "#2B2727"
+     ],
+     "x": "53.6",
+     "y": "4.4",
+     "width": "27.4",
+     "height": "9.2",
+     "viewBox": "0 0 398.61 133.49"
+    }
+   ]
+  },
+  "ana-card motiv jcb form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "star alliance",
+     "farben": [
+      "#5B5C5E",
+      "#999B9D",
+      "#C9CBCD"
+     ],
+     "x": "73.9",
+     "y": "2.7",
+     "width": "8",
+     "height": "7.8",
+     "viewBox": "0 0 84 80"
+    }
+   ]
+  },
+  "au-pay-card motiv gold form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "au kddi",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "7.8",
+     "y": "1.8",
+     "width": "7.8",
+     "height": "2.95",
+     "viewBox": "0 0 212.13 80.48"
+    }
+   ]
+  },
+  "au-pay-card motiv standard form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "au kddi",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "7.8",
+     "y": "1.8",
+     "width": "7.8",
+     "height": "2.95",
+     "viewBox": "0 0 212.13 80.48"
+    }
+   ]
+  },
+  "bcp motiv bogen latam logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "latam pass weiss",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(54.1,5.8) scale(0.03750)"
+     ]
+    }
+   ]
+  },
+  "bcp motiv iridium logos": {
+   "viewBox": "0 0 53.98 85.6",
+   "teile": [
+    {
+     "logo": "latam pass infinite weiss",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(3.1,74.0) scale(0.03636)"
+     ]
+    }
+   ]
+  },
+  "bcp motiv sapphire logos": {
+   "viewBox": "0 0 53.98 85.6",
+   "teile": [
+    {
+     "logo": "latam pass infinite weiss",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(2.3,74.0) scale(0.03636)"
+     ]
+    }
+   ]
+  },
+  "bcp motiv wellen blau latam farbig logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "latam pass farbig",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(61.7,7.3) scale(0.04153)"
+     ]
+    },
+    {
+     "logo": "latam pass farbig",
+     "farben": [
+      "#14339A"
+     ],
+     "gruppen": [
+      "translate(61.7,7.3) scale(0.04153)",
+      "translate(-13.7,-13.7) scale(0.208)"
+     ]
+    }
+   ]
+  },
+  "bcp motiv wellen gold latam logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "latam pass weiss",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(61.1,7.3) scale(0.04153)"
+     ]
+    }
+   ]
+  },
+  "bcp motiv wellen platin latam logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "latam pass weiss",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(61.1,7.3) scale(0.04153)"
+     ]
+    }
+   ]
+  },
+  "bcp motiv wellen schwarz latam logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "latam pass weiss",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(61.1,7.3) scale(0.04153)"
+     ]
+    }
+   ]
+  },
+  "bmo motiv ascend form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "bmo",
+     "farben": [
+      "#0B0B0C",
+      "#BDBEC0"
+     ],
+     "x": "4.9",
+     "y": "4.9",
+     "width": "21.80",
+     "height": "7.57",
+     "viewBox": "0.0 0.0 144.0 50.0",
+     "opacity": "1",
+     "je": [
+      "#bdbec0",
+      "#bdbec0",
+      "#bdbec0",
+      "#b0b0b0",
+      "#0b0b0c"
+     ]
+    }
+   ]
+  },
+  "bmo motiv cashback form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "bmo",
+     "farben": [
+      "#161616",
+      "#BDBEC0"
+     ],
+     "x": "4.9",
+     "y": "4.8",
+     "width": "21.90",
+     "height": "7.60",
+     "viewBox": "0.0 0.0 144.0 50.0",
+     "opacity": "1",
+     "je": [
+      "#bdbec0",
+      "#bdbec0",
+      "#bdbec0",
+      "#b0b0b0",
+      "#161616"
+     ]
+    }
+   ]
+  },
+  "bmo motiv debit form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "bmo",
+     "farben": [
+      "#ED1C24",
+      "#FFFFFF"
+     ],
+     "x": "4.5",
+     "y": "4.6",
+     "width": "22.20",
+     "height": "7.71",
+     "viewBox": "0.0 0.0 144.0 50.0",
+     "opacity": "1",
+     "je": [
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ed1c24",
+      "#ffffff"
+     ]
+    }
+   ]
+  },
+  "bmo motiv eclipse form logos": {
+   "viewBox": "0 0 53.98 85.6",
+   "teile": [
+    {
+     "logo": "bmo",
+     "farben": [
+      "#ED1C24",
+      "#FFFFFF"
+     ],
+     "x": "3",
+     "y": "74.8",
+     "width": "24.20",
+     "height": "8.40",
+     "viewBox": "0.0 0.0 144.0 50.0",
+     "opacity": "1",
+     "je": [
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ed1c24",
+      "#ffffff"
+     ]
+    }
+   ]
+  },
+  "bnf motiv credit form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "bnf",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "8.6",
+     "y": "6.7",
+     "width": "19.8",
+     "height": "7.1",
+     "viewBox": "0 0 111 40",
+     "opacity": "1"
+    }
+   ]
+  },
+  "bnf motiv gold form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "bnf",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "8.6",
+     "y": "6.7",
+     "width": "19.8",
+     "height": "7.1",
+     "viewBox": "0 0 111 40",
+     "opacity": "1"
+    }
+   ]
+  },
+  "bpi motiv classic form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "caixabank icon",
+     "gruppen": [
+      "translate(33.300 6.000) scale(0.27857)"
+     ]
+    },
+    {
+     "logo": "caixabank icon",
+     "gruppen": [
+      "translate(33.300 6.000) scale(0.27857)"
+     ]
+    },
+    {
+     "logo": "caixabank icon",
+     "gruppen": [
+      "translate(33.300 6.000) scale(0.27857)"
+     ]
+    }
+   ]
+  },
+  "bpi motiv gold form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "caixabank icon",
+     "gruppen": [
+      "translate(33.300 6.000) scale(0.27857)"
+     ]
+    },
+    {
+     "logo": "caixabank icon",
+     "gruppen": [
+      "translate(33.300 6.000) scale(0.27857)"
+     ]
+    },
+    {
+     "logo": "caixabank icon",
+     "gruppen": [
+      "translate(33.300 6.000) scale(0.27857)"
+     ]
+    }
+   ]
+  },
+  "brim motiv world form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "brim",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "4.4",
+     "y": "3.9",
+     "width": "19.20",
+     "height": "7.15",
+     "viewBox": "3.6 3.1 20.4 7.6",
+     "opacity": "1"
+    }
+   ]
+  },
+  "bunq motiv metal logos": {
+   "viewBox": "0 0 53.98 85.6",
+   "teile": [
+    {
+     "logo": "bunq",
+     "farben": [
+      "#C8C9C9"
+     ],
+     "gruppen": [
+      "translate(3.8 17.5) rotate(-90) scale(0.1208)"
+     ]
+    }
+   ]
+  },
+  "cal-il motiv mastercard form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "cal",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "67.3",
+     "y": "3.1",
+     "width": "15",
+     "height": "6.9",
+     "viewBox": "0 0 118 57",
+     "opacity": "1"
+    }
+   ]
+  },
+  "cal-il motiv shufersal form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "cal",
+     "farben": [
+      "#D6D6DA"
+     ],
+     "x": "2",
+     "y": "2.8",
+     "width": "17.8",
+     "height": "8.3",
+     "viewBox": "0 0 118 57",
+     "opacity": "1"
+    }
+   ]
+  },
+  "cal-il motiv visa form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "cal",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "67.3",
+     "y": "3.1",
+     "width": "15",
+     "height": "6.9",
+     "viewBox": "0 0 118 57",
+     "opacity": "1"
+    }
+   ]
+  },
+  "capital-one motiv platinum form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "capital-one",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "54.8",
+     "y": "3.0",
+     "width": "27.90",
+     "height": "10.00",
+     "viewBox": "54.8 3.8 28.8 10.3",
+     "opacity": "1"
+    }
+   ]
+  },
+  "capital-one motiv quicksilver form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "capital-one",
+     "x": "57.5",
+     "y": "2.7",
+     "width": "25.40",
+     "height": "9.10",
+     "viewBox": "54.8 3.8 28.8 10.3",
+     "opacity": "1"
+    }
+   ]
+  },
+  "capital-one motiv savor form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "capital-one",
+     "x": "57.6",
+     "y": "3.0",
+     "width": "25.20",
+     "height": "9.00",
+     "viewBox": "54.8 3.8 28.8 10.3",
+     "opacity": "1"
+    }
+   ]
+  },
+  "capital-one motiv venture form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "capital-one",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "54.8",
+     "y": "3.0",
+     "width": "27.90",
+     "height": "10.00",
+     "viewBox": "54.8 3.8 28.8 10.3",
+     "opacity": "1"
+    }
+   ]
+  },
+  "capital-one motiv venture-x form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "capital-one",
+     "x": "57.5",
+     "y": "2.7",
+     "width": "25.60",
+     "height": "9.20",
+     "viewBox": "54.8 3.8 28.8 10.3",
+     "opacity": "1"
+    }
+   ]
+  },
+  "citi-us motiv aadvantage form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "citi",
+     "farben": [
+      "#FFFFFF",
+      "#d9261c"
+     ],
+     "x": "6.4",
+     "y": "5",
+     "width": "13.60",
+     "height": "8.84",
+     "viewBox": "0 0 300.0 194.95547",
+     "opacity": "1"
+    }
+   ]
+  },
+  "citi-us motiv best-buy form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "citi",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "66.3",
+     "y": "4.9",
+     "width": "14.00",
+     "height": "9.10",
+     "viewBox": "0 0 300.0 194.95547",
+     "opacity": "1"
+    }
+   ]
+  },
+  "citi-us motiv costco form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "citi",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "3.8",
+     "y": "3.7",
+     "width": "13.70",
+     "height": "8.90",
+     "viewBox": "0 0 300.0 194.95547",
+     "opacity": "1"
+    }
+   ]
+  },
+  "citi-us motiv custom-cash form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "citi",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "4.5",
+     "y": "3.1",
+     "width": "11.20",
+     "height": "7.28",
+     "viewBox": "0 0 300.0 194.95547",
+     "opacity": "1"
+    }
+   ]
+  },
+  "citi-us motiv diamond form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "citi",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "37",
+     "y": "17",
+     "width": "11.00",
+     "height": "7.15",
+     "viewBox": "0 0 300.0 194.95547",
+     "opacity": "1"
+    }
+   ]
+  },
+  "citi-us motiv double-cash form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "citi",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "4.6",
+     "y": "3.0",
+     "width": "10.90",
+     "height": "7.08",
+     "viewBox": "0 0 300.0 194.95547",
+     "opacity": "1"
+    }
+   ]
+  },
+  "citi-us motiv simplicity form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "citi",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "4.6",
+     "y": "3.6",
+     "width": "10.80",
+     "height": "7.02",
+     "viewBox": "0 0 300.0 194.95547",
+     "opacity": "1"
+    }
+   ]
+  },
+  "citi-us motiv strata form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "citi",
+     "farben": [
+      "#0C0D0F"
+     ],
+     "x": "5.2",
+     "y": "4.2",
+     "width": "14.20",
+     "height": "9.23",
+     "viewBox": "0 0 300.0 194.95547",
+     "opacity": "1"
+    }
+   ]
+  },
+  "citi-us motiv strata-elite form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "citi",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "5",
+     "y": "4.2",
+     "width": "14.30",
+     "height": "9.29",
+     "viewBox": "0 0 300.0 194.95547",
+     "opacity": "1"
+    }
+   ]
+  },
+  "citi-us motiv strata-premier form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "citi",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "3.3",
+     "y": "2.6",
+     "width": "15.20",
+     "height": "9.88",
+     "viewBox": "0 0 300.0 194.95547",
+     "opacity": "1"
+    }
+   ]
+  },
+  "diners motiv silver form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "diners",
+     "farben": [
+      "#0079BE",
+      "#211E1F",
+      "#FFFFFF"
+     ],
+     "x": "3",
+     "y": "2.4",
+     "width": "53.70",
+     "height": "14.40",
+     "viewBox": "0.0 0.0 1945.0 504.0",
+     "opacity": "1"
+    }
+   ]
+  },
+  "discover-us motiv it-cash form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "discover",
+     "x": "33.9",
+     "y": "19.45",
+     "width": "38.10",
+     "height": "6.31",
+     "viewBox": "0.0 0.0 220.56734 36.535367",
+     "opacity": "1",
+     "je": [
+      null,
+      null,
+      null,
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      null,
+      null
+     ]
+    }
+   ]
+  },
+  "discover-us motiv it-chrome form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "discover",
+     "x": "34.0",
+     "y": "19.45",
+     "width": "38.10",
+     "height": "6.31",
+     "viewBox": "0.0 0.0 220.56734 36.535367",
+     "opacity": "1"
+    }
+   ]
+  },
+  "discover-us motiv it-miles form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "discover",
+     "x": "42.6",
+     "y": "20.2",
+     "width": "32.60",
+     "height": "5.40",
+     "viewBox": "0.0 0.0 220.56734 36.535367",
+     "opacity": "1",
+     "je": [
+      null,
+      null,
+      null,
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      null,
+      null
+     ]
+    }
+   ]
+  },
+  "eurobank motiv attica-reward form logos": {
+   "viewBox": "0 0 53.98 85.6",
+   "teile": [
+    {
+     "logo": "eurobank",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "5.8",
+     "y": "74.7",
+     "width": "20.6",
+     "height": "2.75",
+     "viewBox": "0 0 174 23",
+     "opacity": "1"
+    }
+   ]
+  },
+  "eurobank motiv debit form logos": {
+   "viewBox": "0 0 53.98 85.6",
+   "teile": [
+    {
+     "logo": "eurobank",
+     "farben": [
+      "#021342",
+      "#ea002a"
+     ],
+     "x": "2.3",
+     "y": "21.75",
+     "width": "23.2",
+     "height": "3.07",
+     "viewBox": "0 0 174 23",
+     "opacity": "1"
+    }
+   ]
+  },
+  "eurobank-cy motiv mastercard-platinum form logos": {
+   "viewBox": "0 0 53.98 85.6",
+   "teile": [
+    {
+     "logo": "eurobank",
+     "farben": [
+      "#021342",
+      "#ea002a"
+     ],
+     "x": "2.3",
+     "y": "21.75",
+     "width": "3.6",
+     "height": "3.07",
+     "viewBox": "0 0 27 23",
+     "opacity": "1"
+    },
+    {
+     "logo": "eurobank",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "7.8",
+     "y": "21.75",
+     "width": "18.5",
+     "height": "3.07",
+     "viewBox": "34 0 140 23",
+     "opacity": "1"
+    }
+   ]
+  },
+  "eurobank-cy motiv visa-debit-gold form logos": {
+   "viewBox": "0 0 53.98 85.6",
+   "teile": [
+    {
+     "logo": "eurobank",
+     "farben": [
+      "#021342",
+      "#ea002a"
+     ],
+     "x": "2.3",
+     "y": "21.75",
+     "width": "3.6",
+     "height": "3.07",
+     "viewBox": "0 0 27 23",
+     "opacity": "1"
+    },
+    {
+     "logo": "eurobank",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "7.8",
+     "y": "21.75",
+     "width": "18.5",
+     "height": "3.07",
+     "viewBox": "34 0 140 23",
+     "opacity": "1"
+    }
+   ]
+  },
+  "fifth-third motiv debit form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "fifth-third",
+     "farben": [
+      "#255698",
+      "#26d07c",
+      "#ffffff"
+     ],
+     "x": "64.7",
+     "y": "4.45",
+     "width": "16.20",
+     "height": "14.65",
+     "viewBox": "0 0 358 317.35",
+     "opacity": "1"
+    }
+   ]
+  },
+  "hyundai-card motiv korean-air-300 form logos": {
+   "viewBox": "0 0 53.98 85.6",
+   "teile": [
+    {
+     "logo": "korean air",
+     "x": "1.8",
+     "y": "1.8",
+     "width": "7.4",
+     "height": "7.5",
+     "viewBox": "0 0 276 291.1",
+     "je": [
+      null,
+      "#c7a465",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "logo": "korean air",
+     "x": "12.1",
+     "y": "3.4",
+     "width": "39.4",
+     "height": "4.4",
+     "viewBox": "380 60 1527 175",
+     "je": [
+      null,
+      null,
+      "#dcbc86",
+      "#e4c796",
+      "#ecd1a6",
+      "#f3dab2",
+      "#f9e1be",
+      "#eacfa8",
+      "#d1b183",
+      "#c5a270",
+      "#b9935d"
+     ]
+    },
+    {
+     "logo": "korean air",
+     "farben": [
+      "#F0D3AA"
+     ],
+     "x": "35.7",
+     "y": "39.8",
+     "width": "11.2",
+     "height": "11.6",
+     "viewBox": "0 0 276 291.1",
+     "je": [
+      null,
+      "#f0d3aa",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "logo": "hyundai card",
+     "farben": [
+      "#E3C28A"
+     ],
+     "x": "17.5",
+     "y": "78.3",
+     "width": "18.9",
+     "height": "3.8",
+     "viewBox": "0 0 720 143.271",
+     "je": [
+      "#e3c28a",
+      "#e3c28a",
+      "#e3c28a",
+      "#e3c28a",
+      "#e3c28a",
+      "#e3c28a",
+      "#e3c28a",
+      "#e3c28a",
+      "#e3c28a",
+      "#e3c28a",
+      "#e3c28a",
+      "#e3c28a"
+     ]
+    }
+   ]
+  },
+  "hyundai-card motiv m-check form logos": {
+   "viewBox": "0 0 53.98 85.6",
+   "teile": [
+    {
+     "logo": "hyundai card",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "2.9",
+     "y": "3",
+     "width": "19.9",
+     "height": "4",
+     "viewBox": "0 0 720 143.271"
+    }
+   ]
+  },
+  "ibk motiv i-travel form logos": {
+   "viewBox": "0 0 53.98 85.6",
+   "teile": [
+    {
+     "logo": "korean air",
+     "farben": [
+      "#14205A"
+     ],
+     "x": "3",
+     "y": "77.2",
+     "width": "16.877999999999997",
+     "height": "2.175",
+     "viewBox": "0 0 1907.3154585 291.1227888"
+    }
+   ]
+  },
+  "intesa-sanpaolo motiv xme-debit form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "bancomat",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(62 29.3) scale(0.019358)",
+      "translate(309 0) scale(1.75) translate(0 -6)"
+     ]
+    },
+    {
+     "logo": "bancomat",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(62 29.3) scale(0.019358)",
+      "translate(-177 390)"
+     ]
+    },
+    {
+     "logo": "bancomat",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(62 29.3) scale(0.019358)",
+      "translate(-177 390)"
+     ]
+    },
+    {
+     "logo": "bancomat",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(62 29.3) scale(0.019358)",
+      "translate(-177 390)"
+     ]
+    },
+    {
+     "logo": "bancomat",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(62 29.3) scale(0.019358)",
+      "translate(-177 390)"
+     ]
+    },
+    {
+     "logo": "bancomat",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(62 29.3) scale(0.019358)",
+      "translate(-177 390)"
+     ]
+    },
+    {
+     "logo": "bancomat",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(62 29.3) scale(0.019358)",
+      "translate(-177 390)"
+     ]
+    },
+    {
+     "logo": "bancomat",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(62 29.3) scale(0.019358)",
+      "translate(-177 390)"
+     ]
+    },
+    {
+     "logo": "bancomat",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(62 29.3) scale(0.019358)",
+      "translate(-177 390)"
+     ]
+    }
+   ]
+  },
+  "keytrade motiv classic form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "keytrade",
+     "farben": [
+      "#03B3D9",
+      "#FFFFFF"
+     ],
+     "x": "5.55",
+     "y": "3.4",
+     "width": "34.60",
+     "height": "8.33",
+     "viewBox": "0.0 0.0 187.0 45.0",
+     "opacity": "1",
+     "je": [
+      "#ffffff",
+      null,
+      null,
+      "#03b3d9"
+     ]
+    }
+   ]
+  },
+  "keytrade motiv gold form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "keytrade",
+     "farben": [
+      "#03B3D9",
+      "#FFFFFF"
+     ],
+     "x": "5.55",
+     "y": "3.4",
+     "width": "34.60",
+     "height": "8.33",
+     "viewBox": "0.0 0.0 187.0 45.0",
+     "opacity": "1",
+     "je": [
+      "#ffffff",
+      null,
+      null,
+      "#03b3d9"
+     ]
+    }
+   ]
+  },
+  "llb motiv debit form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "llb",
+     "farben": [
+      "#435636"
+     ],
+     "x": "61.2",
+     "y": "4.4",
+     "width": "20.9",
+     "height": "9.13",
+     "viewBox": "1102.34 77.0125 356.213 155.662",
+     "opacity": "1"
+    },
+    {
+     "logo": "llb",
+     "farben": [
+      "#A99A78"
+     ],
+     "x": "74.97",
+     "y": "4.40",
+     "width": "7.13",
+     "height": "3.05",
+     "viewBox": "1337 77 121.6 52"
+    }
+   ]
+  },
+  "medirect motiv debit form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "medirect",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "41.6",
+     "y": "23.4",
+     "width": "29.4",
+     "height": "7.25",
+     "viewBox": "0 0 499.39 123.12",
+     "opacity": "1",
+     "gruppen": [
+      "rotate(-90 56.30 27.02)"
+     ]
+    }
+   ]
+  },
+  "mt-bank motiv classic form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "mt-bank",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "5.1",
+     "y": "5.45",
+     "width": "25.60",
+     "height": "4.65",
+     "viewBox": "0.0 0.0 250.1 45.45",
+     "opacity": "1"
+    }
+   ]
+  },
+  "mt-bank motiv signature form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "mt-bank",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "5.1",
+     "y": "5.45",
+     "width": "25.60",
+     "height": "4.65",
+     "viewBox": "0.0 0.0 250.1 45.45",
+     "opacity": "1"
+    }
+   ]
+  },
+  "nab motiv low-fee form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "nab stern",
+     "farben": [
+      "#E1251B"
+     ],
+     "opacity": "1",
+     "gruppen": [
+      "translate(67.42 2.6) scale(0.06725) translate(-0 -0)"
+     ]
+    }
+   ]
+  },
+  "nab motiv low-rate form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "nab stern",
+     "farben": [
+      "#E9202F"
+     ],
+     "opacity": "1",
+     "gruppen": [
+      "translate(67.27 2.4) scale(0.06856) translate(-0 -0)"
+     ]
+    }
+   ]
+  },
+  "nab motiv rewards-platinum form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "nab stern",
+     "opacity": "1",
+     "gruppen": [
+      "translate(67.3 3.18) scale(0.06741) translate(-0 -0)"
+     ]
+    }
+   ]
+  },
+  "nab motiv rewards-signature form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "nab stern",
+     "farben": [
+      "#060606"
+     ],
+     "opacity": "1",
+     "gruppen": [
+      "translate(67.6 2.43) scale(0.06830) translate(-0 -0)"
+     ]
+    }
+   ]
+  },
+  "natwest motiv platinum form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "visa",
+     "x": "0",
+     "y": "0",
+     "width": "18.60",
+     "height": "6.04",
+     "viewBox": "0.0 0.0 1000.0 324.68",
+     "opacity": "1",
+     "gruppen": [
+      "translate(12.7 31.6) rotate(90)"
+     ],
+     "je": [
+      "#a9acb6"
+     ]
+    }
+   ]
+  },
+  "navy-federal motiv more-rewards form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "navy-federal",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "66.35",
+     "y": "3.4",
+     "width": "17.00",
+     "height": "9.96",
+     "viewBox": "0.0 0.0 85.386299 50.015791",
+     "opacity": "1"
+    }
+   ]
+  },
+  "navy-federal motiv platinum form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "navy-federal",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "66.2",
+     "y": "3.35",
+     "width": "17.00",
+     "height": "9.96",
+     "viewBox": "0.0 0.0 85.386299 50.015791",
+     "opacity": "1"
+    }
+   ]
+  },
+  "neo-ca motiv mastercard form logos": {
+   "viewBox": "0 0 53.98 85.6",
+   "teile": [
+    {
+     "logo": "neo-ca",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "5.1",
+     "y": "47.4",
+     "width": "18.60",
+     "height": "7.31",
+     "viewBox": "4.35 44.79 19.97 7.85",
+     "opacity": "1"
+    },
+    {
+     "logo": "neo-ca",
+     "farben": [
+      "#D2D2D3"
+     ],
+     "x": "4.95",
+     "y": "47.2",
+     "width": "18.60",
+     "height": "7.31",
+     "viewBox": "4.35 44.79 19.97 7.85",
+     "opacity": "1"
+    }
+   ]
+  },
+  "neo-ca motiv worldelite form logos": {
+   "viewBox": "0 0 53.98 85.6",
+   "teile": [
+    {
+     "logo": "neo-ca",
+     "farben": [
+      "#4A4A4C"
+     ],
+     "x": "5.1",
+     "y": "47.4",
+     "width": "18.60",
+     "height": "7.31",
+     "viewBox": "4.35 44.79 19.97 7.85",
+     "opacity": "1"
+    },
+    {
+     "logo": "neo-ca",
+     "farben": [
+      "#111112"
+     ],
+     "x": "4.95",
+     "y": "47.2",
+     "width": "18.60",
+     "height": "7.31",
+     "viewBox": "4.35 44.79 19.97 7.85",
+     "opacity": "1"
+    }
+   ]
+  },
+  "openbank motiv debit form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "openbank",
+     "farben": [
+      "#F2F2F2"
+     ],
+     "x": "2.2",
+     "y": "2.6",
+     "width": "32.50",
+     "height": "5.40",
+     "viewBox": "0.0 0.0 1937.0 323.0",
+     "opacity": "1"
+    }
+   ]
+  },
+  "openbank motiv virtual form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "openbank",
+     "farben": [
+      "#F2F2F2"
+     ],
+     "x": "3.8",
+     "y": "3.2",
+     "width": "31.60",
+     "height": "5.20",
+     "viewBox": "0.0 0.0 1937.0 323.0",
+     "opacity": "1"
+    }
+   ]
+  },
+  "optima motiv credit form logos": {
+   "viewBox": "0 0 53.98 85.6",
+   "teile": [
+    {
+     "logo": "optima",
+     "farben": [
+      "#ff7d00"
+     ],
+     "x": "14.4",
+     "y": "35.8",
+     "width": "35.7",
+     "height": "11.6",
+     "viewBox": "0 0 123 40",
+     "opacity": "1"
+    }
+   ]
+  },
+  "optima motiv debit form logos": {
+   "viewBox": "0 0 53.98 85.6",
+   "teile": [
+    {
+     "logo": "optima",
+     "farben": [
+      "#ff7d00"
+     ],
+     "x": "14.4",
+     "y": "35.8",
+     "width": "35.7",
+     "height": "11.6",
+     "viewBox": "0 0 123 40",
+     "opacity": "1"
+    }
+   ]
+  },
+  "paypal motiv debit form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "paypal",
+     "farben": [
+      "#60CDFF"
+     ],
+     "x": "2.3",
+     "y": "3",
+     "width": "78.80",
+     "height": "26.30",
+     "viewBox": "0.0 0.0 1309.9993 439.5998",
+     "opacity": "1"
+    }
+   ]
+  },
+  "piraeus motiv visa-classic form logos": {
+   "viewBox": "0 0 53.98 85.6",
+   "teile": [
+    {
+     "logo": "piraeus",
+     "farben": [
+      "#C9C6BC"
+     ],
+     "x": "4.95",
+     "y": "38.65",
+     "width": "38.1",
+     "height": "7.13",
+     "viewBox": "0 0 139 26",
+     "opacity": "1"
+    }
+   ]
+  },
+  "piraeus motiv visa-debit form logos": {
+   "viewBox": "0 0 53.98 85.6",
+   "teile": [
+    {
+     "logo": "piraeus",
+     "farben": [
+      "#00302F"
+     ],
+     "x": "4.95",
+     "y": "38.65",
+     "width": "38.1",
+     "height": "7.13",
+     "viewBox": "0 0 139 26",
+     "opacity": "1"
+    }
+   ]
+  },
+  "piraeus motiv visa-gold form logos": {
+   "viewBox": "0 0 53.98 85.6",
+   "teile": [
+    {
+     "logo": "piraeus",
+     "farben": [
+      "#00383A"
+     ],
+     "x": "4.95",
+     "y": "38.65",
+     "width": "38.1",
+     "height": "7.13",
+     "viewBox": "0 0 139 26",
+     "opacity": "1"
+    }
+   ]
+  },
+  "pnc motiv secured form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "pnc",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "transform": "translate(24.48 36.68) scale(2.9590 -2.9590) translate(0 11.727)"
+    },
+    {
+     "logo": "pnc",
+     "farben": [
+      "#8F8B8B"
+     ],
+     "transform": "translate(25.32 37.52) scale(2.9590 -2.9590) translate(0 11.727)"
+    },
+    {
+     "logo": "pnc",
+     "transform": "translate(24.90 37.10) scale(2.9590 -2.9590) translate(0 11.727)"
+    },
+    {
+     "logo": "pnc",
+     "x": "44.86",
+     "y": "2.0",
+     "width": "20.57",
+     "height": "6.22",
+     "viewBox": "0.0 0.0 54.239584 16.404167",
+     "opacity": "1"
+    }
+   ]
+  },
+  "pnc motiv spend-wise form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "pnc",
+     "x": "46.25",
+     "y": "3.7",
+     "width": "20.33",
+     "height": "6.15",
+     "viewBox": "0.0 0.0 54.239584 16.404167",
+     "opacity": "1"
+    }
+   ]
+  },
+  "postbank motiv card logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "girocard",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(62.5,15.2) scale(0.05064) translate(5.31,5.31)"
+     ],
+     "je": [
+      "#ffffff",
+      null,
+      "#1f3a6a",
+      null,
+      "#5dc4e9",
+      "#1f3a6a"
+     ]
+    },
+    {
+     "logo": "girocard",
+     "gruppen": [
+      "translate(62.5,15.2) scale(0.05064) translate(5.31,5.31)"
+     ],
+     "je": [
+      "#ffffff",
+      null,
+      "#1f3a6a",
+      null,
+      "#5dc4e9",
+      "#1f3a6a"
+     ]
+    },
+    {
+     "logo": "girocard",
+     "gruppen": [
+      "translate(62.5,15.2) scale(0.05064) translate(5.31,5.31)"
+     ],
+     "je": [
+      "#ffffff",
+      null,
+      "#1f3a6a",
+      null,
+      "#5dc4e9",
+      "#1f3a6a"
+     ]
+    },
+    {
+     "logo": "girocard",
+     "farben": [
+      "#5DC4E9"
+     ],
+     "gruppen": [
+      "translate(62.5,15.2) scale(0.05064) translate(5.31,5.31)"
+     ],
+     "je": [
+      "#ffffff",
+      null,
+      "#1f3a6a",
+      null,
+      "#5dc4e9",
+      "#1f3a6a"
+     ]
+    }
+   ]
+  },
+  "samsung-card motiv mileage-platinum form logos": {
+   "viewBox": "0 0 53.98 85.6",
+   "teile": [
+    {
+     "logo": "korean air",
+     "farben": [
+      "#E8E8E8"
+     ],
+     "x": "3",
+     "y": "3.2",
+     "width": "19.4",
+     "height": "2.5",
+     "viewBox": "0 0 1907.3154585 291.1227888"
+    }
+   ]
+  },
+  "santander-de motiv bestcard-extra logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "santander-de",
+     "farben": [
+      "#E9ECEF"
+     ],
+     "width": "28.1",
+     "height": "4.9",
+     "viewBox": "0 0 238.2 41.5",
+     "gruppen": [
+      "translate(57.7 32.8) rotate(-90) translate(-14.05 -2.45)"
+     ],
+     "je": [
+      "#e9ecef"
+     ]
+    },
+    {
+     "logo": "visa",
+     "width": "18.8",
+     "height": "6.1",
+     "viewBox": "0 0 1000 324.68",
+     "gruppen": [
+      "translate(78.9 11.9) rotate(-90) translate(-9.4 -3.05)"
+     ],
+     "je": [
+      "#cfd3d6"
+     ]
+    }
+   ]
+  },
+  "schwab motiv debit form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "visa",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "0",
+     "y": "0",
+     "width": "19.30",
+     "height": "6.27",
+     "viewBox": "0.0 0.0 1000.0 324.68",
+     "opacity": "1",
+     "gruppen": [
+      "translate(75.4 22) rotate(-90)"
+     ]
+    }
+   ]
+  },
+  "scotiabank-ca motiv momentum form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "scotiabank-ca icon",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "74.25",
+     "y": "4.5",
+     "width": "5.00",
+     "height": "5.60",
+     "viewBox": "0.0 0.0 25.0 28.0",
+     "opacity": "1"
+    }
+   ]
+  },
+  "scotiabank-ca motiv value form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "scotiabank-ca icon",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "x": "71.9",
+     "y": "11.600000000000001",
+     "width": "5.00",
+     "height": "5.60",
+     "viewBox": "0.0 0.0 25.0 28.0",
+     "opacity": "1"
+    }
+   ]
+  },
+  "scotiabank-pe motiv aadvantage dunkel logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "aadvantage weiss",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(47.9 3.5) scale(0.12)"
+     ]
+    },
+    {
+     "logo": "aadvantage weiss",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(47.9 3.5) scale(0.12)"
+     ]
+    },
+    {
+     "logo": "aadvantage weiss",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(47.9 3.5) scale(0.12)"
+     ]
+    },
+    {
+     "logo": "aadvantage weiss",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(47.9 3.5) scale(0.12)"
+     ]
+    },
+    {
+     "logo": "aadvantage weiss",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(47.9 3.5) scale(0.12)"
+     ]
+    }
+   ]
+  },
+  "scotiabank-pe motiv aadvantage logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "aadvantage weiss",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(47.9 3.5) scale(0.12)"
+     ]
+    },
+    {
+     "logo": "aadvantage weiss",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(47.9 3.5) scale(0.12)"
+     ]
+    },
+    {
+     "logo": "aadvantage weiss",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(47.9 3.5) scale(0.12)"
+     ]
+    },
+    {
+     "logo": "aadvantage weiss",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(47.9 3.5) scale(0.12)"
+     ]
+    },
+    {
+     "logo": "aadvantage weiss",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "gruppen": [
+      "translate(47.9 3.5) scale(0.12)"
+     ]
+    }
+   ]
+  },
+  "skrill motiv prepaid form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "skrill",
+     "farben": [
+      "#F5F5F0"
+     ],
+     "x": "3",
+     "y": "4",
+     "width": "24.00",
+     "height": "5.50",
+     "viewBox": "0.0 0.0 1435.0 330.0",
+     "opacity": "1"
+    }
+   ]
+  },
+  "us-bank motiv altitude-connect form logos": {
+   "viewBox": "0 0 53.98 85.6",
+   "teile": [
+    {
+     "logo": "us-bank",
+     "gruppen": [
+      "translate(4.1 34.2) scale(0.06388 0.06600)"
+     ]
+    },
+    {
+     "logo": "us-bank",
+     "gruppen": [
+      "translate(4.1 34.2) scale(0.06388 0.06600)"
+     ]
+    }
+   ]
+  },
+  "us-bank motiv altitude-go form logos": {
+   "viewBox": "0 0 53.98 85.6",
+   "teile": [
+    {
+     "logo": "us-bank",
+     "gruppen": [
+      "translate(4.1 34.0) scale(0.06502 0.06950)"
+     ]
+    },
+    {
+     "logo": "us-bank",
+     "gruppen": [
+      "translate(4.1 34.0) scale(0.06502 0.06950)"
+     ]
+    }
+   ]
+  },
+  "us-bank motiv cash-plus form logos": {
+   "viewBox": "0 0 53.98 85.6",
+   "teile": [
+    {
+     "logo": "us-bank",
+     "gruppen": [
+      "translate(11.35 37.6) scale(0.06312 0.06400)"
+     ]
+    },
+    {
+     "logo": "us-bank",
+     "gruppen": [
+      "translate(11.35 37.6) scale(0.06312 0.06400)"
+     ]
+    }
+   ]
+  },
+  "us-bank motiv smartly form logos": {
+   "viewBox": "0 0 53.98 85.6",
+   "teile": [
+    {
+     "logo": "us-bank",
+     "gruppen": [
+      "translate(11.3 37.7) scale(0.06350 0.06700)"
+     ]
+    },
+    {
+     "logo": "us-bank",
+     "gruppen": [
+      "translate(11.3 37.7) scale(0.06350 0.06700)"
+     ]
+    }
+   ]
+  },
+  "vanquis motiv credit form logos": {
+   "viewBox": "0 0 85.6 53.98",
+   "teile": [
+    {
+     "logo": "vanquis",
+     "farben": [
+      "#FFFFFF"
+     ],
+     "transform": "translate(41 13.2) scale(1.55)"
+    }
+   ]
+  },
+  "zinia motiv amazon-visa logos": {
+   "viewBox": "0 0 53.98 85.6",
+   "teile": [
+    {
+     "logo": "amazon",
+     "gruppen": [
+      "translate(6.4 37.4) scale(0.185) translate(-44.3 -74)"
+     ]
+    },
+    {
+     "logo": "amazon",
+     "gruppen": [
+      "translate(6.4 37.4) scale(0.185) translate(-44.3 -74)"
+     ]
+    }
+   ]
+  }
+ },
+ "masse": {
+  "sydbank v2": "0 0 1513 333",
+  "amazon": "0 0 398.61 133.49",
+  "star alliance": "0 0 84 80",
+  "au kddi": "0 0 212.13 80.48",
+  "latam pass weiss": "0 0 496 157",
+  "latam pass infinite weiss": "0 0 473 165",
+  "latam pass farbig": "0 0 496 157",
+  "bmo": "0 0 144 50",
+  "caixabank icon": "0 0 14.0 11.4",
+  "brim": "3.60 3.10 20.40 7.60",
+  "bunq": "0 0 120 48",
+  "capital-one": "54.8 3.8 28.8 10.3",
+  "citi": "0 0 300 194.95547",
+  "diners": "0 0 1945 504",
+  "discover": "0 0 220.56734 36.535367",
+  "fifth-third": "0 0 1742.7346 317.34833",
+  "korean air": "0 0 1907.3154585 291.1227888",
+  "hyundai card": "0 0 720 143.271",
+  "keytrade": "0 0 187 45",
+  "mt-bank": "0 0 250.1 45.45",
+  "nab stern": "0 0 224 229",
+  "visa": "0 0 1000 324.68",
+  "navy-federal": "0 0 85.386299 50.015791",
+  "neo-ca": "4.35 44.79 19.97 7.85",
+  "openbank": "0 0 1937 323",
+  "paypal": "0 0 1309.9993 439.5998",
+  "girocard": "-5.3104797 -5.3104797 187.6369694 187.6369494",
+  "santander-de": "0 0 238.2 41.5",
+  "scotiabank-ca icon": "0 0 25 28",
+  "aadvantage weiss": "0 0 300 60",
+  "skrill": "0 0 1435 330",
+  "aegean": "0 0 225 46",
+  "alpha-bank": "0 0 332 60",
+  "bnf": "0 0 210 40",
+  "cal": "0 0 118 57",
+  "eurobank": "0 0 174 23",
+  "bancomat": "0 0 1143.18 150",
+  "llb": "1102.34 77.0125 356.213 155.662",
+  "medirect": "0 0 499.39 123.12",
+  "optima": "0 0 123 40",
+  "piraeus": "0 0 139 26",
+  "pnc": "0 0 54.239584 16.404167",
+  "us-bank": "0 0 556.159 100",
+  "vanquis": "0 0 126 24"
+ }
+}

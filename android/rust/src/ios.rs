@@ -2,7 +2,9 @@
 
 use std::ffi::{c_char, c_void, CStr, CString};
 
+use crate::einlesen::Suche;
 use crate::with_st;
+use std::sync::Mutex;
 
 unsafe extern "C" {
     fn cf_start();
@@ -20,8 +22,19 @@ unsafe extern "C" {
     fn cf_ort_schreiben(uri: *const c_char, daten: *const u8, laenge: usize) -> bool;
     fn cf_ort_waehlen(modus: *const c_char, name: *const c_char, daten: *const u8, laenge: usize);
     fn cf_sprachdatei();
+    fn cf_daten_waehlen();
     fn cf_vorlage(name: *const c_char, text: *const c_char);
     fn cf_bild();
+    fn cf_kamera(modus: *const c_char, hinweis: *const c_char, abbrechen: *const c_char, verboten: *const c_char, fehlt: *const c_char);
+    fn cf_widget_ordner() -> *mut c_char;
+    fn cf_widgets_neu();
+    fn cf_code_offen() -> bool;
+    fn cf_nfc_da() -> bool;
+    fn cf_chip(pace: bool, hinweis: *const c_char, liest: *const c_char, zugang: *const c_char);
+    fn cf_chip_stop();
+    fn cf_chip_apdu(karte: *mut c_void, apdu: *const u8, laenge: usize, antwort: *mut usize) -> *mut u8;
+    fn cf_mitteilungen_erlauben();
+    fn cf_mitteilungen_planen(json: *const c_char);
     fn cf_bio_art() -> i32;
     fn cf_bio_da() -> bool;
     fn cf_bio_weg();
@@ -58,6 +71,75 @@ pub fn sperrregel(sekunden: i32, bildschirm: bool) { unsafe { cf_sperrregel(seku
 pub fn sichtschutz(an: bool) { unsafe { cf_sichtschutz(an) } }
 pub fn bild() { unsafe { cf_bild() } }
 
+/// Laufende Kamerasuche und ihr Ergebnis; die Bilder kommen auf dem Kamerafaden.
+static KAMERA: Mutex<Option<(Suche, Option<String>)>> = Mutex::new(None);
+
+/// Kamera öffnen (Modi wie `einlesen::scan_start`, dazu „pair“). Die Antwort kommt über `cardfold_ios_kamera_ende`.
+pub fn kamera(modus: &str, hinweis: &str, extra: &str, verboten: &str) {
+    if let Ok(mut k) = KAMERA.lock() { *k = Some((Suche::neu(modus, extra), None)); }
+    unsafe {
+        cf_kamera(c(modus).as_ptr(), c(hinweis).as_ptr(), c(&crate::tr("cancel")).as_ptr(), c(verboten).as_ptr(), c(&crate::tr("cameraUnavailable")).as_ptr())
+    }
+}
+
+/// Gemeinsamer Ordner von App und Widget; None = kein Widget auf diesem Gerät (vor iOS 17 oder ohne App-Gruppe).
+pub fn widget_ordner() -> Option<std::path::PathBuf> {
+    static ORDNER: std::sync::OnceLock<Option<std::path::PathBuf>> = std::sync::OnceLock::new();
+    ORDNER.get_or_init(|| {
+        let p = unsafe { cf_widget_ordner() };
+        if p.is_null() { None } else { Some(uebernehmen(p).into()) }
+    }).clone()
+}
+pub fn widgets_neu() { unsafe { cf_widgets_neu() } }
+
+/// Kann dieses Gerät Ausweis-Chips lesen? Beim iPad nie; beim iPhone nur, wenn die App mit der NFC-Berechtigung
+/// signiert ist (kostenlose Apple-Konten bekommen sie nicht).
+pub fn nfc_da() -> bool { unsafe { cf_nfc_da() } }
+
+/// Chip lesen: Hinweise und Zugangsdaten wie `einlesen::scan_start`. Die Antwort kommt über `cardfold_ios_chip_ende`.
+pub fn chip(hinweis: &str, liest: &str, zugang: &str) {
+    // Personalausweise öffnen ihre Anwendung erst nach PACE; iOS sucht solche Karten auf einem eigenen Weg.
+    let editor = || with_st(|s| s.ed.as_ref().is_some_and(|e| e.work.type_id == "identity_card")).unwrap_or(false);
+    let ausweis = with_st(|s| s.sync.chip.as_ref().map(|f| f.anfrage.dokument == "identity_card")).flatten().unwrap_or_else(editor);
+    unsafe { cf_chip(ausweis || zugang.starts_with("CAN|"), c(hinweis).as_ptr(), c(liest).as_ptr(), c(zugang).as_ptr()) }
+}
+pub fn chip_stop() { unsafe { cf_chip_stop() } }
+
+/// ISO-7816-Karte von Core NFC als Kartenleser.
+struct IosLeser(*mut c_void);
+
+impl crate::pass_chip::Kartenleser for IosLeser {
+    fn uebertragen(&mut self, apdu: &[u8]) -> Result<Vec<u8>, String> {
+        let mut n = 0usize;
+        let p = unsafe { cf_chip_apdu(self.0, apdu.as_ptr(), apdu.len(), &mut n) };
+        let b = bytes(p, n);
+        if !p.is_null() { unsafe { cf_frei(p.cast()) } }
+        b.ok_or_else(|| "Core NFC".into())
+    }
+}
+
+pub fn mitteilungen_erlauben() { unsafe { cf_mitteilungen_erlauben() } }
+
+/// Ablaufhinweise im Voraus planen (Gegenstück zu `Faellig.plan`). „faellig_plan.json“ merkt sich Tag und Lage der
+/// geplanten Hinweise, damit dieselbe Meldung auch nach dem Neuplanen erst nach einer Woche wiederkommt.
+pub fn mitteilungen_planen() {
+    let Some(dir) = with_st(|s| s.data_dir.clone()) else { return };
+    let jetzt = chrono::Local::now();
+    // 9 Uhr heute schon vorbei: ab morgen
+    let ab = jetzt.date_naive() + chrono::Duration::days((jetzt.time() >= chrono::NaiveTime::from_hms_opt(9, 0, 0).unwrap_or_default()) as i64);
+    let merk = dir.join("faellig_plan.json");
+    let frueher: Vec<(String, String)> = std::fs::read(&merk).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+    let zuletzt = frueher.into_iter()
+        .filter_map(|(t, l)| Some((chrono::NaiveDate::parse_from_str(&t, "%Y-%m-%d").ok()?, l)))
+        .filter(|(t, _)| *t < ab).max_by_key(|(t, _)| *t);
+    let liste = std::fs::read_to_string(dir.join("faellig.json")).unwrap_or_default();
+    let plan = crate::ablauf::meldeplan(&liste, ab, zuletzt.clone());
+    let neu: Vec<(String, String)> = zuletzt.into_iter().chain(plan.iter().map(|m| (m.tag, m.lage.clone()))).map(|(t, l)| (t.to_string(), l)).collect();
+    let _ = std::fs::write(&merk, serde_json::to_vec(&neu).unwrap_or_default());
+    let json: Vec<_> = plan.iter().map(|m| serde_json::json!({ "tag": m.tag.to_string(), "titel": m.titel, "text": m.text })).collect();
+    unsafe { cf_mitteilungen_planen(c(&serde_json::Value::from(json).to_string()).as_ptr()) }
+}
+
 /// „Face ID“ oder „Touch ID“ (Eigennamen, in jeder Sprache gleich); None = nicht verfügbar.
 pub fn bio_name() -> Option<&'static str> {
     match unsafe { cf_bio_art() } { 1 => Some("Touch ID"), 2 => Some("Face ID"), _ => None }
@@ -80,10 +162,11 @@ pub fn bio_anbieten() {
     if unsafe { cf_bio_art() } != 1 { return; }
     slint::Timer::single_shot(std::time::Duration::from_millis(400), || {
         let Some(w) = with_st(|s| s.w()) else { return };
-        if w.get_screen() == "unlock" && !w.get_busy() && crate::bio_ok() { bio_lesen(); }
+        if !unsafe { cf_code_offen() } && w.get_screen() == "unlock" && !w.get_busy() && crate::bio_ok() { bio_lesen(); }
     });
 }
 pub fn sprachdatei() { unsafe { cf_sprachdatei() } }
+pub fn daten_waehlen() { unsafe { cf_daten_waehlen() } }
 pub fn vorlage(name: &str, text: &str) { unsafe { cf_vorlage(c(name).as_ptr(), c(text).as_ptr()) } }
 
 pub fn ort_lesen(uri: &str) -> Option<Vec<u8>> {
@@ -144,6 +227,57 @@ pub extern "C" fn cardfold_ios_bio(ergebnis: i32, passwort: *const c_char) {
     });
 }
 
+/// Ein Kamerabild (Helligkeitsebene), aufgerufen auf dem Kamerafaden; `true` = gefunden, die Kamera schließt sich.
+#[unsafe(no_mangle)]
+pub extern "C" fn cardfold_ios_kamerabild(y: *const u8, laenge: usize, breite: i32, hoehe: i32, zeile: i32) -> bool {
+    if y.is_null() || breite <= 0 || hoehe <= 0 || zeile <= 0 { return false; }
+    let b = unsafe { std::slice::from_raw_parts(y, laenge) };
+    // Ein Fehler beim Lesen eines Bilds darf die App nicht beenden (wie `catch` in ScanActivity.kt).
+    std::panic::catch_unwind(|| {
+        let Ok(mut k) = KAMERA.lock() else { return false };
+        let Some((suche, text)) = k.as_mut() else { return false };
+        if text.is_none() { *text = suche.bild(b, breite as u32, hoehe as u32, zeile as u32); }
+        text.is_some()
+    }).unwrap_or_else(|_| { KAMERA.clear_poison(); false })
+}
+
+/// Die Kamera ist zu: Ergebnis, Abbruch (kein Text, kein Fehler) oder Fehlertext weitergeben.
+#[unsafe(no_mangle)]
+pub extern "C" fn cardfold_ios_kamera_ende(fehler: *const c_char) {
+    let f = aus(fehler);
+    let Some((suche, text)) = KAMERA.lock().ok().and_then(|mut k| k.take()) else { return };
+    let _ = slint::invoke_from_event_loop(move || {
+        if suche.modus == "pair" { crate::sync_android::scan_result(text, f) } else { crate::einlesen::kamera_ergebnis(&suche.modus, text, f) }
+    });
+}
+
+/// Karte ist verbunden: lesen (eigener Faden) und das Ergebnis weitergeben. `true` = Daten vollständig.
+#[unsafe(no_mangle)]
+pub extern "C" fn cardfold_ios_chip_lesen(karte: *mut c_void, zugang: *const c_char) -> bool {
+    let z = aus(zugang).unwrap_or_default();
+    let r = std::panic::catch_unwind(|| crate::pass_chip::lies_zugang(&mut IosLeser(karte), &z))
+        .unwrap_or_else(|_| Err(crate::pass_chip::ChipFehler::Daten("Abbruch beim Lesen".into())));
+    let gut = r.is_ok();
+    chip_fertig(Some(crate::einlesen::chip_ergebnis_json(r)));
+    gut
+}
+
+/// Ende ohne Lesen: abgebrochen (`verbindung` = false) oder Zeit abgelaufen bzw. Störung.
+#[unsafe(no_mangle)]
+pub extern "C" fn cardfold_ios_chip_ende(verbindung: bool) {
+    chip_fertig(verbindung.then(|| r#"{"error":"chipErrLink","detail":"Core NFC"}"#.to_string()));
+}
+
+fn chip_fertig(json: Option<String>) {
+    let _ = slint::invoke_from_event_loop(move || crate::einlesen::kamera_ergebnis("chip", json, None));
+}
+
+/// Mitteilungen sind in den iOS-Einstellungen abgelehnt.
+#[unsafe(no_mangle)]
+pub extern "C" fn cardfold_ios_mitteilungen_aus() {
+    let _ = slint::invoke_from_event_loop(|| crate::flash(crate::tr("andNotifyDeniedIos")));
+}
+
 #[unsafe(no_mangle)]
 pub extern "C" fn cardfold_ios_ort(modus: *const c_char, uri: *const c_char, anzeige: *const c_char) {
     let (m, u, a) = (aus(modus).unwrap_or_default(), aus(uri), aus(anzeige).unwrap_or_default());
@@ -160,6 +294,13 @@ pub extern "C" fn cardfold_ios_bild(daten: *const u8, laenge: usize, name: *cons
 pub extern "C" fn cardfold_ios_sprache(daten: *const u8, laenge: usize) {
     let b = bytes(daten, laenge);
     let _ = slint::invoke_from_event_loop(move || crate::sprache::datei_geladen(b));
+}
+
+/// Gewählte Datenpakete und Bankdateien (Kopien im Cache-Ordner, ein Pfad je Zeile).
+#[unsafe(no_mangle)]
+pub extern "C" fn cardfold_ios_daten(pfade: *const c_char) {
+    let p: Vec<std::path::PathBuf> = aus(pfade).unwrap_or_default().lines().filter(|z| !z.is_empty()).map(Into::into).collect();
+    let _ = slint::invoke_from_event_loop(move || crate::daten::gewaehlt(p));
 }
 
 #[unsafe(no_mangle)]

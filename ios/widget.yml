@@ -1,0 +1,41 @@
+# Widget „Code einer Karte“ (iOS 17 oder neuer). Von project.yml nur mit CARDFOLD_WIDGET=YES eingebunden, damit die App
+# auch ohne Widget gebaut werden kann.
+targets:
+  Cardfold:
+    sources:
+      - path: widget/Gemeinsam.swift
+      - path: widget/AppSeite.swift
+    dependencies:
+      - target: CardfoldWidget
+    settings:
+      base:
+        SWIFT_VERSION: "5.0"
+        SWIFT_OBJC_BRIDGING_HEADER: widget/Cardfold-Bridging.h
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: CARDFOLD_APP
+  CardfoldWidget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: widget/Gemeinsam.swift
+      - path: widget/Widget.swift
+      - path: widget/Texte
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.physikalis.cardfold.widget
+        PRODUCT_NAME: CardfoldWidget
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "0.3.0"
+        CURRENT_PROJECT_VERSION: "4"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+    info:
+      path: widget/Info.plist
+      properties:
+        CFBundleDisplayName: Cardfold
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleDevelopmentRegion: de
+        CFBundleLocalizations: [de, en, es]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension

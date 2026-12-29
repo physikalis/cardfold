@@ -1,0 +1,1190 @@
+{
+ "version": 1,
+ "country": "SI",
+ "banks": [
+  {
+   "id": "delavska-hranilnica",
+   "name": "Delavska hranilnica",
+   "country": "SI",
+   "bins": [],
+   "products": [
+    {
+     "product": "Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.delavska-hranilnica.mc-debit",
+      "name": "Debit Mastercard",
+      "base": {
+       "colors": [
+        "#FFFFFF"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#3E5058",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/delavska-hranilnica.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         5.6,
+         3.6,
+         39.3,
+         9.5
+        ],
+        "chip": [
+         9,
+         19.6,
+         11,
+         8.5
+        ],
+        "network": [
+         65.3,
+         39.6,
+         18.8,
+         11.6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 80.4,
+          "y": 11,
+          "size": 3.3,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/delavska-hranilnica motiv mc-debit form.svg"
+     },
+     "notes": "Vorn nach dem Store-Bild der App „DH Denarnik“ (Kartenansicht); Chip an der Normlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://apps.apple.com/si/app/dh-denarnik/id1466612560"
+     ]
+    },
+    {
+     "product": "Mastercard Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.delavska-hranilnica.mc-gold-credit",
+      "name": "Mastercard Gold",
+      "base": {
+       "colors": [
+        "#A58A28",
+        "#8C741C"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/delavska-hranilnica weiss.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         5.6,
+         3.6,
+         39.3,
+         9.5
+        ],
+        "chip": [
+         9,
+         19.6,
+         11,
+         8.5
+        ],
+        "network": [
+         65.3,
+         39.6,
+         18.8,
+         11.6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "gold",
+          "x": 70,
+          "y": 6.4,
+          "size": 3.2,
+          "weight": 500,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "credit",
+          "x": 70,
+          "y": 10,
+          "size": 3.2,
+          "weight": 500,
+          "color": "#FFFFFF"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/delavska-hranilnica motiv mc-gold-credit form.svg"
+     },
+     "notes": "Vorn nach dem Store-Bild der App „DH Denarnik“ (Kartenansicht); Chip an der Normlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://apps.apple.com/si/app/dh-denarnik/id1466612560"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "intesa-sanpaolo-bank",
+   "name": "Intesa Sanpaolo Bank",
+   "country": "SI",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa Inspire Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "low",
+     "design": {
+      "id": "bank.intesa-sanpaolo-bank.visa-debit",
+      "name": "Visa Inspire Debit",
+      "base": {
+       "colors": [
+        "#FFFFFF"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#4A4A4C",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/intesa-sanpaolo.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#000000",
+      "place": {
+       "front": {
+        "logo": [
+         4.1,
+         4.4,
+         54,
+         6.25
+        ],
+        "chip": [
+         9.1,
+         18.6,
+         11.1,
+         8.6
+        ],
+        "contactless": [
+         24.6,
+         22.8,
+         5
+        ],
+        "network": [
+         63,
+         42,
+         18.8,
+         6.2
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer"
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 81.9,
+          "y": 51.4,
+          "size": 3.2,
+          "weight": 500,
+          "color": "#000000",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/intesa-sanpaolo-bank motiv visa-debit form.svg"
+     },
+     "notes": "Ohne Foto der Karte (intesasanpaolobank.si weist Abrufe ab): Aufbau wie die Visa Inspire der Schwesterbank PBZ.",
+     "sources": [
+      "https://www.intesasanpaolobank.si/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nlb",
+   "name": "NLB",
+   "country": "SI",
+   "bins": [],
+   "products": [
+    {
+     "product": "Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nlb.mc-debit",
+      "name": "Debit Mastercard",
+      "base": {
+       "colors": [
+        "#FFFFFF"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#111111",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/nlb karte.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         4.9,
+         5.2,
+         18.2,
+         5.9
+        ],
+        "chip": [
+         10.6,
+         19.2,
+         12.2,
+         10
+        ],
+        "contactless": [
+         77.6,
+         22.8,
+         6.6
+        ],
+        "network": [
+         63.2,
+         39,
+         17.2,
+         10.7
+        ],
+        "number": [
+         3.9,
+         40.8
+        ],
+        "numberWidth": 46.5,
+        "expiry": [
+         49.8,
+         3.9,
+         14.2
+        ],
+        "expiryLabel": "none",
+        "hide": [
+         "holder",
+         "issuer"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 80.6,
+          "y": 9,
+          "size": 3.3,
+          "weight": 800,
+          "color": "#4A4A4E",
+          "align": "right"
+         },
+         {
+          "t": "Št. kartice/PAN",
+          "x": 3.9,
+          "y": 35.2,
+          "size": 1.6,
+          "weight": 500,
+          "color": "#111111"
+         },
+         {
+          "t": "Velja do /",
+          "x": 3.9,
+          "y": 47.4,
+          "size": 1.6,
+          "weight": 500,
+          "color": "#111111"
+         },
+         {
+          "t": "Valid thru",
+          "x": 3.9,
+          "y": 49.7,
+          "size": 1.6,
+          "weight": 500,
+          "color": "#111111"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/nlb motiv mc-debit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild auf nlb.si. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.nlb.si/kartice"
+     ]
+    },
+    {
+     "product": "World Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nlb.mc-world-debit",
+      "name": "World Debit Mastercard",
+      "base": {
+       "colors": [
+        "#FFFFFF"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#111111",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/nlb karte.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         4.9,
+         5.2,
+         18.2,
+         5.9
+        ],
+        "chip": [
+         10.6,
+         19.2,
+         12.2,
+         10
+        ],
+        "contactless": [
+         77.6,
+         22.8,
+         6.6
+        ],
+        "network": [
+         63.2,
+         39,
+         17.2,
+         10.7
+        ],
+        "number": [
+         3.9,
+         40.8
+        ],
+        "numberWidth": 46.5,
+        "expiry": [
+         49.8,
+         3.9,
+         14.2
+        ],
+        "expiryLabel": "none",
+        "hide": [
+         "holder",
+         "issuer"
+        ],
+        "texts": [
+         {
+          "t": "world",
+          "x": 70.7,
+          "y": 9,
+          "size": 3.3,
+          "weight": 300,
+          "color": "#BFA86C",
+          "align": "right"
+         },
+         {
+          "t": "debit",
+          "x": 80.6,
+          "y": 9,
+          "size": 3.3,
+          "weight": 800,
+          "color": "#BFA86C",
+          "align": "right"
+         },
+         {
+          "t": "Št. kartice/PAN",
+          "x": 3.9,
+          "y": 35.2,
+          "size": 1.6,
+          "weight": 500,
+          "color": "#111111"
+         },
+         {
+          "t": "Velja do /",
+          "x": 3.9,
+          "y": 47.4,
+          "size": 1.6,
+          "weight": 500,
+          "color": "#111111"
+         },
+         {
+          "t": "Valid thru",
+          "x": 3.9,
+          "y": 49.7,
+          "size": 1.6,
+          "weight": 500,
+          "color": "#111111"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/nlb motiv mc-world-debit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild auf nlb.si. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.nlb.si/kartice"
+     ]
+    },
+    {
+     "product": "World Elite Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nlb.mc-world-elite-debit",
+      "name": "World Elite Debit Mastercard",
+      "base": {
+       "colors": [
+        "#231F20"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/nlb karte grau.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         4.9,
+         5.2,
+         18.2,
+         5.9
+        ],
+        "chip": [
+         10.6,
+         19.2,
+         12.2,
+         10
+        ],
+        "contactless": [
+         77.6,
+         22.8,
+         6.6
+        ],
+        "network": [
+         63.2,
+         39,
+         17.2,
+         10.7
+        ],
+        "number": [
+         3.9,
+         40.8
+        ],
+        "numberWidth": 46.5,
+        "expiry": [
+         49.8,
+         3.9,
+         14.2
+        ],
+        "expiryLabel": "none",
+        "hide": [
+         "holder",
+         "issuer",
+         "network"
+        ],
+        "texts": [
+         {
+          "t": "world elite",
+          "x": 70.7,
+          "y": 9,
+          "size": 3.3,
+          "weight": 300,
+          "color": "#8A8A8C",
+          "align": "right"
+         },
+         {
+          "t": "debit",
+          "x": 80.6,
+          "y": 9,
+          "size": 3.3,
+          "weight": 800,
+          "color": "#8A8A8C",
+          "align": "right"
+         },
+         {
+          "t": "Št. kartice/PAN",
+          "x": 3.9,
+          "y": 35.2,
+          "size": 1.6,
+          "weight": 500,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "Velja do /",
+          "x": 3.9,
+          "y": 47.4,
+          "size": 1.6,
+          "weight": 500,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "Valid thru",
+          "x": 3.9,
+          "y": 49.7,
+          "size": 1.6,
+          "weight": 500,
+          "color": "#FFFFFF"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/nlb motiv mc-world-elite-debit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild auf nlb.si. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.nlb.si/kartice"
+     ]
+    },
+    {
+     "product": "Mastercard (kreditna)",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nlb.mc-classic-credit",
+      "name": "Mastercard (kreditna)",
+      "base": {
+       "colors": [
+        "#0A7DB8",
+        "#DC1C8C"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossedSilver",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/nlb karte weiss.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         3.8,
+         4.3,
+         18.2,
+         5.9
+        ],
+        "chip": [
+         10.4,
+         19.3,
+         12.2,
+         10
+        ],
+        "contactless": [
+         79,
+         7.8,
+         6.6
+        ],
+        "network": [
+         64.4,
+         38.8,
+         17.6,
+         11
+        ],
+        "number": [
+         3.8,
+         36.4
+        ],
+        "numberWidth": 58.6,
+        "holder": [
+         3.8,
+         47.2
+        ],
+        "hide": [
+         "expiry",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/nlb motiv mc-classic-credit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild auf nlb.si. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.nlb.si/kartice"
+     ]
+    },
+    {
+     "product": "Mastercard Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nlb.mc-gold-credit",
+      "name": "Mastercard Gold",
+      "base": {
+       "colors": [
+        "#BFAE7E",
+        "#D6CBA0"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossedSilver",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/nlb karte weiss.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         3.8,
+         4.3,
+         18.2,
+         5.9
+        ],
+        "chip": [
+         10.4,
+         19.3,
+         12.2,
+         10
+        ],
+        "contactless": [
+         79,
+         7.8,
+         6.6
+        ],
+        "network": [
+         64.4,
+         38.8,
+         17.6,
+         11
+        ],
+        "number": [
+         3.8,
+         36.4
+        ],
+        "numberWidth": 58.6,
+        "holder": [
+         3.8,
+         47.2
+        ],
+        "hide": [
+         "expiry",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/nlb motiv mc-gold-credit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild auf nlb.si. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.nlb.si/kartice"
+     ]
+    },
+    {
+     "product": "Mastercard z obročnim odplačevanjem",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nlb.mc-revolving",
+      "name": "Mastercard z obročnim odplačevanjem",
+      "base": {
+       "colors": [
+        "#D3DC00",
+        "#62D8D8"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossedSilver",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/nlb karte.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         3.8,
+         4.3,
+         18.2,
+         5.9
+        ],
+        "chip": [
+         10.4,
+         19.3,
+         12.2,
+         10
+        ],
+        "contactless": [
+         79,
+         7.8,
+         6.6
+        ],
+        "network": [
+         64.4,
+         38.8,
+         17.6,
+         11
+        ],
+        "number": [
+         3.8,
+         36.4
+        ],
+        "numberWidth": 58.6,
+        "holder": [
+         3.8,
+         47.2
+        ],
+        "hide": [
+         "expiry",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/nlb motiv mc-revolving form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild auf nlb.si. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.nlb.si/kartice"
+     ]
+    },
+    {
+     "product": "Visa (kreditna)",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nlb.visa-classic-credit",
+      "name": "Visa (kreditna)",
+      "base": {
+       "colors": [
+        "#2F74B0",
+        "#D01C90"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossedSilver",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/nlb karte weiss.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         4.9,
+         5.2,
+         18.2,
+         5.9
+        ],
+        "chip": [
+         10.2,
+         19.2,
+         12.4,
+         10.2
+        ],
+        "contactless": [
+         71.4,
+         12.2,
+         6.8
+        ],
+        "network": [
+         63.8,
+         44.6,
+         17.4,
+         5.6
+        ],
+        "number": [
+         3.8,
+         36.4
+        ],
+        "numberWidth": 74,
+        "holder": [
+         3.8,
+         47.2
+        ],
+        "hide": [
+         "expiry",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/nlb motiv visa-classic-credit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild auf nlb.si. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.nlb.si/kartice"
+     ]
+    },
+    {
+     "product": "Visa Premium",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nlb.visa-premium-credit",
+      "name": "Visa Premium",
+      "base": {
+       "colors": [
+        "#4A4A4A",
+        "#2C2C2C"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossedSilver",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/nlb karte.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         4.9,
+         5.2,
+         18.2,
+         5.9
+        ],
+        "chip": [
+         10.2,
+         19.2,
+         12.4,
+         10.2
+        ],
+        "contactless": [
+         71.4,
+         12.2,
+         6.8
+        ],
+        "network": [
+         63.8,
+         44.6,
+         17.4,
+         5.6
+        ],
+        "number": [
+         3.8,
+         36.4
+        ],
+        "numberWidth": 74,
+        "holder": [
+         3.8,
+         47.2
+        ],
+        "hide": [
+         "expiry",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/nlb motiv visa-premium-credit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild auf nlb.si. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.nlb.si/kartice"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "otp-si",
+   "name": "OTP banka",
+   "country": "SI",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa (kreditna)",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.otp-si.visa-credit",
+      "name": "Visa (kreditna)",
+      "base": {
+       "colors": [
+        "#C5CBB6"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/otp-banka.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         3.3,
+         4.9,
+         35,
+         8
+        ],
+        "chip": [
+         9,
+         19.6,
+         11,
+         8.5
+        ],
+        "contactless": [
+         79.2,
+         7,
+         6
+        ],
+        "network": [
+         64.2,
+         42.6,
+         19.4,
+         6.3
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer"
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 83.6,
+          "y": 52.6,
+          "size": 3,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/otp-si motiv visa-credit form.svg"
+     },
+     "notes": "Vorn nach dem Store-Bild der App „mBank@Net“ (Karte in der Hand, zur Visa Debit gleiches Motiv in Grün). SKB ist in der OTP banka aufgegangen. Chip an der Normlage, Rückseite ohne Foto.",
+     "sources": [
+      "https://apps.apple.com/si/app/mbank-net/id1071987093"
+     ]
+    }
+   ]
+  }
+ ]
+}

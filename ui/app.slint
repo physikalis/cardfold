@@ -23,7 +23,7 @@ export struct EdLine { header: string, cells: [int], spans: [int] }
 export struct VisaRow { land: string, art: string, gueltig: string, seite: string, foto: bool, einreisen: string, abgelaufen: bool, warn: string }
 // Zeile im Auswahldialog: Überschrift (kopf) oder Eintrag (titel, unter)
 export struct Wahl { titel: string, unter: string, kopf: string, an: bool }
-export struct Aenderung { feld: string, vorher: string, nachher: string, pruefen: bool }
+export struct Aenderung { feld: string, vorher: string, nachher: string, pruefen: bool, quelle: string }
 export struct Tpl { id: string, name: string, img: image, selected: bool, header: string }
 export struct TypeRow { id: string, name: string, icon: string, sub: string, custom: bool }
 export struct TRow { group: bool, fi: int, label: string, kind: int, kind-label: string, on-card: bool, copy: bool, secret: bool, custom: bool, is-list: bool, options: string }
@@ -1139,12 +1139,14 @@ export component AppWindow inherits Window {
     callback neu-zeigen();
     in-out property <bool> neu-open;
     in property <[Aenderung]> neu-zeilen;
-    callback neu-ergebnis(bool);
+    // 0 = nicht mehr anzeigen, 1 = übernehmen, 2 = neue übernehmen und die alte Angabe in den Notizen behalten
+    callback neu-ergebnis(int);
     in property <int> st-land;
     in property <[string]> st-land-items;
     in property <string> st-bankdaten;
     in property <bool> st-bankdaten-bereit;
-    callback st-bankdaten-laden();
+    callback st-daten-holen();
+    callback st-daten-importieren();
     callback ed-style(int);
     callback ed-template(string);
     callback ed-toggle-more();
@@ -2033,10 +2035,12 @@ export component AppWindow inherits Window {
                                 HorizontalLayout { spacing: 12px;
                                     VerticalLayout { horizontal-stretch: 1; alignment: center;
                                         Text { text: L.t("bankDataUpdate"); color: Th.on-surface; }
+                                        Text { text: L.t("dataHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                                         Text { text: st-bankdaten; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                                     }
-                                    VerticalLayout { alignment: center;
-                                        Btn { text: L.t("bankDataButton"); icon: Ic.download; kind: "outlined"; enabled: st-bankdaten-bereit; clicked => { root.st-bankdaten-laden(); } }
+                                    VerticalLayout { alignment: center; spacing: 6px;
+                                        Btn { text: L.t("dataDownload"); icon: Ic.download; kind: "outlined"; clicked => { root.st-daten-holen(); } }
+                                        Btn { text: L.t("dataImport"); icon: Ic.folder-open-outlined; kind: "outlined"; enabled: st-bankdaten-bereit; clicked => { root.st-daten-importieren(); } }
                                     }
                                 }
                             }
@@ -3312,7 +3316,7 @@ export component AppWindow inherits Window {
     if neu-open: DialogFrame {
         width: 100%; height: 100%;
         title: L.t("bankDataAvailable");
-        dialog-width: 520px;
+        dialog-width: 660px;
         dismissed => { root.neu-open = false; }
         nsv := ScrollView {
             height: max(48px, min(neu-zeilen.length * 66px, root.height - 260px));
@@ -3324,14 +3328,16 @@ export component AppWindow inherits Window {
                     Text { text: a.feld; font-size: 12px; color: Th.on-surface-variant; }
                     Text { text: a.vorher + "  →  " + a.nachher; color: Th.on-surface; wrap: word-wrap; }
                     if a.pruefen: Text { text: L.t("pleaseCheck"); font-size: 11px; color: Th.tertiary; }
+                    if a.quelle != "": Text { text: L.t("bankDataSource") + ": " + a.quelle; font-size: 11px; color: Th.on-surface-variant; wrap: word-wrap; }
                 }
             }
         }
         HorizontalLayout { spacing: 8px;
-            Btn { text: L.t("bankDataIgnore"); kind: "text"; clicked => { root.neu-ergebnis(false); } }
+            Btn { text: L.t("bankDataIgnore"); kind: "text"; clicked => { root.neu-ergebnis(0); } }
             Rectangle { horizontal-stretch: 1; }
             Btn { text: L.t("bankDataLater"); kind: "text"; clicked => { root.neu-open = false; } }
-            Btn { text: L.t("bankDataApply"); clicked => { root.neu-ergebnis(true); } }
+            Btn { text: L.t("bankDataKeepBoth"); kind: "outlined"; clicked => { root.neu-ergebnis(2); } }
+            Btn { text: L.t("bankDataApply"); clicked => { root.neu-ergebnis(1); } }
         }
     }
 

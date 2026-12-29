@@ -40,7 +40,7 @@ fn hex(b: &[u8]) -> String { b.iter().map(|x| format!("{x:02x}")).collect() }
 fn now_s() -> i64 { chrono::Utc::now().timestamp() }
 fn random<const N: usize>() -> [u8; N] { let mut b = [0u8; N]; getrandom::fill(&mut b).expect("Zufall"); b }
 
-pub fn this_kind() -> &'static str { if cfg!(target_os = "android") { "phone" } else { "pc" } }
+pub fn this_kind() -> &'static str { if cfg!(any(target_os = "android", target_os = "ios")) { "phone" } else { "pc" } }
 
 pub fn digest_hex(b: &[u8]) -> String { hex(&Blake2s256::digest(b)) }
 

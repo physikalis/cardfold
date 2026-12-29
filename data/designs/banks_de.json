@@ -58,6 +58,12 @@
                   "logo",
                   "issuer",
                   "network"
+                ],
+                "issuer": [
+                  4.6,
+                  3.6,
+                  20.5,
+                  5.4
                 ]
               }
             }
@@ -246,6 +252,12 @@
                   "contactless",
                   "logo",
                   "issuer"
+                ],
+                "issuer": [
+                  4.6,
+                  3.6,
+                  20.5,
+                  5.4
                 ]
               }
             }
@@ -305,6 +317,12 @@
                   "contactless",
                   "logo",
                   "issuer"
+                ],
+                "issuer": [
+                  4.6,
+                  3.6,
+                  20.5,
+                  5.4
                 ]
               }
             }
@@ -364,6 +382,12 @@
                   "contactless",
                   "logo",
                   "issuer"
+                ],
+                "issuer": [
+                  4.6,
+                  3.6,
+                  20.5,
+                  5.4
                 ]
               }
             }
@@ -423,6 +447,12 @@
                   "contactless",
                   "logo",
                   "issuer"
+                ],
+                "issuer": [
+                  4.6,
+                  3.6,
+                  20.5,
+                  5.4
                 ]
               }
             }
@@ -482,6 +512,12 @@
                   "contactless",
                   "logo",
                   "issuer"
+                ],
+                "issuer": [
+                  4.6,
+                  3.6,
+                  20.5,
+                  5.4
                 ]
               }
             }
@@ -541,6 +577,12 @@
                   "contactless",
                   "logo",
                   "issuer"
+                ],
+                "issuer": [
+                  4.6,
+                  3.6,
+                  20.5,
+                  5.4
                 ]
               }
             }
@@ -601,6 +643,12 @@
                   "logo",
                   "issuer",
                   "network"
+                ],
+                "issuer": [
+                  4.6,
+                  3.6,
+                  20.5,
+                  5.4
                 ]
               }
             }
@@ -1247,6 +1295,12 @@
                 "notchAt": [
                   "bottom",
                   14.8
+                ],
+                "issuer": [
+                  4.6,
+                  24,
+                  26.3,
+                  5.4
                 ]
               },
               "back": {
@@ -2182,6 +2236,12 @@
                     "boxPad": 1.8,
                     "boxRadius": 2.0
                   }
+                ],
+                "issuer": [
+                  58.5,
+                  9,
+                  22.4,
+                  5.4
                 ]
               }
             }
@@ -2243,6 +2303,12 @@
                   "number",
                   "expiry",
                   "contactless"
+                ],
+                "issuer": [
+                  58.5,
+                  3.6,
+                  22.4,
+                  5.4
                 ]
               }
             }
@@ -2313,7 +2379,13 @@
                   "expiry",
                   "contactless"
                 ],
-                "chipColor": "#706F6C"
+                "chipColor": "#706F6C",
+                "issuer": [
+                  58.5,
+                  3.6,
+                  22.4,
+                  5.4
+                ]
               }
             }
           },
@@ -2383,7 +2455,13 @@
                   "expiry",
                   "contactless"
                 ],
-                "chipColor": "#AE9A63"
+                "chipColor": "#AE9A63",
+                "issuer": [
+                  58.5,
+                  3.6,
+                  22.4,
+                  5.4
+                ]
               }
             }
           },
@@ -2447,7 +2525,13 @@
                   "expiry",
                   "contactless"
                 ],
-                "chipColor": "#70706C"
+                "chipColor": "#70706C",
+                "issuer": [
+                  58.5,
+                  3.6,
+                  22.4,
+                  5.4
+                ]
               }
             }
           },
@@ -4787,6 +4871,7 @@
           "confidence": "medium",
           "design": {
             "id": "bank.n26.standard",
+            "networkLogoRef": "asset:logos/mastercard.svg",
             "name": "N26 Standard",
             "base": {
               "colors": [
@@ -4878,6 +4963,7 @@
           "confidence": "medium",
           "design": {
             "id": "bank.n26.smart",
+            "networkLogoRef": "asset:logos/mastercard.svg",
             "name": "N26 Smart",
             "base": {
               "colors": [
@@ -4943,6 +5029,7 @@
           "confidence": "medium",
           "design": {
             "id": "bank.n26.go",
+            "networkLogoRef": "asset:logos/mastercard.svg",
             "name": "N26 Go (früher You)",
             "base": {
               "colors": [
@@ -5454,6 +5541,7 @@
           "confidence": "medium",
           "design": {
             "id": "bank.c24.smart",
+            "networkLogoRef": "asset:logos/mastercard.svg",
             "name": "C24 Smart Mastercard",
             "base": {
               "colors": [
@@ -5527,6 +5615,7 @@
           "confidence": "medium",
           "design": {
             "id": "bank.c24.plus",
+            "networkLogoRef": "asset:logos/mastercard.svg",
             "name": "C24 Plus / Pro Mastercard (Wunschfarbe)",
             "base": {
               "colors": [
@@ -5560,6 +5649,8 @@
           "confidence": "medium",
           "design": {
             "id": "bank.c24.max-metal",
+            "networkLogoRef": "asset:logos/mastercard.svg",
+            "logoTint": "#FFFFFF",
             "name": "C24 Max Metall-Mastercard",
             "base": {
               "colors": [
@@ -5649,6 +5740,12 @@
                     "align": "left",
                     "rotate": -90
                   }
+                ],
+                "issuer": [
+                  4.6,
+                  3.6,
+                  40,
+                  5.4
                 ]
               }
             }
@@ -5716,6 +5813,12 @@
                     "align": "left",
                     "rotate": 180
                   }
+                ],
+                "issuer": [
+                  41.0,
+                  44,
+                  40,
+                  5.4
                 ]
               }
             }
@@ -5782,6 +5885,12 @@
                     "align": "left",
                     "rotate": -90
                   }
+                ],
+                "issuer": [
+                  4.6,
+                  3.6,
+                  40,
+                  5.4
                 ]
               }
             }
@@ -5849,6 +5958,12 @@
                     "align": "left",
                     "rotate": -90
                   }
+                ],
+                "issuer": [
+                  4.6,
+                  3.6,
+                  40,
+                  5.4
                 ]
               }
             }
@@ -6259,6 +6374,12 @@
                     "color": "#3A3A2E",
                     "align": "right"
                   }
+                ],
+                "issuer": [
+                  54.7,
+                  12,
+                  26.3,
+                  5.4
                 ]
               },
               "back": {}
@@ -6331,7 +6452,13 @@
                   49.5
                 ],
                 "holderSize": 3.5,
-                "holderWeight": 600
+                "holderWeight": 600,
+                "issuer": [
+                  4.6,
+                  3.6,
+                  40,
+                  5.4
+                ]
               },
               "back": {
                 "hide": [
@@ -6399,7 +6526,13 @@
                   49.5
                 ],
                 "holderSize": 3.5,
-                "holderWeight": 600
+                "holderWeight": 600,
+                "issuer": [
+                  4.6,
+                  3.6,
+                  40,
+                  5.4
+                ]
               },
               "back": {
                 "hide": [
@@ -6467,7 +6600,13 @@
                   49.5
                 ],
                 "holderSize": 3.5,
-                "holderWeight": 600
+                "holderWeight": 600,
+                "issuer": [
+                  4.6,
+                  3.6,
+                  40,
+                  5.4
+                ]
               },
               "back": {
                 "hide": [
@@ -6659,7 +6798,13 @@
                   49.5
                 ],
                 "holderSize": 3.5,
-                "holderWeight": 600
+                "holderWeight": 600,
+                "issuer": [
+                  4.6,
+                  3.6,
+                  40,
+                  5.4
+                ]
               },
               "back": {
                 "hide": [
@@ -6748,6 +6893,12 @@
                 "notchAt": [
                   "bottom",
                   14.2
+                ],
+                "issuer": [
+                  4.6,
+                  3.6,
+                  12,
+                  5.4
                 ]
               },
               "back": {
@@ -7009,21 +7160,13 @@
                   8.7,
                   7.0
                 ],
-                "texts": [
-                  {
-                    "t": "ERIKA MUSTERMANN",
-                    "x": 5.2,
-                    "y": 43.8,
-                    "size": 1.9,
-                    "weight": 400,
-                    "color": "#8A7D4C",
-                    "align": "left",
-                    "ls": 0.1,
-                    "opacity": 1
-                  }
+                "holder": [
+                  5.2,
+                  43.8
                 ],
+                "holderSize": 1.9,
+                "holderWeight": 400,
                 "hide": [
-                  "holder",
                   "number",
                   "expiry"
                 ]
@@ -7088,6 +7231,12 @@
                   "holder",
                   "number",
                   "expiry"
+                ],
+                "issuer": [
+                  37.4,
+                  3.6,
+                  12,
+                  5.4
                 ]
               }
             }
@@ -7106,6 +7255,7 @@
           "confidence": "medium",
           "design": {
             "id": "bank.bunq.debit",
+            "networkLogoRef": "asset:logos/mastercard.svg",
             "name": "bunq Debitkarte",
             "base": {
               "colors": [
@@ -7179,7 +7329,7 @@
         },
         {
           "product": "bunq Kreditkarte",
-          "network": "credit_mastercard",
+          "network": "mastercard",
           "kind": "credit",
           "basedOn": "base.solid-color",
           "generation": "current",

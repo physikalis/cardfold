@@ -265,9 +265,59 @@ pub fn faellig_json(cfg: &Cfg, entries: &[Entry], type_of: &dyn Fn(&str) -> Card
     serde_json::json!({ "eintraege": out }).to_string()
 }
 
+/// Eine geplante Mitteilung (iPhone und iPad): Tag, Schlüssel der Lage, Titel und Text.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Meldung { pub tag: chrono::NaiveDate, pub lage: String, pub titel: String, pub text: String }
+
+/// iOS prüft nicht täglich im Hintergrund wie `Faellig.kt`, sondern nimmt höchstens 64 Mitteilungen im Voraus an.
+/// Deshalb hier dieselbe Regel für jeden Tag ab `ab` durchspielen: melden, wenn sich die Lage ändert oder die
+/// letzte gleiche Meldung mindestens sieben Tage zurückliegt. `zuletzt` = letzte schon gezeigte Meldung.
+#[cfg_attr(not(any(target_os = "ios", test)), allow(dead_code))]
+pub fn meldeplan(json: &str, ab: chrono::NaiveDate, zuletzt: Option<(chrono::NaiveDate, String)>) -> Vec<Meldung> {
+    let j: Value = serde_json::from_str(json).unwrap_or_default();
+    let liste: Vec<(chrono::NaiveDate, bool, String)> = j["eintraege"].as_array().into_iter().flatten().filter_map(|e| {
+        let tag = chrono::NaiveDate::parse_from_str(e["ab"].as_str()?, "%Y-%m-%d").ok()?;
+        Some((tag, e["abo"].as_bool().unwrap_or(false), e["name"].as_str().unwrap_or("").trim().to_string()))
+    }).collect();
+    let mut plan: Vec<Meldung> = vec![];
+    let mut alt = zuletzt;
+    for tag in ab.iter_days().take(730) {
+        if plan.len() == 60 { break; }
+        let da: Vec<_> = liste.iter().filter(|e| e.0 <= tag).collect();
+        if da.is_empty() { alt = None; continue; }
+        let abos = da.iter().filter(|e| e.1).count();
+        let namen = da.iter().filter(|e| !e.2.is_empty()).map(|e| e.2.as_str()).collect::<Vec<_>>().join(", ");
+        let lage = format!("{}|{abos}|{namen}", da.len());
+        if alt.as_ref().is_some_and(|(t, l)| *l == lage && (tag - *t).num_days() < 7) { continue; }
+        let titel = crate::trf(if abos == da.len() { "andKtDueSubs" } else { "andKtDueCards" }, &[("n", &da.len().to_string())]);
+        let hinweis = tr("andKtDueUnlockHint");
+        let text = if namen.is_empty() { hinweis } else { format!("{namen} · {hinweis}") };
+        alt = Some((tag, lage.clone()));
+        plan.push(Meldung { tag, lage, titel, text });
+    }
+    plan
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn meldeplan_wie_die_taegliche_pruefung() {
+        let t = |s: &str| chrono::NaiveDate::parse_from_str(s, "%Y-%m-%d").unwrap();
+        let j = r#"{"eintraege":[{"ab":"2027-01-10","bis":"2027-03-01","abo":false,"name":"Testkarte"},{"ab":"2027-01-12","bis":"2027-02-01","abo":true}]}"#;
+        let p = meldeplan(j, t("2027-01-01"), None);
+        // erste Karte, dann neue Lage durch das Abo, danach wöchentlich
+        assert_eq!(p.iter().take(4).map(|m| m.tag).collect::<Vec<_>>(), [t("2027-01-10"), t("2027-01-12"), t("2027-01-19"), t("2027-01-26")]);
+        assert!(p[0].text.starts_with("Testkarte · "), "{}", p[0].text);
+        assert_eq!(p.len(), 60);
+        // gestern schon gemeldet: erst nach einer Woche wieder; andere Lage: sofort
+        let q = meldeplan(j, t("2027-01-13"), Some((t("2027-01-12"), p[1].lage.clone())));
+        assert_eq!(q[0].tag, t("2027-01-19"));
+        assert_eq!(meldeplan(j, t("2027-01-13"), Some((t("2027-01-12"), p[0].lage.clone())))[0].tag, t("2027-01-13"));
+        assert!(meldeplan(r#"{"eintraege":[]}"#, t("2027-01-01"), None).is_empty());
+        assert!(meldeplan("kaputt", t("2027-01-01"), None).is_empty());
+    }
 
     #[test]
     fn datum_wie_am_pc() {

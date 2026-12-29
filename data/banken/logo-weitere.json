@@ -1,0 +1,1063 @@
+{
+ "_hinweis": "Zusätzliche Banken und Zahlungsdienste für die Logo-Werkstatt (Lateinamerika ohne die Länder mit eigener Länderdatei; dazu die Zahlungsdienste). Keine Kontaktdaten. Stand 28.12.2026. Marktanteile sind nur für die Länder unter _quellen durch eine gefundene Quelle gestützt, und auch dort nicht für jeden Eintrag; alle übrigen Einträge sind nach Bekanntheit ausgewählt (unbelegt). unsicher = Webseite beim Prüfen nicht erreichbar.",
+ "_quellen": {
+  "MX": [
+   "https://www.bloomberglinea.com/latinoamerica/mexico/bbva-nu-y-banamex-los-bancos-que-emiten-mas-tarjetas-de-credito-en-mexico/"
+  ],
+  "BR": [
+   "https://www.cartoesdecredito.me/cartoes/ranking-os-14-maiores-emissores-de-cartoes-de-credito-do-brasil-em-2026/"
+  ],
+  "CL": [
+   "https://www.df.cl/mercados/falabella-y-ripley-logran-capitalizar-alza-del-consumo-y-anotan-expansion"
+  ],
+  "CO": [
+   "https://www.larepublica.co/finanzas/bancolombia-falabella-y-davivienda-son-los-reyes-de-las-tarjetas-de-credito-activas-4437271"
+  ],
+  "PY": [
+   "https://www.lanacion.com.py/negocios/2026/05/07/la-cantidad-de-tarjetas-de-credito-en-paraguay-se-triplico-en-cinco-anos/"
+  ],
+  "BO": [
+   "https://bolivianthoughts.com/2025/10/07/billeteras-moviles-en-auge-existen-al-menos-8-en-bolivia-y-crecen-las-operaciones"
+  ],
+  "PA": [
+   "https://www.laestrella.com.pa/economia/160612/bancos-lideres-credito-tarjetas"
+  ],
+  "CR": [
+   "https://semanariouniversidad.com/pais/banco-popular-banco-promerica-y-bac-san-jose-son-los-que-tienen-mas-tarjetas-de-credito-en-circulacion/"
+  ],
+  "HN": [
+   "https://www.elheraldo.hn/economia/banca-otorgo-125771-nuevas-tarjetas-credito-mayo-2025-AJ26851450"
+  ]
+ },
+ "laender": {
+  "MX": [
+   {
+    "id": "bbva-mx",
+    "name": "BBVA México",
+    "web": "https://www.bbva.mx"
+   },
+   {
+    "id": "banamex",
+    "name": "Banamex",
+    "web": "https://www.banamex.com"
+   },
+   {
+    "id": "nu-mx",
+    "name": "Nu México",
+    "web": "https://nu.com.mx"
+   },
+   {
+    "id": "santander-mx",
+    "name": "Santander México",
+    "web": "https://www.santander.com.mx"
+   },
+   {
+    "id": "banorte",
+    "name": "Banorte",
+    "web": "https://www.banorte.com",
+    "unsicher": true
+   },
+   {
+    "id": "plata-card",
+    "name": "Plata Card",
+    "web": "https://platacard.mx"
+   },
+   {
+    "id": "bancoppel",
+    "name": "BanCoppel",
+    "web": "https://www.bancoppel.com"
+   },
+   {
+    "id": "hsbc-mx",
+    "name": "HSBC México",
+    "web": "https://www.hsbc.com.mx"
+   },
+   {
+    "id": "inbursa",
+    "name": "Inbursa",
+    "web": "https://www.inbursa.com"
+   },
+   {
+    "id": "banco-azteca",
+    "name": "Banco Azteca",
+    "web": "https://www.bancoazteca.com.mx"
+   },
+   {
+    "id": "scotiabank-mx",
+    "name": "Scotiabank México",
+    "web": "https://www.scotiabank.com.mx"
+   },
+   {
+    "id": "banregio",
+    "name": "Banregio",
+    "web": "https://www.banregio.com"
+   },
+   {
+    "id": "klar",
+    "name": "Klar",
+    "web": "https://www.klar.mx"
+   },
+   {
+    "id": "stori",
+    "name": "Stori",
+    "web": "https://www.storicard.com"
+   },
+   {
+    "id": "spin-oxxo",
+    "name": "Spin by OXXO",
+    "web": "https://www.spinbyoxxo.com.mx"
+   },
+   {
+    "id": "mercadopago",
+    "name": "Mercado Pago",
+    "web": "https://www.mercadopago.com.mx"
+   },
+   {
+    "id": "codi",
+    "name": "CoDi",
+    "web": "https://www.banxico.org.mx"
+   }
+  ],
+  "BR": [
+   {
+    "id": "itau",
+    "name": "Itaú",
+    "web": "https://www.itau.com.br"
+   },
+   {
+    "id": "nubank",
+    "name": "Nubank",
+    "web": "https://nubank.com.br"
+   },
+   {
+    "id": "bradesco",
+    "name": "Bradesco",
+    "web": "https://banco.bradesco"
+   },
+   {
+    "id": "banco-do-brasil",
+    "name": "Banco do Brasil",
+    "web": "https://www.bb.com.br"
+   },
+   {
+    "id": "santander-br",
+    "name": "Santander Brasil",
+    "web": "https://www.santander.com.br"
+   },
+   {
+    "id": "caixa",
+    "name": "Caixa Econômica Federal",
+    "web": "https://www.caixa.gov.br"
+   },
+   {
+    "id": "banco-inter",
+    "name": "Banco Inter",
+    "web": "https://inter.co"
+   },
+   {
+    "id": "c6-bank",
+    "name": "C6 Bank",
+    "web": "https://www.c6bank.com.br"
+   },
+   {
+    "id": "btg-pactual",
+    "name": "BTG Pactual",
+    "web": "https://www.btgpactual.com"
+   },
+   {
+    "id": "picpay",
+    "name": "PicPay",
+    "web": "https://picpay.com"
+   },
+   {
+    "id": "pagbank",
+    "name": "PagBank",
+    "web": "https://pagbank.com.br"
+   },
+   {
+    "id": "sicoob",
+    "name": "Sicoob",
+    "web": "https://www.sicoob.com.br"
+   },
+   {
+    "id": "sicredi",
+    "name": "Sicredi",
+    "web": "https://www.sicredi.com.br"
+   },
+   {
+    "id": "porto-bank",
+    "name": "Porto Bank",
+    "web": "https://www.portoseguro.com.br"
+   },
+   {
+    "id": "mercadopago",
+    "name": "Mercado Pago",
+    "web": "https://www.mercadopago.com.br"
+   },
+   {
+    "id": "pix",
+    "name": "Pix",
+    "web": "https://www.bcb.gov.br/estabilidadefinanceira/pix"
+   }
+  ],
+  "AR": [
+   {
+    "id": "galicia",
+    "name": "Banco Galicia",
+    "web": "https://www.galicia.ar"
+   },
+   {
+    "id": "banco-nacion",
+    "name": "Banco de la Nación Argentina",
+    "web": "https://www.bna.com.ar"
+   },
+   {
+    "id": "santander-ar",
+    "name": "Santander Argentina",
+    "web": "https://www.santander.com.ar",
+    "unsicher": true
+   },
+   {
+    "id": "bbva-ar",
+    "name": "BBVA Argentina",
+    "web": "https://www.bbva.com.ar"
+   },
+   {
+    "id": "macro",
+    "name": "Banco Macro",
+    "web": "https://www.macro.com.ar"
+   },
+   {
+    "id": "banco-provincia",
+    "name": "Banco Provincia",
+    "web": "https://www.bancoprovincia.com.ar"
+   },
+   {
+    "id": "icbc-ar",
+    "name": "ICBC Argentina",
+    "web": "https://www.icbc.com.ar"
+   },
+   {
+    "id": "credicoop",
+    "name": "Banco Credicoop",
+    "web": "https://www.bancocredicoop.coop"
+   },
+   {
+    "id": "banco-ciudad",
+    "name": "Banco Ciudad",
+    "web": "https://www.bancociudad.com.ar"
+   },
+   {
+    "id": "brubank",
+    "name": "Brubank",
+    "web": "https://www.brubank.com"
+   },
+   {
+    "id": "naranja-x",
+    "name": "Naranja X",
+    "web": "https://www.naranjax.com",
+    "unsicher": true
+   },
+   {
+    "id": "uala",
+    "name": "Ualá",
+    "web": "https://www.uala.com.ar"
+   },
+   {
+    "id": "mercadopago",
+    "name": "Mercado Pago",
+    "web": "https://www.mercadopago.com.ar"
+   },
+   {
+    "id": "modo",
+    "name": "MODO",
+    "web": "https://modo.com.ar"
+   },
+   {
+    "id": "cuenta-dni",
+    "name": "Cuenta DNI",
+    "web": "https://www.bancoprovincia.com.ar/cuentadni"
+   },
+   {
+    "id": "personal-pay",
+    "name": "Personal Pay",
+    "web": "https://www.personalpay.com.ar"
+   },
+   {
+    "id": "cabal",
+    "name": "Cabal",
+    "web": "https://www.cabal.coop"
+   }
+  ],
+  "CL": [
+   {
+    "id": "banco-de-chile",
+    "name": "Banco de Chile",
+    "web": "https://portales.bancochile.cl"
+   },
+   {
+    "id": "santander-cl",
+    "name": "Santander Chile",
+    "web": "https://banco.santander.cl"
+   },
+   {
+    "id": "bci",
+    "name": "Bci",
+    "web": "https://www.bci.cl"
+   },
+   {
+    "id": "bancoestado",
+    "name": "BancoEstado",
+    "web": "https://www.bancoestado.cl"
+   },
+   {
+    "id": "falabella-cl",
+    "name": "Banco Falabella",
+    "web": "https://www.bancofalabella.cl"
+   },
+   {
+    "id": "scotiabank-cl",
+    "name": "Scotiabank Chile",
+    "web": "https://www.scotiabankchile.cl"
+   },
+   {
+    "id": "itau-cl",
+    "name": "Itaú Chile",
+    "web": "https://banco.itau.cl"
+   },
+   {
+    "id": "ripley-cl",
+    "name": "Banco Ripley",
+    "web": "https://www.bancoripley.cl"
+   },
+   {
+    "id": "cencosud-scotiabank",
+    "name": "Cencosud Scotiabank",
+    "web": "https://www.tarjetacencosud.cl"
+   },
+   {
+    "id": "security",
+    "name": "Banco Security",
+    "web": "https://www.bancosecurity.cl"
+   },
+   {
+    "id": "coopeuch",
+    "name": "Coopeuch",
+    "web": "https://www.coopeuch.cl"
+   },
+   {
+    "id": "tenpo",
+    "name": "Tenpo",
+    "web": "https://www.tenpo.cl"
+   },
+   {
+    "id": "mach",
+    "name": "MACH",
+    "web": "https://www.somosmach.com"
+   },
+   {
+    "id": "mercadopago",
+    "name": "Mercado Pago",
+    "web": "https://www.mercadopago.cl"
+   }
+  ],
+  "CO": [
+   {
+    "id": "bancolombia",
+    "name": "Bancolombia",
+    "web": "https://www.bancolombia.com"
+   },
+   {
+    "id": "davivienda",
+    "name": "Davivienda",
+    "web": "https://www.davivienda.com"
+   },
+   {
+    "id": "banco-de-bogota",
+    "name": "Banco de Bogotá",
+    "web": "https://www.bancodebogota.com"
+   },
+   {
+    "id": "falabella-co",
+    "name": "Banco Falabella",
+    "web": "https://www.bancofalabella.com.co"
+   },
+   {
+    "id": "nu-co",
+    "name": "Nu Colombia",
+    "web": "https://nu.com.co"
+   },
+   {
+    "id": "davibank",
+    "name": "Davibank",
+    "web": "https://www.davibank.com"
+   },
+   {
+    "id": "bbva-co",
+    "name": "BBVA Colombia",
+    "web": "https://www.bbva.com.co"
+   },
+   {
+    "id": "banco-popular-co",
+    "name": "Banco Popular",
+    "web": "https://www.bancopopular.com.co"
+   },
+   {
+    "id": "banco-de-occidente",
+    "name": "Banco de Occidente",
+    "web": "https://www.bancodeoccidente.com.co"
+   },
+   {
+    "id": "av-villas",
+    "name": "AV Villas",
+    "web": "https://www.avvillas.com.co"
+   },
+   {
+    "id": "caja-social",
+    "name": "Banco Caja Social",
+    "web": "https://www.bancocajasocial.com"
+   },
+   {
+    "id": "tuya",
+    "name": "Tuya",
+    "web": "https://www.tuya.com.co"
+   },
+   {
+    "id": "colpatria",
+    "name": "Itaú Colombia",
+    "web": "https://banco.itau.co"
+   },
+   {
+    "id": "nequi",
+    "name": "Nequi",
+    "web": "https://www.nequi.com.co"
+   },
+   {
+    "id": "daviplata",
+    "name": "DaviPlata",
+    "web": "https://www.daviplata.com"
+   },
+   {
+    "id": "bre-b",
+    "name": "Bre-B",
+    "web": "https://www.banrep.gov.co"
+   }
+  ],
+  "EC": [
+   {
+    "id": "pichincha-ec",
+    "name": "Banco Pichincha",
+    "web": "https://www.pichincha.com"
+   },
+   {
+    "id": "guayaquil",
+    "name": "Banco Guayaquil",
+    "web": "https://www.bancoguayaquil.com"
+   },
+   {
+    "id": "produbanco",
+    "name": "Produbanco",
+    "web": "https://www.produbanco.com.ec"
+   },
+   {
+    "id": "pacifico",
+    "name": "Banco del Pacífico",
+    "web": "https://www.bancodelpacifico.com"
+   },
+   {
+    "id": "bolivariano",
+    "name": "Banco Bolivariano",
+    "web": "https://www.bolivariano.com"
+   },
+   {
+    "id": "internacional-ec",
+    "name": "Banco Internacional",
+    "web": "https://www.bancointernacional.com.ec"
+   },
+   {
+    "id": "diners-ec",
+    "name": "Diners Club Ecuador",
+    "web": "https://www.dinersclub.com.ec"
+   },
+   {
+    "id": "austro",
+    "name": "Banco del Austro",
+    "web": "https://www.bancodelaustro.com"
+   },
+   {
+    "id": "de-una",
+    "name": "De Una",
+    "web": "https://deuna.com"
+   },
+   {
+    "id": "peigo",
+    "name": "Peigo",
+    "web": "https://www.peigo.com.ec"
+   }
+  ],
+  "BO": [
+   {
+    "id": "banco-union-bo",
+    "name": "Banco Unión",
+    "web": "https://www.bancounion.com.bo"
+   },
+   {
+    "id": "mercantil-santa-cruz",
+    "name": "Banco Mercantil Santa Cruz",
+    "web": "https://www.bmsc.com.bo"
+   },
+   {
+    "id": "bnb",
+    "name": "Banco Nacional de Bolivia",
+    "web": "https://www.bnb.com.bo",
+    "unsicher": true
+   },
+   {
+    "id": "bcp-bo",
+    "name": "BCP Bolivia",
+    "web": "https://www.bcp.com.bo"
+   },
+   {
+    "id": "bisa",
+    "name": "Banco BISA",
+    "web": "https://www.bisa.com"
+   },
+   {
+    "id": "ganadero",
+    "name": "Banco Ganadero",
+    "web": "https://www.bg.com.bo"
+   },
+   {
+    "id": "economico",
+    "name": "Banco Económico",
+    "web": "https://www.baneco.com.bo"
+   },
+   {
+    "id": "fassil-sol",
+    "name": "BancoSol",
+    "web": "https://www.bancosol.com.bo"
+   },
+   {
+    "id": "tigo-money-bo",
+    "name": "Tigo Money Bolivia",
+    "web": "https://www.tigo.com.bo"
+   }
+  ],
+  "PY": [
+   {
+    "id": "ueno",
+    "name": "ueno bank",
+    "web": "https://www.ueno.com.py"
+   },
+   {
+    "id": "itau-py",
+    "name": "Itaú Paraguay",
+    "web": "https://www.itau.com.py"
+   },
+   {
+    "id": "continental-py",
+    "name": "Banco Continental",
+    "web": "https://www.bancontinental.com.py"
+   },
+   {
+    "id": "sudameris",
+    "name": "Sudameris",
+    "web": "https://www.sudameris.com.py"
+   },
+   {
+    "id": "familiar",
+    "name": "Banco Familiar",
+    "web": "https://www.familiar.com.py"
+   },
+   {
+    "id": "basa",
+    "name": "Banco Basa",
+    "web": "https://www.bancobasa.com.py"
+   },
+   {
+    "id": "gnb-py",
+    "name": "Banco GNB Paraguay",
+    "web": "https://www.bancognb.com.py",
+    "unsicher": true
+   },
+   {
+    "id": "atlas-py",
+    "name": "Banco Atlas",
+    "web": "https://www.bancoatlas.com.py"
+   },
+   {
+    "id": "tigo-money-py",
+    "name": "Tigo Money",
+    "web": "https://www.tigo.com.py"
+   },
+   {
+    "id": "billetera-personal",
+    "name": "Billetera Personal",
+    "web": "https://www.personal.com.py"
+   }
+  ],
+  "UY": [
+   {
+    "id": "brou",
+    "name": "BROU",
+    "web": "https://www.brou.com.uy"
+   },
+   {
+    "id": "santander-uy",
+    "name": "Santander Uruguay",
+    "web": "https://www.santander.com.uy"
+   },
+   {
+    "id": "itau-uy",
+    "name": "Itaú Uruguay",
+    "web": "https://www.itau.com.uy"
+   },
+   {
+    "id": "bbva-uy",
+    "name": "BBVA Uruguay",
+    "web": "https://www.bbva.com.uy"
+   },
+   {
+    "id": "scotiabank-uy",
+    "name": "Scotiabank Uruguay",
+    "web": "https://www.scotiabank.com.uy"
+   },
+   {
+    "id": "oca",
+    "name": "OCA",
+    "web": "https://www.oca.com.uy"
+   },
+   {
+    "id": "creditel",
+    "name": "Creditel",
+    "web": "https://www.creditel.com.uy"
+   },
+   {
+    "id": "prex",
+    "name": "Prex",
+    "web": "https://www.prexcard.com"
+   },
+   {
+    "id": "midinero",
+    "name": "Midinero",
+    "web": "https://www.midinero.com.uy"
+   },
+   {
+    "id": "cabal-uy",
+    "name": "Cabal Uruguay",
+    "web": "https://www.cabal.com.uy"
+   }
+  ],
+  "VE": [
+   {
+    "id": "banco-de-venezuela",
+    "name": "Banco de Venezuela",
+    "web": "https://www.bancodevenezuela.com"
+   },
+   {
+    "id": "banesco-ve",
+    "name": "Banesco",
+    "web": "https://www.banesco.com"
+   },
+   {
+    "id": "provincial",
+    "name": "BBVA Provincial",
+    "web": "https://www.provincial.com"
+   },
+   {
+    "id": "mercantil-ve",
+    "name": "Mercantil",
+    "web": "https://www.mercantilbanco.com"
+   },
+   {
+    "id": "bnc",
+    "name": "Banco Nacional de Crédito",
+    "web": "https://www.bncenlinea.com"
+   },
+   {
+    "id": "bancamiga",
+    "name": "Bancamiga",
+    "web": "https://www.bancamiga.com"
+   },
+   {
+    "id": "bancaribe",
+    "name": "Bancaribe",
+    "web": "https://www.bancaribe.com.ve"
+   }
+  ],
+  "CR": [
+   {
+    "id": "bac-cr",
+    "name": "BAC Credomatic",
+    "web": "https://www.baccredomatic.com"
+   },
+   {
+    "id": "banco-nacional-cr",
+    "name": "Banco Nacional",
+    "web": "https://www.bncr.fi.cr",
+    "unsicher": true
+   },
+   {
+    "id": "bcr",
+    "name": "Banco de Costa Rica",
+    "web": "https://www.bancobcr.com"
+   },
+   {
+    "id": "banco-popular-cr",
+    "name": "Banco Popular",
+    "web": "https://www.bancopopular.fi.cr"
+   },
+   {
+    "id": "promerica-cr",
+    "name": "Banco Promerica",
+    "web": "https://www.promerica.fi.cr"
+   },
+   {
+    "id": "davivienda-cr",
+    "name": "Davivienda Costa Rica",
+    "web": "https://www.davivienda.cr"
+   },
+   {
+    "id": "sinpe-movil",
+    "name": "SINPE Móvil",
+    "web": "https://www.bccr.fi.cr"
+   }
+  ],
+  "PA": [
+   {
+    "id": "banco-general",
+    "name": "Banco General",
+    "web": "https://www.bgeneral.com"
+   },
+   {
+    "id": "banistmo",
+    "name": "Banistmo",
+    "web": "https://www.banistmo.com"
+   },
+   {
+    "id": "global-bank",
+    "name": "Global Bank",
+    "web": "https://www.globalbank.com.pa"
+   },
+   {
+    "id": "banesco-pa",
+    "name": "Banesco Panamá",
+    "web": "https://www.banesco.com.pa"
+   },
+   {
+    "id": "scotiabank-pa",
+    "name": "Scotiabank Panamá",
+    "web": "https://www.scotiabank.com.pa"
+   },
+   {
+    "id": "caja-de-ahorros",
+    "name": "Caja de Ahorros",
+    "web": "https://www.cajadeahorros.com.pa"
+   },
+   {
+    "id": "multibank",
+    "name": "Multibank",
+    "web": "https://www.multibank.com.pa",
+    "unsicher": true
+   },
+   {
+    "id": "yappy",
+    "name": "Yappy",
+    "web": "https://www.yappy.com.pa"
+   }
+  ],
+  "GT": [
+   {
+    "id": "banco-industrial",
+    "name": "Banco Industrial",
+    "web": "https://www.corporacionbi.com"
+   },
+   {
+    "id": "banrural",
+    "name": "Banrural",
+    "web": "https://www.banrural.com.gt"
+   },
+   {
+    "id": "gyt",
+    "name": "G&T Continental",
+    "web": "https://www.gtc.com.gt"
+   },
+   {
+    "id": "promerica-gt",
+    "name": "Banco Promerica Guatemala",
+    "web": "https://www.bancopromerica.com.gt"
+   },
+   {
+    "id": "bam",
+    "name": "BAM",
+    "web": "https://www.bam.com.gt"
+   }
+  ],
+  "SV": [
+   {
+    "id": "agricola",
+    "name": "Banco Agrícola",
+    "web": "https://www.bancoagricola.com"
+   },
+   {
+    "id": "cuscatlan",
+    "name": "Banco Cuscatlán",
+    "web": "https://www.bancocuscatlan.com"
+   },
+   {
+    "id": "davivienda-sv",
+    "name": "Davivienda El Salvador",
+    "web": "https://www.davivienda.com.sv"
+   },
+   {
+    "id": "promerica-sv",
+    "name": "Banco Promerica El Salvador",
+    "web": "https://www.promerica.com.sv"
+   },
+   {
+    "id": "hipotecario",
+    "name": "Banco Hipotecario",
+    "web": "https://www.bancohipotecario.com.sv"
+   }
+  ],
+  "HN": [
+   {
+    "id": "ficohsa",
+    "name": "Banco Ficohsa",
+    "web": "https://www.ficohsa.hn"
+   },
+   {
+    "id": "atlantida",
+    "name": "Banco Atlántida",
+    "web": "https://www.bancatlan.hn"
+   },
+   {
+    "id": "banpais",
+    "name": "Banpaís",
+    "web": "https://www.banpais.hn"
+   },
+   {
+    "id": "occidente-hn",
+    "name": "Banco de Occidente",
+    "web": "https://www.bancocci.hn"
+   },
+   {
+    "id": "davivienda-hn",
+    "name": "Davivienda Honduras",
+    "web": "https://www.davivienda.com.hn"
+   },
+   {
+    "id": "tengo",
+    "name": "Tengo",
+    "web": "https://www.tengo.hn"
+   }
+  ],
+  "NI": [
+   {
+    "id": "banpro",
+    "name": "Banpro",
+    "web": "https://www.banprogrupopromerica.com.ni"
+   },
+   {
+    "id": "lafise",
+    "name": "LAFISE",
+    "web": "https://www.lafise.com"
+   },
+   {
+    "id": "ficohsa-ni",
+    "name": "Ficohsa Nicaragua",
+    "web": "https://www.ficohsa.ni"
+   },
+   {
+    "id": "avanz",
+    "name": "Avanz",
+    "web": "https://www.avanzbanc.com"
+   }
+  ],
+  "DO": [
+   {
+    "id": "popular-do",
+    "name": "Banco Popular Dominicano",
+    "web": "https://popularenlinea.com"
+   },
+   {
+    "id": "banreservas",
+    "name": "Banreservas",
+    "web": "https://www.banreservas.com"
+   },
+   {
+    "id": "bhd",
+    "name": "Banco BHD",
+    "web": "https://www.bhd.com.do"
+   },
+   {
+    "id": "scotiabank-do",
+    "name": "Scotiabank República Dominicana",
+    "web": "https://do.scotiabank.com"
+   },
+   {
+    "id": "santacruz-do",
+    "name": "Banco Santa Cruz",
+    "web": "https://bsc.com.do"
+   },
+   {
+    "id": "apap",
+    "name": "APAP",
+    "web": "https://www.apap.com.do"
+   }
+  ],
+  "CU": [
+   {
+    "id": "bandec",
+    "name": "BANDEC",
+    "web": "https://www.bandec.cu",
+    "unsicher": true
+   },
+   {
+    "id": "bpa",
+    "name": "Banco Popular de Ahorro",
+    "web": "https://www.bpa.cu",
+    "unsicher": true
+   },
+   {
+    "id": "banmet",
+    "name": "Banco Metropolitano",
+    "web": "https://www.banmet.cu",
+    "unsicher": true
+   },
+   {
+    "id": "transfermovil",
+    "name": "Transfermóvil",
+    "web": "https://www.etecsa.cu"
+   },
+   {
+    "id": "enzona",
+    "name": "EnZona",
+    "web": "https://www.enzona.net",
+    "unsicher": true
+   }
+  ],
+  "PR": [
+   {
+    "id": "popular-pr",
+    "name": "Banco Popular de Puerto Rico",
+    "web": "https://www.popular.com"
+   },
+   {
+    "id": "firstbank-pr",
+    "name": "FirstBank Puerto Rico",
+    "web": "https://www.1firstbank.com"
+   },
+   {
+    "id": "oriental",
+    "name": "Oriental Bank",
+    "web": "https://www.orientalbank.com"
+   },
+   {
+    "id": "ath-movil",
+    "name": "ATH Móvil",
+    "web": "https://portal.athmovil.com"
+   }
+  ],
+  "PE": [
+   {
+    "id": "yape",
+    "name": "Yape",
+    "web": "https://www.yape.com.pe"
+   },
+   {
+    "id": "plin",
+    "name": "Plin",
+    "web": "https://plin.pe"
+   },
+   {
+    "id": "bim",
+    "name": "BIM",
+    "web": "https://mibim.pe",
+    "unsicher": true
+   },
+   {
+    "id": "mercadopago",
+    "name": "Mercado Pago",
+    "web": "https://www.mercadopago.com.pe"
+   }
+  ],
+  "ZZ": [
+   {
+    "id": "paypal",
+    "name": "PayPal",
+    "web": "https://www.paypal.com"
+   },
+   {
+    "id": "wero",
+    "name": "Wero",
+    "web": "https://wero-wallet.eu"
+   },
+   {
+    "id": "bizum",
+    "name": "Bizum",
+    "web": "https://bizum.es"
+   },
+   {
+    "id": "mbway",
+    "name": "MB WAY",
+    "web": "https://www.mbway.pt"
+   },
+   {
+    "id": "twint",
+    "name": "TWINT",
+    "web": "https://www.twint.ch"
+   },
+   {
+    "id": "swish",
+    "name": "Swish",
+    "web": "https://www.swish.nu"
+   },
+   {
+    "id": "vipps",
+    "name": "Vipps MobilePay",
+    "web": "https://vippsmobilepay.com"
+   },
+   {
+    "id": "zelle",
+    "name": "Zelle",
+    "web": "https://www.zellepay.com"
+   },
+   {
+    "id": "venmo",
+    "name": "Venmo",
+    "web": "https://venmo.com"
+   },
+   {
+    "id": "cashapp",
+    "name": "Cash App",
+    "web": "https://cash.app"
+   },
+   {
+    "id": "upi",
+    "name": "UPI",
+    "web": "https://www.npci.org.in"
+   },
+   {
+    "id": "alipay",
+    "name": "Alipay",
+    "web": "https://www.alipay.com"
+   },
+   {
+    "id": "wechatpay",
+    "name": "WeChat Pay",
+    "web": "https://pay.weixin.qq.com"
+   },
+   {
+    "id": "revolut",
+    "name": "Revolut",
+    "web": "https://www.revolut.com"
+   },
+   {
+    "id": "wise",
+    "name": "Wise",
+    "web": "https://wise.com"
+   }
+  ]
+ }
+}

@@ -1,0 +1,2035 @@
+{
+ "version": 1,
+ "country": "PT",
+ "banks": [
+  {
+   "id": "activobank",
+   "name": "ActivoBank",
+   "country": "PT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Cartão Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.activobank.gold",
+      "name": "Cartão Gold",
+      "base": {
+       "colors": [
+        "#393939",
+        "#393939"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         26.3,
+         10.3,
+         8.3,
+         11.4
+        ],
+        "contactless": [
+         40.6,
+         15.8,
+         6.8
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 21.6,
+          "y": 12.3,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#CBA14A",
+          "align": "right"
+         },
+         {
+          "t": "Gold",
+          "x": 49.7,
+          "y": 4.3,
+          "size": 2.3,
+          "weight": 400,
+          "color": "#CBA14A",
+          "align": "right"
+         }
+        ],
+        "network": [
+         3,
+         2.8,
+         18.6,
+         6
+        ],
+        "contactlessColor": "#D9BC72",
+        "issuer": [
+         4.6,
+         72,
+         20.5,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#CBA14A",
+      "motif": "asset:logos/activobank motiv gold form.svg",
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Bild activobank.pt. Gebürsteter Grund nachgezeichnet, Schriften als Flächen. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.activobank.pt/cartoes"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bpi",
+   "name": "BPI",
+   "country": "PT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Cartão BPI Classic",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bpi.classic",
+      "name": "Cartão BPI Classic",
+      "base": {
+       "colors": [
+        "#4B5388",
+        "#4B5388"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.6,
+         18.1,
+         11.8,
+         9.0
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "Grupo",
+          "x": 25.3,
+          "y": 9.2,
+          "size": 2.5,
+          "weight": 700,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "CaixaBank",
+          "x": 38.1,
+          "y": 9.4,
+          "size": 2.7,
+          "weight": 500,
+          "color": "#FFFFFF"
+         }
+        ],
+        "network": [
+         64.8,
+         45.4,
+         19,
+         6.3
+        ],
+        "notchAt": [
+         "right",
+         39.2
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/bpi motiv classic form.svg",
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Bild Vergleichsportal comparamais. Farbverlauf und Logo aus dem Bild nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.comparamais.pt/cartao-de-credito/bpi"
+     ]
+    },
+    {
+     "product": "Cartão BPI Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bpi.gold",
+      "name": "Cartão BPI Gold",
+      "base": {
+       "colors": [
+        "#EFB948",
+        "#EFB948"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.6,
+         18.1,
+         11.8,
+         9.0
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "Grupo",
+          "x": 25.3,
+          "y": 9.2,
+          "size": 2.5,
+          "weight": 700,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "CaixaBank",
+          "x": 38.1,
+          "y": 9.4,
+          "size": 2.7,
+          "weight": 500,
+          "color": "#FFFFFF"
+         }
+        ],
+        "network": [
+         61.8,
+         45.4,
+         19,
+         6.3
+        ],
+        "notchAt": [
+         "right",
+         39.2
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/bpi motiv gold form.svg",
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Bild Vergleichsportal comparamais. Farbverlauf und Logo aus dem Bild nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.comparamais.pt/cartao-de-credito/bpi"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cgd",
+   "name": "Caixa Geral de Depósitos",
+   "country": "PT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Cartão de Débito 150 Anos",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.cgd.debito-150",
+      "name": "Cartão de Débito 150 Anos",
+      "base": {
+       "colors": [
+        "#0091D7",
+        "#0091D7"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         13.7,
+         64.3,
+         9.1,
+         11.7
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 51.1,
+          "y": 82.5,
+          "size": 2.6,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "network": [
+         32.2,
+         72.9,
+         19,
+         6.2
+        ],
+        "contactless": [
+         4.7,
+         5.1,
+         4.6
+        ],
+        "notchAt": [
+         "top",
+         38.4
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         42,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/cgd motiv debito-150 form.svg",
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Bild cgd.pt (Jubiläumskarte 150 Anos). Muster, Zeichen und Schrift nachgezeichnet. Die Standard-Debitkarte liegt nur schräg vor. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.cgd.pt/Particulares/Cartoes/Debito/Pages/Cartoes-de-Debito.aspx"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "credito-agricola",
+   "name": "Crédito Agrícola",
+   "country": "PT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Cartão CA Classic",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.credito-agricola.classic",
+      "name": "Cartão CA Classic",
+      "base": {
+       "colors": [
+        "#97999A",
+        "#97999A"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.2,
+         16.9,
+         13.5,
+         12.0
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "logo"
+        ],
+        "texts": [
+         {
+          "t": "CA",
+          "x": 12.8,
+          "y": 8.9,
+          "size": 7.6,
+          "weight": 400,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "Crédito Agrícola",
+          "x": 7.3,
+          "y": 12,
+          "size": 2.15,
+          "weight": 500,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "CLASSIC",
+          "x": 83.2,
+          "y": 9,
+          "size": 3,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "Visa",
+          "x": 61,
+          "y": 27,
+          "size": 3.3,
+          "weight": 600,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "payWave",
+          "x": 63.9,
+          "y": 29.6,
+          "size": 3.3,
+          "weight": 600,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "VÁLIDO ATÉ",
+          "x": 40,
+          "y": 41.2,
+          "size": 1.35,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "GOOD THRU",
+          "x": 40,
+          "y": 42.8,
+          "size": 1.35,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "number": [
+         8.3,
+         35.6
+        ],
+        "numberWidth": 68.6,
+        "expiry": [
+         43,
+         31,
+         42
+        ],
+        "holder": [
+         8.3,
+         48.6
+        ],
+        "expiryLabel": "none",
+        "network": [
+         63.2,
+         44.4,
+         21,
+         6.9
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/credito-agricola motiv classic form.svg",
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Bild Vergleichsportal comparamais. Kachelmuster, Logo und Schriften nachgezeichnet; Nummernfragment und Datum des Musters weggelassen. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.comparamais.pt/cartao-de-credito/credito-agricola"
+     ]
+    },
+    {
+     "product": "Cartão CA Premier",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.credito-agricola.premier",
+      "name": "Cartão CA Premier",
+      "base": {
+       "colors": [
+        "#A89469",
+        "#A89469"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.2,
+         16.9,
+         13.5,
+         12.0
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "logo"
+        ],
+        "texts": [
+         {
+          "t": "CA",
+          "x": 12.8,
+          "y": 8.9,
+          "size": 7.6,
+          "weight": 400,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "Crédito Agrícola",
+          "x": 7.3,
+          "y": 12,
+          "size": 2.15,
+          "weight": 500,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "PREMIER",
+          "x": 83.2,
+          "y": 9,
+          "size": 3,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "Visa",
+          "x": 61,
+          "y": 27,
+          "size": 3.3,
+          "weight": 600,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "payWave",
+          "x": 63.9,
+          "y": 29.6,
+          "size": 3.3,
+          "weight": 600,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "VÁLIDO ATÉ",
+          "x": 40,
+          "y": 41.2,
+          "size": 1.35,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "GOOD THRU",
+          "x": 40,
+          "y": 42.8,
+          "size": 1.35,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "number": [
+         8.3,
+         35.6
+        ],
+        "numberWidth": 68.6,
+        "expiry": [
+         43,
+         31,
+         42
+        ],
+        "holder": [
+         8.3,
+         48.6
+        ],
+        "expiryLabel": "none",
+        "network": [
+         63.2,
+         44.4,
+         21,
+         6.9
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/credito-agricola motiv premier form.svg",
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Bild Vergleichsportal comparamais. Kachelmuster, Logo und Schriften nachgezeichnet; Nummernfragment und Datum des Musters weggelassen. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.comparamais.pt/cartao-de-credito/credito-agricola"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "millennium-bcp",
+   "name": "Millennium bcp",
+   "country": "PT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Cartão de Débito",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.millennium-bcp.debito",
+      "name": "Cartão de Débito",
+      "base": {
+       "colors": [
+        "#FECE0C",
+        "#FECE0C"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         9.2,
+         18.3,
+         11.4,
+         8.6
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "network",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 83.6,
+          "y": 9.5,
+          "size": 2.7,
+          "weight": 400,
+          "color": "#0A0A0A",
+          "rotate": -90
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "notchAt": [
+         "right",
+         39.2
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         28.3,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/millennium-bcp motiv debito form.svg"
+     },
+     "notes": "Bild millenniumbcp.pt. M-Zeichen, Schriftzug, Visa senkrecht und Kontaktloszeichen aus dem Bild nachgezeichnet. Kein MB-Zeichen vorn. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.millenniumbcp.pt/particulares/cartoes"
+     ]
+    },
+    {
+     "product": "Prestige Débito",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.millennium-bcp.prestige-debito",
+      "name": "Prestige Débito",
+      "base": {
+       "colors": [
+        "#6C581F",
+        "#6C581F"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         9.2,
+         18.3,
+         11.4,
+         8.6
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "network",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 83.6,
+          "y": 9.5,
+          "size": 2.7,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "rotate": -90
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "notchAt": [
+         "right",
+         39.0
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         28.3,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/millennium-bcp motiv prestige-debito form.svg"
+     },
+     "notes": "Bild millenniumbcp.pt. M-Zeichen, Schriftzug, Visa senkrecht und Kontaktloszeichen aus dem Bild nachgezeichnet. Kein MB-Zeichen vorn. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.millenniumbcp.pt/particulares/cartoes"
+     ]
+    },
+    {
+     "product": "GO! Crédito",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.millennium-bcp.go-credito",
+      "name": "GO! Crédito",
+      "base": {
+       "colors": [
+        "#D4005C",
+        "#D4005C"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         9.2,
+         18.3,
+         11.4,
+         8.6
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "network",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 83.6,
+          "y": 10.9,
+          "size": 2.7,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "rotate": -90
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "notchAt": [
+         "right",
+         39.1
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         28.3,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/millennium-bcp motiv go-credito form.svg"
+     },
+     "notes": "Bild millenniumbcp.pt. M-Zeichen, Schriftzug, Visa senkrecht und Kontaktloszeichen aus dem Bild nachgezeichnet. Kein MB-Zeichen vorn. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.millenniumbcp.pt/particulares/cartoes"
+     ]
+    },
+    {
+     "product": "Gold Crédito",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.millennium-bcp.gold",
+      "name": "Gold Crédito",
+      "base": {
+       "colors": [
+        "#BB9639",
+        "#BB9639"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         9.2,
+         18.3,
+         11.4,
+         8.6
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "network",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 83.6,
+          "y": 10.9,
+          "size": 2.7,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "rotate": -90
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "notchAt": [
+         "right",
+         39.1
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         28.3,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/millennium-bcp motiv gold form.svg"
+     },
+     "notes": "Bild millenniumbcp.pt. M-Zeichen, Schriftzug, Visa senkrecht und Kontaktloszeichen aus dem Bild nachgezeichnet. Kein MB-Zeichen vorn. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.millenniumbcp.pt/particulares/cartoes"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "montepio",
+   "name": "Banco Montepio",
+   "country": "PT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Cartão Montepio Classic",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.montepio.classic",
+      "name": "Cartão Montepio Classic",
+      "base": {
+       "colors": [
+        "#FFFFFF",
+        "#FFFFFF"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#6D6E71",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.8,
+         18.8,
+         11.2,
+         8.4
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "Banco",
+          "x": 61.6,
+          "y": 7.7,
+          "size": 5.1,
+          "weight": 400,
+          "color": "#6D6E71"
+         },
+         {
+          "t": "Montepio",
+          "x": 61.6,
+          "y": 12.7,
+          "size": 5.1,
+          "weight": 400,
+          "color": "#6D6E71"
+         },
+         {
+          "t": "Credit",
+          "x": 82,
+          "y": 51.1,
+          "size": 2.9,
+          "weight": 400,
+          "color": "#6D6E71",
+          "align": "right"
+         }
+        ],
+        "network": [
+         62.7,
+         41.5,
+         19.4,
+         6.4
+        ],
+        "notchAt": [
+         "right",
+         40.2
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#6D6E71",
+      "motif": "asset:logos/montepio motiv classic form.svg",
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Bild Vergleichsportal comparamais. Facettenmotiv und Schriften nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.comparamais.pt/cartao-de-credito/montepio"
+     ]
+    },
+    {
+     "product": "Cartão Montepio Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.montepio.gold",
+      "name": "Cartão Montepio Gold",
+      "base": {
+       "colors": [
+        "#99780F",
+        "#99780F"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.8,
+         18.8,
+         11.2,
+         8.4
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 83.6,
+          "y": 12.3,
+          "size": 2.9,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "network": [
+         64.2,
+         2.5,
+         19.4,
+         6.4
+        ],
+        "notchAt": [
+         "right",
+         40
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         28.3,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/montepio motiv gold form.svg",
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Bild Vergleichsportal comparamais. Flächen, Logo und Schriften nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.comparamais.pt/cartao-de-credito/montepio"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "novobanco",
+   "name": "novobanco",
+   "country": "PT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Cartão de Débito",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.novobanco.debito",
+      "name": "Cartão de Débito",
+      "base": {
+       "colors": [
+        "#00A19C",
+        "#00A19C"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         5.7,
+         71.6,
+         42.2,
+         6.4
+        ],
+        "network": [
+         2.9,
+         3,
+         18.6,
+         6.1
+        ],
+        "chip": [
+         25.4,
+         10.0,
+         9.1,
+         9.4
+        ],
+        "contactless": [
+         40.0,
+         14.9,
+         5.0
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 21.8,
+          "y": 12.8,
+          "size": 2.4,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "contactlessColor": "#FFFFFF"
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/novobanco neu.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "motif": "asset:logos/novobanco motiv debito form.svg"
+     },
+     "notes": "Bild novobanco.pt. Wellenband aus dem Bild nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.novobanco.pt/content/dam/novobancopublicsites/particulares/cartões/Cartão_Debito_c.jpg"
+     ]
+    },
+    {
+     "product": "NB Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.novobanco.gold",
+      "name": "NB Gold",
+      "base": {
+       "colors": [
+        "#916D53",
+        "#916D53"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         5.7,
+         71.6,
+         42.2,
+         6.4
+        ],
+        "network": [
+         2.9,
+         3,
+         18.6,
+         6.1
+        ],
+        "chip": [
+         25.4,
+         10.0,
+         9.1,
+         9.4
+        ],
+        "contactless": [
+         40.0,
+         14.9,
+         5.0
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 21.8,
+          "y": 12.8,
+          "size": 2.4,
+          "weight": 600,
+          "color": "#C9A88A",
+          "align": "right"
+         },
+         {
+          "t": "Gold",
+          "x": 50.6,
+          "y": 6.0,
+          "size": 2.2,
+          "weight": 600,
+          "color": "#E8D8C8",
+          "align": "right"
+         }
+        ],
+        "contactlessColor": "#FFFFFF"
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/novobanco neu.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#C9A88A",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "motif": "asset:logos/novobanco motiv gold form.svg"
+     },
+     "notes": "Bild novobanco.pt. Wellenband aus dem Bild nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.novobanco.pt/content/dam/novobancopublicsites/particulares/cartões/Cartão_NBGold_c.jpg"
+     ]
+    },
+    {
+     "product": "NB Verde",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.novobanco.verde",
+      "name": "NB Verde",
+      "base": {
+       "colors": [
+        "#D0CDBE",
+        "#D0CDBE"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         5.7,
+         71.6,
+         42.2,
+         6.4
+        ],
+        "network": [
+         2.9,
+         3,
+         18.6,
+         6.1
+        ],
+        "chip": [
+         25.4,
+         10.0,
+         9.1,
+         9.4
+        ],
+        "contactless": [
+         40.0,
+         14.9,
+         5.0
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 21.8,
+          "y": 12.8,
+          "size": 2.4,
+          "weight": 600,
+          "color": "#8F9295",
+          "align": "right"
+         }
+        ],
+        "contactlessColor": "#FFFFFF"
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/novobanco neu.svg",
+      "logoTint": "#009E9A",
+      "networkTint": "#8F9295",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "motif": "asset:logos/novobanco motiv verde form.svg"
+     },
+     "notes": "Bild novobanco.pt. Wellenband aus dem Bild nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.novobanco.pt/content/dam/novobancopublicsites/particulares/cartões/Cartão_NBVerde_c.jpg"
+     ]
+    },
+    {
+     "product": "NB Branco",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.novobanco.branco",
+      "name": "NB Branco",
+      "base": {
+       "colors": [
+        "#FFFFFF",
+        "#FFFFFF"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         5.7,
+         71.6,
+         42.2,
+         6.4
+        ],
+        "network": [
+         2.9,
+         3,
+         18.6,
+         6.1
+        ],
+        "chip": [
+         25.4,
+         10.0,
+         9.1,
+         9.4
+        ],
+        "contactless": [
+         40.0,
+         14.9,
+         5.0
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 21.8,
+          "y": 12.8,
+          "size": 2.4,
+          "weight": 600,
+          "color": "#9A9DA0",
+          "align": "right"
+         }
+        ],
+        "contactlessColor": "#8F9295"
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/novobanco neu.svg",
+      "logoTint": "#009E9A",
+      "networkTint": "#9A9DA0",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "motif": "asset:logos/novobanco motiv branco form.svg"
+     },
+     "notes": "Bild novobanco.pt. Wellenband aus dem Bild nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.novobanco.pt/content/dam/novobancopublicsites/particulares/cartões/Cartão_NBBranco_c.jpg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "santander-pt",
+   "name": "Santander",
+   "country": "PT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Cartão de Crédito",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.santander-pt.credito",
+      "name": "Cartão de Crédito",
+      "base": {
+       "colors": [
+        "#161B1C",
+        "#161B1C"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         3.1,
+         69.1,
+         14.6,
+         13.7
+        ],
+        "network": [
+         32.0,
+         70.8,
+         18.3,
+         11.4
+        ],
+        "chip": [
+         26.3,
+         9.1,
+         8.6,
+         11.7
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 4.2,
+          "y": 49.6,
+          "size": 3.0,
+          "weight": 700,
+          "color": "#FFFFFF"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/santander-es icon.svg",
+      "logoTint": "#FFFFFF",
+      "motif": "asset:logos/santander-pt motiv credito form.svg"
+     },
+     "notes": "Bild Vergleichsportal comparamais (europaweite Santander-Gestaltung). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.comparamais.pt/cartao-de-credito/santander"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "unibanco",
+   "name": "Unibanco",
+   "country": "PT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Cartão Unibanco",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.unibanco.credito",
+      "name": "Cartão Unibanco",
+      "base": {
+       "colors": [
+        "#65C4B4",
+        "#65C4B4"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "network": [
+         2.9,
+         2.9,
+         19.2,
+         6.3
+        ],
+        "chip": [
+         26.0,
+         10.3,
+         8.0,
+         10.3
+        ],
+        "contactless": [
+         40.7,
+         15.4,
+         6.8
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "texts": [],
+        "issuer": [
+         32.8,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/unibanco motiv credito form.svg"
+     },
+     "notes": "Bild Vergleichsportal comparamais. Farbverlauf nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.comparamais.pt/cartao-de-credito/unibanco"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "universo",
+   "name": "Universo",
+   "country": "PT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Cartão Universo",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.universo.credito",
+      "name": "Cartão Universo",
+      "base": {
+       "colors": [
+        "#0050FE",
+        "#0050FE"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         4.7,
+         4.0,
+         39.1,
+         7.8
+        ],
+        "network": [
+         67.7,
+         36.3,
+         12.8,
+         7.7
+        ],
+        "hide": [
+         "chip",
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "Crédito",
+          "x": 74.2,
+          "y": 49.1,
+          "size": 2.8,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "center"
+         }
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/universo.svg",
+      "logoTint": "#FFFFFF"
+     },
+     "notes": "Bild Vergleichsportal comparamais. Vorn ohne Chip. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.comparamais.pt/cartao-de-credito/universo"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wizink-pt",
+   "name": "WiZink",
+   "country": "PT",
+   "bins": [],
+   "products": [
+    {
+     "product": "WiZink Flex",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.wizink-pt.flex",
+      "name": "WiZink Flex",
+      "base": {
+       "colors": [
+        "#192B67",
+        "#273770"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         2.0,
+         2.6,
+         20,
+         10
+        ],
+        "chip": [
+         27.1,
+         9.1,
+         8.6,
+         11.4
+        ],
+        "contactless": [
+         39.6,
+         11.4,
+         4.6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "network",
+         "number"
+        ],
+        "texts": [],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "notchAt": [
+         "bottom",
+         14.6
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/wizink.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/wizink-pt motiv flex komplett.svg"
+     },
+     "notes": "Bild Vergleichsportal comparamais. Produktname und Schriften nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.comparamais.pt/cartao-de-credito/wizink"
+     ]
+    },
+    {
+     "product": "WiZink Rewards",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.wizink-pt.rewards",
+      "name": "WiZink Rewards",
+      "base": {
+       "colors": [
+        "#494F54",
+        "#555B60"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         2.0,
+         2.6,
+         20,
+         10
+        ],
+        "chip": [
+         27.1,
+         9.1,
+         8.9,
+         11.4
+        ],
+        "contactless": [
+         39.6,
+         11.4,
+         4.6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "network",
+         "number"
+        ],
+        "texts": [],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "notchAt": [
+         "bottom",
+         14.6
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/wizink.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/wizink-pt motiv rewards komplett.svg"
+     },
+     "notes": "Bild Vergleichsportal comparamais. Produktname und Schriften nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.comparamais.pt/cartao-de-credito/wizink"
+     ]
+    }
+   ]
+  }
+ ]
+}

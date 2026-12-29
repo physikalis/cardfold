@@ -149,6 +149,7 @@ const RUST_OHNE_PRUEFUNG: &[(&str, &str)] = &[
     ("i18n.rs", "Übersetzungsmodul selbst (Tests mit Beispieltexten)"),
     ("i18n_pruefung.rs", "dieser Prüftest (Wortliste)"),
     ("oberflaeche_test.rs", "Oberflächentest, prüft deutsche Texte"),
+    ("ohne_logos_test.rs", "Test der Kartenvorlagen ohne Logos, nur Meldungen des Tests"),
     ("code_karten_entwurf.rs", "Entwurfsbilder zur Freigabe, nur im Test (#[cfg(test)] in doks.rs)"),
     ("doks.rs", "Ausweis- und Passvorlagen: Aufdruck in der Sprache des ausstellenden Staates (Daten)"),
     ("doks_alt.rs", "Ausweis- und Passvorlagen: Aufdruck in der Sprache des ausstellenden Staates (Daten)"),

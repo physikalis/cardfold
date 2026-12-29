@@ -1,0 +1,1721 @@
+{
+ "version": 1,
+ "country": "BG",
+ "banks": [
+  {
+   "id": "dsk",
+   "name": "DSK Bank",
+   "country": "BG",
+   "bins": [],
+   "products": [
+    {
+     "product": "DSK Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.dsk.visa-debit",
+      "name": "DSK Visa Debit",
+      "base": {
+       "colors": [
+        "#3CA457"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/dsk.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#EFF3EF",
+      "place": {
+       "front": {
+        "logo": [
+         3.5,
+         3,
+         29,
+         7.1
+        ],
+        "chip": [
+         9.5,
+         18.4,
+         11.2,
+         8.2
+        ],
+        "network": [
+         63.5,
+         44.2,
+         19.1,
+         6.2
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 81.8,
+          "y": 8.4,
+          "size": 3,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/dsk motiv visa-debit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank. Rückseite ohne Foto.",
+     "sources": [
+      "https://dskbank.bg/en/individual-clients/bank-cards/debit-cards"
+     ]
+    },
+    {
+     "product": "DSK Visa Platinum Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.dsk.visa-platinum-debit",
+      "name": "DSK Visa Platinum Debit",
+      "base": {
+       "colors": [
+        "#2A2F38",
+        "#6E7280"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/dsk.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         3.5,
+         3,
+         29,
+         7.1
+        ],
+        "chip": [
+         9.5,
+         18.4,
+         11.2,
+         8.2
+        ],
+        "network": [
+         63.5,
+         44.2,
+         19.1,
+         6.2
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 81.8,
+          "y": 8.4,
+          "size": 3,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/dsk motiv visa-platinum-debit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank. Rückseite ohne Foto.",
+     "sources": [
+      "https://dskbank.bg/en/individual-clients/bank-cards/debit-cards"
+     ]
+    },
+    {
+     "product": "DSK Visa Infinite Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.dsk.visa-infinite",
+      "name": "DSK Visa Infinite Debit",
+      "base": {
+       "colors": [
+        "#43454F"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/dsk.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#D6D8DC",
+      "place": {
+       "front": {
+        "logo": [
+         3.5,
+         3,
+         29,
+         7.1
+        ],
+        "chip": [
+         8.6,
+         18.4,
+         10.8,
+         8.4
+        ],
+        "network": [
+         63.5,
+         40.6,
+         19.1,
+         6.2
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Infinite",
+          "x": 82.5,
+          "y": 50.8,
+          "size": 2.6,
+          "weight": 500,
+          "color": "#A5A7AE",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/dsk motiv visa-infinite form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank. Rückseite ohne Foto.",
+     "sources": [
+      "https://dskbank.bg/en/individual-clients/bank-cards/debit-cards"
+     ]
+    },
+    {
+     "product": "DSK Platinum Credit (Visa)",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.dsk.platinum-credit",
+      "name": "DSK Platinum Credit (Visa)",
+      "base": {
+       "colors": [
+        "#161616"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/dsk.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         3.5,
+         3,
+         29,
+         7.1
+        ],
+        "chip": [
+         9.5,
+         18.4,
+         11.2,
+         8.2
+        ],
+        "network": [
+         63.5,
+         44.2,
+         19.1,
+         6.2
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 81.8,
+          "y": 8.4,
+          "size": 3,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/dsk motiv platinum-credit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank. Rückseite ohne Foto.",
+     "sources": [
+      "https://dskbank.bg/en/individual-clients/bank-cards/credit-cards"
+     ]
+    },
+    {
+     "product": "DSK Visa Galaxy Credit",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.dsk.galaxy-credit",
+      "name": "DSK Visa Galaxy Credit",
+      "base": {
+       "colors": [
+        "#746DB2"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/dsk.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         3.5,
+         3,
+         29,
+         7.1
+        ],
+        "chip": [
+         9.5,
+         18.4,
+         11.2,
+         8.2
+        ],
+        "network": [
+         63.5,
+         44.2,
+         19.1,
+         6.2
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 81.8,
+          "y": 8.4,
+          "size": 3,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/dsk motiv galaxy-credit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank. Rückseite ohne Foto.",
+     "sources": [
+      "https://dskbank.bg/en/individual-clients/bank-cards/credit-cards"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fibank",
+   "name": "Fibank (First Investment Bank)",
+   "country": "BG",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.fibank.visa-debit",
+      "name": "Visa Debit",
+      "base": {
+       "colors": [
+        "#33481F"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossedSilver",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/fibank karte rot.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         4,
+         3.3,
+         29.4,
+         6.6
+        ],
+        "chip": [
+         9.4,
+         18.8,
+         10.8,
+         8.6
+        ],
+        "network": [
+         63.6,
+         41.4,
+         18.4,
+         5.9
+        ],
+        "hide": [
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "First Investment Bank",
+          "x": 13.6,
+          "y": 12,
+          "size": 2.05,
+          "weight": 700,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "Debit",
+          "x": 82,
+          "y": 51,
+          "size": 2.8,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "number": [
+         4.8,
+         36.6
+        ],
+        "numberWidth": 62,
+        "expiry": [
+         42.6,
+         24.5,
+         31.5
+        ],
+        "expirySize": 3,
+        "expiryLabel": "VALID\nTHRU",
+        "holder": [
+         5.2,
+         49.8
+        ],
+        "holderSize": 3.2,
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/fibank motiv visa-debit weich.svg"
+     },
+     "notes": "Vorn nach dem kleinen Kartenbild der Bank (mit Nummer, Datum und Name vorn). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.fibank.bg/bg/chastni-lica/karti/debitni-karti"
+     ]
+    },
+    {
+     "product": "Visa Credit",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.fibank.visa-credit",
+      "name": "Visa Credit",
+      "base": {
+       "colors": [
+        "#5C7A24",
+        "#C9C21B"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossedSilver",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/fibank karte rot.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         4,
+         3.3,
+         29.4,
+         6.6
+        ],
+        "chip": [
+         9.4,
+         18.8,
+         10.8,
+         8.6
+        ],
+        "network": [
+         63.6,
+         41.4,
+         18.4,
+         5.9
+        ],
+        "hide": [
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "First Investment Bank",
+          "x": 13.6,
+          "y": 12,
+          "size": 2.05,
+          "weight": 700,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "Credit",
+          "x": 82,
+          "y": 51,
+          "size": 2.8,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "number": [
+         4.8,
+         36.6
+        ],
+        "numberWidth": 62,
+        "expiry": [
+         42.6,
+         24.5,
+         31.5
+        ],
+        "expirySize": 3,
+        "expiryLabel": "VALID\nTHRU",
+        "holder": [
+         5.2,
+         49.8
+        ],
+        "holderSize": 3.2,
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/fibank motiv visa-credit form.svg"
+     },
+     "notes": "Vorn nach dem kleinen Kartenbild der Bank (mit Nummer, Datum und Name vorn). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.fibank.bg/bg/chastni-lica/karti/kreditni-karti/visa"
+     ]
+    },
+    {
+     "product": "Mastercard Platinum „First Lady“",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.fibank.first-lady",
+      "name": "Mastercard Platinum „First Lady“",
+      "base": {
+       "colors": [
+        "#B2121C",
+        "#6E0710"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/fibank karte.svg",
+      "logoTint": "#D9C4C4",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         26.6,
+         69.8,
+         23.6,
+         5.4
+        ],
+        "chip": [
+         28,
+         10,
+         7.4,
+         9.8
+        ],
+        "network": [
+         2.6,
+         70.5,
+         18.4,
+         11.4
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "platinum",
+          "x": 51,
+          "y": 7.4,
+          "size": 3,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "First Investment Bank",
+          "x": 33,
+          "y": 76.8,
+          "size": 1.65,
+          "weight": 700,
+          "color": "#D9C4C4"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/fibank motiv first-lady form.svg"
+     },
+     "notes": "Vorn nach dem sehr kleinen Hochkantbild der Bank. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.fibank.bg/bg/chastni-lica/karti/kreditni-karti/mastercard"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "postbank-bg",
+   "name": "Postbank (Eurobank Bulgaria)",
+   "country": "BG",
+   "bins": [],
+   "products": [
+    {
+     "product": "Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.postbank-bg.debit-mc",
+      "name": "Debit Mastercard",
+      "base": {
+       "colors": [
+        "#0A1324",
+        "#0C2036"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/postbank-bg karte neu.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         3.1,
+         3,
+         21,
+         6.6
+        ],
+        "chip": [
+         8.6,
+         18.4,
+         10.8,
+         8.4
+        ],
+        "network": [
+         63,
+         38.6,
+         18,
+         11.2
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 81.3,
+          "y": 24.4,
+          "size": 3.9,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/postbank-bg motiv debit-mc weich.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; dort ohne Chip, er steht an der Normlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.postbank.bg/debitni-karti/"
+     ]
+    },
+    {
+     "product": "Visa Classic Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.postbank-bg.visa-classic-debit",
+      "name": "Visa Classic Debit",
+      "base": {
+       "colors": [
+        "#2A1426",
+        "#8A4A14"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/postbank-bg karte neu.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         5.8,
+         4.4,
+         24.4,
+         7.6
+        ],
+        "chip": [
+         8.6,
+         18.4,
+         10.8,
+         8.4
+        ],
+        "network": [
+         62.6,
+         41,
+         18.6,
+         6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Classic",
+          "x": 82,
+          "y": 50.6,
+          "size": 2.8,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/postbank-bg motiv visa-classic-debit weich.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; dort ohne Chip, er steht an der Normlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.postbank.bg/debitni-karti/"
+     ]
+    },
+    {
+     "product": "Debit Mastercard Gold",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.postbank-bg.gold-debit",
+      "name": "Debit Mastercard Gold",
+      "base": {
+       "colors": [
+        "#B7A06A",
+        "#3E3420"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/postbank-bg karte neu.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         3.1,
+         3,
+         21,
+         6.6
+        ],
+        "chip": [
+         8.6,
+         18.4,
+         10.8,
+         8.4
+        ],
+        "network": [
+         63,
+         38.6,
+         18,
+         11.2
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "gold debit",
+          "x": 81.7,
+          "y": 24.5,
+          "size": 3.9,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/postbank-bg motiv gold-debit weich.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; dort ohne Chip, er steht an der Normlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.postbank.bg/debitni-karti/"
+     ]
+    },
+    {
+     "product": "World Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.postbank-bg.world-debit",
+      "name": "World Debit Mastercard",
+      "base": {
+       "colors": [
+        "#0E0E10"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/postbank-bg karte neu.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         54.3,
+         2.4,
+         26.7,
+         8.4
+        ],
+        "chip": [
+         8.6,
+         18.4,
+         10.8,
+         8.4
+        ],
+        "network": [
+         62,
+         39,
+         18.6,
+         11.5
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "world",
+          "x": 69.8,
+          "y": 20.8,
+          "size": 3.5,
+          "weight": 300,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "debit",
+          "x": 79.2,
+          "y": 20.8,
+          "size": 3.5,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/postbank-bg motiv world-debit weich.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; dort ohne Chip, er steht an der Normlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.postbank.bg/debitni-karti/"
+     ]
+    },
+    {
+     "product": "Mastercard Standard Credit",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.postbank-bg.standard-credit",
+      "name": "Mastercard Standard Credit",
+      "base": {
+       "colors": [
+        "#6A1522",
+        "#33060C"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/postbank-bg karte neu.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         3.3,
+         2.8,
+         26.1,
+         8.3
+        ],
+        "chip": [
+         8.6,
+         18.4,
+         10.8,
+         8.4
+        ],
+        "network": [
+         63,
+         38.6,
+         18,
+         11.2
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 79.6,
+          "y": 27.6,
+          "size": 3.9,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/postbank-bg motiv standard-credit weich.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; dort ohne Chip, er steht an der Normlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.postbank.bg/kreditni-karti/"
+     ]
+    },
+    {
+     "product": "Visa Classic Credit",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.postbank-bg.visa-classic-credit",
+      "name": "Visa Classic Credit",
+      "base": {
+       "colors": [
+        "#04433F",
+        "#0A6E66"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/postbank-bg karte neu.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         5.8,
+         4.4,
+         24.4,
+         7.6
+        ],
+        "chip": [
+         8.6,
+         18.4,
+         10.8,
+         8.4
+        ],
+        "network": [
+         62.6,
+         43.4,
+         18.6,
+         6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/postbank-bg motiv visa-classic-credit weich.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; dort ohne Chip, er steht an der Normlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.postbank.bg/kreditni-karti/"
+     ]
+    },
+    {
+     "product": "Visa Gold Credit",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.postbank-bg.visa-gold-credit",
+      "name": "Visa Gold Credit",
+      "base": {
+       "colors": [
+        "#8E6A28",
+        "#120C05"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/postbank-bg karte neu.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         5.8,
+         4.4,
+         24.4,
+         7.6
+        ],
+        "chip": [
+         8.6,
+         18.4,
+         10.8,
+         8.4
+        ],
+        "network": [
+         62.6,
+         40.6,
+         18.6,
+         6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Gold",
+          "x": 82,
+          "y": 50.4,
+          "size": 2.8,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/postbank-bg motiv visa-gold-credit weich.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; dort ohne Chip, er steht an der Normlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.postbank.bg/kreditni-karti/"
+     ]
+    },
+    {
+     "product": "World Mastercard Credit",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.postbank-bg.world-credit",
+      "name": "World Mastercard Credit",
+      "base": {
+       "colors": [
+        "#111114"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/postbank-bg karte neu.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         4.1,
+         4.1,
+         25.9,
+         8.1
+        ],
+        "chip": [
+         8.6,
+         18.4,
+         10.8,
+         8.4
+        ],
+        "network": [
+         63,
+         38.6,
+         18,
+         11.2
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "world",
+          "x": 71.3,
+          "y": 27.8,
+          "size": 3.5,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "credit",
+          "x": 81.6,
+          "y": 27.8,
+          "size": 3.5,
+          "weight": 300,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/postbank-bg motiv world-credit weich.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; dort ohne Chip, er steht an der Normlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.postbank.bg/kreditni-karti/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ubb",
+   "name": "UBB (Obedinena balgarska banka)",
+   "country": "BG",
+   "bins": [],
+   "products": [
+    {
+     "product": "UBB Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ubb.visa-debit",
+      "name": "UBB Visa Debit",
+      "base": {
+       "colors": [
+        "#1F8FCB",
+        "#BFD3E2"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/ubb.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#14357A",
+      "place": {
+       "front": {
+        "logo": [
+         10.3,
+         2,
+         11.6,
+         9.7
+        ],
+        "chip": [
+         8.2,
+         16,
+         11.6,
+         9
+        ],
+        "network": [
+         63.6,
+         42,
+         17,
+         5.6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Part of KBC Group",
+          "x": 16.1,
+          "y": 13.4,
+          "size": 1.6,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "center"
+         },
+         {
+          "t": "Debit",
+          "x": 82.6,
+          "y": 52,
+          "size": 2.7,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/ubb motiv visa-debit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild in der App „OBB Mobile“ (App Store): Stadtzeichnung, oben rechts von einer zweiten Karte verdeckt und dort ergänzt. ubb.bg weist Abrufe ab. Rückseite ohne Foto.",
+     "sources": [
+      "https://apps.apple.com/bg/app/id1372810706"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "unicredit-bulbank",
+   "name": "UniCredit Bulbank",
+   "country": "BG",
+   "bins": [],
+   "products": [
+    {
+     "product": "Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "low",
+     "design": {
+      "id": "bank.unicredit-bulbank.mc-debit",
+      "name": "Debit Mastercard",
+      "base": {
+       "colors": [
+        "#F4F4F4"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#2A2A2C",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/unicredit-karte.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         54.4,
+         1.9,
+         25.8,
+         5.1
+        ],
+        "network": [
+         61,
+         8.2,
+         17.6,
+         11
+        ],
+        "chip": [
+         65,
+         27.3,
+         11.2,
+         8.1
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 81.8,
+          "y": 31.4,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#8A8C8F",
+          "align": "center",
+          "rotate": -90
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/unicredit-bulbank motiv mc-debit form.svg"
+     },
+     "notes": "Vorn nach der Kartenansicht in der App „Bulbank Mobile“ (App Store); Chip und „debit“ nach dem gleichen Kartensystem der Gruppe. unicreditbulbank.bg weist Abrufe ab. Rückseite ohne Foto.",
+     "sources": [
+      "https://apps.apple.com/bg/app/bulbank-mobile/id475724779"
+     ]
+    },
+    {
+     "product": "Gold Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.unicredit-bulbank.gold-debit",
+      "name": "Gold Debit Mastercard",
+      "base": {
+       "colors": [
+        "#F4F4F4"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#2A2A2C",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/unicredit-karte.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         54.4,
+         1.9,
+         25.8,
+         5.1
+        ],
+        "network": [
+         61,
+         8.2,
+         17.6,
+         11
+        ],
+        "chip": [
+         65,
+         27.3,
+         11.2,
+         8.1
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 81.8,
+          "y": 31.4,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#8A8C8F",
+          "align": "center",
+          "rotate": -90
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/unicredit-bulbank motiv gold-debit form.svg"
+     },
+     "notes": "Vorn nach der Kartenansicht in der App „Bulbank Mobile“ (App Store); Chip und „debit“ nach dem gleichen Kartensystem der Gruppe. unicreditbulbank.bg weist Abrufe ab. Rückseite ohne Foto.",
+     "sources": [
+      "https://apps.apple.com/bg/app/bulbank-mobile/id475724779"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -9,6 +9,8 @@
 // Alle Pfade werden zur Laufzeit des Bauskripts über CARGO_MANIFEST_DIR bestimmt, nicht über env!().
 use std::path::PathBuf;
 
+include!("../src/bauhilfe.rs");
+
 fn main() {
     let manifest = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
     let dir = std::env::var_os("CARDFOLD_LOGOS").map(PathBuf::from).unwrap_or_else(|| manifest.join("../data/logos"));
@@ -43,6 +45,7 @@ fn main() {
     }
     // Staatswappen werden nie eingebaut: Der Nutzer lädt seine eigene Datei (Wappen-Werkstatt), siehe www/app.js.
     names.retain(|p| !p.file_name().is_some_and(|n| n.to_string_lossy().starts_with("wappen ")));
+    nur_benutzte_motive(&mut names, &manifest.join("../data/designs"));
     names.sort();
     let mut out = String::from("pub static LOGOS: &[(&str, &[u8])] = &[\n");
     for p in &names {

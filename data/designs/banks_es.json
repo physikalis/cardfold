@@ -1,0 +1,2342 @@
+{
+ "version": 1,
+ "country": "ES",
+ "banks": [
+  {
+   "id": "abanca",
+   "name": "ABANCA",
+   "country": "ES",
+   "bins": [],
+   "products": [
+    {
+     "product": "Tarjeta Visa Débito",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.abanca.debito",
+      "name": "Tarjeta Visa Débito",
+      "base": {
+       "colors": [
+        "#759CD3",
+        "#759CD3"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         3.1,
+         3.85,
+         36.9,
+         7.4
+        ],
+        "network": [
+         63.6,
+         44.6,
+         18,
+         6
+        ],
+        "chip": [
+         8.5,
+         19,
+         13,
+         9.8
+        ],
+        "contactless": [
+         26.2,
+         23.9,
+         9.6
+        ],
+        "hide": [],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 78.6,
+          "y": 6.4,
+          "size": 3.36,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "CADUCA",
+          "x": 38,
+          "y": 40.6,
+          "size": 1.9,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "FINAL",
+          "x": 38,
+          "y": 42.6,
+          "size": 1.9,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "▶",
+          "x": 40.2,
+          "y": 41.6,
+          "size": 1.6,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "number": [
+         8.5,
+         35.4
+        ],
+        "numberWidth": 68.6,
+        "expiry": [
+         42.2,
+         30.4,
+         41
+        ],
+        "holder": [
+         8.5,
+         48.4
+        ],
+        "expiryLabel": "none"
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/abanca.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "motif": "asset:logos/abanca motiv debito form.svg"
+     },
+     "notes": "Bild Vergleichsportal kelisto (ABANCA-Kartenbild). Wasserzeichen /A als Flächen nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.kelisto.es/tarjetas/bancos/abanca",
+      "https://www.abanca.com/es/tarjetas/"
+     ]
+    },
+    {
+     "product": "Visa Oro",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.abanca.oro",
+      "name": "Visa Oro",
+      "base": {
+       "colors": [
+        "#D4B960",
+        "#D4B960"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         3.1,
+         3.85,
+         36.9,
+         7.4
+        ],
+        "network": [
+         63.6,
+         44.6,
+         18,
+         6
+        ],
+        "chip": [
+         8.5,
+         19,
+         13,
+         9.8
+        ],
+        "contactless": [
+         26.2,
+         23.9,
+         9.6
+        ],
+        "hide": [],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 78.9,
+          "y": 6.4,
+          "size": 3.36,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "CADUCA",
+          "x": 38,
+          "y": 40.6,
+          "size": 1.9,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "FINAL",
+          "x": 38,
+          "y": 42.6,
+          "size": 1.9,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "▶",
+          "x": 40.2,
+          "y": 41.6,
+          "size": 1.6,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "number": [
+         8.5,
+         35.4
+        ],
+        "numberWidth": 68.6,
+        "expiry": [
+         42.2,
+         30.4,
+         41
+        ],
+        "holder": [
+         8.5,
+         48.4
+        ],
+        "expiryLabel": "none"
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/abanca.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/abanca motiv oro form.svg"
+     },
+     "notes": "Bild Vergleichsportal kelisto (ABANCA-Kartenbild). Wasserzeichen /A als Flächen nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.kelisto.es/tarjetas/bancos/abanca",
+      "https://www.abanca.com/es/tarjetas/"
+     ]
+    },
+    {
+     "product": "Tarjeta Tú (crédito)",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.abanca.tu",
+      "name": "Tarjeta Tú (crédito)",
+      "base": {
+       "colors": [
+        "#878B8E",
+        "#878B8E"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M41.2 13.2Q43.2 15 41.2 16.8",
+        "fill": "#00000000",
+        "stroke": "#111111",
+        "strokeWidth": 0.7
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         5,
+         72.2,
+         44,
+         7.4
+        ],
+        "network": [
+         3.5,
+         3.3,
+         15.5,
+         5.2
+        ],
+        "chip": [
+         20.5,
+         11,
+         10,
+         13
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 50,
+          "y": 5.6,
+          "size": 3.0,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/abanca.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/abanca motiv tu flaechen.svg"
+     },
+     "notes": "Bild kelisto, Hochformatkarte (dort quer abgebildet). Schriftzug tú als Fläche nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.kelisto.es/tarjetas/bancos/abanca",
+      "https://www.abanca.com/en/tarjetas/tarjeta-credito-tu/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bankinter",
+   "name": "Bankinter",
+   "country": "ES",
+   "bins": [],
+   "products": [
+    {
+     "product": "Tarjeta de Débito Bankinter",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bankinter.debito",
+      "name": "Tarjeta de Débito Bankinter",
+      "base": {
+       "colors": [
+        "#F67847",
+        "#F75B1E",
+        "#F05513"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         51,
+         3.2,
+         32,
+         6
+        ],
+        "chip": [
+         65.3,
+         25.3,
+         12,
+         9
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "network",
+         "number"
+        ],
+        "texts": [],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/bankinter.svg",
+      "logoTint": "#FFFFFF",
+      "motif": "asset:logos/bankinter motiv debito flaechen.svg"
+     },
+     "notes": "Bild Bankinter-Produktseite (perspektivisches Mockup, entzerrt). Großes b als Fläche mit Verlauf nachgebaut. Vorn kein Netzzeichen, daher keines. Netz Mastercard nach Anbieter. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bankinter.com/file_source/nbol/images/mockup-realista_debit.jpg",
+      "https://www.bankinter.com/banca/cuentas-tarjetas/tarjetas"
+     ]
+    },
+    {
+     "product": "Tarjeta de Crédito Bankinter",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bankinter.credito",
+      "name": "Tarjeta de Crédito Bankinter",
+      "base": {
+       "colors": [
+        "#BEBFC3",
+        "#B1B2B6",
+        "#AAABAF"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         53.0,
+         5.6,
+         29,
+         6
+        ],
+        "chip": [
+         65.7,
+         25.5,
+         11,
+         9
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "network",
+         "number"
+        ],
+        "texts": [],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/bankinter.svg",
+      "logoTint": "#FFFFFF",
+      "motif": "asset:logos/bankinter motiv credito flaechen.svg"
+     },
+     "notes": "Bild Bankinter-Produktseite (perspektivisches Mockup, entzerrt). Großes b als Fläche mit Verlauf nachgebaut. Vorn kein Netzzeichen, daher keines. Netz Mastercard nach Anbieter. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bankinter.com/file_source/nbol/images/mockup-realista_credit.jpg",
+      "https://www.bankinter.com/banca/cuentas-tarjetas/tarjetas"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bbva-es",
+   "name": "BBVA",
+   "country": "ES",
+   "bins": [],
+   "products": [
+    {
+     "product": "Tarjeta de Débito Aqua",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bbva-es.aqua-debito",
+      "name": "Tarjeta de Débito Aqua",
+      "base": {
+       "colors": [
+        "#0BAEBF",
+        "#03A4B8",
+        "#009EB3"
+       ],
+       "angle": 125
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         3.5,
+         4.2,
+         20,
+         6
+        ],
+        "network": [
+         66.3,
+         45.3,
+         16.3,
+         5.6
+        ],
+        "chip": [
+         9.8,
+         18.3,
+         11.4,
+         9.3
+        ],
+        "contactless": [
+         4.8,
+         22.9,
+         5.5
+        ],
+        "holder": [
+         4.1,
+         50.8
+        ],
+        "holderSize": 2.3,
+        "hide": [
+         "number",
+         "expiry",
+         "issuer"
+        ],
+        "texts": [
+         {
+          "t": "DÉBITO",
+          "x": 81.8,
+          "y": 7.8,
+          "size": 1.9,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right",
+          "ls": 0.5
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/bbva-pe.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#D8D8D8",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "motif": "asset:logos/bbva-es motiv aqua-debito flaechen.svg"
+     },
+     "notes": "Bild BBVA-Pressemitteilung (Aqua, ohne Nummer vorn, mit Name). Verlauf nach Messwerten, A-Zeichen und Querlinie als Linien nachgebaut. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bbva.com/wp-content/uploads/2020/10/BBVA-tarjeta-aqua-14102020-OK.jpg",
+      "https://www.bbva.es/personas/productos/tarjetas.html"
+     ]
+    },
+    {
+     "product": "Tarjeta de Crédito Aqua Más",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bbva-es.aqua-credito",
+      "name": "Tarjeta de Crédito Aqua Más",
+      "base": {
+       "colors": [
+        "#0F4585",
+        "#073A79",
+        "#013473"
+       ],
+       "angle": 125
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         3.5,
+         4.2,
+         20,
+         6
+        ],
+        "network": [
+         66.3,
+         45.3,
+         16.3,
+         5.6
+        ],
+        "chip": [
+         9.8,
+         18.3,
+         11.4,
+         9.3
+        ],
+        "contactless": [
+         4.8,
+         22.9,
+         5.5
+        ],
+        "holder": [
+         4.1,
+         50.8
+        ],
+        "holderSize": 2.3,
+        "hide": [
+         "number",
+         "expiry",
+         "issuer"
+        ],
+        "texts": [
+         {
+          "t": "CRÉDITO",
+          "x": 81.8,
+          "y": 7.8,
+          "size": 1.9,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right",
+          "ls": 0.5
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/bbva-pe.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#D8D8D8",
+      "motif": "asset:logos/bbva-es motiv aqua-credito flaechen.svg"
+     },
+     "notes": "Bild BBVA-Pressemitteilung (Aqua, ohne Nummer vorn, mit Name). Verlauf nach Messwerten, A-Zeichen und Querlinie als Linien nachgebaut. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bbva.com/wp-content/uploads/2020/10/BBVA-tarjeta-aqua-14102020-OK.jpg",
+      "https://www.bbva.es/personas/productos/tarjetas.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "caixabank",
+   "name": "CaixaBank",
+   "country": "ES",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa Classic",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.caixabank.visa-classic",
+      "name": "Visa Classic",
+      "base": {
+       "colors": [
+        "#00A0E0",
+        "#00A0E0"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         59,
+         3.8,
+         20.6,
+         16.7
+        ],
+        "network": [
+         61,
+         44.3,
+         19,
+         6.4
+        ],
+        "chip": [
+         8.9,
+         18.2,
+         10.8,
+         8.0
+        ],
+        "contactless": [
+         4.0,
+         22.7,
+         6.8
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [],
+        "notchAt": [
+         "right",
+         38.0
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/caixabank karte.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/caixabank motiv visa-classic komplett.svg"
+     },
+     "notes": "Bild Produktseite (280 px). Punktraster und Griffkerbe rechts nachgebaut. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.caixabank.es/deployedfiles/particulares/Estaticos/Imagenes/TARJETAS/SH_Tarjetas/Otras/Otras_Tarjetas_VisaClassic.webp",
+      "https://www.caixabank.es/particular/tarjetas/tarjetas-de-credito.html"
+     ]
+    },
+    {
+     "product": "Visa Oro",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.caixabank.visa-oro",
+      "name": "Visa Oro",
+      "base": {
+       "colors": [
+        "#A78A28",
+        "#C1A741",
+        "#BBA13B",
+        "#A68826",
+        "#967718",
+        "#917017"
+       ],
+       "angle": 115
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         59,
+         3.6,
+         20.6,
+         16.7
+        ],
+        "network": [
+         61,
+         44.3,
+         19,
+         6.4
+        ],
+        "chip": [
+         8.9,
+         18.2,
+         10.8,
+         8.0
+        ],
+        "contactless": [
+         4.0,
+         22.7,
+         6.8
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [],
+        "notchAt": [
+         "right",
+         38.0
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/caixabank karte.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/caixabank motiv visa-oro komplett.svg"
+     },
+     "notes": "Bild Produktseite. Goldverlauf, Punktraster rechts, Griffkerbe. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.caixabank.es/deployedfiles/particulares/Estaticos/Imagenes/TARJETAS/SH_Tarjetas/Otras/Otras_Tarjetas_VisaOro.webp",
+      "https://www.caixabank.es/particular/tarjetas/tarjetas-de-credito.html"
+     ]
+    },
+    {
+     "product": "MyCard",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.caixabank.mycard",
+      "name": "MyCard",
+      "base": {
+       "colors": [
+        "#272524",
+        "#272524"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         58.5,
+         3.3,
+         20.6,
+         16.7
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "chip",
+         "contactless",
+         "expiry",
+         "holder",
+         "network",
+         "number"
+        ],
+        "texts": [],
+        "notchAt": [
+         "right",
+         38.0
+        ],
+        "contactless": [
+         4.2,
+         22.8,
+         7.2
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/caixabank karte.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/caixabank motiv mycard form.svg"
+     },
+     "notes": "Bild Produktseite; Vorderseite dort ohne Chip und Netzzeichen. Kreisrillen, Lichtkegel, Schriftzug MyCard und Kontaktloszeichen aus dem Bild nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.caixabank.es/deployedfiles/particulares/Estaticos/Imagenes/TARJETAS/SH_Tarjetas/Otras/Otras_Tarjeta_MyCard.webp",
+      "https://www.caixabank.es/particular/tarjetas/tarjetas-de-credito.html"
+     ]
+    },
+    {
+     "product": "Visa &Go",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.caixabank.visa-go",
+      "name": "Visa &Go",
+      "base": {
+       "colors": [
+        "#02428C",
+        "#034997",
+        "#0454A0",
+        "#0359A4",
+        "#0359A4"
+       ],
+       "angle": 80
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         7.6,
+         4.3,
+         13,
+         10.4
+        ],
+        "network": [
+         61,
+         44.3,
+         19,
+         6.4
+        ],
+        "chip": [
+         8.9,
+         18.2,
+         11,
+         8.4
+        ],
+        "contactless": [
+         4.0,
+         22.7,
+         6.8
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "&Go",
+          "x": 80.6,
+          "y": 13.0,
+          "size": 9.2,
+          "weight": 800,
+          "color": "#3E9FD8",
+          "align": "right"
+         }
+        ],
+        "notchAt": [
+         "right",
+         38.0
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/caixabank icon.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Bild Produktseite (leicht schräg, entzerrt). Vorn nur Bildmarke, Schriftzug &Go. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.caixabank.es/deployedfiles/particulares/Estaticos/Imagenes/TARJETAS/SH_Tarjetas/Otras/Otras_Tarjetas_VisaGo.webp",
+      "https://www.caixabank.es/particular/tarjetas/tarjetas-de-credito.html"
+     ]
+    },
+    {
+     "product": "imagin Visa Crédito",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.caixabank.imagin-credito",
+      "name": "imagin Visa Crédito",
+      "base": {
+       "colors": [
+        "#1A1A1A",
+        "#1A1A1A"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         6.5,
+         6.3,
+         30.4,
+         7.9
+        ],
+        "network": [
+         59.5,
+         43.8,
+         18.8,
+         6.2
+        ],
+        "chip": [
+         8.9,
+         18.1,
+         10.9,
+         8.0
+        ],
+        "contactless": [
+         4.0,
+         22.5,
+         6.8
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [],
+        "notchAt": [
+         "right",
+         38.4
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/imagin.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#D9D9D9",
+      "motif": "asset:logos/caixabank motiv imagin-credito flaechen.svg"
+     },
+     "notes": "Bild imagin.com. imagin ist die Mobilmarke der CaixaBank. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.imagin.com/adobe/dynamicmedia/deliver/dm-aid--886c6ade-5415-412d-a3b1-1facad2e994e/imagin-tarjeta-credito-400x254.png",
+      "https://www.imagin.com/tarjetas"
+     ]
+    },
+    {
+     "product": "imagin Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.caixabank.imagin-debito",
+      "name": "imagin Debit",
+      "base": {
+       "colors": [
+        "#04E6C3",
+        "#04E6C3",
+        "#2CA294",
+        "#315654",
+        "#315654"
+       ],
+       "angle": 115
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M2.2 21.66A1.3 1.3 0 0 1 2.2 23.74",
+        "fill": "#00000000",
+        "stroke": "#111111",
+        "strokeWidth": 0.6
+       },
+       {
+        "d": "M3.4000000000000004 20.94A2.2 2.2 0 0 1 3.4000000000000004 24.46",
+        "fill": "#00000000",
+        "stroke": "#111111",
+        "strokeWidth": 0.6
+       },
+       {
+        "d": "M4.6 20.22A3.1 3.1 0 0 1 4.6 25.18",
+        "fill": "#00000000",
+        "stroke": "#111111",
+        "strokeWidth": 0.6
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         14.4,
+         7.3,
+         27.2,
+         6.6
+        ],
+        "chip": [
+         8.9,
+         18.1,
+         10.9,
+         8.0
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "network",
+         "number"
+        ],
+        "texts": [],
+        "notchAt": [
+         "right",
+         38.4
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/imagin.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "motif": "asset:logos/caixabank motiv imagin-debito flaechen.svg"
+     },
+     "notes": "Bild imagin.com; die Abbildung zeigt kein Netzzeichen, daher keines. Netz Visa nach Anbieterangabe. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.imagin.com/adobe/dynamicmedia/deliver/dm-aid--ebfa3f0c-40f5-4bef-84d6-5bf567ae1217/imagin-tarjeta-debito-400x254.png",
+      "https://www.imagin.com/tarjetas"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "carrefour-pass",
+   "name": "Carrefour PASS",
+   "country": "ES",
+   "bins": [],
+   "products": [
+    {
+     "product": "Tarjeta Club PASS",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.carrefour-pass.club",
+      "name": "Tarjeta Club PASS",
+      "base": {
+       "colors": [
+        "#005387",
+        "#005387"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "network": [
+         32.6,
+         70.9,
+         18.4,
+         11.4
+        ],
+        "chip": [
+         28.3,
+         9.1,
+         8.8,
+         11
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "Club",
+          "x": 3.6,
+          "y": 14.4,
+          "size": 5.9,
+          "weight": 600,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "PASS",
+          "x": 3.5,
+          "y": 20,
+          "size": 6.5,
+          "weight": 900,
+          "color": "#FFFFFF"
+         }
+        ],
+        "notchAt": [
+         "bottom",
+         17.1
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         28.3,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/carrefour-pass motiv club form.svg"
+     },
+     "notes": "Bild pass.carrefour.es (kleine Vorlage, 190 px breit). Verlauf und Schriftzug nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.pass.carrefour.es/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iberia-cards",
+   "name": "Iberia Cards",
+   "country": "ES",
+   "bins": [],
+   "products": [
+    {
+     "product": "Iberia Icon",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.iberia-cards.icon",
+      "name": "Iberia Icon",
+      "base": {
+       "colors": [
+        "#2B353D",
+        "#0A1724"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "chip",
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 82,
+          "y": 48.8,
+          "size": 3,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "network": [
+         63.2,
+         39.2,
+         18.8,
+         6.2
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         24.4,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/iberia-cards motiv icon form.svg",
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Bild iberiacards.es (schräg abgebildet, entzerrt). Vorn ohne Chip und Kontaktloszeichen. Bögen und Schriften aus dem Bild nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.iberiacards.es/assets/images/slider_home_card_1.png",
+      "https://www.iberiacards.es/"
+     ]
+    },
+    {
+     "product": "Iberia Cards Visa (silber)",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.iberia-cards.clasica",
+      "name": "Iberia Cards Visa (silber)",
+      "base": {
+       "colors": [
+        "#BEBEBE",
+        "#9FA0A5"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "chip",
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 82,
+          "y": 48.8,
+          "size": 3,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "network": [
+         63.2,
+         39.2,
+         18.8,
+         6.2
+        ],
+        "issuer": [
+         56.6,
+         16,
+         24.4,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/iberia-cards motiv clasica form.svg",
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Bild iberiacards.es (schräg abgebildet, entzerrt). Vorn ohne Chip und Kontaktloszeichen. Bögen und Schriften aus dem Bild nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.iberiacards.es/assets/images/slider_home_card_2.png",
+      "https://www.iberiacards.es/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sabadell",
+   "name": "Sabadell",
+   "country": "ES",
+   "bins": [],
+   "products": [
+    {
+     "product": "BS Card (débito)",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.sabadell.bs-card",
+      "name": "BS Card (débito)",
+      "base": {
+       "colors": [
+        "#1741C5",
+        "#1741C5"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         3.4,
+         6.4,
+         25.5,
+         4.9
+        ],
+        "network": [
+         35,
+         72.5,
+         15,
+         9.3
+        ],
+        "chip": [
+         17.4,
+         61.7,
+         9.2,
+         12.6
+        ],
+        "contactless": [
+         5.9,
+         76.3,
+         6.2
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/sabadell karte.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/sabadell motiv bs-card flaechen.svg"
+     },
+     "notes": "Bild Sabadell-Produktseite (in der Hand; links unten verdeckt). Kreis und B nachgebaut. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bancsabadell.com/bsnacional/es/images/6000083647807/visual_mc_bscard_vertical_new_03.webp",
+      "https://www.bancsabadell.com/bsnacional/en/personal/bank-cards/bs-card-debit-card/"
+     ]
+    },
+    {
+     "product": "Visa Classic",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.sabadell.classic",
+      "name": "Visa Classic",
+      "base": {
+       "colors": [
+        "#232323",
+        "#232323"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         3.4,
+         6.4,
+         25.5,
+         4.9
+        ],
+        "network": [
+         33.5,
+         77,
+         16,
+         5.4
+        ],
+        "chip": [
+         17.4,
+         61.7,
+         9.2,
+         12.6
+        ],
+        "contactless": [
+         5.9,
+         76.3,
+         6.2
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/sabadell karte.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/sabadell motiv classic flaechen.svg"
+     },
+     "notes": "Bild Sabadell-Produktseite. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bancsabadell.com/bsnacional/es/images/6000084133029/image_card_2.webp",
+      "https://www.bancsabadell.com/bsnacional/en/personal/bank-cards/classic-credit-card/"
+     ]
+    },
+    {
+     "product": "Tarjeta Oro",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.sabadell.oro",
+      "name": "Tarjeta Oro",
+      "base": {
+       "colors": [
+        "#857553",
+        "#857553"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#111111",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         3.4,
+         6.4,
+         25.5,
+         4.9
+        ],
+        "network": [
+         35,
+         72.5,
+         15,
+         9.3
+        ],
+        "chip": [
+         17.4,
+         61.7,
+         9.2,
+         12.6
+        ],
+        "contactless": [
+         5.9,
+         76.3,
+         6.2
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/sabadell karte.svg",
+      "logoTint": "#111111",
+      "motif": "asset:logos/sabadell motiv oro flaechen.svg"
+     },
+     "notes": "Bild Sabadell-Übersicht (nur 84 px breit, Geometrie wie BS Card). Zuordnung Goldkarte = Oro. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bancsabadell.com/bsnacional/en/images/6000092806057/img-2.webp",
+      "https://www.bancsabadell.com/bsnacional/en/personal/bank-cards/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "santander-es",
+   "name": "Santander",
+   "country": "ES",
+   "bins": [],
+   "products": [
+    {
+     "product": "Tarjeta de Débito",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.santander-es.debito",
+      "name": "Tarjeta de Débito",
+      "base": {
+       "colors": [
+        "#DF2321",
+        "#DF2321"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         4.0,
+         68.0,
+         13.2,
+         12.6
+        ],
+        "network": [
+         31.1,
+         69.3,
+         19.2,
+         12.1
+        ],
+        "chip": [
+         27.1,
+         9.7,
+         8.0,
+         11.1
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "Débito",
+          "x": 4.5,
+          "y": 49.4,
+          "size": 3.0,
+          "weight": 700,
+          "color": "#FFFFFF"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/santander-es icon.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard rand weiss.svg",
+      "motif": "asset:logos/santander-es motiv debito form.svg"
+     },
+     "notes": "Bild Santander-Website (Débito). Punktfeld aus dem Bild nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://assets.santandermedia.com/adobe/assets/urn:aaid:aem:fa1f1d32-c0e2-4bca-a3b3-3b72d9cea279/as/UUID.webp",
+      "https://www.santander.com/es/sala-de-comunicacion/notas-de-prensa/2021/10/one-card-has-visto-el-nuevo-diseno-europeo"
+     ]
+    },
+    {
+     "product": "Tarjeta de Crédito",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.santander-es.credito",
+      "name": "Tarjeta de Crédito",
+      "base": {
+       "colors": [
+        "#000000",
+        "#000000"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         4.0,
+         68.0,
+         13.2,
+         12.6
+        ],
+        "network": [
+         31.3,
+         69.5,
+         18.8,
+         11.6
+        ],
+        "chip": [
+         27.1,
+         9.7,
+         8.0,
+         11.1
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "Crédito",
+          "x": 4.5,
+          "y": 49.4,
+          "size": 3.0,
+          "weight": 700,
+          "color": "#FFFFFF"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/santander-es icon.svg",
+      "logoTint": "#FFFFFF",
+      "motif": "asset:logos/santander-es motiv credito form.svg"
+     },
+     "notes": "Bild Santander-Pressemitteilung (One-Karten, europaweit einheitlich). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.santander.com/es/sala-de-comunicacion/notas-de-prensa/2021/10/one-card-has-visto-el-nuevo-diseno-europeo",
+      "https://www.bancosantander.es/particulares/tarjetas/"
+     ]
+    },
+    {
+     "product": "Tarjeta Crédito One Aplaza",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.santander-es.aplaza",
+      "name": "Tarjeta Crédito One Aplaza",
+      "base": {
+       "colors": [
+        "#9BBACE",
+        "#9BBACE"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         4.0,
+         68.0,
+         13.2,
+         12.6
+        ],
+        "network": [
+         31.3,
+         69.5,
+         18.8,
+         11.6
+        ],
+        "chip": [
+         27.1,
+         9.7,
+         8.0,
+         11.1
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "Crédito",
+          "x": 4.5,
+          "y": 49.4,
+          "size": 3.0,
+          "weight": 700,
+          "color": "#FFFFFF"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "notchAt": [
+         "bottom",
+         15.9
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/santander-es icon.svg",
+      "logoTint": "#FFFFFF",
+      "motif": "asset:logos/santander-es motiv aplaza form.svg"
+     },
+     "notes": "Bild Santander-Pressemitteilung (kleine Vorlage); Punktfeld von der gleich gestalteten Debitkarte übernommen, da im kleinen Bild nicht auflösbar. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.santander.com/es/sala-de-comunicacion/notas-de-prensa/2021/10/one-card-has-visto-el-nuevo-diseno-europeo"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "unicaja",
+   "name": "Unicaja",
+   "country": "ES",
+   "bins": [],
+   "products": [
+    {
+     "product": "Tarjeta de Débito",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.unicaja.debito",
+      "name": "Tarjeta de Débito",
+      "base": {
+       "colors": [
+        "#ABD28F",
+        "#ABD28F"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#064961",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "network": [
+         64.4,
+         39.5,
+         15.7,
+         9.9
+        ],
+        "chip": [
+         9.4,
+         18.9,
+         11.2,
+         8.3
+        ],
+        "contactless": [
+         5.3,
+         22.9,
+         5.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "Débito",
+          "x": 80.9,
+          "y": 9.1,
+          "size": 3.1,
+          "weight": 400,
+          "color": "#064961",
+          "align": "right"
+         }
+        ],
+        "issuer": [
+         4.6,
+         40,
+         14.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/unicaja motiv debito form.svg"
+     },
+     "notes": "Bild Unicaja-Produktseite (Stand 12/2024). Linienfächer und Logo aus dem Bild nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.unicajabanco.es/content/dam/unicaja/imagenes/particulares/tarjeta-debito-mastercard-dic24-unicaja.jpg",
+      "https://www.unicajabanco.es/es/particulares/cuentas-y-tarjetas/tarjetas"
+     ]
+    },
+    {
+     "product": "Tarjeta de Crédito",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.unicaja.credito",
+      "name": "Tarjeta de Crédito",
+      "base": {
+       "colors": [
+        "#094D59",
+        "#094D59"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "network": [
+         64.4,
+         39.5,
+         15.7,
+         9.9
+        ],
+        "chip": [
+         9.4,
+         18.9,
+         11.2,
+         8.3
+        ],
+        "contactless": [
+         5.3,
+         22.9,
+         5.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "texts": [
+         {
+          "t": "Crédito",
+          "x": 80.9,
+          "y": 9.1,
+          "size": 3.1,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "issuer": [
+         4.6,
+         44,
+         14.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/unicaja motiv credito form.svg"
+     },
+     "notes": "Bild Unicaja-Produktseite (Stand 12/2024). Linienfächer und Logo aus dem Bild nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.unicajabanco.es/content/dam/unicaja/imagenes/particulares/tarjeta-credito-mastercard-dic24-unicaja.jpg",
+      "https://www.unicajabanco.es/es/particulares/cuentas-y-tarjetas/tarjetas"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wizink-es",
+   "name": "WiZink",
+   "country": "ES",
+   "bins": [],
+   "products": [
+    {
+     "product": "WiZink Click",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.wizink-es.click",
+      "name": "WiZink Click",
+      "base": {
+       "colors": [
+        "#FCFCFC",
+        "#FCFCFC"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#16285A",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "network": [
+         65,
+         3,
+         18,
+         11
+        ],
+        "chip": [
+         65.3,
+         27.3,
+         10.6,
+         8.4
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "texts": [],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/wizink-es motiv click form.svg"
+     },
+     "notes": "Bild kelisto (WiZink-Kartenbild). Schriftzug und Linienmuster als Flächen nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.kelisto.es/tarjetas/bancos/wizink",
+      "https://www.wizink.es/"
+     ]
+    },
+    {
+     "product": "WiZink Now",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.wizink-es.now",
+      "name": "WiZink Now",
+      "base": {
+       "colors": [
+        "#00C5C4",
+        "#00C5C4"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#16285A",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "network": [
+         65,
+         3,
+         18,
+         11
+        ],
+        "chip": [
+         65.3,
+         27.3,
+         10.6,
+         8.4
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "texts": [],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/wizink-es motiv now form.svg"
+     },
+     "notes": "Bild kelisto (WiZink-Kartenbild). Schriftzug und Linienmuster als Flächen nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.kelisto.es/tarjetas/bancos/wizink",
+      "https://www.wizink.es/"
+     ]
+    }
+   ]
+  }
+ ]
+}

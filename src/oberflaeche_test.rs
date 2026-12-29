@@ -238,7 +238,7 @@ fn drehbuch(b: &Buehne) {
     b.bild("11_hinweis");
     fenster().invoke_neu_zeigen();
     b.bild("12_vorher_nachher");
-    fenster().invoke_neu_ergebnis(true);
+    fenster().invoke_neu_ergebnis(1);
     b.warten();
     let rest = app(|a| { let (vi, e) = a.selected_entry().unwrap(); let t = a.vaults[vi].type_of(&e.type_id);
         a.abweichungen(&e, &t).iter().map(|x| format!("{}: {:?} -> {:?}", x.schluessel, x.vorher, x.nachher)).collect::<Vec<_>>() });
@@ -255,15 +255,39 @@ fn drehbuch(b: &Buehne) {
     });
     b.warten();
     assert!(fenster().get_d_neuigkeit());
-    fenster().invoke_neu_ergebnis(false);
+    fenster().invoke_neu_ergebnis(0);
     b.warten();
     assert!(!fenster().get_d_neuigkeit());
+
+    // Beide behalten: die veraltete Sperrnummer wird ersetzt, die alte steht danach in den Notizen.
+    app(|a| {
+        let mut e = a.vaults[0].v.new_entry("credit_card");
+        e.title = "Pichincha Visa".into();
+        e.set("Issuer", "Banco Pichincha Perú");
+        e.set("Cardholder", "ERIKA MUSTERFRAU");
+        e.set("Block Hotline Domestic", "0801-00222");
+        e.set("Notes", "Meine Notiz");
+        a.vaults[0].v.upsert(&e).unwrap();
+        a.selected = Some((a.vaults[0].v.path.clone(), e.uuid.clone()));
+        a.after_change(0, Ok(()));
+        a.refresh_detail();
+    });
+    b.warten();
+    assert!(fenster().get_d_neuigkeit(), "kein Hinweis zur alten Sperrnummer");
+    fenster().invoke_neu_zeigen();
+    b.bild("12b_quelle_beide_behalten");
+    fenster().invoke_neu_ergebnis(2);
+    b.warten();
+    let (nummer, notiz) = app(|a| { let e = a.selected_entry().unwrap().1; (e.get("Block Hotline Domestic").unwrap().to_string(), e.get("Notes").unwrap().to_string()) });
+    assert_eq!(nummer, "01 612-2222");
+    assert!(notiz.starts_with("Meine Notiz") && notiz.contains("0801-00222") && notiz.contains("01 612-2222"), "{notiz}");
+    assert!(!fenster().get_d_neuigkeit(), "Hinweis bleibt nach „Beide behalten“");
 
     // 7. Einstellungen
     app(|a| a.go(Target::Settings));
     b.bild("13_einstellungen");
     let w = fenster();
-    assert!(!w.get_st_bankdaten_bereit(), "ohne Prüfschlüssel darf nichts abrufbar sein");
+    assert!(w.get_st_bankdaten_bereit(), "Import muss möglich sein");
     for (i, seite) in ["appearance", "security", "expiry", "sync", "about"].iter().enumerate() {
         w.set_st_page((*seite).into());
         b.bild(&format!("13{}_einstellungen_{seite}", (b'a' + i as u8) as char));

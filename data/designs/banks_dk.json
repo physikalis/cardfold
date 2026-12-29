@@ -1,0 +1,2489 @@
+{
+ "version": 1,
+ "country": "DK",
+ "banks": [
+  {
+   "id": "al-sydbank",
+   "name": "AL Sydbank",
+   "country": "DK",
+   "bins": [],
+   "products": [
+    {
+     "product": "Mastercard Standard (Arbejdernes Landsbank)",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "previous",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.al-sydbank.al-mastercard-standard",
+      "name": "Mastercard Standard (Arbejdernes Landsbank)",
+      "base": {
+       "colors": [
+        "#282626",
+        "#282626"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/arbejdernes-landsbank.svg",
+      "motif": "asset:logos/al-sydbank motiv al-mastercard-standard form.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "chip",
+         "contactless"
+        ],
+        "logo": [
+         6.33,
+         5.52,
+         50.93,
+         4.67
+        ],
+        "network": [
+         64.6,
+         4.48,
+         17.93,
+         11.21
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Bild: Vergleichsportal kreditkortene.dk (flache Kartenansicht); Motiv nachgezeichnet. Rückseite ohne Foto. Altdesign der Arbejdernes Landsbank (jetzt AL Sydbank), noch im Umlauf; neues Design nicht bildlich belegt. Kein Chip im Bild.",
+     "sources": [
+      "https://kreditkortene.dk/cards/arbejdernes-landsbank-mastercard-standard.webp",
+      "https://kreditkortene.dk/"
+     ]
+    },
+    {
+     "product": "Mastercard Private Classic (Sydbank)",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "previous",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.al-sydbank.sydbank-mastercard-classic",
+      "name": "Mastercard Private Classic (Sydbank)",
+      "base": {
+       "colors": [
+        "#0C2B53",
+        "#0C2B53"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/sydbank v2.svg",
+      "motif": "asset:logos/al-sydbank motiv sydbank-mastercard-classic form.svg",
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "logo"
+        ],
+        "logo": [
+         5.98,
+         2.0,
+         25.22,
+         5.55
+        ],
+        "chip": [
+         6.6,
+         19.1,
+         11.1,
+         8.8
+        ],
+        "contactless": [
+         65.6,
+         22.4,
+         8.2
+        ],
+        "network": [
+         62.1,
+         37.7,
+         18.4,
+         14.4
+        ],
+        "texts": [
+         {
+          "t": "Private",
+          "x": 62,
+          "y": 5.9,
+          "size": 4.3,
+          "weight": 400,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "Classic",
+          "x": 62,
+          "y": 9.2,
+          "size": 2.2,
+          "weight": 500,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "MONTH / YEAR",
+          "x": 43.3,
+          "y": 38.7,
+          "size": 1.35,
+          "weight": 500,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "VALID",
+          "x": 41.8,
+          "y": 40.6,
+          "size": 1.4,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "THRU",
+          "x": 41.8,
+          "y": 42.7,
+          "size": 1.4,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "contactlessColor": "#FFFFFF",
+        "expiry": [
+         42.4,
+         40,
+         43.3
+        ],
+        "expiryLabel": "none",
+        "holder": [
+         6.2,
+         49.5
+        ],
+        "number": [
+         6.2,
+         33.4
+        ],
+        "numberWidth": 72,
+        "issuer": [
+         4.6,
+         12,
+         20.5,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard schrift weiss.svg"
+     },
+     "notes": "Bild: Vergleichsportal kreditkortene.dk (flache Kartenansicht); Motiv nachgezeichnet. Rückseite ohne Foto. Altdesign Sydbank (jetzt AL Sydbank), noch im Umlauf.",
+     "sources": [
+      "https://kreditkortene.dk/cards/sydbank-mastercard-classic.webp",
+      "https://kreditkortene.dk/"
+     ]
+    },
+    {
+     "product": "Mastercard Private Gold (Sydbank)",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "previous",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.al-sydbank.sydbank-mastercard-gold",
+      "name": "Mastercard Private Gold (Sydbank)",
+      "base": {
+       "colors": [
+        "#BC9E59",
+        "#BC9E59"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/sydbank-blau v2.svg",
+      "motif": "asset:logos/al-sydbank motiv sydbank-mastercard-gold form.svg",
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "logo"
+        ],
+        "logo": [
+         9.47,
+         4.65,
+         25.22,
+         5.55
+        ],
+        "chip": [
+         8,
+         19.1,
+         11,
+         9.4
+        ],
+        "contactless": [
+         65.6,
+         22.4,
+         8.2
+        ],
+        "network": [
+         62.1,
+         37.7,
+         18.4,
+         14.4
+        ],
+        "texts": [
+         {
+          "t": "Private",
+          "x": 62,
+          "y": 5.9,
+          "size": 4.3,
+          "weight": 400,
+          "color": "#14284E"
+         },
+         {
+          "t": "Gold",
+          "x": 62,
+          "y": 9.2,
+          "size": 2.2,
+          "weight": 500,
+          "color": "#14284E"
+         },
+         {
+          "t": "MONTH / YEAR",
+          "x": 43.3,
+          "y": 38.7,
+          "size": 1.35,
+          "weight": 500,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "VALID",
+          "x": 41.8,
+          "y": 40.6,
+          "size": 1.4,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "THRU",
+          "x": 41.8,
+          "y": 42.7,
+          "size": 1.4,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "contactlessColor": "#FFFFFF",
+        "expiry": [
+         42.4,
+         40,
+         43.3
+        ],
+        "expiryLabel": "none",
+        "holder": [
+         8,
+         49.5
+        ],
+        "number": [
+         8,
+         33.4
+        ],
+        "numberWidth": 69,
+        "issuer": [
+         4.6,
+         12,
+         20.5,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard schrift weiss.svg"
+     },
+     "notes": "Bild: Vergleichsportal kreditkortene.dk (flache Kartenansicht); Motiv nachgezeichnet. Rückseite ohne Foto. Altdesign Sydbank (jetzt AL Sydbank), noch im Umlauf.",
+     "sources": [
+      "https://kreditkortene.dk/cards/sydbank-mastercard-gold.webp",
+      "https://kreditkortene.dk/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coop-bank-dk",
+   "name": "Coop Bank",
+   "country": "DK",
+   "bins": [],
+   "products": [
+    {
+     "product": "Mastercard Debet",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.coop-bank-dk.mastercard-debet",
+      "name": "Mastercard Debet",
+      "base": {
+       "colors": [
+        "#B41F26",
+        "#B41F26"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/coop-bank.svg",
+      "motif": "asset:logos/coop-bank-dk motiv mastercard-debet form.svg",
+      "networkLogoRef": "asset:logos/mastercard rand weiss.svg",
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "logo": [
+         6.68,
+         5.9,
+         44.63,
+         7.02
+        ],
+        "chip": [
+         9.58,
+         18.34,
+         11.0,
+         8.56
+        ],
+        "contactless": [
+         30.36,
+         22.82,
+         7.34
+        ],
+        "network": [
+         64,
+         2.4,
+         19.1,
+         12
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 78.2,
+          "y": 42.8,
+          "size": 3.0,
+          "weight": 600,
+          "align": "right",
+          "color": "#FFFFFF"
+         }
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Bild: Vergleichsportal kreditkortene.dk (flache Kartenansicht); Motiv nachgezeichnet. Rückseite ohne Foto. Zusatz debit im Motiv.",
+     "sources": [
+      "https://kreditkortene.dk/cards/coop-bank-mastercard-debet.webp",
+      "https://kreditkortene.dk/"
+     ]
+    },
+    {
+     "product": "Mastercard Kredit",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.coop-bank-dk.mastercard-kredit",
+      "name": "Mastercard Kredit",
+      "base": {
+       "colors": [
+        "#B41F26",
+        "#B41F26"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/coop-bank.svg",
+      "motif": "asset:logos/coop-bank-dk motiv mastercard-kredit form.svg",
+      "networkLogoRef": "asset:logos/mastercard rand weiss.svg",
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "logo": [
+         6.7,
+         5.9,
+         44.62,
+         7.02
+        ],
+        "chip": [
+         9.58,
+         18.34,
+         11.0,
+         8.56
+        ],
+        "contactless": [
+         30.36,
+         22.82,
+         7.34
+        ],
+        "network": [
+         64,
+         2.4,
+         19.1,
+         12
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 78.2,
+          "y": 42.8,
+          "size": 3.0,
+          "weight": 600,
+          "align": "right",
+          "color": "#FFFFFF"
+         }
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Bild: Vergleichsportal kreditkortene.dk (flache Kartenansicht); Motiv nachgezeichnet. Rückseite ohne Foto. Zusatz credit im Motiv.",
+     "sources": [
+      "https://kreditkortene.dk/cards/coop-bank-mastercard-kredit.webp",
+      "https://kreditkortene.dk/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "danske-bank",
+   "name": "Danske Bank",
+   "country": "DK",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa/Dankort",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.danske-bank.visa-dankort",
+      "name": "Visa/Dankort",
+      "base": {
+       "colors": [
+        "#1E2D54",
+        "#2E3F6C"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/danske-bank.svg",
+      "logoTint": "#F2F2F0",
+      "motif": "asset:logos/danske-bank motiv visa-dankort form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         4.8,
+         36.9,
+         23.2,
+         2.6
+        ],
+        "chip": [
+         28.6,
+         9.8,
+         7.6,
+         10.6
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 4.6,
+          "y": 4.4,
+          "size": 2.4,
+          "weight": 500,
+          "color": "#E6E8EC"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless"
+        ],
+        "chipColor": "#777C86",
+        "notchAt": [
+         "bottom",
+         13
+        ],
+        "network": [
+         33.4,
+         75.9,
+         17.4,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#D5D8E0",
+      "networkLabel": "",
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Bild der Produktseite (Schrägansicht, entzerrt). Hochformat, Linienmotiv, Kerbe unten. Rückseite ohne Foto. Dankort-Zeichen als eigene Datei nachgezeichnet. Restabweichung dunkler Toene durch die Mattschicht des Programms (hellt an). Restabweichung der Grundfarbe durch die Mattschicht des Programms (hellt dunkle Toene auf); Bildvergleich sichtbar deckungsgleich.",
+     "sources": [
+      "https://danskebank.dk/-/media/danske-bank-images/dbdk/graphics/digital/visa-dankort_debit.jpg",
+      "https://danskebank.dk/privat/produkter/kort"
+     ]
+    },
+    {
+     "product": "Mastercard Hverdag",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.danske-bank.mastercard-hverdag",
+      "name": "Mastercard Hverdag",
+      "base": {
+       "colors": [
+        "#000921",
+        "#091830"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/danske-bank.svg",
+      "logoTint": "#F2F2F0",
+      "motif": "asset:logos/danske-bank motiv mastercard-hverdag form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         4.8,
+         36.9,
+         23.2,
+         2.6
+        ],
+        "chip": [
+         28.6,
+         9.8,
+         7.6,
+         10.6
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 4.6,
+          "y": 4.4,
+          "size": 2.4,
+          "weight": 500,
+          "color": "#E6E8EC"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless"
+        ],
+        "chipColor": "#8C9096",
+        "notchAt": [
+         "bottom",
+         13
+        ],
+        "network": [
+         33.2,
+         70.6,
+         18,
+         11.2
+        ]
+       },
+       "back": {}
+      },
+      "networkLabel": "",
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Bild der Produktseite (Schrägansicht, entzerrt). Hochformat, Linienmotiv, Kerbe unten. Rückseite ohne Foto.  Restabweichung dunkler Toene durch die Mattschicht des Programms (hellt an). Restabweichung der Grundfarbe durch die Mattschicht des Programms (hellt dunkle Toene auf); Bildvergleich sichtbar deckungsgleich.",
+     "sources": [
+      "https://danskebank.dk/-/media/danske-bank-images/dbdk/graphics/digital/mastercardhverdag.jpg",
+      "https://danskebank.dk/privat/produkter/kort"
+     ]
+    },
+    {
+     "product": "Mastercard Basis",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.danske-bank.mastercard-basis",
+      "name": "Mastercard Basis",
+      "base": {
+       "colors": [
+        "#001731",
+        "#102744"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/danske-bank.svg",
+      "logoTint": "#F2F2F0",
+      "motif": "asset:logos/danske-bank motiv mastercard-basis form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         4.8,
+         36.9,
+         23.2,
+         2.6
+        ],
+        "chip": [
+         28.6,
+         9.8,
+         7.6,
+         10.6
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 4.6,
+          "y": 4.4,
+          "size": 2.4,
+          "weight": 500,
+          "color": "#E6E8EC"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless"
+        ],
+        "chipColor": "#7D828A",
+        "notchAt": [
+         "bottom",
+         13
+        ],
+        "network": [
+         33.2,
+         70.6,
+         18,
+         11.2
+        ]
+       },
+       "back": {}
+      },
+      "networkLabel": "",
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Bild der Produktseite (Schrägansicht, entzerrt). Hochformat, Linienmotiv, Kerbe unten. Rückseite ohne Foto.  Restabweichung dunkler Toene durch die Mattschicht des Programms (hellt an). Restabweichung der Grundfarbe durch die Mattschicht des Programms (hellt dunkle Toene auf); Bildvergleich sichtbar deckungsgleich.",
+     "sources": [
+      "https://danskebank.dk/-/media/danske-bank-images/dbdk/graphics/digital/mastercard-basis_credit.jpg",
+      "https://danskebank.dk/privat/produkter/kort"
+     ]
+    },
+    {
+     "product": "Mastercard Guld",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.danske-bank.mastercard-guld",
+      "name": "Mastercard Guld",
+      "base": {
+       "colors": [
+        "#664D29",
+        "#897148"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/danske-bank.svg",
+      "logoTint": "#F2F2F0",
+      "motif": "asset:logos/danske-bank motiv mastercard-guld form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         4.8,
+         36.9,
+         23.2,
+         2.6
+        ],
+        "chip": [
+         28.6,
+         9.8,
+         7.6,
+         10.6
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 4.6,
+          "y": 4.4,
+          "size": 2.4,
+          "weight": 500,
+          "color": "#E6E8EC"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless"
+        ],
+        "chipColor": "#CFC3A6",
+        "notchAt": [
+         "bottom",
+         13
+        ],
+        "network": [
+         33.2,
+         70.6,
+         18,
+         11.2
+        ]
+       },
+       "back": {}
+      },
+      "networkLabel": "",
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Bild der Produktseite (Schrägansicht, entzerrt). Hochformat, Linienmotiv, Kerbe unten. Rückseite ohne Foto.  Restabweichung der Grundfarbe durch die Mattschicht des Programms (hellt dunkle Toene auf); Bildvergleich sichtbar deckungsgleich.",
+     "sources": [
+      "https://danskebank.dk/-/media/danske-bank-images/dbdk/graphics/digital/mastercard-guld_credit.jpg",
+      "https://danskebank.dk/privat/produkter/kort"
+     ]
+    },
+    {
+     "product": "Mastercard Platin",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.danske-bank.mastercard-platin",
+      "name": "Mastercard Platin",
+      "base": {
+       "colors": [
+        "#3D4550",
+        "#58606C"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/danske-bank.svg",
+      "logoTint": "#F2F2F0",
+      "motif": "asset:logos/danske-bank motiv mastercard-platin form.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         4.8,
+         36.9,
+         23.2,
+         2.6
+        ],
+        "chip": [
+         28.6,
+         9.8,
+         7.6,
+         10.6
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 4.6,
+          "y": 4.4,
+          "size": 2.4,
+          "weight": 500,
+          "color": "#E6E8EC"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless"
+        ],
+        "chipColor": "#4E535C",
+        "notchAt": [
+         "bottom",
+         13
+        ],
+        "network": [
+         33.2,
+         70.6,
+         18,
+         11.2
+        ]
+       },
+       "back": {}
+      },
+      "networkLabel": "",
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Bild der Produktseite (Schrägansicht, entzerrt). Hochformat, Linienmotiv, Kerbe unten. Rückseite ohne Foto. ",
+     "sources": [
+      "https://danskebank.dk/-/media/danske-bank-images/dbdk/graphics/digital/mastercard-platin.jpg",
+      "https://danskebank.dk/privat/produkter/kort"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "eurocard-dk",
+   "name": "Eurocard",
+   "country": "DK",
+   "bins": [],
+   "products": [
+    {
+     "product": "Eurocard Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.eurocard-dk.mastercard",
+      "name": "Eurocard Mastercard",
+      "base": {
+       "colors": [
+        "#DFD1AE",
+        "#DFD1AE"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#222222",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/eurocard.svg",
+      "motif": "asset:logos/eurocard-dk motiv mastercard form.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "contactless"
+        ],
+        "logo": [
+         3.23,
+         2.6,
+         38.4,
+         5.53
+        ],
+        "chip": [
+         8.97,
+         18.14,
+         13.25,
+         11.62
+        ],
+        "network": [
+         63.99,
+         39.94,
+         18.75,
+         12.02
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Bild: Vergleichsportal kreditkortene.dk (flache Kartenansicht); Motiv nachgezeichnet. Rückseite ohne Foto. Herausgeber SEB Kort.",
+     "sources": [
+      "https://kreditkortene.dk/cards/eurocard.webp",
+      "https://kreditkortene.dk/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jyske-bank",
+   "name": "Jyske Bank",
+   "country": "DK",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa Credit",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.jyske-bank.visa-credit",
+      "name": "Visa Credit",
+      "base": {
+       "colors": [
+        "#003725",
+        "#003725"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/jyske-bank.svg",
+      "motif": "asset:logos/jyske-bank motiv visa-credit form.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "contactless"
+        ],
+        "logo": [
+         2.13,
+         3.73,
+         28.55,
+         4.33
+        ],
+        "chip": [
+         7.34,
+         17.32,
+         12.84,
+         9.37
+        ],
+        "network": [
+         63.18,
+         2.65,
+         18.95,
+         6.32
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Bild: Vergleichsportal kreditkortene.dk (flache Kartenansicht); Motiv nachgezeichnet. Rückseite ohne Foto. Grundkarte grün.",
+     "sources": [
+      "https://kreditkortene.dk/cards/jyske-bank-visa-credit.webp",
+      "https://kreditkortene.dk/"
+     ]
+    },
+    {
+     "product": "Visa Credit Platinum",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.jyske-bank.visa-credit-platinum",
+      "name": "Visa Credit Platinum",
+      "base": {
+       "colors": [
+        "#272425",
+        "#272425"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/jyske-bank.svg",
+      "motif": "asset:logos/jyske-bank motiv visa-credit-platinum form.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "contactless"
+        ],
+        "logo": [
+         3.02,
+         3.85,
+         28.57,
+         4.33
+        ],
+        "chip": [
+         7.34,
+         17.32,
+         12.84,
+         9.37
+        ],
+        "network": [
+         62.77,
+         2.65,
+         19.16,
+         6.11
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Bild: Vergleichsportal kreditkortene.dk (flache Kartenansicht); Motiv nachgezeichnet. Rückseite ohne Foto. Zusatz Platinum ist Teil des Motivs.",
+     "sources": [
+      "https://kreditkortene.dk/cards/jyske-bank-visa-credit-platinum.webp",
+      "https://kreditkortene.dk/"
+     ]
+    },
+    {
+     "product": "Mastercard Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.jyske-bank.mastercard-gold",
+      "name": "Mastercard Gold",
+      "base": {
+       "colors": [
+        "#B99E54",
+        "#B99E54"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#0E4A34",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/jyske-bank gruen glatt.svg",
+      "motif": "asset:logos/jyske-bank motiv mastercard-gold form.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "contactless"
+        ],
+        "logo": [
+         3.4,
+         4.0,
+         31.5,
+         3.7
+        ],
+        "chip": [
+         7.34,
+         17.32,
+         12.84,
+         9.37
+        ],
+        "chipColor": "#8C7A45",
+        "network": [
+         64.6,
+         2.45,
+         18.75,
+         11.62
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Bild: Vergleichsportal kreditkortene.dk (flache Kartenansicht); Motiv nachgezeichnet. Rückseite ohne Foto. Ausgabestand nicht auf der Bankseite prüfbar (403).",
+     "sources": [
+      "https://kreditkortene.dk/cards/jyske-bank-mastercard-gold.webp",
+      "https://kreditkortene.dk/"
+     ]
+    },
+    {
+     "product": "Mastercard Platinum",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.jyske-bank.mastercard-platinum",
+      "name": "Mastercard Platinum",
+      "base": {
+       "colors": [
+        "#A0A4AA",
+        "#A0A4AA"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#0E4A34",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/jyske-bank gruen glatt.svg",
+      "motif": "asset:logos/jyske-bank motiv mastercard-platinum form.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "contactless"
+        ],
+        "logo": [
+         3.4,
+         4.0,
+         31.5,
+         3.7
+        ],
+        "chip": [
+         7.34,
+         17.32,
+         12.84,
+         9.37
+        ],
+        "network": [
+         64.6,
+         2.45,
+         18.75,
+         11.62
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Bild: Vergleichsportal kreditkortene.dk (flache Kartenansicht); Motiv nachgezeichnet. Rückseite ohne Foto. Ausgabestand nicht auf der Bankseite prüfbar (403).",
+     "sources": [
+      "https://kreditkortene.dk/cards/jyske-bank-mastercard-platinum.webp",
+      "https://kreditkortene.dk/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lan-spar",
+   "name": "Lån & Spar",
+   "country": "DK",
+   "bins": [],
+   "products": [
+    {
+     "product": "Mastercard Standard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.lan-spar.mastercard-standard",
+      "name": "Mastercard Standard",
+      "base": {
+       "colors": [
+        "#005360",
+        "#005360"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/lan-spar.svg",
+      "motif": "asset:logos/lan-spar motiv mastercard-standard form.svg",
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "contactless",
+         "network"
+        ],
+        "logo": [
+         76.72,
+         34.8,
+         3.83,
+         16.53
+        ],
+        "chip": [
+         9.37,
+         18.34,
+         11.41,
+         8.56
+        ],
+        "notchAt": [
+         "right",
+         38.6
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Bild: Vergleichsportal kreditkortene.dk (flache Kartenansicht); Motiv nachgezeichnet. Rückseite ohne Foto. Hochkant beschriftet, Kerbe rechts; Mastercard-Kreise Teil des Motivs.",
+     "sources": [
+      "https://kreditkortene.dk/cards/laan-og-spar-mastercard-standard.webp",
+      "https://kreditkortene.dk/"
+     ]
+    },
+    {
+     "product": "Mastercard Guld",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.lan-spar.mastercard-guld",
+      "name": "Mastercard Guld",
+      "base": {
+       "colors": [
+        "#C6B176",
+        "#C6B176"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/lan-spar.svg",
+      "motif": "asset:logos/lan-spar motiv mastercard-guld form.svg",
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "contactless",
+         "network"
+        ],
+        "logo": [
+         76.67,
+         34.87,
+         3.77,
+         16.47
+        ],
+        "chip": [
+         9.37,
+         18.34,
+         11.41,
+         8.56
+        ],
+        "notchAt": [
+         "right",
+         38.6
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Bild: Vergleichsportal kreditkortene.dk (flache Kartenansicht); Motiv nachgezeichnet. Rückseite ohne Foto. Hochkant beschriftet, Kerbe rechts.",
+     "sources": [
+      "https://kreditkortene.dk/cards/laan-og-spar-mastercard-guld.webp",
+      "https://kreditkortene.dk/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nordea-dk",
+   "name": "Nordea",
+   "country": "DK",
+   "bins": [],
+   "products": [
+    {
+     "product": "Visa/Dankort",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nordea-dk.visa-dankort",
+      "name": "Visa/Dankort",
+      "base": {
+       "colors": [
+        "#030343",
+        "#121264"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/nordea.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "networkLabel": "",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         2.8,
+         3,
+         15,
+         3
+        ],
+        "chip": [
+         27.8,
+         9.3,
+         7.9,
+         10.9
+        ],
+        "contactless": [
+         40.8,
+         15,
+         4.8
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 51.9,
+          "y": 6,
+          "size": 2.5,
+          "weight": 500,
+          "align": "right",
+          "color": "#FFFFFF"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "network": [
+         3.2,
+         78.5,
+         19,
+         6.1
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "motif": "asset:logos/nordea-dk motiv visa-dankort form.svg"
+     },
+     "notes": "Bild der Nordea-Produktseite (Frontansicht, Karte ca. 200 px breit). Hochformat, Kapselmotiv. Rückseite ohne Foto.  Restabweichung dunkler Toene durch die Mattschicht des Programms (hellt an). Restabweichung der Grundfarbe durch die Mattschicht des Programms (hellt dunkle Toene auf); Bildvergleich sichtbar deckungsgleich.",
+     "sources": [
+      "https://www.nordea.dk/privat/produkter/kort/",
+      "https://www.nordea.dk/Images/144-480269/nordea-debit-640x360.png"
+     ]
+    },
+    {
+     "product": "Nordea Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nordea-dk.visa-debit",
+      "name": "Nordea Debit",
+      "base": {
+       "colors": [
+        "#010141",
+        "#000038"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/nordea.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "networkLabel": "",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         2.8,
+         3,
+         15,
+         3
+        ],
+        "chip": [
+         27.8,
+         9.3,
+         7.9,
+         10.9
+        ],
+        "contactless": [
+         40.8,
+         15,
+         4.8
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 51.9,
+          "y": 6,
+          "size": 2.5,
+          "weight": 500,
+          "align": "right",
+          "color": "#FFFFFF"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "network": [
+         3.2,
+         78.5,
+         19,
+         6.1
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "motif": "asset:logos/nordea-dk motiv visa-debit form.svg"
+     },
+     "notes": "Bild der Nordea-Produktseite (Frontansicht, Karte ca. 200 px breit). Hochformat, Kapselmotiv. Rückseite ohne Foto.  Restabweichung dunkler Toene durch die Mattschicht des Programms (hellt an). Restabweichung der Grundfarbe durch die Mattschicht des Programms (hellt dunkle Toene auf); Bildvergleich sichtbar deckungsgleich.",
+     "sources": [
+      "https://www.nordea.dk/privat/produkter/kort/",
+      "https://www.nordea.dk/Images/144-480269/nordea-debit-640x360.png"
+     ]
+    },
+    {
+     "product": "Nordea Credit",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nordea-dk.mastercard-credit",
+      "name": "Nordea Credit",
+      "base": {
+       "colors": [
+        "#000087",
+        "#00003C"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/nordea.svg",
+      "logoTint": "#FFFFFF",
+      "networkLabel": "",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         2.8,
+         3,
+         15,
+         3
+        ],
+        "chip": [
+         27.8,
+         9.3,
+         7.9,
+         10.9
+        ],
+        "contactless": [
+         40.8,
+         15,
+         4.8
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 51.9,
+          "y": 6,
+          "size": 2.5,
+          "weight": 500,
+          "align": "right",
+          "color": "#FFFFFF"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "network": [
+         2.9,
+         71.8,
+         18,
+         11.2
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/nordea-dk motiv mastercard-credit form.svg"
+     },
+     "notes": "Bild der Nordea-Produktseite (Frontansicht, Karte ca. 200 px breit). Hochformat, Kapselmotiv. Rückseite ohne Foto.  Restabweichung dunkler Toene durch die Mattschicht des Programms (hellt an). Restabweichung der Grundfarbe durch die Mattschicht des Programms (hellt dunkle Toene auf); Bildvergleich sichtbar deckungsgleich.",
+     "sources": [
+      "https://www.nordea.dk/privat/produkter/kort/",
+      "https://www.nordea.dk/Images/144-480269/nordea-debit-640x360.png"
+     ]
+    },
+    {
+     "product": "Nordea Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nordea-dk.gold",
+      "name": "Nordea Gold",
+      "base": {
+       "colors": [
+        "#CBA469",
+        "#875F20"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/nordea.svg",
+      "logoTint": "#FFFFFF",
+      "networkLabel": "",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         2.8,
+         3,
+         15,
+         3
+        ],
+        "chip": [
+         27.8,
+         9.3,
+         7.9,
+         10.9
+        ],
+        "contactless": [
+         40.8,
+         15,
+         4.8
+        ],
+        "texts": [
+         {
+          "t": "gold",
+          "x": 51.9,
+          "y": 6,
+          "size": 2.5,
+          "weight": 500,
+          "align": "right",
+          "color": "#FFFFFF"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "network": [
+         2.9,
+         71.8,
+         18,
+         11.2
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/nordea-dk motiv gold form.svg"
+     },
+     "notes": "Bild der Nordea-Produktseite (Frontansicht, Karte ca. 200 px breit). Hochformat, Kapselmotiv. Rückseite ohne Foto.  Restabweichung der Grundfarbe durch die Mattschicht des Programms (hellt dunkle Toene auf); Bildvergleich sichtbar deckungsgleich.",
+     "sources": [
+      "https://www.nordea.dk/privat/produkter/kort/",
+      "https://www.nordea.dk/Images/144-480269/nordea-debit-640x360.png"
+     ]
+    },
+    {
+     "product": "Nordea Platinum",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nordea-dk.platinum",
+      "name": "Nordea Platinum",
+      "base": {
+       "colors": [
+        "#545454",
+        "#333333"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/nordea.svg",
+      "logoTint": "#FFFFFF",
+      "networkLabel": "",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         2.8,
+         3,
+         15,
+         3
+        ],
+        "chip": [
+         27.8,
+         9.3,
+         7.9,
+         10.9
+        ],
+        "contactless": [
+         40.8,
+         15,
+         4.8
+        ],
+        "texts": [
+         {
+          "t": "platinum",
+          "x": 51.9,
+          "y": 6,
+          "size": 2.5,
+          "weight": 500,
+          "align": "right",
+          "color": "#FFFFFF"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "network": [
+         2.4,
+         71.2,
+         17.4,
+         13.6
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard dunkel schrift.svg",
+      "motif": "asset:logos/nordea-dk motiv platinum form.svg"
+     },
+     "notes": "Bild der Nordea-Produktseite (Frontansicht, Karte ca. 200 px breit). Hochformat, Kapselmotiv. Rückseite ohne Foto. ",
+     "sources": [
+      "https://www.nordea.dk/privat/produkter/kort/",
+      "https://www.nordea.dk/Images/144-480269/nordea-debit-640x360.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nykredit",
+   "name": "Nykredit",
+   "country": "DK",
+   "bins": [],
+   "products": [
+    {
+     "product": "Mastercard Blue",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nykredit.mastercard-blue",
+      "name": "Mastercard Blue",
+      "base": {
+       "colors": [
+        "#070A4B",
+        "#070A4B"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/nykredit.svg",
+      "motif": "asset:logos/nykredit motiv mastercard-blue form.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "logo": [
+         2.88,
+         4.08,
+         19.62,
+         3.12
+        ],
+        "chip": [
+         8.76,
+         17.93,
+         11.41,
+         8.97
+        ],
+        "contactless": [
+         26.2,
+         24.4,
+         8.6
+        ],
+        "network": [
+         62.56,
+         39.74,
+         18.14,
+         11.62
+        ],
+        "notchAt": [
+         "right",
+         38.6
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Bild: Vergleichsportal kreditkortene.dk (flache Kartenansicht); Motiv nachgezeichnet. Rückseite ohne Foto. Kerbe rechts. Restabweichung der Grundfarbe durch die Mattschicht des Programms (hellt dunkle Toene auf); Bildvergleich sichtbar deckungsgleich.",
+     "sources": [
+      "https://kreditkortene.dk/cards/nykredit-mastercard-blue-shopping.webp",
+      "https://kreditkortene.dk/"
+     ]
+    },
+    {
+     "product": "Mastercard Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nykredit.mastercard-gold",
+      "name": "Mastercard Gold",
+      "base": {
+       "colors": [
+        "#8B6431",
+        "#8B6431"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/nykredit.svg",
+      "motif": "asset:logos/nykredit motiv mastercard-gold form.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "logo": [
+         2.88,
+         4.08,
+         19.62,
+         3.12
+        ],
+        "chip": [
+         8.76,
+         17.93,
+         11.41,
+         8.97
+        ],
+        "contactless": [
+         26.2,
+         24.4,
+         8.6
+        ],
+        "network": [
+         62.56,
+         39.74,
+         18.14,
+         11.62
+        ],
+        "notchAt": [
+         "right",
+         38.6
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Bild: Vergleichsportal kreditkortene.dk (flache Kartenansicht); Motiv nachgezeichnet. Rückseite ohne Foto. Kerbe rechts.",
+     "sources": [
+      "https://kreditkortene.dk/cards/nykredit-mastercard-gold.webp",
+      "https://kreditkortene.dk/"
+     ]
+    },
+    {
+     "product": "Mastercard Platinum",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nykredit.mastercard-platinum",
+      "name": "Mastercard Platinum",
+      "base": {
+       "colors": [
+        "#9EA0A4",
+        "#9EA0A4"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/nykredit.svg",
+      "motif": "asset:logos/nykredit motiv mastercard-platinum form.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "logo": [
+         2.92,
+         4.1,
+         19.55,
+         3.05
+        ],
+        "chip": [
+         8.76,
+         17.93,
+         11.41,
+         8.97
+        ],
+        "contactless": [
+         26.2,
+         24.4,
+         8.6
+        ],
+        "network": [
+         62.56,
+         39.74,
+         18.14,
+         11.62
+        ],
+        "notchAt": [
+         "right",
+         38.6
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Bild: Vergleichsportal kreditkortene.dk (flache Kartenansicht); Motiv nachgezeichnet. Rückseite ohne Foto. Kerbe rechts.",
+     "sources": [
+      "https://kreditkortene.dk/cards/nykredit-mastercard-platinum.webp",
+      "https://kreditkortene.dk/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "resurs-bank-dk",
+   "name": "Resurs Bank",
+   "country": "DK",
+   "bins": [],
+   "products": [
+    {
+     "product": "Resurs World Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.resurs-bank-dk.world",
+      "name": "Resurs World Mastercard",
+      "base": {
+       "colors": [
+        "#0D3B3A",
+        "#0D3B3A"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/resurs.svg",
+      "motif": "asset:logos/resurs-bank-dk motiv world form.svg",
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "network",
+         "contactless"
+        ],
+        "logo": [
+         3.28,
+         3.4,
+         18.23,
+         3.97
+        ],
+        "chip": [
+         65.01,
+         27.51,
+         11.41,
+         7.95
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Bild: Vergleichsportal kreditkortene.dk (flache Kartenansicht); Motiv nachgezeichnet. Rückseite ohne Foto. Kreise und Zusatz CREDIT hochkant im Motiv.",
+     "sources": [
+      "https://kreditkortene.dk/cards/resurs-bank-world.webp",
+      "https://kreditkortene.dk/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sas-eurobonus-dk",
+   "name": "SAS EuroBonus",
+   "country": "DK",
+   "bins": [],
+   "products": [
+    {
+     "product": "SAS EuroBonus Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.sas-eurobonus-dk.mastercard",
+      "name": "SAS EuroBonus Mastercard",
+      "base": {
+       "colors": [
+        "#CECCCB",
+        "#CECCCB"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1A2A6C",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/sas-eurobonus.svg",
+      "motif": "asset:logos/sas-eurobonus-dk motiv mastercard form.svg",
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "logo",
+         "network",
+         "number"
+        ],
+        "chip": [
+         9.17,
+         18.14,
+         11.41,
+         7.95
+        ],
+        "issuer": [
+         54.7,
+         3.6,
+         26.3,
+         5.4
+        ],
+        "issuerColor": "#FFFFFF"
+       },
+       "back": {}
+      }
+     },
+     "notes": "Bild: Vergleichsportal kreditkortene.dk (flache Kartenansicht); Motiv nachgezeichnet. Rückseite ohne Foto. Herausgeber SEB Kort; Schriftzug und Kreise hochkant im Motiv.",
+     "sources": [
+      "https://kreditkortene.dk/cards/sas-eurobonus-mastercard.webp",
+      "https://kreditkortene.dk/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sparekassen-kronjylland",
+   "name": "Sparekassen Kronjylland",
+   "country": "DK",
+   "bins": [],
+   "products": [
+    {
+     "product": "Mastercard Debit",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.sparekassen-kronjylland.mastercard-debit",
+      "name": "Mastercard Debit",
+      "base": {
+       "colors": [
+        "#2461A3",
+        "#3372B7"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#14181F",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/sparekassen-kronjylland.svg",
+      "motif": "asset:logos/sparekassen-kronjylland motiv mastercard-debit form.svg",
+      "areas": [],
+      "networkLabel": "",
+      "place": {
+       "front": {
+        "logo": [
+         1.9,
+         1.9,
+         36.9,
+         7.7
+        ],
+        "chip": [
+         8.3,
+         17.2,
+         11,
+         8.4
+        ],
+        "contactless": [
+         80.3,
+         22.7,
+         7
+        ],
+        "network": [
+         65.3,
+         40,
+         17.6,
+         11
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 82.2,
+          "y": 4.6,
+          "size": 3.4,
+          "weight": 600,
+          "align": "right",
+          "color": "#14181F"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Pressefoto der Sparkasse (Ritzau) zur Mastercard Standard Debit aus Recyclingkunststoff, Karte in der Hand: untere linke Ecke vom Daumen verdeckt. Querformat mit Weltkarte; Logo aus dem Foto nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://via.ritzau.dk/data/images/00491/3640e3b6-edad-4458-b9fb-19f73c92a4d7.JPG",
+      "https://via.ritzau.dk/pressemeddelelse/13624345/mastercard-standard-debit-fremstilles-nu-af-genbrugsplast?publisherId=10864857"
+     ]
+    }
+   ]
+  }
+ ]
+}

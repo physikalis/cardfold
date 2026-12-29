@@ -1,0 +1,943 @@
+{
+ "version": 1,
+ "country": "IT",
+ "banks": [
+  {
+   "id": "intesa-sanpaolo",
+   "name": "Intesa Sanpaolo",
+   "country": "IT",
+   "bins": [],
+   "products": [
+    {
+     "product": "XME Debit Card",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.intesa-sanpaolo.xme-debit",
+      "name": "XME Debit Card",
+      "base": {
+       "colors": [
+        "#0A3C7A"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/intesa-sanpaolo.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/intesa-sanpaolo motiv xme-debit form.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkLabel": "",
+      "place": {
+       "front": {
+        "logo": [
+         7.1,
+         3.2,
+         49.8,
+         5.6
+        ],
+        "chip": [
+         9.5,
+         18.8,
+         10.4,
+         7.8
+        ],
+        "network": [
+         62.1,
+         44.8,
+         18.7,
+         6.1
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "XME",
+          "x": 80.9,
+          "y": 5.6,
+          "size": 2.6,
+          "color": "#FFFFFF",
+          "weight": 700,
+          "align": "right"
+         },
+         {
+          "t": "Debit Card",
+          "x": 80.9,
+          "y": 8.3,
+          "size": 2.6,
+          "color": "#FFFFFF",
+          "weight": 700,
+          "align": "right"
+         }
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Vorderseite nach Produktbild der Bank; Streifenmotiv nachgezeichnet. Rueckseite ohne Foto. Zeigt das Original zusaetzlich die letzten vier Ziffern (1234, Muster) und PagoBancomat (BANCOMAT-Zeichen); Chip im Bild nicht dargestellt, an der Lage der Kreditkarten ergaenzt.",
+     "sources": [
+      "https://www.intesasanpaolo.com/content/dam/vetrina/design/img/Carte/Carte%20Debito/xme-debit-card/carta-xme-debit-card-visa.png",
+      "https://www.intesasanpaolo.com/it/persone-e-famiglie/prodotti/carte.html"
+     ]
+    },
+    {
+     "product": "XME Credit Card",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.intesa-sanpaolo.xme-credit",
+      "name": "XME Credit Card",
+      "base": {
+       "colors": [
+        "#06381C"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/intesa-sanpaolo.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/intesa-sanpaolo motiv xme-credit form.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkLabel": "",
+      "place": {
+       "front": {
+        "logo": [
+         7.1,
+         3.2,
+         49.8,
+         5.6
+        ],
+        "chip": [
+         9.5,
+         18.8,
+         10.4,
+         7.8
+        ],
+        "network": [
+         62.1,
+         44.8,
+         18.7,
+         6.1
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "XME",
+          "x": 80.9,
+          "y": 5.6,
+          "size": 2.6,
+          "color": "#FFFFFF",
+          "weight": 700,
+          "align": "right"
+         },
+         {
+          "t": "Credit Card",
+          "x": 80.9,
+          "y": 8.3,
+          "size": 2.6,
+          "color": "#FFFFFF",
+          "weight": 700,
+          "align": "right"
+         }
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Vorderseite nach Produktbild der Bank; Streifenmotiv nachgezeichnet. Rueckseite ohne Foto.",
+     "sources": [
+      "https://www.intesasanpaolo.com/content/dam/vetrina/design/img/Carte/Carte%20Credito/xme-credit-card/carta-xme-credit-card-visa.png",
+      "https://www.intesasanpaolo.com/it/persone-e-famiglie/prodotti/carte.html"
+     ]
+    },
+    {
+     "product": "XME Credit Icon",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.intesa-sanpaolo.credit-icon",
+      "name": "XME Credit Icon",
+      "base": {
+       "colors": [
+        "#14180F"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/intesa-sanpaolo.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/intesa-sanpaolo motiv credit-icon form.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkLabel": "",
+      "place": {
+       "front": {
+        "logo": [
+         7.1,
+         3.2,
+         49.8,
+         5.6
+        ],
+        "chip": [
+         9.5,
+         18.8,
+         10.4,
+         7.8
+        ],
+        "network": [
+         62.1,
+         40.9,
+         18.7,
+         6.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "XME",
+          "x": 80.9,
+          "y": 5.6,
+          "size": 2.6,
+          "color": "#FFFFFF",
+          "weight": 700,
+          "align": "right"
+         },
+         {
+          "t": "Credit Icon",
+          "x": 80.9,
+          "y": 8.3,
+          "size": 2.6,
+          "color": "#FFFFFF",
+          "weight": 700,
+          "align": "right"
+         },
+         {
+          "t": "Signature",
+          "x": 76.5,
+          "y": 50.2,
+          "size": 3.0,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "right"
+         }
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Vorderseite nach Produktbild der Bank; Streifenmotiv nachgezeichnet. Rueckseite ohne Foto.",
+     "sources": [
+      "https://www.intesasanpaolo.com/content/dam/vetrina/design/img/Carte/Carte%20Credito/xme-credit-icon/carta-xme-credit-icon-visa.png",
+      "https://www.intesasanpaolo.com/it/persone-e-famiglie/prodotti/carte.html"
+     ]
+    },
+    {
+     "product": "XME Card Plus",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.intesa-sanpaolo.xme-card-plus",
+      "name": "XME Card Plus",
+      "base": {
+       "colors": [
+        "#017BC1"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/intesa-sanpaolo.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "motif": "asset:logos/intesa-sanpaolo motiv xme-card-plus.svg",
+      "place": {
+       "front": {
+        "logo": [
+         7.1,
+         3.2,
+         49.8,
+         5.6
+        ],
+        "chip": [
+         9.6,
+         18.9,
+         10.5,
+         7.8
+        ],
+        "contactless": [
+         28.4,
+         22.7,
+         6.7
+        ],
+        "network": [
+         62,
+         45,
+         18.8,
+         5.9
+        ],
+        "hide": [
+         "number",
+         "expiry",
+         "issuer"
+        ],
+        "texts": [
+         {
+          "t": "XME Card Plus",
+          "x": 82.3,
+          "y": 8.1,
+          "size": 3.2,
+          "color": "#FFFFFF",
+          "weight": 700,
+          "align": "right"
+         },
+         {
+          "t": "DEBIT",
+          "x": 7.6,
+          "y": 42.7,
+          "size": 3.6,
+          "color": "#FFFFFF",
+          "weight": 700,
+          "align": "left"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "holder": [
+         7.6,
+         47.3
+        ],
+        "holderSize": 3.3
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Produktbild der Bank (blau, BANCOMAT + VISA). Rueckseite ohne Foto.",
+     "sources": [
+      "https://www.intesasanpaolo.com/content/dam/vetrina/design/img/Carte/Carte%20Debito/xme-card-plus/carta_debito_img04_visa.png",
+      "https://www.intesasanpaolo.com/it/persone-e-famiglie/prodotti/carte.html"
+     ]
+    },
+    {
+     "product": "Exclusive Debit Card",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.intesa-sanpaolo.exclusive-debit",
+      "name": "Exclusive Debit Card",
+      "base": {
+       "colors": [
+        "#EFEFEF",
+        "#F1F1F1"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#8A8070",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/intesa-sanpaolo.svg",
+      "logoTint": "#8A8A8A",
+      "networkTint": "#B4B4B4",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "areas": [
+       {
+        "d": "M62.50 9.05a5.35 5.35 0 1 0 10.7 0a5.35 5.35 0 1 0 -10.7 0Z",
+        "fill": {
+         "colors": [
+          "#8C8C8C",
+          "#D9D9D9"
+         ],
+         "angle": 90
+        },
+        "opacity": 0.9,
+        "stroke": "#8A8A8A",
+        "strokeWidth": 0.2
+       },
+       {
+        "d": "M69.70 9.05a5.35 5.35 0 1 0 10.7 0a5.35 5.35 0 1 0 -10.7 0Z",
+        "fill": {
+         "colors": [
+          "#D4D4D4",
+          "#A8A8A8"
+         ],
+         "angle": 90
+        },
+        "opacity": 0.7,
+        "stroke": "#8A8A8A",
+        "strokeWidth": 0.2
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         5.9,
+         3.8,
+         49.2,
+         6
+        ],
+        "chip": [
+         9.1,
+         17.6,
+         12.1,
+         11.1
+        ],
+        "hide": [
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "network"
+        ],
+        "texts": [
+         {
+          "t": "mastercard",
+          "x": 71.5,
+          "y": 16.8,
+          "size": 3.1,
+          "color": "#8E8E8E",
+          "weight": 600,
+          "align": "center"
+         }
+        ],
+        "chipColor": "#8E8872",
+        "holder": [
+         33,
+         35.4
+        ],
+        "holderSize": 3.8,
+        "holderCase": "mixed"
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Produktbild (hellgrau, graues Mastercard-Zeichen). Die Exclusive Credit Card sieht gleich aus. Mustername weggelassen. Rueckseite ohne Foto.",
+     "sources": [
+      "https://www.intesasanpaolo.com/content/dam/vetrina/design/img/Carte/Carte%20Debito/exclusive-debit/carta_debito_img06.png",
+      "https://www.intesasanpaolo.com/it/persone-e-famiglie/prodotti/carte.html"
+     ]
+    },
+    {
+     "product": "Carta Superflash",
+     "network": "mastercard",
+     "kind": "prepaid",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.intesa-sanpaolo.superflash",
+      "name": "Carta Superflash",
+      "base": {
+       "colors": [
+        "#EB6D1F"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1A1410",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/intesa-sanpaolo.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/intesa-sanpaolo motiv superflash.svg",
+      "place": {
+       "front": {
+        "logo": [
+         7.1,
+         3.2,
+         49.8,
+         5.5
+        ],
+        "chip": [
+         9.6,
+         18.9,
+         10.4,
+         7.8
+        ],
+        "contactless": [
+         27.4,
+         22.7,
+         6.7
+        ],
+        "network": [
+         64.3,
+         2.5,
+         18.5,
+         11.8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "issuer"
+        ],
+        "texts": [
+         {
+          "t": "mastercard",
+          "x": 73.6,
+          "y": 17.2,
+          "size": 3.4,
+          "color": "#111111",
+          "weight": 700,
+          "align": "center"
+         },
+         {
+          "t": "PREPAID",
+          "x": 7.2,
+          "y": 42.3,
+          "size": 3.3,
+          "color": "#1A1410",
+          "weight": 800,
+          "align": "left"
+         }
+        ],
+        "holder": [
+         7.2,
+         46.3
+        ],
+        "holderSize": 3.2,
+        "number": [
+         8.3,
+         36
+        ],
+        "numberSize": 4.2,
+        "numberWidth": 48,
+        "expiry": [
+         42.3,
+         32.6,
+         38
+        ],
+        "expiryLabel": "valid",
+        "expirySize": 3.6,
+        "iban": [
+         7.2,
+         50.7,
+         2.6
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorderseite nach Produktbild; SUPERFLASH-Schriftzug nachgezeichnet, Musterangaben (Nummer, Name, IBAN) wie im Produktbild. Rueckseite ohne Foto.",
+     "sources": [
+      "https://www.intesasanpaolo.com/content/dam/vetrina/design/img/Carte/Carte%20Prepagate/Superflash/carta_prepagata_img01.png",
+      "https://www.intesasanpaolo.com/it/persone-e-famiglie/prodotti/carte.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "unicredit",
+   "name": "UniCredit",
+   "country": "IT",
+   "bins": [],
+   "products": [
+    {
+     "product": "MyOne",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.unicredit.myone",
+      "name": "MyOne",
+      "base": {
+       "colors": [
+        "#F9F9F9"
+       ],
+       "angle": 75
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#111111",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/unicredit-karte.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "logo": [
+         56.6,
+         3.2,
+         25.4,
+         5.0
+        ],
+        "network": [
+         63.8,
+         12.4,
+         17.7,
+         11.0
+        ],
+        "chip": [
+         64.7,
+         26.7,
+         11.3,
+         8.1
+        ],
+        "notchAt": [
+         "left",
+         15
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 81.2,
+          "y": 30.8,
+          "size": 3.0,
+          "color": "#9A9A9A",
+          "weight": 700,
+          "align": "center",
+          "rotate": -90
+         },
+         {
+          "t": "MyOne",
+          "x": 81.8,
+          "y": 50.3,
+          "size": 2.9,
+          "color": "#111111",
+          "weight": 600,
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/unicredit motiv myone flaechen.svg"
+     },
+     "notes": "Vorderseite nach Kartenbild der Bank (Pfeile als Flaechen, Winkelmuster nachgebaut, Kerbe links). Rueckseite ohne Foto.",
+     "sources": [
+      "https://content.ucgstatic.eu/content/dam/ucpublic/it/privati/img/carte/card-art/UniCredit_Flexia_MyOne_1536x969_2404.png",
+      "https://www.unicredit.it/it/privati/carte.html"
+     ]
+    },
+    {
+     "product": "UniCreditCard Flexia Classic",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.unicredit.flexia-classic",
+      "name": "UniCreditCard Flexia Classic",
+      "base": {
+       "colors": [
+        "#DA0005",
+        "#CB0012",
+        "#900810"
+       ],
+       "angle": 75
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/unicredit-karte-weiss.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         56.6,
+         3.2,
+         25.4,
+         5.0
+        ],
+        "network": [
+         63.8,
+         12.4,
+         17.7,
+         11.0
+        ],
+        "chip": [
+         64.7,
+         26.7,
+         11.3,
+         8.1
+        ],
+        "notchAt": [
+         "left",
+         15
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 81.2,
+          "y": 30.8,
+          "size": 3.0,
+          "color": "#FFFFFF",
+          "weight": 700,
+          "align": "center",
+          "rotate": -90
+         },
+         {
+          "t": "Flexia",
+          "x": 81.8,
+          "y": 50.3,
+          "size": 2.9,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/unicredit motiv flexia-classic komplett.svg"
+     },
+     "notes": "Vorderseite nach Kartenbild der Bank (Pfeile als Flaechen, Winkelmuster nachgebaut, Kerbe links). Rueckseite ohne Foto.",
+     "sources": [
+      "https://content.ucgstatic.eu/content/dam/ucpublic/it/privati/img/carte/card-art/FlexiaClassic_430x243_CardDesign_2404.png",
+      "https://www.unicredit.it/it/privati/carte.html"
+     ]
+    },
+    {
+     "product": "UniCreditCard Flexia Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.unicredit.flexia-gold",
+      "name": "UniCreditCard Flexia Gold",
+      "base": {
+       "colors": [
+        "#DA0005",
+        "#CB0012",
+        "#900810"
+       ],
+       "angle": 75
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/unicredit-karte-weiss.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         56.6,
+         3.2,
+         25.4,
+         5.0
+        ],
+        "network": [
+         63.8,
+         12.4,
+         17.7,
+         11.0
+        ],
+        "chip": [
+         64.7,
+         26.7,
+         11.3,
+         8.1
+        ],
+        "notchAt": [
+         "left",
+         15
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 81.2,
+          "y": 30.8,
+          "size": 3.0,
+          "color": "#FFFFFF",
+          "weight": 700,
+          "align": "center",
+          "rotate": -90
+         },
+         {
+          "t": "Flexia Gold",
+          "x": 81.8,
+          "y": 50.3,
+          "size": 2.9,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/unicredit motiv flexia-gold komplett.svg"
+     },
+     "notes": "Vorderseite nach Kartenbild der Bank (Pfeile als Flaechen, Winkelmuster nachgebaut, Kerbe links). Rueckseite ohne Foto.",
+     "sources": [
+      "https://content.ucgstatic.eu/content/dam/ucpublic/it/privati/img/carte/card-art/UniCredit_Flexia_Gold_1536x969_24041.png",
+      "https://www.unicredit.it/it/privati/carte.html"
+     ]
+    }
+   ]
+  }
+ ]
+}

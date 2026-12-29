@@ -9,9 +9,12 @@ mod vorbelegung;
 #[cfg(test)]
 mod oberflaeche_test;
 #[cfg(test)]
+mod ohne_logos_test;
+#[cfg(test)]
 mod i18n_pruefung;
 mod card;
 mod datenort;
+mod datenpaket;
 mod design;
 mod mrz_lesen;
 // Pass-Chip (BAC, Secure Messaging, DG1/DG2): am PC nur getestet, gelesen wird auf dem Handy per NFC
@@ -419,7 +422,6 @@ struct App {
     daten: bankdaten::Bankdaten,
     daten_bisher: Option<bankdaten::Bankdaten>,
     wahl: Option<bankdaten_ui::WahlAkt>,
-    laedt: bool,
     w: slint::Weak<AppWindow>,
     st: Settings,
     lang: usize,
@@ -576,7 +578,7 @@ impl App {
     }
 
     fn logos_for(&self, d: &CardDesign, network: Option<&str>) -> Logos {
-        let Some(dir) = &self.logo_dir else { return Logos::default() };
+        let Some(dir) = &self.logo_dir else { return card::logos_with(d, network, |_| None) };
         card::logos_with(d, network, |n: &str| { let p = dir.join(format!("{n}.svg")); p.exists().then(|| p.to_string_lossy().replace('\\', "/")) })
     }
 
@@ -2277,9 +2279,7 @@ impl App {
             if bank.is_some() {
                 for (i, d) in self.tpl.base.iter().enumerate() { list.push((d.clone(), d.name.clone(), if i == 0 { self.t("design_basePatterns") } else { String::new() }, face.clone())); }
             }
-            let mut banks: Vec<&templates::BankProfile> = self.tpl.banks.iter().filter(|b| Some(b.id.as_str()) != ed.bank.as_deref() && !b.products.is_empty()).collect();
-            banks.sort_by(|a, b| a.country.cmp(&b.country).then(a.name.to_lowercase().cmp(&b.name.to_lowercase())));
-            for b in banks {
+            for b in self.tpl.weitere(ed.bank.as_deref(), self.land().as_deref()) {
                 for (i, p) in b.products.iter().enumerate() {
                     let f = Face { issuer: Some(b.name.clone()), product: Some(p.product.clone()), network: p.network.clone().or(face.network.clone()), ..face.clone() };
                     list.push((p.design.clone(), p.product.clone(), if i == 0 { format!("{} · {}", self.country_name(&b.country), b.name) } else { String::new() }, f));
@@ -2937,7 +2937,7 @@ impl App {
         w.set_de_logos(smodel(names));
         w.set_shape_kinds(smodel(["design_shape_none", "design_shape_curve", "design_shape_diagonal", "design_shape_wave", "design_shape_band", "design_shape_arc", "design_shape_circle", "design_shape_split"].map(|k| self.t(k)).to_vec()));
         w.set_pattern_kinds(smodel(["design_pattern_none", "design_pattern_guilloche", "design_pattern_carbon", "design_pattern_dots", "design_pattern_lines", "design_pattern_waves", "design_pattern_grid", "design_pattern_brushed"].map(|k| self.t(k)).to_vec()));
-        w.set_finish_kinds(smodel(["design_finish_matte", "design_finish_gloss", "design_finish_metallic", "design_finish_holographic"].map(|k| self.t(k)).to_vec()));
+        w.set_finish_kinds(smodel(["design_finish_matte", "design_finish_gloss", "design_finish_metallic", "design_finish_holographic", "design_finish_plain"].map(|k| self.t(k)).to_vec()));
         w.set_style_kinds(smodel(["design_textStyle_embossed", "design_textStyle_printed"].map(|k| self.t(k)).to_vec()));
         w.set_chip_kinds(smodel(["design_chip_gold", "design_chip_silver", "design_chip_none"].map(|k| self.t(k)).to_vec()));
         w.set_number_kinds(smodel(["design_number_front", "design_number_back", "design_number_none"].map(|k| self.t(k)).to_vec()));
@@ -3549,7 +3549,7 @@ impl App {
 
     /// Sammel-SVG mit einer Ebene je Land in den Datenordner übernehmen (im Hintergrund).
     fn st_wappen_import(&mut self) {
-        let Some(p) = rfd::FileDialog::new().set_title(self.t("wappenImport")).add_filter("SVG", &["svg"]).pick_file() else { return };
+        let Some(p) = rfd::FileDialog::new().set_title(self.t("wappenImport")).add_filter("SVG", &["svg", "svgz"]).pick_file() else { return };
         self.w().set_st_wappen_laeuft(true);
         self.snack(self.t("wappenRunning"), None);
         std::thread::spawn(move || {
@@ -3792,6 +3792,8 @@ fn logo_dir() -> Option<PathBuf> {
         let p = out.join(name);
         if std::fs::metadata(&p).map(|m| m.len() as usize) .ok() != Some(bytes.len()) { std::fs::write(&p, bytes).ok()?; }
     }
+    // Importierte Logos (Einstellungen → Daten) gehen den eingebauten vor.
+    datenpaket::logos_auspacken(&datenort::config_dir(), &out);
     Some(out)
 }
 
@@ -3862,8 +3864,8 @@ fn main() {
     w.set_rows(ModelRc::from(rows.clone()));
     let (daten, daten_bisher) = bankdaten_ui::starten();
     let app = App {
-        daten, daten_bisher, wahl: None, laedt: false,
-        w: w.as_weak(), st, lang, tpl: Templates::load(), logo_dir: { let _ = doks::WAPPEN_DIR.set(wappen_dir()); logo_dir().inspect(|d| { let _ = doks::LOGO_DIR.set(d.clone()); }) }, vaults: vec![], target: Target::Settings, nav_acts: vec![], nav_sub_acts: vec![], query: String::new(),
+        daten, daten_bisher, wahl: None,
+        w: w.as_weak(), st, lang, tpl: Templates::load_mit(&datenpaket::designs(&datenort::config_dir())), logo_dir: { let _ = doks::WAPPEN_DIR.set(wappen_dir()); logo_dir().inspect(|d| { let _ = doks::LOGO_DIR.set(d.clone()); }) }, vaults: vec![], target: Target::Settings, nav_acts: vec![], nav_sub_acts: vec![], query: String::new(),
         items: vec![], selected: None, back: false, detail_back: false, revealed: HashSet::new(), detail_copy: vec![], d_totp: None, tile_w: 312.0, cache: HashMap::new(),
         tiles, rows, unlock_path: None, hello_available: false, nv_folder: None, ed: None, de: None, color_target: String::new(), te: None, types_vault: 0, confirm: None,
         input: None, list: None, fo: None, ed_folder_ids: vec![], gen_target: None, pw_vault: 0, snack_act: None, snack_timer: Timer::default(), clip_timer: Timer::default(), clip_value: None, clip_once: false, hidden_since: None, opened_at: Instant::now(),
@@ -3981,8 +3983,9 @@ fn main() {
     on!(on_wahl_bestaetigt, | | |a: &mut App| a.wahl_bestaetigt());
     on!(on_wahl_gewaehlt, |i| |a: &mut App| a.wahl_gewaehlt(i as usize));
     on!(on_neu_zeigen, | | |a: &mut App| a.neu_zeigen());
-    on!(on_neu_ergebnis, |b| |a: &mut App| a.neu_ergebnis(b));
-    on!(on_st_bankdaten_laden, | | |a: &mut App| a.bankdaten_laden());
+    on!(on_neu_ergebnis, |m| |a: &mut App| a.neu_ergebnis(m));
+    on!(on_st_daten_holen, | | |a: &mut App| a.daten_holen());
+    on!(on_st_daten_importieren, | | |a: &mut App| a.daten_importieren());
     on!(on_ed_style, |i| |a: &mut App| a.ed_style(i));
     on!(on_ed_template, |id| |a: &mut App| a.ed_template(&id));
     on!(on_ed_toggle_more, | | |a: &mut App| { if let Some(ed) = a.ed.as_mut() { ed.more = !ed.more; } a.w().set_ed_more(a.ed.as_ref().is_some_and(|e| e.more)); a.ed_templates(); });

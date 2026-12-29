@@ -20,6 +20,8 @@ pub struct SyncSt {
     pub timer: Option<slint::Timer>,
     /// Chip-Anfrage eines gekoppelten PCs (chip_handy.rs)
     pub chip: Option<crate::chip_handy::Fern>,
+    /// Eigene Anfrage an ein gekoppeltes Handy (Gerät ohne NFC, z. B. iPad)
+    pub chip_frage: Option<crate::chip_handy::Frage>,
 }
 
 fn hhmm() -> String { chrono::Local::now().format("%H:%M").to_string() }
@@ -182,8 +184,8 @@ fn on_event(ev: Event) {
         Event::Error(msg) => log::warn!("Abgleich: {msg}"),
         Event::ChipGefragt { von, anfrage, .. } => crate::chip_handy::gefragt(von, anfrage),
         Event::ChipEnde { id, .. } => crate::chip_handy::ende(&id),
-        // Das Handy fragt selbst keine Chips an.
-        Event::ChipAngenommen { .. } | Event::ChipErgebnis { .. } => {}
+        Event::ChipAngenommen { id, handy } => crate::chip_handy::angenommen(&id, &handy),
+        Event::ChipErgebnis { id, handy, ergebnis } => crate::chip_handy::ergebnis(&id, &handy, ergebnis),
     }
     refresh_sync();
 }

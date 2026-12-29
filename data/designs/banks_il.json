@@ -1,0 +1,1089 @@
+{
+ "version": 1,
+ "country": "IL",
+ "banks": [
+  {
+   "id": "cal-il",
+   "name": "Cal",
+   "country": "IL",
+   "bins": [],
+   "products": [
+    {
+     "product": "Cal Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.cal-il.visa",
+      "name": "Cal Visa",
+      "base": {
+       "colors": [
+        "#020303"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#8A8F94",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         9.7,
+         17.7,
+         11.1,
+         7.9
+        ],
+        "network": [
+         62.2,
+         43.6,
+         19.8,
+         6.4
+        ],
+        "hide": [
+         "issuer",
+         "logo",
+         "number",
+         "expiry",
+         "contactless"
+        ],
+        "texts": [],
+        "holder": [
+         3.6,
+         34.8
+        ],
+        "holderSize": 2.7,
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/cal-il motiv visa form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Ausgeberin (rund 320 px breit); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.cal-online.co.il/cards/"
+     ]
+    },
+    {
+     "product": "Cal Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.cal-il.mastercard",
+      "name": "Cal Mastercard",
+      "base": {
+       "colors": [
+        "#050607"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#8A8F94",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.7,
+         17.7,
+         11.1,
+         7.9
+        ],
+        "network": [
+         64.8,
+         40,
+         18.2,
+         11.2
+        ],
+        "hide": [
+         "issuer",
+         "logo",
+         "number",
+         "expiry",
+         "contactless"
+        ],
+        "texts": [],
+        "holder": [
+         3.6,
+         34.8
+        ],
+        "holderSize": 2.7,
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/cal-il motiv mastercard form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Ausgeberin (rund 320 px breit); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.cal-online.co.il/cards/"
+     ]
+    },
+    {
+     "product": "Cal FlyAll Premium Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.cal-il.flyall",
+      "name": "Cal FlyAll Premium Mastercard",
+      "base": {
+       "colors": [
+        "#000000"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#8A8F94",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard silber schrift.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.1,
+         19.2,
+         11.7,
+         8.3
+        ],
+        "network": [
+         65.5,
+         39.2,
+         17.2,
+         13.2
+        ],
+        "hide": [
+         "issuer",
+         "logo",
+         "number",
+         "expiry",
+         "contactless",
+         "holder"
+        ],
+        "texts": [],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/cal-il motiv flyall form.svg"
+     },
+     "notes": "Flugmeilenkarte. Vorn nach dem Kartenbild der Ausgeberin (rund 320 px breit); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.cal-online.co.il/cards/"
+     ]
+    },
+    {
+     "product": "Cal Shufersal Platinum Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.cal-il.shufersal",
+      "name": "Cal Shufersal Platinum Visa",
+      "base": {
+       "colors": [
+        "#0B0304"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#8A8F94",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#B9B9BD",
+      "place": {
+       "front": {
+        "chip": [
+         9.3,
+         19.4,
+         11,
+         8.5
+        ],
+        "network": [
+         63.4,
+         45,
+         19.6,
+         6.4
+        ],
+        "hide": [
+         "issuer",
+         "logo",
+         "number",
+         "expiry",
+         "contactless",
+         "holder"
+        ],
+        "texts": [],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/cal-il motiv shufersal form.svg"
+     },
+     "notes": "Klubkarte der Supermarktkette Shufersal. Kein Chip im Bild, er steht an der Normlage. Vorn nach dem Kartenbild der Ausgeberin (rund 320 px breit); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.cal-online.co.il/cards/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fibi-il",
+   "name": "First International Bank (Beinleumi)",
+   "country": "IL",
+   "bins": [],
+   "products": [
+    {
+     "product": "Beinleumi Beyond Platinum Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.fibi-il.beyond-platinum",
+      "name": "Beinleumi Beyond Platinum Visa",
+      "base": {
+       "colors": [
+        "#1A1718"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#B9B9BC",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         13,
+         17.7,
+         11.5,
+         8.7
+        ],
+        "contactless": [
+         5.8,
+         22,
+         6.4
+        ],
+        "network": [
+         65.5,
+         44.8,
+         17,
+         5.6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo"
+        ],
+        "texts": [
+         {
+          "t": "PLATINUM",
+          "x": 3.7,
+          "y": 12.6,
+          "size": 3.2,
+          "weight": 300,
+          "color": "#B9B9BC",
+          "ls": 0.35
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         40,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/fibi-il motiv beyond-platinum form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild in der App der Bank; im Bild ist die untere Hälfte verdeckt, sie ist schlicht ergänzt. Ausgegeben mit Cal. Rückseite ohne Foto.",
+     "sources": [
+      "https://apps.apple.com/il/app/id1071401107"
+     ]
+    },
+    {
+     "product": "Beinleumi Beyond Gold Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.fibi-il.beyond-gold",
+      "name": "Beinleumi Beyond Gold Visa",
+      "base": {
+       "colors": [
+        "#1A1718"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#A9A7A2",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         13,
+         17.7,
+         11.5,
+         8.7
+        ],
+        "contactless": [
+         5.8,
+         22,
+         6.4
+        ],
+        "network": [
+         65.5,
+         44.8,
+         17,
+         5.6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo"
+        ],
+        "texts": [
+         {
+          "t": "GOLD",
+          "x": 3.7,
+          "y": 12.6,
+          "size": 3.2,
+          "weight": 300,
+          "color": "#A9A7A2",
+          "ls": 0.35
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         40,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/fibi-il motiv beyond-gold form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild in der App der Bank; im Bild ist die untere Hälfte verdeckt, sie ist schlicht ergänzt. Ausgegeben mit Cal. Rückseite ohne Foto.",
+     "sources": [
+      "https://apps.apple.com/il/app/id1071401107"
+     ]
+    },
+    {
+     "product": "Beinleumi Visa Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.fibi-il.visa-gold",
+      "name": "Beinleumi Visa Gold",
+      "base": {
+       "colors": [
+        "#BD8D10",
+        "#E3C27E"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#1F3A7A",
+      "place": {
+       "front": {
+        "chip": [
+         5.8,
+         17,
+         11,
+         8.5
+        ],
+        "network": [
+         63.2,
+         4.1,
+         18.6,
+         6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Visa Gold",
+          "x": 27.8,
+          "y": 26.3,
+          "size": 4.7,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "ls": 0.25
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         40,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/fibi-il motiv visa-gold form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild in der App der Bank; im Bild ist die untere Hälfte verdeckt, sie ist schlicht ergänzt. Ausgegeben mit Cal. Rückseite ohne Foto. Prüfwerte (dE) bewusst über dem Ziel: die verglichene untere Hälfte ist im Bild verdeckt und nur einfarbig ergänzt; Würfelschar vereinfacht.",
+     "sources": [
+      "https://apps.apple.com/il/app/id1071401107"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hapoalim",
+   "name": "Bank Hapoalim",
+   "country": "IL",
+   "bins": [],
+   "products": [
+    {
+     "product": "Bank Hapoalim Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hapoalim.visa-debit",
+      "name": "Bank Hapoalim Visa Debit",
+      "base": {
+       "colors": [
+        "#EFEAE6"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#231F20",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#1F3875",
+      "place": {
+       "front": {
+        "chip": [
+         9.3,
+         19.4,
+         11,
+         8.5
+        ],
+        "network": [
+         66.3,
+         45.3,
+         16.2,
+         5.45
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 80.4,
+          "y": 12.7,
+          "size": 3.4,
+          "weight": 700,
+          "color": "#7D868C",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         26.3,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hapoalim motiv visa-debit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; das Bild zeigt weder Chip noch Name, der Chip steht an der Normlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bankhapoalim.co.il/he/credit-cards"
+     ]
+    },
+    {
+     "product": "Bank Hapoalim young Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hapoalim.visa-debit-young",
+      "name": "Bank Hapoalim young Visa Debit",
+      "base": {
+       "colors": [
+        "#EFEAE6"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#231F20",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#1F3875",
+      "place": {
+       "front": {
+        "chip": [
+         9.3,
+         19.4,
+         11,
+         8.5
+        ],
+        "network": [
+         66.3,
+         45.3,
+         16.2,
+         5.45
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 80.4,
+          "y": 12.7,
+          "size": 3.4,
+          "weight": 700,
+          "color": "#7D868C",
+          "align": "right"
+         },
+         {
+          "t": "young",
+          "x": 62.8,
+          "y": 13.1,
+          "size": 3.8,
+          "weight": 400,
+          "color": "#231F20",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         26.3,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hapoalim motiv visa-debit-young form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; das Bild zeigt weder Chip noch Name, der Chip steht an der Normlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bankhapoalim.co.il/he/credit-cards"
+     ]
+    },
+    {
+     "product": "Bank Hapoalim Visa Classic",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hapoalim.visa-classic",
+      "name": "Bank Hapoalim Visa Classic",
+      "base": {
+       "colors": [
+        "#EFEAE6"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#231F20",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#1F3875",
+      "place": {
+       "front": {
+        "chip": [
+         9.3,
+         19.4,
+         11,
+         8.5
+        ],
+        "network": [
+         66.3,
+         45.3,
+         16.2,
+         5.45
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "texts": [],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         26.3,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hapoalim motiv visa-classic form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; das Bild zeigt weder Chip noch Name, der Chip steht an der Normlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bankhapoalim.co.il/he/credit-cards"
+     ]
+    },
+    {
+     "product": "Bank Hapoalim Visa Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hapoalim.visa-gold",
+      "name": "Bank Hapoalim Visa Gold",
+      "base": {
+       "colors": [
+        "#AC8C48"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#231F20",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#1F3875",
+      "place": {
+       "front": {
+        "chip": [
+         9.3,
+         19.4,
+         11,
+         8.5
+        ],
+        "network": [
+         66.3,
+         45.3,
+         16.2,
+         5.45
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "gold",
+          "x": 80.4,
+          "y": 12.8,
+          "size": 3.7,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         26.3,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hapoalim motiv visa-gold form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; das Bild zeigt weder Chip noch Name, der Chip steht an der Normlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bankhapoalim.co.il/he/credit-cards"
+     ]
+    },
+    {
+     "product": "Bank Hapoalim FLY CARD Premium American Express",
+     "network": "amex",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hapoalim.flycard-premium",
+      "name": "Bank Hapoalim FLY CARD Premium American Express",
+      "base": {
+       "colors": [
+        "#000000"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/amex.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.3,
+         19.4,
+         11,
+         8.5
+        ],
+        "network": [
+         70.1,
+         38.4,
+         12.4,
+         12.4
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "texts": [],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         26.3,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hapoalim motiv flycard-premium form.svg"
+     },
+     "notes": "Klubkarte (El Al). Vorn nach dem Kartenbild der Bank; das Bild zeigt weder Chip noch Name, der Chip steht an der Normlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bankhapoalim.co.il/he/credit-cards"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "max-il",
+   "name": "max",
+   "country": "IL",
+   "bins": [],
+   "products": [
+    {
+     "product": "max MaxBack Total Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.max-il.maxback-total",
+      "name": "max MaxBack Total Visa",
+      "base": {
+       "colors": [
+        "#C9D5CA",
+        "#2BBFD3"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#10151C",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#D5C9B8",
+      "place": {
+       "front": {
+        "chip": [
+         9.6,
+         17.9,
+         11.2,
+         8.6
+        ],
+        "network": [
+         64.5,
+         45,
+         16.8,
+         5.5
+        ],
+        "expiry": [
+         42.2,
+         32.4,
+         39
+        ],
+        "expiryLabel": "good",
+        "hide": [
+         "issuer",
+         "logo",
+         "number",
+         "holder",
+         "contactless"
+        ],
+        "texts": [],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/max-il motiv maxback-total form.svg"
+     },
+     "notes": "Cashback-Karte. Vorn nach dem Pressebild der Ausgeberin im App Store (schräg fotografiert, entzerrt); Rückseite ohne Foto.",
+     "sources": [
+      "https://apps.apple.com/il/app/id398915363"
+     ]
+    }
+   ]
+  }
+ ]
+}

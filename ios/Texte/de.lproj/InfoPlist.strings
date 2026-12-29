@@ -1,3 +1,5 @@
 "CFBundleDisplayName" = "Cardfold";
 "NSLocalNetworkUsageDescription" = "Cardfold synchronisiert Tresore direkt mit deinen eigenen Geräten im WLAN.";
 "NSFaceIDUsageDescription" = "Cardfold entsperrt deinen Tresor mit Face ID.";
+"NSCameraUsageDescription" = "Cardfold liest mit der Kamera QR-Codes, Strichcodes und die Zeilen in Ausweisen. Bilder werden nicht gespeichert.";
+"NFCReaderUsageDescription" = "Cardfold liest den Chip in deinem Pass oder Ausweis und trägt die Daten in deinen Tresor ein.";

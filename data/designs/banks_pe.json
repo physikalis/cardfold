@@ -660,6 +660,12 @@
                   "number",
                   "expiry",
                   "logo"
+                ],
+                "issuer": [
+                  4.6,
+                  3.6,
+                  12,
+                  5.4
                 ]
               }
             }
@@ -2160,7 +2166,14 @@
                   28.7,
                   4.6
                 ],
-                "contactlessColor": "#31290D"
+                "contactlessColor": "#31290D",
+                "issuer": [
+                  62.5,
+                  3.6,
+                  18.6,
+                  5.4
+                ],
+                "issuerColor": "#1A1A1A"
               }
             },
             "motif": "asset:logos/amex-de motiv gold.svg"
@@ -2734,6 +2747,8 @@
           "logoPosition": "top-left",
           "design": {
             "id": "bank.bbva-pe.debito-mastercard",
+            "networkLogoRef": "asset:logos/mastercard.svg",
+            "logoTint": "#FFFFFF",
             "name": "Tarjeta de Débito Mastercard BBVA",
             "base": {
               "colors": [
@@ -3602,6 +3617,12 @@
                   82.6,
                   50.8,
                   2.4
+                ],
+                "issuer": [
+                  4.6,
+                  3.6,
+                  30.2,
+                  5.4
                 ]
               }
             },
@@ -3766,7 +3787,14 @@
                   "issuer",
                   "logo"
                 ],
-                "chipColor": "#E4E4E2"
+                "chipColor": "#E4E4E2",
+                "issuer": [
+                  4.6,
+                  3.6,
+                  30.2,
+                  5.4
+                ],
+                "issuerColor": "#1A1A1A"
               }
             }
           },
@@ -4138,6 +4166,12 @@
                   82.6,
                   50.8,
                   2.4
+                ],
+                "issuer": [
+                  4.6,
+                  3.6,
+                  30.2,
+                  5.4
                 ]
               }
             },
@@ -5825,28 +5859,26 @@
               ],
               "angle": 135
             },
-            "shapes": [
-              {
-                "kind": "circle",
-                "fill": {
-                  "colors": [
-                    "#F04E23"
-                  ],
-                  "angle": 0
-                },
-                "position": 0.8,
-                "size": 0.45,
-                "mirror": false,
-                "opacity": 0.9
-              }
-            ],
+            "shapes": [],
             "finish": "gloss",
             "textStyle": "printed",
             "textColor": "#FFFFFF",
             "chip": "gold",
             "contactless": true,
             "numberPlacement": "front",
-            "bankLogoRef": "asset:logos/oh-pe alt.svg"
+            "bankLogoRef": "asset:logos/oh-pe alt.svg",
+            "motif": "asset:logos/oh-pe motiv ceroh zeichen.svg",
+            "place": {
+              "front": {
+                "motif": [
+                  0,
+                  0,
+                  85.6,
+                  53.98
+                ]
+              },
+              "back": {}
+            }
           },
           "notes": "Unbelegt: kein Foto einer „Ceroh!“-Karte gefunden; Sip führt heute „Tarjeta Cero“ ohne eigenes Kartenbild. Entwurf unverändert.",
           "sources": [
@@ -5920,6 +5952,12 @@
                   0,
                   53.98,
                   85.6
+                ],
+                "issuer": [
+                  4.6,
+                  16,
+                  28.3,
+                  5.4
                 ]
               },
               "back": {}

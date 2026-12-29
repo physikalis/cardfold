@@ -1,5 +1,8 @@
 # XcodeGen-Beschreibung (xcodegen generate) für Cardfold auf iPhone/iPad – Vorstufe, unsigniert gebaut in GitHub Actions.
 name: Cardfold
+include:
+  - path: widget.yml
+    enable: ${CARDFOLD_WIDGET}
 options:
   bundleIdPrefix: de.physikalis
   developmentLanguage: de
@@ -12,8 +15,11 @@ targets:
     sources:
       - path: main.m
       - path: bruecke.m
+      - path: kamera.m
+      - path: chip.m
       - path: Assets.xcassets
       - path: Texte
+      - path: daten.m
     preBuildScripts:
       - name: Rust-Bibliothek bauen
         script: bash "$SRCROOT/cargo-ios.sh"
@@ -23,12 +29,12 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: de.physikalis.cardfold
         PRODUCT_NAME: Cardfold
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        MARKETING_VERSION: "0.2.0"
-        CURRENT_PROJECT_VERSION: "3"
+        MARKETING_VERSION: "0.3.0"
+        CURRENT_PROJECT_VERSION: "4"
         TARGETED_DEVICE_FAMILY: "1,2"
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         LIBRARY_SEARCH_PATHS: "$(BUILT_PRODUCTS_DIR)"
-        OTHER_LDFLAGS: "-lcardfold -lc++ -framework UIKit -framework LocalAuthentication -framework PhotosUI -framework UniformTypeIdentifiers -framework Metal -framework QuartzCore -framework CoreText -framework CoreGraphics -framework CoreFoundation -framework Foundation -framework Security -framework SystemConfiguration"
+        OTHER_LDFLAGS: "-lcardfold -lc++ -framework UIKit -framework LocalAuthentication -framework PhotosUI -framework AVFoundation -framework CoreMedia -framework CoreVideo -framework UserNotifications -weak_framework CoreNFC -framework UniformTypeIdentifiers -framework Metal -framework QuartzCore -framework CoreText -framework CoreGraphics -framework CoreFoundation -framework Foundation -framework Security -framework SystemConfiguration"
         ENABLE_BITCODE: NO
         CLANG_ENABLE_OBJC_ARC: YES
         DEAD_CODE_STRIPPING: YES
@@ -51,5 +57,8 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         "UISupportedInterfaceOrientations~ipad": [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         NSLocalNetworkUsageDescription: Cardfold synchronisiert Tresore direkt mit deinen eigenen Geräten im WLAN.
+        NSCameraUsageDescription: Cardfold liest mit der Kamera QR-Codes, Strichcodes und die Zeilen in Ausweisen. Bilder werden nicht gespeichert.
+        NFCReaderUsageDescription: Cardfold liest den Chip in deinem Pass oder Ausweis und trägt die Daten in deinen Tresor ein.
+        com.apple.developer.nfc.readersession.iso7816.select-identifiers: [A0000002471001]
         NSFaceIDUsageDescription: Cardfold entsperrt deinen Tresor mit Face ID.
         NSBonjourServices: []

@@ -289,6 +289,18 @@ pub fn ordner() -> PathBuf {
 
 fn eingebaut() -> Vec<Vorlage> { EINGEBAUT.iter().filter_map(|(_, s)| Vorlage::lesen(s)).collect() }
 
+/// Eingebaute Vorlagen, darüber die importierten (Paket „Ausweisvorlagen“); gleiche `id` ersetzt.
+/// In Tests nie die echten Dateien des Benutzers lesen.
+fn eingebaut_und_paket() -> Vec<Vorlage> {
+    let mut liste = eingebaut();
+    if cfg!(test) { return liste; }
+    for (_, text) in crate::datenpaket::gespeichert(crate::datenpaket::Art::Vorlagen, &crate::datenort::config_dir()).map(|p| p.dateien).unwrap_or_default() {
+        let Some(t) = Vorlage::lesen(&text) else { continue };
+        match liste.iter_mut().find(|x| x.id == t.id) { Some(x) => *x = t, None => liste.push(t) }
+    }
+    liste
+}
+
 fn eigene() -> Vec<Vorlage> {
     let mut v: Vec<Vorlage> = std::fs::read_dir(ordner()).map(|r| r.flatten().map(|e| e.path())
         .filter(|p| p.extension().is_some_and(|x| x.eq_ignore_ascii_case("json")))
@@ -304,7 +316,7 @@ static ZWISCHEN: Mutex<Option<Vec<Vorlage>>> = Mutex::new(None);
 pub fn alle() -> Vec<Vorlage> {
     let mut g = ZWISCHEN.lock().unwrap_or_else(|e| e.into_inner());
     if let Some(v) = g.as_ref() { return v.clone(); }
-    let mut liste = eingebaut();
+    let mut liste = eingebaut_und_paket();
     for e in eigene() {
         match liste.iter_mut().find(|t| t.id == e.id) { Some(t) => *t = e, None => liste.push(e) }
     }
@@ -319,7 +331,7 @@ static AKTIV: Mutex<Option<Vec<Vorlage>>> = Mutex::new(None);
 fn aktive() -> Vec<Vorlage> {
     let mut g = AKTIV.lock().unwrap_or_else(|e| e.into_inner());
     if let Some(v) = g.as_ref() { return v.clone(); }
-    let mut liste: Vec<Vorlage> = eingebaut().into_iter().filter(|t| t.aktiv).collect();
+    let mut liste: Vec<Vorlage> = eingebaut_und_paket().into_iter().filter(|t| t.aktiv).collect();
     for e in eigene().into_iter().filter(|t| t.aktiv) {
         match liste.iter_mut().find(|t| t.id == e.id) { Some(t) => *t = e, None => liste.push(e) }
     }

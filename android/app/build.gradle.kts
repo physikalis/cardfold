@@ -12,8 +12,8 @@ android {
         applicationId = "de.physikalis.cardfold"
         minSdk = 28  // ANDROID9: für Wiko View 3 Pro, später wieder 30 (siehe stand-android11/LIESMICH.md)
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.2.0"
+        versionCode = 4
+        versionName = "0.3.0"
     }
 
     buildTypes {

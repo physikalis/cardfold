@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 85.6 53.98">
+<defs>
+<linearGradient id="h" x1="575" y1="270" x2="765" y2="410" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#E4E6E7" /><stop offset="0.5" stop-color="#BDC1C3" /><stop offset="1" stop-color="#9DA2A5" /></linearGradient>
+<clipPath id="hc"><rect x="575" y="270" width="190" height="140" rx="16" /></clipPath>
+<radialGradient id="ec" cx="800" cy="500" r="330" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#D42028" stop-opacity="0.5" /><stop offset="1" stop-color="#D42028" stop-opacity="0" /></radialGradient>
+</defs>
+<g transform="translate(-1.32 -1.108) scale(0.11 0.1108)">
+<rect x="0" y="0" width="800" height="500" fill="none" />
+<path d="M120,330 C260,250 400,170 540,105 C650,55 740,20 830,-10" fill="none" stroke="#3A0408" stroke-width="150" opacity="0.12" stroke-linecap="round" /><path d="M120,330 C260,250 400,170 540,105 C650,55 740,20 830,-10" fill="none" stroke="#3A0408" stroke-width="100" opacity="0.14" stroke-linecap="round" /><path d="M120,330 C260,250 400,170 540,105 C650,55 740,20 830,-10" fill="none" stroke="#3A0408" stroke-width="55" opacity="0.16" stroke-linecap="round" />
+<path d="M150,470 C300,390 420,310 560,215 C650,150 730,95 820,40" fill="none" stroke="#D01820" stroke-width="170" opacity="0.16" stroke-linecap="round" /><path d="M150,470 C300,390 420,310 560,215 C650,150 730,95 820,40" fill="none" stroke="#D01820" stroke-width="120" opacity="0.18" stroke-linecap="round" /><path d="M150,470 C300,390 420,310 560,215 C650,150 730,95 820,40" fill="none" stroke="#D01820" stroke-width="70" opacity="0.2" stroke-linecap="round" /><path d="M150,470 C300,390 420,310 560,215 C650,150 730,95 820,40" fill="none" stroke="#D01820" stroke-width="30" opacity="0.2" stroke-linecap="round" />
+<rect x="0" y="0" width="800" height="500" fill="url(#ec)" />
+<rect x="575" y="270" width="190" height="140" rx="16" fill="url(#h)" />
+<g clip-path="url(#hc)" fill="none" stroke="#7E8487" opacity="0.55">
+<ellipse cx="690" cy="335" rx="88" ry="50" transform="rotate(-25 690 335)" stroke-width="5" />
+<ellipse cx="690" cy="335" rx="62" ry="33" transform="rotate(-25 690 335)" stroke-width="3" />
+<path d="M575,400 L650,270 M600,410 L690,270 M630,410 L730,270 M660,410 L765,285 M695,410 L765,320 M545,380 L610,270" stroke-width="2.5" opacity="0.7" />
+</g>
+</g>
+</svg>

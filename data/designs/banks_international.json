@@ -1,0 +1,2767 @@
+{
+ "version": 1,
+ "country": "INT",
+ "banks": [
+  {
+   "id": "bitpanda",
+   "name": "Bitpanda",
+   "country": "INT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Bitpanda Card",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bitpanda.visa",
+      "name": "Bitpanda Card",
+      "base": {
+       "colors": [
+        "#616C6A",
+        "#4E5453",
+        "#4F5655"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "metallic",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/bitpanda.svg",
+      "motif": "asset:logos/bitpanda motiv visa form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         7.6,
+         16.53,
+         13.33,
+         11.6
+        ],
+        "network": [
+         65.53,
+         43.67,
+         15.47,
+         5.0
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "Platinum",
+          "x": 80.7,
+          "y": 51.4,
+          "size": 2.3,
+          "weight": 400,
+          "color": "#ECEEEE",
+          "align": "right"
+         }
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#E8E8E8",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "areas": []
+     },
+     "notes": "Offizielles Produktbild (schräg liegende Karte, entzerrt).",
+     "sources": [
+      "https://www.bitpanda.com/de/card",
+      "https://a.storyblok.com/f/176646/1200x1200/fa84513115/bitpanda-card.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bybit",
+   "name": "Bybit",
+   "country": "INT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Bybit Card",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bybit.card",
+      "name": "Bybit Card",
+      "base": {
+       "colors": [
+        "#111516",
+        "#121516",
+        "#363A3B"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/bybit.svg",
+      "motif": "asset:logos/bybit motiv card form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.33,
+         17.87,
+         13.07,
+         9.6
+        ],
+        "network": [
+         66.67,
+         41.33,
+         15.33,
+         9.53
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 71.5,
+          "y": 6.3,
+          "size": 3.4,
+          "weight": 600,
+          "color": "#FFFFFF"
+         }
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "areas": []
+     },
+     "notes": "Bild der Karte aus den App-Store-Bildschirmfotos des Anbieters. EU-Fassung (schwarz mit Sternen); rechte untere Ecke im Bild abgeschnitten, Lage des Netzlogos daher angenommen.",
+     "sources": [
+      "https://apps.apple.com/de/app/bybit-eu-kaufe-btc-krypto/id6745866031"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cetelem",
+   "name": "Cetelem",
+   "country": "INT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Cetelem Opción Plus",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.cetelem.opcion-plus",
+      "name": "Cetelem Opción Plus",
+      "base": {
+       "colors": [
+        "#1A1B1A",
+        "#185F8E",
+        "#0B0C10"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/cetelem.svg",
+      "motif": "asset:logos/cetelem motiv opcion-plus form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.47,
+         18.0,
+         11.33,
+         9.07
+        ],
+        "contactless": [
+         26.27,
+         22.87,
+         7.6
+        ],
+        "network": [
+         64.4,
+         37.2,
+         18.6,
+         14.5
+        ],
+        "hide": [
+         "issuer",
+         "logo"
+        ],
+        "number": [
+         9.4,
+         35.8
+        ],
+        "numberWidth": 68.6,
+        "expiry": [
+         44.4,
+         36.2,
+         42.4
+        ],
+        "holder": [
+         9.4,
+         50
+        ],
+        "expiryLabel": "none",
+        "texts": [
+         {
+          "t": "VÁLIDA",
+          "x": 17,
+          "y": 43.4,
+          "size": 1.5,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "left"
+         },
+         {
+          "t": "DESDE",
+          "x": 17,
+          "y": 45,
+          "size": 1.5,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "left"
+         },
+         {
+          "t": "VÁLIDA",
+          "x": 36.2,
+          "y": 43.4,
+          "size": 1.5,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "left"
+         },
+         {
+          "t": "HASTA",
+          "x": 36.2,
+          "y": 45,
+          "size": 1.5,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "left"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         14.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard schrift weiss.svg",
+      "areas": []
+     },
+     "notes": "Spanische Cetelem-Karte nach Bild des Vergleichsportals (571x360). Andere Länder haben eigene Cetelem-Karten.",
+     "sources": [
+      "https://www.kelisto.es/tarjetas-credito/bancos/banco-cetelem/tarjeta-cetelem-pay"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "crypto-com",
+   "name": "Crypto.com",
+   "country": "INT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Crypto.com Midnight Blue",
+     "network": "visa_debit",
+     "kind": "prepaid",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.crypto-com.midnight",
+      "name": "Crypto.com Midnight Blue",
+      "base": {
+       "colors": [
+        "#4FC0EC",
+        "#016DAE",
+        "#4ABDEB"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "metallic",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/crypto-com.svg",
+      "motif": "asset:logos/crypto-com motiv midnight form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.73,
+         18.8,
+         11.33,
+         8.13
+        ],
+        "network": [
+         63.87,
+         44.93,
+         19.33,
+         6.13
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         60.5,
+         3.6,
+         20.5,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#EDEDED",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "areas": []
+     },
+     "notes": "Offizielles Kartenbild der Produktseite; Hintergrund als Verlauf, Wappen nachgezeichnet, Netzlogo und Chip vom Programm. Rückseite ohne Foto.",
+     "sources": [
+      "https://crypto.com/eea/cards",
+      "https://mkt-site-asset.crypto.com/assets/card-page/tiers/Midnight_2.webp"
+     ]
+    },
+    {
+     "product": "Crypto.com Ruby Steel",
+     "network": "visa_debit",
+     "kind": "prepaid",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.crypto-com.ruby",
+      "name": "Crypto.com Ruby Steel",
+      "base": {
+       "colors": [
+        "#C24D5B",
+        "#9F2A3E",
+        "#BF4150"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "metallic",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/crypto-com.svg",
+      "motif": "asset:logos/crypto-com motiv ruby form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.07,
+         17.0,
+         12.0,
+         10.6
+        ],
+        "network": [
+         63.6,
+         44.07,
+         19.33,
+         6.2
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         20.5,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#EDEDED",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "areas": []
+     },
+     "notes": "Offizielles Kartenbild der Produktseite; Hintergrund als Verlauf, Wappen nachgezeichnet, Netzlogo und Chip vom Programm. Rückseite ohne Foto.",
+     "sources": [
+      "https://crypto.com/eea/cards",
+      "https://mkt-site-asset.crypto.com/assets/card-page/tiers/Midnight_2.webp"
+     ]
+    },
+    {
+     "product": "Crypto.com Royal Indigo",
+     "network": "visa_debit",
+     "kind": "prepaid",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.crypto-com.indigo",
+      "name": "Crypto.com Royal Indigo",
+      "base": {
+       "colors": [
+        "#6550A5",
+        "#35256C",
+        "#644BA9"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "metallic",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/crypto-com.svg",
+      "motif": "asset:logos/crypto-com motiv indigo form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.07,
+         17.0,
+         12.0,
+         10.6
+        ],
+        "network": [
+         63.6,
+         44.07,
+         19.33,
+         6.2
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         20.5,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#EDEDED",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "areas": []
+     },
+     "notes": "Offizielles Kartenbild der Produktseite; Hintergrund als Verlauf, Wappen nachgezeichnet, Netzlogo und Chip vom Programm. Rückseite ohne Foto.",
+     "sources": [
+      "https://crypto.com/eea/cards",
+      "https://mkt-site-asset.crypto.com/assets/card-page/tiers/Midnight_2.webp"
+     ]
+    },
+    {
+     "product": "Crypto.com Rose Gold",
+     "network": "visa_debit",
+     "kind": "prepaid",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.crypto-com.rose",
+      "name": "Crypto.com Rose Gold",
+      "base": {
+       "colors": [
+        "#DABFBF",
+        "#B28E8F",
+        "#C9A9AB"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "metallic",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/crypto-com.svg",
+      "motif": "asset:logos/crypto-com motiv rose form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.07,
+         17.0,
+         12.0,
+         10.6
+        ],
+        "network": [
+         63.6,
+         44.07,
+         19.33,
+         6.2
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         20.5,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "networkTint": "#EDEDED",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "areas": []
+     },
+     "notes": "Offizielles Kartenbild der Produktseite; Hintergrund als Verlauf, Wappen nachgezeichnet, Netzlogo und Chip vom Programm. Rückseite ohne Foto.",
+     "sources": [
+      "https://crypto.com/eea/cards",
+      "https://mkt-site-asset.crypto.com/assets/card-page/tiers/Midnight_2.webp"
+     ]
+    },
+    {
+     "product": "Crypto.com Obsidian",
+     "network": "visa_debit",
+     "kind": "prepaid",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.crypto-com.obsidian",
+      "name": "Crypto.com Obsidian",
+      "base": {
+       "colors": [
+        "#4A4A4A",
+        "#2E2E2E",
+        "#444444"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "metallic",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/crypto-com.svg",
+      "motif": "asset:logos/crypto-com motiv obsidian form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.07,
+         17.0,
+         12.0,
+         10.6
+        ],
+        "network": [
+         63.6,
+         44.07,
+         19.33,
+         6.2
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         20.5,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#EDEDED",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "areas": []
+     },
+     "notes": "Offizielles Kartenbild der Produktseite; Hintergrund als Verlauf, Wappen nachgezeichnet, Netzlogo und Chip vom Programm. Rückseite ohne Foto.",
+     "sources": [
+      "https://crypto.com/eea/cards",
+      "https://mkt-site-asset.crypto.com/assets/card-page/tiers/Midnight_2.webp"
+     ]
+    },
+    {
+     "product": "Crypto.com Jade Green",
+     "network": "visa_debit",
+     "kind": "prepaid",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "low",
+     "design": {
+      "id": "bank.crypto-com.jade",
+      "name": "Crypto.com Jade Green",
+      "base": {
+       "colors": [
+        "#448F3A",
+        "#1F701D",
+        "#0C580F"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "metallic",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/crypto-com.svg",
+      "motif": "asset:logos/crypto-com motiv jade form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.07,
+         17.0,
+         12.0,
+         10.6
+        ],
+        "network": [
+         63.6,
+         44.07,
+         19.33,
+         6.2
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         20.5,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#EDEDED",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "areas": []
+     },
+     "notes": "Farbe belegt durch das Bild der Produktseite https://mkt-site-asset.crypto.com/assets/card-page/tiers/Jade_2.webp (Karte dort teilverdeckt); Aufbau wie Royal Indigo.",
+     "sources": [
+      "https://crypto.com/eea/cards",
+      "https://mkt-site-asset.crypto.com/assets/card-page/tiers/Midnight_2.webp"
+     ]
+    },
+    {
+     "product": "Crypto.com Icy White",
+     "network": "visa_debit",
+     "kind": "prepaid",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "low",
+     "design": {
+      "id": "bank.crypto-com.icy",
+      "name": "Crypto.com Icy White",
+      "base": {
+       "colors": [
+        "#C6C6C6",
+        "#A9A9A9",
+        "#8D8D8E"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "metallic",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/crypto-com.svg",
+      "motif": "asset:logos/crypto-com motiv icy form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.07,
+         17.0,
+         12.0,
+         10.6
+        ],
+        "network": [
+         63.6,
+         44.07,
+         19.33,
+         6.2
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         20.5,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "networkTint": "#EDEDED",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "areas": []
+     },
+     "notes": "Farbe belegt durch das Bild der Produktseite https://mkt-site-asset.crypto.com/assets/card-page/tiers/Icy_2.webp (Karte dort teilverdeckt); Aufbau wie Royal Indigo.",
+     "sources": [
+      "https://crypto.com/eea/cards",
+      "https://mkt-site-asset.crypto.com/assets/card-page/tiers/Midnight_2.webp"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "curve",
+   "name": "Curve",
+   "country": "INT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Curve Card",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.curve.card",
+      "name": "Curve Card",
+      "base": {
+       "colors": [
+        "#F7F4FC"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/curve.svg",
+      "motif": "asset:logos/curve motiv card.svg",
+      "place": {
+       "front": {
+        "chip": [
+         63.07,
+         25.07,
+         12.67,
+         11.87
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo",
+         "contactless",
+         "network"
+        ],
+        "notchAt": [
+         "left",
+         16.5
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Rasterdesign (seit 2022) nach dem App-Store-Bild des Anbieters; Netzlogo nicht auf der Vorderseite, Einkerbung links.",
+     "sources": [
+      "https://apps.apple.com/gb/app/curve/id1049397112",
+      "https://ffnews.com/news/curve-launches-new-card-with-bold-updated-design"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "diners",
+   "name": "Diners Club International",
+   "country": "INT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Diners Club Card",
+     "network": "diners",
+     "kind": "charge",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.diners.silver",
+      "name": "Diners Club Card",
+      "base": {
+       "colors": [
+        "#C9CBCC",
+        "#BDBFC1",
+        "#E8E9EA"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "metallic",
+      "textStyle": "printed",
+      "textColor": "#1A1A1A",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/diners.svg",
+      "motif": "asset:logos/diners motiv silver form.svg",
+      "place": {
+       "front": {
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo",
+         "chip",
+         "contactless",
+         "network"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         41.0,
+         3.6,
+         40,
+         5.4
+        ],
+        "issuerLogo": "original"
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Kartenbild der Diners-Club-Startseite (Weltkarte); Bild ohne Chip. Nationale Franchisenehmer haben eigene Fassungen. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.dinersclub.com/",
+      "https://www.dinersclub.com/content/dam/discover/en_us/diners-club/reskin/home/SilverCard_desktop3x.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ikano",
+   "name": "Ikano Bank / IKEA",
+   "country": "INT",
+   "bins": [],
+   "products": [
+    {
+     "product": "IKEA Family Kreditkarte",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ikano.ikea-family",
+      "name": "IKEA Family Kreditkarte",
+      "base": {
+       "colors": [
+        "#E1DCD5",
+        "#E9D3B8",
+        "#E7DAC9"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#555555",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/ikano.svg",
+      "motif": "asset:logos/ikano motiv ikea-family form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.07,
+         18.27,
+         11.47,
+         8.8
+        ],
+        "contactless": [
+         27.53,
+         22.66,
+         6.93
+        ],
+        "network": [
+         64.33,
+         41.53,
+         19.27,
+         6.13
+        ],
+        "number": [
+         7.3,
+         34.7
+        ],
+        "numberWidth": 71.8,
+        "holder": [
+         7.9,
+         47.8
+        ],
+        "expiry": [
+         42.3,
+         30.0,
+         38.7
+        ],
+        "expiryLabel": "valid",
+        "hide": [
+         "issuer",
+         "logo"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 83.6,
+          "y": 51.3,
+          "size": 2.6,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "contactlessColor": "#FFFFFF",
+        "issuer": [
+         4.6,
+         3.6,
+         34.1,
+         5.4
+        ],
+        "issuerLogo": "original"
+       },
+       "back": {}
+      },
+      "networkTint": "#FFFFFF",
+      "areas": []
+     },
+     "notes": "Deutsche IKEA-Karte der Ikano Bank (Holzdekor, Hologrammfeld).",
+     "sources": [
+      "https://www.ikea.com/de/de/customer-service/services/finance-options/",
+      "https://images.ctfassets.net/b4vzeek2xvdd/3ZBVrqVDpoYkctWDKUqOyY/1fac3bfd6ad4a2eb44239d124bc0a769/de_ifcc_product_card.png"
+     ]
+    },
+    {
+     "product": "Ikano Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ikano.visa",
+      "name": "Ikano Visa",
+      "base": {
+       "colors": [
+        "#E30512",
+        "#E30513",
+        "#970611"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/ikano.svg",
+      "motif": "asset:logos/ikano motiv visa form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         7.87,
+         17.87,
+         10.93,
+         8.8
+        ],
+        "contactless": [
+         78.66,
+         45.66,
+         10.27
+        ],
+        "network": [
+         62.8,
+         2.73,
+         21.0,
+         5.87
+        ],
+        "number": [
+         7.0,
+         34.4
+        ],
+        "numberWidth": 70.3,
+        "holder": [
+         5.7,
+         46.6
+        ],
+        "expiry": [
+         42.6,
+         22.2,
+         31.7
+        ],
+        "expiryLabel": "good",
+        "hide": [
+         "issuer",
+         "logo"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 82,
+          "y": 11.8,
+          "size": 2.4,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "MONTH/YEAR",
+          "x": 31.7,
+          "y": 38.5,
+          "size": 1.75,
+          "weight": 400,
+          "color": "#FFFFFF"
+         }
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         34.1,
+         5.4
+        ],
+        "issuerLogo": "original"
+       },
+       "back": {}
+      },
+      "networkTint": "#FFFFFF",
+      "areas": []
+     },
+     "notes": "Schwedische Ikano-Visa (rot); im Bild durch Schrägschlitze unterbrochen, diese wurden aufgefüllt.",
+     "sources": [
+      "https://ikanobank.se/kreditkort"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "klarna",
+   "name": "Klarna",
+   "country": "INT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Klarna Card Schwarz",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.klarna.core",
+      "name": "Klarna Card Schwarz",
+      "base": {
+       "colors": [
+        "#26252D",
+        "#2D2D2E",
+        "#363436"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#F291BC",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "bottomLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/klarna.svg",
+      "logoTint": "#F291BC",
+      "networkTint": "#B9BABE",
+      "place": {
+       "front": {
+        "logo": [
+         2.9,
+         67.3,
+         47.1,
+         12.3
+        ],
+        "network": [
+         4.27,
+         4.13,
+         17.47,
+         5.73
+        ],
+        "chip": [
+         25.7,
+         11.6,
+         8.2,
+         10.5
+        ],
+        "notchAt": [
+         "bottom",
+         15.3
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless"
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Offizielles Kartenbild der Klarna-Produktseite (schwebende Karten, perspektivisch entzerrt). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.klarna.com/us/card/",
+      "https://locker.klarna.com/transform/4ff2c1d3-cfea-4bf7-8772-9cd9ec83a76f/Web_AllCardsHoveringStudio_Card_KlarnaCard_1x1"
+     ]
+    },
+    {
+     "product": "Klarna Card Rosé",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.klarna.plus",
+      "name": "Klarna Card Rosé",
+      "base": {
+       "colors": [
+        "#F2E1D9",
+        "#E8D5CE",
+        "#D7A898"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "bottomLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/klarna.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         2.9,
+         67.3,
+         47.1,
+         12.3
+        ],
+        "network": [
+         4.27,
+         3.2,
+         17.6,
+         5.73
+        ],
+        "chip": [
+         25.7,
+         11.6,
+         8.2,
+         10.5
+        ],
+        "notchAt": [
+         "bottom",
+         15.3
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless"
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Offizielles Kartenbild der Klarna-Produktseite (schwebende Karten, perspektivisch entzerrt). Rückseite ohne Foto. Rechts von der Nachbarkarte teilverdeckt.",
+     "sources": [
+      "https://www.klarna.com/us/card/",
+      "https://locker.klarna.com/transform/4ff2c1d3-cfea-4bf7-8772-9cd9ec83a76f/Web_AllCardsHoveringStudio_Card_KlarnaCard_1x1"
+     ]
+    },
+    {
+     "product": "Klarna Card Silber",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "low",
+     "design": {
+      "id": "bank.klarna.silber",
+      "name": "Klarna Card Silber",
+      "base": {
+       "colors": [
+        "#F9F9F9",
+        "#B3B5B0",
+        "#999A9A"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "bottomLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/klarna.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         2.9,
+         67.3,
+         47.1,
+         12.3
+        ],
+        "network": [
+         4.27,
+         4.13,
+         17.47,
+         5.73
+        ],
+        "chip": [
+         25.7,
+         11.6,
+         8.2,
+         10.5
+        ],
+        "notchAt": [
+         "bottom",
+         15.3
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless"
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Farbe belegt durch das Herstellerbild https://locker.klarna.com/transform/4ff2c1d3-cfea-4bf7-8772-9cd9ec83a76f/Web_AllCardsHoveringStudio_Card_KlarnaCard_1x1 (Silber, unten verdeckt); Aufbau wie die schwarze Karte.",
+     "sources": [
+      "https://www.klarna.com/us/card/",
+      "https://locker.klarna.com/transform/4ff2c1d3-cfea-4bf7-8772-9cd9ec83a76f/Web_AllCardsHoveringStudio_Card_KlarnaCard_1x1"
+     ]
+    },
+    {
+     "product": "Klarna Card Limette",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "low",
+     "design": {
+      "id": "bank.klarna.limette",
+      "name": "Klarna Card Limette",
+      "base": {
+       "colors": [
+        "#CEDD88",
+        "#CEDC91",
+        "#B9CE67"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#141414",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "bottomLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/klarna.svg",
+      "logoTint": "#141414",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         2.9,
+         67.3,
+         47.1,
+         12.3
+        ],
+        "network": [
+         4.27,
+         4.13,
+         17.47,
+         5.73
+        ],
+        "chip": [
+         25.7,
+         11.6,
+         8.2,
+         10.5
+        ],
+        "notchAt": [
+         "bottom",
+         15.3
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless"
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Farbe belegt durch das Herstellerbild https://locker.klarna.com/transform/4ff2c1d3-cfea-4bf7-8772-9cd9ec83a76f/Web_AllCardsHoveringStudio_Card_KlarnaCard_1x1 (Limette, unten verdeckt); Aufbau wie die schwarze Karte.",
+     "sources": [
+      "https://www.klarna.com/us/card/",
+      "https://locker.klarna.com/transform/4ff2c1d3-cfea-4bf7-8772-9cd9ec83a76f/Web_AllCardsHoveringStudio_Card_KlarnaCard_1x1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lunar",
+   "name": "Lunar",
+   "country": "INT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Lunar Visa",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.lunar.digital",
+      "name": "Lunar Visa",
+      "base": {
+       "colors": [
+        "#525352",
+        "#3E3E3E",
+        "#1F1F1F"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/lunar.svg",
+      "motif": "asset:logos/lunar motiv digital form.svg",
+      "place": {
+       "front": {
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo",
+         "chip",
+         "contactless",
+         "network"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#FFFFFF",
+      "areas": []
+     },
+     "notes": "Offizielles Bild der schwarzen Karte (digitale Fassung, Aufschrift Digital), perspektivisch entzerrt.",
+     "sources": [
+      "https://www.lunar.app/",
+      "https://cdn.sanity.io/images/inp43svr/production/496b55ec9c8735f6e526388a7d190a0400b9d4e8-2160x2160.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "monese",
+   "name": "Monese",
+   "country": "INT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Monese Debit Card",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.monese.debit",
+      "name": "Monese Debit Card",
+      "base": {
+       "colors": [
+        "#001D61"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/monese.svg",
+      "motif": "asset:logos/monese motiv debit.svg",
+      "place": {
+       "front": {
+        "chip": [
+         27.6,
+         7.93,
+         8.6,
+         11.27
+        ],
+        "network": [
+         33.47,
+         70.93,
+         16.67,
+         10.33
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Hochformatkarte nach dem App-Store-Bild des Anbieters (flache Darstellung der App). Monese gehört seit 2024 zu Pockit.",
+     "sources": [
+      "https://apps.apple.com/gb/app/monese/id1102793407",
+      "https://selectra.co.uk/money/banks/monese"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "neteller",
+   "name": "Neteller",
+   "country": "INT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Net+ Prepaid Mastercard",
+     "network": "debit_mastercard",
+     "kind": "prepaid",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.neteller.netplus",
+      "name": "Net+ Prepaid Mastercard",
+      "base": {
+       "colors": [
+        "#2C2E2C"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/neteller.svg",
+      "motif": "asset:logos/neteller motiv netplus form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.6,
+         19.73,
+         9.87,
+         8.13
+        ],
+        "contactless": [
+         79.41,
+         7.39,
+         7.33
+        ],
+        "network": [
+         65.53,
+         40.8,
+         16.27,
+         10.07
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "areas": []
+     },
+     "notes": "Bild der Karte aus den App-Store-Bildschirmfotos des Anbieters.",
+     "sources": [
+      "https://apps.apple.com/de/app/neteller-money-transfer/id1095647938",
+      "https://www.neteller.com/en/prepaid-card-usage/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nexo",
+   "name": "Nexo",
+   "country": "INT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Nexo Card",
+     "network": "debit_mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nexo.card",
+      "name": "Nexo Card",
+      "base": {
+       "colors": [
+        "#CAB198",
+        "#5A554F",
+        "#26201B"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "metallic",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/nexo.svg",
+      "motif": "asset:logos/nexo motiv card form.svg",
+      "place": {
+       "front": {
+        "network": [
+         64.47,
+         41.27,
+         19.07,
+         11.8
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo",
+         "chip",
+         "contactless"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "areas": []
+     },
+     "notes": "Bild der Karte aus den App-Store-Bildschirmfotos des Anbieters. Karte leicht schräg und rechts unten angeschnitten; Chip im Bild nicht sichtbar, daher ohne.",
+     "sources": [
+      "https://apps.apple.com/de/app/nexo-buy-bitcoin-crypto/id1455341917",
+      "https://nexo.com/nexo-card"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "openbank",
+   "name": "Openbank",
+   "country": "INT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Open Debit",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.openbank.debit",
+      "name": "Open Debit",
+      "base": {
+       "colors": [
+        "#000000"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/openbank.svg",
+      "motif": "asset:logos/openbank motiv debit form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         11.33,
+         21.07,
+         11.47,
+         9.07
+        ],
+        "contactless": [
+         30.01,
+         25.46,
+         7.47
+        ],
+        "network": [
+         63.07,
+         40.33,
+         18.4,
+         11.53
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 2.5,
+          "y": 11.6,
+          "size": 2.2,
+          "weight": 600,
+          "color": "#FFFFFF"
+         }
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "areas": []
+     },
+     "notes": "Offizielles Kartenbild der Produktseite. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.openbank.es/tarjetas-debito",
+      "https://www.openbank.es/tarjeta-debito-open-debit"
+     ]
+    },
+    {
+     "product": "Virtual Debit",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.openbank.virtual",
+      "name": "Virtual Debit",
+      "base": {
+       "colors": [
+        "#000000"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/openbank.svg",
+      "motif": "asset:logos/openbank motiv virtual form.svg",
+      "place": {
+       "front": {
+        "contactless": [
+         27.8,
+         22.66,
+         6.93
+        ],
+        "network": [
+         63.73,
+         38.6,
+         17.93,
+         11.53
+        ],
+        "hide": [
+         "chip",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "Virtual Debit",
+          "x": 4.2,
+          "y": 11.7,
+          "size": 2.2,
+          "weight": 600,
+          "color": "#FFFFFF"
+         }
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "areas": []
+     },
+     "notes": "Offizielles Bild der virtuellen Debitkarte; Gittermotiv nachgezeichnet, ohne Chip.",
+     "sources": [
+      "https://www.openbank.es/tarjetas-debito",
+      "https://www.openbank.es/tarjeta-debito-open-debit"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "paypal",
+   "name": "PayPal",
+   "country": "INT",
+   "bins": [],
+   "products": [
+    {
+     "product": "PayPal Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.paypal.debit",
+      "name": "PayPal Debit Mastercard",
+      "base": {
+       "colors": [
+        "#103697"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/paypal.svg",
+      "motif": "asset:logos/paypal motiv debit form.svg",
+      "place": {
+       "front": {
+        "network": [
+         64.73,
+         39.47,
+         18.0,
+         11.47
+        ],
+        "hide": [
+         "chip",
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 69.7,
+          "y": 37.1,
+          "size": 3,
+          "weight": 500,
+          "color": "#FFFFFF"
+         }
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "areas": []
+     },
+     "notes": "Bild der Karte aus den App-Store-Bildschirmfotos des Anbieters. Digitale Querfassung (US); die physische Karte ist hochkant und nur von Hand verdeckt abgebildet.",
+     "sources": [
+      "https://apps.apple.com/us/app/paypal-pay-send-save/id283646709",
+      "https://www.paypal.com/us/digital-wallet/manage-money/paypal-debit-card"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "paysera",
+   "name": "Paysera",
+   "country": "INT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Paysera Visa",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.paysera.visa",
+      "name": "Paysera Visa",
+      "base": {
+       "colors": [
+        "#000099"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/paysera.svg",
+      "motif": "asset:logos/paysera motiv visa form.svg",
+      "place": {
+       "front": {
+        "contactless": [
+         79.86,
+         23.2,
+         4.8
+        ],
+        "network": [
+         63.07,
+         40.6,
+         19.07,
+         6.13
+        ],
+        "hide": [
+         "chip",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "Digital",
+          "x": 81.2,
+          "y": 12,
+          "size": 3,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "Debit",
+          "x": 82,
+          "y": 50.4,
+          "size": 2.9,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         14.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "areas": []
+     },
+     "notes": "Offizielles Bild (digitale Fassung mit Aufschrift Digital, ohne Chip). Rosa Fassung nur teilweise abgebildet, nicht angelegt.",
+     "sources": [
+      "https://www.paysera.com/v2/images/render/6038/7128",
+      "https://www.paysera.com/v2/en/payment-card-visa"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "plutus",
+   "name": "Plutus",
+   "country": "INT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Plutus Card",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.plutus.visa",
+      "name": "Plutus Card",
+      "base": {
+       "colors": [
+        "#3205EB",
+        "#380FEA",
+        "#3344F0"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/plutus.svg",
+      "motif": "asset:logos/plutus motiv visa form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         29.73,
+         8.93,
+         9.07,
+         12.13
+        ],
+        "contactless": [
+         44.87,
+         10.87,
+         4.4
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "network",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "PLUTUS",
+          "x": 11.2,
+          "y": 78.7,
+          "size": 2.7,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "ls": 0.35
+         }
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#FFFFFF",
+      "areas": []
+     },
+     "notes": "Offizielles Kartenbild der Startseite (Hochformat). Netzlogo nicht auf der Vorderseite.",
+     "sources": [
+      "https://plutus.it/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "skrill",
+   "name": "Skrill",
+   "country": "INT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Skrill Prepaid Mastercard",
+     "network": "debit_mastercard",
+     "kind": "prepaid",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.skrill.prepaid",
+      "name": "Skrill Prepaid Mastercard",
+      "base": {
+       "colors": [
+        "#141414"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/skrill.svg",
+      "motif": "asset:logos/skrill motiv prepaid form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.6,
+         17.6,
+         10.93,
+         10.27
+        ],
+        "contactless": [
+         79.47,
+         7.4,
+         7.6
+        ],
+        "network": [
+         65.53,
+         40.8,
+         16.27,
+         10.0
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "areas": []
+     },
+     "notes": "Bild der Karte aus den App-Store-Bildschirmfotos des Anbieters.",
+     "sources": [
+      "https://apps.apple.com/de/app/id718248239",
+      "https://www.skrill.com/en/skrill-prepaid-card/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wirex",
+   "name": "Wirex",
+   "country": "INT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Wirex One Visa",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.wirex.card",
+      "name": "Wirex One Visa",
+      "base": {
+       "colors": [
+        "#4B3F38",
+        "#292827",
+        "#5C5046"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "metallic",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/wirex.svg",
+      "motif": "asset:logos/wirex motiv card form.svg",
+      "place": {
+       "front": {
+        "network": [
+         61.87,
+         41.6,
+         20.07,
+         6.53
+        ],
+        "hide": [
+         "chip",
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 81,
+          "y": 7,
+          "size": 3.6,
+          "weight": 600,
+          "color": "#F4F2F0",
+          "align": "right"
+         },
+         {
+          "t": "Platinum",
+          "x": 82.2,
+          "y": 52.6,
+          "size": 2.9,
+          "weight": 400,
+          "color": "#F4F2F0",
+          "align": "right"
+         }
+        ],
+        "issuer": [
+         69.0,
+         9,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#EDEDED",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "areas": []
+     },
+     "notes": "Bild der Karte aus den App-Store-Bildschirmfotos des Anbieters. Karte schräg in der Hand, Chip im Bild nicht sichtbar, daher ohne.",
+     "sources": [
+      "https://apps.apple.com/gb/app/wirex-one/id6762381032"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wise",
+   "name": "Wise",
+   "country": "INT",
+   "bins": [],
+   "products": [
+    {
+     "product": "Wise Card",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.wise.card",
+      "name": "Wise Card",
+      "base": {
+       "colors": [
+        "#C1EB97",
+        "#B2E584",
+        "#A0E072"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#163300",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/wise.svg",
+      "motif": "asset:logos/wise motiv card form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         8.13,
+         18.4,
+         10.0,
+         7.6
+        ],
+        "contactless": [
+         22.8,
+         22.13,
+         5.33
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo",
+         "network"
+        ],
+        "notchAt": [
+         "right",
+         38.5
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Grüne Standardkarte, Netzlogo auf der Rückseite; Einkerbung rechts.",
+     "sources": [
+      "https://www.urlaubstracker.de/wp-content/uploads/2024/11/wise_card_kreditkarte_front_2024.png",
+      "https://wise.com/gb/card/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "youtrip",
+   "name": "YouTrip",
+   "country": "INT",
+   "bins": [],
+   "products": [
+    {
+     "product": "YouTrip Card",
+     "network": "debit_mastercard",
+     "kind": "prepaid",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.youtrip.card",
+      "name": "YouTrip Card",
+      "base": {
+       "colors": [
+        "#6C35AF",
+        "#6F39AB",
+        "#9567CE"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/youtrip.svg",
+      "motif": "asset:logos/youtrip motiv card form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         10.0,
+         21.33,
+         11.33,
+         9.0
+        ],
+        "network": [
+         67.27,
+         40.6,
+         12.73,
+         8.33
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         14.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "areas": []
+     },
+     "notes": "Lila Karte nach Pressebild zum Relaunch 2023; Chiplage nach dem zweiten Pressefoto (Karte in der Hand) geschätzt.",
+     "sources": [
+      "https://www.marketing-interactive.com/youtrip-reveals-vibrant-new-look-and-features-with-youtrip-2-0-launch"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zen",
+   "name": "ZEN.COM",
+   "country": "INT",
+   "bins": [],
+   "products": [
+    {
+     "product": "ZEN Pro Card",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.zen.pro",
+      "name": "ZEN Pro Card",
+      "base": {
+       "colors": [
+        "#000000"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/zen.svg",
+      "motif": "asset:logos/zen motiv pro form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.2,
+         17.87,
+         11.6,
+         9.2
+        ],
+        "network": [
+         64.53,
+         39.93,
+         18.0,
+         11.47
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "PRO",
+          "x": 10.55,
+          "y": 47.75,
+          "size": 3.5,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "center"
+         }
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         14.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "areas": []
+     },
+     "notes": "Kartenbild eines Vergleichsportals (500x308). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.cryptocardhub.com/card/zen-card"
+     ]
+    }
+   ]
+  }
+ ]
+}

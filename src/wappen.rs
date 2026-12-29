@@ -3,7 +3,8 @@
 //! Länderkode ist. Je Land entsteht „wappen <MRZ-Kode>.svg“ wie im Logo-Ordner: Schwarz deckt, Weiß ist
 //! frei, damit die Einfärbung (Umschlag, Wasserzeichen) die Zeichnung behält.
 
-use std::io::Cursor;
+use std::borrow::Cow;
+use std::io::{Cursor, Read};
 use std::path::Path;
 
 use base64::Engine;
@@ -24,12 +25,23 @@ fn mrz_kode(id: &str) -> Option<&str> {
     Some(if id == "DEU" { "D" } else { id })
 }
 
+/// Gepackte SVG (gzip, „.svgz“) entpacken; alles andere bleibt, wie es ist. `None`, wenn die Datei
+/// beschädigt oder entpackt größer als `hoechstens` ist. Auch für die Sammeldatei der Logos.
+pub(crate) fn entpackt(datei: &[u8], hoechstens: usize) -> Option<Cow<'_, [u8]>> {
+    if !datei.starts_with(&[0x1f, 0x8b]) { return (datei.len() <= hoechstens).then(|| Cow::Borrowed(datei)); }
+    let mut aus = Vec::new();
+    // Nie mehr als erlaubt entpacken, auch wenn die Datei winzig ist.
+    flate2::read::GzDecoder::new(datei).take(hoechstens as u64 + 1).read_to_end(&mut aus).ok()?;
+    (aus.len() <= hoechstens).then(|| Cow::Owned(aus))
+}
+
 /// Liest die Sammeldatei und legt ein Wappen je Ebene in `ziel` ab; frühere Importe werden ersetzt.
 /// Liefert die Anzahl.
 pub fn importieren(datei: &[u8], ziel: &Path) -> Result<usize, Fehler> {
     if datei.len() as u64 > MAX_BYTES { return Err(Fehler::neu("wappenErrTooLarge", "")); }
     let unlesbar = |e: String| Fehler::neu("wappenErrRead", e);
-    let text = std::str::from_utf8(datei).map_err(|e| unlesbar(e.to_string()))?;
+    let datei = entpackt(datei, MAX_BYTES as usize).ok_or_else(|| unlesbar("gzip".into()))?;
+    let text = std::str::from_utf8(&datei).map_err(|e| unlesbar(e.to_string()))?;
     let doc = roxmltree::Document::parse(text).map_err(|e| unlesbar(e.to_string()))?;
     let ebenen: Vec<_> = doc.root_element().descendants().filter(ist_ebene).filter_map(|n| Some((kode(&n)?, n))).collect();
     if ebenen.is_empty() { return Err(Fehler::neu("wappenErrNoLayers", "")); }
@@ -70,10 +82,27 @@ pub fn anzahl(ziel: &Path) -> usize {
 
 fn ist_wappen(name: &str) -> bool { name.starts_with("wappen ") && name.ends_with(".svg") }
 
-/// Anfang eines eigenständigen SVG-Dokuments mit den Namensräumen der Sammeldatei.
-fn kopf(doc: &roxmltree::Document) -> String {
+/// Ein inneres `<svg viewBox>` als eigenständiges Dokument in der Größe seines Ausschnitts, dazu
+/// Breite und Höhe. Auch für die Sammeldatei der Logos (datenpaket.rs).
+pub(crate) fn eigenstaendig(text: &str, svg: roxmltree::Node) -> Option<(String, f32, f32)> {
+    let vb: Vec<f32> = svg.attribute("viewBox")?.split([' ', ',']).filter(|s| !s.is_empty()).filter_map(|s| s.parse().ok()).collect();
+    let [_, _, vw, vh] = vb[..] else { return None };
+    if !(vw > 0.0 && vh > 0.0) { return None; }
+    let mut q = kopf(svg);
+    q.push_str(&format!(" width=\"{vw}\" height=\"{vh}\""));
+    for a in svg.attributes().filter(|a| a.namespace().is_none() && !matches!(a.name(), "x" | "y" | "width" | "height")) {
+        q.push_str(&format!(" {}=\"{}\"", a.name(), maskiert(a.value())));
+    }
+    q.push('>');
+    q.push_str(inneres(text, svg)?);
+    q.push_str("</svg>");
+    Some((q, vw, vh))
+}
+
+/// Anfang eines eigenständigen SVG-Dokuments mit den Namensräumen, die für `n` gelten.
+fn kopf(n: roxmltree::Node) -> String {
     let mut s = String::from("<svg");
-    for ns in doc.root_element().namespaces() {
+    for ns in n.namespaces() {
         match ns.name() {
             Some("xml") => {}
             Some(n) => s.push_str(&format!(" xmlns:{n}=\"{}\"", maskiert(ns.uri()))),
@@ -103,20 +132,11 @@ fn zeichnen(text: &str, doc: &roxmltree::Document, ebene: roxmltree::Node) -> Op
     let teile: Vec<_> = ebene.children().filter(|c| c.is_element() && !matches!(c.tag_name().name(), "desc" | "title" | "metadata")).collect();
     let (baum, x, y, vw, vh) = match teile.as_slice() {
         [svg] if svg.tag_name().name() == "svg" && svg.attribute("viewBox").is_some() => {
-            let vb: Vec<f32> = svg.attribute("viewBox")?.split([' ', ',']).filter(|s| !s.is_empty()).filter_map(|s| s.parse().ok()).collect();
-            let [_, _, vw, vh] = vb[..] else { return None };
-            let mut q = kopf(doc);
-            q.push_str(&format!(" width=\"{vw}\" height=\"{vh}\""));
-            for a in svg.attributes().filter(|a| a.namespace().is_none() && !matches!(a.name(), "x" | "y" | "width" | "height")) {
-                q.push_str(&format!(" {}=\"{}\"", a.name(), maskiert(a.value())));
-            }
-            q.push('>');
-            q.push_str(inneres(text, *svg)?);
-            q.push_str("</svg>");
+            let (q, vw, vh) = eigenstaendig(text, *svg)?;
             (lesen(&q)?, 0.0, 0.0, vw, vh)
         }
         _ => {
-            let mut q = kopf(doc);
+            let mut q = kopf(doc.root_element());
             q.push_str(" width=\"1000\" height=\"1000\">");
             // Verläufe und Ausschnitte legt Inkscape oben in der Datei ab.
             for d in doc.root_element().children().filter(|c| c.has_tag_name((SVG_NS, "defs"))) { q.push_str(&text[d.range()]); }

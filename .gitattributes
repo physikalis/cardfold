@@ -1,3 +1,4 @@
 # F-Droid baut unter Linux: Shell-Skripte immer mit LF
 *.sh text eol=lf
 android/gradlew text eol=lf
+data/motive.paket binary

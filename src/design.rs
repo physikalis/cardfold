@@ -22,7 +22,7 @@ macro_rules! named_enum {
 
 named_enum!(ShapeKind { None = "none", Curve = "curve", Diagonal = "diagonal", Wave = "wave", Band = "band", Arc = "arc", Circle = "circle", Split = "split" });
 named_enum!(PatternKind { None = "none", Guilloche = "guilloche", Carbon = "carbon", Dots = "dots", Lines = "lines", Waves = "waves", Grid = "grid", Brushed = "brushed" });
-named_enum!(FinishKind { Matte = "matte", Gloss = "gloss", Metallic = "metallic", Holographic = "holographic" });
+named_enum!(FinishKind { Matte = "matte", Gloss = "gloss", Metallic = "metallic", Holographic = "holographic", Plain = "plain" });
 named_enum!(TextStyleKind { Embossed = "embossed", Printed = "printed" });
 named_enum!(ChipKind { Gold = "gold", Silver = "silver", None = "none" });
 named_enum!(NumberPlacement { Front = "front", Back = "back", None = "none" });
@@ -148,6 +148,51 @@ pub struct CardDesign {
     /// Freie Platzierung je Seite in mm, z. B. {"front": {"chip": [x, y], "network": [x, y, w, h],
     /// "hide": ["holder"]}, "back": {…}} (Schlüssel siehe card::Layout::apply_place).
     pub place: Option<Value>,
+    /// Freie Flächen und Linien der Karte (Maße in mm, unter Muster, Glanz und Motiv), siehe [`Area`].
+    pub areas: Vec<Area>,
+}
+
+/// Eine frei geformte Fläche oder Linie: {"d": "M0 0L20 0…Z", "fill": "#RRGGBB" oder {"colors": […], "angle": 90}
+/// oder {"colors": […], "radial": [x, y, Radius]}, "stroke": "#RRGGBB", "strokeWidth": 0.3, "opacity": 0.8, "back": true}.
+/// So steckt ein einfaches Kartenmotiv ganz in der Vorlage und braucht keine Datei.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Area {
+    pub d: String,
+    pub fill: Option<Gradient>,
+    pub radial: Option<[f64; 3]>,
+    pub stroke: Option<u32>,
+    pub stroke_width: f64,
+    pub opacity: f64,
+    pub back: bool,
+}
+
+impl Area {
+    /// Vorlagen kommen auch aus importierten Paketen: nur Pfadzeichen, begrenzte Länge.
+    fn from_json(j: &Value) -> Option<Self> {
+        let d = j.get("d")?.as_str()?;
+        let erlaubt = |c: char| c.is_ascii_digit() || matches!(c, ' ' | '.' | ',' | '-' | '+' | 'e' | 'E') || "MmLlHhVvCcSsQqTtAaZz".contains(c);
+        if d.is_empty() || d.len() > 60_000 || !d.chars().all(erlaubt) { return None; }
+        let fill = j.get("fill").filter(|v| !v.is_null()).map(|v| if v.is_object() { Gradient::from_json(v) } else { Gradient::solid(parse_color(v).unwrap_or(0xFF808080)) });
+        let radial = j.get("fill").and_then(|v| v.get("radial")).and_then(Value::as_array)
+            .and_then(|a| Some([a.first()?.as_f64()?, a.get(1)?.as_f64()?, a.get(2)?.as_f64()?]));
+        Some(Area { d: d.into(), fill, radial, stroke: j.get("stroke").and_then(parse_color), stroke_width: num(j, "strokeWidth", 0.3),
+            opacity: num(j, "opacity", 1.0), back: j.get("back").and_then(Value::as_bool).unwrap_or(false) })
+    }
+    fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("d".into(), json!(self.d));
+        if let Some(g) = &self.fill {
+            m.insert("fill".into(), match self.radial {
+                Some(r) => json!({"colors": g.colors.iter().map(|c| hex(*c)).collect::<Vec<_>>(), "radial": r}),
+                None if g.is_solid() => json!(hex(g.colors[0])),
+                None => g.to_json(),
+            });
+        }
+        if let Some(c) = self.stroke { m.insert("stroke".into(), json!(hex(c))); m.insert("strokeWidth".into(), json!(self.stroke_width)); }
+        if self.opacity < 1.0 { m.insert("opacity".into(), json!(self.opacity)); }
+        if self.back { m.insert("back".into(), json!(true)); }
+        Value::Object(m)
+    }
 }
 
 impl CardDesign {
@@ -184,6 +229,7 @@ impl CardDesign {
             metallic_logos: false,
             signature_panel: true,
             place: None,
+            areas: vec![],
         }
     }
 
@@ -227,6 +273,7 @@ impl CardDesign {
             metallic_logos: o.get("metallicLogos").and_then(Value::as_bool).unwrap_or(false),
             signature_panel: o.get("signaturePanel").and_then(Value::as_bool).unwrap_or(true),
             place: o.get("place").filter(|v| v.is_object()).cloned(),
+            areas: o.get("areas").and_then(Value::as_array).map(|a| a.iter().take(400).filter_map(Area::from_json).collect()).unwrap_or_default(),
         })
     }
 
@@ -265,6 +312,7 @@ impl CardDesign {
         if self.metallic_logos { m.insert("metallicLogos".into(), json!(true)); }
         if !self.signature_panel { m.insert("signaturePanel".into(), json!(false)); }
         if let Some(p) = &self.place { m.insert("place".into(), p.clone()); }
+        if !self.areas.is_empty() { m.insert("areas".into(), Value::Array(self.areas.iter().map(Area::to_json).collect())); }
         Value::Object(m)
     }
 

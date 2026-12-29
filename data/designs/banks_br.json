@@ -1,0 +1,4853 @@
+{
+ "version": 1,
+ "country": "BR",
+ "banks": [
+  {
+   "id": "banco-do-brasil",
+   "name": "Banco do Brasil",
+   "country": "BR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Ourocard Visa Infinite",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.banco-do-brasil.infinite",
+      "name": "Ourocard Visa Infinite",
+      "base": {
+       "colors": [
+        "#101010",
+        "#232323",
+        "#0C0C0C"
+       ],
+       "angle": 200
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#C8A866",
+      "place": {
+       "front": {
+        "chip": [
+         18.3,
+         64.4,
+         8.2,
+         10.8
+        ],
+        "network": [
+         32.6,
+         73.4,
+         18.4,
+         6.2
+        ],
+        "texts": [
+         {
+          "t": "Infinite",
+          "x": 51.6,
+          "y": 83.6,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#C8A866",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         30.2,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/banco-do-brasil motiv infinite form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.melhorescartoes.com.br/novo-layout-cartoes-banco-do-brasil-dez24.html"
+     ]
+    },
+    {
+     "product": "Ourocard Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.banco-do-brasil.ourocard",
+      "name": "Ourocard Visa",
+      "base": {
+       "colors": [
+        "#FCFC30"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#4A3A10",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#A8884C",
+      "place": {
+       "front": {
+        "chip": [
+         18.3,
+         64.4,
+         8.2,
+         10.8
+        ],
+        "network": [
+         32.6,
+         75.9,
+         18.4,
+         6.2
+        ],
+        "texts": [],
+        "hide": [
+         "contactless",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         30.2,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/banco-do-brasil motiv ourocard form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.melhorescartoes.com.br/novo-layout-cartoes-banco-do-brasil-dez24.html"
+     ]
+    },
+    {
+     "product": "Ourocard Visa Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.banco-do-brasil.gold",
+      "name": "Ourocard Visa Gold",
+      "base": {
+       "colors": [
+        "#FFEAC8",
+        "#FDEBC9",
+        "#D9C39A"
+       ],
+       "angle": 150
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#4A3A10",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#A8884C",
+      "place": {
+       "front": {
+        "chip": [
+         18.3,
+         64.4,
+         8.2,
+         10.8
+        ],
+        "network": [
+         32.6,
+         73.4,
+         18.4,
+         6.2
+        ],
+        "texts": [
+         {
+          "t": "Gold",
+          "x": 51.6,
+          "y": 83.6,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#A8884C",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         30.2,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/banco-do-brasil motiv gold form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.melhorescartoes.com.br/novo-layout-cartoes-banco-do-brasil-dez24.html"
+     ]
+    },
+    {
+     "product": "Ourocard Visa Platinum",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.banco-do-brasil.platinum",
+      "name": "Ourocard Visa Platinum",
+      "base": {
+       "colors": [
+        "#9AA8AE",
+        "#D2D8DC",
+        "#D4D9DD"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#4A3A10",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#B89A5C",
+      "place": {
+       "front": {
+        "chip": [
+         18.3,
+         64.4,
+         8.2,
+         10.8
+        ],
+        "network": [
+         32.6,
+         73.4,
+         18.4,
+         6.2
+        ],
+        "texts": [
+         {
+          "t": "Platinum",
+          "x": 51.6,
+          "y": 83.6,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#B89A5C",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         30.2,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/banco-do-brasil motiv platinum form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.melhorescartoes.com.br/novo-layout-cartoes-banco-do-brasil-dez24.html"
+     ]
+    },
+    {
+     "product": "Altus Mastercard World Legend",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.banco-do-brasil.altus",
+      "name": "Altus Mastercard World Legend",
+      "base": {
+       "colors": [
+        "#0A0A0B"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         17,
+         63.6,
+         11,
+         12.4
+        ],
+        "texts": [
+         {
+          "t": "world legend",
+          "x": 27,
+          "y": 23.2,
+          "size": 3.4,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "align": "center"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "network",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         30.2,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/banco-do-brasil motiv altus form.svg"
+     },
+     "notes": "Metallkarte Altus (Banco do Brasil); nach Kartenbild. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.idinheiro.com.br/cartao-de-credito/cartao-caixa/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "banco-inter",
+   "name": "Inter",
+   "country": "BR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Inter Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.banco-inter.gold",
+      "name": "Inter Gold",
+      "base": {
+       "colors": [
+        "#F98408",
+        "#EE6C02",
+        "#F5861E"
+       ],
+       "angle": 120
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/banco-inter.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         10.6,
+         19.3,
+         11.1,
+         8.9
+        ],
+        "network": [
+         63,
+         36.9,
+         19.2,
+         12.7
+        ],
+        "logo": [
+         46.8,
+         6.4,
+         32.6,
+         7.4
+        ],
+        "texts": [],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/banco-inter motiv gold form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://inter.co/pra-voce/cartoes/"
+     ]
+    },
+    {
+     "product": "Inter Platinum",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.banco-inter.platinum",
+      "name": "Inter Platinum",
+      "base": {
+       "colors": [
+        "#C6C6C6",
+        "#A6A6A6",
+        "#6E6E6E"
+       ],
+       "angle": 100
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/banco-inter.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         11,
+         19.3,
+         11.2,
+         8.9
+        ],
+        "network": [
+         63,
+         36.9,
+         19,
+         12.7
+        ],
+        "logo": [
+         48.4,
+         6,
+         30.8,
+         7.6
+        ],
+        "texts": [],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/banco-inter motiv platinum form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://inter.co/pra-voce/cartoes/"
+     ]
+    },
+    {
+     "product": "Inter Prime",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.banco-inter.prime",
+      "name": "Inter Prime",
+      "base": {
+       "colors": [
+        "#202526",
+        "#16181A",
+        "#1A1A1C"
+       ],
+       "angle": 100
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/banco-inter.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         10.6,
+         18.9,
+         11.1,
+         8.9
+        ],
+        "network": [
+         62.8,
+         36.7,
+         19.3,
+         12.7
+        ],
+        "logo": [
+         50.5,
+         5.8,
+         29,
+         7.4
+        ],
+        "texts": [
+         {
+          "t": "prime",
+          "x": 78.8,
+          "y": 18,
+          "size": 5,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/banco-inter motiv prime form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://inter.co/pra-voce/cartoes/"
+     ]
+    },
+    {
+     "product": "Inter Win",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.banco-inter.win",
+      "name": "Inter Win",
+      "base": {
+       "colors": [
+        "#1C2440",
+        "#161E36",
+        "#18203A"
+       ],
+       "angle": 100
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard dunkel schrift.svg",
+      "bankLogoRef": "asset:logos/banco-inter.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         11.4,
+         19,
+         10.6,
+         8.5
+        ],
+        "network": [
+         65,
+         37.6,
+         17.8,
+         13
+        ],
+        "logo": [
+         49,
+         7.4,
+         30.2,
+         7.9
+        ],
+        "texts": [
+         {
+          "t": "win",
+          "x": 78.6,
+          "y": 20.3,
+          "size": 5,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/banco-inter motiv win form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://inter.co/pra-voce/cartoes/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "banco-pan",
+   "name": "Banco PAN",
+   "country": "BR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Cartão Banco PAN",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.banco-pan.cartao",
+      "name": "Cartão Banco PAN",
+      "base": {
+       "colors": [
+        "#525359",
+        "#4A4C52"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8,
+         20,
+         12.2,
+         8.8
+        ],
+        "contactless": [
+         25.6,
+         24.6,
+         5
+        ],
+        "texts": [],
+        "hide": [
+         "network",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         18.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/banco-pan motiv cartao form.svg"
+     },
+     "notes": "Nach sehr kleinem Kartenbild; es zeigt kein Netzzeichen (Netz angenommen). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.idinheiro.com.br/cartao-de-credito/cartao-pan/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "banrisul",
+   "name": "Banrisul",
+   "country": "BR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Banrisul Visa Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.banrisul.gold",
+      "name": "Banrisul Visa Gold",
+      "base": {
+       "colors": [
+        "#C89C38",
+        "#E6C050",
+        "#F4D468"
+       ],
+       "angle": 100
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#14153C",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         8.2,
+         19.3,
+         10.8,
+         9.4
+        ],
+        "contactless": [
+         23.6,
+         24.4,
+         6.2
+        ],
+        "network": [
+         63.2,
+         41.8,
+         16.6,
+         5.4
+        ],
+        "texts": [
+         {
+          "t": "gold",
+          "x": 80,
+          "y": 16.6,
+          "size": 3.2,
+          "weight": 500,
+          "color": "#14153C",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         64.4,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/banrisul motiv gold form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://cartoeseviagens.com.br/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bradesco",
+   "name": "Bradesco",
+   "country": "BR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Bradesco Neo Visa Platinum",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bradesco.neo",
+      "name": "Bradesco Neo Visa Platinum",
+      "base": {
+       "colors": [
+        "#D2103C",
+        "#BB2350",
+        "#96346B",
+        "#6C397C",
+        "#353D90"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "bankLogoRef": "asset:logos/bradesco.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         8.9,
+         18.2,
+         10.2,
+         7.8
+        ],
+        "contactless": [
+         79.4,
+         8.7,
+         6.8
+        ],
+        "network": [
+         63.6,
+         41.1,
+         18.6,
+         6.1
+        ],
+        "logo": [
+         3.6,
+         5,
+         29.8,
+         6.8
+        ],
+        "holder": [
+         7.7,
+         50.4
+        ],
+        "holderSize": 2.5,
+        "holderCase": "upper",
+        "texts": [
+         {
+          "t": "NEO",
+          "x": 23.3,
+          "y": 23.7,
+          "size": 4.9,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "ls": 2.2
+         },
+         {
+          "t": "Platinum",
+          "x": 81.8,
+          "y": 50.3,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "issuer",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bradesco motiv neo form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://banco.bradesco/html/classic/produtos-servicos/cartoes/index.shtm",
+      "https://assets.bradesco/content/dam/portal-bradesco/html/classic/produtos-servicos/cartoes/assets/images/cards/"
+     ]
+    },
+    {
+     "product": "Bradesco Visa Platinum",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bradesco.platinum",
+      "name": "Bradesco Visa Platinum",
+      "base": {
+       "colors": [
+        "#5E605F",
+        "#636565",
+        "#838483",
+        "#6E6F6E",
+        "#696A6A"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "bankLogoRef": "asset:logos/bradesco.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         8.8,
+         18,
+         10.5,
+         8.2
+        ],
+        "contactless": [
+         80.3,
+         7.4,
+         6.8
+        ],
+        "network": [
+         64.2,
+         41.9,
+         18.4,
+         6.1
+        ],
+        "logo": [
+         4.4,
+         3.9,
+         29.6,
+         6.6
+        ],
+        "holder": [
+         9.3,
+         49.8
+        ],
+        "holderSize": 2.9,
+        "holderCase": "upper",
+        "number": [
+         8.3,
+         35.8
+        ],
+        "numberSize": 4.6,
+        "numberWidth": 69,
+        "expiry": [
+         44.6,
+         10.6,
+         38.8
+        ],
+        "expiryLabel": "valid",
+        "expirySize": 2.6,
+        "texts": [
+         {
+          "t": "Platinum",
+          "x": 82.6,
+          "y": 51,
+          "size": 2.8,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bradesco motiv platinum form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://banco.bradesco/html/classic/produtos-servicos/cartoes/index.shtm",
+      "https://assets.bradesco/content/dam/portal-bradesco/html/classic/produtos-servicos/cartoes/assets/images/cards/"
+     ]
+    },
+    {
+     "product": "Bradesco Visa Signature",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bradesco.signature",
+      "name": "Bradesco Visa Signature",
+      "base": {
+       "colors": [
+        "#57585A"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#C8C8CA",
+      "bankLogoRef": "asset:logos/bradesco.svg",
+      "logoTint": "#BEBEC0",
+      "place": {
+       "front": {
+        "chip": [
+         10.3,
+         20.3,
+         10.6,
+         8
+        ],
+        "contactless": [
+         26.1,
+         24.4,
+         6.6
+        ],
+        "network": [
+         64.1,
+         40.6,
+         18.4,
+         5.9
+        ],
+        "logo": [
+         4.4,
+         3.9,
+         29.8,
+         6.6
+        ],
+        "texts": [
+         {
+          "t": "Signature",
+          "x": 82.4,
+          "y": 50,
+          "size": 3,
+          "weight": 500,
+          "color": "#A8A8AA",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bradesco motiv signature form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://banco.bradesco/html/classic/produtos-servicos/cartoes/index.shtm",
+      "https://assets.bradesco/content/dam/portal-bradesco/html/classic/produtos-servicos/cartoes/assets/images/cards/"
+     ]
+    },
+    {
+     "product": "Bradesco Elo Grafite",
+     "network": "other",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bradesco.elo-grafite",
+      "name": "Bradesco Elo Grafite",
+      "base": {
+       "colors": [
+        "#5C5C5E",
+        "#4A4A4C",
+        "#5E5E60"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/bradesco.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         7.5,
+         18.2,
+         11,
+         8.3
+        ],
+        "contactless": [
+         80.3,
+         9.1,
+         4.8
+        ],
+        "logo": [
+         3.7,
+         4.1,
+         30,
+         6.7
+        ],
+        "holder": [
+         7.5,
+         46.8
+        ],
+        "holderSize": 3,
+        "holderCase": "upper",
+        "number": [
+         7.5,
+         35.9
+        ],
+        "numberSize": 4.4,
+        "numberWidth": 69,
+        "expiry": [
+         41.9,
+         26,
+         44
+        ],
+        "expiryLabel": "valid",
+        "expirySize": 2.6,
+        "texts": [],
+        "hide": [
+         "network",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bradesco motiv elo-grafite form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://banco.bradesco/html/classic/produtos-servicos/cartoes/index.shtm",
+      "https://assets.bradesco/content/dam/portal-bradesco/html/classic/produtos-servicos/cartoes/assets/images/cards/"
+     ]
+    },
+    {
+     "product": "Bradesco Elo Mais",
+     "network": "other",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bradesco.elo-mais",
+      "name": "Bradesco Elo Mais",
+      "base": {
+       "colors": [
+        "#765628",
+        "#C9AE78",
+        "#7C5C2C"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#F0D070",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/bradesco.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         7.7,
+         17.7,
+         11.2,
+         8.3
+        ],
+        "logo": [
+         3.6,
+         4,
+         30.1,
+         6.9
+        ],
+        "holder": [
+         7.7,
+         46.5
+        ],
+        "holderSize": 3,
+        "holderCase": "upper",
+        "number": [
+         7.7,
+         35.9
+        ],
+        "numberSize": 4.4,
+        "numberWidth": 69,
+        "expiry": [
+         41.9,
+         26.4,
+         44.4
+        ],
+        "expiryLabel": "valid",
+        "expirySize": 2.6,
+        "texts": [],
+        "hide": [
+         "contactless",
+         "network",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bradesco motiv elo-mais form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://banco.bradesco/html/classic/produtos-servicos/cartoes/index.shtm",
+      "https://assets.bradesco/content/dam/portal-bradesco/html/classic/produtos-servicos/cartoes/assets/images/cards/"
+     ]
+    },
+    {
+     "product": "Bradesco Elo Nanquim",
+     "network": "other",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bradesco.elo-nanquim",
+      "name": "Bradesco Elo Nanquim",
+      "base": {
+       "colors": [
+        "#000000"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/bradesco.svg",
+      "logoTint": "#B8B8BA",
+      "place": {
+       "front": {
+        "chip": [
+         10.2,
+         20.4,
+         10.6,
+         8
+        ],
+        "contactless": [
+         25.1,
+         24.2,
+         4.8
+        ],
+        "logo": [
+         4.4,
+         3.7,
+         29.8,
+         6.6
+        ],
+        "texts": [
+         {
+          "t": "NANQUIM",
+          "x": 73.2,
+          "y": 51.7,
+          "size": 2.5,
+          "weight": 400,
+          "color": "#C8C8CC",
+          "ls": 1.25,
+          "align": "center"
+         }
+        ],
+        "hide": [
+         "network",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bradesco motiv elo-nanquim form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://banco.bradesco/html/classic/produtos-servicos/cartoes/index.shtm",
+      "https://assets.bradesco/content/dam/portal-bradesco/html/classic/produtos-servicos/cartoes/assets/images/cards/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "btg-pactual",
+   "name": "BTG Pactual",
+   "country": "BR",
+   "bins": [],
+   "products": [
+    {
+     "product": "BTG Pactual Black",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.btg-pactual.black",
+      "name": "BTG Pactual Black",
+      "base": {
+       "colors": [
+        "#061C2C"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard silber schrift.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.6,
+         19,
+         10.2,
+         7.7
+        ],
+        "contactless": [
+         25.3,
+         22.8,
+         5.4
+        ],
+        "network": [
+         64,
+         36.5,
+         16.6,
+         13.3
+        ],
+        "texts": [],
+        "hide": [
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         22.4,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/btg-pactual motiv black form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.btgpactual.com/conta-corrente/cartao-de-credito",
+      "https://www.mobills.com.br/cartoes/btg-pactual-black/"
+     ]
+    },
+    {
+     "product": "BTG Pactual Platinum",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.btg-pactual.platinum",
+      "name": "BTG Pactual Platinum",
+      "base": {
+       "colors": [
+        "#435162"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.6,
+         19,
+         10.3,
+         7.7
+        ],
+        "contactless": [
+         24.8,
+         22.8,
+         5.4
+        ],
+        "network": [
+         63.9,
+         39,
+         17,
+         10.6
+        ],
+        "texts": [],
+        "hide": [
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         22.4,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/btg-pactual motiv platinum form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.btgpactual.com/conta-corrente/cartao-de-credito",
+      "https://www.mobills.com.br/cartoes/btg-pactual-black/"
+     ]
+    },
+    {
+     "product": "BTG Pactual Ultrablue",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.btg-pactual.ultrablue",
+      "name": "BTG Pactual Ultrablue",
+      "base": {
+       "colors": [
+        "#112C56",
+        "#1D4172",
+        "#163662",
+        "#0A2244"
+       ],
+       "angle": 150
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard silber schrift.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.4,
+         19.1,
+         10.3,
+         7.5
+        ],
+        "contactless": [
+         23.9,
+         22.6,
+         4.6
+        ],
+        "network": [
+         63.9,
+         36.2,
+         16.5,
+         12.8
+        ],
+        "texts": [
+         {
+          "t": "Ultrablue",
+          "x": 8.9,
+          "y": 11.3,
+          "size": 3.5,
+          "weight": 400,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "world legend",
+          "x": 80.6,
+          "y": 32.3,
+          "size": 3,
+          "weight": 500,
+          "color": "#B8C4D4",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         58.5,
+         3.6,
+         22.4,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/btg-pactual motiv ultrablue form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.idinheiro.com.br/cartao-de-credito/cartao-caixa/",
+      "https://www.btgpactual.com/conta-corrente/cartao-de-credito"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c6-bank",
+   "name": "C6 Bank",
+   "country": "BR",
+   "bins": [],
+   "products": [
+    {
+     "product": "C6 Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.c6-bank.standard",
+      "name": "C6 Mastercard",
+      "base": {
+       "colors": [
+        "#F9705C",
+        "#F06C80",
+        "#E2344E"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/c6-bank.svg",
+      "logoTint": "#F2F2F2",
+      "place": {
+       "front": {
+        "chip": [
+         26.9,
+         9.2,
+         8.3,
+         11.3
+        ],
+        "contactless": [
+         39.9,
+         14.7,
+         4.8
+        ],
+        "network": [
+         3.2,
+         72.1,
+         16.8,
+         10.4
+        ],
+        "logo": [
+         25.7,
+         74.4,
+         23.4,
+         5.4
+        ],
+        "texts": [],
+        "hide": [
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/c6-bank motiv standard form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.c6bank.com.br/cartao-de-credito"
+     ]
+    },
+    {
+     "product": "C6 Platinum",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.c6-bank.platinum",
+      "name": "C6 Platinum",
+      "base": {
+       "colors": [
+        "#A49E90",
+        "#A6A498",
+        "#58605A"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/c6-bank.svg",
+      "logoTint": "#F2F2F2",
+      "place": {
+       "front": {
+        "chip": [
+         26.9,
+         9.2,
+         8.3,
+         11.3
+        ],
+        "contactless": [
+         39.9,
+         14.7,
+         4.8
+        ],
+        "network": [
+         3.2,
+         72.1,
+         16.8,
+         10.4
+        ],
+        "logo": [
+         25.7,
+         74.4,
+         23.4,
+         5.4
+        ],
+        "texts": [
+         {
+          "t": "Platinum",
+          "x": 3.6,
+          "y": 6.4,
+          "size": 3,
+          "weight": 600,
+          "color": "#FFFFFF"
+         }
+        ],
+        "hide": [
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/c6-bank motiv platinum form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.c6bank.com.br/cartao-de-credito"
+     ]
+    },
+    {
+     "product": "C6 Black",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.c6-bank.black",
+      "name": "C6 Black",
+      "base": {
+       "colors": [
+        "#181818",
+        "#1A1A1A",
+        "#060606"
+       ],
+       "angle": 140
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard silber schrift.svg",
+      "bankLogoRef": "asset:logos/c6-bank.svg",
+      "logoTint": "#F2F2F2",
+      "place": {
+       "front": {
+        "chip": [
+         26.9,
+         9.2,
+         8.3,
+         11.3
+        ],
+        "contactless": [
+         39.9,
+         14.7,
+         4.8
+        ],
+        "network": [
+         3.6,
+         69,
+         16.8,
+         12
+        ],
+        "logo": [
+         25.7,
+         71.2,
+         23.4,
+         5.4
+        ],
+        "texts": [
+         {
+          "t": "Black",
+          "x": 3.6,
+          "y": 6.4,
+          "size": 3,
+          "weight": 600,
+          "color": "#FFFFFF"
+         }
+        ],
+        "hide": [
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/c6-bank motiv black form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.c6bank.com.br/cartao-de-credito"
+     ]
+    },
+    {
+     "product": "C6 Carbon",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.c6-bank.carbon",
+      "name": "C6 Carbon",
+      "base": {
+       "colors": [
+        "#202020",
+        "#1C1C1C",
+        "#101010"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard silber schrift.svg",
+      "bankLogoRef": "asset:logos/c6-bank.svg",
+      "logoTint": "#F2F2F2",
+      "place": {
+       "front": {
+        "chip": [
+         26.9,
+         9.2,
+         8.3,
+         11.3
+        ],
+        "contactless": [
+         39.9,
+         14.7,
+         4.8
+        ],
+        "network": [
+         3.8,
+         69,
+         16.8,
+         12
+        ],
+        "logo": [
+         25.7,
+         71.2,
+         23.4,
+         5.4
+        ],
+        "texts": [
+         {
+          "t": "Carbon",
+          "x": 3.6,
+          "y": 6.4,
+          "size": 3,
+          "weight": 700,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "Black",
+          "x": 14.3,
+          "y": 6.4,
+          "size": 3,
+          "weight": 300,
+          "color": "#FFFFFF"
+         }
+        ],
+        "hide": [
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/c6-bank motiv carbon form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.c6bank.com.br/cartao-de-credito"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "caixa",
+   "name": "Caixa",
+   "country": "BR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Caixa Visa Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.caixa.gold",
+      "name": "Caixa Visa Gold",
+      "base": {
+       "colors": [
+        "#144E7A",
+        "#08355C",
+        "#052240"
+       ],
+       "angle": 130
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#C4C6CA",
+      "place": {
+       "front": {
+        "chip": [
+         7.5,
+         16,
+         10.6,
+         8.9
+        ],
+        "contactless": [
+         23.1,
+         20.8,
+         6.4
+        ],
+        "network": [
+         62.6,
+         42.6,
+         17.6,
+         5.9
+        ],
+        "texts": [
+         {
+          "t": "Gold",
+          "x": 80.4,
+          "y": 52,
+          "size": 3.2,
+          "weight": 500,
+          "color": "#C8A04C",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/caixa motiv gold form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.idinheiro.com.br/cartao-de-credito/cartao-caixa/"
+     ]
+    },
+    {
+     "product": "Caixa Elo Mais",
+     "network": "other",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.caixa.elo-mais",
+      "name": "Caixa Elo Mais",
+      "base": {
+       "colors": [
+        "#0E4C6C",
+        "#0D4A6A"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         7.4,
+         18.3,
+         11.2,
+         9
+        ],
+        "contactless": [
+         22.4,
+         22.8,
+         6
+        ],
+        "texts": [],
+        "hide": [
+         "network",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/caixa motiv elo-mais form.svg"
+     },
+     "notes": "Nach Kartenbild; das Elo-Zeichen ist im Motiv gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://cartoeseviagens.com.br/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "itau",
+   "name": "Itaú",
+   "country": "BR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Itaú Débito Visa Electron",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.itau.debit",
+      "name": "Itaú Débito Visa Electron",
+      "base": {
+       "colors": [
+        "#FF5500"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         26.8,
+         9.2,
+         8.5,
+         11
+        ],
+        "network": [
+         3.9,
+         10.4,
+         18.9,
+         6.2
+        ],
+        "texts": [
+         {
+          "t": "Electron",
+          "x": 22.8,
+          "y": 19.9,
+          "size": 2.7,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/itau motiv debit form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.itau.com.br/cartoes/cartao-de-debito",
+      "https://www.itau.com.br/cartoes"
+     ]
+    },
+    {
+     "product": "Itaú Platinum Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.itau.platinum",
+      "name": "Itaú Platinum Mastercard",
+      "base": {
+       "colors": [
+        "#FF5500"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         26.8,
+         9.2,
+         8.5,
+         11
+        ],
+        "network": [
+         3.9,
+         6.7,
+         18.7,
+         11.9
+        ],
+        "texts": [
+         {
+          "t": "platinum",
+          "x": 13.3,
+          "y": 24.3,
+          "size": 3.4,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "center"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         37.4,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/itau motiv platinum form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.itau.com.br/cartoes/cartao-de-debito",
+      "https://www.itau.com.br/cartoes"
+     ]
+    },
+    {
+     "product": "Itaú Uniclass Débito",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.itau.uniclass-debit",
+      "name": "Itaú Uniclass Débito",
+      "base": {
+       "colors": [
+        "#0030A0"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         26.8,
+         9.2,
+         8.5,
+         11
+        ],
+        "network": [
+         4.1,
+         10.6,
+         18.6,
+         6.1
+        ],
+        "texts": [
+         {
+          "t": "Electron",
+          "x": 22.7,
+          "y": 19.7,
+          "size": 2.7,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/itau motiv uniclass-debit form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Itaú-Seite (dort ohne Chip dargestellt; Chip an der Normlage). Rückseite schlicht.",
+     "sources": [
+      "https://www.itau.com.br/cartoes/cartao-de-debito",
+      "https://www.itau.com.br/cartoes"
+     ]
+    },
+    {
+     "product": "Itaú Personnalité Débito",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.itau.personnalite-debit",
+      "name": "Itaú Personnalité Débito",
+      "base": {
+       "colors": [
+        "#000F3C",
+        "#000A2E"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         26.9,
+         9.1,
+         8.3,
+         11
+        ],
+        "network": [
+         5.3,
+         10,
+         17.4,
+         6.2
+        ],
+        "texts": [
+         {
+          "t": "Electron",
+          "x": 22.7,
+          "y": 19.1,
+          "size": 2.7,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/itau motiv personnalite-debit form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.itau.com.br/cartoes/cartao-de-debito",
+      "https://www.itau.com.br/cartoes"
+     ]
+    },
+    {
+     "product": "Itaú Personnalité The One",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.itau.the-one",
+      "name": "Itaú Personnalité The One",
+      "base": {
+       "colors": [
+        "#3A3A3A",
+        "#2A2A2A"
+       ],
+       "angle": 225
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         25.2,
+         10.6,
+         8.1,
+         10.7
+        ],
+        "contactless": [
+         38.9,
+         15.8,
+         4.4
+        ],
+        "holder": [
+         6.1,
+         43.4
+        ],
+        "holderSize": 2.5,
+        "holderCase": "upper",
+        "texts": [],
+        "hide": [
+         "network",
+         "logo",
+         "issuer",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/itau motiv the-one form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.itau.com.br/personnalite/cartoes"
+     ]
+    },
+    {
+     "product": "Itaú Personnalité The Essential",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.itau.the-essential",
+      "name": "Itaú Personnalité The Essential",
+      "base": {
+       "colors": [
+        "#0C121E"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard silber schrift.svg",
+      "place": {
+       "front": {
+        "chip": [
+         26.3,
+         10.4,
+         7.9,
+         11.5
+        ],
+        "network": [
+         3.3,
+         7.2,
+         18.6,
+         14.6
+        ],
+        "texts": [],
+        "hide": [
+         "contactless",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         37.4,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/itau motiv the-essential form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.itau.com.br/personnalite/cartoes"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "magalu",
+   "name": "Magalu",
+   "country": "BR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Cartão Magalu Visa Platinum",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.magalu.visa-platinum",
+      "name": "Cartão Magalu Visa Platinum",
+      "base": {
+       "colors": [
+        "#1088FC",
+        "#0C88FC"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         9.4,
+         18.2,
+         11,
+         8.2
+        ],
+        "contactless": [
+         25.4,
+         22.4,
+         6
+        ],
+        "network": [
+         63.4,
+         3.2,
+         19,
+         6.2
+        ],
+        "texts": [
+         {
+          "t": "Platinum",
+          "x": 82.6,
+          "y": 13,
+          "size": 2.8,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/magalu motiv visa-platinum form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.melhorescartoes.com.br/cartao-magalu.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mercadopago-br",
+   "name": "Mercado Pago",
+   "country": "BR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Cartão Mercado Pago Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.mercadopago-br.visa",
+      "name": "Cartão Mercado Pago Visa",
+      "base": {
+       "colors": [
+        "#10131A",
+        "#1C202A",
+        "#161A22"
+       ],
+       "angle": 120
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         11,
+         20.5,
+         10.1,
+         8.4
+        ],
+        "texts": [],
+        "hide": [
+         "contactless",
+         "network",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         24.4,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/mercadopago-br motiv visa form.svg"
+     },
+     "notes": "Nach Kartenbild; das hochkant stehende Visa-Zeichen ist im Motiv gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.mobills.com.br/cartoes/cartao-mercado-pago/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "neon",
+   "name": "Neon",
+   "country": "BR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Neon Visa Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.neon.visa-gold",
+      "name": "Neon Visa Gold",
+      "base": {
+       "colors": [
+        "#6CCCCC",
+        "#58ACD8",
+        "#3884C8"
+       ],
+       "angle": 165
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         26.2,
+         5.1,
+         7,
+         11.6
+        ],
+        "contactless": [
+         40,
+         10.8,
+         6
+        ],
+        "network": [
+         3,
+         7.4,
+         19.4,
+         6.4
+        ],
+        "texts": [
+         {
+          "t": "Gold",
+          "x": 22.4,
+          "y": 17.7,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         37.4,
+         16,
+         12,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/neon motiv visa-gold form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.mobills.com.br/cartoes/cartao-neon/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nubank",
+   "name": "Nubank",
+   "country": "BR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Nubank Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nubank.roxinho",
+      "name": "Nubank Mastercard",
+      "base": {
+       "colors": [
+        "#9A5FD0",
+        "#7C46B8",
+        "#3C2882"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/nubank.svg",
+      "logoTint": "#E6DCF0",
+      "place": {
+       "front": {
+        "chip": [
+         27.4,
+         9.3,
+         8.5,
+         11.3
+        ],
+        "network": [
+         4.7,
+         5.8,
+         18.7,
+         11.6
+        ],
+        "logo": [
+         5.9,
+         71.1,
+         14.5,
+         7.9
+        ],
+        "holder": [
+         5.4,
+         56.7
+        ],
+        "holderSize": 3.4,
+        "holderCase": "mixed",
+        "texts": [],
+        "hide": [
+         "contactless",
+         "issuer",
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorn nach Produktbild der Bank (Debit- und Kreditfunktion auf derselben Karte); Rückseite schlicht.",
+     "sources": [
+      "https://nubank.com.br/cartao",
+      "https://nubank.com.br/ultravioleta"
+     ]
+    },
+    {
+     "product": "Nubank Ultravioleta",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nubank.ultravioleta",
+      "name": "Nubank Ultravioleta",
+      "base": {
+       "colors": [
+        "#210E3D",
+        "#361563",
+        "#491B85",
+        "#58209A",
+        "#5B1FA4"
+       ],
+       "angle": 185
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/nubank.svg",
+      "logoTint": "#D8D4DC",
+      "place": {
+       "front": {
+        "chip": [
+         27.8,
+         9.4,
+         8.2,
+         11.2
+        ],
+        "logo": [
+         6.1,
+         71,
+         14.2,
+         7.8
+        ],
+        "holder": [
+         6.1,
+         56.4
+        ],
+        "holderSize": 3.4,
+        "holderCase": "mixed",
+        "texts": [],
+        "hide": [
+         "contactless",
+         "network",
+         "issuer",
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Metallkarte, vorn ohne Netzlogo; nach Produktbild der Bank. Rückseite schlicht.",
+     "sources": [
+      "https://nubank.com.br/cartao",
+      "https://nubank.com.br/ultravioleta"
+     ]
+    },
+    {
+     "product": "Nubank Croma Mastercard Platinum",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nubank.croma",
+      "name": "Nubank Croma Mastercard Platinum",
+      "base": {
+       "colors": [
+        "#E6E0D6",
+        "#CCC2B0",
+        "#988C74"
+       ],
+       "angle": 125
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#3A1080",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/nubank.svg",
+      "logoTint": "#56209C",
+      "place": {
+       "front": {
+        "chip": [
+         64.3,
+         27,
+         11.2,
+         8.5
+        ],
+        "network": [
+         62.8,
+         4.4,
+         18,
+         11.3
+        ],
+        "logo": [
+         4.3,
+         4.5,
+         18.2,
+         10.2
+        ],
+        "holder": [
+         4.3,
+         49.4
+        ],
+        "holderSize": 3.2,
+        "holderCase": "upper",
+        "texts": [],
+        "hide": [
+         "contactless",
+         "issuer",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/nubank motiv croma form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://nubank.com.br/croma"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pagbank",
+   "name": "PagBank",
+   "country": "BR",
+   "bins": [],
+   "products": [
+    {
+     "product": "PagBank Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.pagbank.visa",
+      "name": "PagBank Visa",
+      "base": {
+       "colors": [
+        "#222222",
+        "#262626",
+        "#1C1C1C"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         25.6,
+         10.6,
+         8.8,
+         9.8
+        ],
+        "contactless": [
+         38.2,
+         15.4,
+         4.4
+        ],
+        "network": [
+         3.1,
+         3.8,
+         18.6,
+         5.9
+        ],
+        "holder": [
+         3.6,
+         64.7
+        ],
+        "holderSize": 2.7,
+        "holderCase": "upper",
+        "texts": [],
+        "hide": [
+         "logo",
+         "issuer",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         34.7,
+         3.6,
+         14.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/pagbank motiv visa form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://cartoeseviagens.com.br/cartao/pagbank-visa-internacional",
+      "https://www.mobills.com.br/cartoes/pagbank-visa-internacional/"
+     ]
+    },
+    {
+     "product": "PagBank Visa Internacional (limite)",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.pagbank.visa-classic",
+      "name": "PagBank Visa Internacional (limite)",
+      "base": {
+       "colors": [
+        "#D8D2BA",
+        "#C8C0A4",
+        "#DCD6BE"
+       ],
+       "angle": 115
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "bankLogoRef": "asset:logos/pagbank kontur.svg",
+      "logoTint": "#111111",
+      "place": {
+       "front": {
+        "chip": [
+         10.2,
+         17.8,
+         9,
+         7.4
+        ],
+        "contactless": [
+         25.8,
+         21.7,
+         5
+        ],
+        "network": [
+         61.2,
+         42.4,
+         18.2,
+         6.1
+        ],
+        "logo": [
+         54.2,
+         6.5,
+         24.8,
+         7.2
+        ],
+        "holder": [
+         10.2,
+         47.4
+        ],
+        "holderSize": 2.8,
+        "holderCase": "upper",
+        "number": [
+         10.2,
+         32.6
+        ],
+        "numberSize": 4.4,
+        "numberWidth": 67.7,
+        "expiry": [
+         42.2,
+         25.6,
+         31.6
+        ],
+        "expiryLabel": "valid",
+        "expirySize": 2.6,
+        "texts": [
+         {
+          "t": "UTILIZAR FUNÇÃO CRÉDITO",
+          "x": 81.4,
+          "y": 37.8,
+          "size": 1.9,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "rotate": -90
+         }
+        ],
+        "hide": [
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/pagbank motiv visa-classic form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://cartoeseviagens.com.br/cartao/pagbank-visa-internacional",
+      "https://www.mobills.com.br/cartoes/pagbank-visa-internacional/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "picpay",
+   "name": "PicPay",
+   "country": "BR",
+   "bins": [],
+   "products": [
+    {
+     "product": "PicPay Card",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.picpay.card",
+      "name": "PicPay Card",
+      "base": {
+       "colors": [
+        "#2CAE74",
+        "#2AAA72",
+        "#38C088"
+       ],
+       "angle": 120
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         7.3,
+         16.6,
+         11.1,
+         8.2
+        ],
+        "texts": [],
+        "hide": [
+         "contactless",
+         "network",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/picpay motiv card form.svg"
+     },
+     "notes": "Nach Kartenbild (Netzzeichen hochkant wie auf der Karte); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.melhorescartoes.com.br/picpay.html",
+      "https://cartoeseviagens.com.br/todos-os-cartoes-picpay-em-2026"
+     ]
+    },
+    {
+     "product": "PicPay Card Platinum",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.picpay.platinum",
+      "name": "PicPay Card Platinum",
+      "base": {
+       "colors": [
+        "#04D678",
+        "#06E488",
+        "#02B45C"
+       ],
+       "angle": 120
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         7.5,
+         15.3,
+         10.8,
+         8
+        ],
+        "texts": [
+         {
+          "t": "platinum",
+          "x": 13.799999999999999,
+          "y": 47.4,
+          "size": 2.9,
+          "weight": 700,
+          "color": "#0A4A2C",
+          "rotate": -90
+         }
+        ],
+        "hide": [
+         "contactless",
+         "network",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/picpay motiv platinum form.svg"
+     },
+     "notes": "Nach Kartenbild (Netzzeichen hochkant wie auf der Karte); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.melhorescartoes.com.br/picpay.html",
+      "https://cartoeseviagens.com.br/todos-os-cartoes-picpay-em-2026"
+     ]
+    },
+    {
+     "product": "PicPay Card Black",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.picpay.black",
+      "name": "PicPay Card Black",
+      "base": {
+       "colors": [
+        "#161616",
+        "#222222",
+        "#121212"
+       ],
+       "angle": 120
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         7.5,
+         15.6,
+         10.5,
+         8.3
+        ],
+        "texts": [
+         {
+          "t": "black",
+          "x": 13.4,
+          "y": 48.2,
+          "size": 2.9,
+          "weight": 700,
+          "color": "#D8D8DA",
+          "rotate": -90
+         },
+         {
+          "t": "mastercard",
+          "x": 81.0,
+          "y": 19.0,
+          "size": 2.6,
+          "weight": 500,
+          "color": "#C8C8CA",
+          "rotate": -90
+         }
+        ],
+        "hide": [
+         "contactless",
+         "network",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/picpay motiv black form.svg"
+     },
+     "notes": "Nach Kartenbild (Netzzeichen hochkant wie auf der Karte); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.melhorescartoes.com.br/picpay.html",
+      "https://cartoeseviagens.com.br/todos-os-cartoes-picpay-em-2026"
+     ]
+    },
+    {
+     "product": "PicPay Epic Mastercard Black",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.picpay.epic",
+      "name": "PicPay Epic Mastercard Black",
+      "base": {
+       "colors": [
+        "#171717",
+        "#1F1F1F",
+        "#141414"
+       ],
+       "angle": 120
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         10.2,
+         18,
+         10.3,
+         7.3
+        ],
+        "texts": [
+         {
+          "t": "black",
+          "x": 16.2,
+          "y": 48.2,
+          "size": 2.9,
+          "weight": 700,
+          "color": "#C8C8CA",
+          "rotate": -90
+         },
+         {
+          "t": "mastercard",
+          "x": 80.6,
+          "y": 20.0,
+          "size": 2.6,
+          "weight": 500,
+          "color": "#C8C8CA",
+          "rotate": -90
+         }
+        ],
+        "hide": [
+         "contactless",
+         "network",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/picpay motiv epic form.svg"
+     },
+     "notes": "Nach Kartenbild (Netzzeichen hochkant wie auf der Karte); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.melhorescartoes.com.br/picpay.html",
+      "https://cartoeseviagens.com.br/todos-os-cartoes-picpay-em-2026"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "porto-bank",
+   "name": "Porto Bank",
+   "country": "BR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Porto Bank Visa Platinum",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.porto-bank.platinum",
+      "name": "Porto Bank Visa Platinum",
+      "base": {
+       "colors": [
+        "#D4D4D2",
+        "#C6C6C4",
+        "#AEAEAC"
+       ],
+       "angle": 130
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#58585A",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#58585A",
+      "place": {
+       "front": {
+        "chip": [
+         63.1,
+         27.3,
+         10.5,
+         8.2
+        ],
+        "network": [
+         66.2,
+         40.8,
+         15.4,
+         5.2
+        ],
+        "texts": [
+         {
+          "t": "platinum",
+          "x": 81.6,
+          "y": 49.4,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#58585A",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         20.5,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/porto-bank motiv platinum form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://cartoeseviagens.com.br/cartao/porto-bank-visa-platinum"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "santander-br",
+   "name": "Santander",
+   "country": "BR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Santander Elite Platinum",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.santander-br.elite",
+      "name": "Santander Elite Platinum",
+      "base": {
+       "colors": [
+        "#404042",
+        "#4C4C4E",
+        "#3E3E40"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#E4E4E4",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/santander-de.svg",
+      "logoTint": "#F0F0F0",
+      "place": {
+       "front": {
+        "chip": [
+         10,
+         18.4,
+         10.3,
+         8.1
+        ],
+        "contactless": [
+         77.7,
+         22.3,
+         7
+        ],
+        "network": [
+         66.2,
+         40.4,
+         17,
+         10.7
+        ],
+        "logo": [
+         7.2,
+         5.2,
+         29.8,
+         5.2
+        ],
+        "holder": [
+         7.5,
+         47.3
+        ],
+        "holderSize": 2.8,
+        "holderCase": "upper",
+        "texts": [
+         {
+          "t": "ELITE",
+          "x": 34.0,
+          "y": 24,
+          "size": 3.1,
+          "weight": 700,
+          "color": "#E4E4E4",
+          "ls": 2.6
+         }
+        ],
+        "hide": [
+         "issuer",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/santander-br motiv elite form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://cartoeseviagens.com.br/cartao/santander-sx",
+      "https://www.santander.com.br/cartao-credito-santander/unlimited"
+     ]
+    },
+    {
+     "product": "Santander Unique",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.santander-br.unique",
+      "name": "Santander Unique",
+      "base": {
+       "colors": [
+        "#2C2927",
+        "#2A2725"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#E8E8E8",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard silber schrift.svg",
+      "bankLogoRef": "asset:logos/santander-de.svg",
+      "logoTint": "#F0F0F0",
+      "place": {
+       "front": {
+        "chip": [
+         9.3,
+         18.5,
+         10.6,
+         7.7
+        ],
+        "contactless": [
+         78.2,
+         22.4,
+         7
+        ],
+        "network": [
+         67.7,
+         39.6,
+         13.4,
+         10.6
+        ],
+        "logo": [
+         6.3,
+         5,
+         28.6,
+         5
+        ],
+        "holder": [
+         6.5,
+         47.3
+        ],
+        "holderSize": 2.8,
+        "holderCase": "upper",
+        "texts": [
+         {
+          "t": "UNIQUE",
+          "x": 30.4,
+          "y": 24,
+          "size": 3.1,
+          "weight": 700,
+          "color": "#E8E8E8",
+          "ls": 2.6
+         }
+        ],
+        "hide": [
+         "issuer",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/santander-br motiv unique form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://cartoeseviagens.com.br/cartao/santander-sx",
+      "https://www.santander.com.br/cartao-credito-santander/unlimited"
+     ]
+    },
+    {
+     "product": "Santander Unlimited",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.santander-br.unlimited",
+      "name": "Santander Unlimited",
+      "base": {
+       "colors": [
+        "#000000"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#9A9CA0",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard silber.svg",
+      "bankLogoRef": "asset:logos/santander-de.svg",
+      "logoTint": "#8C8E92",
+      "place": {
+       "front": {
+        "chip": [
+         9.6,
+         18.3,
+         10.6,
+         7.9
+        ],
+        "contactless": [
+         77.9,
+         22.2,
+         7
+        ],
+        "network": [
+         66,
+         40.3,
+         16.7,
+         10.3
+        ],
+        "logo": [
+         6.4,
+         5,
+         28.4,
+         5
+        ],
+        "holder": [
+         6.6,
+         47.2
+        ],
+        "holderSize": 2.8,
+        "holderCase": "upper",
+        "texts": [
+         {
+          "t": "UNLIMITED",
+          "x": 28.2,
+          "y": 24,
+          "size": 3.1,
+          "weight": 700,
+          "color": "#9A9CA0",
+          "ls": 2.6
+         }
+        ],
+        "hide": [
+         "issuer",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/santander-br motiv unlimited form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://cartoeseviagens.com.br/cartao/santander-sx",
+      "https://www.santander.com.br/cartao-credito-santander/unlimited"
+     ]
+    },
+    {
+     "product": "Santander Free",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.santander-br.free",
+      "name": "Santander Free",
+      "base": {
+       "colors": [
+        "#000000"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/santander-es icon quer.svg",
+      "logoTint": "#E4161E",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/santander-br motiv free form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.8,
+         18.4,
+         10.2,
+         8
+        ],
+        "contactless": [
+         14.6,
+         12.4,
+         6.4
+        ],
+        "logo": [
+         5.2,
+         40.4,
+         8.4,
+         8.9
+        ],
+        "texts": [],
+        "hide": [
+         "network",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Gemaltes Motiv (Ausnahme Gemälde), nach dem Kartenbild nachgezeichnet; das Bild zeigt kein Netzlogo. Rückseite ohne Foto.",
+     "sources": [
+      "https://cdn.aprov.app/Santander_FREE_b4727ce176.png",
+      "https://www.mobills.com.br/cartoes/santander-sx-visa/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sicoob",
+   "name": "Sicoob",
+   "country": "BR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Sicoob Gold Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.sicoob.gold",
+      "name": "Sicoob Gold Mastercard",
+      "base": {
+       "colors": [
+        "#A89030",
+        "#A08A38",
+        "#B09838"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         7.7,
+         18,
+         10.9,
+         8.1
+        ],
+        "texts": [],
+        "hide": [
+         "contactless",
+         "network",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/sicoob motiv gold form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://cartoeseviagens.com.br/cartao/sicoob-visa-platinum",
+      "https://www.mobills.com.br/cartoes/sicoob-mastercard-gold/"
+     ]
+    },
+    {
+     "product": "Sicoob Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.sicoob.visa",
+      "name": "Sicoob Visa",
+      "base": {
+       "colors": [
+        "#5A5B5F",
+        "#77787C",
+        "#8C8E90"
+       ],
+       "angle": 165
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         27.2,
+         9.9,
+         7.8,
+         10.4
+        ],
+        "contactless": [
+         46.8,
+         6.9,
+         5.4
+        ],
+        "network": [
+         33.9,
+         74.8,
+         16.3,
+         5.6
+        ],
+        "texts": [],
+        "hide": [
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/sicoob motiv visa form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://cartoeseviagens.com.br/cartao/sicoob-visa-platinum",
+      "https://www.mobills.com.br/cartoes/sicoob-mastercard-gold/"
+     ]
+    },
+    {
+     "product": "Sicoob Platinum Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.sicoob.platinum-visa",
+      "name": "Sicoob Platinum Visa",
+      "base": {
+       "colors": [
+        "#04283C",
+        "#06344E",
+        "#0A4664"
+       ],
+       "angle": 100
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#1C2C7C",
+      "place": {
+       "front": {
+        "chip": [
+         9.6,
+         18.9,
+         11.9,
+         8.8
+        ],
+        "contactless": [
+         27,
+         23.3,
+         6
+        ],
+        "network": [
+         60.2,
+         43,
+         20.4,
+         6.6
+        ],
+        "texts": [
+         {
+          "t": "Platinum",
+          "x": 72.5,
+          "y": 12.3,
+          "size": 4.8,
+          "weight": 400,
+          "color": "#C4D0DA",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/sicoob motiv platinum-visa form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://cartoeseviagens.com.br/cartao/sicoob-visa-platinum",
+      "https://www.mobills.com.br/cartoes/sicoob-mastercard-gold/"
+     ]
+    },
+    {
+     "product": "Sicoob Platinum Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.sicoob.platinum-mc",
+      "name": "Sicoob Platinum Mastercard",
+      "base": {
+       "colors": [
+        "#032E2C",
+        "#06403A",
+        "#0A5A40"
+       ],
+       "angle": 100
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.6,
+         18.9,
+         11.9,
+         8.8
+        ],
+        "contactless": [
+         27,
+         23.3,
+         6
+        ],
+        "network": [
+         63,
+         34.6,
+         18.8,
+         11.7
+        ],
+        "texts": [
+         {
+          "t": "Platinum",
+          "x": 72.5,
+          "y": 10.9,
+          "size": 4.8,
+          "weight": 400,
+          "color": "#B8D8D0",
+          "align": "right"
+         },
+         {
+          "t": "mastercard",
+          "x": 72.3,
+          "y": 50.4,
+          "size": 3.2,
+          "weight": 500,
+          "color": "#1A1A1A",
+          "align": "center"
+         }
+        ],
+        "hide": [
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/sicoob motiv platinum-mc form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://cartoeseviagens.com.br/cartao/sicoob-visa-platinum",
+      "https://www.mobills.com.br/cartoes/sicoob-mastercard-gold/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sicredi",
+   "name": "Sicredi",
+   "country": "BR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Sicredi Platinum",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.sicredi.platinum",
+      "name": "Sicredi Platinum",
+      "base": {
+       "colors": [
+        "#C4C9C4",
+        "#A4AAA4",
+        "#848A84"
+       ],
+       "angle": 130
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         10.2,
+         18.1,
+         10.4,
+         7.6
+        ],
+        "contactless": [
+         78.9,
+         8.9,
+         4.6
+        ],
+        "texts": [
+         {
+          "t": "platinum",
+          "x": 80.9,
+          "y": 26.9,
+          "size": 3.3,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "network",
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         14.7,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/sicredi motiv platinum form.svg"
+     },
+     "notes": "Nach Kartenbild der Produktseite (das Bild zeigt kein Netzlogo). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.sicredi.com.br/site/cartoes/cartao-sicredi-platinum/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "xp",
+   "name": "XP",
+   "country": "BR",
+   "bins": [],
+   "products": [
+    {
+     "product": "XP Visa Infinite",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.xp.visa-infinite",
+      "name": "XP Visa Infinite",
+      "base": {
+       "colors": [
+        "#1A181E",
+        "#0C0C10",
+        "#060608"
+       ],
+       "angle": 150
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#E4E6EA",
+      "place": {
+       "front": {
+        "chip": [
+         26.9,
+         10.2,
+         8.4,
+         10.8
+        ],
+        "contactless": [
+         42.6,
+         15.6,
+         5
+        ],
+        "network": [
+         3.5,
+         10.2,
+         19.4,
+         6.4
+        ],
+        "texts": [
+         {
+          "t": "Infinite",
+          "x": 22.6,
+          "y": 23.4,
+          "size": 3.2,
+          "weight": 500,
+          "color": "#E4E6EA",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "logo",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/xp motiv visa-infinite form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://cartoeseviagens.com.br/"
+     ]
+    }
+   ]
+  }
+ ]
+}

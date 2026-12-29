@@ -54,6 +54,7 @@ pub fn code_open() {
     w.set_code_sub(ss(&z.sub));
     w.set_code_name(ss(&z.name));
     w.set_code_number(ss(&z.nummer));
+    widget::stand();
     w.set_code_open(true);
     helligkeit(true);
 }

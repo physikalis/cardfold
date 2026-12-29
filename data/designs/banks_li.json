@@ -1,0 +1,352 @@
+{
+ "version": 1,
+ "country": "LI",
+ "banks": [
+  {
+   "id": "llb",
+   "name": "Liechtensteinische Landesbank",
+   "country": "LI",
+   "bins": [],
+   "products": [
+    {
+     "product": "LLB Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.llb.debit",
+      "name": "LLB Visa Debit",
+      "base": {
+       "colors": [
+        "#B8B8B8",
+        "#DCDCDC"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#435636",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "bankLogoRef": "asset:logos/llb.svg",
+      "place": {
+       "front": {
+        "chip": [
+         8.8,
+         18,
+         12.7,
+         11.8
+        ],
+        "contactless": [
+         29.6,
+         23.8,
+         6.6
+        ],
+        "network": [
+         63.4,
+         42.1,
+         19,
+         6.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 81.6,
+          "y": 51.3,
+          "size": 3.1,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         40,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/llb motiv debit form.svg"
+     },
+     "notes": "Vorn nach der Kartengrafik der Bank; Rückseite ohne Foto. Die Mastercard-Varianten zeigt die Bank nicht.",
+     "sources": [
+      "https://llb.li/de/private/zahlen-und-karten/karten",
+      "https://llb.li/"
+     ]
+    },
+    {
+     "product": "LLB Visa Classic",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.llb.classic",
+      "name": "LLB Visa Classic",
+      "base": {
+       "colors": [
+        "#C5C5C4"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#141414",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#D6D6D6",
+      "bankLogoRef": "asset:logos/llb.svg",
+      "place": {
+       "front": {
+        "chip": [
+         8.8,
+         18,
+         12.7,
+         11.8
+        ],
+        "contactless": [
+         29.6,
+         23.8,
+         6.6
+        ],
+        "network": [
+         63.4,
+         45.4,
+         19,
+         6.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         40,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/llb motiv classic form.svg"
+     },
+     "notes": "Vorn nach der Kartengrafik der Bank; Rückseite ohne Foto. Die Mastercard-Varianten zeigt die Bank nicht.",
+     "sources": [
+      "https://llb.li/de/private/zahlen-und-karten/karten",
+      "https://llb.li/"
+     ]
+    },
+    {
+     "product": "LLB Visa Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.llb.gold",
+      "name": "LLB Visa Gold",
+      "base": {
+       "colors": [
+        "#DCBA6C"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#141414",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#C99A38",
+      "bankLogoRef": "asset:logos/llb.svg",
+      "place": {
+       "front": {
+        "chip": [
+         8.8,
+         18,
+         12.7,
+         11.8
+        ],
+        "contactless": [
+         29.6,
+         23.8,
+         6.6
+        ],
+        "network": [
+         63.4,
+         45.4,
+         19,
+         6.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         40,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/llb motiv gold form.svg"
+     },
+     "notes": "Vorn nach der Kartengrafik der Bank; Rückseite ohne Foto. Die Mastercard-Varianten zeigt die Bank nicht.",
+     "sources": [
+      "https://llb.li/de/private/zahlen-und-karten/karten",
+      "https://llb.li/"
+     ]
+    },
+    {
+     "product": "LLB Visa Platinum",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.llb.platinum",
+      "name": "LLB Visa Platinum",
+      "base": {
+       "colors": [
+        "#333333"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#141414",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#E2E2E2",
+      "bankLogoRef": "asset:logos/llb.svg",
+      "place": {
+       "front": {
+        "chip": [
+         8.8,
+         18,
+         12.7,
+         11.8
+        ],
+        "network": [
+         63.4,
+         42.1,
+         19,
+         6.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "PLATINUM",
+          "x": 81.8,
+          "y": 51.7,
+          "size": 3.3,
+          "weight": 700,
+          "color": "#DADADA",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         40,
+         5.4
+        ],
+        "issuerColor": "#FFFFFF"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/llb motiv platinum form.svg"
+     },
+     "notes": "Vorn nach der Kartengrafik der Bank; Rückseite ohne Foto. Die Mastercard-Varianten zeigt die Bank nicht.",
+     "sources": [
+      "https://llb.li/de/private/zahlen-und-karten/karten",
+      "https://llb.li/"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -13,6 +13,7 @@ import "../../../ui/fonts/MaterialIcons-Cardfold.otf";
 import "fonts/Manrope-Variable.ttf";
 
 // Zeile der Startseite: Überschrift, Ordner (öffnet den Ordner) oder Eintrag (diskrete Kachel).
+export struct Aenderung { feld: string, vorher: string, nachher: string, pruefen: bool, quelle: string }
 export struct Item {
     title: string,
     sub: string,
@@ -311,6 +312,11 @@ export component AppWindow inherits Window {
     in property <string> d-banner;
     in property <bool> d-banner-red;
     in property <string> d-banner-action;
+    in property <bool> d-neuigkeit;
+    callback neu-zeigen();
+    in-out property <bool> neu-open;
+    in property <[Aenderung]> neu-zeilen;
+    callback neu-ergebnis(int);
     in property <string> d-notes;
     // Notiz enthält einen aufgelösten KeePass-Verweis oder Platzhalter
     in property <bool> d-notes-ref;
@@ -374,9 +380,11 @@ export component AppWindow inherits Window {
     in property <image> qr-img;
     in property <string> qr-title;
     callback qr-show();
-    // Code als Widget auf den Startbildschirm (nur Android)
+    // Code als Widget auf den Startbildschirm; widget-schon: Bild ist schon freigegeben (nur iPhone und iPad)
     in property <bool> widget-da;
+    in property <bool> widget-schon;
     callback widget-add();
+    callback widget-remove();
     callback qr-close();
     // Code abspielen (Kunden- und Mitgliedskarten): Code maximal groß auf weißem Grund, Helligkeit auf Maximum
     in property <bool> d-code;
@@ -542,6 +550,11 @@ export component AppWindow inherits Window {
     in property <string> chipreq-tx-accept;
     in property <string> chipreq-tx-decline;
     callback chipreq-result(bool);
+    // Warten auf das gekoppelte Handy, das den Chip liest
+    in property <bool> ed-chip-fern;
+    in-out property <bool> chipwait-open;
+    in property <string> chipwait-text;
+    callback chipwait-cancel();
     in-out property <bool> confirm-open;
     in property <string> confirm-title;
     in property <string> confirm-text;
@@ -626,6 +639,10 @@ export component AppWindow inherits Window {
     callback st-wappen-import();
     callback st-wappen-remove();
     callback st-wappen-web();
+    in property <string> st-bankdaten;
+    callback st-daten-holen-art(int);
+    callback st-daten-holen();
+    callback st-daten-importieren();
     in-out property <string> st-vault-name;
     callback st-rename(string);
     callback open-pwchange();
@@ -685,6 +702,8 @@ export component AppWindow inherits Window {
     // Nach Bildschirmwechsel und geschlossenen Dialogen den Fokus zurückholen, damit „Zurück“ ankommt.
     changed screen => { keys.focus(); root.bio-arm(screen == "unlock"); }
     changed confirm-open => { if !confirm-open { keys.focus(); } }
+    changed chipwait-open => { if !chipwait-open { keys.focus(); } }
+    changed neu-open => { if !neu-open { keys.focus(); } }
     changed chipreq-open => { if !chipreq-open { keys.focus(); } }
     changed pick-open => { if !pick-open { keys.focus(); } }
     changed zoom-open => { if !zoom-open { keys.focus(); } }
@@ -1072,7 +1091,7 @@ export component AppWindow inherits Window {
                 dvl := VerticalLayout {
                     padding-left: 16px;
                     padding-right: 16px;
-                    padding-top: 4px;
+                    padding-top: 14px;   // Platz für die Lupe, die über die Kartenecke ragt
                     padding-bottom: 24px;
                     spacing: 10px;
                     alignment: start;
@@ -1086,6 +1105,15 @@ export component AppWindow inherits Window {
                                    color: root.d-banner-red ? Th.error : (Th.dark ? #f5c56b : #8a5200); }
                             Text { text: root.d-banner; wrap: word-wrap; horizontal-stretch: 1; vertical-alignment: center;
                                    color: root.d-banner-red ? (Th.dark ? #ffdad6 : #410002) : (Th.dark ? #ffe08f : #3a2a00); }
+                        }
+                    }
+                    // Aktualisierte Bankdaten: gespeicherte Angaben weichen von der Liste ab
+                    if root.d-neuigkeit: Rectangle {
+                        border-radius: 12px; border-width: 1px; border-color: Th.outline-variant; background: Th.container-low;
+                        HorizontalLayout { padding-left: 12px; padding-right: 4px; padding-top: 4px; padding-bottom: 4px; spacing: 8px;
+                            Icon { icon: Ic.info-outline; font-size: 22px; width: 24px; color: Th.on-surface-variant; }
+                            Text { text: L.t("bankDataAvailable"); vertical-alignment: center; horizontal-stretch: 1; color: Th.on-surface; wrap: word-wrap; }
+                            Btn { text: L.t("bankDataShow"); kind: "text"; clicked => { root.neu-zeigen(); } }
                         }
                     }
                     if root.d-banner-action != "": HorizontalLayout { alignment: start;
@@ -1294,14 +1322,14 @@ export component AppWindow inherits Window {
                 // Einlesen: MRZ mit der Kamera bzw. aus einem Foto; „Chip lesen“ bei Pässen und Ausweisen mit NFC
                 // Untereinander und volle Breite: nebeneinander passte die Beschriftung auf schmalen Handys (Wiko) nicht hinein.
                 if root.ed-is-doc: VerticalLayout { spacing: 8px;
-                    if !root.ios: Btn { text: root.tx-mrz-camera; icon: Ic.badge-outlined; kind: "tonal"; clicked => { root.ed-mrz-camera(); } }
+                    Btn { text: root.tx-mrz-camera; icon: Ic.badge-outlined; kind: "tonal"; clicked => { root.ed-mrz-camera(); } }
                     Btn { text: root.tx-mrz-photo; icon: Ic.photo-library-outlined; kind: "outlined"; clicked => { root.ed-mrz-photo(); } }
                 }
                 if root.ed-can-esta: VerticalLayout {
                     Btn { text: L.t("estaPdf"); icon: Ic.attach-file; kind: "tonal"; clicked => { root.ed-esta-pdf(); } }
                 }
-                if root.ed-chip-show && !root.ios: VerticalLayout {
-                    Btn { text: root.tx-chip; icon: Ic.smartphone; kind: "tonal"; clicked => { root.ed-chip(); } }
+                if root.ed-chip-show: VerticalLayout {
+                    Btn { text: root.ed-chip-fern ? L.t("chipViaPhone") : root.tx-chip; icon: Ic.smartphone; kind: "tonal"; clicked => { root.ed-chip(); } }
                 }
                 if root.ed-code-photo != "": HorizontalLayout { alignment: start;
                     Btn { text: root.ed-code-photo; icon: Ic.image-outlined; kind: "outlined"; clicked => { root.ed-code-photo-pick(); } }
@@ -1462,7 +1490,7 @@ export component AppWindow inherits Window {
                 Text { text: L.t("gaWarn"); font-size: 12px; color: Th.tertiary; wrap: word-wrap; }
                 // Untereinander und volle Breite: nebeneinander passten die Beschriftungen auf schmalen Handys (Wiko) nicht hinein.
                 VerticalLayout { spacing: 8px;
-                    if !root.ios: Btn { text: L.t("gaScan"); icon: Ic.qr-code; kind: "tonal"; height: 44px; clicked => { root.ga-scan(); } }
+                    Btn { text: L.t("gaScan"); icon: Ic.qr-code; kind: "tonal"; height: 44px; clicked => { root.ga-scan(); } }
                     Btn { text: L.t("gaFromImage"); icon: Ic.image-outlined; kind: "outlined"; height: 44px; clicked => { root.ga-image(); } }
                 }
                 if root.ga-info != "": Text { text: root.ga-info; color: Th.primary; wrap: word-wrap; }
@@ -1682,6 +1710,20 @@ export component AppWindow inherits Window {
                         HorizontalLayout { alignment: start; Btn { text: L.t("wappenWeb"); kind: "text"; clicked => { root.st-wappen-web(); } } }
                         if root.st-wappen > 0: HorizontalLayout { alignment: start; Btn { text: L.t("wappenRemove"); kind: "text"; enabled: !root.st-wappen-laeuft; clicked => { root.st-wappen-remove(); } } }
                     }
+                    VerticalLayout { spacing: 8px;
+                        SectionHeader { text: L.t("bankDataUpdate"); }
+                        Text { text: L.t("dataHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                        Text { text: root.st-bankdaten; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                        HorizontalLayout { alignment: start; Btn { text: L.t("dataImport"); icon: Ic.upload-file; kind: "outlined"; height: 44px; clicked => { root.st-daten-importieren(); } } }
+                        if !root.ios: HorizontalLayout { alignment: start; Btn { text: L.t("dataDownload"); icon: Ic.download; kind: "text"; clicked => { root.st-daten-holen(); } } }
+                        // iPhone/iPad öffnet nicht mehrere Adressen nacheinander: jedes Paket einzeln
+                        if root.ios: VerticalLayout { spacing: 8px;
+                            Text { text: L.t("dataDownload"); color: Th.on-surface; }
+                            for art[k] in [L.t("dataKindBank"), L.t("dataKindDesigns"), L.t("dataKindTemplates")]: HorizontalLayout { alignment: start;
+                                Btn { text: art; icon: Ic.download; kind: "text"; clicked => { root.st-daten-holen-art(k); } }
+                            }
+                        }
+                    }
                     Rectangle { height: 8px; }
                     SectionHeader { text: L.t("settingsAppearance"); }
                     Text { text: L.t("appearanceTheme"); color: Th.on-surface; }
@@ -1709,16 +1751,16 @@ export component AppWindow inherits Window {
                         Text { text: L.t("notifyArchive"); color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
                         Switch { checked: root.st-archive-silent; toggled => { root.st-changed("archsilent", self.checked ? 1 : 0); } }
                     }
-                    if !root.ios: HorizontalLayout { spacing: 12px;
+                    HorizontalLayout { spacing: 12px;
                         Text { text: L.t("andNotifyLocked"); color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
                         Switch { checked: root.st-notify-locked; toggled => { root.st-changed("notifylocked", self.checked ? 1 : 0); } }
                     }
-                    if !root.ios: Text { text: L.t("andNotifyLockedHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
-                    if root.st-notify-locked && !root.ios: HorizontalLayout { spacing: 12px;
+                    Text { text: L.t("andNotifyLockedHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                    if root.st-notify-locked: HorizontalLayout { spacing: 12px;
                         Text { text: L.t("andNotifyNames"); color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
                         Switch { checked: root.st-notify-names; toggled => { root.st-changed("notifynames", self.checked ? 1 : 0); } }
                     }
-                    if root.st-notify-locked && !root.ios: Text { text: L.t("andNotifyNamesHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                    if root.st-notify-locked: Text { text: L.t("andNotifyNamesHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                     Rectangle { height: 8px; }
                     SectionHeader { text: L.t("andKtClipChannel"); }
                     Text { text: L.t("andClipDeleteAfter"); color: Th.on-surface; }
@@ -1819,7 +1861,7 @@ export component AppWindow inherits Window {
             }
             Text { text: L.t("andQrHint"); color: #555f5f; font-size: 13px; horizontal-alignment: center; wrap: word-wrap; }
             if root.widget-da: HorizontalLayout { alignment: center;
-                Btn { text: L.t("widgetAdd"); kind: "text"; fg: #00696e; clicked => { root.widget-add(); } }
+                Btn { text: root.widget-schon ? L.t("widgetRemoveIos") : L.t("widgetAdd"); kind: "text"; fg: #00696e; clicked => { if root.widget-schon { root.widget-remove(); } else { root.widget-add(); } } }
             }
         }
     }
@@ -1846,7 +1888,7 @@ export component AppWindow inherits Window {
             Text { text: L.t("codePlayHint"); color: #5f6b76; font-size: 14px; horizontal-alignment: center; wrap: word-wrap; }
             Text { text: L.t("codeCloseTap"); color: #8a949c; font-size: 12px; horizontal-alignment: center; }
             if root.widget-da: HorizontalLayout { alignment: center;
-                Btn { text: L.t("widgetAdd"); kind: "text"; fg: #00696e; clicked => { root.widget-add(); } }
+                Btn { text: root.widget-schon ? L.t("widgetRemoveIos") : L.t("widgetAdd"); kind: "text"; fg: #00696e; clicked => { if root.widget-schon { root.widget-remove(); } else { root.widget-add(); } } }
             }
         }
     }
@@ -1994,7 +2036,7 @@ export component AppWindow inherits Window {
             }
             if root.pair-mode == "join": VerticalLayout { spacing: 10px;
                 Text { text: L.t("andPairJoinHint"); wrap: word-wrap; color: Th.on-surface-variant; }
-                if !root.ios: Btn { text: L.t("andScanQr"); icon: Ic.qr-code; height: 48px; enabled: !root.pair-busy; clicked => { root.pair-scan(); } }
+                Btn { text: L.t("andScanQr"); icon: Ic.qr-code; height: 48px; enabled: !root.pair-busy; clicked => { root.pair-scan(); } }
                 Text { text: root.pair-found.length == 0 ? L.t("syncRunning") : L.t("syncFound"); font-size: 12px; color: Th.on-surface-variant; }
                 for f[i] in root.pair-found: Rectangle {
                     height: 48px; border-radius: 10px;
@@ -2021,10 +2063,26 @@ export component AppWindow inherits Window {
     if root.status != "" && root.screen != "unlock": Rectangle {
         x: 16px; width: parent.width - 32px - (root.screen == "list" ? 72px : 0px);
         height: meldung.preferred-height;
-        y: parent.height - root.bottom-inset - self.height - 16px;
+        // Beim Google-Authenticator-Import stehen unten feste Knöpfe; die Meldung liegt darüber.
+        y: parent.height - root.bottom-inset - self.height - (root.screen == "gauth" ? (root.schmal ? 120px : 72px) : 16px);
         background: Th.primary-container; border-radius: 12px;
         meldung := VerticalLayout { padding: 14px;
             Text { text: root.status; color: Th.on-surface; wrap: word-wrap; horizontal-alignment: center; } }
+    }
+
+    if chipwait-open: DialogFrame {
+        title: L.t("chipViaPhone");
+        FocusScope {
+            init => { self.focus(); }
+            key-pressed(e) => { if e.text == Key.Back || e.text == Key.Escape { root.chipwait-cancel(); return accept; } reject }
+            VerticalLayout { spacing: 16px;
+                HorizontalLayout { spacing: 12px;
+                    Icon { icon: Ic.smartphone; font-size: 26px; color: Th.primary; }
+                    Text { text: root.chipwait-text; wrap: word-wrap; color: Th.on-surface-variant; horizontal-stretch: 1; }
+                }
+                HorizontalLayout { alignment: end; Btn { text: L.t("cancel"); kind: "text"; clicked => { root.chipwait-cancel(); } } }
+            }
+        }
     }
 
     // Nur über die Knöpfe bzw. Zurück (= Ablehnen) schließen, nicht durch Tippen daneben.
@@ -2041,6 +2099,31 @@ export component AppWindow inherits Window {
                 FlexboxLayout { spacing: 8px; alignment: end;
                     Btn { text: root.chipreq-tx-decline; kind: "text"; clicked => { root.chipreq-result(false); } }
                     Btn { text: root.chipreq-tx-accept; icon: Ic.check; clicked => { root.chipreq-result(true); } }
+                }
+            }
+        }
+    }
+
+    if neu-open: DialogFrame {
+        title: L.t("bankDataAvailable");
+        dismissed => { root.neu-open = false; }
+        FocusScope {
+            init => { self.focus(); }
+            key-pressed(e) => { if e.text == Key.Back || e.text == Key.Escape { root.neu-open = false; return accept; } reject }
+            VerticalLayout { spacing: 12px;
+                for a in root.neu-zeilen: VerticalLayout { spacing: 2px;
+                    Text { text: a.feld; font-size: 12px; color: Th.on-surface-variant; }
+                    Text { text: a.vorher + "  →  " + a.nachher; color: Th.on-surface; wrap: word-wrap; }
+                    if a.pruefen: Text { text: L.t("pleaseCheck"); font-size: 11px; color: Th.tertiary; }
+                    if a.quelle != "": Text { text: L.t("bankDataSource") + ": " + a.quelle; font-size: 11px; color: Th.on-surface-variant; wrap: word-wrap; }
+                }
+                HorizontalLayout { spacing: 8px; alignment: end;
+                    Btn { text: L.t("bankDataIgnore"); kind: "text"; clicked => { root.neu-ergebnis(0); } }
+                    Btn { text: L.t("bankDataLater"); kind: "text"; clicked => { root.neu-open = false; } }
+                }
+                HorizontalLayout { spacing: 8px; alignment: end;
+                    Btn { text: L.t("bankDataKeepBoth"); kind: "outlined"; clicked => { root.neu-ergebnis(2); } }
+                    Btn { text: L.t("bankDataApply"); clicked => { root.neu-ergebnis(1); } }
                 }
             }
         }

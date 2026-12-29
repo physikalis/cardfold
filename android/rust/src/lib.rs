@@ -23,6 +23,7 @@
 #[path = "../../../src/esta.rs"] #[allow(dead_code)] mod esta;
 #[path = "../../../src/vielflieger.rs"] #[allow(dead_code)] mod vielflieger;
 #[path = "../../../src/vorlagen.rs"] #[allow(dead_code)] mod vorlagen;
+#[path = "../../../src/datenpaket.rs"] #[allow(dead_code)] mod datenpaket;
 #[path = "../../../src/bankdaten.rs"] #[allow(dead_code)] mod bankdaten;
 #[path = "../../../src/vorbelegung.rs"] #[allow(dead_code)] mod vorbelegung;
 #[path = "../../../src/mrz_lesen.rs"] #[allow(dead_code)] mod mrz_lesen;
@@ -37,6 +38,7 @@ mod datenort;
 mod ablauf;
 mod sonder;
 mod bank;
+mod daten;
 mod sync_android;
 mod pwgen;
 mod edit;
@@ -194,7 +196,13 @@ fn ask_autofill_once() {
 
 fn call_void(name: &str) {
     #[cfg(target_os = "ios")]
-    if name == "bioClear" { ios::bio_weg(); }
+    match name {
+        "bioClear" => ios::bio_weg(),
+        "refreshWidgets" => ios::widgets_neu(),
+        "askNotify" => ios::mitteilungen_erlauben(),
+        "scheduleDue" => ios::mitteilungen_planen(),
+        _ => {}
+    }
     with_activity(|env, act| { env.call_method(act, name, "()V", &[])?; Ok(()) });
 }
 
@@ -483,6 +491,8 @@ struct St {
     img_cache: HashMap<String, Image>,
     /// Bankdaten (beim ersten Bearbeiten geladen) und Land des Geräts
     daten: Option<Rc<bankdaten::Bankdaten>>,
+    /// Bisherige Liste zum Vergleich („Aktualisierte Daten verfügbar“): der eingebaute Stand, wenn nachgeladen wurde.
+    daten_bisher: Option<Rc<bankdaten::Bankdaten>>,
     land: Option<String>,
     /// Vollbild: gezeigte Seite
     zoom_back: bool,
@@ -505,6 +515,14 @@ thread_local! { static ST: RefCell<Option<St>> = const { RefCell::new(None) }; }
 pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeEmblemFile<'l>(mut env: JNIEnv<'l>, _this: JObject<'l>, path: JString<'l>) {
     let Some(p) = (!path.is_null()).then(|| jstr(&mut env, &path)).flatten() else { return };
     let _ = slint::invoke_from_event_loop(move || wappen_einlesen(PathBuf::from(p)));
+}
+
+/// Gewählte Datenpakete und Bankdateien (Kopien im Cache-Ordner, ein Pfad je Zeile); `None` = abgebrochen.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeDataFiles<'l>(mut env: JNIEnv<'l>, _this: JObject<'l>, paths: JString<'l>) {
+    let Some(p) = (!paths.is_null()).then(|| jstr(&mut env, &paths)).flatten() else { return };
+    let pfade: Vec<PathBuf> = p.lines().filter(|z| !z.is_empty()).map(PathBuf::from).collect();
+    let _ = slint::invoke_from_event_loop(move || daten::gewaehlt(pfade));
 }
 
 fn wappen_einlesen(datei: PathBuf) {
@@ -693,6 +711,7 @@ impl St {
         w.set_d_path(ss(""));
         w.set_d_notes(ss(""));
         w.set_d_banner(ss(""));
+        w.set_d_neuigkeit(false);
         w.set_d_mrz(Image::default());
         w.set_d_mrz_show(false);
         w.set_d_menu(false);
@@ -722,6 +741,7 @@ impl St {
         let w = self.w();
         let c = &self.cfg;
         w.set_st_theme(c.theme as i32);
+        w.set_st_bankdaten(ss(daten::stand_text(self.daten.as_deref())));
         w.set_st_list_icons(c.list_icons);
         w.set_st_icons_large(c.icons_large);
         w.set_st_detail_compact(c.detail_compact);
@@ -1081,7 +1101,7 @@ fn opened(r: Result<vault::Vault, vault::VaultError>, pw: String, unlock_ms: u12
         }
         let types = |id: &str| typ(&v, id);
         let due = ablauf::faellig_json(&s.cfg, &live, &types, &archive);
-        let widgets = widget::abgleich(&s.data_dir, &v.path.to_string_lossy(), &live, &types);
+        let widgets = widget::abgleich(&widget::ablage(&s.data_dir), &widget::tresor(&v.path), &live, &types);
         s.vault = Some(v);
         s.password = pw;
         let q = s.query.clone();
@@ -1274,6 +1294,7 @@ fn open_uuid_ex(uuid: &str, show: bool) {
         // KeePass-Feldverweise und Platzhalter für Anzeige und Kopieren auflösen; gespeichert bleibt der Rohtext.
         let (e, verweise) = verweise::aufgeloest(&live, &roh);
         let t = typ(s.vault.as_ref()?, &e.type_id);
+        let neuigkeit = !bank::abweichungen(s, &roh, &t).is_empty();
         let is_card = t.show_as_card || e.design.is_some();
         let st = ablauf::status(&s.cfg, &t, &e, &archive);
         let fields = sonder::all_fields(&e, &t);
@@ -1411,6 +1432,7 @@ fn open_uuid_ex(uuid: &str, show: bool) {
         let (banner, red) = ablauf::banner(&t, &e, st);
         w.set_d_banner(ss(banner));
         w.set_d_banner_red(red);
+        w.set_d_neuigkeit(neuigkeit);
         // Hotel-WLAN nach der Abreise: Verschieben ins Archiv vorschlagen.
         w.set_d_banner_action(ss(if t.id == "wifi" && red { tr("moveToArchive") } else { String::new() }));
         w.set_d_notes(ss(&notes));
@@ -1574,6 +1596,7 @@ fn qr_open() {
     let Some(buf) = card::rasterize(&svg, px, px) else { return };
     w.set_qr_title(ss(title));
     w.set_qr_img(Image::from_rgba8_premultiplied(buf));
+    widget::stand();
     w.set_qr_open(true);
     codezeigen::helligkeit(true);
 }
@@ -1975,8 +1998,8 @@ fn android_main(app: slint::android::AndroidApp) {
 }
 
 /// iPhone/iPad (Vorstufe): dieselbe Handy-Oberfläche über das Winit-Backend von Slint. Aufgerufen aus ios/main.m;
-/// die Bibliothek wird dafür als staticlib gebaut (ios/cargo-ios.sh). Zwischenablage, Sperre, Datei- und Bildauswahl
-/// laufen über ios.rs und ios/bruecke.m; Touch ID/Face ID, Autofill, Kamera und NFC fehlen noch (with_activity ergibt None).
+/// die Bibliothek wird dafür als staticlib gebaut (ios/cargo-ios.sh). Zwischenablage, Sperre, Datei- und Bildauswahl,
+/// Touch ID/Face ID, Kamera und Mitteilungen laufen über ios.rs, ios/bruecke.m und ios/kamera.m; Autofill und NFC fehlen (with_activity ergibt None).
 #[cfg(target_os = "ios")]
 #[unsafe(no_mangle)]
 pub extern "C" fn cardfold_ios_main() {
@@ -2001,6 +2024,8 @@ pub extern "C" fn cardfold_ios_main() {
 /// Zustand anlegen und alle Rückrufe verbinden (auf dem Handy aus `android_main`, am PC aus dem Oberflächentest).
 fn start(w: &AppWindow, data_dir: PathBuf) {
     datenort::setzen(data_dir.clone());
+    // Importierte Logos über die eingebauten legen (nach dem Auspacken, das gleichnamige Dateien zurücksetzt)
+    datenpaket::logos_auspacken(&data_dir, &data_dir.join("logos"));
     let cfg = Cfg::load(&data_dir);
     // Sprache vor allen übersetzten Texten bestimmen: nachgeladene Dateien, dann Wahl bzw. Systemsprache.
     let lang = sprache::start(&data_dir, cfg.sprache.as_deref());
@@ -2019,7 +2044,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     w.set_items(model.clone().into());
     let tpl_model = Rc::new(VecModel::<Tpl>::default());
     w.set_ed_templates(tpl_model.clone().into());
-    let tpl = Rc::new(templates::Templates::load());
+    let tpl = Rc::new(templates::Templates::load_mit(&datenpaket::designs(&datenort::config_dir())));
     let name = vault_path(&data_dir).and_then(|p| p.file_stem().map(|s| s.to_string_lossy().into_owned())).unwrap_or_else(|| tr("andNoVault"));
     w.set_vault_name(ss(&name));
     let install_id = sync_android::install_id(&data_dir);
@@ -2031,7 +2056,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     let land = land.map(|c| c.to_uppercase()).filter(|c| c.len() == 2);
     ST.with(|s| *s.borrow_mut() = Some(St { unlock_typed: None, w: w.as_weak(), data_dir, vault: None, password: String::new(), rows: vec![], visible: vec![], model, tpl, generation: 0,
         install_id, sync: Default::default(), detail: None, cfg, folders: vec![], folder_imgs: HashMap::new(), cats: vec![], cat: ablauf::ALL.into(),
-        cur_folder: String::new(), query: String::new(), img_cache: HashMap::new(), daten: None, land, zoom_back: false,
+        cur_folder: String::new(), query: String::new(), img_cache: HashMap::new(), daten: None, daten_bisher: None, land, zoom_back: false,
         ed: None, ed_gen: 0, tpl_model, confirm: None, pick: None, fe: None, trash: vec![] }));
 
     w.on_unlock(|pw| { if !pw.is_empty() { start_unlock(pw.to_string(), true) } });
@@ -2064,7 +2089,11 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     w.on_pair_cancel(sync_android::pair_cancel);
     w.on_chipreq_result(chip_handy::dialog_ergebnis);
     w.on_pair_start(|c, a, i| sync_android::pair_start(&c, &a, i, vec![]));
-    w.on_pair_scan(|| { with_activity(|env, act| { env.call_method(act, "scanQr", "()V", &[])?; Ok(()) }); });
+    w.on_pair_scan(|| {
+        #[cfg(target_os = "ios")]
+        ios::kamera("pair", &tr("andKtScanPairHint"), "", &tr("andKtCameraDeniedCode"));
+        with_activity(|env, act| { env.call_method(act, "scanQr", "()V", &[])?; Ok(()) });
+    });
     w.on_start_from_device(|| { with_st(|s| s.w().set_adopt_new(false)); sync_android::open_join(true) });
     w.on_adopt(|n, a, b| {
         if with_st(|s| s.w().get_adopt_new()).unwrap_or(false) { create_vault(&n, &a, &b) } else { sync_android::adopt(&n, &a, &b) }
@@ -2096,6 +2125,15 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     w.on_st_autofill_check(|| { with_st(|s| { let n = autofill_state(); if n > 0 && s.w().get_st_autofill() != n { s.w().set_st_autofill(n); } }); });
     w.on_st_lang_template(sprache::vorlage_speichern);
     w.on_st_wappen_import(|| call_void("pickEmblemFile"));
+    w.on_st_daten_holen(daten::holen);
+    w.on_st_daten_holen_art(daten::holen_art);
+    w.on_neu_zeigen(bank::neu_zeigen);
+    w.on_neu_ergebnis(bank::neu_ergebnis);
+    w.on_st_daten_importieren(|| {
+        #[cfg(target_os = "ios")]
+        ios::daten_waehlen();
+        call_void("pickDataFiles");
+    });
     w.on_st_wappen_remove(wappen_entfernen);
     w.on_st_wappen_web(|| open_url(wappen::WERKSTATT));
     w.set_st_wappen(doks::WAPPEN_DIR.get().map_or(0, |d| wappen::anzahl(d)) as i32);
@@ -2143,7 +2181,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
             Some(relist)
         }).flatten();
         let Some(relist) = relist else { if k == "lang" { sprache::waehlen(i); } return; };
-        if k == "clip" && with_st(|s| s.cfg.clip_secs() == 0 || s.cfg.clip_secs() > 30).unwrap_or(false) { call_void("askNotify"); }
+        if k == "clip" && !cfg!(target_os = "ios") && with_st(|s| s.cfg.clip_secs() == 0 || s.cfg.clip_secs() > 30).unwrap_or(false) { call_void("askNotify"); }
         if k == "notifylocked" && i == 1 { call_void("askNotify"); }
         if k == "screenshots" { with_activity(|env, act| { env.call_method(act, "setSecure", "(Z)V", &[JValue::Bool((i == 1) as u8)])?; Ok(()) }); }
         if relist && with_st(|s| s.vault.is_some()).unwrap_or(false) { reload_list(); with_st(|s| s.w().set_screen(ss("settings"))); }

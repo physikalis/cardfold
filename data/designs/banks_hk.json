@@ -1,0 +1,944 @@
+{
+ "version": 1,
+ "country": "HK",
+ "banks": [
+  {
+   "id": "boc-hk",
+   "name": "Bank of China (Hong Kong)",
+   "country": "HK",
+   "bins": [],
+   "products": [
+    {
+     "product": "Cheers",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.boc-hk.cheers",
+      "name": "Cheers",
+      "base": {
+       "colors": [
+        "#FBFBFC",
+        "#E8EAEE"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#404448",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M0.0 85.58L32.87 19.22L45.27 19.22L14.26 85.58Z",
+        "fill": "#C0FFFFFF"
+       },
+       {
+        "d": "M4.96 19.22L20.47 19.22L53.95 75.04L53.95 85.58L42.17 85.58Z",
+        "fill": "#70C8CCD4"
+       },
+       {
+        "d": "M17.36 65.74L38.45 25.43L40.31 26.67L19.84 66.36Z",
+        "fill": "#B87860"
+       },
+       {
+        "d": "M3.1 37.83L17.36 61.09",
+        "stroke": "#B87860",
+        "strokeWidth": 0.4
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         18.91,
+         63.57,
+         11.16,
+         13.02
+        ],
+        "network": [
+         32.87,
+         72.56,
+         18.91,
+         6.2
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "logo",
+         "issuer"
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#7A7E86"
+     },
+     "notes": "Grobe Darstellung, Verfeinerung durch die Community möglich. Vorn nach Kartenbild; Rückseite ohne Foto. Ohne Banklogo, Schriftzüge und Figuren; Farb- und Flächenabweichungen im Prüflauf folgen daraus.",
+     "sources": [
+      "https://www.bochk.com/dam/boccreditcard/cardproductlisting/images/layout/credit-card/CheersCard_CF.png"
+     ]
+    },
+    {
+     "product": "Chill Platinum",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.boc-hk.chill-platinum",
+      "name": "Chill Platinum",
+      "base": {
+       "colors": [
+        "#005E8C",
+        "#00A4E0",
+        "#3CC0D0"
+       ],
+       "angle": 200
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M0.0 59.53A15.5 15.5 0 0 1 15.5 74.77",
+        "stroke": "#60FFFFFF",
+        "strokeWidth": 0.2
+       },
+       {
+        "d": "M0.0 55.81A19.22 19.22 0 0 1 19.22 74.7",
+        "stroke": "#60FFFFFF",
+        "strokeWidth": 0.2
+       },
+       {
+        "d": "M0.0 52.09A22.95 22.95 0 0 1 22.94 74.64",
+        "stroke": "#60FFFFFF",
+        "strokeWidth": 0.2
+       },
+       {
+        "d": "M0.0 48.37A26.67 26.67 0 0 1 26.66 74.57",
+        "stroke": "#60FFFFFF",
+        "strokeWidth": 0.2
+       },
+       {
+        "d": "M0.0 48.68C12.4 54.88 31.01 31.63 53.95 25.43",
+        "stroke": "#F000C0",
+        "strokeWidth": 2.2
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         17.98,
+         63.26,
+         12.09,
+         13.64
+        ],
+        "contactless": [
+         35.66,
+         64.81,
+         6.82
+        ],
+        "network": [
+         32.87,
+         71.01,
+         18.29,
+         11.78
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Grobe Darstellung, Verfeinerung durch die Community möglich. Vorn nach Kartenbild; Rückseite ohne Foto. Ohne Banklogo, Schriftzüge und Figuren; Farb- und Flächenabweichungen im Prüflauf folgen daraus.",
+     "sources": [
+      "https://www.bochk.com/dam/boccreditcard/chillcard/eng/index.html"
+     ]
+    },
+    {
+     "product": "Chill World",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.boc-hk.chill-world",
+      "name": "Chill World",
+      "base": {
+       "colors": [
+        "#050830",
+        "#101058",
+        "#0868B0"
+       ],
+       "angle": 200
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M0.0 59.53A15.5 15.5 0 0 1 15.5 74.77",
+        "stroke": "#404080E0",
+        "strokeWidth": 0.2
+       },
+       {
+        "d": "M0.0 55.81A19.22 19.22 0 0 1 19.22 74.7",
+        "stroke": "#404080E0",
+        "strokeWidth": 0.2
+       },
+       {
+        "d": "M0.0 52.09A22.95 22.95 0 0 1 22.94 74.64",
+        "stroke": "#404080E0",
+        "strokeWidth": 0.2
+       },
+       {
+        "d": "M0.0 48.37A26.67 26.67 0 0 1 26.66 74.57",
+        "stroke": "#404080E0",
+        "strokeWidth": 0.2
+       },
+       {
+        "d": "M0.0 48.68C12.4 54.88 31.01 31.63 53.95 25.43",
+        "stroke": "#F000C0",
+        "strokeWidth": 2.2
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         18.29,
+         63.26,
+         11.78,
+         13.33
+        ],
+        "contactless": [
+         35.66,
+         64.81,
+         6.82
+        ],
+        "network": [
+         32.87,
+         71.32,
+         17.98,
+         11.47
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Grobe Darstellung, Verfeinerung durch die Community möglich. Vorn nach Kartenbild; Rückseite ohne Foto. Ohne Banklogo, Schriftzüge und Figuren; Farb- und Flächenabweichungen im Prüflauf folgen daraus.",
+     "sources": [
+      "https://www.bochk.com/dam/boccreditcard/chillcard/eng/index.html"
+     ]
+    },
+    {
+     "product": "GO Diamond",
+     "network": "unionpay",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.boc-hk.go",
+      "name": "GO Diamond",
+      "base": {
+       "colors": [
+        "#4E0808",
+        "#9A1C1C",
+        "#9A1C1C"
+       ],
+       "angle": 45
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M0.0 22.33C23.57 25.43 32.87 61.09 53.95 62.64L53.95 85.58L0.0 85.58Z",
+        "fill": {
+         "colors": [
+          "#D0B470",
+          "#A88A50"
+         ],
+         "angle": 90
+        }
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         17.98,
+         63.88,
+         11.47,
+         12.71
+        ],
+        "contactless": [
+         47.75,
+         14.88,
+         6.2
+        ],
+        "network": [
+         32.87,
+         70.08,
+         18.29,
+         13.02
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/unionpay.svg"
+     },
+     "notes": "Grobe Darstellung, Verfeinerung durch die Community möglich. Vorn nach Kartenbild; Rückseite ohne Foto. Ohne Banklogo, Schriftzüge und Figuren; Farb- und Flächenabweichungen im Prüflauf folgen daraus.",
+     "sources": [
+      "https://www.bochk.com/dam/boccreditcard/cardproductlisting/images/layout/credit-card/GOCard_CF.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hang-seng",
+   "name": "Hang Seng",
+   "country": "HK",
+   "bins": [],
+   "products": [
+    {
+     "product": "Travel+",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hang-seng.travel-plus",
+      "name": "Travel+",
+      "base": {
+       "colors": [
+        "#666C68",
+        "#70766F"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M54.09 0.0L54.09 85.6L0.0 85.6L0.0 76.65Z",
+        "fill": "#69904C"
+       },
+       {
+        "d": "M9.34 61.87L33.07 29.18",
+        "stroke": "#B0FFFFFF",
+        "strokeWidth": 0.7
+       },
+       {
+        "d": "M22.37 48.64L37.35 27.24",
+        "stroke": "#80FFFFFF",
+        "strokeWidth": 0.5
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         18.87,
+         66.34,
+         6.61,
+         9.34
+        ],
+        "contactless": [
+         7.98,
+         75.88,
+         5.84
+        ],
+        "network": [
+         31.91,
+         72.96,
+         19.07,
+         6.03
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Grobe Darstellung, Verfeinerung durch die Community möglich. Vorn nach Kartenbild; Rückseite ohne Foto. Ohne Banklogo, Schriftzüge und Figuren; Farb- und Flächenabweichungen im Prüflauf folgen daraus.",
+     "sources": [
+      "https://www.hangseng.com/en-hk/personal/cards/products/travel-plus-card/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hsbc-hk",
+   "name": "HSBC",
+   "country": "HK",
+   "bins": [],
+   "products": [
+    {
+     "product": "EveryMile",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hsbc-hk.everymile",
+      "name": "EveryMile",
+      "base": {
+       "colors": [
+        "#464648",
+        "#464648"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.8,
+         19.2,
+         10.8,
+         8.0
+        ],
+        "contactless": [
+         80.6,
+         6.2,
+         5.6
+        ],
+        "network": [
+         63.8,
+         40.8,
+         18.2,
+         6.6
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         4.6,
+         38,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#E8E8EA",
+      "motif": "asset:logos/hsbc-hk motiv everymile zeichen.svg"
+     },
+     "notes": "Grobe Darstellung, Verfeinerung durch die Community möglich. Vorn nach Kartenbild; Rückseite ohne Foto. Ohne Banklogo, Schriftzüge und Figuren; Farb- und Flächenabweichungen im Prüflauf folgen daraus.",
+     "sources": [
+      "https://www.hsbc.com.hk/credit-cards/"
+     ]
+    },
+    {
+     "product": "Premier",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hsbc-hk.premier",
+      "name": "Premier",
+      "base": {
+       "colors": [
+        "#1C1C1E",
+        "#2A2A2C",
+        "#1A1A1C"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M0.62 37.83L53.33 3.72",
+        "stroke": "#14FFFFFF",
+        "strokeWidth": 6
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         27.29,
+         9.61,
+         8.37,
+         11.16
+        ],
+        "network": [
+         33.18,
+         68.53,
+         17.36,
+         10.85
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "logo",
+         "issuer"
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard silber.svg"
+     },
+     "notes": "Grobe Darstellung, Verfeinerung durch die Community möglich. Vorn nach Kartenbild; Rückseite ohne Foto. Ohne Banklogo, Schriftzüge und Figuren; Farb- und Flächenabweichungen im Prüflauf folgen daraus.",
+     "sources": [
+      "https://www.hsbc.com.hk/credit-cards/"
+     ]
+    },
+    {
+     "product": "Red",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hsbc-hk.red",
+      "name": "Red",
+      "base": {
+       "colors": [
+        "#06566C",
+        "#0A4256"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         9.93,
+         19.06,
+         10.74,
+         7.91
+        ],
+        "contactless": [
+         79.46,
+         24.53,
+         6.49
+        ],
+        "holder": [
+         6.08,
+         47.64
+        ],
+        "holderSize": 3.85,
+        "holderWeight": 600,
+        "number": [
+         8.72,
+         35.07
+        ],
+        "numberWidth": 68.32,
+        "numberSize": 5.88,
+        "expiry": [
+         43.18,
+         11.030000000000001,
+         17.03
+        ],
+        "expiryLabel": "valid",
+        "expirySize": 3.65,
+        "network": [
+         65.07,
+         40.14,
+         17.84,
+         10.95
+        ],
+        "hide": [
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         4.6,
+         38,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/hsbc-hk motiv red zeichen.svg"
+     },
+     "notes": "Grobe Darstellung, Verfeinerung durch die Community möglich. Vorn nach Kartenbild; Rückseite ohne Foto. Ohne Banklogo, Schriftzüge und Figuren; Farb- und Flächenabweichungen im Prüflauf folgen daraus.",
+     "sources": [
+      "https://www.hsbc.com.hk/credit-cards/"
+     ]
+    },
+    {
+     "product": "Visa Signature",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hsbc-hk.visa-signature",
+      "name": "Visa Signature",
+      "base": {
+       "colors": [
+        "#2A292B",
+        "#232224"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         9.73,
+         18.85,
+         10.95,
+         8.11
+        ],
+        "contactless": [
+         78.65,
+         24.53,
+         6.49
+        ],
+        "holder": [
+         6.89,
+         46.62
+        ],
+        "holderSize": 3.85,
+        "holderWeight": 600,
+        "number": [
+         9.32,
+         34.46
+        ],
+        "numberWidth": 67.91,
+        "numberSize": 5.88,
+        "expiry": [
+         42.98,
+         34.54,
+         40.54
+        ],
+        "expiryLabel": "valid",
+        "expirySize": 3.65,
+        "network": [
+         64.06,
+         41.15,
+         18.45,
+         6.08
+        ],
+        "hide": [
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         4.6,
+         38,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/hsbc-hk motiv visa-signature zeichen.svg"
+     },
+     "notes": "Grobe Darstellung, Verfeinerung durch die Community möglich. Vorn nach Kartenbild; Rückseite ohne Foto. Ohne Banklogo, Schriftzüge und Figuren; Farb- und Flächenabweichungen im Prüflauf folgen daraus.",
+     "sources": [
+      "https://www.hsbc.com.hk/credit-cards/"
+     ]
+    },
+    {
+     "product": "World Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hsbc-hk.world-debit",
+      "name": "World Debit Mastercard",
+      "base": {
+       "colors": [
+        "#2E6478",
+        "#3A788C"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.29,
+         9.61,
+         8.37,
+         11.16
+        ],
+        "contactless": [
+         48.06,
+         6.51,
+         6.82
+        ],
+        "network": [
+         33.18,
+         71.63,
+         17.98,
+         10.85
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         58,
+         38,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/hsbc-hk motiv world-debit zeichen.svg"
+     },
+     "notes": "Grobe Darstellung, Verfeinerung durch die Community möglich. Vorn nach Kartenbild; Rückseite ohne Foto. Ohne Banklogo, Schriftzüge und Figuren; Farb- und Flächenabweichungen im Prüflauf folgen daraus.",
+     "sources": [
+      "https://www.hsbc.com.hk/debit-cards/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mox",
+   "name": "Mox",
+   "country": "HK",
+   "bins": [],
+   "products": [
+    {
+     "product": "Mox Card",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.mox.card",
+      "name": "Mox Card",
+      "base": {
+       "colors": [
+        "#00F4FC",
+        "#00FFFF"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.8,
+         17.8,
+         11.4,
+         8.8
+        ],
+        "holder": [
+         8.6,
+         47.2
+        ],
+        "holderSize": 3.4,
+        "holderWeight": 600,
+        "network": [
+         62.0,
+         3.0,
+         17.2,
+         10.6
+        ],
+        "hide": [
+         "number",
+         "expiry",
+         "contactless",
+         "logo",
+         "issuer"
+        ],
+        "networkColor": "#1A1A1A",
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         4.6,
+         38,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard silber.svg",
+      "motif": "asset:logos/mox motiv card zeichen.svg"
+     },
+     "notes": "Grobe Darstellung, Verfeinerung durch die Community möglich. Vorn nach Kartenbild; Rückseite ohne Foto. Ohne Banklogo, Schriftzüge und Figuren; Farb- und Flächenabweichungen im Prüflauf folgen daraus. Nach schräger Werbeansicht entzerrt.",
+     "sources": [
+      "https://mox.com/"
+     ]
+    }
+   ]
+  }
+ ]
+}

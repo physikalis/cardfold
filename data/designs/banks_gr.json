@@ -1,0 +1,892 @@
+{
+ "version": 1,
+ "country": "GR",
+ "banks": [
+  {
+   "id": "alpha-bank",
+   "name": "Alpha Bank",
+   "country": "GR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Alpha Bank Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.alpha-bank.visa-debit",
+      "name": "Alpha Bank Visa Debit",
+      "base": {
+       "colors": [
+        "#80E6FF"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#10038C",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         9.5,
+         19.5,
+         11,
+         8.6
+        ],
+        "network": [
+         64.1,
+         44.6,
+         18,
+         6.15
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 36.7,
+          "y": 7.9,
+          "size": 2.55,
+          "weight": 700,
+          "color": "#10038C"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         20.5,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/alpha-bank motiv visa-debit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank (343 px breit); das Bild zeigt keinen Chip, er steht an der Normlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.alpha.gr/el/idiotes/kartes/xreostikes-kartes"
+     ]
+    },
+    {
+     "product": "Alpha Bank Bonus Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.alpha-bank.bonus-debit",
+      "name": "Alpha Bank Bonus Visa Debit",
+      "base": {
+       "colors": [
+        "#B4EFFF"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#10038C",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         9.5,
+         19.5,
+         11,
+         8.6
+        ],
+        "network": [
+         64.1,
+         44.6,
+         18,
+         6.15
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Bonus Debit",
+          "x": 36.7,
+          "y": 7.9,
+          "size": 2.55,
+          "weight": 700,
+          "color": "#10038C"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         20.5,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/alpha-bank motiv bonus-debit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank (343 px breit); das Bild zeigt keinen Chip, er steht an der Normlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.alpha.gr/el/idiotes/kartes/xreostikes-kartes"
+     ]
+    },
+    {
+     "product": "Alpha Bank Aegean Bonus Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.alpha-bank.aegean-debit",
+      "name": "Alpha Bank Aegean Bonus Visa Debit",
+      "base": {
+       "colors": [
+        "#E9ECF3"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#10038C",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#1434CB",
+      "place": {
+       "front": {
+        "chip": [
+         9.5,
+         19.5,
+         11,
+         8.6
+        ],
+        "network": [
+         64.1,
+         44.6,
+         18,
+         6.15
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 82,
+          "y": 11.7,
+          "size": 2.55,
+          "weight": 700,
+          "color": "#10038C",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         20.5,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/alpha-bank motiv aegean-debit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank (343 px breit); das Bild zeigt keinen Chip, er steht an der Normlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.alpha.gr/el/idiotes/kartes/xreostikes-kartes"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "eurobank",
+   "name": "Eurobank",
+   "country": "GR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Eurobank Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.eurobank.debit",
+      "name": "Eurobank Debit Mastercard",
+      "base": {
+       "colors": [
+        "#BFC4C7"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         28.8,
+         9.8,
+         8.5,
+         11.4
+        ],
+        "network": [
+         33,
+         71.3,
+         17.8,
+         11
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 50.7,
+          "y": 16.9,
+          "size": 4.1,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "€πιστροφή",
+          "x": 9,
+          "y": 78.3,
+          "size": 3.4,
+          "weight": 700,
+          "color": "#FFFFFF"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         32.8,
+         3.6,
+         16.6,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/eurobank motiv debit form.svg"
+     },
+     "notes": "Vorn nach dem kleinen, schräg aufgenommenen Produktbild der Bank (Karte im Bild rund 100 px breit); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.eurobank.gr/el/retail/proionta-upiresies/proionta/kartes/xreostikes-kartes/debit-mastercard"
+     ]
+    },
+    {
+     "product": "Eurobank Attica Reward World Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.eurobank.attica-reward",
+      "name": "Eurobank Attica Reward World Mastercard",
+      "base": {
+       "colors": [
+        "#1F1A17"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         29,
+         7.7,
+         7.6,
+         11.2
+        ],
+        "network": [
+         32.2,
+         69,
+         17.6,
+         11
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "reward",
+          "x": 49,
+          "y": 26.2,
+          "size": 2.8,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "attica",
+          "x": 5,
+          "y": 26.6,
+          "size": 6.2,
+          "weight": 500,
+          "color": "#FFFFFF"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/eurobank motiv attica-reward form.svg"
+     },
+     "notes": "Vorn nach dem kleinen, schräg aufgenommenen Produktbild der Bank (Karte im Bild rund 100 px breit); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.eurobank.gr/el/retail/proionta-upiresies/proionta/kartes/pistotikes-kartes/reward-world-mastercard"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "optima",
+   "name": "Optima bank",
+   "country": "GR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Optima Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.optima.debit",
+      "name": "Optima Debit Mastercard",
+      "base": {
+       "colors": [
+        "#2D0033",
+        "#B3A2B6"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FF7D00",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         25.3,
+         9.3,
+         9.9,
+         11.6
+        ],
+        "network": [
+         33,
+         71.3,
+         17.8,
+         11
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 10.6,
+          "y": 77.6,
+          "size": 4.6,
+          "weight": 500,
+          "color": "#FF7D00"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         22.4,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/optima motiv debit form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.optimabank.gr/idiwtes/kartes/mastercard-xrewstiki-karta/"
+     ]
+    },
+    {
+     "product": "Optima Credit Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.optima.credit",
+      "name": "Optima Credit Mastercard",
+      "base": {
+       "colors": [
+        "#A8A8A8",
+        "#C8C8C8"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FF7D00",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         25.3,
+         9.3,
+         9.9,
+         11.6
+        ],
+        "network": [
+         33,
+         71.3,
+         17.8,
+         11
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 10.6,
+          "y": 77.6,
+          "size": 4.6,
+          "weight": 500,
+          "color": "#FF7D00"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         22.4,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/optima motiv credit form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.optimabank.gr/idiwtes/kartes/mastercard-pistwtikh-karta/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "piraeus",
+   "name": "Piraeus Bank",
+   "country": "GR",
+   "bins": [],
+   "products": [
+    {
+     "product": "Piraeus Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.piraeus.visa-debit",
+      "name": "Piraeus Visa Debit",
+      "base": {
+       "colors": [
+        "#FFD900"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#8A8D8C",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#8A8D8C",
+      "place": {
+       "front": {
+        "chip": [
+         28.4,
+         7,
+         8.2,
+         9.75
+        ],
+        "network": [
+         31.9,
+         73,
+         19,
+         6.2
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 50.9,
+          "y": 82.4,
+          "size": 2.6,
+          "weight": 500,
+          "color": "#8A8D8C",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         20,
+         24.4,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/piraeus motiv visa-debit form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.piraeusbank.gr/en/individuals/banking-products-and-services/cards/debit/visa-debit"
+     ]
+    },
+    {
+     "product": "Piraeus Visa Classic",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.piraeus.visa-classic",
+      "name": "Piraeus Visa Classic",
+      "base": {
+       "colors": [
+        "#002F30"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#94A4A2",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#94A4A2",
+      "place": {
+       "front": {
+        "chip": [
+         28.4,
+         7,
+         8.2,
+         9.75
+        ],
+        "network": [
+         31.9,
+         73,
+         19,
+         6.2
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 50.9,
+          "y": 82.4,
+          "size": 2.6,
+          "weight": 500,
+          "color": "#94A4A2",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         20,
+         24.4,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/piraeus motiv visa-classic form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.piraeusbank.gr/en/individuals/banking-products-and-services/cards/credit/visa-classic"
+     ]
+    },
+    {
+     "product": "Piraeus Visa Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.piraeus.visa-gold",
+      "name": "Piraeus Visa Gold",
+      "base": {
+       "colors": [
+        "#CFA766"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#8B7050",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#8B7050",
+      "place": {
+       "front": {
+        "chip": [
+         28.4,
+         7,
+         8.2,
+         9.75
+        ],
+        "network": [
+         31.9,
+         73,
+         19,
+         6.2
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 50.9,
+          "y": 82.4,
+          "size": 2.6,
+          "weight": 500,
+          "color": "#8B7050",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         20,
+         24.4,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/piraeus motiv visa-gold form.svg"
+     },
+     "notes": "Vorn nach Kartenbild; Rückseite ohne Foto, schlicht in Kartenfarben.",
+     "sources": [
+      "https://www.piraeusbank.gr/en/individuals/banking-products-and-services/cards/credit/visa-gold"
+     ]
+    }
+   ]
+  }
+ ]
+}

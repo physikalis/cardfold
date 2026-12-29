@@ -1,0 +1,5 @@
+"Karte" = "Card";
+"Code einer Karte" = "Code of a card";
+"Zeigt den QR- oder Strichcode einer Karte." = "Shows the QR code or barcode of a card.";
+"Code groß zeigen" = "Show code large";
+"Karte in Cardfold öffnen, Code groß zeigen und dort als Widget freigeben. Danach hier lange drücken und die Karte wählen." = "Open a card in Cardfold, show its code large and add it as a widget there. Then touch and hold here and choose the card.";

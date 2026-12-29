@@ -123,6 +123,7 @@ dependencies = [
  "base64 0.22.1",
  "blake2",
  "chrono",
+ "flate2",
  "getrandom 0.3.4",
  "keepass",
  "qrcode",

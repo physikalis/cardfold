@@ -49,7 +49,75 @@ fn trf(k: &str, a: &[(&str, &str)]) -> String { i18n::trf(k, crate::sprache::akt
 
 /// Bankliste und Kartendaten (eingebaut bzw. nachgeladen), beim ersten Gebrauch geladen.
 pub fn daten(s: &mut St) -> Rc<Bankdaten> {
-    s.daten.get_or_insert_with(|| Rc::new(bankdaten::laden(Some(&datenort::config_dir())))).clone()
+    if s.daten.is_none() {
+        let d = bankdaten::laden(Some(&datenort::config_dir()));
+        // Nach dem Nachladen dient der eingebaute Stand zum Vergleich (wie am PC in `starten`)
+        s.daten_bisher = Some(Bankdaten::eingebaut()).filter(|b| b.stand != d.stand).map(Rc::new);
+        s.daten = Some(Rc::new(d));
+    }
+    s.daten.clone().expect("Liste geladen")
+}
+
+/// Veraltete Angaben eines Eintrags, ohne den abgelehnten Hinweis (wie `abweichungen` am PC).
+pub fn abweichungen(s: &mut St, e: &Entry, t: &CardType) -> Vec<bankdaten::Abweichung> {
+    if e.in_trash || !(t.is_payment_card || t.id == "bank_account" || t.id == "payment_service") { return vec![]; }
+    let liste = daten(s);
+    let land = land(s);
+    let feld = |k: &str| e.get(k).map(String::from);
+    let v = liste.vergleichen(&feld, s.daten_bisher.as_deref(), land.as_deref());
+    if e.get(types::F_BANKDATEN) == Some(bankdaten::merkmal(&v).as_str()) { return vec![]; }
+    v
+}
+
+/// „Ansehen“: die veralteten Angaben des geöffneten Eintrags im Dialog zeigen.
+pub fn neu_zeigen() {
+    let Some(zeilen) = with_st(|s| {
+        let uuid = s.detail.as_ref()?.uuid.clone();
+        let e = s.vault.as_mut()?.entries().0.into_iter().find(|e| e.uuid == uuid)?;
+        let t = typ(s.vault.as_ref()?, &e.type_id);
+        let z: Vec<Aenderung> = abweichungen(s, &e, &t).into_iter().map(|a| Aenderung {
+            feld: ss(t.field(a.schluessel).map(field_label).unwrap_or_else(|| a.schluessel.to_string())),
+            vorher: ss(a.vorher), nachher: ss(a.nachher), pruefen: a.unsicher, quelle: ss(a.quelle),
+        }).collect();
+        (!z.is_empty()).then_some(z)
+    }).flatten() else { return };
+    with_st(|s| {
+        let w = s.w();
+        w.set_neu_zeilen(Rc::new(VecModel::from(zeilen)).into());
+        w.set_neu_open(true);
+    });
+}
+
+/// 0 = „Nicht mehr anzeigen“, 1 = „Übernehmen“, 2 = „Beide behalten“ (neue Angabe übernehmen, die
+/// alte mit Datum in die Notizen schreiben, damit sie nicht verloren geht).
+pub fn neu_ergebnis(modus: i32) {
+    let r = with_st(|s| {
+        s.w().set_neu_open(false);
+        let uuid = s.detail.as_ref()?.uuid.clone();
+        let mut e = s.vault.as_mut()?.entries().0.into_iter().find(|e| e.uuid == uuid)?;
+        let t = typ(s.vault.as_ref()?, &e.type_id);
+        let v = abweichungen(s, &e, &t);
+        if v.is_empty() { return None; }
+        if modus != 0 {
+            if modus == 2 {
+                let heute = chrono::Local::now().format("%d.%m.%Y").to_string();
+                let mut notiz = e.get("Notes").unwrap_or("").trim_end().to_string();
+                for a in &v {
+                    let feld = t.field(a.schluessel).map(field_label).unwrap_or_else(|| a.schluessel.to_string());
+                    if !notiz.is_empty() { notiz.push('\n'); }
+                    notiz.push_str(&trf("bankDataKeptOld", &[("date", &heute), ("field", &feld), ("old", &a.vorher), ("new", &a.nachher)]));
+                }
+                e.set("Notes", &notiz);
+            }
+            for a in &v { e.set(a.schluessel, &a.nachher); }
+            e.set(types::F_BANKDATEN, "");
+        } else {
+            e.set(types::F_BANKDATEN, &bankdaten::merkmal(&v));
+        }
+        e.modified = chrono::Utc::now().naive_utc();
+        Some(s.vault.as_mut()?.upsert(&e))
+    }).flatten();
+    if let Some(r) = r { edit::after_change(r, None); }
 }
 
 /// Land des Geräts (Kürzel wie „DE“), für Herausgeber mit mehreren Märkten.

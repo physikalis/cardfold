@@ -1,0 +1,1401 @@
+{
+ "version": 1,
+ "country": "EE",
+ "banks": [
+  {
+   "id": "citadele-ee",
+   "name": "Citadele",
+   "country": "EE",
+   "bins": [],
+   "products": [
+    {
+     "product": "Citadele C smart",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.citadele-ee.smart",
+      "name": "Citadele C smart",
+      "base": {
+       "colors": [
+        "#E7E7E8"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1A1A1C",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#1A1A1C",
+      "place": {
+       "front": {
+        "chip": [
+         62.5,
+         26.5,
+         11.6,
+         8.6
+        ],
+        "network": [
+         62.8,
+         42.3,
+         16.4,
+         5.5
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "SMART",
+          "x": 5.4,
+          "y": 6.3,
+          "size": 5.5,
+          "weight": 700,
+          "color": "#6E6E72",
+          "rotate": 90,
+          "ls": -0.32
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "notchAt": [
+         "left",
+         13
+        ],
+        "issuer": [
+         64.4,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/citadele-ee motiv smart form.svg"
+     },
+     "notes": "Vorn nach dem Pressebild der Bank (in Estland, Lettland und Litauen gleiche Karten); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.citadele.lv/en/private/c-cards/",
+      "https://cblgroup.com/en/media/press-releases/2024/new-c-cards"
+     ]
+    },
+    {
+     "product": "Citadele C prime",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.citadele-ee.prime",
+      "name": "Citadele C prime",
+      "base": {
+       "colors": [
+        "#85888A"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#232326",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#232326",
+      "place": {
+       "front": {
+        "chip": [
+         65.9,
+         26.8,
+         11.4,
+         8.8
+        ],
+        "network": [
+         64.4,
+         42,
+         18.9,
+         6.3
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "PRIME",
+          "x": 5.4,
+          "y": 6.5,
+          "size": 5.5,
+          "weight": 700,
+          "color": "#141416",
+          "rotate": 90,
+          "ls": -0.32
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "notchAt": [
+         "left",
+         13
+        ],
+        "issuer": [
+         64.4,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/citadele-ee motiv prime form.svg"
+     },
+     "notes": "Vorn nach dem Pressebild der Bank (in Estland, Lettland und Litauen gleiche Karten); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.citadele.lv/en/private/c-cards/",
+      "https://cblgroup.com/en/media/press-releases/2024/new-c-cards"
+     ]
+    },
+    {
+     "product": "Citadele C supreme",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.citadele-ee.supreme",
+      "name": "Citadele C supreme",
+      "base": {
+       "colors": [
+        "#C6A06D"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         65.4,
+         25.6,
+         10.8,
+         8.6
+        ],
+        "network": [
+         64.4,
+         43.8,
+         18.8,
+         6.3
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "SUPREME",
+          "x": 6,
+          "y": 5.2,
+          "size": 5.5,
+          "weight": 700,
+          "color": "#F6D98C",
+          "rotate": 90,
+          "ls": -0.5
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "notchAt": [
+         "left",
+         13
+        ],
+        "issuer": [
+         64.4,
+         3.6,
+         16.6,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/citadele-ee motiv supreme form.svg"
+     },
+     "notes": "Vorn nach dem Pressebild der Bank (in Estland, Lettland und Litauen gleiche Karten); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.citadele.lv/en/private/c-cards/",
+      "https://cblgroup.com/en/media/press-releases/2024/new-c-cards"
+     ]
+    },
+    {
+     "product": "Citadele Visa Infinite",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.citadele-ee.infinite",
+      "name": "Citadele Visa Infinite",
+      "base": {
+       "colors": [
+        "#1C1C1E"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#E4E4E6",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#E4E4E6",
+      "place": {
+       "front": {
+        "chip": [
+         64.5,
+         24,
+         11,
+         9
+        ],
+        "network": [
+         64.8,
+         42.4,
+         18.6,
+         6.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "Infinite",
+          "x": 83.2,
+          "y": 51.4,
+          "size": 2.8,
+          "weight": 600,
+          "color": "#C9C9CC",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/citadele-ee motiv infinite form.svg"
+     },
+     "notes": "Vorn nach dem Pressebild der Bank (in Estland, Lettland und Litauen gleiche Karten); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.citadele.lv/en/private/c-cards/",
+      "https://cblgroup.com/en/media/press-releases/2024/new-c-cards"
+     ]
+    },
+    {
+     "product": "Citadele airBaltic",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.citadele-ee.airbaltic",
+      "name": "Citadele airBaltic",
+      "base": {
+       "colors": [
+        "#0E5A6C"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         65,
+         25.3,
+         10.8,
+         8.7
+        ],
+        "network": [
+         65,
+         43.8,
+         17.8,
+         6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "notchAt": [
+         "left",
+         13
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/citadele-ee motiv airbaltic form.svg"
+     },
+     "notes": "Vorn nach dem Pressebild der Bank (in Estland, Lettland und Litauen gleiche Karten); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.citadele.lv/en/private/c-cards/",
+      "https://cblgroup.com/en/media/press-releases/2024/new-c-cards"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coop-pank",
+   "name": "Coop Pank",
+   "country": "EE",
+   "bins": [],
+   "products": [
+    {
+     "product": "Coop Pank Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.coop-pank.debit",
+      "name": "Coop Pank Debit Mastercard",
+      "base": {
+       "colors": [
+        "#1F65A6"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/coop-pank.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         26.4,
+         9.6,
+         8.1,
+         11.2
+        ],
+        "network": [
+         32.4,
+         72.6,
+         18.2,
+         11.2
+        ],
+        "logo": [
+         2.9,
+         75.9,
+         21.8,
+         3.8
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 50.4,
+          "y": 7.7,
+          "size": 3.9,
+          "weight": 700,
+          "color": "#9FD0E8",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/coop-pank motiv debit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; Rückseite ohne Foto.",
+     "sources": [
+      "https://www.cooppank.ee/en/private/daily-banking/cards/debit-card",
+      "https://www.cooppank.ee/en/private/daily-banking/cards/credit-card"
+     ]
+    },
+    {
+     "product": "Coop Pank Kreditkarte",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.coop-pank.credit",
+      "name": "Coop Pank Kreditkarte",
+      "base": {
+       "colors": [
+        "#1FA8BE"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/coop-pank.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         26.4,
+         9.6,
+         8.1,
+         11.2
+        ],
+        "network": [
+         32.8,
+         73.5,
+         18,
+         11.2
+        ],
+        "logo": [
+         3.4,
+         76.8,
+         21.6,
+         3.8
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 51,
+          "y": 7.8,
+          "size": 3.9,
+          "weight": 700,
+          "color": "#0B6FA4",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/coop-pank motiv credit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; Rückseite ohne Foto.",
+     "sources": [
+      "https://www.cooppank.ee/en/private/daily-banking/cards/debit-card",
+      "https://www.cooppank.ee/en/private/daily-banking/cards/credit-card"
+     ]
+    },
+    {
+     "product": "Coop Pank Platinum Kreditkarte",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.coop-pank.platinum",
+      "name": "Coop Pank Platinum Kreditkarte",
+      "base": {
+       "colors": [
+        "#77726F"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/coop-pank.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         26.4,
+         9.6,
+         8.1,
+         11.2
+        ],
+        "network": [
+         32.8,
+         71.8,
+         18.6,
+         11.6
+        ],
+        "logo": [
+         1.8,
+         75.2,
+         23.2,
+         4.1
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "platinum",
+          "x": 51.2,
+          "y": 3.6,
+          "size": 3.7,
+          "weight": 300,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "credit",
+          "x": 51.2,
+          "y": 8.4,
+          "size": 3.7,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/coop-pank motiv platinum form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; Rückseite ohne Foto.",
+     "sources": [
+      "https://www.cooppank.ee/en/private/daily-banking/cards/debit-card",
+      "https://www.cooppank.ee/en/private/daily-banking/cards/credit-card"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lhv",
+   "name": "LHV",
+   "country": "EE",
+   "bins": [],
+   "products": [
+    {
+     "product": "LHV Debit Mastercard Weiß",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.lhv.debit-white",
+      "name": "LHV Debit Mastercard Weiß",
+      "base": {
+       "colors": [
+        "#F9F9F9"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#231F20",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/lhv.svg",
+      "logoTint": "#231F20",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9,
+         18.4,
+         11,
+         8.5
+        ],
+        "contactless": [
+         26.3,
+         22.6,
+         7
+        ],
+        "network": [
+         62.9,
+         39.7,
+         19,
+         11.4
+        ],
+        "logo": [
+         67.5,
+         3.1,
+         12.9,
+         4.4
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/lhv motiv debit-white form.svg"
+     },
+     "notes": "Vorn nach den Kartengrafiken der Bank (drei Farben je Kartenart). Das Kartenbild zeigt den Chip nicht; er steht an der Normlage.",
+     "sources": [
+      "https://cdn.lhv.ee/images/cards/regular-white-debit-front.svg",
+      "https://cdn.lhv.ee/images/cards/regular-white-credit-front.svg",
+      "https://www.lhv.ee/en/debit-card",
+      "https://www.lhv.ee/en/credit-card"
+     ]
+    },
+    {
+     "product": "LHV Debit Mastercard Rosa",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.lhv.debit-pink",
+      "name": "LHV Debit Mastercard Rosa",
+      "base": {
+       "colors": [
+        "#F4A5B9"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/lhv.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9,
+         18.4,
+         11,
+         8.5
+        ],
+        "contactless": [
+         26.3,
+         22.6,
+         7
+        ],
+        "network": [
+         62.9,
+         39.7,
+         19,
+         11.4
+        ],
+        "logo": [
+         67.5,
+         3.1,
+         12.9,
+         4.4
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/lhv motiv debit-pink form.svg"
+     },
+     "notes": "Vorn nach den Kartengrafiken der Bank (drei Farben je Kartenart). Das Kartenbild zeigt den Chip nicht; er steht an der Normlage.",
+     "sources": [
+      "https://cdn.lhv.ee/images/cards/regular-white-debit-front.svg",
+      "https://cdn.lhv.ee/images/cards/regular-white-credit-front.svg",
+      "https://www.lhv.ee/en/debit-card",
+      "https://www.lhv.ee/en/credit-card"
+     ]
+    },
+    {
+     "product": "LHV Debit Mastercard Schwarz",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "low",
+     "design": {
+      "id": "bank.lhv.debit-black",
+      "name": "LHV Debit Mastercard Schwarz",
+      "base": {
+       "colors": [
+        "#121315"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/lhv.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9,
+         18.4,
+         11,
+         8.5
+        ],
+        "contactless": [
+         26.3,
+         22.6,
+         7
+        ],
+        "network": [
+         62.9,
+         39.7,
+         19,
+         11.4
+        ],
+        "logo": [
+         67.5,
+         3.1,
+         12.9,
+         4.4
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/lhv motiv debit-black form.svg"
+     },
+     "notes": "Vorn nach den Kartengrafiken der Bank (drei Farben je Kartenart). Das Kartenbild zeigt den Chip nicht; er steht an der Normlage.",
+     "sources": [
+      "https://cdn.lhv.ee/images/cards/regular-white-debit-front.svg",
+      "https://cdn.lhv.ee/images/cards/regular-white-credit-front.svg",
+      "https://www.lhv.ee/en/debit-card",
+      "https://www.lhv.ee/en/credit-card"
+     ]
+    },
+    {
+     "product": "LHV Credit Mastercard Schwarz",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.lhv.credit-black",
+      "name": "LHV Credit Mastercard Schwarz",
+      "base": {
+       "colors": [
+        "#121315"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/lhv.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9,
+         18.4,
+         11,
+         8.5
+        ],
+        "contactless": [
+         26.3,
+         22.6,
+         7
+        ],
+        "network": [
+         62.9,
+         39.7,
+         19,
+         11.4
+        ],
+        "logo": [
+         67.5,
+         3.1,
+         12.9,
+         4.4
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/lhv motiv credit-black form.svg"
+     },
+     "notes": "Vorn nach den Kartengrafiken der Bank (drei Farben je Kartenart). Das Kartenbild zeigt den Chip nicht; er steht an der Normlage.",
+     "sources": [
+      "https://cdn.lhv.ee/images/cards/regular-white-debit-front.svg",
+      "https://cdn.lhv.ee/images/cards/regular-white-credit-front.svg",
+      "https://www.lhv.ee/en/debit-card",
+      "https://www.lhv.ee/en/credit-card"
+     ]
+    },
+    {
+     "product": "LHV Credit Mastercard Weiß",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "low",
+     "design": {
+      "id": "bank.lhv.credit-white",
+      "name": "LHV Credit Mastercard Weiß",
+      "base": {
+       "colors": [
+        "#F9F9F9"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#231F20",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/lhv.svg",
+      "logoTint": "#231F20",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9,
+         18.4,
+         11,
+         8.5
+        ],
+        "contactless": [
+         26.3,
+         22.6,
+         7
+        ],
+        "network": [
+         62.9,
+         39.7,
+         19,
+         11.4
+        ],
+        "logo": [
+         67.5,
+         3.1,
+         12.9,
+         4.4
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/lhv motiv credit-white form.svg"
+     },
+     "notes": "Vorn nach den Kartengrafiken der Bank (drei Farben je Kartenart). Das Kartenbild zeigt den Chip nicht; er steht an der Normlage.",
+     "sources": [
+      "https://cdn.lhv.ee/images/cards/regular-white-debit-front.svg",
+      "https://cdn.lhv.ee/images/cards/regular-white-credit-front.svg",
+      "https://www.lhv.ee/en/debit-card",
+      "https://www.lhv.ee/en/credit-card"
+     ]
+    },
+    {
+     "product": "LHV Credit Mastercard Rosa",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "low",
+     "design": {
+      "id": "bank.lhv.credit-pink",
+      "name": "LHV Credit Mastercard Rosa",
+      "base": {
+       "colors": [
+        "#F4A5B9"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/lhv.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9,
+         18.4,
+         11,
+         8.5
+        ],
+        "contactless": [
+         26.3,
+         22.6,
+         7
+        ],
+        "network": [
+         62.9,
+         39.7,
+         19,
+         11.4
+        ],
+        "logo": [
+         67.5,
+         3.1,
+         12.9,
+         4.4
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/lhv motiv credit-pink form.svg"
+     },
+     "notes": "Vorn nach den Kartengrafiken der Bank (drei Farben je Kartenart). Das Kartenbild zeigt den Chip nicht; er steht an der Normlage.",
+     "sources": [
+      "https://cdn.lhv.ee/images/cards/regular-white-debit-front.svg",
+      "https://cdn.lhv.ee/images/cards/regular-white-credit-front.svg",
+      "https://www.lhv.ee/en/debit-card",
+      "https://www.lhv.ee/en/credit-card"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "seb-ee",
+   "name": "SEB",
+   "country": "EE",
+   "bins": [],
+   "products": [
+    {
+     "product": "SEB Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.seb-ee.debit",
+      "name": "SEB Debit Mastercard",
+      "base": {
+       "colors": [
+        "#B4CDE4",
+        "#8DB2D8"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1B1B1F",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/seb.svg",
+      "logoTint": "#1B1B1F",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/seb motiv debit-limited form.svg",
+      "place": {
+       "front": {
+        "network": [
+         61.6,
+         38.6,
+         17.4,
+         10.8
+        ],
+        "logo": [
+         6.5,
+         3.7,
+         17,
+         6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 79,
+          "y": 8.6,
+          "size": 4.6,
+          "weight": 400,
+          "color": "#1B1B1F",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "chip",
+         "contactless"
+        ]
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorn nach dem Kartenbild der SEB-App des Baltikums: Küstenlandschaft wie die schwedische Debitkarte ohne Chipbild.",
+     "sources": [
+      "https://apps.apple.com/ee/search?term=seb",
+      "http://www.eriknorrhede.com/work/seb-cards"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "swedbank-ee",
+   "name": "Swedbank",
+   "country": "EE",
+   "bins": [],
+   "products": [
+    {
+     "product": "Swedbank Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.swedbank-ee.debit",
+      "name": "Swedbank Debit Mastercard",
+      "base": {
+       "colors": [
+        "#F74302"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/swedbank.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/swedbank-baltikum motiv debit form.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9,
+         18.4,
+         11.3,
+         8.7
+        ],
+        "contactless": [
+         25.5,
+         22.6,
+         7
+        ],
+        "network": [
+         64.2,
+         40.6,
+         19.6,
+         11.2
+        ],
+        "logo": [
+         42.5,
+         4.6,
+         30,
+         5.6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "number": [
+         4.3,
+         45.4
+        ],
+        "numberSize": 3.6,
+        "numberWidth": 39.6,
+        "holder": [
+         4.3,
+         51.3
+        ],
+        "holderSize": 2.8,
+        "holderCase": "none",
+        "hide": [
+         "expiry",
+         "issuer"
+        ],
+        "texts": []
+       },
+       "back": {}
+      }
+     },
+     "notes": "Vorn nach dem Kartenbild der Swedbank-App des Baltikums (App Store): Eiche wie die schwedische Debitkarte, Nummer und Name vorn unten links. Das Kartenbild zeigt den Chip nicht; er steht an der Normlage.",
+     "sources": [
+      "https://apps.apple.com/ee/search?term=swedbank",
+      "https://www.swedbank.ee/private/cards"
+     ]
+    }
+   ]
+  }
+ ]
+}

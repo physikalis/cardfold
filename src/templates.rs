@@ -31,11 +31,57 @@ pub struct Templates {
 }
 
 const BASE: &str = include_str!("../data/designs/base_patterns.json");
-const BANKS: [&str; 3] = [
+const BANKS: [&str; 47] = [
     include_str!("../data/designs/banks_de.json"),
     include_str!("../data/designs/banks_eigene.json"),
     include_str!("../data/designs/banks_pe.json"),
+    include_str!("../data/designs/banks_at.json"),
+    include_str!("../data/designs/banks_au.json"),
+    include_str!("../data/designs/banks_be.json"),
+    include_str!("../data/designs/banks_bg.json"),
+    include_str!("../data/designs/banks_br.json"),
+    include_str!("../data/designs/banks_ca.json"),
+    include_str!("../data/designs/banks_ch.json"),
+    include_str!("../data/designs/banks_cy.json"),
+    include_str!("../data/designs/banks_cz.json"),
+    include_str!("../data/designs/banks_dk.json"),
+    include_str!("../data/designs/banks_ee.json"),
+    include_str!("../data/designs/banks_es.json"),
+    include_str!("../data/designs/banks_fi.json"),
+    include_str!("../data/designs/banks_fr.json"),
+    include_str!("../data/designs/banks_gb.json"),
+    include_str!("../data/designs/banks_gr.json"),
+    include_str!("../data/designs/banks_hk.json"),
+    include_str!("../data/designs/banks_hr.json"),
+    include_str!("../data/designs/banks_hu.json"),
+    include_str!("../data/designs/banks_ie.json"),
+    include_str!("../data/designs/banks_il.json"),
+    include_str!("../data/designs/banks_international.json"),
+    include_str!("../data/designs/banks_is.json"),
+    include_str!("../data/designs/banks_it.json"),
+    include_str!("../data/designs/banks_jp.json"),
+    include_str!("../data/designs/banks_kr.json"),
+    include_str!("../data/designs/banks_li.json"),
+    include_str!("../data/designs/banks_lt.json"),
+    include_str!("../data/designs/banks_lu.json"),
+    include_str!("../data/designs/banks_lv.json"),
+    include_str!("../data/designs/banks_mt.json"),
+    include_str!("../data/designs/banks_mx.json"),
+    include_str!("../data/designs/banks_nl.json"),
+    include_str!("../data/designs/banks_no.json"),
+    include_str!("../data/designs/banks_nz.json"),
+    include_str!("../data/designs/banks_pl.json"),
+    include_str!("../data/designs/banks_pt.json"),
+    include_str!("../data/designs/banks_ro.json"),
+    include_str!("../data/designs/banks_se.json"),
+    include_str!("../data/designs/banks_sg.json"),
+    include_str!("../data/designs/banks_si.json"),
+    include_str!("../data/designs/banks_sk.json"),
+    include_str!("../data/designs/banks_tw.json"),
+    include_str!("../data/designs/banks_us.json"),
 ];
+/// Marken mit weltweit gleicher Kartenserie (siehe [`Templates::bank`]).
+const WELTWEIT: [&str; 14] = ["amex", "revolut", "n26", "bunq", "traderepublic", "bank-norwegian", "tf-bank", "advanzia", "vivid", "klarna", "wise", "openbank", "diners", "miles-and-more"];
 const BINS: &str = include_str!("../data/bins/bins.json");
 
 fn logo_position(raw: Option<&Value>) -> Option<LogoPosition> {
@@ -52,13 +98,18 @@ fn slug(s: &str) -> String {
 }
 
 impl Templates {
-    pub fn load() -> Templates {
+    pub fn load() -> Templates { Templates::load_mit(&[]) }
+
+    /// Mit zusätzlichen Bankdateien (`banks_*.json`, z. B. aus einem importierten Designpaket).
+    /// Eine Bank mit gleicher Kennung ersetzt die eingebaute.
+    pub fn load_mit(extra: &[String]) -> Templates {
         let base: Vec<CardDesign> = serde_json::from_str::<Value>(BASE).ok()
             .and_then(|r| r.get("designs").and_then(Value::as_array).map(|a| a.iter().filter_map(CardDesign::from_json).collect()))
             .unwrap_or_default();
         let by_id: HashMap<&str, &CardDesign> = base.iter().map(|d| (d.id.as_str(), d)).collect();
-        let mut banks = vec![];
-        for text in BANKS {
+        let mut banks: Vec<BankProfile> = vec![];
+        for (nr, text) in BANKS.iter().copied().chain(extra.iter().map(String::as_str)).enumerate() {
+            let nachgeladen = nr >= BANKS.len();
             let Ok(root) = serde_json::from_str::<Value>(text) else { continue };
             let country = root.get("country").and_then(Value::as_str).unwrap_or("").to_string();
             for b in root.get("banks").and_then(Value::as_array).into_iter().flatten() {
@@ -88,6 +139,7 @@ impl Templates {
                         design,
                     }
                 }).collect();
+                if nachgeladen && !id.is_empty() { banks.retain(|x| x.id != id); }
                 banks.push(BankProfile {
                     id,
                     name: b.get("name").and_then(Value::as_str).unwrap_or("").to_string(),
@@ -109,7 +161,29 @@ impl Templates {
         Templates { base, banks, bins }
     }
 
-    pub fn bank(&self, id: &str) -> Option<&BankProfile> { self.banks.iter().find(|b| b.id == id) }
+    /// Vorlagen einer Bank. Marken, deren Karten überall gleich aussehen (American Express, Revolut, N26 …),
+    /// stehen nur einmal in den Daten: „revolut-ch“ findet „revolut“, „amex-fr“ findet „amex“ oder „amex-de“.
+    pub fn bank(&self, id: &str) -> Option<&BankProfile> {
+        let genau = |id: &str| self.banks.iter().find(|b| b.id == id && !b.products.is_empty());
+        genau(id).or_else(|| {
+            let (marke, land) = id.rsplit_once('-')?;
+            if land.len() != 2 || !WELTWEIT.contains(&marke) { return None; }
+            genau(marke).or_else(|| genau(&format!("{marke}-de")))
+        }).or_else(|| self.banks.iter().find(|b| b.id == id))
+    }
+
+    /// Banken für „Weitere Vorlagen“: die des eigenen Landes, des Landes der gewählten Bank und die weltweiten Marken
+    /// (`INT`), nach Land und Name sortiert. Alle Länder zugleich wären weit über tausend Kartenbilder.
+    pub fn weitere(&self, bank: Option<&str>, land: Option<&str>) -> Vec<&BankProfile> {
+        let gewaehlt = bank.and_then(|b| self.bank(b));
+        let bank_land = bank.and_then(|b| b.rsplit_once('-')).map(|(_, l)| l.to_uppercase()).filter(|l| self.banks.iter().any(|b| b.country == *l));
+        let land = land.map(str::to_uppercase).filter(|l| self.banks.iter().any(|b| b.country == *l)).unwrap_or_else(|| "DE".into());
+        let zeigen = |c: &str| c == land || c == "INT" || gewaehlt.is_some_and(|g| g.country == c) || bank_land.as_deref() == Some(c);
+        let mut v: Vec<&BankProfile> = self.banks.iter()
+            .filter(|b| !b.products.is_empty() && gewaehlt.is_none_or(|g| g.id != b.id) && zeigen(&b.country)).collect();
+        v.sort_by(|a, b| (a.country != land).cmp(&(b.country != land)).then(a.country.cmp(&b.country)).then(a.name.to_lowercase().cmp(&b.name.to_lowercase())));
+        v
+    }
 
     pub fn design_by_id(&self, id: &str) -> Option<&CardDesign> {
         self.base.iter().find(|d| d.id == id)
@@ -223,4 +297,58 @@ pub fn expiry_state(expiry: &str, today: (i32, u32)) -> (bool, bool) {
     let y: i32 = 2000 + n[3..].parse::<i32>().unwrap();
     let months_left = (y - today.0) * 12 + (m - today.1 as i32);
     (months_left < 0, (0..=1).contains(&months_left))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn weltweite_marken_finden_die_gemeinsame_serie() {
+        let t = Templates::load();
+        assert_eq!(t.bank("revolut-ch").unwrap().id, "revolut");
+        assert_eq!(t.bank("amex-fr").unwrap().id, "amex-de");
+        assert_eq!(t.bank("sparkasse").unwrap().id, "sparkasse");
+        assert!(t.bank("sparkasse-fr").is_none());
+        assert!(t.bank("gibtsnicht").is_none());
+    }
+
+    #[test]
+    fn weitere_vorlagen_nach_land() {
+        let t = Templates::load();
+        let de = t.weitere(Some("sparkasse"), Some("DE"));
+        assert!(!de.is_empty() && de.iter().all(|b| b.id != "sparkasse" && (b.country == "DE" || b.country == "INT")));
+        let pe = t.weitere(Some("bcp"), Some("DE"));
+        assert!(pe.iter().any(|b| b.country == "PE") && pe.iter().any(|b| b.country == "DE"));
+        assert_eq!(pe[0].country, "DE");
+        assert!(t.weitere(None, Some("XX")).iter().any(|b| b.country == "DE"));
+    }
+
+    /// Jede Vorlage aller Länder: eindeutige Kennung, zur Bank passend, bekanntes Netz, lesbare Flächen.
+    #[test]
+    fn vorlagen_aller_laender_sind_gueltig() {
+        let t = Templates::load();
+        let (mut banken, mut designs) = (std::collections::HashSet::new(), std::collections::HashSet::new());
+        for b in &t.banks {
+            assert!(!b.id.is_empty() && banken.insert(b.id.clone()), "Bank doppelt: {}", b.id);
+            assert!(!b.name.is_empty() && (b.country.len() == 2 || b.country == "INT"), "{}", b.id);
+            for p in &b.products {
+                assert!(p.design.id.starts_with(&format!("bank.{}.", b.id)), "{} bei {}", p.design.id, b.id);
+                assert!(designs.insert(p.design.id.clone()), "Design doppelt: {}", p.design.id);
+                assert!(p.kind.as_deref().is_none_or(|k| CARD_KINDS.contains(&k)), "{}: {:?}", p.design.id, p.kind);
+                assert!(p.network.as_deref().is_none_or(|n| NETWORKS.contains(&n)), "{}: {:?}", p.design.id, p.network);
+                let wieder = CardDesign::from_json(&p.design.to_json()).unwrap();
+                assert_eq!(wieder.areas, p.design.areas, "{}", p.design.id);
+            }
+        }
+        for text in BANKS {
+            for b in serde_json::from_str::<Value>(text).unwrap()["banks"].as_array().unwrap() {
+                for p in b["products"].as_array().unwrap() {
+                    let roh = p["design"]["areas"].as_array().map_or(0, Vec::len);
+                    let id = p["design"]["id"].as_str().unwrap_or("?");
+                    assert_eq!(t.design_by_id(id).map(|d| d.areas.len()), Some(roh), "Fläche verworfen: {id}");
+                }
+            }
+        }
+    }
 }

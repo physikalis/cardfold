@@ -1,0 +1,811 @@
+{
+ "version": 1,
+ "country": "CY",
+ "banks": [
+  {
+   "id": "ancoria",
+   "name": "Ancoria Bank",
+   "country": "CY",
+   "bins": [],
+   "products": [
+    {
+     "product": "Ancoria myPersonal Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ancoria.my-personal",
+      "name": "Ancoria myPersonal Visa Debit",
+      "base": {
+       "colors": [
+        "#779694"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         25.6,
+         10.4,
+         9.2,
+         10.2
+        ],
+        "network": [
+         31.9,
+         72.8,
+         18.9,
+         6.4
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "myPersonal",
+          "x": 47.6,
+          "y": 68.8,
+          "size": 2.9,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "Debit",
+          "x": 50.6,
+          "y": 82.4,
+          "size": 2.6,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         24.4,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/ancoria motiv my-personal form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild auf der Startseite der Bank (Karte rund 135 px breit); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.ancoriabank.com/"
+     ]
+    },
+    {
+     "product": "Ancoria myFirst Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ancoria.my-first",
+      "name": "Ancoria myFirst Visa Debit",
+      "base": {
+       "colors": [
+        "#FDB85C"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         25.6,
+         10.4,
+         9.2,
+         10.2
+        ],
+        "network": [
+         31.9,
+         72.8,
+         18.9,
+         6.4
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "myFirst",
+          "x": 47.6,
+          "y": 68.8,
+          "size": 2.9,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "Debit",
+          "x": 50.6,
+          "y": 82.4,
+          "size": 2.6,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         24.4,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/ancoria motiv my-first form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild auf der Startseite der Bank (Karte rund 135 px breit); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.ancoriabank.com/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bank-of-cyprus",
+   "name": "Bank of Cyprus",
+   "country": "CY",
+   "bins": [],
+   "products": [
+    {
+     "product": "Bank of Cyprus Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bank-of-cyprus.visa-debit",
+      "name": "Bank of Cyprus Visa Debit",
+      "base": {
+       "colors": [
+        "#00ACD7"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         27.4,
+         10,
+         8.5,
+         11
+        ],
+        "network": [
+         32.1,
+         76.5,
+         18.9,
+         6.35
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "texts": [],
+        "notchAt": [
+         "bottom",
+         15.1
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         28.3,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bank-of-cyprus motiv visa-debit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bankofcyprus.com/en-gb/Personal/cards/Personal/debit/Debit-Visa/"
+     ]
+    },
+    {
+     "product": "Bank of Cyprus Visa Credit",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bank-of-cyprus.visa-classic",
+      "name": "Bank of Cyprus Visa Credit",
+      "base": {
+       "colors": [
+        "#005967"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         27.4,
+         10,
+         8.5,
+         11
+        ],
+        "network": [
+         32.1,
+         76.5,
+         18.9,
+         6.35
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "texts": [],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         28.3,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bank-of-cyprus motiv visa-classic form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bankofcyprus.com/en-gb/Personal/cards/Personal/Credit/Credit-Visa"
+     ]
+    },
+    {
+     "product": "Bank of Cyprus Visa Gold Credit",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bank-of-cyprus.visa-gold",
+      "name": "Bank of Cyprus Visa Gold Credit",
+      "base": {
+       "colors": [
+        "#D6C6B0",
+        "#C4B59C"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         27.4,
+         10,
+         8.5,
+         11
+        ],
+        "network": [
+         32.1,
+         76.5,
+         18.9,
+         6.35
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "texts": [],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         28.3,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bank-of-cyprus motiv visa-gold form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bankofcyprus.com/en-gb/Personal/cards/Personal/Credit/"
+     ]
+    },
+    {
+     "product": "Bank of Cyprus Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bank-of-cyprus.mastercard-debit",
+      "name": "Bank of Cyprus Debit Mastercard",
+      "base": {
+       "colors": [
+        "#829794"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#231F20",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         27.4,
+         10,
+         8.5,
+         11
+        ],
+        "network": [
+         33,
+         71.3,
+         17.8,
+         11
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 41.9,
+          "y": 66.5,
+          "size": 3.1,
+          "weight": 600,
+          "color": "#231F20",
+          "align": "center"
+         }
+        ],
+        "notchAt": [
+         "bottom",
+         15.1
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         28.3,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bank-of-cyprus motiv mastercard-debit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank (253 px breit); Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bankofcyprus.com/en-gb/Personal/cards/Personal/debit/"
+     ]
+    },
+    {
+     "product": "Bank of Cyprus Mastercard Credit",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bank-of-cyprus.mastercard-classic",
+      "name": "Bank of Cyprus Mastercard Credit",
+      "base": {
+       "colors": [
+        "#9C958B"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#231F20",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         27.4,
+         10,
+         8.5,
+         11
+        ],
+        "network": [
+         33,
+         71.3,
+         17.8,
+         11
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 41.9,
+          "y": 66.7,
+          "size": 3.1,
+          "weight": 600,
+          "color": "#231F20",
+          "align": "center"
+         }
+        ],
+        "notchAt": [
+         "bottom",
+         15.1
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         28.3,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bank-of-cyprus motiv mastercard-classic form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank (253 px breit); Die Kerbe dieser Karte ist im Original eckig. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bankofcyprus.com/en-gb/Personal/cards/Personal/Credit/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "eurobank-cy",
+   "name": "Eurobank (Zypern)",
+   "country": "CY",
+   "bins": [],
+   "products": [
+    {
+     "product": "Eurobank Platinum Credit Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.eurobank-cy.mastercard-platinum",
+      "name": "Eurobank Platinum Credit Mastercard",
+      "base": {
+       "colors": [
+        "#3B3A3F"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         29.3,
+         10,
+         7.8,
+         11.2
+        ],
+        "network": [
+         33,
+         71.8,
+         17.8,
+         11
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 51,
+          "y": 17.2,
+          "size": 4.3,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "Platinum",
+          "x": 50.7,
+          "y": 24.2,
+          "size": 2.4,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "€πιστροφή",
+          "x": 9,
+          "y": 78.6,
+          "size": 3.4,
+          "weight": 700,
+          "color": "#FFFFFF"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/eurobank-cy motiv mastercard-platinum form.svg"
+     },
+     "notes": "Vorn nach dem Pressebild zur neuen Kartengeneration (Karte im Bild rund 80 px breit, schräg); Rückseite ohne Foto.",
+     "sources": [
+      "https://cyprus-mail.com/2026/03/11/eurobank-presents-new-generation-of-cards"
+     ]
+    },
+    {
+     "product": "Eurobank Visa Debit Gold",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.eurobank-cy.visa-debit-gold",
+      "name": "Eurobank Visa Debit Gold",
+      "base": {
+       "colors": [
+        "#BC9659"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         29.3,
+         10,
+         7.8,
+         11.2
+        ],
+        "network": [
+         33.2,
+         72,
+         17.8,
+         6
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 50.8,
+          "y": 81.6,
+          "size": 2.5,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "€πιστροφή",
+          "x": 9,
+          "y": 78.6,
+          "size": 3.4,
+          "weight": 700,
+          "color": "#FFFFFF"
+         }
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         32.8,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/eurobank-cy motiv visa-debit-gold form.svg"
+     },
+     "notes": "Vorn nach dem Pressebild zur neuen Kartengeneration (Karte im Bild rund 80 px breit, schräg); Rückseite ohne Foto.",
+     "sources": [
+      "https://cyprus-mail.com/2026/03/11/eurobank-presents-new-generation-of-cards"
+     ]
+    }
+   ]
+  }
+ ]
+}

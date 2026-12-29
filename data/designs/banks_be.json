@@ -1,0 +1,2911 @@
+{
+ "version": 1,
+ "country": "BE",
+ "banks": [
+  {
+   "id": "argenta",
+   "name": "Argenta",
+   "country": "BE",
+   "bins": [],
+   "products": [
+    {
+     "product": "Debit",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.argenta.debit",
+      "name": "Debit",
+      "base": {
+       "colors": [
+        "#008D55",
+        "#007F4E",
+        "#00754A"
+       ],
+       "angle": 115
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/argenta weiss.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.7,
+         18.9,
+         10.7,
+         7.7
+        ],
+        "network": [
+         62.9,
+         39.4,
+         18,
+         11.1
+        ],
+        "logo": [
+         6.3,
+         4.3,
+         17.8,
+         8.5
+        ],
+        "texts": [
+         {
+          "t": "DEBIT",
+          "x": 6.3,
+          "y": 50.8,
+          "size": 3.8,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "left"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/argenta motiv debit form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank: Apfel als Umriss in Streifen, Lichtbogen oben. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.argenta.be/content/dam/argenta/general/kaarten/argenta-debetkaart-1-2.png",
+      "https://www.argenta.be/nl/bankieren/debetkaart.html"
+     ]
+    },
+    {
+     "product": "Kredietkaart",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.argenta.credit",
+      "name": "Kredietkaart",
+      "base": {
+       "colors": [
+        "#999A9C",
+        "#C2C3C5",
+        "#D8D9DB"
+       ],
+       "angle": 60
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/argenta weiss.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.7,
+         18.9,
+         10.7,
+         7.7
+        ],
+        "network": [
+         62.3,
+         3.5,
+         17.6,
+         10.9
+        ],
+        "logo": [
+         6.3,
+         4.3,
+         17.8,
+         8.5
+        ],
+        "texts": [
+         {
+          "t": "CREDIT",
+          "x": 80,
+          "y": 50.8,
+          "size": 3.8,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/argenta motiv credit form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank: Apfel als Umriss in Streifen, Lichtbogen oben. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.argenta.be/content/dam/argenta/general/kaarten/argenta-kredietkaart-600x377.jpg",
+      "https://www.argenta.be/nl/bankieren/kredietkaarten.html"
+     ]
+    },
+    {
+     "product": "Golden Kredietkaart",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.argenta.gold",
+      "name": "Golden Kredietkaart",
+      "base": {
+       "colors": [
+        "#E6C466",
+        "#CBA63A",
+        "#BC962F"
+       ],
+       "angle": 115
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/argenta weiss.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.7,
+         18.9,
+         10.7,
+         7.7
+        ],
+        "network": [
+         62.3,
+         3.5,
+         17.6,
+         10.9
+        ],
+        "logo": [
+         6.3,
+         4.3,
+         17.8,
+         8.5
+        ],
+        "texts": [
+         {
+          "t": "CREDIT",
+          "x": 80,
+          "y": 50.8,
+          "size": 3.8,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/argenta motiv gold form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank: Apfel als Umriss in Streifen, Lichtbogen oben. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.argenta.be/content/dam/argenta/general/kaarten/argenta-kredietkaart-gold-600x377.jpg",
+      "https://www.argenta.be/nl/bankieren/kredietkaarten.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "belfius",
+   "name": "Belfius",
+   "country": "BE",
+   "bins": [],
+   "products": [
+    {
+     "product": "Mastercard New (Debit)",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.belfius.new",
+      "name": "Mastercard New (Debit)",
+      "base": {
+       "colors": [
+        "#A00834",
+        "#9A0732"
+       ],
+       "angle": 120
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/belfius weiss.svg",
+      "place": {
+       "front": {
+        "chip": [
+         8.3,
+         16.5,
+         10.9,
+         8.2
+        ],
+        "network": [
+         62.7,
+         39.4,
+         17.9,
+         11.3
+        ],
+        "logo": [
+         64.7,
+         4.7,
+         15.8,
+         4.7
+        ],
+        "texts": [],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/belfius motiv new form.svg"
+     },
+     "notes": "Vorn nach Werbebild der Bank (schräge Karte, entzerrt): rote Karte mit den zwei Balken der Bildmarke. Die Mastercard-Kreise sind auf diesem Bild nicht zu sehen und wie bei der Star-Karte gesetzt.",
+     "sources": [
+      "https://cdn-mobile.digital.belfius.be/images/www/retail/products/payments/cards/mastercard-star/retail-mastercard-star-car-01.webp",
+      "https://www.belfius.be/retail/nl/producten/betalen/kredietkaarten-prepaidkaarten/mastercard-new/index.aspx"
+     ]
+    },
+    {
+     "product": "Mastercard Star",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.belfius.star",
+      "name": "Mastercard Star",
+      "base": {
+       "colors": [
+        "#24262A",
+        "#212226"
+       ],
+       "angle": 120
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/belfius weiss.svg",
+      "place": {
+       "front": {
+        "chip": [
+         8.3,
+         16.5,
+         10.9,
+         8.2
+        ],
+        "network": [
+         62.7,
+         39.4,
+         17.9,
+         11.3
+        ],
+        "logo": [
+         64.7,
+         4.7,
+         15.8,
+         4.7
+        ],
+        "texts": [],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/belfius motiv star form.svg"
+     },
+     "notes": "Vorn nach Werbebild der Bank (schräge Karte, entzerrt): schwarze Karte mit den zwei Balken der Bildmarke. Rückseite ohne Foto.",
+     "sources": [
+      "https://cdn-mobile.digital.belfius.be/images/www/retail/products/payments/cards/mastercard-star/retail-mastercard-star-hro-desktop.webp",
+      "https://www.belfius.be/retail/nl/producten/betalen/kredietkaarten-prepaidkaarten/mastercard-star/index.aspx"
+     ]
+    },
+    {
+     "product": "Mastercard White",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.belfius.white",
+      "name": "Mastercard White",
+      "base": {
+       "colors": [
+        "#E9E9EB",
+        "#E9E9EB"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#80858A",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard schrift schwarz.svg",
+      "bankLogoRef": "asset:logos/belfius grau.svg",
+      "place": {
+       "front": {
+        "chip": [
+         18.1,
+         65,
+         8.3,
+         10.9
+        ],
+        "network": [
+         32.6,
+         69.2,
+         18.1,
+         14.3
+        ],
+        "logo": [
+         7,
+         9.6,
+         32.2,
+         6.9
+        ],
+        "holder": [
+         2.1,
+         53.1
+        ],
+        "holderSize": 3.4,
+        "holderCase": "upper",
+        "number": [
+         2.1,
+         34.8
+        ],
+        "numberSize": 3.1,
+        "numberWidth": 48,
+        "expiry": [
+         45.9,
+         25.8,
+         32.6
+        ],
+        "expiryLabel": "valid",
+        "expirySize": 2.6,
+        "texts": [
+         {
+          "t": "white",
+          "x": 16,
+          "y": 21.7,
+          "size": 4,
+          "weight": 700,
+          "color": "#5F6E78"
+         },
+         {
+          "t": "credit",
+          "x": 16,
+          "y": 25.4,
+          "size": 4,
+          "weight": 700,
+          "color": "#5F6E78"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/belfius motiv white form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank (Hochformat). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.belfius.be/retail/nl/Media/MC-white-met-naam-736x360_tcm_86-161703.png",
+      "https://www.belfius.be/retail/nl/producten/betalen/kredietkaarten-prepaidkaarten/mastercard-white/index.aspx"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "beobank",
+   "name": "Beobank",
+   "country": "BE",
+   "bins": [],
+   "products": [
+    {
+     "product": "Beobank Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.beobank.mastercard",
+      "name": "Beobank Mastercard",
+      "base": {
+       "colors": [
+        "#562280"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         50,
+         4.9,
+         32.2,
+         6
+        ],
+        "network": [
+         64.6,
+         39.8,
+         18,
+         11.1
+        ],
+        "chip": [
+         9.6,
+         18.5,
+         11,
+         8.4
+        ],
+        "contactless": [
+         40.8,
+         22.3,
+         4.6
+        ],
+        "texts": [
+         {
+          "t": "credit",
+          "x": 23.7,
+          "y": 23.6,
+          "size": 3.6,
+          "color": "#FFFFFF",
+          "weight": 600
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/beobank.svg",
+      "logoTint": "#FFFFFF",
+      "motif": "asset:logos/beobank motiv mastercard flaechen.svg"
+     },
+     "notes": "Bild: Kartenabbildung der Bank. Ring und Flächen nachgebaut. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.beobank.be/nl/particulier/betalen/kredietkaarten"
+     ]
+    },
+    {
+     "product": "Beobank Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.beobank.visa",
+      "name": "Beobank Visa",
+      "base": {
+       "colors": [
+        "#562280"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         50,
+         4.9,
+         32.2,
+         6
+        ],
+        "network": [
+         63.8,
+         45,
+         18.6,
+         6.1
+        ],
+        "chip": [
+         9.6,
+         18.5,
+         11,
+         8.4
+        ],
+        "contactless": [
+         43.3,
+         22.6,
+         4.3
+        ],
+        "texts": [
+         {
+          "t": "CREDIT",
+          "x": 23.6,
+          "y": 23.7,
+          "size": 3.1,
+          "color": "#FFFFFF",
+          "weight": 500
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/beobank.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/beobank motiv visa flaechen.svg"
+     },
+     "notes": "Bild: Kartenabbildung der Bank. Ring und Flächen nachgebaut. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.beobank.be/nl/particulier/betalen/kredietkaarten"
+     ]
+    },
+    {
+     "product": "Beobank Visa Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.beobank.visa-gold",
+      "name": "Beobank Visa Gold",
+      "base": {
+       "colors": [
+        "#CBAB48",
+        "#D6B730",
+        "#DFC20C"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#F0DC80",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         50,
+         4.9,
+         32.2,
+         6
+        ],
+        "network": [
+         63.8,
+         41.6,
+         18.6,
+         6.1
+        ],
+        "chip": [
+         9.6,
+         18.5,
+         11,
+         8.4
+        ],
+        "contactless": [
+         39.5,
+         22.6,
+         4.3
+        ],
+        "texts": [
+         {
+          "t": "CREDIT",
+          "x": 23.6,
+          "y": 23.7,
+          "size": 3.1,
+          "color": "#FFFFFF",
+          "weight": 500
+         },
+         {
+          "t": "Gold",
+          "x": 82.3,
+          "y": 51.6,
+          "size": 2.8,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "number": [
+         3.9,
+         35.4
+        ],
+        "numberSize": 3.8,
+        "numberWidth": 37.6,
+        "expiry": [
+         42.8,
+         31.6,
+         40
+        ],
+        "expiryLabel": "valid",
+        "holder": [
+         3.7,
+         47
+        ],
+        "holderSize": 3.3,
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/beobank.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/beobank motiv visa-gold flaechen.svg"
+     },
+     "notes": "Bild: Kartenabbildung der Bank. Ring und Flächen nachgebaut. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.beobank.be/nl/particulier/betalen/kredietkaarten"
+     ]
+    },
+    {
+     "product": "Beobank Flying Blue World Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.beobank.flying-blue",
+      "name": "Beobank Flying Blue",
+      "base": {
+       "colors": [
+        "#CACCCE",
+        "#A5A8AA",
+        "#7F8284"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         52,
+         4,
+         29.3,
+         5.4
+        ],
+        "network": [
+         66.3,
+         40.6,
+         15.3,
+         9.5
+        ],
+        "chip": [
+         3.8,
+         21,
+         11,
+         9.2
+        ],
+        "contactless": [
+         19.5,
+         25.4,
+         4.8
+        ],
+        "texts": [
+         {
+          "t": "Flyingblue",
+          "x": 27.1,
+          "y": 26.8,
+          "size": 4.2,
+          "color": "#FFFFFF",
+          "weight": 500
+         },
+         {
+          "t": "AIRFRANCE / KLM",
+          "x": 81.8,
+          "y": 26.8,
+          "size": 2.5,
+          "color": "#FFFFFF",
+          "weight": 800,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/beobank.svg",
+      "logoTint": "#FFFFFF",
+      "areas": []
+     },
+     "notes": "Bild: Kartenabbildung der Bank. Ring und Flächen nachgebaut. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.beobank.be/nl/particulier/betalen/kredietkaarten"
+     ]
+    },
+    {
+     "product": "Beobank Brussels Airlines Explore Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.beobank.brussels-airlines-explore",
+      "name": "Beobank Brussels Airlines Explore",
+      "base": {
+       "colors": [
+        "#B9222F"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "logo": [
+         31.1,
+         5.9,
+         18.3,
+         3.7
+        ],
+        "chip": [
+         18.4,
+         65.7,
+         9.3,
+         10.8
+        ],
+        "network": [
+         34,
+         72,
+         15,
+         9.4
+        ],
+        "notchAt": [
+         "top",
+         40
+        ],
+        "texts": [
+         {
+          "t": "AIRLINES",
+          "x": 20.3,
+          "y": 10.6,
+          "size": 1.4,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/beobank.svg",
+      "logoTint": "#FFFFFF",
+      "motif": "asset:logos/beobank motiv brussels-airlines-explore form.svg",
+      "areas": []
+     },
+     "notes": "Bild: Kartenabbildung der Bank (klein). Himmel nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.beobank.be/nl/particulier/betalen/kredietkaarten"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bnp-paribas-fortis",
+   "name": "BNP Paribas Fortis",
+   "country": "BE",
+   "bins": [],
+   "products": [
+    {
+     "product": "Debitkarte Bancontact Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bnp-paribas-fortis.debit",
+      "name": "BNP Paribas Fortis Debit",
+      "base": {
+       "colors": [
+        "#00945E"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         7.7,
+         3.8,
+         43,
+         9.2
+        ],
+        "chip": [
+         9,
+         18.2,
+         10.8,
+         8.1
+        ],
+        "contactless": [
+         39.5,
+         22.5,
+         6.8
+        ],
+        "network": [
+         61.5,
+         41.6,
+         19.2,
+         6.2
+        ],
+        "holder": [
+         8.5,
+         34.1
+        ],
+        "holderSize": 4,
+        "iban": [
+         8.5,
+         50.2,
+         4
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 22.6,
+          "y": 24.2,
+          "size": 5.2,
+          "weight": 400,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "IBAN",
+          "x": 8.5,
+          "y": 46,
+          "size": 2.6,
+          "weight": 400,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "Bancontact",
+          "x": 71,
+          "y": 15.2,
+          "size": 3.5,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "center"
+         },
+         {
+          "t": "Debit",
+          "x": 80.7,
+          "y": 51,
+          "size": 2.7,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "logo",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         12,
+         36.1,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/bnp-paribas karte.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "areas": [],
+      "motif": "asset:logos/bnp-paribas-fortis motiv debit form.svg"
+     },
+     "notes": "Bild: Pressebild der Bank (Newsroom). Bancontact-Zeichen nachgebaut. Rückseite ohne Foto.",
+     "sources": [
+      "https://newsroom.bnpparibasfortis.be/bnp-paribas-fortis-and-visa-launch-visa-debit-in-belgium"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "crelan",
+   "name": "Crelan",
+   "country": "BE",
+   "bins": [],
+   "products": [
+    {
+     "product": "Debitkarte Bancontact Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.crelan.debit",
+      "name": "Crelan Debit",
+      "base": {
+       "colors": [
+        "#8DBF20"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         5.6,
+         5,
+         30.8,
+         9.4
+        ],
+        "chip": [
+         11.1,
+         19.3,
+         10.8,
+         7.8
+        ],
+        "contactless": [
+         25.4,
+         23.2,
+         4.6
+        ],
+        "network": [
+         63.8,
+         40.5,
+         16,
+         5.2
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 28.4,
+          "y": 24.3,
+          "size": 2.8,
+          "weight": 600,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "Bancontact",
+          "x": 73,
+          "y": 14,
+          "size": 2.65,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "center"
+         },
+         {
+          "t": "Debit",
+          "x": 79.8,
+          "y": 48.6,
+          "size": 2.4,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "logo",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         68.3,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/crelan.svg",
+      "networkTint": "#FFFFFF",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "motif": "asset:logos/crelan motiv debit form.svg"
+     },
+     "notes": "Bild: Produktseite der Bank. Flächen und Bancontact-Zeichen nachgebaut. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.crelan.be/fr/particuliers/payer/cartes-de-paiement/produit/carte-de-debit"
+     ]
+    },
+    {
+     "product": "Visa Classic",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.crelan.visa-classic",
+      "name": "Visa Classic",
+      "base": {
+       "colors": [
+        "#8ECD2E",
+        "#7DC016",
+        "#6CB000"
+       ],
+       "angle": 100
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "bankLogoRef": "asset:logos/crelan weiss.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.5,
+         18.5,
+         11.1,
+         8.3
+        ],
+        "network": [
+         63.7,
+         41.8,
+         19,
+         6.1
+        ],
+        "logo": [
+         4.5,
+         3.6,
+         31.6,
+         9.2
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 82.5,
+          "y": 4.9,
+          "size": 2.2,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "Classic",
+          "x": 82.6,
+          "y": 51.4,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/crelan motiv visa-classic form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.crelan.be/sites/default/files/styles/content_illustration/public/2024-05/Carte%20Visa%20Particuliers.png",
+      "https://www.crelan.be/nl/particulieren/betalen/betaalkaarten/product/de-kredietkaart-om-te-shoppen"
+     ]
+    },
+    {
+     "product": "Visa Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.crelan.visa-gold",
+      "name": "Visa Gold",
+      "base": {
+       "colors": [
+        "#000000",
+        "#030303"
+       ],
+       "angle": 100
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "bankLogoRef": "asset:logos/crelan weiss.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.5,
+         18.5,
+         11.1,
+         8.3
+        ],
+        "network": [
+         63.7,
+         41.8,
+         19,
+         6.1
+        ],
+        "logo": [
+         4.5,
+         3.6,
+         31.6,
+         9.2
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 82.5,
+          "y": 4.9,
+          "size": 2.2,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "Gold",
+          "x": 82.6,
+          "y": 51.4,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer",
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/crelan motiv visa-gold form.svg"
+     },
+     "notes": "Vorn nach Kartenbild der Bank. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.crelan.be/sites/default/files/2026-02/Visa%20gold.jpg",
+      "https://www.crelan.be/nl/particulieren/betalen/betaalkaarten/product/visa-gold-kredietkaart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hello-bank-be",
+   "name": "Hello bank!",
+   "country": "BE",
+   "bins": [],
+   "products": [
+    {
+     "product": "Hello Credit (Visa)",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hello-bank-be.credit",
+      "name": "Hello Credit (Visa)",
+      "base": {
+       "colors": [
+        "#050505",
+        "#050505"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "bankLogoRef": "asset:logos/hello-bank be.svg",
+      "place": {
+       "front": {
+        "chip": [
+         7.7,
+         18.1,
+         12.9,
+         10.4
+        ],
+        "network": [
+         2.9,
+         3.1,
+         19,
+         6.2
+        ],
+        "logo": [
+         61.3,
+         3.1,
+         21.1,
+         23.2
+        ],
+        "holder": [
+         7.7,
+         47.2
+        ],
+        "holderSize": 3.9,
+        "holderCase": "upper",
+        "number": [
+         7.5,
+         35.5
+        ],
+        "numberSize": 6,
+        "numberWidth": 69.5,
+        "expiry": [
+         42.5,
+         25.7,
+         32.6
+        ],
+        "expiryLabel": "valid",
+        "expirySize": 2.6,
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 23.5,
+          "y": 25.9,
+          "size": 4.4,
+          "weight": 500,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "by BNP PARIBAS FORTIS",
+          "x": 82.6,
+          "y": 26.2,
+          "size": 1.1,
+          "weight": 700,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hello-bank-be motiv credit form.svg"
+     },
+     "notes": "Vorn nach kleinem Kartenbild der Bank (mit Mustername). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.hellobank.be/images/default-source/in-content/2023-visa-credit-card-en.png",
+      "https://www.hellobank.be/our-offer/accounts-and-cards/credit-card"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ing-be",
+   "name": "ING België",
+   "country": "BE",
+   "bins": [],
+   "products": [
+    {
+     "product": "ING Card (Mastercard)",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ing-be.mastercard",
+      "name": "ING Card (Mastercard)",
+      "base": {
+       "colors": [
+        "#ABABAB",
+        "#A9A9A9"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#EDEDED",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard schrift schwarz.svg",
+      "bankLogoRef": "asset:logos/ing.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.9,
+         18.3,
+         11,
+         8.4
+        ],
+        "network": [
+         64.7,
+         2.9,
+         18,
+         14
+        ],
+        "logo": [
+         5,
+         3.3,
+         24.6,
+         6.4
+        ],
+        "holder": [
+         8.1,
+         47.4
+        ],
+        "holderSize": 3.5,
+        "holderCase": "upper",
+        "number": [
+         8.1,
+         34.8
+        ],
+        "numberSize": 5.2,
+        "numberWidth": 65.7,
+        "expiry": [
+         43.7,
+         30.2,
+         35.7
+        ],
+        "expiryLabel": "valid",
+        "expirySize": 2.6,
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 23.3,
+          "y": 23.8,
+          "size": 3.4,
+          "weight": 700,
+          "color": "#E0662A"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/ing-be motiv mastercard form.svg"
+     },
+     "notes": "Vorn nach Pressebild der Bank (Design ab 2018, mit Mustername): Löwenkopf als Wasserzeichen. Rückseite ohne Foto.",
+     "sources": [
+      "https://cdn.assets.prezly.com/ (ING-Newsroom, Kartenbild 2017)",
+      "https://newsroom.ing.be/nouveau-design-pour-les-cartes-de-paiement-et-de-credit-ing",
+      "https://www.ing.be/nl/particulieren/kredietkaarten"
+     ]
+    },
+    {
+     "product": "Mastercard Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ing-be.mastercard-gold",
+      "name": "Mastercard Gold",
+      "base": {
+       "colors": [
+        "#82764F",
+        "#81764F"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#C4BE9E",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard schrift weiss.svg",
+      "bankLogoRef": "asset:logos/ing.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.9,
+         18.3,
+         11,
+         8.4
+        ],
+        "network": [
+         64.7,
+         2.9,
+         18,
+         14
+        ],
+        "logo": [
+         5,
+         3.3,
+         24.6,
+         6.4
+        ],
+        "holder": [
+         8.1,
+         47.4
+        ],
+        "holderSize": 3.5,
+        "holderCase": "upper",
+        "number": [
+         8.1,
+         34.8
+        ],
+        "numberSize": 5.2,
+        "numberWidth": 65.7,
+        "expiry": [
+         43.7,
+         30.2,
+         35.7
+        ],
+        "expiryLabel": "valid",
+        "expirySize": 2.6,
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 23.3,
+          "y": 23.8,
+          "size": 3.4,
+          "weight": 700,
+          "color": "#FFFFFF"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/ing-be motiv mastercard-gold form.svg"
+     },
+     "notes": "Vorn nach Pressebild der Bank (Design ab 2018, mit Mustername): Löwenkopf als Wasserzeichen. Rückseite ohne Foto.",
+     "sources": [
+      "https://cdn.assets.prezly.com/ (ING-Newsroom, Kartenbild 2017)",
+      "https://newsroom.ing.be/nouveau-design-pour-les-cartes-de-paiement-et-de-credit-ing",
+      "https://www.ing.be/nl/particulieren/kredietkaarten"
+     ]
+    },
+    {
+     "product": "Visa Classic",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ing-be.visa-classic",
+      "name": "Visa Classic",
+      "base": {
+       "colors": [
+        "#ABABAB",
+        "#A9A9A9"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#EDEDED",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#2A336E",
+      "bankLogoRef": "asset:logos/ing.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.9,
+         18.3,
+         11,
+         8.4
+        ],
+        "network": [
+         64,
+         3.5,
+         18.7,
+         6
+        ],
+        "logo": [
+         5,
+         3.3,
+         24.6,
+         6.4
+        ],
+        "holder": [
+         8.1,
+         47.4
+        ],
+        "holderSize": 3.5,
+        "holderCase": "upper",
+        "number": [
+         8.1,
+         34.8
+        ],
+        "numberSize": 5.2,
+        "numberWidth": 65.7,
+        "expiry": [
+         43.7,
+         30.2,
+         35.7
+        ],
+        "expiryLabel": "valid",
+        "expirySize": 2.6,
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 23.3,
+          "y": 23.8,
+          "size": 3.4,
+          "weight": 700,
+          "color": "#E0662A"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/ing-be motiv visa-classic form.svg"
+     },
+     "notes": "Vorn nach Pressebild der Bank (Design ab 2018, mit Mustername): Löwenkopf als Wasserzeichen. Rückseite ohne Foto.",
+     "sources": [
+      "https://cdn.assets.prezly.com/ (ING-Newsroom, Kartenbild 2017)",
+      "https://newsroom.ing.be/nouveau-design-pour-les-cartes-de-paiement-et-de-credit-ing",
+      "https://www.ing.be/nl/particulieren/kredietkaarten"
+     ]
+    },
+    {
+     "product": "Visa Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ing-be.visa-gold",
+      "name": "Visa Gold",
+      "base": {
+       "colors": [
+        "#82764F",
+        "#81764F"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#C4BE9E",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#2A336E",
+      "bankLogoRef": "asset:logos/ing.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.9,
+         18.3,
+         11,
+         8.4
+        ],
+        "network": [
+         64,
+         3.5,
+         18.7,
+         6
+        ],
+        "logo": [
+         5,
+         3.3,
+         24.6,
+         6.4
+        ],
+        "holder": [
+         8.1,
+         47.4
+        ],
+        "holderSize": 3.5,
+        "holderCase": "upper",
+        "number": [
+         8.1,
+         34.8
+        ],
+        "numberSize": 5.2,
+        "numberWidth": 65.7,
+        "expiry": [
+         43.7,
+         30.2,
+         35.7
+        ],
+        "expiryLabel": "valid",
+        "expirySize": 2.6,
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 23.3,
+          "y": 23.8,
+          "size": 3.4,
+          "weight": 700,
+          "color": "#FFFFFF"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/ing-be motiv visa-gold form.svg"
+     },
+     "notes": "Vorn nach Pressebild der Bank (Design ab 2018, mit Mustername): Löwenkopf als Wasserzeichen. Rückseite ohne Foto.",
+     "sources": [
+      "https://cdn.assets.prezly.com/ (ING-Newsroom, Kartenbild 2017)",
+      "https://newsroom.ing.be/nouveau-design-pour-les-cartes-de-paiement-et-de-credit-ing",
+      "https://www.ing.be/nl/particulieren/kredietkaarten"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kbc",
+   "name": "KBC",
+   "country": "BE",
+   "bins": [],
+   "products": [
+    {
+     "product": "Bankkaart Bancontact Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.kbc.debit",
+      "name": "KBC Bankkaart",
+      "base": {
+       "colors": [
+        "#00AEEF"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         68.4,
+         5.4,
+         10.4,
+         7.8
+        ],
+        "chip": [
+         9.6,
+         18.7,
+         11,
+         8.3
+        ],
+        "notchAt": [
+         "right",
+         39.4
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {
+        "network": [
+         30,
+         36,
+         15,
+         9.4
+        ],
+        "texts": [
+         {
+          "t": "Bancontact",
+          "x": 6,
+          "y": 42,
+          "size": 3.2,
+          "color": "#00295E",
+          "weight": 700,
+          "box": "#FFFFFF",
+          "boxPad": 1.6,
+          "boxRadius": 1
+         },
+         {
+          "t": "debit",
+          "x": 79,
+          "y": 26,
+          "size": 3,
+          "color": "#FFFFFF",
+          "weight": 700,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "signature",
+         "phone"
+        ]
+       }
+      },
+      "bankLogoRef": "asset:logos/kbc.svg",
+      "logoTint": "#FFFFFF",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/kbc motiv debit form.svg"
+     },
+     "notes": "Bild: Produktseite (Vorder- und Rückseite); Netzzeichen und Bancontact stehen hinten.",
+     "sources": [
+      "https://www.kbc.be/particulieren/nl/betalen/betaalkaarten/debetkaarten/bankkaart.html"
+     ]
+    },
+    {
+     "product": "KBC Mastercard Silver",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.kbc.silver",
+      "name": "KBC Mastercard Silver",
+      "base": {
+       "colors": [
+        "#A8AAAD"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#D9DBDD",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         64.8,
+         12.3,
+         14,
+         10.4
+        ],
+        "network": [
+         6.9,
+         2,
+         17.7,
+         11
+        ],
+        "chip": [
+         9.8,
+         19.4,
+         11,
+         9
+        ],
+        "contactless": [
+         71,
+         35,
+         7
+        ],
+        "number": [
+         8.6,
+         40
+        ],
+        "numberSize": 5.2,
+        "numberWidth": 67,
+        "expiry": [
+         45.6,
+         24.5,
+         37
+        ],
+        "expiryLabel": "valid",
+        "holder": [
+         6.5,
+         50.4
+        ],
+        "holderSize": 3.4,
+        "texts": [
+         {
+          "t": "mastercard",
+          "x": 15.7,
+          "y": 16.8,
+          "size": 3,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "center"
+         },
+         {
+          "t": "Credit",
+          "x": 71.6,
+          "y": 28.8,
+          "size": 2.8,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "center"
+         }
+        ],
+        "hide": []
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/kbc.svg",
+      "logoTint": "#FFFFFF",
+      "areas": [
+       {
+        "d": "M0.0 -2.0L0.9 -1.5L0.9 -0.5L0.0 0.0L-0.8 -0.5L-0.8 -1.5ZM2.1 -2.0L3.0 -1.5L3.0 -0.5L2.1 0.0L1.2 -0.5L1.2 -1.5ZM4.1 -2.0L5.0 -1.5L5.0 -0.5L4.1 0.0L3.3 -0.5L3.3 -1.5ZM6.2 -2.0L7.1 -1.5L7.1 -0.5L6.2 0.0L5.3 -0.5L5.3 -1.5ZM8.2 -2.0L9.1 -1.5L9.1 -0.5L8.2 0.0L7.4 -0.5L7.4 -1.5ZM10.3 -2.0L11.2 -1.5L11.2 -0.5L10.3 0.0L9.4 -0.5L9.4 -1.5ZM12.3 -2.0L13.2 -1.5L13.2 -0.5L12.3 0.0L11.5 -0.5L11.5 -1.5ZM14.4 -2.0L15.3 -1.5L15.3 -0.5L14.4 0.0L13.5 -0.5L13.5 -1.5ZM16.4 -2.0L17.3 -1.5L17.3 -0.5L16.4 0.0L15.6 -0.5L15.6 -1.5ZM18.5 -2.0L19.4 -1.5L19.4 -0.5L18.5 0.0L17.6 -0.5L17.6 -1.5ZM20.5 -2.0L21.4 -1.5L21.4 -0.5L20.5 0.0L19.7 -0.5L19.7 -1.5ZM22.6 -2.0L23.5 -1.5L23.5 -0.5L22.6 0.0L21.7 -0.5L21.7 -1.5ZM24.6 -2.0L25.5 -1.5L25.5 -0.5L24.6 0.0L23.8 -0.5L23.8 -1.5ZM26.7 -2.0L27.6 -1.5L27.6 -0.5L26.7 0.0L25.8 -0.5L25.8 -1.5ZM28.7 -2.0L29.6 -1.5L29.6 -0.5L28.7 0.0L27.9 -0.5L27.9 -1.5ZM30.8 -2.0L31.7 -1.5L31.7 -0.5L30.8 0.0L29.9 -0.5L29.9 -1.5ZM32.8 -2.0L33.7 -1.5L33.7 -0.5L32.8 0.0L32.0 -0.5L32.0 -1.5ZM34.9 -2.0L35.8 -1.5L35.8 -0.5L34.9 0.0L34.0 -0.5L34.0 -1.5ZM-1.0 -0.2L-0.1 0.3L-0.1 1.3L-1.0 1.8L-1.8 1.3L-1.8 0.3ZM1.1 -0.2L1.9 0.3L1.9 1.3L1.1 1.8L0.2 1.3L0.2 0.3ZM3.1 -0.2L4.0 0.3L4.0 1.3L3.1 1.8L2.3 1.3L2.3 0.3ZM5.2 -0.2L6.0 0.3L6.0 1.3L5.2 1.8L4.3 1.3L4.3 0.3ZM7.2 -0.2L8.1 0.3L8.1 1.3L7.2 1.8L6.4 1.3L6.4 0.3ZM9.3 -0.2L10.1 0.3L10.1 1.3L9.3 1.8L8.4 1.3L8.4 0.3ZM11.3 -0.2L12.2 0.3L12.2 1.3L11.3 1.8L10.5 1.3L10.5 0.3ZM13.4 -0.2L14.2 0.3L14.2 1.3L13.4 1.8L12.5 1.3L12.5 0.3ZM15.4 -0.2L16.3 0.3L16.3 1.3L15.4 1.8L14.6 1.3L14.6 0.3ZM17.5 -0.2L18.3 0.3L18.3 1.3L17.5 1.8L16.6 1.3L16.6 0.3ZM19.5 -0.2L20.4 0.3L20.4 1.3L19.5 1.8L18.7 1.3L18.7 0.3ZM21.6 -0.2L22.4 0.3L22.4 1.3L21.6 1.8L20.7 1.3L20.7 0.3ZM23.6 -0.2L24.5 0.3L24.5 1.3L23.6 1.8L22.8 1.3L22.8 0.3ZM25.7 -0.2L26.5 0.3L26.5 1.3L25.7 1.8L24.8 1.3L24.8 0.3ZM27.7 -0.2L28.6 0.3L28.6 1.3L27.7 1.8L26.9 1.3L26.9 0.3ZM29.8 -0.2L30.6 0.3L30.6 1.3L29.8 1.8L28.9 1.3L28.9 0.3ZM31.8 -0.2L32.7 0.3L32.7 1.3L31.8 1.8L31.0 1.3L31.0 0.3ZM33.9 -0.2L34.7 0.3L34.7 1.3L33.9 1.8L33.0 1.3L33.0 0.3ZM35.9 -0.2L36.8 0.3L36.8 1.3L35.9 1.8L35.1 1.3L35.1 0.3ZM-2.0 1.6L-1.1 2.1L-1.1 3.1L-2.0 3.6L-2.9 3.1L-2.9 2.1ZM0.0 1.6L0.9 2.1L0.9 3.1L0.0 3.6L-0.8 3.1L-0.8 2.1ZM2.1 1.6L3.0 2.1L3.0 3.1L2.1 3.6L1.2 3.1L1.2 2.1ZM4.1 1.6L5.0 2.1L5.0 3.1L4.1 3.6L3.3 3.1L3.3 2.1ZM6.2 1.6L7.1 2.1L7.1 3.1L6.2 3.6L5.3 3.1L5.3 2.1ZM8.2 1.6L9.1 2.1L9.1 3.1L8.2 3.6L7.4 3.1L7.4 2.1ZM10.3 1.6L11.2 2.1L11.2 3.1L10.3 3.6L9.4 3.1L9.4 2.1ZM12.3 1.6L13.2 2.1L13.2 3.1L12.3 3.6L11.5 3.1L11.5 2.1ZM14.4 1.6L15.3 2.1L15.3 3.1L14.4 3.6L13.5 3.1L13.5 2.1ZM16.4 1.6L17.3 2.1L17.3 3.1L16.4 3.6L15.6 3.1L15.6 2.1ZM18.5 1.6L19.4 2.1L19.4 3.1L18.5 3.6L17.6 3.1L17.6 2.1ZM20.5 1.6L21.4 2.1L21.4 3.1L20.5 3.6L19.7 3.1L19.7 2.1ZM22.6 1.6L23.5 2.1L23.5 3.1L22.6 3.6L21.7 3.1L21.7 2.1ZM24.6 1.6L25.5 2.1L25.5 3.1L24.6 3.6L23.8 3.1L23.8 2.1ZM26.7 1.6L27.6 2.1L27.6 3.1L26.7 3.6L25.8 3.1L25.8 2.1ZM28.7 1.6L29.6 2.1L29.6 3.1L28.7 3.6L27.9 3.1L27.9 2.1ZM30.8 1.6L31.7 2.1L31.7 3.1L30.8 3.6L29.9 3.1L29.9 2.1ZM32.8 1.6L33.7 2.1L33.7 3.1L32.8 3.6L32.0 3.1L32.0 2.1ZM34.9 1.6L35.8 2.1L35.8 3.1L34.9 3.6L34.0 3.1L34.0 2.1ZM36.9 1.6L37.8 2.1L37.8 3.1L36.9 3.6L36.1 3.1L36.1 2.1ZM39.0 1.6L39.9 2.1L39.9 3.1L39.0 3.6L38.1 3.1L38.1 2.1ZM-1.0 3.3L-0.1 3.8L-0.1 4.8L-1.0 5.3L-1.8 4.8L-1.8 3.8ZM1.1 3.3L1.9 3.8L1.9 4.8L1.1 5.3L0.2 4.8L0.2 3.8ZM3.1 3.3L4.0 3.8L4.0 4.8L3.1 5.3L2.3 4.8L2.3 3.8ZM5.2 3.3L6.0 3.8L6.0 4.8L5.2 5.3L4.3 4.8L4.3 3.8ZM7.2 3.3L8.1 3.8L8.1 4.8L7.2 5.3L6.4 4.8L6.4 3.8ZM9.3 3.3L10.1 3.8L10.1 4.8L9.3 5.3L8.4 4.8L8.4 3.8ZM11.3 3.3L12.2 3.8L12.2 4.8L11.3 5.3L10.5 4.8L10.5 3.8ZM13.4 3.3L14.2 3.8L14.2 4.8L13.4 5.3L12.5 4.8L12.5 3.8ZM15.4 3.3L16.3 3.8L16.3 4.8L15.4 5.3L14.6 4.8L14.6 3.8ZM17.5 3.3L18.3 3.8L18.3 4.8L17.5 5.3L16.6 4.8L16.6 3.8ZM19.5 3.3L20.4 3.8L20.4 4.8L19.5 5.3L18.7 4.8L18.7 3.8ZM21.6 3.3L22.4 3.8L22.4 4.8L21.6 5.3L20.7 4.8L20.7 3.8ZM23.6 3.3L24.5 3.8L24.5 4.8L23.6 5.3L22.8 4.8L22.8 3.8ZM25.7 3.3L26.5 3.8L26.5 4.8L25.7 5.3L24.8 4.8L24.8 3.8ZM27.7 3.3L28.6 3.8L28.6 4.8L27.7 5.3L26.9 4.8L26.9 3.8ZM29.8 3.3L30.6 3.8L30.6 4.8L29.8 5.3L28.9 4.8L28.9 3.8ZM31.8 3.3L32.7 3.8L32.7 4.8L31.8 5.3L31.0 4.8L31.0 3.8ZM33.9 3.3L34.7 3.8L34.7 4.8L33.9 5.3L33.0 4.8L33.0 3.8ZM35.9 3.3L36.8 3.8L36.8 4.8L35.9 5.3L35.1 4.8L35.1 3.8ZM38.0 3.3L38.8 3.8L38.8 4.8L38.0 5.3L37.1 4.8L37.1 3.8ZM40.0 3.3L40.9 3.8L40.9 4.8L40.0 5.3L39.2 4.8L39.2 3.8ZM-2.0 5.1L-1.1 5.6L-1.1 6.6L-2.0 7.1L-2.9 6.6L-2.9 5.6ZM0.0 5.1L0.9 5.6L0.9 6.6L0.0 7.1L-0.8 6.6L-0.8 5.6ZM2.1 5.1L3.0 5.6L3.0 6.6L2.1 7.1L1.2 6.6L1.2 5.6ZM4.1 5.1L5.0 5.6L5.0 6.6L4.1 7.1L3.3 6.6L3.3 5.6ZM6.2 5.1L7.1 5.6L7.1 6.6L6.2 7.1L5.3 6.6L5.3 5.6ZM8.2 5.1L9.1 5.6L9.1 6.6L8.2 7.1L7.4 6.6L7.4 5.6ZM10.3 5.1L11.2 5.6L11.2 6.6L10.3 7.1L9.4 6.6L9.4 5.6ZM12.3 5.1L13.2 5.6L13.2 6.6L12.3 7.1L11.5 6.6L11.5 5.6ZM14.4 5.1L15.3 5.6L15.3 6.6L14.4 7.1L13.5 6.6L13.5 5.6ZM16.4 5.1L17.3 5.6L17.3 6.6L16.4 7.1L15.6 6.6L15.6 5.6ZM18.5 5.1L19.4 5.6L19.4 6.6L18.5 7.1L17.6 6.6L17.6 5.6ZM20.5 5.1L21.4 5.6L21.4 6.6L20.5 7.1L19.7 6.6L19.7 5.6ZM22.6 5.1L23.5 5.6L23.5 6.6L22.6 7.1L21.7 6.6L21.7 5.6ZM24.6 5.1L25.5 5.6L25.5 6.6L24.6 7.1L23.8 6.6L23.8 5.6ZM26.7 5.1L27.6 5.6L27.6 6.6L26.7 7.1L25.8 6.6L25.8 5.6ZM28.7 5.1L29.6 5.6L29.6 6.6L28.7 7.1L27.9 6.6L27.9 5.6ZM30.8 5.1L31.7 5.6L31.7 6.6L30.8 7.1L29.9 6.6L29.9 5.6ZM32.8 5.1L33.7 5.6L33.7 6.6L32.8 7.1L32.0 6.6L32.0 5.6ZM34.9 5.1L35.8 5.6L35.8 6.6L34.9 7.1L34.0 6.6L34.0 5.6ZM36.9 5.1L37.8 5.6L37.8 6.6L36.9 7.1L36.1 6.6L36.1 5.6ZM39.0 5.1L39.9 5.6L39.9 6.6L39.0 7.1L38.1 6.6L38.1 5.6ZM41.0 5.1L41.9 5.6L41.9 6.6L41.0 7.1L40.2 6.6L40.2 5.6ZM-1.0 6.9L-0.1 7.4L-0.1 8.4L-1.0 8.9L-1.8 8.4L-1.8 7.4ZM1.1 6.9L1.9 7.4L1.9 8.4L1.1 8.9L0.2 8.4L0.2 7.4ZM3.1 6.9L4.0 7.4L4.0 8.4L3.1 8.9L2.3 8.4L2.3 7.4ZM5.2 6.9L6.0 7.4L6.0 8.4L5.2 8.9L4.3 8.4L4.3 7.4ZM7.2 6.9L8.1 7.4L8.1 8.4L7.2 8.9L6.4 8.4L6.4 7.4ZM9.3 6.9L10.1 7.4L10.1 8.4L9.3 8.9L8.4 8.4L8.4 7.4ZM11.3 6.9L12.2 7.4L12.2 8.4L11.3 8.9L10.5 8.4L10.5 7.4ZM13.4 6.9L14.2 7.4L14.2 8.4L13.4 8.9L12.5 8.4L12.5 7.4ZM15.4 6.9L16.3 7.4L16.3 8.4L15.4 8.9L14.6 8.4L14.6 7.4ZM17.5 6.9L18.3 7.4L18.3 8.4L17.5 8.9L16.6 8.4L16.6 7.4ZM19.5 6.9L20.4 7.4L20.4 8.4L19.5 8.9L18.7 8.4L18.7 7.4ZM21.6 6.9L22.4 7.4L22.4 8.4L21.6 8.9L20.7 8.4L20.7 7.4ZM23.6 6.9L24.5 7.4L24.5 8.4L23.6 8.9L22.8 8.4L22.8 7.4ZM25.7 6.9L26.5 7.4L26.5 8.4L25.7 8.9L24.8 8.4L24.8 7.4ZM27.7 6.9L28.6 7.4L28.6 8.4L27.7 8.9L26.9 8.4L26.9 7.4ZM29.8 6.9L30.6 7.4L30.6 8.4L29.8 8.9L28.9 8.4L28.9 7.4ZM31.8 6.9L32.7 7.4L32.7 8.4L31.8 8.9L31.0 8.4L31.0 7.4ZM33.9 6.9L34.7 7.4L34.7 8.4L33.9 8.9L33.0 8.4L33.0 7.4ZM35.9 6.9L36.8 7.4L36.8 8.4L35.9 8.9L35.1 8.4L35.1 7.4ZM38.0 6.9L38.8 7.4L38.8 8.4L38.0 8.9L37.1 8.4L37.1 7.4ZM40.0 6.9L40.9 7.4L40.9 8.4L40.0 8.9L39.2 8.4L39.2 7.4ZM42.1 6.9L42.9 7.4L42.9 8.4L42.1 8.9L41.2 8.4L41.2 7.4ZM-2.0 8.7L-1.1 9.2L-1.1 10.2L-2.0 10.7L-2.9 10.2L-2.9 9.2ZM0.0 8.7L0.9 9.2L0.9 10.2L0.0 10.7L-0.8 10.2L-0.8 9.2ZM2.1 8.7L3.0 9.2L3.0 10.2L2.1 10.7L1.2 10.2L1.2 9.2ZM4.1 8.7L5.0 9.2L5.0 10.2L4.1 10.7L3.3 10.2L3.3 9.2ZM6.2 8.7L7.1 9.2L7.1 10.2L6.2 10.7L5.3 10.2L5.3 9.2ZM8.2 8.7L9.1 9.2L9.1 10.2L8.2 10.7L7.4 10.2L7.4 9.2ZM10.3 8.7L11.2 9.2L11.2 10.2L10.3 10.7L9.4 10.2L9.4 9.2ZM12.3 8.7L13.2 9.2L13.2 10.2L12.3 10.7L11.5 10.2L11.5 9.2ZM14.4 8.7L15.3 9.2L15.3 10.2L14.4 10.7L13.5 10.2L13.5 9.2ZM16.4 8.7L17.3 9.2L17.3 10.2L16.4 10.7L15.6 10.2L15.6 9.2ZM18.5 8.7L19.4 9.2L19.4 10.2L18.5 10.7L17.6 10.2L17.6 9.2ZM20.5 8.7L21.4 9.2L21.4 10.2L20.5 10.7L19.7 10.2L19.7 9.2ZM22.6 8.7L23.5 9.2L23.5 10.2L22.6 10.7L21.7 10.2L21.7 9.2ZM24.6 8.7L25.5 9.2L25.5 10.2L24.6 10.7L23.8 10.2L23.8 9.2ZM26.7 8.7L27.6 9.2L27.6 10.2L26.7 10.7L25.8 10.2L25.8 9.2ZM28.7 8.7L29.6 9.2L29.6 10.2L28.7 10.7L27.9 10.2L27.9 9.2ZM30.8 8.7L31.7 9.2L31.7 10.2L30.8 10.7L29.9 10.2L29.9 9.2ZM32.8 8.7L33.7 9.2L33.7 10.2L32.8 10.7L32.0 10.2L32.0 9.2ZM34.9 8.7L35.8 9.2L35.8 10.2L34.9 10.7L34.0 10.2L34.0 9.2ZM36.9 8.7L37.8 9.2L37.8 10.2L36.9 10.7L36.1 10.2L36.1 9.2ZM39.0 8.7L39.9 9.2L39.9 10.2L39.0 10.7L38.1 10.2L38.1 9.2ZM41.0 8.7L41.9 9.2L41.9 10.2L41.0 10.7L40.2 10.2L40.2 9.2ZM43.1 8.7L44.0 9.2L44.0 10.2L43.1 10.7L42.2 10.2L42.2 9.2ZM-1.0 10.5L-0.1 11.0L-0.1 12.0L-1.0 12.5L-1.8 12.0L-1.8 11.0ZM1.1 10.5L1.9 11.0L1.9 12.0L1.1 12.5L0.2 12.0L0.2 11.0ZM3.1 10.5L4.0 11.0L4.0 12.0L3.1 12.5L2.3 12.0L2.3 11.0ZM5.2 10.5L6.0 11.0L6.0 12.0L5.2 12.5L4.3 12.0L4.3 11.0ZM7.2 10.5L8.1 11.0L8.1 12.0L7.2 12.5L6.4 12.0L6.4 11.0ZM9.3 10.5L10.1 11.0L10.1 12.0L9.3 12.5L8.4 12.0L8.4 11.0ZM11.3 10.5L12.2 11.0L12.2 12.0L11.3 12.5L10.5 12.0L10.5 11.0ZM13.4 10.5L14.2 11.0L14.2 12.0L13.4 12.5L12.5 12.0L12.5 11.0ZM15.4 10.5L16.3 11.0L16.3 12.0L15.4 12.5L14.6 12.0L14.6 11.0ZM17.5 10.5L18.3 11.0L18.3 12.0L17.5 12.5L16.6 12.0L16.6 11.0ZM19.5 10.5L20.4 11.0L20.4 12.0L19.5 12.5L18.7 12.0L18.7 11.0ZM21.6 10.5L22.4 11.0L22.4 12.0L21.6 12.5L20.7 12.0L20.7 11.0ZM23.6 10.5L24.5 11.0L24.5 12.0L23.6 12.5L22.8 12.0L22.8 11.0ZM25.7 10.5L26.5 11.0L26.5 12.0L25.7 12.5L24.8 12.0L24.8 11.0ZM27.7 10.5L28.6 11.0L28.6 12.0L27.7 12.5L26.9 12.0L26.9 11.0ZM29.8 10.5L30.6 11.0L30.6 12.0L29.8 12.5L28.9 12.0L28.9 11.0ZM31.8 10.5L32.7 11.0L32.7 12.0L31.8 12.5L31.0 12.0L31.0 11.0ZM33.9 10.5L34.7 11.0L34.7 12.0L33.9 12.5L33.0 12.0L33.0 11.0ZM35.9 10.5L36.8 11.0L36.8 12.0L35.9 12.5L35.1 12.0L35.1 11.0ZM38.0 10.5L38.8 11.0L38.8 12.0L38.0 12.5L37.1 12.0L37.1 11.0ZM40.0 10.5L40.9 11.0L40.9 12.0L40.0 12.5L39.2 12.0L39.2 11.0ZM42.1 10.5L42.9 11.0L42.9 12.0L42.1 12.5L41.2 12.0L41.2 11.0ZM44.1 10.5L45.0 11.0L45.0 12.0L44.1 12.5L43.3 12.0L43.3 11.0ZM-2.0 12.2L-1.1 12.7L-1.1 13.7L-2.0 14.2L-2.9 13.7L-2.9 12.7ZM0.0 12.2L0.9 12.7L0.9 13.7L0.0 14.2L-0.8 13.7L-0.8 12.7ZM2.1 12.2L3.0 12.7L3.0 13.7L2.1 14.2L1.2 13.7L1.2 12.7ZM4.1 12.2L5.0 12.7L5.0 13.7L4.1 14.2L3.3 13.7L3.3 12.7ZM6.2 12.2L7.1 12.7L7.1 13.7L6.2 14.2L5.3 13.7L5.3 12.7ZM8.2 12.2L9.1 12.7L9.1 13.7L8.2 14.2L7.4 13.7L7.4 12.7ZM10.3 12.2L11.2 12.7L11.2 13.7L10.3 14.2L9.4 13.7L9.4 12.7ZM12.3 12.2L13.2 12.7L13.2 13.7L12.3 14.2L11.5 13.7L11.5 12.7ZM14.4 12.2L15.3 12.7L15.3 13.7L14.4 14.2L13.5 13.7L13.5 12.7ZM16.4 12.2L17.3 12.7L17.3 13.7L16.4 14.2L15.6 13.7L15.6 12.7ZM18.5 12.2L19.4 12.7L19.4 13.7L18.5 14.2L17.6 13.7L17.6 12.7ZM20.5 12.2L21.4 12.7L21.4 13.7L20.5 14.2L19.7 13.7L19.7 12.7ZM22.6 12.2L23.5 12.7L23.5 13.7L22.6 14.2L21.7 13.7L21.7 12.7ZM24.6 12.2L25.5 12.7L25.5 13.7L24.6 14.2L23.8 13.7L23.8 12.7ZM26.7 12.2L27.6 12.7L27.6 13.7L26.7 14.2L25.8 13.7L25.8 12.7ZM28.7 12.2L29.6 12.7L29.6 13.7L28.7 14.2L27.9 13.7L27.9 12.7ZM30.8 12.2L31.7 12.7L31.7 13.7L30.8 14.2L29.9 13.7L29.9 12.7ZM32.8 12.2L33.7 12.7L33.7 13.7L32.8 14.2L32.0 13.7L32.0 12.7ZM34.9 12.2L35.8 12.7L35.8 13.7L34.9 14.2L34.0 13.7L34.0 12.7ZM36.9 12.2L37.8 12.7L37.8 13.7L36.9 14.2L36.1 13.7L36.1 12.7ZM39.0 12.2L39.9 12.7L39.9 13.7L39.0 14.2L38.1 13.7L38.1 12.7ZM41.0 12.2L41.9 12.7L41.9 13.7L41.0 14.2L40.2 13.7L40.2 12.7ZM43.1 12.2L44.0 12.7L44.0 13.7L43.1 14.2L42.2 13.7L42.2 12.7ZM45.1 12.2L46.0 12.7L46.0 13.7L45.1 14.2L44.3 13.7L44.3 12.7ZM-1.0 14.0L-0.1 14.5L-0.1 15.5L-1.0 16.0L-1.8 15.5L-1.8 14.5ZM1.1 14.0L1.9 14.5L1.9 15.5L1.1 16.0L0.2 15.5L0.2 14.5ZM3.1 14.0L4.0 14.5L4.0 15.5L3.1 16.0L2.3 15.5L2.3 14.5ZM5.2 14.0L6.0 14.5L6.0 15.5L5.2 16.0L4.3 15.5L4.3 14.5ZM7.2 14.0L8.1 14.5L8.1 15.5L7.2 16.0L6.4 15.5L6.4 14.5ZM9.3 14.0L10.1 14.5L10.1 15.5L9.3 16.0L8.4 15.5L8.4 14.5ZM11.3 14.0L12.2 14.5L12.2 15.5L11.3 16.0L10.5 15.5L10.5 14.5ZM13.4 14.0L14.2 14.5L14.2 15.5L13.4 16.0L12.5 15.5L12.5 14.5ZM15.4 14.0L16.3 14.5L16.3 15.5L15.4 16.0L14.6 15.5L14.6 14.5ZM17.5 14.0L18.3 14.5L18.3 15.5L17.5 16.0L16.6 15.5L16.6 14.5ZM19.5 14.0L20.4 14.5L20.4 15.5L19.5 16.0L18.7 15.5L18.7 14.5ZM21.6 14.0L22.4 14.5L22.4 15.5L21.6 16.0L20.7 15.5L20.7 14.5ZM23.6 14.0L24.5 14.5L24.5 15.5L23.6 16.0L22.8 15.5L22.8 14.5ZM25.7 14.0L26.5 14.5L26.5 15.5L25.7 16.0L24.8 15.5L24.8 14.5ZM27.7 14.0L28.6 14.5L28.6 15.5L27.7 16.0L26.9 15.5L26.9 14.5ZM29.8 14.0L30.6 14.5L30.6 15.5L29.8 16.0L28.9 15.5L28.9 14.5ZM31.8 14.0L32.7 14.5L32.7 15.5L31.8 16.0L31.0 15.5L31.0 14.5ZM33.9 14.0L34.7 14.5L34.7 15.5L33.9 16.0L33.0 15.5L33.0 14.5ZM35.9 14.0L36.8 14.5L36.8 15.5L35.9 16.0L35.1 15.5L35.1 14.5ZM38.0 14.0L38.8 14.5L38.8 15.5L38.0 16.0L37.1 15.5L37.1 14.5ZM40.0 14.0L40.9 14.5L40.9 15.5L40.0 16.0L39.2 15.5L39.2 14.5ZM42.1 14.0L42.9 14.5L42.9 15.5L42.1 16.0L41.2 15.5L41.2 14.5ZM44.1 14.0L45.0 14.5L45.0 15.5L44.1 16.0L43.3 15.5L43.3 14.5ZM46.2 14.0L47.0 14.5L47.0 15.5L46.2 16.0L45.3 15.5L45.3 14.5ZM-2.0 15.8L-1.1 16.3L-1.1 17.3L-2.0 17.8L-2.9 17.3L-2.9 16.3ZM0.0 15.8L0.9 16.3L0.9 17.3L0.0 17.8L-0.8 17.3L-0.8 16.3ZM2.1 15.8L3.0 16.3L3.0 17.3L2.1 17.8L1.2 17.3L1.2 16.3ZM4.1 15.8L5.0 16.3L5.0 17.3L4.1 17.8L3.3 17.3L3.3 16.3ZM6.2 15.8L7.1 16.3L7.1 17.3L6.2 17.8L5.3 17.3L5.3 16.3ZM8.2 15.8L9.1 16.3L9.1 17.3L8.2 17.8L7.4 17.3L7.4 16.3ZM10.3 15.8L11.2 16.3L11.2 17.3L10.3 17.8L9.4 17.3L9.4 16.3ZM12.3 15.8L13.2 16.3L13.2 17.3L12.3 17.8L11.5 17.3L11.5 16.3ZM20.5 15.8L21.4 16.3L21.4 17.3L20.5 17.8L19.7 17.3L19.7 16.3ZM22.6 15.8L23.5 16.3L23.5 17.3L22.6 17.8L21.7 17.3L21.7 16.3ZM24.6 15.8L25.5 16.3L25.5 17.3L24.6 17.8L23.8 17.3L23.8 16.3ZM26.7 15.8L27.6 16.3L27.6 17.3L26.7 17.8L25.8 17.3L25.8 16.3ZM28.7 15.8L29.6 16.3L29.6 17.3L28.7 17.8L27.9 17.3L27.9 16.3ZM30.8 15.8L31.7 16.3L31.7 17.3L30.8 17.8L29.9 17.3L29.9 16.3ZM32.8 15.8L33.7 16.3L33.7 17.3L32.8 17.8L32.0 17.3L32.0 16.3ZM34.9 15.8L35.8 16.3L35.8 17.3L34.9 17.8L34.0 17.3L34.0 16.3ZM36.9 15.8L37.8 16.3L37.8 17.3L36.9 17.8L36.1 17.3L36.1 16.3ZM39.0 15.8L39.9 16.3L39.9 17.3L39.0 17.8L38.1 17.3L38.1 16.3ZM41.0 15.8L41.9 16.3L41.9 17.3L41.0 17.8L40.2 17.3L40.2 16.3ZM43.1 15.8L44.0 16.3L44.0 17.3L43.1 17.8L42.2 17.3L42.2 16.3ZM45.1 15.8L46.0 16.3L46.0 17.3L45.1 17.8L44.3 17.3L44.3 16.3ZM-1.0 17.6L-0.1 18.1L-0.1 19.1L-1.0 19.6L-1.8 19.1L-1.8 18.1ZM1.1 17.6L1.9 18.1L1.9 19.1L1.1 19.6L0.2 19.1L0.2 18.1ZM3.1 17.6L4.0 18.1L4.0 19.1L3.1 19.6L2.3 19.1L2.3 18.1ZM5.2 17.6L6.0 18.1L6.0 19.1L5.2 19.6L4.3 19.1L4.3 18.1ZM7.2 17.6L8.1 18.1L8.1 19.1L7.2 19.6L6.4 19.1L6.4 18.1ZM9.3 17.6L10.1 18.1L10.1 19.1L9.3 19.6L8.4 19.1L8.4 18.1ZM23.6 17.6L24.5 18.1L24.5 19.1L23.6 19.6L22.8 19.1L22.8 18.1ZM25.7 17.6L26.5 18.1L26.5 19.1L25.7 19.6L24.8 19.1L24.8 18.1ZM27.7 17.6L28.6 18.1L28.6 19.1L27.7 19.6L26.9 19.1L26.9 18.1ZM29.8 17.6L30.6 18.1L30.6 19.1L29.8 19.6L28.9 19.1L28.9 18.1ZM31.8 17.6L32.7 18.1L32.7 19.1L31.8 19.6L31.0 19.1L31.0 18.1ZM33.9 17.6L34.7 18.1L34.7 19.1L33.9 19.6L33.0 19.1L33.0 18.1ZM35.9 17.6L36.8 18.1L36.8 19.1L35.9 19.6L35.1 19.1L35.1 18.1ZM38.0 17.6L38.8 18.1L38.8 19.1L38.0 19.6L37.1 19.1L37.1 18.1ZM40.0 17.6L40.9 18.1L40.9 19.1L40.0 19.6L39.2 19.1L39.2 18.1ZM42.1 17.6L42.9 18.1L42.9 19.1L42.1 19.6L41.2 19.1L41.2 18.1ZM44.1 17.6L45.0 18.1L45.0 19.1L44.1 19.6L43.3 19.1L43.3 18.1ZM46.2 17.6L47.0 18.1L47.0 19.1L46.2 19.6L45.3 19.1L45.3 18.1ZM-2.0 19.4L-1.1 19.9L-1.1 20.9L-2.0 21.4L-2.9 20.9L-2.9 19.9ZM0.0 19.4L0.9 19.9L0.9 20.9L0.0 21.4L-0.8 20.9L-0.8 19.9ZM2.1 19.4L3.0 19.9L3.0 20.9L2.1 21.4L1.2 20.9L1.2 19.9ZM4.1 19.4L5.0 19.9L5.0 20.9L4.1 21.4L3.3 20.9L3.3 19.9ZM6.2 19.4L7.1 19.9L7.1 20.9L6.2 21.4L5.3 20.9L5.3 19.9ZM8.2 19.4L9.1 19.9L9.1 20.9L8.2 21.4L7.4 20.9L7.4 19.9ZM24.6 19.4L25.5 19.9L25.5 20.9L24.6 21.4L23.8 20.9L23.8 19.9ZM26.7 19.4L27.6 19.9L27.6 20.9L26.7 21.4L25.8 20.9L25.8 19.9ZM28.7 19.4L29.6 19.9L29.6 20.9L28.7 21.4L27.9 20.9L27.9 19.9ZM30.8 19.4L31.7 19.9L31.7 20.9L30.8 21.4L29.9 20.9L29.9 19.9ZM32.8 19.4L33.7 19.9L33.7 20.9L32.8 21.4L32.0 20.9L32.0 19.9ZM34.9 19.4L35.8 19.9L35.8 20.9L34.9 21.4L34.0 20.9L34.0 19.9ZM36.9 19.4L37.8 19.9L37.8 20.9L36.9 21.4L36.1 20.9L36.1 19.9ZM39.0 19.4L39.9 19.9L39.9 20.9L39.0 21.4L38.1 20.9L38.1 19.9ZM41.0 19.4L41.9 19.9L41.9 20.9L41.0 21.4L40.2 20.9L40.2 19.9ZM43.1 19.4L44.0 19.9L44.0 20.9L43.1 21.4L42.2 20.9L42.2 19.9ZM45.1 19.4L46.0 19.9L46.0 20.9L45.1 21.4L44.3 20.9L44.3 19.9ZM47.2 19.4L48.1 19.9L48.1 20.9L47.2 21.4L46.3 20.9L46.3 19.9ZM-1.0 21.1L-0.1 21.6L-0.1 22.6L-1.0 23.1L-1.8 22.6L-1.8 21.6ZM1.1 21.1L1.9 21.6L1.9 22.6L1.1 23.1L0.2 22.6L0.2 21.6ZM3.1 21.1L4.0 21.6L4.0 22.6L3.1 23.1L2.3 22.6L2.3 21.6ZM5.2 21.1L6.0 21.6L6.0 22.6L5.2 23.1L4.3 22.6L4.3 21.6ZM7.2 21.1L8.1 21.6L8.1 22.6L7.2 23.1L6.4 22.6L6.4 21.6ZM25.7 21.1L26.5 21.6L26.5 22.6L25.7 23.1L24.8 22.6L24.8 21.6ZM27.7 21.1L28.6 21.6L28.6 22.6L27.7 23.1L26.9 22.6L26.9 21.6ZM29.8 21.1L30.6 21.6L30.6 22.6L29.8 23.1L28.9 22.6L28.9 21.6ZM31.8 21.1L32.7 21.6L32.7 22.6L31.8 23.1L31.0 22.6L31.0 21.6ZM33.9 21.1L34.7 21.6L34.7 22.6L33.9 23.1L33.0 22.6L33.0 21.6ZM35.9 21.1L36.8 21.6L36.8 22.6L35.9 23.1L35.1 22.6L35.1 21.6ZM38.0 21.1L38.8 21.6L38.8 22.6L38.0 23.1L37.1 22.6L37.1 21.6ZM40.0 21.1L40.9 21.6L40.9 22.6L40.0 23.1L39.2 22.6L39.2 21.6ZM42.1 21.1L42.9 21.6L42.9 22.6L42.1 23.1L41.2 22.6L41.2 21.6ZM44.1 21.1L45.0 21.6L45.0 22.6L44.1 23.1L43.3 22.6L43.3 21.6ZM46.2 21.1L47.0 21.6L47.0 22.6L46.2 23.1L45.3 22.6L45.3 21.6ZM-2.0 22.9L-1.1 23.4L-1.1 24.4L-2.0 24.9L-2.9 24.4L-2.9 23.4ZM0.0 22.9L0.9 23.4L0.9 24.4L0.0 24.9L-0.8 24.4L-0.8 23.4ZM2.1 22.9L3.0 23.4L3.0 24.4L2.1 24.9L1.2 24.4L1.2 23.4ZM4.1 22.9L5.0 23.4L5.0 24.4L4.1 24.9L3.3 24.4L3.3 23.4ZM6.2 22.9L7.1 23.4L7.1 24.4L6.2 24.9L5.3 24.4L5.3 23.4ZM8.2 22.9L9.1 23.4L9.1 24.4L8.2 24.9L7.4 24.4L7.4 23.4ZM26.7 22.9L27.6 23.4L27.6 24.4L26.7 24.9L25.8 24.4L25.8 23.4ZM28.7 22.9L29.6 23.4L29.6 24.4L28.7 24.9L27.9 24.4L27.9 23.4ZM30.8 22.9L31.7 23.4L31.7 24.4L30.8 24.9L29.9 24.4L29.9 23.4ZM32.8 22.9L33.7 23.4L33.7 24.4L32.8 24.9L32.0 24.4L32.0 23.4ZM34.9 22.9L35.8 23.4L35.8 24.4L34.9 24.9L34.0 24.4L34.0 23.4ZM36.9 22.9L37.8 23.4L37.8 24.4L36.9 24.9L36.1 24.4L36.1 23.4ZM39.0 22.9L39.9 23.4L39.9 24.4L39.0 24.9L38.1 24.4L38.1 23.4ZM41.0 22.9L41.9 23.4L41.9 24.4L41.0 24.9L40.2 24.4L40.2 23.4ZM43.1 22.9L44.0 23.4L44.0 24.4L43.1 24.9L42.2 24.4L42.2 23.4ZM45.1 22.9L46.0 23.4L46.0 24.4L45.1 24.9L44.3 24.4L44.3 23.4ZM47.2 22.9L48.1 23.4L48.1 24.4L47.2 24.9L46.3 24.4L46.3 23.4ZM-1.0 24.7L-0.1 25.2L-0.1 26.2L-1.0 26.7L-1.8 26.2L-1.8 25.2ZM1.1 24.7L1.9 25.2L1.9 26.2L1.1 26.7L0.2 26.2L0.2 25.2ZM3.1 24.7L4.0 25.2L4.0 26.2L3.1 26.7L2.3 26.2L2.3 25.2ZM5.2 24.7L6.0 25.2L6.0 26.2L5.2 26.7L4.3 26.2L4.3 25.2ZM7.2 24.7L8.1 25.2L8.1 26.2L7.2 26.7L6.4 26.2L6.4 25.2ZM25.7 24.7L26.5 25.2L26.5 26.2L25.7 26.7L24.8 26.2L24.8 25.2ZM27.7 24.7L28.6 25.2L28.6 26.2L27.7 26.7L26.9 26.2L26.9 25.2ZM29.8 24.7L30.6 25.2L30.6 26.2L29.8 26.7L28.9 26.2L28.9 25.2ZM31.8 24.7L32.7 25.2L32.7 26.2L31.8 26.7L31.0 26.2L31.0 25.2ZM33.9 24.7L34.7 25.2L34.7 26.2L33.9 26.7L33.0 26.2L33.0 25.2ZM35.9 24.7L36.8 25.2L36.8 26.2L35.9 26.7L35.1 26.2L35.1 25.2ZM38.0 24.7L38.8 25.2L38.8 26.2L38.0 26.7L37.1 26.2L37.1 25.2ZM40.0 24.7L40.9 25.2L40.9 26.2L40.0 26.7L39.2 26.2L39.2 25.2ZM42.1 24.7L42.9 25.2L42.9 26.2L42.1 26.7L41.2 26.2L41.2 25.2ZM44.1 24.7L45.0 25.2L45.0 26.2L44.1 26.7L43.3 26.2L43.3 25.2ZM46.2 24.7L47.0 25.2L47.0 26.2L46.2 26.7L45.3 26.2L45.3 25.2ZM-2.0 26.5L-1.1 27.0L-1.1 28.0L-2.0 28.5L-2.9 28.0L-2.9 27.0ZM0.0 26.5L0.9 27.0L0.9 28.0L0.0 28.5L-0.8 28.0L-0.8 27.0ZM2.1 26.5L3.0 27.0L3.0 28.0L2.1 28.5L1.2 28.0L1.2 27.0ZM4.1 26.5L5.0 27.0L5.0 28.0L4.1 28.5L3.3 28.0L3.3 27.0ZM6.2 26.5L7.1 27.0L7.1 28.0L6.2 28.5L5.3 28.0L5.3 27.0ZM8.2 26.5L9.1 27.0L9.1 28.0L8.2 28.5L7.4 28.0L7.4 27.0ZM24.6 26.5L25.5 27.0L25.5 28.0L24.6 28.5L23.8 28.0L23.8 27.0ZM26.7 26.5L27.6 27.0L27.6 28.0L26.7 28.5L25.8 28.0L25.8 27.0ZM28.7 26.5L29.6 27.0L29.6 28.0L28.7 28.5L27.9 28.0L27.9 27.0ZM30.8 26.5L31.7 27.0L31.7 28.0L30.8 28.5L29.9 28.0L29.9 27.0ZM32.8 26.5L33.7 27.0L33.7 28.0L32.8 28.5L32.0 28.0L32.0 27.0ZM34.9 26.5L35.8 27.0L35.8 28.0L34.9 28.5L34.0 28.0L34.0 27.0ZM36.9 26.5L37.8 27.0L37.8 28.0L36.9 28.5L36.1 28.0L36.1 27.0ZM39.0 26.5L39.9 27.0L39.9 28.0L39.0 28.5L38.1 28.0L38.1 27.0ZM41.0 26.5L41.9 27.0L41.9 28.0L41.0 28.5L40.2 28.0L40.2 27.0ZM43.1 26.5L44.0 27.0L44.0 28.0L43.1 28.5L42.2 28.0L42.2 27.0ZM45.1 26.5L46.0 27.0L46.0 28.0L45.1 28.5L44.3 28.0L44.3 27.0ZM47.2 26.5L48.1 27.0L48.1 28.0L47.2 28.5L46.3 28.0L46.3 27.0ZM-1.0 28.3L-0.1 28.8L-0.1 29.8L-1.0 30.3L-1.8 29.8L-1.8 28.8ZM1.1 28.3L1.9 28.8L1.9 29.8L1.1 30.3L0.2 29.8L0.2 28.8ZM3.1 28.3L4.0 28.8L4.0 29.8L3.1 30.3L2.3 29.8L2.3 28.8ZM5.2 28.3L6.0 28.8L6.0 29.8L5.2 30.3L4.3 29.8L4.3 28.8ZM7.2 28.3L8.1 28.8L8.1 29.8L7.2 30.3L6.4 29.8L6.4 28.8ZM9.3 28.3L10.1 28.8L10.1 29.8L9.3 30.3L8.4 29.8L8.4 28.8ZM23.6 28.3L24.5 28.8L24.5 29.8L23.6 30.3L22.8 29.8L22.8 28.8ZM25.7 28.3L26.5 28.8L26.5 29.8L25.7 30.3L24.8 29.8L24.8 28.8ZM27.7 28.3L28.6 28.8L28.6 29.8L27.7 30.3L26.9 29.8L26.9 28.8ZM29.8 28.3L30.6 28.8L30.6 29.8L29.8 30.3L28.9 29.8L28.9 28.8ZM31.8 28.3L32.7 28.8L32.7 29.8L31.8 30.3L31.0 29.8L31.0 28.8ZM33.9 28.3L34.7 28.8L34.7 29.8L33.9 30.3L33.0 29.8L33.0 28.8ZM35.9 28.3L36.8 28.8L36.8 29.8L35.9 30.3L35.1 29.8L35.1 28.8ZM38.0 28.3L38.8 28.8L38.8 29.8L38.0 30.3L37.1 29.8L37.1 28.8ZM40.0 28.3L40.9 28.8L40.9 29.8L40.0 30.3L39.2 29.8L39.2 28.8ZM42.1 28.3L42.9 28.8L42.9 29.8L42.1 30.3L41.2 29.8L41.2 28.8ZM44.1 28.3L45.0 28.8L45.0 29.8L44.1 30.3L43.3 29.8L43.3 28.8ZM46.2 28.3L47.0 28.8L47.0 29.8L46.2 30.3L45.3 29.8L45.3 28.8ZM-2.0 30.0L-1.1 30.5L-1.1 31.5L-2.0 32.0L-2.9 31.5L-2.9 30.5ZM0.0 30.0L0.9 30.5L0.9 31.5L0.0 32.0L-0.8 31.5L-0.8 30.5ZM2.1 30.0L3.0 30.5L3.0 31.5L2.1 32.0L1.2 31.5L1.2 30.5ZM4.1 30.0L5.0 30.5L5.0 31.5L4.1 32.0L3.3 31.5L3.3 30.5ZM6.2 30.0L7.1 30.5L7.1 31.5L6.2 32.0L5.3 31.5L5.3 30.5ZM8.2 30.0L9.1 30.5L9.1 31.5L8.2 32.0L7.4 31.5L7.4 30.5ZM10.3 30.0L11.2 30.5L11.2 31.5L10.3 32.0L9.4 31.5L9.4 30.5ZM12.3 30.0L13.2 30.5L13.2 31.5L12.3 32.0L11.5 31.5L11.5 30.5ZM22.6 30.0L23.5 30.5L23.5 31.5L22.6 32.0L21.7 31.5L21.7 30.5ZM24.6 30.0L25.5 30.5L25.5 31.5L24.6 32.0L23.8 31.5L23.8 30.5ZM26.7 30.0L27.6 30.5L27.6 31.5L26.7 32.0L25.8 31.5L25.8 30.5ZM28.7 30.0L29.6 30.5L29.6 31.5L28.7 32.0L27.9 31.5L27.9 30.5ZM30.8 30.0L31.7 30.5L31.7 31.5L30.8 32.0L29.9 31.5L29.9 30.5ZM32.8 30.0L33.7 30.5L33.7 31.5L32.8 32.0L32.0 31.5L32.0 30.5ZM34.9 30.0L35.8 30.5L35.8 31.5L34.9 32.0L34.0 31.5L34.0 30.5ZM36.9 30.0L37.8 30.5L37.8 31.5L36.9 32.0L36.1 31.5L36.1 30.5ZM39.0 30.0L39.9 30.5L39.9 31.5L39.0 32.0L38.1 31.5L38.1 30.5ZM41.0 30.0L41.9 30.5L41.9 31.5L41.0 32.0L40.2 31.5L40.2 30.5ZM43.1 30.0L44.0 30.5L44.0 31.5L43.1 32.0L42.2 31.5L42.2 30.5ZM45.1 30.0L46.0 30.5L46.0 31.5L45.1 32.0L44.3 31.5L44.3 30.5ZM-1.0 31.8L-0.1 32.3L-0.1 33.3L-1.0 33.8L-1.8 33.3L-1.8 32.3ZM1.1 31.8L1.9 32.3L1.9 33.3L1.1 33.8L0.2 33.3L0.2 32.3ZM3.1 31.8L4.0 32.3L4.0 33.3L3.1 33.8L2.3 33.3L2.3 32.3ZM5.2 31.8L6.0 32.3L6.0 33.3L5.2 33.8L4.3 33.3L4.3 32.3ZM7.2 31.8L8.1 32.3L8.1 33.3L7.2 33.8L6.4 33.3L6.4 32.3ZM9.3 31.8L10.1 32.3L10.1 33.3L9.3 33.8L8.4 33.3L8.4 32.3ZM11.3 31.8L12.2 32.3L12.2 33.3L11.3 33.8L10.5 33.3L10.5 32.3ZM13.4 31.8L14.2 32.3L14.2 33.3L13.4 33.8L12.5 33.3L12.5 32.3ZM15.4 31.8L16.3 32.3L16.3 33.3L15.4 33.8L14.6 33.3L14.6 32.3ZM17.5 31.8L18.3 32.3L18.3 33.3L17.5 33.8L16.6 33.3L16.6 32.3ZM19.5 31.8L20.4 32.3L20.4 33.3L19.5 33.8L18.7 33.3L18.7 32.3ZM21.6 31.8L22.4 32.3L22.4 33.3L21.6 33.8L20.7 33.3L20.7 32.3ZM23.6 31.8L24.5 32.3L24.5 33.3L23.6 33.8L22.8 33.3L22.8 32.3ZM25.7 31.8L26.5 32.3L26.5 33.3L25.7 33.8L24.8 33.3L24.8 32.3ZM27.7 31.8L28.6 32.3L28.6 33.3L27.7 33.8L26.9 33.3L26.9 32.3ZM29.8 31.8L30.6 32.3L30.6 33.3L29.8 33.8L28.9 33.3L28.9 32.3ZM31.8 31.8L32.7 32.3L32.7 33.3L31.8 33.8L31.0 33.3L31.0 32.3ZM33.9 31.8L34.7 32.3L34.7 33.3L33.9 33.8L33.0 33.3L33.0 32.3ZM35.9 31.8L36.8 32.3L36.8 33.3L35.9 33.8L35.1 33.3L35.1 32.3ZM38.0 31.8L38.8 32.3L38.8 33.3L38.0 33.8L37.1 33.3L37.1 32.3ZM40.0 31.8L40.9 32.3L40.9 33.3L40.0 33.8L39.2 33.3L39.2 32.3ZM42.1 31.8L42.9 32.3L42.9 33.3L42.1 33.8L41.2 33.3L41.2 32.3ZM44.1 31.8L45.0 32.3L45.0 33.3L44.1 33.8L43.3 33.3L43.3 32.3ZM46.2 31.8L47.0 32.3L47.0 33.3L46.2 33.8L45.3 33.3L45.3 32.3ZM-2.0 33.6L-1.1 34.1L-1.1 35.1L-2.0 35.6L-2.9 35.1L-2.9 34.1ZM0.0 33.6L0.9 34.1L0.9 35.1L0.0 35.6L-0.8 35.1L-0.8 34.1ZM2.1 33.6L3.0 34.1L3.0 35.1L2.1 35.6L1.2 35.1L1.2 34.1ZM4.1 33.6L5.0 34.1L5.0 35.1L4.1 35.6L3.3 35.1L3.3 34.1ZM6.2 33.6L7.1 34.1L7.1 35.1L6.2 35.6L5.3 35.1L5.3 34.1ZM8.2 33.6L9.1 34.1L9.1 35.1L8.2 35.6L7.4 35.1L7.4 34.1ZM10.3 33.6L11.2 34.1L11.2 35.1L10.3 35.6L9.4 35.1L9.4 34.1ZM12.3 33.6L13.2 34.1L13.2 35.1L12.3 35.6L11.5 35.1L11.5 34.1ZM14.4 33.6L15.3 34.1L15.3 35.1L14.4 35.6L13.5 35.1L13.5 34.1ZM16.4 33.6L17.3 34.1L17.3 35.1L16.4 35.6L15.6 35.1L15.6 34.1ZM18.5 33.6L19.4 34.1L19.4 35.1L18.5 35.6L17.6 35.1L17.6 34.1ZM20.5 33.6L21.4 34.1L21.4 35.1L20.5 35.6L19.7 35.1L19.7 34.1ZM22.6 33.6L23.5 34.1L23.5 35.1L22.6 35.6L21.7 35.1L21.7 34.1ZM24.6 33.6L25.5 34.1L25.5 35.1L24.6 35.6L23.8 35.1L23.8 34.1ZM26.7 33.6L27.6 34.1L27.6 35.1L26.7 35.6L25.8 35.1L25.8 34.1ZM28.7 33.6L29.6 34.1L29.6 35.1L28.7 35.6L27.9 35.1L27.9 34.1ZM30.8 33.6L31.7 34.1L31.7 35.1L30.8 35.6L29.9 35.1L29.9 34.1ZM32.8 33.6L33.7 34.1L33.7 35.1L32.8 35.6L32.0 35.1L32.0 34.1ZM34.9 33.6L35.8 34.1L35.8 35.1L34.9 35.6L34.0 35.1L34.0 34.1ZM36.9 33.6L37.8 34.1L37.8 35.1L36.9 35.6L36.1 35.1L36.1 34.1ZM39.0 33.6L39.9 34.1L39.9 35.1L39.0 35.6L38.1 35.1L38.1 34.1ZM41.0 33.6L41.9 34.1L41.9 35.1L41.0 35.6L40.2 35.1L40.2 34.1ZM43.1 33.6L44.0 34.1L44.0 35.1L43.1 35.6L42.2 35.1L42.2 34.1ZM45.1 33.6L46.0 34.1L46.0 35.1L45.1 35.6L44.3 35.1L44.3 34.1ZM-1.0 35.4L-0.1 35.9L-0.1 36.9L-1.0 37.4L-1.8 36.9L-1.8 35.9ZM1.1 35.4L1.9 35.9L1.9 36.9L1.1 37.4L0.2 36.9L0.2 35.9ZM3.1 35.4L4.0 35.9L4.0 36.9L3.1 37.4L2.3 36.9L2.3 35.9ZM5.2 35.4L6.0 35.9L6.0 36.9L5.2 37.4L4.3 36.9L4.3 35.9ZM7.2 35.4L8.1 35.9L8.1 36.9L7.2 37.4L6.4 36.9L6.4 35.9ZM9.3 35.4L10.1 35.9L10.1 36.9L9.3 37.4L8.4 36.9L8.4 35.9ZM11.3 35.4L12.2 35.9L12.2 36.9L11.3 37.4L10.5 36.9L10.5 35.9ZM13.4 35.4L14.2 35.9L14.2 36.9L13.4 37.4L12.5 36.9L12.5 35.9ZM15.4 35.4L16.3 35.9L16.3 36.9L15.4 37.4L14.6 36.9L14.6 35.9ZM17.5 35.4L18.3 35.9L18.3 36.9L17.5 37.4L16.6 36.9L16.6 35.9ZM19.5 35.4L20.4 35.9L20.4 36.9L19.5 37.4L18.7 36.9L18.7 35.9ZM21.6 35.4L22.4 35.9L22.4 36.9L21.6 37.4L20.7 36.9L20.7 35.9ZM23.6 35.4L24.5 35.9L24.5 36.9L23.6 37.4L22.8 36.9L22.8 35.9ZM25.7 35.4L26.5 35.9L26.5 36.9L25.7 37.4L24.8 36.9L24.8 35.9ZM27.7 35.4L28.6 35.9L28.6 36.9L27.7 37.4L26.9 36.9L26.9 35.9ZM29.8 35.4L30.6 35.9L30.6 36.9L29.8 37.4L28.9 36.9L28.9 35.9ZM31.8 35.4L32.7 35.9L32.7 36.9L31.8 37.4L31.0 36.9L31.0 35.9ZM33.9 35.4L34.7 35.9L34.7 36.9L33.9 37.4L33.0 36.9L33.0 35.9ZM35.9 35.4L36.8 35.9L36.8 36.9L35.9 37.4L35.1 36.9L35.1 35.9ZM38.0 35.4L38.8 35.9L38.8 36.9L38.0 37.4L37.1 36.9L37.1 35.9ZM40.0 35.4L40.9 35.9L40.9 36.9L40.0 37.4L39.2 36.9L39.2 35.9ZM42.1 35.4L42.9 35.9L42.9 36.9L42.1 37.4L41.2 36.9L41.2 35.9ZM44.1 35.4L45.0 35.9L45.0 36.9L44.1 37.4L43.3 36.9L43.3 35.9ZM-2.0 37.2L-1.1 37.7L-1.1 38.7L-2.0 39.2L-2.9 38.7L-2.9 37.7ZM0.0 37.2L0.9 37.7L0.9 38.7L0.0 39.2L-0.8 38.7L-0.8 37.7ZM2.1 37.2L3.0 37.7L3.0 38.7L2.1 39.2L1.2 38.7L1.2 37.7ZM4.1 37.2L5.0 37.7L5.0 38.7L4.1 39.2L3.3 38.7L3.3 37.7ZM6.2 37.2L7.1 37.7L7.1 38.7L6.2 39.2L5.3 38.7L5.3 37.7ZM8.2 37.2L9.1 37.7L9.1 38.7L8.2 39.2L7.4 38.7L7.4 37.7ZM10.3 37.2L11.2 37.7L11.2 38.7L10.3 39.2L9.4 38.7L9.4 37.7ZM12.3 37.2L13.2 37.7L13.2 38.7L12.3 39.2L11.5 38.7L11.5 37.7ZM14.4 37.2L15.3 37.7L15.3 38.7L14.4 39.2L13.5 38.7L13.5 37.7ZM16.4 37.2L17.3 37.7L17.3 38.7L16.4 39.2L15.6 38.7L15.6 37.7ZM18.5 37.2L19.4 37.7L19.4 38.7L18.5 39.2L17.6 38.7L17.6 37.7ZM20.5 37.2L21.4 37.7L21.4 38.7L20.5 39.2L19.7 38.7L19.7 37.7ZM22.6 37.2L23.5 37.7L23.5 38.7L22.6 39.2L21.7 38.7L21.7 37.7ZM24.6 37.2L25.5 37.7L25.5 38.7L24.6 39.2L23.8 38.7L23.8 37.7ZM26.7 37.2L27.6 37.7L27.6 38.7L26.7 39.2L25.8 38.7L25.8 37.7ZM28.7 37.2L29.6 37.7L29.6 38.7L28.7 39.2L27.9 38.7L27.9 37.7ZM30.8 37.2L31.7 37.7L31.7 38.7L30.8 39.2L29.9 38.7L29.9 37.7ZM32.8 37.2L33.7 37.7L33.7 38.7L32.8 39.2L32.0 38.7L32.0 37.7ZM34.9 37.2L35.8 37.7L35.8 38.7L34.9 39.2L34.0 38.7L34.0 37.7ZM36.9 37.2L37.8 37.7L37.8 38.7L36.9 39.2L36.1 38.7L36.1 37.7ZM39.0 37.2L39.9 37.7L39.9 38.7L39.0 39.2L38.1 38.7L38.1 37.7ZM41.0 37.2L41.9 37.7L41.9 38.7L41.0 39.2L40.2 38.7L40.2 37.7ZM43.1 37.2L44.0 37.7L44.0 38.7L43.1 39.2L42.2 38.7L42.2 37.7ZM-1.0 38.9L-0.1 39.4L-0.1 40.4L-1.0 40.9L-1.8 40.4L-1.8 39.4ZM1.1 38.9L1.9 39.4L1.9 40.4L1.1 40.9L0.2 40.4L0.2 39.4ZM3.1 38.9L4.0 39.4L4.0 40.4L3.1 40.9L2.3 40.4L2.3 39.4ZM5.2 38.9L6.0 39.4L6.0 40.4L5.2 40.9L4.3 40.4L4.3 39.4ZM7.2 38.9L8.1 39.4L8.1 40.4L7.2 40.9L6.4 40.4L6.4 39.4ZM9.3 38.9L10.1 39.4L10.1 40.4L9.3 40.9L8.4 40.4L8.4 39.4ZM11.3 38.9L12.2 39.4L12.2 40.4L11.3 40.9L10.5 40.4L10.5 39.4ZM13.4 38.9L14.2 39.4L14.2 40.4L13.4 40.9L12.5 40.4L12.5 39.4ZM15.4 38.9L16.3 39.4L16.3 40.4L15.4 40.9L14.6 40.4L14.6 39.4ZM17.5 38.9L18.3 39.4L18.3 40.4L17.5 40.9L16.6 40.4L16.6 39.4ZM19.5 38.9L20.4 39.4L20.4 40.4L19.5 40.9L18.7 40.4L18.7 39.4ZM21.6 38.9L22.4 39.4L22.4 40.4L21.6 40.9L20.7 40.4L20.7 39.4ZM23.6 38.9L24.5 39.4L24.5 40.4L23.6 40.9L22.8 40.4L22.8 39.4ZM25.7 38.9L26.5 39.4L26.5 40.4L25.7 40.9L24.8 40.4L24.8 39.4ZM27.7 38.9L28.6 39.4L28.6 40.4L27.7 40.9L26.9 40.4L26.9 39.4ZM29.8 38.9L30.6 39.4L30.6 40.4L29.8 40.9L28.9 40.4L28.9 39.4ZM31.8 38.9L32.7 39.4L32.7 40.4L31.8 40.9L31.0 40.4L31.0 39.4ZM33.9 38.9L34.7 39.4L34.7 40.4L33.9 40.9L33.0 40.4L33.0 39.4ZM35.9 38.9L36.8 39.4L36.8 40.4L35.9 40.9L35.1 40.4L35.1 39.4ZM38.0 38.9L38.8 39.4L38.8 40.4L38.0 40.9L37.1 40.4L37.1 39.4ZM40.0 38.9L40.9 39.4L40.9 40.4L40.0 40.9L39.2 40.4L39.2 39.4ZM42.1 38.9L42.9 39.4L42.9 40.4L42.1 40.9L41.2 40.4L41.2 39.4ZM-2.0 40.7L-1.1 41.2L-1.1 42.2L-2.0 42.7L-2.9 42.2L-2.9 41.2ZM0.0 40.7L0.9 41.2L0.9 42.2L0.0 42.7L-0.8 42.2L-0.8 41.2ZM2.1 40.7L3.0 41.2L3.0 42.2L2.1 42.7L1.2 42.2L1.2 41.2ZM4.1 40.7L5.0 41.2L5.0 42.2L4.1 42.7L3.3 42.2L3.3 41.2ZM6.2 40.7L7.1 41.2L7.1 42.2L6.2 42.7L5.3 42.2L5.3 41.2ZM8.2 40.7L9.1 41.2L9.1 42.2L8.2 42.7L7.4 42.2L7.4 41.2ZM10.3 40.7L11.2 41.2L11.2 42.2L10.3 42.7L9.4 42.2L9.4 41.2ZM12.3 40.7L13.2 41.2L13.2 42.2L12.3 42.7L11.5 42.2L11.5 41.2ZM14.4 40.7L15.3 41.2L15.3 42.2L14.4 42.7L13.5 42.2L13.5 41.2ZM16.4 40.7L17.3 41.2L17.3 42.2L16.4 42.7L15.6 42.2L15.6 41.2ZM18.5 40.7L19.4 41.2L19.4 42.2L18.5 42.7L17.6 42.2L17.6 41.2ZM20.5 40.7L21.4 41.2L21.4 42.2L20.5 42.7L19.7 42.2L19.7 41.2ZM22.6 40.7L23.5 41.2L23.5 42.2L22.6 42.7L21.7 42.2L21.7 41.2ZM24.6 40.7L25.5 41.2L25.5 42.2L24.6 42.7L23.8 42.2L23.8 41.2ZM26.7 40.7L27.6 41.2L27.6 42.2L26.7 42.7L25.8 42.2L25.8 41.2ZM28.7 40.7L29.6 41.2L29.6 42.2L28.7 42.7L27.9 42.2L27.9 41.2ZM30.8 40.7L31.7 41.2L31.7 42.2L30.8 42.7L29.9 42.2L29.9 41.2ZM32.8 40.7L33.7 41.2L33.7 42.2L32.8 42.7L32.0 42.2L32.0 41.2ZM34.9 40.7L35.8 41.2L35.8 42.2L34.9 42.7L34.0 42.2L34.0 41.2ZM36.9 40.7L37.8 41.2L37.8 42.2L36.9 42.7L36.1 42.2L36.1 41.2ZM39.0 40.7L39.9 41.2L39.9 42.2L39.0 42.7L38.1 42.2L38.1 41.2ZM41.0 40.7L41.9 41.2L41.9 42.2L41.0 42.7L40.2 42.2L40.2 41.2ZM-1.0 42.5L-0.1 43.0L-0.1 44.0L-1.0 44.5L-1.8 44.0L-1.8 43.0ZM1.1 42.5L1.9 43.0L1.9 44.0L1.1 44.5L0.2 44.0L0.2 43.0ZM3.1 42.5L4.0 43.0L4.0 44.0L3.1 44.5L2.3 44.0L2.3 43.0ZM5.2 42.5L6.0 43.0L6.0 44.0L5.2 44.5L4.3 44.0L4.3 43.0ZM7.2 42.5L8.1 43.0L8.1 44.0L7.2 44.5L6.4 44.0L6.4 43.0ZM9.3 42.5L10.1 43.0L10.1 44.0L9.3 44.5L8.4 44.0L8.4 43.0ZM11.3 42.5L12.2 43.0L12.2 44.0L11.3 44.5L10.5 44.0L10.5 43.0ZM13.4 42.5L14.2 43.0L14.2 44.0L13.4 44.5L12.5 44.0L12.5 43.0ZM15.4 42.5L16.3 43.0L16.3 44.0L15.4 44.5L14.6 44.0L14.6 43.0ZM17.5 42.5L18.3 43.0L18.3 44.0L17.5 44.5L16.6 44.0L16.6 43.0ZM19.5 42.5L20.4 43.0L20.4 44.0L19.5 44.5L18.7 44.0L18.7 43.0ZM21.6 42.5L22.4 43.0L22.4 44.0L21.6 44.5L20.7 44.0L20.7 43.0ZM23.6 42.5L24.5 43.0L24.5 44.0L23.6 44.5L22.8 44.0L22.8 43.0ZM25.7 42.5L26.5 43.0L26.5 44.0L25.7 44.5L24.8 44.0L24.8 43.0ZM27.7 42.5L28.6 43.0L28.6 44.0L27.7 44.5L26.9 44.0L26.9 43.0ZM29.8 42.5L30.6 43.0L30.6 44.0L29.8 44.5L28.9 44.0L28.9 43.0ZM31.8 42.5L32.7 43.0L32.7 44.0L31.8 44.5L31.0 44.0L31.0 43.0ZM33.9 42.5L34.7 43.0L34.7 44.0L33.9 44.5L33.0 44.0L33.0 43.0ZM35.9 42.5L36.8 43.0L36.8 44.0L35.9 44.5L35.1 44.0L35.1 43.0ZM38.0 42.5L38.8 43.0L38.8 44.0L38.0 44.5L37.1 44.0L37.1 43.0ZM40.0 42.5L40.9 43.0L40.9 44.0L40.0 44.5L39.2 44.0L39.2 43.0ZM-2.0 44.3L-1.1 44.8L-1.1 45.8L-2.0 46.3L-2.9 45.8L-2.9 44.8ZM0.0 44.3L0.9 44.8L0.9 45.8L0.0 46.3L-0.8 45.8L-0.8 44.8ZM2.1 44.3L3.0 44.8L3.0 45.8L2.1 46.3L1.2 45.8L1.2 44.8ZM4.1 44.3L5.0 44.8L5.0 45.8L4.1 46.3L3.3 45.8L3.3 44.8ZM6.2 44.3L7.1 44.8L7.1 45.8L6.2 46.3L5.3 45.8L5.3 44.8ZM8.2 44.3L9.1 44.8L9.1 45.8L8.2 46.3L7.4 45.8L7.4 44.8ZM10.3 44.3L11.2 44.8L11.2 45.8L10.3 46.3L9.4 45.8L9.4 44.8ZM12.3 44.3L13.2 44.8L13.2 45.8L12.3 46.3L11.5 45.8L11.5 44.8ZM14.4 44.3L15.3 44.8L15.3 45.8L14.4 46.3L13.5 45.8L13.5 44.8ZM16.4 44.3L17.3 44.8L17.3 45.8L16.4 46.3L15.6 45.8L15.6 44.8ZM18.5 44.3L19.4 44.8L19.4 45.8L18.5 46.3L17.6 45.8L17.6 44.8ZM20.5 44.3L21.4 44.8L21.4 45.8L20.5 46.3L19.7 45.8L19.7 44.8ZM22.6 44.3L23.5 44.8L23.5 45.8L22.6 46.3L21.7 45.8L21.7 44.8ZM24.6 44.3L25.5 44.8L25.5 45.8L24.6 46.3L23.8 45.8L23.8 44.8ZM26.7 44.3L27.6 44.8L27.6 45.8L26.7 46.3L25.8 45.8L25.8 44.8ZM28.7 44.3L29.6 44.8L29.6 45.8L28.7 46.3L27.9 45.8L27.9 44.8ZM30.8 44.3L31.7 44.8L31.7 45.8L30.8 46.3L29.9 45.8L29.9 44.8ZM32.8 44.3L33.7 44.8L33.7 45.8L32.8 46.3L32.0 45.8L32.0 44.8ZM34.9 44.3L35.8 44.8L35.8 45.8L34.9 46.3L34.0 45.8L34.0 44.8ZM36.9 44.3L37.8 44.8L37.8 45.8L36.9 46.3L36.1 45.8L36.1 44.8ZM39.0 44.3L39.9 44.8L39.9 45.8L39.0 46.3L38.1 45.8L38.1 44.8ZM-1.0 46.1L-0.1 46.6L-0.1 47.6L-1.0 48.1L-1.8 47.6L-1.8 46.6ZM1.1 46.1L1.9 46.6L1.9 47.6L1.1 48.1L0.2 47.6L0.2 46.6ZM3.1 46.1L4.0 46.6L4.0 47.6L3.1 48.1L2.3 47.6L2.3 46.6ZM5.2 46.1L6.0 46.6L6.0 47.6L5.2 48.1L4.3 47.6L4.3 46.6ZM7.2 46.1L8.1 46.6L8.1 47.6L7.2 48.1L6.4 47.6L6.4 46.6ZM9.3 46.1L10.1 46.6L10.1 47.6L9.3 48.1L8.4 47.6L8.4 46.6ZM11.3 46.1L12.2 46.6L12.2 47.6L11.3 48.1L10.5 47.6L10.5 46.6ZM13.4 46.1L14.2 46.6L14.2 47.6L13.4 48.1L12.5 47.6L12.5 46.6ZM15.4 46.1L16.3 46.6L16.3 47.6L15.4 48.1L14.6 47.6L14.6 46.6ZM17.5 46.1L18.3 46.6L18.3 47.6L17.5 48.1L16.6 47.6L16.6 46.6ZM19.5 46.1L20.4 46.6L20.4 47.6L19.5 48.1L18.7 47.6L18.7 46.6ZM21.6 46.1L22.4 46.6L22.4 47.6L21.6 48.1L20.7 47.6L20.7 46.6ZM23.6 46.1L24.5 46.6L24.5 47.6L23.6 48.1L22.8 47.6L22.8 46.6ZM25.7 46.1L26.5 46.6L26.5 47.6L25.7 48.1L24.8 47.6L24.8 46.6ZM27.7 46.1L28.6 46.6L28.6 47.6L27.7 48.1L26.9 47.6L26.9 46.6ZM29.8 46.1L30.6 46.6L30.6 47.6L29.8 48.1L28.9 47.6L28.9 46.6ZM31.8 46.1L32.7 46.6L32.7 47.6L31.8 48.1L31.0 47.6L31.0 46.6ZM33.9 46.1L34.7 46.6L34.7 47.6L33.9 48.1L33.0 47.6L33.0 46.6ZM35.9 46.1L36.8 46.6L36.8 47.6L35.9 48.1L35.1 47.6L35.1 46.6ZM0.0 47.8L0.9 48.3L0.9 49.3L0.0 49.8L-0.8 49.3L-0.8 48.3ZM2.1 47.8L3.0 48.3L3.0 49.3L2.1 49.8L1.2 49.3L1.2 48.3ZM4.1 47.8L5.0 48.3L5.0 49.3L4.1 49.8L3.3 49.3L3.3 48.3ZM6.2 47.8L7.1 48.3L7.1 49.3L6.2 49.8L5.3 49.3L5.3 48.3ZM8.2 47.8L9.1 48.3L9.1 49.3L8.2 49.8L7.4 49.3L7.4 48.3ZM10.3 47.8L11.2 48.3L11.2 49.3L10.3 49.8L9.4 49.3L9.4 48.3ZM12.3 47.8L13.2 48.3L13.2 49.3L12.3 49.8L11.5 49.3L11.5 48.3ZM14.4 47.8L15.3 48.3L15.3 49.3L14.4 49.8L13.5 49.3L13.5 48.3ZM16.4 47.8L17.3 48.3L17.3 49.3L16.4 49.8L15.6 49.3L15.6 48.3ZM18.5 47.8L19.4 48.3L19.4 49.3L18.5 49.8L17.6 49.3L17.6 48.3ZM20.5 47.8L21.4 48.3L21.4 49.3L20.5 49.8L19.7 49.3L19.7 48.3ZM22.6 47.8L23.5 48.3L23.5 49.3L22.6 49.8L21.7 49.3L21.7 48.3ZM24.6 47.8L25.5 48.3L25.5 49.3L24.6 49.8L23.8 49.3L23.8 48.3ZM26.7 47.8L27.6 48.3L27.6 49.3L26.7 49.8L25.8 49.3L25.8 48.3ZM28.7 47.8L29.6 48.3L29.6 49.3L28.7 49.8L27.9 49.3L27.9 48.3ZM30.8 47.8L31.7 48.3L31.7 49.3L30.8 49.8L29.9 49.3L29.9 48.3ZM32.8 47.8L33.7 48.3L33.7 49.3L32.8 49.8L32.0 49.3L32.0 48.3ZM34.9 47.8L35.8 48.3L35.8 49.3L34.9 49.8L34.0 49.3L34.0 48.3ZM3.1 49.6L4.0 50.1L4.0 51.1L3.1 51.6L2.3 51.1L2.3 50.1ZM5.2 49.6L6.0 50.1L6.0 51.1L5.2 51.6L4.3 51.1L4.3 50.1ZM7.2 49.6L8.1 50.1L8.1 51.1L7.2 51.6L6.4 51.1L6.4 50.1ZM9.3 49.6L10.1 50.1L10.1 51.1L9.3 51.6L8.4 51.1L8.4 50.1ZM11.3 49.6L12.2 50.1L12.2 51.1L11.3 51.6L10.5 51.1L10.5 50.1ZM13.4 49.6L14.2 50.1L14.2 51.1L13.4 51.6L12.5 51.1L12.5 50.1ZM15.4 49.6L16.3 50.1L16.3 51.1L15.4 51.6L14.6 51.1L14.6 50.1ZM17.5 49.6L18.3 50.1L18.3 51.1L17.5 51.6L16.6 51.1L16.6 50.1ZM19.5 49.6L20.4 50.1L20.4 51.1L19.5 51.6L18.7 51.1L18.7 50.1ZM21.6 49.6L22.4 50.1L22.4 51.1L21.6 51.6L20.7 51.1L20.7 50.1ZM23.6 49.6L24.5 50.1L24.5 51.1L23.6 51.6L22.8 51.1L22.8 50.1ZM25.7 49.6L26.5 50.1L26.5 51.1L25.7 51.6L24.8 51.1L24.8 50.1ZM27.7 49.6L28.6 50.1L28.6 51.1L27.7 51.6L26.9 51.1L26.9 50.1ZM29.8 49.6L30.6 50.1L30.6 51.1L29.8 51.6L28.9 51.1L28.9 50.1ZM31.8 49.6L32.7 50.1L32.7 51.1L31.8 51.6L31.0 51.1L31.0 50.1ZM6.2 51.4L7.1 51.9L7.1 52.9L6.2 53.4L5.3 52.9L5.3 51.9ZM8.2 51.4L9.1 51.9L9.1 52.9L8.2 53.4L7.4 52.9L7.4 51.9ZM10.3 51.4L11.2 51.9L11.2 52.9L10.3 53.4L9.4 52.9L9.4 51.9ZM12.3 51.4L13.2 51.9L13.2 52.9L12.3 53.4L11.5 52.9L11.5 51.9ZM14.4 51.4L15.3 51.9L15.3 52.9L14.4 53.4L13.5 52.9L13.5 51.9ZM16.4 51.4L17.3 51.9L17.3 52.9L16.4 53.4L15.6 52.9L15.6 51.9ZM18.5 51.4L19.4 51.9L19.4 52.9L18.5 53.4L17.6 52.9L17.6 51.9ZM20.5 51.4L21.4 51.9L21.4 52.9L20.5 53.4L19.7 52.9L19.7 51.9ZM22.6 51.4L23.5 51.9L23.5 52.9L22.6 53.4L21.7 52.9L21.7 51.9ZM24.6 51.4L25.5 51.9L25.5 52.9L24.6 53.4L23.8 52.9L23.8 51.9ZM26.7 51.4L27.6 51.9L27.6 52.9L26.7 53.4L25.8 52.9L25.8 51.9ZM28.7 51.4L29.6 51.9L29.6 52.9L28.7 53.4L27.9 52.9L27.9 51.9ZM11.3 53.2L12.2 53.7L12.2 54.7L11.3 55.2L10.5 54.7L10.5 53.7ZM13.4 53.2L14.2 53.7L14.2 54.7L13.4 55.2L12.5 54.7L12.5 53.7ZM15.4 53.2L16.3 53.7L16.3 54.7L15.4 55.2L14.6 54.7L14.6 53.7ZM17.5 53.2L18.3 53.7L18.3 54.7L17.5 55.2L16.6 54.7L16.6 53.7ZM19.5 53.2L20.4 53.7L20.4 54.7L19.5 55.2L18.7 54.7L18.7 53.7ZM21.6 53.2L22.4 53.7L22.4 54.7L21.6 55.2L20.7 54.7L20.7 53.7ZM23.6 53.2L24.5 53.7L24.5 54.7L23.6 55.2L22.8 54.7L22.8 53.7Z",
+        "fill": "#00FFFFFF",
+        "stroke": "#63666A",
+        "strokeWidth": 0.2,
+        "opacity": 0.55
+       },
+       {
+        "d": "M3.6 22.8L7.6 20.4V25.2Z",
+        "fill": "#FFFFFF"
+       }
+      ],
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Bild: Gruppenfoto der drei Karten auf der Produktseite. Wabenmuster nachgebaut. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.kbc.be/particulieren/nl/product/betalen/betaalkaarten/kredietkaarten-en-prepaid-kaarten/kredietkaart-silver-gold-platinum.html"
+     ]
+    },
+    {
+     "product": "KBC Mastercard Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.kbc.gold",
+      "name": "KBC Mastercard Gold",
+      "base": {
+       "colors": [
+        "#A98D62"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "embossed",
+      "textColor": "#E8D7A8",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         64.8,
+         12.3,
+         14,
+         10.4
+        ],
+        "network": [
+         6.9,
+         2,
+         17.7,
+         11
+        ],
+        "chip": [
+         9.8,
+         19.4,
+         11,
+         9
+        ],
+        "contactless": [
+         71,
+         35,
+         7
+        ],
+        "number": [
+         8.6,
+         40
+        ],
+        "numberSize": 5.2,
+        "numberWidth": 67,
+        "expiry": [
+         45.6,
+         24.5,
+         37
+        ],
+        "expiryLabel": "valid",
+        "holder": [
+         6.5,
+         50.4
+        ],
+        "holderSize": 3.4,
+        "texts": [
+         {
+          "t": "mastercard",
+          "x": 15.7,
+          "y": 16.8,
+          "size": 3,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "center"
+         },
+         {
+          "t": "Credit",
+          "x": 71.6,
+          "y": 28.8,
+          "size": 2.8,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "center"
+         }
+        ],
+        "hide": []
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/kbc.svg",
+      "logoTint": "#FFFFFF",
+      "areas": [
+       {
+        "d": "M0.0 -2.0L0.9 -1.5L0.9 -0.5L0.0 0.0L-0.8 -0.5L-0.8 -1.5ZM2.1 -2.0L3.0 -1.5L3.0 -0.5L2.1 0.0L1.2 -0.5L1.2 -1.5ZM4.1 -2.0L5.0 -1.5L5.0 -0.5L4.1 0.0L3.3 -0.5L3.3 -1.5ZM6.2 -2.0L7.1 -1.5L7.1 -0.5L6.2 0.0L5.3 -0.5L5.3 -1.5ZM8.2 -2.0L9.1 -1.5L9.1 -0.5L8.2 0.0L7.4 -0.5L7.4 -1.5ZM10.3 -2.0L11.2 -1.5L11.2 -0.5L10.3 0.0L9.4 -0.5L9.4 -1.5ZM12.3 -2.0L13.2 -1.5L13.2 -0.5L12.3 0.0L11.5 -0.5L11.5 -1.5ZM14.4 -2.0L15.3 -1.5L15.3 -0.5L14.4 0.0L13.5 -0.5L13.5 -1.5ZM16.4 -2.0L17.3 -1.5L17.3 -0.5L16.4 0.0L15.6 -0.5L15.6 -1.5ZM18.5 -2.0L19.4 -1.5L19.4 -0.5L18.5 0.0L17.6 -0.5L17.6 -1.5ZM20.5 -2.0L21.4 -1.5L21.4 -0.5L20.5 0.0L19.7 -0.5L19.7 -1.5ZM22.6 -2.0L23.5 -1.5L23.5 -0.5L22.6 0.0L21.7 -0.5L21.7 -1.5ZM24.6 -2.0L25.5 -1.5L25.5 -0.5L24.6 0.0L23.8 -0.5L23.8 -1.5ZM26.7 -2.0L27.6 -1.5L27.6 -0.5L26.7 0.0L25.8 -0.5L25.8 -1.5ZM28.7 -2.0L29.6 -1.5L29.6 -0.5L28.7 0.0L27.9 -0.5L27.9 -1.5ZM30.8 -2.0L31.7 -1.5L31.7 -0.5L30.8 0.0L29.9 -0.5L29.9 -1.5ZM32.8 -2.0L33.7 -1.5L33.7 -0.5L32.8 0.0L32.0 -0.5L32.0 -1.5ZM34.9 -2.0L35.8 -1.5L35.8 -0.5L34.9 0.0L34.0 -0.5L34.0 -1.5ZM-1.0 -0.2L-0.1 0.3L-0.1 1.3L-1.0 1.8L-1.8 1.3L-1.8 0.3ZM1.1 -0.2L1.9 0.3L1.9 1.3L1.1 1.8L0.2 1.3L0.2 0.3ZM3.1 -0.2L4.0 0.3L4.0 1.3L3.1 1.8L2.3 1.3L2.3 0.3ZM5.2 -0.2L6.0 0.3L6.0 1.3L5.2 1.8L4.3 1.3L4.3 0.3ZM7.2 -0.2L8.1 0.3L8.1 1.3L7.2 1.8L6.4 1.3L6.4 0.3ZM9.3 -0.2L10.1 0.3L10.1 1.3L9.3 1.8L8.4 1.3L8.4 0.3ZM11.3 -0.2L12.2 0.3L12.2 1.3L11.3 1.8L10.5 1.3L10.5 0.3ZM13.4 -0.2L14.2 0.3L14.2 1.3L13.4 1.8L12.5 1.3L12.5 0.3ZM15.4 -0.2L16.3 0.3L16.3 1.3L15.4 1.8L14.6 1.3L14.6 0.3ZM17.5 -0.2L18.3 0.3L18.3 1.3L17.5 1.8L16.6 1.3L16.6 0.3ZM19.5 -0.2L20.4 0.3L20.4 1.3L19.5 1.8L18.7 1.3L18.7 0.3ZM21.6 -0.2L22.4 0.3L22.4 1.3L21.6 1.8L20.7 1.3L20.7 0.3ZM23.6 -0.2L24.5 0.3L24.5 1.3L23.6 1.8L22.8 1.3L22.8 0.3ZM25.7 -0.2L26.5 0.3L26.5 1.3L25.7 1.8L24.8 1.3L24.8 0.3ZM27.7 -0.2L28.6 0.3L28.6 1.3L27.7 1.8L26.9 1.3L26.9 0.3ZM29.8 -0.2L30.6 0.3L30.6 1.3L29.8 1.8L28.9 1.3L28.9 0.3ZM31.8 -0.2L32.7 0.3L32.7 1.3L31.8 1.8L31.0 1.3L31.0 0.3ZM33.9 -0.2L34.7 0.3L34.7 1.3L33.9 1.8L33.0 1.3L33.0 0.3ZM35.9 -0.2L36.8 0.3L36.8 1.3L35.9 1.8L35.1 1.3L35.1 0.3ZM-2.0 1.6L-1.1 2.1L-1.1 3.1L-2.0 3.6L-2.9 3.1L-2.9 2.1ZM0.0 1.6L0.9 2.1L0.9 3.1L0.0 3.6L-0.8 3.1L-0.8 2.1ZM2.1 1.6L3.0 2.1L3.0 3.1L2.1 3.6L1.2 3.1L1.2 2.1ZM4.1 1.6L5.0 2.1L5.0 3.1L4.1 3.6L3.3 3.1L3.3 2.1ZM6.2 1.6L7.1 2.1L7.1 3.1L6.2 3.6L5.3 3.1L5.3 2.1ZM8.2 1.6L9.1 2.1L9.1 3.1L8.2 3.6L7.4 3.1L7.4 2.1ZM10.3 1.6L11.2 2.1L11.2 3.1L10.3 3.6L9.4 3.1L9.4 2.1ZM12.3 1.6L13.2 2.1L13.2 3.1L12.3 3.6L11.5 3.1L11.5 2.1ZM14.4 1.6L15.3 2.1L15.3 3.1L14.4 3.6L13.5 3.1L13.5 2.1ZM16.4 1.6L17.3 2.1L17.3 3.1L16.4 3.6L15.6 3.1L15.6 2.1ZM18.5 1.6L19.4 2.1L19.4 3.1L18.5 3.6L17.6 3.1L17.6 2.1ZM20.5 1.6L21.4 2.1L21.4 3.1L20.5 3.6L19.7 3.1L19.7 2.1ZM22.6 1.6L23.5 2.1L23.5 3.1L22.6 3.6L21.7 3.1L21.7 2.1ZM24.6 1.6L25.5 2.1L25.5 3.1L24.6 3.6L23.8 3.1L23.8 2.1ZM26.7 1.6L27.6 2.1L27.6 3.1L26.7 3.6L25.8 3.1L25.8 2.1ZM28.7 1.6L29.6 2.1L29.6 3.1L28.7 3.6L27.9 3.1L27.9 2.1ZM30.8 1.6L31.7 2.1L31.7 3.1L30.8 3.6L29.9 3.1L29.9 2.1ZM32.8 1.6L33.7 2.1L33.7 3.1L32.8 3.6L32.0 3.1L32.0 2.1ZM34.9 1.6L35.8 2.1L35.8 3.1L34.9 3.6L34.0 3.1L34.0 2.1ZM36.9 1.6L37.8 2.1L37.8 3.1L36.9 3.6L36.1 3.1L36.1 2.1ZM39.0 1.6L39.9 2.1L39.9 3.1L39.0 3.6L38.1 3.1L38.1 2.1ZM-1.0 3.3L-0.1 3.8L-0.1 4.8L-1.0 5.3L-1.8 4.8L-1.8 3.8ZM1.1 3.3L1.9 3.8L1.9 4.8L1.1 5.3L0.2 4.8L0.2 3.8ZM3.1 3.3L4.0 3.8L4.0 4.8L3.1 5.3L2.3 4.8L2.3 3.8ZM5.2 3.3L6.0 3.8L6.0 4.8L5.2 5.3L4.3 4.8L4.3 3.8ZM7.2 3.3L8.1 3.8L8.1 4.8L7.2 5.3L6.4 4.8L6.4 3.8ZM9.3 3.3L10.1 3.8L10.1 4.8L9.3 5.3L8.4 4.8L8.4 3.8ZM11.3 3.3L12.2 3.8L12.2 4.8L11.3 5.3L10.5 4.8L10.5 3.8ZM13.4 3.3L14.2 3.8L14.2 4.8L13.4 5.3L12.5 4.8L12.5 3.8ZM15.4 3.3L16.3 3.8L16.3 4.8L15.4 5.3L14.6 4.8L14.6 3.8ZM17.5 3.3L18.3 3.8L18.3 4.8L17.5 5.3L16.6 4.8L16.6 3.8ZM19.5 3.3L20.4 3.8L20.4 4.8L19.5 5.3L18.7 4.8L18.7 3.8ZM21.6 3.3L22.4 3.8L22.4 4.8L21.6 5.3L20.7 4.8L20.7 3.8ZM23.6 3.3L24.5 3.8L24.5 4.8L23.6 5.3L22.8 4.8L22.8 3.8ZM25.7 3.3L26.5 3.8L26.5 4.8L25.7 5.3L24.8 4.8L24.8 3.8ZM27.7 3.3L28.6 3.8L28.6 4.8L27.7 5.3L26.9 4.8L26.9 3.8ZM29.8 3.3L30.6 3.8L30.6 4.8L29.8 5.3L28.9 4.8L28.9 3.8ZM31.8 3.3L32.7 3.8L32.7 4.8L31.8 5.3L31.0 4.8L31.0 3.8ZM33.9 3.3L34.7 3.8L34.7 4.8L33.9 5.3L33.0 4.8L33.0 3.8ZM35.9 3.3L36.8 3.8L36.8 4.8L35.9 5.3L35.1 4.8L35.1 3.8ZM38.0 3.3L38.8 3.8L38.8 4.8L38.0 5.3L37.1 4.8L37.1 3.8ZM40.0 3.3L40.9 3.8L40.9 4.8L40.0 5.3L39.2 4.8L39.2 3.8ZM-2.0 5.1L-1.1 5.6L-1.1 6.6L-2.0 7.1L-2.9 6.6L-2.9 5.6ZM0.0 5.1L0.9 5.6L0.9 6.6L0.0 7.1L-0.8 6.6L-0.8 5.6ZM2.1 5.1L3.0 5.6L3.0 6.6L2.1 7.1L1.2 6.6L1.2 5.6ZM4.1 5.1L5.0 5.6L5.0 6.6L4.1 7.1L3.3 6.6L3.3 5.6ZM6.2 5.1L7.1 5.6L7.1 6.6L6.2 7.1L5.3 6.6L5.3 5.6ZM8.2 5.1L9.1 5.6L9.1 6.6L8.2 7.1L7.4 6.6L7.4 5.6ZM10.3 5.1L11.2 5.6L11.2 6.6L10.3 7.1L9.4 6.6L9.4 5.6ZM12.3 5.1L13.2 5.6L13.2 6.6L12.3 7.1L11.5 6.6L11.5 5.6ZM14.4 5.1L15.3 5.6L15.3 6.6L14.4 7.1L13.5 6.6L13.5 5.6ZM16.4 5.1L17.3 5.6L17.3 6.6L16.4 7.1L15.6 6.6L15.6 5.6ZM18.5 5.1L19.4 5.6L19.4 6.6L18.5 7.1L17.6 6.6L17.6 5.6ZM20.5 5.1L21.4 5.6L21.4 6.6L20.5 7.1L19.7 6.6L19.7 5.6ZM22.6 5.1L23.5 5.6L23.5 6.6L22.6 7.1L21.7 6.6L21.7 5.6ZM24.6 5.1L25.5 5.6L25.5 6.6L24.6 7.1L23.8 6.6L23.8 5.6ZM26.7 5.1L27.6 5.6L27.6 6.6L26.7 7.1L25.8 6.6L25.8 5.6ZM28.7 5.1L29.6 5.6L29.6 6.6L28.7 7.1L27.9 6.6L27.9 5.6ZM30.8 5.1L31.7 5.6L31.7 6.6L30.8 7.1L29.9 6.6L29.9 5.6ZM32.8 5.1L33.7 5.6L33.7 6.6L32.8 7.1L32.0 6.6L32.0 5.6ZM34.9 5.1L35.8 5.6L35.8 6.6L34.9 7.1L34.0 6.6L34.0 5.6ZM36.9 5.1L37.8 5.6L37.8 6.6L36.9 7.1L36.1 6.6L36.1 5.6ZM39.0 5.1L39.9 5.6L39.9 6.6L39.0 7.1L38.1 6.6L38.1 5.6ZM41.0 5.1L41.9 5.6L41.9 6.6L41.0 7.1L40.2 6.6L40.2 5.6ZM-1.0 6.9L-0.1 7.4L-0.1 8.4L-1.0 8.9L-1.8 8.4L-1.8 7.4ZM1.1 6.9L1.9 7.4L1.9 8.4L1.1 8.9L0.2 8.4L0.2 7.4ZM3.1 6.9L4.0 7.4L4.0 8.4L3.1 8.9L2.3 8.4L2.3 7.4ZM5.2 6.9L6.0 7.4L6.0 8.4L5.2 8.9L4.3 8.4L4.3 7.4ZM7.2 6.9L8.1 7.4L8.1 8.4L7.2 8.9L6.4 8.4L6.4 7.4ZM9.3 6.9L10.1 7.4L10.1 8.4L9.3 8.9L8.4 8.4L8.4 7.4ZM11.3 6.9L12.2 7.4L12.2 8.4L11.3 8.9L10.5 8.4L10.5 7.4ZM13.4 6.9L14.2 7.4L14.2 8.4L13.4 8.9L12.5 8.4L12.5 7.4ZM15.4 6.9L16.3 7.4L16.3 8.4L15.4 8.9L14.6 8.4L14.6 7.4ZM17.5 6.9L18.3 7.4L18.3 8.4L17.5 8.9L16.6 8.4L16.6 7.4ZM19.5 6.9L20.4 7.4L20.4 8.4L19.5 8.9L18.7 8.4L18.7 7.4ZM21.6 6.9L22.4 7.4L22.4 8.4L21.6 8.9L20.7 8.4L20.7 7.4ZM23.6 6.9L24.5 7.4L24.5 8.4L23.6 8.9L22.8 8.4L22.8 7.4ZM25.7 6.9L26.5 7.4L26.5 8.4L25.7 8.9L24.8 8.4L24.8 7.4ZM27.7 6.9L28.6 7.4L28.6 8.4L27.7 8.9L26.9 8.4L26.9 7.4ZM29.8 6.9L30.6 7.4L30.6 8.4L29.8 8.9L28.9 8.4L28.9 7.4ZM31.8 6.9L32.7 7.4L32.7 8.4L31.8 8.9L31.0 8.4L31.0 7.4ZM33.9 6.9L34.7 7.4L34.7 8.4L33.9 8.9L33.0 8.4L33.0 7.4ZM35.9 6.9L36.8 7.4L36.8 8.4L35.9 8.9L35.1 8.4L35.1 7.4ZM38.0 6.9L38.8 7.4L38.8 8.4L38.0 8.9L37.1 8.4L37.1 7.4ZM40.0 6.9L40.9 7.4L40.9 8.4L40.0 8.9L39.2 8.4L39.2 7.4ZM42.1 6.9L42.9 7.4L42.9 8.4L42.1 8.9L41.2 8.4L41.2 7.4ZM-2.0 8.7L-1.1 9.2L-1.1 10.2L-2.0 10.7L-2.9 10.2L-2.9 9.2ZM0.0 8.7L0.9 9.2L0.9 10.2L0.0 10.7L-0.8 10.2L-0.8 9.2ZM2.1 8.7L3.0 9.2L3.0 10.2L2.1 10.7L1.2 10.2L1.2 9.2ZM4.1 8.7L5.0 9.2L5.0 10.2L4.1 10.7L3.3 10.2L3.3 9.2ZM6.2 8.7L7.1 9.2L7.1 10.2L6.2 10.7L5.3 10.2L5.3 9.2ZM8.2 8.7L9.1 9.2L9.1 10.2L8.2 10.7L7.4 10.2L7.4 9.2ZM10.3 8.7L11.2 9.2L11.2 10.2L10.3 10.7L9.4 10.2L9.4 9.2ZM12.3 8.7L13.2 9.2L13.2 10.2L12.3 10.7L11.5 10.2L11.5 9.2ZM14.4 8.7L15.3 9.2L15.3 10.2L14.4 10.7L13.5 10.2L13.5 9.2ZM16.4 8.7L17.3 9.2L17.3 10.2L16.4 10.7L15.6 10.2L15.6 9.2ZM18.5 8.7L19.4 9.2L19.4 10.2L18.5 10.7L17.6 10.2L17.6 9.2ZM20.5 8.7L21.4 9.2L21.4 10.2L20.5 10.7L19.7 10.2L19.7 9.2ZM22.6 8.7L23.5 9.2L23.5 10.2L22.6 10.7L21.7 10.2L21.7 9.2ZM24.6 8.7L25.5 9.2L25.5 10.2L24.6 10.7L23.8 10.2L23.8 9.2ZM26.7 8.7L27.6 9.2L27.6 10.2L26.7 10.7L25.8 10.2L25.8 9.2ZM28.7 8.7L29.6 9.2L29.6 10.2L28.7 10.7L27.9 10.2L27.9 9.2ZM30.8 8.7L31.7 9.2L31.7 10.2L30.8 10.7L29.9 10.2L29.9 9.2ZM32.8 8.7L33.7 9.2L33.7 10.2L32.8 10.7L32.0 10.2L32.0 9.2ZM34.9 8.7L35.8 9.2L35.8 10.2L34.9 10.7L34.0 10.2L34.0 9.2ZM36.9 8.7L37.8 9.2L37.8 10.2L36.9 10.7L36.1 10.2L36.1 9.2ZM39.0 8.7L39.9 9.2L39.9 10.2L39.0 10.7L38.1 10.2L38.1 9.2ZM41.0 8.7L41.9 9.2L41.9 10.2L41.0 10.7L40.2 10.2L40.2 9.2ZM43.1 8.7L44.0 9.2L44.0 10.2L43.1 10.7L42.2 10.2L42.2 9.2ZM-1.0 10.5L-0.1 11.0L-0.1 12.0L-1.0 12.5L-1.8 12.0L-1.8 11.0ZM1.1 10.5L1.9 11.0L1.9 12.0L1.1 12.5L0.2 12.0L0.2 11.0ZM3.1 10.5L4.0 11.0L4.0 12.0L3.1 12.5L2.3 12.0L2.3 11.0ZM5.2 10.5L6.0 11.0L6.0 12.0L5.2 12.5L4.3 12.0L4.3 11.0ZM7.2 10.5L8.1 11.0L8.1 12.0L7.2 12.5L6.4 12.0L6.4 11.0ZM9.3 10.5L10.1 11.0L10.1 12.0L9.3 12.5L8.4 12.0L8.4 11.0ZM11.3 10.5L12.2 11.0L12.2 12.0L11.3 12.5L10.5 12.0L10.5 11.0ZM13.4 10.5L14.2 11.0L14.2 12.0L13.4 12.5L12.5 12.0L12.5 11.0ZM15.4 10.5L16.3 11.0L16.3 12.0L15.4 12.5L14.6 12.0L14.6 11.0ZM17.5 10.5L18.3 11.0L18.3 12.0L17.5 12.5L16.6 12.0L16.6 11.0ZM19.5 10.5L20.4 11.0L20.4 12.0L19.5 12.5L18.7 12.0L18.7 11.0ZM21.6 10.5L22.4 11.0L22.4 12.0L21.6 12.5L20.7 12.0L20.7 11.0ZM23.6 10.5L24.5 11.0L24.5 12.0L23.6 12.5L22.8 12.0L22.8 11.0ZM25.7 10.5L26.5 11.0L26.5 12.0L25.7 12.5L24.8 12.0L24.8 11.0ZM27.7 10.5L28.6 11.0L28.6 12.0L27.7 12.5L26.9 12.0L26.9 11.0ZM29.8 10.5L30.6 11.0L30.6 12.0L29.8 12.5L28.9 12.0L28.9 11.0ZM31.8 10.5L32.7 11.0L32.7 12.0L31.8 12.5L31.0 12.0L31.0 11.0ZM33.9 10.5L34.7 11.0L34.7 12.0L33.9 12.5L33.0 12.0L33.0 11.0ZM35.9 10.5L36.8 11.0L36.8 12.0L35.9 12.5L35.1 12.0L35.1 11.0ZM38.0 10.5L38.8 11.0L38.8 12.0L38.0 12.5L37.1 12.0L37.1 11.0ZM40.0 10.5L40.9 11.0L40.9 12.0L40.0 12.5L39.2 12.0L39.2 11.0ZM42.1 10.5L42.9 11.0L42.9 12.0L42.1 12.5L41.2 12.0L41.2 11.0ZM44.1 10.5L45.0 11.0L45.0 12.0L44.1 12.5L43.3 12.0L43.3 11.0ZM-2.0 12.2L-1.1 12.7L-1.1 13.7L-2.0 14.2L-2.9 13.7L-2.9 12.7ZM0.0 12.2L0.9 12.7L0.9 13.7L0.0 14.2L-0.8 13.7L-0.8 12.7ZM2.1 12.2L3.0 12.7L3.0 13.7L2.1 14.2L1.2 13.7L1.2 12.7ZM4.1 12.2L5.0 12.7L5.0 13.7L4.1 14.2L3.3 13.7L3.3 12.7ZM6.2 12.2L7.1 12.7L7.1 13.7L6.2 14.2L5.3 13.7L5.3 12.7ZM8.2 12.2L9.1 12.7L9.1 13.7L8.2 14.2L7.4 13.7L7.4 12.7ZM10.3 12.2L11.2 12.7L11.2 13.7L10.3 14.2L9.4 13.7L9.4 12.7ZM12.3 12.2L13.2 12.7L13.2 13.7L12.3 14.2L11.5 13.7L11.5 12.7ZM14.4 12.2L15.3 12.7L15.3 13.7L14.4 14.2L13.5 13.7L13.5 12.7ZM16.4 12.2L17.3 12.7L17.3 13.7L16.4 14.2L15.6 13.7L15.6 12.7ZM18.5 12.2L19.4 12.7L19.4 13.7L18.5 14.2L17.6 13.7L17.6 12.7ZM20.5 12.2L21.4 12.7L21.4 13.7L20.5 14.2L19.7 13.7L19.7 12.7ZM22.6 12.2L23.5 12.7L23.5 13.7L22.6 14.2L21.7 13.7L21.7 12.7ZM24.6 12.2L25.5 12.7L25.5 13.7L24.6 14.2L23.8 13.7L23.8 12.7ZM26.7 12.2L27.6 12.7L27.6 13.7L26.7 14.2L25.8 13.7L25.8 12.7ZM28.7 12.2L29.6 12.7L29.6 13.7L28.7 14.2L27.9 13.7L27.9 12.7ZM30.8 12.2L31.7 12.7L31.7 13.7L30.8 14.2L29.9 13.7L29.9 12.7ZM32.8 12.2L33.7 12.7L33.7 13.7L32.8 14.2L32.0 13.7L32.0 12.7ZM34.9 12.2L35.8 12.7L35.8 13.7L34.9 14.2L34.0 13.7L34.0 12.7ZM36.9 12.2L37.8 12.7L37.8 13.7L36.9 14.2L36.1 13.7L36.1 12.7ZM39.0 12.2L39.9 12.7L39.9 13.7L39.0 14.2L38.1 13.7L38.1 12.7ZM41.0 12.2L41.9 12.7L41.9 13.7L41.0 14.2L40.2 13.7L40.2 12.7ZM43.1 12.2L44.0 12.7L44.0 13.7L43.1 14.2L42.2 13.7L42.2 12.7ZM45.1 12.2L46.0 12.7L46.0 13.7L45.1 14.2L44.3 13.7L44.3 12.7ZM-1.0 14.0L-0.1 14.5L-0.1 15.5L-1.0 16.0L-1.8 15.5L-1.8 14.5ZM1.1 14.0L1.9 14.5L1.9 15.5L1.1 16.0L0.2 15.5L0.2 14.5ZM3.1 14.0L4.0 14.5L4.0 15.5L3.1 16.0L2.3 15.5L2.3 14.5ZM5.2 14.0L6.0 14.5L6.0 15.5L5.2 16.0L4.3 15.5L4.3 14.5ZM7.2 14.0L8.1 14.5L8.1 15.5L7.2 16.0L6.4 15.5L6.4 14.5ZM9.3 14.0L10.1 14.5L10.1 15.5L9.3 16.0L8.4 15.5L8.4 14.5ZM11.3 14.0L12.2 14.5L12.2 15.5L11.3 16.0L10.5 15.5L10.5 14.5ZM13.4 14.0L14.2 14.5L14.2 15.5L13.4 16.0L12.5 15.5L12.5 14.5ZM15.4 14.0L16.3 14.5L16.3 15.5L15.4 16.0L14.6 15.5L14.6 14.5ZM17.5 14.0L18.3 14.5L18.3 15.5L17.5 16.0L16.6 15.5L16.6 14.5ZM19.5 14.0L20.4 14.5L20.4 15.5L19.5 16.0L18.7 15.5L18.7 14.5ZM21.6 14.0L22.4 14.5L22.4 15.5L21.6 16.0L20.7 15.5L20.7 14.5ZM23.6 14.0L24.5 14.5L24.5 15.5L23.6 16.0L22.8 15.5L22.8 14.5ZM25.7 14.0L26.5 14.5L26.5 15.5L25.7 16.0L24.8 15.5L24.8 14.5ZM27.7 14.0L28.6 14.5L28.6 15.5L27.7 16.0L26.9 15.5L26.9 14.5ZM29.8 14.0L30.6 14.5L30.6 15.5L29.8 16.0L28.9 15.5L28.9 14.5ZM31.8 14.0L32.7 14.5L32.7 15.5L31.8 16.0L31.0 15.5L31.0 14.5ZM33.9 14.0L34.7 14.5L34.7 15.5L33.9 16.0L33.0 15.5L33.0 14.5ZM35.9 14.0L36.8 14.5L36.8 15.5L35.9 16.0L35.1 15.5L35.1 14.5ZM38.0 14.0L38.8 14.5L38.8 15.5L38.0 16.0L37.1 15.5L37.1 14.5ZM40.0 14.0L40.9 14.5L40.9 15.5L40.0 16.0L39.2 15.5L39.2 14.5ZM42.1 14.0L42.9 14.5L42.9 15.5L42.1 16.0L41.2 15.5L41.2 14.5ZM44.1 14.0L45.0 14.5L45.0 15.5L44.1 16.0L43.3 15.5L43.3 14.5ZM46.2 14.0L47.0 14.5L47.0 15.5L46.2 16.0L45.3 15.5L45.3 14.5ZM-2.0 15.8L-1.1 16.3L-1.1 17.3L-2.0 17.8L-2.9 17.3L-2.9 16.3ZM0.0 15.8L0.9 16.3L0.9 17.3L0.0 17.8L-0.8 17.3L-0.8 16.3ZM2.1 15.8L3.0 16.3L3.0 17.3L2.1 17.8L1.2 17.3L1.2 16.3ZM4.1 15.8L5.0 16.3L5.0 17.3L4.1 17.8L3.3 17.3L3.3 16.3ZM6.2 15.8L7.1 16.3L7.1 17.3L6.2 17.8L5.3 17.3L5.3 16.3ZM8.2 15.8L9.1 16.3L9.1 17.3L8.2 17.8L7.4 17.3L7.4 16.3ZM10.3 15.8L11.2 16.3L11.2 17.3L10.3 17.8L9.4 17.3L9.4 16.3ZM12.3 15.8L13.2 16.3L13.2 17.3L12.3 17.8L11.5 17.3L11.5 16.3ZM20.5 15.8L21.4 16.3L21.4 17.3L20.5 17.8L19.7 17.3L19.7 16.3ZM22.6 15.8L23.5 16.3L23.5 17.3L22.6 17.8L21.7 17.3L21.7 16.3ZM24.6 15.8L25.5 16.3L25.5 17.3L24.6 17.8L23.8 17.3L23.8 16.3ZM26.7 15.8L27.6 16.3L27.6 17.3L26.7 17.8L25.8 17.3L25.8 16.3ZM28.7 15.8L29.6 16.3L29.6 17.3L28.7 17.8L27.9 17.3L27.9 16.3ZM30.8 15.8L31.7 16.3L31.7 17.3L30.8 17.8L29.9 17.3L29.9 16.3ZM32.8 15.8L33.7 16.3L33.7 17.3L32.8 17.8L32.0 17.3L32.0 16.3ZM34.9 15.8L35.8 16.3L35.8 17.3L34.9 17.8L34.0 17.3L34.0 16.3ZM36.9 15.8L37.8 16.3L37.8 17.3L36.9 17.8L36.1 17.3L36.1 16.3ZM39.0 15.8L39.9 16.3L39.9 17.3L39.0 17.8L38.1 17.3L38.1 16.3ZM41.0 15.8L41.9 16.3L41.9 17.3L41.0 17.8L40.2 17.3L40.2 16.3ZM43.1 15.8L44.0 16.3L44.0 17.3L43.1 17.8L42.2 17.3L42.2 16.3ZM45.1 15.8L46.0 16.3L46.0 17.3L45.1 17.8L44.3 17.3L44.3 16.3ZM-1.0 17.6L-0.1 18.1L-0.1 19.1L-1.0 19.6L-1.8 19.1L-1.8 18.1ZM1.1 17.6L1.9 18.1L1.9 19.1L1.1 19.6L0.2 19.1L0.2 18.1ZM3.1 17.6L4.0 18.1L4.0 19.1L3.1 19.6L2.3 19.1L2.3 18.1ZM5.2 17.6L6.0 18.1L6.0 19.1L5.2 19.6L4.3 19.1L4.3 18.1ZM7.2 17.6L8.1 18.1L8.1 19.1L7.2 19.6L6.4 19.1L6.4 18.1ZM9.3 17.6L10.1 18.1L10.1 19.1L9.3 19.6L8.4 19.1L8.4 18.1ZM23.6 17.6L24.5 18.1L24.5 19.1L23.6 19.6L22.8 19.1L22.8 18.1ZM25.7 17.6L26.5 18.1L26.5 19.1L25.7 19.6L24.8 19.1L24.8 18.1ZM27.7 17.6L28.6 18.1L28.6 19.1L27.7 19.6L26.9 19.1L26.9 18.1ZM29.8 17.6L30.6 18.1L30.6 19.1L29.8 19.6L28.9 19.1L28.9 18.1ZM31.8 17.6L32.7 18.1L32.7 19.1L31.8 19.6L31.0 19.1L31.0 18.1ZM33.9 17.6L34.7 18.1L34.7 19.1L33.9 19.6L33.0 19.1L33.0 18.1ZM35.9 17.6L36.8 18.1L36.8 19.1L35.9 19.6L35.1 19.1L35.1 18.1ZM38.0 17.6L38.8 18.1L38.8 19.1L38.0 19.6L37.1 19.1L37.1 18.1ZM40.0 17.6L40.9 18.1L40.9 19.1L40.0 19.6L39.2 19.1L39.2 18.1ZM42.1 17.6L42.9 18.1L42.9 19.1L42.1 19.6L41.2 19.1L41.2 18.1ZM44.1 17.6L45.0 18.1L45.0 19.1L44.1 19.6L43.3 19.1L43.3 18.1ZM46.2 17.6L47.0 18.1L47.0 19.1L46.2 19.6L45.3 19.1L45.3 18.1ZM-2.0 19.4L-1.1 19.9L-1.1 20.9L-2.0 21.4L-2.9 20.9L-2.9 19.9ZM0.0 19.4L0.9 19.9L0.9 20.9L0.0 21.4L-0.8 20.9L-0.8 19.9ZM2.1 19.4L3.0 19.9L3.0 20.9L2.1 21.4L1.2 20.9L1.2 19.9ZM4.1 19.4L5.0 19.9L5.0 20.9L4.1 21.4L3.3 20.9L3.3 19.9ZM6.2 19.4L7.1 19.9L7.1 20.9L6.2 21.4L5.3 20.9L5.3 19.9ZM8.2 19.4L9.1 19.9L9.1 20.9L8.2 21.4L7.4 20.9L7.4 19.9ZM24.6 19.4L25.5 19.9L25.5 20.9L24.6 21.4L23.8 20.9L23.8 19.9ZM26.7 19.4L27.6 19.9L27.6 20.9L26.7 21.4L25.8 20.9L25.8 19.9ZM28.7 19.4L29.6 19.9L29.6 20.9L28.7 21.4L27.9 20.9L27.9 19.9ZM30.8 19.4L31.7 19.9L31.7 20.9L30.8 21.4L29.9 20.9L29.9 19.9ZM32.8 19.4L33.7 19.9L33.7 20.9L32.8 21.4L32.0 20.9L32.0 19.9ZM34.9 19.4L35.8 19.9L35.8 20.9L34.9 21.4L34.0 20.9L34.0 19.9ZM36.9 19.4L37.8 19.9L37.8 20.9L36.9 21.4L36.1 20.9L36.1 19.9ZM39.0 19.4L39.9 19.9L39.9 20.9L39.0 21.4L38.1 20.9L38.1 19.9ZM41.0 19.4L41.9 19.9L41.9 20.9L41.0 21.4L40.2 20.9L40.2 19.9ZM43.1 19.4L44.0 19.9L44.0 20.9L43.1 21.4L42.2 20.9L42.2 19.9ZM45.1 19.4L46.0 19.9L46.0 20.9L45.1 21.4L44.3 20.9L44.3 19.9ZM47.2 19.4L48.1 19.9L48.1 20.9L47.2 21.4L46.3 20.9L46.3 19.9ZM-1.0 21.1L-0.1 21.6L-0.1 22.6L-1.0 23.1L-1.8 22.6L-1.8 21.6ZM1.1 21.1L1.9 21.6L1.9 22.6L1.1 23.1L0.2 22.6L0.2 21.6ZM3.1 21.1L4.0 21.6L4.0 22.6L3.1 23.1L2.3 22.6L2.3 21.6ZM5.2 21.1L6.0 21.6L6.0 22.6L5.2 23.1L4.3 22.6L4.3 21.6ZM7.2 21.1L8.1 21.6L8.1 22.6L7.2 23.1L6.4 22.6L6.4 21.6ZM25.7 21.1L26.5 21.6L26.5 22.6L25.7 23.1L24.8 22.6L24.8 21.6ZM27.7 21.1L28.6 21.6L28.6 22.6L27.7 23.1L26.9 22.6L26.9 21.6ZM29.8 21.1L30.6 21.6L30.6 22.6L29.8 23.1L28.9 22.6L28.9 21.6ZM31.8 21.1L32.7 21.6L32.7 22.6L31.8 23.1L31.0 22.6L31.0 21.6ZM33.9 21.1L34.7 21.6L34.7 22.6L33.9 23.1L33.0 22.6L33.0 21.6ZM35.9 21.1L36.8 21.6L36.8 22.6L35.9 23.1L35.1 22.6L35.1 21.6ZM38.0 21.1L38.8 21.6L38.8 22.6L38.0 23.1L37.1 22.6L37.1 21.6ZM40.0 21.1L40.9 21.6L40.9 22.6L40.0 23.1L39.2 22.6L39.2 21.6ZM42.1 21.1L42.9 21.6L42.9 22.6L42.1 23.1L41.2 22.6L41.2 21.6ZM44.1 21.1L45.0 21.6L45.0 22.6L44.1 23.1L43.3 22.6L43.3 21.6ZM46.2 21.1L47.0 21.6L47.0 22.6L46.2 23.1L45.3 22.6L45.3 21.6ZM-2.0 22.9L-1.1 23.4L-1.1 24.4L-2.0 24.9L-2.9 24.4L-2.9 23.4ZM0.0 22.9L0.9 23.4L0.9 24.4L0.0 24.9L-0.8 24.4L-0.8 23.4ZM2.1 22.9L3.0 23.4L3.0 24.4L2.1 24.9L1.2 24.4L1.2 23.4ZM4.1 22.9L5.0 23.4L5.0 24.4L4.1 24.9L3.3 24.4L3.3 23.4ZM6.2 22.9L7.1 23.4L7.1 24.4L6.2 24.9L5.3 24.4L5.3 23.4ZM8.2 22.9L9.1 23.4L9.1 24.4L8.2 24.9L7.4 24.4L7.4 23.4ZM26.7 22.9L27.6 23.4L27.6 24.4L26.7 24.9L25.8 24.4L25.8 23.4ZM28.7 22.9L29.6 23.4L29.6 24.4L28.7 24.9L27.9 24.4L27.9 23.4ZM30.8 22.9L31.7 23.4L31.7 24.4L30.8 24.9L29.9 24.4L29.9 23.4ZM32.8 22.9L33.7 23.4L33.7 24.4L32.8 24.9L32.0 24.4L32.0 23.4ZM34.9 22.9L35.8 23.4L35.8 24.4L34.9 24.9L34.0 24.4L34.0 23.4ZM36.9 22.9L37.8 23.4L37.8 24.4L36.9 24.9L36.1 24.4L36.1 23.4ZM39.0 22.9L39.9 23.4L39.9 24.4L39.0 24.9L38.1 24.4L38.1 23.4ZM41.0 22.9L41.9 23.4L41.9 24.4L41.0 24.9L40.2 24.4L40.2 23.4ZM43.1 22.9L44.0 23.4L44.0 24.4L43.1 24.9L42.2 24.4L42.2 23.4ZM45.1 22.9L46.0 23.4L46.0 24.4L45.1 24.9L44.3 24.4L44.3 23.4ZM47.2 22.9L48.1 23.4L48.1 24.4L47.2 24.9L46.3 24.4L46.3 23.4ZM-1.0 24.7L-0.1 25.2L-0.1 26.2L-1.0 26.7L-1.8 26.2L-1.8 25.2ZM1.1 24.7L1.9 25.2L1.9 26.2L1.1 26.7L0.2 26.2L0.2 25.2ZM3.1 24.7L4.0 25.2L4.0 26.2L3.1 26.7L2.3 26.2L2.3 25.2ZM5.2 24.7L6.0 25.2L6.0 26.2L5.2 26.7L4.3 26.2L4.3 25.2ZM7.2 24.7L8.1 25.2L8.1 26.2L7.2 26.7L6.4 26.2L6.4 25.2ZM25.7 24.7L26.5 25.2L26.5 26.2L25.7 26.7L24.8 26.2L24.8 25.2ZM27.7 24.7L28.6 25.2L28.6 26.2L27.7 26.7L26.9 26.2L26.9 25.2ZM29.8 24.7L30.6 25.2L30.6 26.2L29.8 26.7L28.9 26.2L28.9 25.2ZM31.8 24.7L32.7 25.2L32.7 26.2L31.8 26.7L31.0 26.2L31.0 25.2ZM33.9 24.7L34.7 25.2L34.7 26.2L33.9 26.7L33.0 26.2L33.0 25.2ZM35.9 24.7L36.8 25.2L36.8 26.2L35.9 26.7L35.1 26.2L35.1 25.2ZM38.0 24.7L38.8 25.2L38.8 26.2L38.0 26.7L37.1 26.2L37.1 25.2ZM40.0 24.7L40.9 25.2L40.9 26.2L40.0 26.7L39.2 26.2L39.2 25.2ZM42.1 24.7L42.9 25.2L42.9 26.2L42.1 26.7L41.2 26.2L41.2 25.2ZM44.1 24.7L45.0 25.2L45.0 26.2L44.1 26.7L43.3 26.2L43.3 25.2ZM46.2 24.7L47.0 25.2L47.0 26.2L46.2 26.7L45.3 26.2L45.3 25.2ZM-2.0 26.5L-1.1 27.0L-1.1 28.0L-2.0 28.5L-2.9 28.0L-2.9 27.0ZM0.0 26.5L0.9 27.0L0.9 28.0L0.0 28.5L-0.8 28.0L-0.8 27.0ZM2.1 26.5L3.0 27.0L3.0 28.0L2.1 28.5L1.2 28.0L1.2 27.0ZM4.1 26.5L5.0 27.0L5.0 28.0L4.1 28.5L3.3 28.0L3.3 27.0ZM6.2 26.5L7.1 27.0L7.1 28.0L6.2 28.5L5.3 28.0L5.3 27.0ZM8.2 26.5L9.1 27.0L9.1 28.0L8.2 28.5L7.4 28.0L7.4 27.0ZM24.6 26.5L25.5 27.0L25.5 28.0L24.6 28.5L23.8 28.0L23.8 27.0ZM26.7 26.5L27.6 27.0L27.6 28.0L26.7 28.5L25.8 28.0L25.8 27.0ZM28.7 26.5L29.6 27.0L29.6 28.0L28.7 28.5L27.9 28.0L27.9 27.0ZM30.8 26.5L31.7 27.0L31.7 28.0L30.8 28.5L29.9 28.0L29.9 27.0ZM32.8 26.5L33.7 27.0L33.7 28.0L32.8 28.5L32.0 28.0L32.0 27.0ZM34.9 26.5L35.8 27.0L35.8 28.0L34.9 28.5L34.0 28.0L34.0 27.0ZM36.9 26.5L37.8 27.0L37.8 28.0L36.9 28.5L36.1 28.0L36.1 27.0ZM39.0 26.5L39.9 27.0L39.9 28.0L39.0 28.5L38.1 28.0L38.1 27.0ZM41.0 26.5L41.9 27.0L41.9 28.0L41.0 28.5L40.2 28.0L40.2 27.0ZM43.1 26.5L44.0 27.0L44.0 28.0L43.1 28.5L42.2 28.0L42.2 27.0ZM45.1 26.5L46.0 27.0L46.0 28.0L45.1 28.5L44.3 28.0L44.3 27.0ZM47.2 26.5L48.1 27.0L48.1 28.0L47.2 28.5L46.3 28.0L46.3 27.0ZM-1.0 28.3L-0.1 28.8L-0.1 29.8L-1.0 30.3L-1.8 29.8L-1.8 28.8ZM1.1 28.3L1.9 28.8L1.9 29.8L1.1 30.3L0.2 29.8L0.2 28.8ZM3.1 28.3L4.0 28.8L4.0 29.8L3.1 30.3L2.3 29.8L2.3 28.8ZM5.2 28.3L6.0 28.8L6.0 29.8L5.2 30.3L4.3 29.8L4.3 28.8ZM7.2 28.3L8.1 28.8L8.1 29.8L7.2 30.3L6.4 29.8L6.4 28.8ZM9.3 28.3L10.1 28.8L10.1 29.8L9.3 30.3L8.4 29.8L8.4 28.8ZM23.6 28.3L24.5 28.8L24.5 29.8L23.6 30.3L22.8 29.8L22.8 28.8ZM25.7 28.3L26.5 28.8L26.5 29.8L25.7 30.3L24.8 29.8L24.8 28.8ZM27.7 28.3L28.6 28.8L28.6 29.8L27.7 30.3L26.9 29.8L26.9 28.8ZM29.8 28.3L30.6 28.8L30.6 29.8L29.8 30.3L28.9 29.8L28.9 28.8ZM31.8 28.3L32.7 28.8L32.7 29.8L31.8 30.3L31.0 29.8L31.0 28.8ZM33.9 28.3L34.7 28.8L34.7 29.8L33.9 30.3L33.0 29.8L33.0 28.8ZM35.9 28.3L36.8 28.8L36.8 29.8L35.9 30.3L35.1 29.8L35.1 28.8ZM38.0 28.3L38.8 28.8L38.8 29.8L38.0 30.3L37.1 29.8L37.1 28.8ZM40.0 28.3L40.9 28.8L40.9 29.8L40.0 30.3L39.2 29.8L39.2 28.8ZM42.1 28.3L42.9 28.8L42.9 29.8L42.1 30.3L41.2 29.8L41.2 28.8ZM44.1 28.3L45.0 28.8L45.0 29.8L44.1 30.3L43.3 29.8L43.3 28.8ZM46.2 28.3L47.0 28.8L47.0 29.8L46.2 30.3L45.3 29.8L45.3 28.8ZM-2.0 30.0L-1.1 30.5L-1.1 31.5L-2.0 32.0L-2.9 31.5L-2.9 30.5ZM0.0 30.0L0.9 30.5L0.9 31.5L0.0 32.0L-0.8 31.5L-0.8 30.5ZM2.1 30.0L3.0 30.5L3.0 31.5L2.1 32.0L1.2 31.5L1.2 30.5ZM4.1 30.0L5.0 30.5L5.0 31.5L4.1 32.0L3.3 31.5L3.3 30.5ZM6.2 30.0L7.1 30.5L7.1 31.5L6.2 32.0L5.3 31.5L5.3 30.5ZM8.2 30.0L9.1 30.5L9.1 31.5L8.2 32.0L7.4 31.5L7.4 30.5ZM10.3 30.0L11.2 30.5L11.2 31.5L10.3 32.0L9.4 31.5L9.4 30.5ZM12.3 30.0L13.2 30.5L13.2 31.5L12.3 32.0L11.5 31.5L11.5 30.5ZM22.6 30.0L23.5 30.5L23.5 31.5L22.6 32.0L21.7 31.5L21.7 30.5ZM24.6 30.0L25.5 30.5L25.5 31.5L24.6 32.0L23.8 31.5L23.8 30.5ZM26.7 30.0L27.6 30.5L27.6 31.5L26.7 32.0L25.8 31.5L25.8 30.5ZM28.7 30.0L29.6 30.5L29.6 31.5L28.7 32.0L27.9 31.5L27.9 30.5ZM30.8 30.0L31.7 30.5L31.7 31.5L30.8 32.0L29.9 31.5L29.9 30.5ZM32.8 30.0L33.7 30.5L33.7 31.5L32.8 32.0L32.0 31.5L32.0 30.5ZM34.9 30.0L35.8 30.5L35.8 31.5L34.9 32.0L34.0 31.5L34.0 30.5ZM36.9 30.0L37.8 30.5L37.8 31.5L36.9 32.0L36.1 31.5L36.1 30.5ZM39.0 30.0L39.9 30.5L39.9 31.5L39.0 32.0L38.1 31.5L38.1 30.5ZM41.0 30.0L41.9 30.5L41.9 31.5L41.0 32.0L40.2 31.5L40.2 30.5ZM43.1 30.0L44.0 30.5L44.0 31.5L43.1 32.0L42.2 31.5L42.2 30.5ZM45.1 30.0L46.0 30.5L46.0 31.5L45.1 32.0L44.3 31.5L44.3 30.5ZM-1.0 31.8L-0.1 32.3L-0.1 33.3L-1.0 33.8L-1.8 33.3L-1.8 32.3ZM1.1 31.8L1.9 32.3L1.9 33.3L1.1 33.8L0.2 33.3L0.2 32.3ZM3.1 31.8L4.0 32.3L4.0 33.3L3.1 33.8L2.3 33.3L2.3 32.3ZM5.2 31.8L6.0 32.3L6.0 33.3L5.2 33.8L4.3 33.3L4.3 32.3ZM7.2 31.8L8.1 32.3L8.1 33.3L7.2 33.8L6.4 33.3L6.4 32.3ZM9.3 31.8L10.1 32.3L10.1 33.3L9.3 33.8L8.4 33.3L8.4 32.3ZM11.3 31.8L12.2 32.3L12.2 33.3L11.3 33.8L10.5 33.3L10.5 32.3ZM13.4 31.8L14.2 32.3L14.2 33.3L13.4 33.8L12.5 33.3L12.5 32.3ZM15.4 31.8L16.3 32.3L16.3 33.3L15.4 33.8L14.6 33.3L14.6 32.3ZM17.5 31.8L18.3 32.3L18.3 33.3L17.5 33.8L16.6 33.3L16.6 32.3ZM19.5 31.8L20.4 32.3L20.4 33.3L19.5 33.8L18.7 33.3L18.7 32.3ZM21.6 31.8L22.4 32.3L22.4 33.3L21.6 33.8L20.7 33.3L20.7 32.3ZM23.6 31.8L24.5 32.3L24.5 33.3L23.6 33.8L22.8 33.3L22.8 32.3ZM25.7 31.8L26.5 32.3L26.5 33.3L25.7 33.8L24.8 33.3L24.8 32.3ZM27.7 31.8L28.6 32.3L28.6 33.3L27.7 33.8L26.9 33.3L26.9 32.3ZM29.8 31.8L30.6 32.3L30.6 33.3L29.8 33.8L28.9 33.3L28.9 32.3ZM31.8 31.8L32.7 32.3L32.7 33.3L31.8 33.8L31.0 33.3L31.0 32.3ZM33.9 31.8L34.7 32.3L34.7 33.3L33.9 33.8L33.0 33.3L33.0 32.3ZM35.9 31.8L36.8 32.3L36.8 33.3L35.9 33.8L35.1 33.3L35.1 32.3ZM38.0 31.8L38.8 32.3L38.8 33.3L38.0 33.8L37.1 33.3L37.1 32.3ZM40.0 31.8L40.9 32.3L40.9 33.3L40.0 33.8L39.2 33.3L39.2 32.3ZM42.1 31.8L42.9 32.3L42.9 33.3L42.1 33.8L41.2 33.3L41.2 32.3ZM44.1 31.8L45.0 32.3L45.0 33.3L44.1 33.8L43.3 33.3L43.3 32.3ZM46.2 31.8L47.0 32.3L47.0 33.3L46.2 33.8L45.3 33.3L45.3 32.3ZM-2.0 33.6L-1.1 34.1L-1.1 35.1L-2.0 35.6L-2.9 35.1L-2.9 34.1ZM0.0 33.6L0.9 34.1L0.9 35.1L0.0 35.6L-0.8 35.1L-0.8 34.1ZM2.1 33.6L3.0 34.1L3.0 35.1L2.1 35.6L1.2 35.1L1.2 34.1ZM4.1 33.6L5.0 34.1L5.0 35.1L4.1 35.6L3.3 35.1L3.3 34.1ZM6.2 33.6L7.1 34.1L7.1 35.1L6.2 35.6L5.3 35.1L5.3 34.1ZM8.2 33.6L9.1 34.1L9.1 35.1L8.2 35.6L7.4 35.1L7.4 34.1ZM10.3 33.6L11.2 34.1L11.2 35.1L10.3 35.6L9.4 35.1L9.4 34.1ZM12.3 33.6L13.2 34.1L13.2 35.1L12.3 35.6L11.5 35.1L11.5 34.1ZM14.4 33.6L15.3 34.1L15.3 35.1L14.4 35.6L13.5 35.1L13.5 34.1ZM16.4 33.6L17.3 34.1L17.3 35.1L16.4 35.6L15.6 35.1L15.6 34.1ZM18.5 33.6L19.4 34.1L19.4 35.1L18.5 35.6L17.6 35.1L17.6 34.1ZM20.5 33.6L21.4 34.1L21.4 35.1L20.5 35.6L19.7 35.1L19.7 34.1ZM22.6 33.6L23.5 34.1L23.5 35.1L22.6 35.6L21.7 35.1L21.7 34.1ZM24.6 33.6L25.5 34.1L25.5 35.1L24.6 35.6L23.8 35.1L23.8 34.1ZM26.7 33.6L27.6 34.1L27.6 35.1L26.7 35.6L25.8 35.1L25.8 34.1ZM28.7 33.6L29.6 34.1L29.6 35.1L28.7 35.6L27.9 35.1L27.9 34.1ZM30.8 33.6L31.7 34.1L31.7 35.1L30.8 35.6L29.9 35.1L29.9 34.1ZM32.8 33.6L33.7 34.1L33.7 35.1L32.8 35.6L32.0 35.1L32.0 34.1ZM34.9 33.6L35.8 34.1L35.8 35.1L34.9 35.6L34.0 35.1L34.0 34.1ZM36.9 33.6L37.8 34.1L37.8 35.1L36.9 35.6L36.1 35.1L36.1 34.1ZM39.0 33.6L39.9 34.1L39.9 35.1L39.0 35.6L38.1 35.1L38.1 34.1ZM41.0 33.6L41.9 34.1L41.9 35.1L41.0 35.6L40.2 35.1L40.2 34.1ZM43.1 33.6L44.0 34.1L44.0 35.1L43.1 35.6L42.2 35.1L42.2 34.1ZM45.1 33.6L46.0 34.1L46.0 35.1L45.1 35.6L44.3 35.1L44.3 34.1ZM-1.0 35.4L-0.1 35.9L-0.1 36.9L-1.0 37.4L-1.8 36.9L-1.8 35.9ZM1.1 35.4L1.9 35.9L1.9 36.9L1.1 37.4L0.2 36.9L0.2 35.9ZM3.1 35.4L4.0 35.9L4.0 36.9L3.1 37.4L2.3 36.9L2.3 35.9ZM5.2 35.4L6.0 35.9L6.0 36.9L5.2 37.4L4.3 36.9L4.3 35.9ZM7.2 35.4L8.1 35.9L8.1 36.9L7.2 37.4L6.4 36.9L6.4 35.9ZM9.3 35.4L10.1 35.9L10.1 36.9L9.3 37.4L8.4 36.9L8.4 35.9ZM11.3 35.4L12.2 35.9L12.2 36.9L11.3 37.4L10.5 36.9L10.5 35.9ZM13.4 35.4L14.2 35.9L14.2 36.9L13.4 37.4L12.5 36.9L12.5 35.9ZM15.4 35.4L16.3 35.9L16.3 36.9L15.4 37.4L14.6 36.9L14.6 35.9ZM17.5 35.4L18.3 35.9L18.3 36.9L17.5 37.4L16.6 36.9L16.6 35.9ZM19.5 35.4L20.4 35.9L20.4 36.9L19.5 37.4L18.7 36.9L18.7 35.9ZM21.6 35.4L22.4 35.9L22.4 36.9L21.6 37.4L20.7 36.9L20.7 35.9ZM23.6 35.4L24.5 35.9L24.5 36.9L23.6 37.4L22.8 36.9L22.8 35.9ZM25.7 35.4L26.5 35.9L26.5 36.9L25.7 37.4L24.8 36.9L24.8 35.9ZM27.7 35.4L28.6 35.9L28.6 36.9L27.7 37.4L26.9 36.9L26.9 35.9ZM29.8 35.4L30.6 35.9L30.6 36.9L29.8 37.4L28.9 36.9L28.9 35.9ZM31.8 35.4L32.7 35.9L32.7 36.9L31.8 37.4L31.0 36.9L31.0 35.9ZM33.9 35.4L34.7 35.9L34.7 36.9L33.9 37.4L33.0 36.9L33.0 35.9ZM35.9 35.4L36.8 35.9L36.8 36.9L35.9 37.4L35.1 36.9L35.1 35.9ZM38.0 35.4L38.8 35.9L38.8 36.9L38.0 37.4L37.1 36.9L37.1 35.9ZM40.0 35.4L40.9 35.9L40.9 36.9L40.0 37.4L39.2 36.9L39.2 35.9ZM42.1 35.4L42.9 35.9L42.9 36.9L42.1 37.4L41.2 36.9L41.2 35.9ZM44.1 35.4L45.0 35.9L45.0 36.9L44.1 37.4L43.3 36.9L43.3 35.9ZM-2.0 37.2L-1.1 37.7L-1.1 38.7L-2.0 39.2L-2.9 38.7L-2.9 37.7ZM0.0 37.2L0.9 37.7L0.9 38.7L0.0 39.2L-0.8 38.7L-0.8 37.7ZM2.1 37.2L3.0 37.7L3.0 38.7L2.1 39.2L1.2 38.7L1.2 37.7ZM4.1 37.2L5.0 37.7L5.0 38.7L4.1 39.2L3.3 38.7L3.3 37.7ZM6.2 37.2L7.1 37.7L7.1 38.7L6.2 39.2L5.3 38.7L5.3 37.7ZM8.2 37.2L9.1 37.7L9.1 38.7L8.2 39.2L7.4 38.7L7.4 37.7ZM10.3 37.2L11.2 37.7L11.2 38.7L10.3 39.2L9.4 38.7L9.4 37.7ZM12.3 37.2L13.2 37.7L13.2 38.7L12.3 39.2L11.5 38.7L11.5 37.7ZM14.4 37.2L15.3 37.7L15.3 38.7L14.4 39.2L13.5 38.7L13.5 37.7ZM16.4 37.2L17.3 37.7L17.3 38.7L16.4 39.2L15.6 38.7L15.6 37.7ZM18.5 37.2L19.4 37.7L19.4 38.7L18.5 39.2L17.6 38.7L17.6 37.7ZM20.5 37.2L21.4 37.7L21.4 38.7L20.5 39.2L19.7 38.7L19.7 37.7ZM22.6 37.2L23.5 37.7L23.5 38.7L22.6 39.2L21.7 38.7L21.7 37.7ZM24.6 37.2L25.5 37.7L25.5 38.7L24.6 39.2L23.8 38.7L23.8 37.7ZM26.7 37.2L27.6 37.7L27.6 38.7L26.7 39.2L25.8 38.7L25.8 37.7ZM28.7 37.2L29.6 37.7L29.6 38.7L28.7 39.2L27.9 38.7L27.9 37.7ZM30.8 37.2L31.7 37.7L31.7 38.7L30.8 39.2L29.9 38.7L29.9 37.7ZM32.8 37.2L33.7 37.7L33.7 38.7L32.8 39.2L32.0 38.7L32.0 37.7ZM34.9 37.2L35.8 37.7L35.8 38.7L34.9 39.2L34.0 38.7L34.0 37.7ZM36.9 37.2L37.8 37.7L37.8 38.7L36.9 39.2L36.1 38.7L36.1 37.7ZM39.0 37.2L39.9 37.7L39.9 38.7L39.0 39.2L38.1 38.7L38.1 37.7ZM41.0 37.2L41.9 37.7L41.9 38.7L41.0 39.2L40.2 38.7L40.2 37.7ZM43.1 37.2L44.0 37.7L44.0 38.7L43.1 39.2L42.2 38.7L42.2 37.7ZM-1.0 38.9L-0.1 39.4L-0.1 40.4L-1.0 40.9L-1.8 40.4L-1.8 39.4ZM1.1 38.9L1.9 39.4L1.9 40.4L1.1 40.9L0.2 40.4L0.2 39.4ZM3.1 38.9L4.0 39.4L4.0 40.4L3.1 40.9L2.3 40.4L2.3 39.4ZM5.2 38.9L6.0 39.4L6.0 40.4L5.2 40.9L4.3 40.4L4.3 39.4ZM7.2 38.9L8.1 39.4L8.1 40.4L7.2 40.9L6.4 40.4L6.4 39.4ZM9.3 38.9L10.1 39.4L10.1 40.4L9.3 40.9L8.4 40.4L8.4 39.4ZM11.3 38.9L12.2 39.4L12.2 40.4L11.3 40.9L10.5 40.4L10.5 39.4ZM13.4 38.9L14.2 39.4L14.2 40.4L13.4 40.9L12.5 40.4L12.5 39.4ZM15.4 38.9L16.3 39.4L16.3 40.4L15.4 40.9L14.6 40.4L14.6 39.4ZM17.5 38.9L18.3 39.4L18.3 40.4L17.5 40.9L16.6 40.4L16.6 39.4ZM19.5 38.9L20.4 39.4L20.4 40.4L19.5 40.9L18.7 40.4L18.7 39.4ZM21.6 38.9L22.4 39.4L22.4 40.4L21.6 40.9L20.7 40.4L20.7 39.4ZM23.6 38.9L24.5 39.4L24.5 40.4L23.6 40.9L22.8 40.4L22.8 39.4ZM25.7 38.9L26.5 39.4L26.5 40.4L25.7 40.9L24.8 40.4L24.8 39.4ZM27.7 38.9L28.6 39.4L28.6 40.4L27.7 40.9L26.9 40.4L26.9 39.4ZM29.8 38.9L30.6 39.4L30.6 40.4L29.8 40.9L28.9 40.4L28.9 39.4ZM31.8 38.9L32.7 39.4L32.7 40.4L31.8 40.9L31.0 40.4L31.0 39.4ZM33.9 38.9L34.7 39.4L34.7 40.4L33.9 40.9L33.0 40.4L33.0 39.4ZM35.9 38.9L36.8 39.4L36.8 40.4L35.9 40.9L35.1 40.4L35.1 39.4ZM38.0 38.9L38.8 39.4L38.8 40.4L38.0 40.9L37.1 40.4L37.1 39.4ZM40.0 38.9L40.9 39.4L40.9 40.4L40.0 40.9L39.2 40.4L39.2 39.4ZM42.1 38.9L42.9 39.4L42.9 40.4L42.1 40.9L41.2 40.4L41.2 39.4ZM-2.0 40.7L-1.1 41.2L-1.1 42.2L-2.0 42.7L-2.9 42.2L-2.9 41.2ZM0.0 40.7L0.9 41.2L0.9 42.2L0.0 42.7L-0.8 42.2L-0.8 41.2ZM2.1 40.7L3.0 41.2L3.0 42.2L2.1 42.7L1.2 42.2L1.2 41.2ZM4.1 40.7L5.0 41.2L5.0 42.2L4.1 42.7L3.3 42.2L3.3 41.2ZM6.2 40.7L7.1 41.2L7.1 42.2L6.2 42.7L5.3 42.2L5.3 41.2ZM8.2 40.7L9.1 41.2L9.1 42.2L8.2 42.7L7.4 42.2L7.4 41.2ZM10.3 40.7L11.2 41.2L11.2 42.2L10.3 42.7L9.4 42.2L9.4 41.2ZM12.3 40.7L13.2 41.2L13.2 42.2L12.3 42.7L11.5 42.2L11.5 41.2ZM14.4 40.7L15.3 41.2L15.3 42.2L14.4 42.7L13.5 42.2L13.5 41.2ZM16.4 40.7L17.3 41.2L17.3 42.2L16.4 42.7L15.6 42.2L15.6 41.2ZM18.5 40.7L19.4 41.2L19.4 42.2L18.5 42.7L17.6 42.2L17.6 41.2ZM20.5 40.7L21.4 41.2L21.4 42.2L20.5 42.7L19.7 42.2L19.7 41.2ZM22.6 40.7L23.5 41.2L23.5 42.2L22.6 42.7L21.7 42.2L21.7 41.2ZM24.6 40.7L25.5 41.2L25.5 42.2L24.6 42.7L23.8 42.2L23.8 41.2ZM26.7 40.7L27.6 41.2L27.6 42.2L26.7 42.7L25.8 42.2L25.8 41.2ZM28.7 40.7L29.6 41.2L29.6 42.2L28.7 42.7L27.9 42.2L27.9 41.2ZM30.8 40.7L31.7 41.2L31.7 42.2L30.8 42.7L29.9 42.2L29.9 41.2ZM32.8 40.7L33.7 41.2L33.7 42.2L32.8 42.7L32.0 42.2L32.0 41.2ZM34.9 40.7L35.8 41.2L35.8 42.2L34.9 42.7L34.0 42.2L34.0 41.2ZM36.9 40.7L37.8 41.2L37.8 42.2L36.9 42.7L36.1 42.2L36.1 41.2ZM39.0 40.7L39.9 41.2L39.9 42.2L39.0 42.7L38.1 42.2L38.1 41.2ZM41.0 40.7L41.9 41.2L41.9 42.2L41.0 42.7L40.2 42.2L40.2 41.2ZM-1.0 42.5L-0.1 43.0L-0.1 44.0L-1.0 44.5L-1.8 44.0L-1.8 43.0ZM1.1 42.5L1.9 43.0L1.9 44.0L1.1 44.5L0.2 44.0L0.2 43.0ZM3.1 42.5L4.0 43.0L4.0 44.0L3.1 44.5L2.3 44.0L2.3 43.0ZM5.2 42.5L6.0 43.0L6.0 44.0L5.2 44.5L4.3 44.0L4.3 43.0ZM7.2 42.5L8.1 43.0L8.1 44.0L7.2 44.5L6.4 44.0L6.4 43.0ZM9.3 42.5L10.1 43.0L10.1 44.0L9.3 44.5L8.4 44.0L8.4 43.0ZM11.3 42.5L12.2 43.0L12.2 44.0L11.3 44.5L10.5 44.0L10.5 43.0ZM13.4 42.5L14.2 43.0L14.2 44.0L13.4 44.5L12.5 44.0L12.5 43.0ZM15.4 42.5L16.3 43.0L16.3 44.0L15.4 44.5L14.6 44.0L14.6 43.0ZM17.5 42.5L18.3 43.0L18.3 44.0L17.5 44.5L16.6 44.0L16.6 43.0ZM19.5 42.5L20.4 43.0L20.4 44.0L19.5 44.5L18.7 44.0L18.7 43.0ZM21.6 42.5L22.4 43.0L22.4 44.0L21.6 44.5L20.7 44.0L20.7 43.0ZM23.6 42.5L24.5 43.0L24.5 44.0L23.6 44.5L22.8 44.0L22.8 43.0ZM25.7 42.5L26.5 43.0L26.5 44.0L25.7 44.5L24.8 44.0L24.8 43.0ZM27.7 42.5L28.6 43.0L28.6 44.0L27.7 44.5L26.9 44.0L26.9 43.0ZM29.8 42.5L30.6 43.0L30.6 44.0L29.8 44.5L28.9 44.0L28.9 43.0ZM31.8 42.5L32.7 43.0L32.7 44.0L31.8 44.5L31.0 44.0L31.0 43.0ZM33.9 42.5L34.7 43.0L34.7 44.0L33.9 44.5L33.0 44.0L33.0 43.0ZM35.9 42.5L36.8 43.0L36.8 44.0L35.9 44.5L35.1 44.0L35.1 43.0ZM38.0 42.5L38.8 43.0L38.8 44.0L38.0 44.5L37.1 44.0L37.1 43.0ZM40.0 42.5L40.9 43.0L40.9 44.0L40.0 44.5L39.2 44.0L39.2 43.0ZM-2.0 44.3L-1.1 44.8L-1.1 45.8L-2.0 46.3L-2.9 45.8L-2.9 44.8ZM0.0 44.3L0.9 44.8L0.9 45.8L0.0 46.3L-0.8 45.8L-0.8 44.8ZM2.1 44.3L3.0 44.8L3.0 45.8L2.1 46.3L1.2 45.8L1.2 44.8ZM4.1 44.3L5.0 44.8L5.0 45.8L4.1 46.3L3.3 45.8L3.3 44.8ZM6.2 44.3L7.1 44.8L7.1 45.8L6.2 46.3L5.3 45.8L5.3 44.8ZM8.2 44.3L9.1 44.8L9.1 45.8L8.2 46.3L7.4 45.8L7.4 44.8ZM10.3 44.3L11.2 44.8L11.2 45.8L10.3 46.3L9.4 45.8L9.4 44.8ZM12.3 44.3L13.2 44.8L13.2 45.8L12.3 46.3L11.5 45.8L11.5 44.8ZM14.4 44.3L15.3 44.8L15.3 45.8L14.4 46.3L13.5 45.8L13.5 44.8ZM16.4 44.3L17.3 44.8L17.3 45.8L16.4 46.3L15.6 45.8L15.6 44.8ZM18.5 44.3L19.4 44.8L19.4 45.8L18.5 46.3L17.6 45.8L17.6 44.8ZM20.5 44.3L21.4 44.8L21.4 45.8L20.5 46.3L19.7 45.8L19.7 44.8ZM22.6 44.3L23.5 44.8L23.5 45.8L22.6 46.3L21.7 45.8L21.7 44.8ZM24.6 44.3L25.5 44.8L25.5 45.8L24.6 46.3L23.8 45.8L23.8 44.8ZM26.7 44.3L27.6 44.8L27.6 45.8L26.7 46.3L25.8 45.8L25.8 44.8ZM28.7 44.3L29.6 44.8L29.6 45.8L28.7 46.3L27.9 45.8L27.9 44.8ZM30.8 44.3L31.7 44.8L31.7 45.8L30.8 46.3L29.9 45.8L29.9 44.8ZM32.8 44.3L33.7 44.8L33.7 45.8L32.8 46.3L32.0 45.8L32.0 44.8ZM34.9 44.3L35.8 44.8L35.8 45.8L34.9 46.3L34.0 45.8L34.0 44.8ZM36.9 44.3L37.8 44.8L37.8 45.8L36.9 46.3L36.1 45.8L36.1 44.8ZM39.0 44.3L39.9 44.8L39.9 45.8L39.0 46.3L38.1 45.8L38.1 44.8ZM-1.0 46.1L-0.1 46.6L-0.1 47.6L-1.0 48.1L-1.8 47.6L-1.8 46.6ZM1.1 46.1L1.9 46.6L1.9 47.6L1.1 48.1L0.2 47.6L0.2 46.6ZM3.1 46.1L4.0 46.6L4.0 47.6L3.1 48.1L2.3 47.6L2.3 46.6ZM5.2 46.1L6.0 46.6L6.0 47.6L5.2 48.1L4.3 47.6L4.3 46.6ZM7.2 46.1L8.1 46.6L8.1 47.6L7.2 48.1L6.4 47.6L6.4 46.6ZM9.3 46.1L10.1 46.6L10.1 47.6L9.3 48.1L8.4 47.6L8.4 46.6ZM11.3 46.1L12.2 46.6L12.2 47.6L11.3 48.1L10.5 47.6L10.5 46.6ZM13.4 46.1L14.2 46.6L14.2 47.6L13.4 48.1L12.5 47.6L12.5 46.6ZM15.4 46.1L16.3 46.6L16.3 47.6L15.4 48.1L14.6 47.6L14.6 46.6ZM17.5 46.1L18.3 46.6L18.3 47.6L17.5 48.1L16.6 47.6L16.6 46.6ZM19.5 46.1L20.4 46.6L20.4 47.6L19.5 48.1L18.7 47.6L18.7 46.6ZM21.6 46.1L22.4 46.6L22.4 47.6L21.6 48.1L20.7 47.6L20.7 46.6ZM23.6 46.1L24.5 46.6L24.5 47.6L23.6 48.1L22.8 47.6L22.8 46.6ZM25.7 46.1L26.5 46.6L26.5 47.6L25.7 48.1L24.8 47.6L24.8 46.6ZM27.7 46.1L28.6 46.6L28.6 47.6L27.7 48.1L26.9 47.6L26.9 46.6ZM29.8 46.1L30.6 46.6L30.6 47.6L29.8 48.1L28.9 47.6L28.9 46.6ZM31.8 46.1L32.7 46.6L32.7 47.6L31.8 48.1L31.0 47.6L31.0 46.6ZM33.9 46.1L34.7 46.6L34.7 47.6L33.9 48.1L33.0 47.6L33.0 46.6ZM35.9 46.1L36.8 46.6L36.8 47.6L35.9 48.1L35.1 47.6L35.1 46.6ZM0.0 47.8L0.9 48.3L0.9 49.3L0.0 49.8L-0.8 49.3L-0.8 48.3ZM2.1 47.8L3.0 48.3L3.0 49.3L2.1 49.8L1.2 49.3L1.2 48.3ZM4.1 47.8L5.0 48.3L5.0 49.3L4.1 49.8L3.3 49.3L3.3 48.3ZM6.2 47.8L7.1 48.3L7.1 49.3L6.2 49.8L5.3 49.3L5.3 48.3ZM8.2 47.8L9.1 48.3L9.1 49.3L8.2 49.8L7.4 49.3L7.4 48.3ZM10.3 47.8L11.2 48.3L11.2 49.3L10.3 49.8L9.4 49.3L9.4 48.3ZM12.3 47.8L13.2 48.3L13.2 49.3L12.3 49.8L11.5 49.3L11.5 48.3ZM14.4 47.8L15.3 48.3L15.3 49.3L14.4 49.8L13.5 49.3L13.5 48.3ZM16.4 47.8L17.3 48.3L17.3 49.3L16.4 49.8L15.6 49.3L15.6 48.3ZM18.5 47.8L19.4 48.3L19.4 49.3L18.5 49.8L17.6 49.3L17.6 48.3ZM20.5 47.8L21.4 48.3L21.4 49.3L20.5 49.8L19.7 49.3L19.7 48.3ZM22.6 47.8L23.5 48.3L23.5 49.3L22.6 49.8L21.7 49.3L21.7 48.3ZM24.6 47.8L25.5 48.3L25.5 49.3L24.6 49.8L23.8 49.3L23.8 48.3ZM26.7 47.8L27.6 48.3L27.6 49.3L26.7 49.8L25.8 49.3L25.8 48.3ZM28.7 47.8L29.6 48.3L29.6 49.3L28.7 49.8L27.9 49.3L27.9 48.3ZM30.8 47.8L31.7 48.3L31.7 49.3L30.8 49.8L29.9 49.3L29.9 48.3ZM32.8 47.8L33.7 48.3L33.7 49.3L32.8 49.8L32.0 49.3L32.0 48.3ZM34.9 47.8L35.8 48.3L35.8 49.3L34.9 49.8L34.0 49.3L34.0 48.3ZM3.1 49.6L4.0 50.1L4.0 51.1L3.1 51.6L2.3 51.1L2.3 50.1ZM5.2 49.6L6.0 50.1L6.0 51.1L5.2 51.6L4.3 51.1L4.3 50.1ZM7.2 49.6L8.1 50.1L8.1 51.1L7.2 51.6L6.4 51.1L6.4 50.1ZM9.3 49.6L10.1 50.1L10.1 51.1L9.3 51.6L8.4 51.1L8.4 50.1ZM11.3 49.6L12.2 50.1L12.2 51.1L11.3 51.6L10.5 51.1L10.5 50.1ZM13.4 49.6L14.2 50.1L14.2 51.1L13.4 51.6L12.5 51.1L12.5 50.1ZM15.4 49.6L16.3 50.1L16.3 51.1L15.4 51.6L14.6 51.1L14.6 50.1ZM17.5 49.6L18.3 50.1L18.3 51.1L17.5 51.6L16.6 51.1L16.6 50.1ZM19.5 49.6L20.4 50.1L20.4 51.1L19.5 51.6L18.7 51.1L18.7 50.1ZM21.6 49.6L22.4 50.1L22.4 51.1L21.6 51.6L20.7 51.1L20.7 50.1ZM23.6 49.6L24.5 50.1L24.5 51.1L23.6 51.6L22.8 51.1L22.8 50.1ZM25.7 49.6L26.5 50.1L26.5 51.1L25.7 51.6L24.8 51.1L24.8 50.1ZM27.7 49.6L28.6 50.1L28.6 51.1L27.7 51.6L26.9 51.1L26.9 50.1ZM29.8 49.6L30.6 50.1L30.6 51.1L29.8 51.6L28.9 51.1L28.9 50.1ZM31.8 49.6L32.7 50.1L32.7 51.1L31.8 51.6L31.0 51.1L31.0 50.1ZM6.2 51.4L7.1 51.9L7.1 52.9L6.2 53.4L5.3 52.9L5.3 51.9ZM8.2 51.4L9.1 51.9L9.1 52.9L8.2 53.4L7.4 52.9L7.4 51.9ZM10.3 51.4L11.2 51.9L11.2 52.9L10.3 53.4L9.4 52.9L9.4 51.9ZM12.3 51.4L13.2 51.9L13.2 52.9L12.3 53.4L11.5 52.9L11.5 51.9ZM14.4 51.4L15.3 51.9L15.3 52.9L14.4 53.4L13.5 52.9L13.5 51.9ZM16.4 51.4L17.3 51.9L17.3 52.9L16.4 53.4L15.6 52.9L15.6 51.9ZM18.5 51.4L19.4 51.9L19.4 52.9L18.5 53.4L17.6 52.9L17.6 51.9ZM20.5 51.4L21.4 51.9L21.4 52.9L20.5 53.4L19.7 52.9L19.7 51.9ZM22.6 51.4L23.5 51.9L23.5 52.9L22.6 53.4L21.7 52.9L21.7 51.9ZM24.6 51.4L25.5 51.9L25.5 52.9L24.6 53.4L23.8 52.9L23.8 51.9ZM26.7 51.4L27.6 51.9L27.6 52.9L26.7 53.4L25.8 52.9L25.8 51.9ZM28.7 51.4L29.6 51.9L29.6 52.9L28.7 53.4L27.9 52.9L27.9 51.9ZM11.3 53.2L12.2 53.7L12.2 54.7L11.3 55.2L10.5 54.7L10.5 53.7ZM13.4 53.2L14.2 53.7L14.2 54.7L13.4 55.2L12.5 54.7L12.5 53.7ZM15.4 53.2L16.3 53.7L16.3 54.7L15.4 55.2L14.6 54.7L14.6 53.7ZM17.5 53.2L18.3 53.7L18.3 54.7L17.5 55.2L16.6 54.7L16.6 53.7ZM19.5 53.2L20.4 53.7L20.4 54.7L19.5 55.2L18.7 54.7L18.7 53.7ZM21.6 53.2L22.4 53.7L22.4 54.7L21.6 55.2L20.7 54.7L20.7 53.7ZM23.6 53.2L24.5 53.7L24.5 54.7L23.6 55.2L22.8 54.7L22.8 53.7Z",
+        "fill": "#00FFFFFF",
+        "stroke": "#6E5634",
+        "strokeWidth": 0.2,
+        "opacity": 0.6
+       },
+       {
+        "d": "M3.6 22.8L7.6 20.4V25.2Z",
+        "fill": "#FFFFFF"
+       }
+      ],
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Bild: Gruppenfoto der drei Karten auf der Produktseite (linker Rand teilweise verdeckt, Aufbau wie Silver). Wabenmuster nachgebaut. Rückseite ohne Foto. Prüfabweichung erwartet: Vergleichsfoto zeigt die Silver-Karte, die Farbe stammt aus dem Gruppenfoto.",
+     "sources": [
+      "https://www.kbc.be/particulieren/nl/product/betalen/betaalkaarten/kredietkaarten-en-prepaid-kaarten/kredietkaart-silver-gold-platinum.html"
+     ]
+    },
+    {
+     "product": "KBC Mastercard Platinum",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.kbc.platinum",
+      "name": "KBC Mastercard Platinum",
+      "base": {
+       "colors": [
+        "#1F252B"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "embossed",
+      "textColor": "#D5D7DA",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         64.8,
+         12.3,
+         14,
+         10.4
+        ],
+        "network": [
+         6.9,
+         2,
+         17.7,
+         11
+        ],
+        "chip": [
+         9.8,
+         19.4,
+         11,
+         9
+        ],
+        "contactless": [
+         71,
+         35,
+         7
+        ],
+        "number": [
+         8.6,
+         40
+        ],
+        "numberSize": 5.2,
+        "numberWidth": 67,
+        "expiry": [
+         45.6,
+         24.5,
+         37
+        ],
+        "expiryLabel": "valid",
+        "holder": [
+         6.5,
+         50.4
+        ],
+        "holderSize": 3.4,
+        "texts": [
+         {
+          "t": "mastercard",
+          "x": 15.7,
+          "y": 16.8,
+          "size": 3,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "center"
+         },
+         {
+          "t": "Credit",
+          "x": 71.6,
+          "y": 28.8,
+          "size": 2.8,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "center"
+         }
+        ],
+        "hide": []
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/kbc.svg",
+      "logoTint": "#FFFFFF",
+      "areas": [
+       {
+        "d": "M0.0 -2.0L0.9 -1.5L0.9 -0.5L0.0 0.0L-0.8 -0.5L-0.8 -1.5ZM2.1 -2.0L3.0 -1.5L3.0 -0.5L2.1 0.0L1.2 -0.5L1.2 -1.5ZM4.1 -2.0L5.0 -1.5L5.0 -0.5L4.1 0.0L3.3 -0.5L3.3 -1.5ZM6.2 -2.0L7.1 -1.5L7.1 -0.5L6.2 0.0L5.3 -0.5L5.3 -1.5ZM8.2 -2.0L9.1 -1.5L9.1 -0.5L8.2 0.0L7.4 -0.5L7.4 -1.5ZM10.3 -2.0L11.2 -1.5L11.2 -0.5L10.3 0.0L9.4 -0.5L9.4 -1.5ZM12.3 -2.0L13.2 -1.5L13.2 -0.5L12.3 0.0L11.5 -0.5L11.5 -1.5ZM14.4 -2.0L15.3 -1.5L15.3 -0.5L14.4 0.0L13.5 -0.5L13.5 -1.5ZM16.4 -2.0L17.3 -1.5L17.3 -0.5L16.4 0.0L15.6 -0.5L15.6 -1.5ZM18.5 -2.0L19.4 -1.5L19.4 -0.5L18.5 0.0L17.6 -0.5L17.6 -1.5ZM20.5 -2.0L21.4 -1.5L21.4 -0.5L20.5 0.0L19.7 -0.5L19.7 -1.5ZM22.6 -2.0L23.5 -1.5L23.5 -0.5L22.6 0.0L21.7 -0.5L21.7 -1.5ZM24.6 -2.0L25.5 -1.5L25.5 -0.5L24.6 0.0L23.8 -0.5L23.8 -1.5ZM26.7 -2.0L27.6 -1.5L27.6 -0.5L26.7 0.0L25.8 -0.5L25.8 -1.5ZM28.7 -2.0L29.6 -1.5L29.6 -0.5L28.7 0.0L27.9 -0.5L27.9 -1.5ZM30.8 -2.0L31.7 -1.5L31.7 -0.5L30.8 0.0L29.9 -0.5L29.9 -1.5ZM32.8 -2.0L33.7 -1.5L33.7 -0.5L32.8 0.0L32.0 -0.5L32.0 -1.5ZM34.9 -2.0L35.8 -1.5L35.8 -0.5L34.9 0.0L34.0 -0.5L34.0 -1.5ZM-1.0 -0.2L-0.1 0.3L-0.1 1.3L-1.0 1.8L-1.8 1.3L-1.8 0.3ZM1.1 -0.2L1.9 0.3L1.9 1.3L1.1 1.8L0.2 1.3L0.2 0.3ZM3.1 -0.2L4.0 0.3L4.0 1.3L3.1 1.8L2.3 1.3L2.3 0.3ZM5.2 -0.2L6.0 0.3L6.0 1.3L5.2 1.8L4.3 1.3L4.3 0.3ZM7.2 -0.2L8.1 0.3L8.1 1.3L7.2 1.8L6.4 1.3L6.4 0.3ZM9.3 -0.2L10.1 0.3L10.1 1.3L9.3 1.8L8.4 1.3L8.4 0.3ZM11.3 -0.2L12.2 0.3L12.2 1.3L11.3 1.8L10.5 1.3L10.5 0.3ZM13.4 -0.2L14.2 0.3L14.2 1.3L13.4 1.8L12.5 1.3L12.5 0.3ZM15.4 -0.2L16.3 0.3L16.3 1.3L15.4 1.8L14.6 1.3L14.6 0.3ZM17.5 -0.2L18.3 0.3L18.3 1.3L17.5 1.8L16.6 1.3L16.6 0.3ZM19.5 -0.2L20.4 0.3L20.4 1.3L19.5 1.8L18.7 1.3L18.7 0.3ZM21.6 -0.2L22.4 0.3L22.4 1.3L21.6 1.8L20.7 1.3L20.7 0.3ZM23.6 -0.2L24.5 0.3L24.5 1.3L23.6 1.8L22.8 1.3L22.8 0.3ZM25.7 -0.2L26.5 0.3L26.5 1.3L25.7 1.8L24.8 1.3L24.8 0.3ZM27.7 -0.2L28.6 0.3L28.6 1.3L27.7 1.8L26.9 1.3L26.9 0.3ZM29.8 -0.2L30.6 0.3L30.6 1.3L29.8 1.8L28.9 1.3L28.9 0.3ZM31.8 -0.2L32.7 0.3L32.7 1.3L31.8 1.8L31.0 1.3L31.0 0.3ZM33.9 -0.2L34.7 0.3L34.7 1.3L33.9 1.8L33.0 1.3L33.0 0.3ZM35.9 -0.2L36.8 0.3L36.8 1.3L35.9 1.8L35.1 1.3L35.1 0.3ZM-2.0 1.6L-1.1 2.1L-1.1 3.1L-2.0 3.6L-2.9 3.1L-2.9 2.1ZM0.0 1.6L0.9 2.1L0.9 3.1L0.0 3.6L-0.8 3.1L-0.8 2.1ZM2.1 1.6L3.0 2.1L3.0 3.1L2.1 3.6L1.2 3.1L1.2 2.1ZM4.1 1.6L5.0 2.1L5.0 3.1L4.1 3.6L3.3 3.1L3.3 2.1ZM6.2 1.6L7.1 2.1L7.1 3.1L6.2 3.6L5.3 3.1L5.3 2.1ZM8.2 1.6L9.1 2.1L9.1 3.1L8.2 3.6L7.4 3.1L7.4 2.1ZM10.3 1.6L11.2 2.1L11.2 3.1L10.3 3.6L9.4 3.1L9.4 2.1ZM12.3 1.6L13.2 2.1L13.2 3.1L12.3 3.6L11.5 3.1L11.5 2.1ZM14.4 1.6L15.3 2.1L15.3 3.1L14.4 3.6L13.5 3.1L13.5 2.1ZM16.4 1.6L17.3 2.1L17.3 3.1L16.4 3.6L15.6 3.1L15.6 2.1ZM18.5 1.6L19.4 2.1L19.4 3.1L18.5 3.6L17.6 3.1L17.6 2.1ZM20.5 1.6L21.4 2.1L21.4 3.1L20.5 3.6L19.7 3.1L19.7 2.1ZM22.6 1.6L23.5 2.1L23.5 3.1L22.6 3.6L21.7 3.1L21.7 2.1ZM24.6 1.6L25.5 2.1L25.5 3.1L24.6 3.6L23.8 3.1L23.8 2.1ZM26.7 1.6L27.6 2.1L27.6 3.1L26.7 3.6L25.8 3.1L25.8 2.1ZM28.7 1.6L29.6 2.1L29.6 3.1L28.7 3.6L27.9 3.1L27.9 2.1ZM30.8 1.6L31.7 2.1L31.7 3.1L30.8 3.6L29.9 3.1L29.9 2.1ZM32.8 1.6L33.7 2.1L33.7 3.1L32.8 3.6L32.0 3.1L32.0 2.1ZM34.9 1.6L35.8 2.1L35.8 3.1L34.9 3.6L34.0 3.1L34.0 2.1ZM36.9 1.6L37.8 2.1L37.8 3.1L36.9 3.6L36.1 3.1L36.1 2.1ZM39.0 1.6L39.9 2.1L39.9 3.1L39.0 3.6L38.1 3.1L38.1 2.1ZM-1.0 3.3L-0.1 3.8L-0.1 4.8L-1.0 5.3L-1.8 4.8L-1.8 3.8ZM1.1 3.3L1.9 3.8L1.9 4.8L1.1 5.3L0.2 4.8L0.2 3.8ZM3.1 3.3L4.0 3.8L4.0 4.8L3.1 5.3L2.3 4.8L2.3 3.8ZM5.2 3.3L6.0 3.8L6.0 4.8L5.2 5.3L4.3 4.8L4.3 3.8ZM7.2 3.3L8.1 3.8L8.1 4.8L7.2 5.3L6.4 4.8L6.4 3.8ZM9.3 3.3L10.1 3.8L10.1 4.8L9.3 5.3L8.4 4.8L8.4 3.8ZM11.3 3.3L12.2 3.8L12.2 4.8L11.3 5.3L10.5 4.8L10.5 3.8ZM13.4 3.3L14.2 3.8L14.2 4.8L13.4 5.3L12.5 4.8L12.5 3.8ZM15.4 3.3L16.3 3.8L16.3 4.8L15.4 5.3L14.6 4.8L14.6 3.8ZM17.5 3.3L18.3 3.8L18.3 4.8L17.5 5.3L16.6 4.8L16.6 3.8ZM19.5 3.3L20.4 3.8L20.4 4.8L19.5 5.3L18.7 4.8L18.7 3.8ZM21.6 3.3L22.4 3.8L22.4 4.8L21.6 5.3L20.7 4.8L20.7 3.8ZM23.6 3.3L24.5 3.8L24.5 4.8L23.6 5.3L22.8 4.8L22.8 3.8ZM25.7 3.3L26.5 3.8L26.5 4.8L25.7 5.3L24.8 4.8L24.8 3.8ZM27.7 3.3L28.6 3.8L28.6 4.8L27.7 5.3L26.9 4.8L26.9 3.8ZM29.8 3.3L30.6 3.8L30.6 4.8L29.8 5.3L28.9 4.8L28.9 3.8ZM31.8 3.3L32.7 3.8L32.7 4.8L31.8 5.3L31.0 4.8L31.0 3.8ZM33.9 3.3L34.7 3.8L34.7 4.8L33.9 5.3L33.0 4.8L33.0 3.8ZM35.9 3.3L36.8 3.8L36.8 4.8L35.9 5.3L35.1 4.8L35.1 3.8ZM38.0 3.3L38.8 3.8L38.8 4.8L38.0 5.3L37.1 4.8L37.1 3.8ZM40.0 3.3L40.9 3.8L40.9 4.8L40.0 5.3L39.2 4.8L39.2 3.8ZM-2.0 5.1L-1.1 5.6L-1.1 6.6L-2.0 7.1L-2.9 6.6L-2.9 5.6ZM0.0 5.1L0.9 5.6L0.9 6.6L0.0 7.1L-0.8 6.6L-0.8 5.6ZM2.1 5.1L3.0 5.6L3.0 6.6L2.1 7.1L1.2 6.6L1.2 5.6ZM4.1 5.1L5.0 5.6L5.0 6.6L4.1 7.1L3.3 6.6L3.3 5.6ZM6.2 5.1L7.1 5.6L7.1 6.6L6.2 7.1L5.3 6.6L5.3 5.6ZM8.2 5.1L9.1 5.6L9.1 6.6L8.2 7.1L7.4 6.6L7.4 5.6ZM10.3 5.1L11.2 5.6L11.2 6.6L10.3 7.1L9.4 6.6L9.4 5.6ZM12.3 5.1L13.2 5.6L13.2 6.6L12.3 7.1L11.5 6.6L11.5 5.6ZM14.4 5.1L15.3 5.6L15.3 6.6L14.4 7.1L13.5 6.6L13.5 5.6ZM16.4 5.1L17.3 5.6L17.3 6.6L16.4 7.1L15.6 6.6L15.6 5.6ZM18.5 5.1L19.4 5.6L19.4 6.6L18.5 7.1L17.6 6.6L17.6 5.6ZM20.5 5.1L21.4 5.6L21.4 6.6L20.5 7.1L19.7 6.6L19.7 5.6ZM22.6 5.1L23.5 5.6L23.5 6.6L22.6 7.1L21.7 6.6L21.7 5.6ZM24.6 5.1L25.5 5.6L25.5 6.6L24.6 7.1L23.8 6.6L23.8 5.6ZM26.7 5.1L27.6 5.6L27.6 6.6L26.7 7.1L25.8 6.6L25.8 5.6ZM28.7 5.1L29.6 5.6L29.6 6.6L28.7 7.1L27.9 6.6L27.9 5.6ZM30.8 5.1L31.7 5.6L31.7 6.6L30.8 7.1L29.9 6.6L29.9 5.6ZM32.8 5.1L33.7 5.6L33.7 6.6L32.8 7.1L32.0 6.6L32.0 5.6ZM34.9 5.1L35.8 5.6L35.8 6.6L34.9 7.1L34.0 6.6L34.0 5.6ZM36.9 5.1L37.8 5.6L37.8 6.6L36.9 7.1L36.1 6.6L36.1 5.6ZM39.0 5.1L39.9 5.6L39.9 6.6L39.0 7.1L38.1 6.6L38.1 5.6ZM41.0 5.1L41.9 5.6L41.9 6.6L41.0 7.1L40.2 6.6L40.2 5.6ZM-1.0 6.9L-0.1 7.4L-0.1 8.4L-1.0 8.9L-1.8 8.4L-1.8 7.4ZM1.1 6.9L1.9 7.4L1.9 8.4L1.1 8.9L0.2 8.4L0.2 7.4ZM3.1 6.9L4.0 7.4L4.0 8.4L3.1 8.9L2.3 8.4L2.3 7.4ZM5.2 6.9L6.0 7.4L6.0 8.4L5.2 8.9L4.3 8.4L4.3 7.4ZM7.2 6.9L8.1 7.4L8.1 8.4L7.2 8.9L6.4 8.4L6.4 7.4ZM9.3 6.9L10.1 7.4L10.1 8.4L9.3 8.9L8.4 8.4L8.4 7.4ZM11.3 6.9L12.2 7.4L12.2 8.4L11.3 8.9L10.5 8.4L10.5 7.4ZM13.4 6.9L14.2 7.4L14.2 8.4L13.4 8.9L12.5 8.4L12.5 7.4ZM15.4 6.9L16.3 7.4L16.3 8.4L15.4 8.9L14.6 8.4L14.6 7.4ZM17.5 6.9L18.3 7.4L18.3 8.4L17.5 8.9L16.6 8.4L16.6 7.4ZM19.5 6.9L20.4 7.4L20.4 8.4L19.5 8.9L18.7 8.4L18.7 7.4ZM21.6 6.9L22.4 7.4L22.4 8.4L21.6 8.9L20.7 8.4L20.7 7.4ZM23.6 6.9L24.5 7.4L24.5 8.4L23.6 8.9L22.8 8.4L22.8 7.4ZM25.7 6.9L26.5 7.4L26.5 8.4L25.7 8.9L24.8 8.4L24.8 7.4ZM27.7 6.9L28.6 7.4L28.6 8.4L27.7 8.9L26.9 8.4L26.9 7.4ZM29.8 6.9L30.6 7.4L30.6 8.4L29.8 8.9L28.9 8.4L28.9 7.4ZM31.8 6.9L32.7 7.4L32.7 8.4L31.8 8.9L31.0 8.4L31.0 7.4ZM33.9 6.9L34.7 7.4L34.7 8.4L33.9 8.9L33.0 8.4L33.0 7.4ZM35.9 6.9L36.8 7.4L36.8 8.4L35.9 8.9L35.1 8.4L35.1 7.4ZM38.0 6.9L38.8 7.4L38.8 8.4L38.0 8.9L37.1 8.4L37.1 7.4ZM40.0 6.9L40.9 7.4L40.9 8.4L40.0 8.9L39.2 8.4L39.2 7.4ZM42.1 6.9L42.9 7.4L42.9 8.4L42.1 8.9L41.2 8.4L41.2 7.4ZM-2.0 8.7L-1.1 9.2L-1.1 10.2L-2.0 10.7L-2.9 10.2L-2.9 9.2ZM0.0 8.7L0.9 9.2L0.9 10.2L0.0 10.7L-0.8 10.2L-0.8 9.2ZM2.1 8.7L3.0 9.2L3.0 10.2L2.1 10.7L1.2 10.2L1.2 9.2ZM4.1 8.7L5.0 9.2L5.0 10.2L4.1 10.7L3.3 10.2L3.3 9.2ZM6.2 8.7L7.1 9.2L7.1 10.2L6.2 10.7L5.3 10.2L5.3 9.2ZM8.2 8.7L9.1 9.2L9.1 10.2L8.2 10.7L7.4 10.2L7.4 9.2ZM10.3 8.7L11.2 9.2L11.2 10.2L10.3 10.7L9.4 10.2L9.4 9.2ZM12.3 8.7L13.2 9.2L13.2 10.2L12.3 10.7L11.5 10.2L11.5 9.2ZM14.4 8.7L15.3 9.2L15.3 10.2L14.4 10.7L13.5 10.2L13.5 9.2ZM16.4 8.7L17.3 9.2L17.3 10.2L16.4 10.7L15.6 10.2L15.6 9.2ZM18.5 8.7L19.4 9.2L19.4 10.2L18.5 10.7L17.6 10.2L17.6 9.2ZM20.5 8.7L21.4 9.2L21.4 10.2L20.5 10.7L19.7 10.2L19.7 9.2ZM22.6 8.7L23.5 9.2L23.5 10.2L22.6 10.7L21.7 10.2L21.7 9.2ZM24.6 8.7L25.5 9.2L25.5 10.2L24.6 10.7L23.8 10.2L23.8 9.2ZM26.7 8.7L27.6 9.2L27.6 10.2L26.7 10.7L25.8 10.2L25.8 9.2ZM28.7 8.7L29.6 9.2L29.6 10.2L28.7 10.7L27.9 10.2L27.9 9.2ZM30.8 8.7L31.7 9.2L31.7 10.2L30.8 10.7L29.9 10.2L29.9 9.2ZM32.8 8.7L33.7 9.2L33.7 10.2L32.8 10.7L32.0 10.2L32.0 9.2ZM34.9 8.7L35.8 9.2L35.8 10.2L34.9 10.7L34.0 10.2L34.0 9.2ZM36.9 8.7L37.8 9.2L37.8 10.2L36.9 10.7L36.1 10.2L36.1 9.2ZM39.0 8.7L39.9 9.2L39.9 10.2L39.0 10.7L38.1 10.2L38.1 9.2ZM41.0 8.7L41.9 9.2L41.9 10.2L41.0 10.7L40.2 10.2L40.2 9.2ZM43.1 8.7L44.0 9.2L44.0 10.2L43.1 10.7L42.2 10.2L42.2 9.2ZM-1.0 10.5L-0.1 11.0L-0.1 12.0L-1.0 12.5L-1.8 12.0L-1.8 11.0ZM1.1 10.5L1.9 11.0L1.9 12.0L1.1 12.5L0.2 12.0L0.2 11.0ZM3.1 10.5L4.0 11.0L4.0 12.0L3.1 12.5L2.3 12.0L2.3 11.0ZM5.2 10.5L6.0 11.0L6.0 12.0L5.2 12.5L4.3 12.0L4.3 11.0ZM7.2 10.5L8.1 11.0L8.1 12.0L7.2 12.5L6.4 12.0L6.4 11.0ZM9.3 10.5L10.1 11.0L10.1 12.0L9.3 12.5L8.4 12.0L8.4 11.0ZM11.3 10.5L12.2 11.0L12.2 12.0L11.3 12.5L10.5 12.0L10.5 11.0ZM13.4 10.5L14.2 11.0L14.2 12.0L13.4 12.5L12.5 12.0L12.5 11.0ZM15.4 10.5L16.3 11.0L16.3 12.0L15.4 12.5L14.6 12.0L14.6 11.0ZM17.5 10.5L18.3 11.0L18.3 12.0L17.5 12.5L16.6 12.0L16.6 11.0ZM19.5 10.5L20.4 11.0L20.4 12.0L19.5 12.5L18.7 12.0L18.7 11.0ZM21.6 10.5L22.4 11.0L22.4 12.0L21.6 12.5L20.7 12.0L20.7 11.0ZM23.6 10.5L24.5 11.0L24.5 12.0L23.6 12.5L22.8 12.0L22.8 11.0ZM25.7 10.5L26.5 11.0L26.5 12.0L25.7 12.5L24.8 12.0L24.8 11.0ZM27.7 10.5L28.6 11.0L28.6 12.0L27.7 12.5L26.9 12.0L26.9 11.0ZM29.8 10.5L30.6 11.0L30.6 12.0L29.8 12.5L28.9 12.0L28.9 11.0ZM31.8 10.5L32.7 11.0L32.7 12.0L31.8 12.5L31.0 12.0L31.0 11.0ZM33.9 10.5L34.7 11.0L34.7 12.0L33.9 12.5L33.0 12.0L33.0 11.0ZM35.9 10.5L36.8 11.0L36.8 12.0L35.9 12.5L35.1 12.0L35.1 11.0ZM38.0 10.5L38.8 11.0L38.8 12.0L38.0 12.5L37.1 12.0L37.1 11.0ZM40.0 10.5L40.9 11.0L40.9 12.0L40.0 12.5L39.2 12.0L39.2 11.0ZM42.1 10.5L42.9 11.0L42.9 12.0L42.1 12.5L41.2 12.0L41.2 11.0ZM44.1 10.5L45.0 11.0L45.0 12.0L44.1 12.5L43.3 12.0L43.3 11.0ZM-2.0 12.2L-1.1 12.7L-1.1 13.7L-2.0 14.2L-2.9 13.7L-2.9 12.7ZM0.0 12.2L0.9 12.7L0.9 13.7L0.0 14.2L-0.8 13.7L-0.8 12.7ZM2.1 12.2L3.0 12.7L3.0 13.7L2.1 14.2L1.2 13.7L1.2 12.7ZM4.1 12.2L5.0 12.7L5.0 13.7L4.1 14.2L3.3 13.7L3.3 12.7ZM6.2 12.2L7.1 12.7L7.1 13.7L6.2 14.2L5.3 13.7L5.3 12.7ZM8.2 12.2L9.1 12.7L9.1 13.7L8.2 14.2L7.4 13.7L7.4 12.7ZM10.3 12.2L11.2 12.7L11.2 13.7L10.3 14.2L9.4 13.7L9.4 12.7ZM12.3 12.2L13.2 12.7L13.2 13.7L12.3 14.2L11.5 13.7L11.5 12.7ZM14.4 12.2L15.3 12.7L15.3 13.7L14.4 14.2L13.5 13.7L13.5 12.7ZM16.4 12.2L17.3 12.7L17.3 13.7L16.4 14.2L15.6 13.7L15.6 12.7ZM18.5 12.2L19.4 12.7L19.4 13.7L18.5 14.2L17.6 13.7L17.6 12.7ZM20.5 12.2L21.4 12.7L21.4 13.7L20.5 14.2L19.7 13.7L19.7 12.7ZM22.6 12.2L23.5 12.7L23.5 13.7L22.6 14.2L21.7 13.7L21.7 12.7ZM24.6 12.2L25.5 12.7L25.5 13.7L24.6 14.2L23.8 13.7L23.8 12.7ZM26.7 12.2L27.6 12.7L27.6 13.7L26.7 14.2L25.8 13.7L25.8 12.7ZM28.7 12.2L29.6 12.7L29.6 13.7L28.7 14.2L27.9 13.7L27.9 12.7ZM30.8 12.2L31.7 12.7L31.7 13.7L30.8 14.2L29.9 13.7L29.9 12.7ZM32.8 12.2L33.7 12.7L33.7 13.7L32.8 14.2L32.0 13.7L32.0 12.7ZM34.9 12.2L35.8 12.7L35.8 13.7L34.9 14.2L34.0 13.7L34.0 12.7ZM36.9 12.2L37.8 12.7L37.8 13.7L36.9 14.2L36.1 13.7L36.1 12.7ZM39.0 12.2L39.9 12.7L39.9 13.7L39.0 14.2L38.1 13.7L38.1 12.7ZM41.0 12.2L41.9 12.7L41.9 13.7L41.0 14.2L40.2 13.7L40.2 12.7ZM43.1 12.2L44.0 12.7L44.0 13.7L43.1 14.2L42.2 13.7L42.2 12.7ZM45.1 12.2L46.0 12.7L46.0 13.7L45.1 14.2L44.3 13.7L44.3 12.7ZM-1.0 14.0L-0.1 14.5L-0.1 15.5L-1.0 16.0L-1.8 15.5L-1.8 14.5ZM1.1 14.0L1.9 14.5L1.9 15.5L1.1 16.0L0.2 15.5L0.2 14.5ZM3.1 14.0L4.0 14.5L4.0 15.5L3.1 16.0L2.3 15.5L2.3 14.5ZM5.2 14.0L6.0 14.5L6.0 15.5L5.2 16.0L4.3 15.5L4.3 14.5ZM7.2 14.0L8.1 14.5L8.1 15.5L7.2 16.0L6.4 15.5L6.4 14.5ZM9.3 14.0L10.1 14.5L10.1 15.5L9.3 16.0L8.4 15.5L8.4 14.5ZM11.3 14.0L12.2 14.5L12.2 15.5L11.3 16.0L10.5 15.5L10.5 14.5ZM13.4 14.0L14.2 14.5L14.2 15.5L13.4 16.0L12.5 15.5L12.5 14.5ZM15.4 14.0L16.3 14.5L16.3 15.5L15.4 16.0L14.6 15.5L14.6 14.5ZM17.5 14.0L18.3 14.5L18.3 15.5L17.5 16.0L16.6 15.5L16.6 14.5ZM19.5 14.0L20.4 14.5L20.4 15.5L19.5 16.0L18.7 15.5L18.7 14.5ZM21.6 14.0L22.4 14.5L22.4 15.5L21.6 16.0L20.7 15.5L20.7 14.5ZM23.6 14.0L24.5 14.5L24.5 15.5L23.6 16.0L22.8 15.5L22.8 14.5ZM25.7 14.0L26.5 14.5L26.5 15.5L25.7 16.0L24.8 15.5L24.8 14.5ZM27.7 14.0L28.6 14.5L28.6 15.5L27.7 16.0L26.9 15.5L26.9 14.5ZM29.8 14.0L30.6 14.5L30.6 15.5L29.8 16.0L28.9 15.5L28.9 14.5ZM31.8 14.0L32.7 14.5L32.7 15.5L31.8 16.0L31.0 15.5L31.0 14.5ZM33.9 14.0L34.7 14.5L34.7 15.5L33.9 16.0L33.0 15.5L33.0 14.5ZM35.9 14.0L36.8 14.5L36.8 15.5L35.9 16.0L35.1 15.5L35.1 14.5ZM38.0 14.0L38.8 14.5L38.8 15.5L38.0 16.0L37.1 15.5L37.1 14.5ZM40.0 14.0L40.9 14.5L40.9 15.5L40.0 16.0L39.2 15.5L39.2 14.5ZM42.1 14.0L42.9 14.5L42.9 15.5L42.1 16.0L41.2 15.5L41.2 14.5ZM44.1 14.0L45.0 14.5L45.0 15.5L44.1 16.0L43.3 15.5L43.3 14.5ZM46.2 14.0L47.0 14.5L47.0 15.5L46.2 16.0L45.3 15.5L45.3 14.5ZM-2.0 15.8L-1.1 16.3L-1.1 17.3L-2.0 17.8L-2.9 17.3L-2.9 16.3ZM0.0 15.8L0.9 16.3L0.9 17.3L0.0 17.8L-0.8 17.3L-0.8 16.3ZM2.1 15.8L3.0 16.3L3.0 17.3L2.1 17.8L1.2 17.3L1.2 16.3ZM4.1 15.8L5.0 16.3L5.0 17.3L4.1 17.8L3.3 17.3L3.3 16.3ZM6.2 15.8L7.1 16.3L7.1 17.3L6.2 17.8L5.3 17.3L5.3 16.3ZM8.2 15.8L9.1 16.3L9.1 17.3L8.2 17.8L7.4 17.3L7.4 16.3ZM10.3 15.8L11.2 16.3L11.2 17.3L10.3 17.8L9.4 17.3L9.4 16.3ZM12.3 15.8L13.2 16.3L13.2 17.3L12.3 17.8L11.5 17.3L11.5 16.3ZM20.5 15.8L21.4 16.3L21.4 17.3L20.5 17.8L19.7 17.3L19.7 16.3ZM22.6 15.8L23.5 16.3L23.5 17.3L22.6 17.8L21.7 17.3L21.7 16.3ZM24.6 15.8L25.5 16.3L25.5 17.3L24.6 17.8L23.8 17.3L23.8 16.3ZM26.7 15.8L27.6 16.3L27.6 17.3L26.7 17.8L25.8 17.3L25.8 16.3ZM28.7 15.8L29.6 16.3L29.6 17.3L28.7 17.8L27.9 17.3L27.9 16.3ZM30.8 15.8L31.7 16.3L31.7 17.3L30.8 17.8L29.9 17.3L29.9 16.3ZM32.8 15.8L33.7 16.3L33.7 17.3L32.8 17.8L32.0 17.3L32.0 16.3ZM34.9 15.8L35.8 16.3L35.8 17.3L34.9 17.8L34.0 17.3L34.0 16.3ZM36.9 15.8L37.8 16.3L37.8 17.3L36.9 17.8L36.1 17.3L36.1 16.3ZM39.0 15.8L39.9 16.3L39.9 17.3L39.0 17.8L38.1 17.3L38.1 16.3ZM41.0 15.8L41.9 16.3L41.9 17.3L41.0 17.8L40.2 17.3L40.2 16.3ZM43.1 15.8L44.0 16.3L44.0 17.3L43.1 17.8L42.2 17.3L42.2 16.3ZM45.1 15.8L46.0 16.3L46.0 17.3L45.1 17.8L44.3 17.3L44.3 16.3ZM-1.0 17.6L-0.1 18.1L-0.1 19.1L-1.0 19.6L-1.8 19.1L-1.8 18.1ZM1.1 17.6L1.9 18.1L1.9 19.1L1.1 19.6L0.2 19.1L0.2 18.1ZM3.1 17.6L4.0 18.1L4.0 19.1L3.1 19.6L2.3 19.1L2.3 18.1ZM5.2 17.6L6.0 18.1L6.0 19.1L5.2 19.6L4.3 19.1L4.3 18.1ZM7.2 17.6L8.1 18.1L8.1 19.1L7.2 19.6L6.4 19.1L6.4 18.1ZM9.3 17.6L10.1 18.1L10.1 19.1L9.3 19.6L8.4 19.1L8.4 18.1ZM23.6 17.6L24.5 18.1L24.5 19.1L23.6 19.6L22.8 19.1L22.8 18.1ZM25.7 17.6L26.5 18.1L26.5 19.1L25.7 19.6L24.8 19.1L24.8 18.1ZM27.7 17.6L28.6 18.1L28.6 19.1L27.7 19.6L26.9 19.1L26.9 18.1ZM29.8 17.6L30.6 18.1L30.6 19.1L29.8 19.6L28.9 19.1L28.9 18.1ZM31.8 17.6L32.7 18.1L32.7 19.1L31.8 19.6L31.0 19.1L31.0 18.1ZM33.9 17.6L34.7 18.1L34.7 19.1L33.9 19.6L33.0 19.1L33.0 18.1ZM35.9 17.6L36.8 18.1L36.8 19.1L35.9 19.6L35.1 19.1L35.1 18.1ZM38.0 17.6L38.8 18.1L38.8 19.1L38.0 19.6L37.1 19.1L37.1 18.1ZM40.0 17.6L40.9 18.1L40.9 19.1L40.0 19.6L39.2 19.1L39.2 18.1ZM42.1 17.6L42.9 18.1L42.9 19.1L42.1 19.6L41.2 19.1L41.2 18.1ZM44.1 17.6L45.0 18.1L45.0 19.1L44.1 19.6L43.3 19.1L43.3 18.1ZM46.2 17.6L47.0 18.1L47.0 19.1L46.2 19.6L45.3 19.1L45.3 18.1ZM-2.0 19.4L-1.1 19.9L-1.1 20.9L-2.0 21.4L-2.9 20.9L-2.9 19.9ZM0.0 19.4L0.9 19.9L0.9 20.9L0.0 21.4L-0.8 20.9L-0.8 19.9ZM2.1 19.4L3.0 19.9L3.0 20.9L2.1 21.4L1.2 20.9L1.2 19.9ZM4.1 19.4L5.0 19.9L5.0 20.9L4.1 21.4L3.3 20.9L3.3 19.9ZM6.2 19.4L7.1 19.9L7.1 20.9L6.2 21.4L5.3 20.9L5.3 19.9ZM8.2 19.4L9.1 19.9L9.1 20.9L8.2 21.4L7.4 20.9L7.4 19.9ZM24.6 19.4L25.5 19.9L25.5 20.9L24.6 21.4L23.8 20.9L23.8 19.9ZM26.7 19.4L27.6 19.9L27.6 20.9L26.7 21.4L25.8 20.9L25.8 19.9ZM28.7 19.4L29.6 19.9L29.6 20.9L28.7 21.4L27.9 20.9L27.9 19.9ZM30.8 19.4L31.7 19.9L31.7 20.9L30.8 21.4L29.9 20.9L29.9 19.9ZM32.8 19.4L33.7 19.9L33.7 20.9L32.8 21.4L32.0 20.9L32.0 19.9ZM34.9 19.4L35.8 19.9L35.8 20.9L34.9 21.4L34.0 20.9L34.0 19.9ZM36.9 19.4L37.8 19.9L37.8 20.9L36.9 21.4L36.1 20.9L36.1 19.9ZM39.0 19.4L39.9 19.9L39.9 20.9L39.0 21.4L38.1 20.9L38.1 19.9ZM41.0 19.4L41.9 19.9L41.9 20.9L41.0 21.4L40.2 20.9L40.2 19.9ZM43.1 19.4L44.0 19.9L44.0 20.9L43.1 21.4L42.2 20.9L42.2 19.9ZM45.1 19.4L46.0 19.9L46.0 20.9L45.1 21.4L44.3 20.9L44.3 19.9ZM47.2 19.4L48.1 19.9L48.1 20.9L47.2 21.4L46.3 20.9L46.3 19.9ZM-1.0 21.1L-0.1 21.6L-0.1 22.6L-1.0 23.1L-1.8 22.6L-1.8 21.6ZM1.1 21.1L1.9 21.6L1.9 22.6L1.1 23.1L0.2 22.6L0.2 21.6ZM3.1 21.1L4.0 21.6L4.0 22.6L3.1 23.1L2.3 22.6L2.3 21.6ZM5.2 21.1L6.0 21.6L6.0 22.6L5.2 23.1L4.3 22.6L4.3 21.6ZM7.2 21.1L8.1 21.6L8.1 22.6L7.2 23.1L6.4 22.6L6.4 21.6ZM25.7 21.1L26.5 21.6L26.5 22.6L25.7 23.1L24.8 22.6L24.8 21.6ZM27.7 21.1L28.6 21.6L28.6 22.6L27.7 23.1L26.9 22.6L26.9 21.6ZM29.8 21.1L30.6 21.6L30.6 22.6L29.8 23.1L28.9 22.6L28.9 21.6ZM31.8 21.1L32.7 21.6L32.7 22.6L31.8 23.1L31.0 22.6L31.0 21.6ZM33.9 21.1L34.7 21.6L34.7 22.6L33.9 23.1L33.0 22.6L33.0 21.6ZM35.9 21.1L36.8 21.6L36.8 22.6L35.9 23.1L35.1 22.6L35.1 21.6ZM38.0 21.1L38.8 21.6L38.8 22.6L38.0 23.1L37.1 22.6L37.1 21.6ZM40.0 21.1L40.9 21.6L40.9 22.6L40.0 23.1L39.2 22.6L39.2 21.6ZM42.1 21.1L42.9 21.6L42.9 22.6L42.1 23.1L41.2 22.6L41.2 21.6ZM44.1 21.1L45.0 21.6L45.0 22.6L44.1 23.1L43.3 22.6L43.3 21.6ZM46.2 21.1L47.0 21.6L47.0 22.6L46.2 23.1L45.3 22.6L45.3 21.6ZM-2.0 22.9L-1.1 23.4L-1.1 24.4L-2.0 24.9L-2.9 24.4L-2.9 23.4ZM0.0 22.9L0.9 23.4L0.9 24.4L0.0 24.9L-0.8 24.4L-0.8 23.4ZM2.1 22.9L3.0 23.4L3.0 24.4L2.1 24.9L1.2 24.4L1.2 23.4ZM4.1 22.9L5.0 23.4L5.0 24.4L4.1 24.9L3.3 24.4L3.3 23.4ZM6.2 22.9L7.1 23.4L7.1 24.4L6.2 24.9L5.3 24.4L5.3 23.4ZM8.2 22.9L9.1 23.4L9.1 24.4L8.2 24.9L7.4 24.4L7.4 23.4ZM26.7 22.9L27.6 23.4L27.6 24.4L26.7 24.9L25.8 24.4L25.8 23.4ZM28.7 22.9L29.6 23.4L29.6 24.4L28.7 24.9L27.9 24.4L27.9 23.4ZM30.8 22.9L31.7 23.4L31.7 24.4L30.8 24.9L29.9 24.4L29.9 23.4ZM32.8 22.9L33.7 23.4L33.7 24.4L32.8 24.9L32.0 24.4L32.0 23.4ZM34.9 22.9L35.8 23.4L35.8 24.4L34.9 24.9L34.0 24.4L34.0 23.4ZM36.9 22.9L37.8 23.4L37.8 24.4L36.9 24.9L36.1 24.4L36.1 23.4ZM39.0 22.9L39.9 23.4L39.9 24.4L39.0 24.9L38.1 24.4L38.1 23.4ZM41.0 22.9L41.9 23.4L41.9 24.4L41.0 24.9L40.2 24.4L40.2 23.4ZM43.1 22.9L44.0 23.4L44.0 24.4L43.1 24.9L42.2 24.4L42.2 23.4ZM45.1 22.9L46.0 23.4L46.0 24.4L45.1 24.9L44.3 24.4L44.3 23.4ZM47.2 22.9L48.1 23.4L48.1 24.4L47.2 24.9L46.3 24.4L46.3 23.4ZM-1.0 24.7L-0.1 25.2L-0.1 26.2L-1.0 26.7L-1.8 26.2L-1.8 25.2ZM1.1 24.7L1.9 25.2L1.9 26.2L1.1 26.7L0.2 26.2L0.2 25.2ZM3.1 24.7L4.0 25.2L4.0 26.2L3.1 26.7L2.3 26.2L2.3 25.2ZM5.2 24.7L6.0 25.2L6.0 26.2L5.2 26.7L4.3 26.2L4.3 25.2ZM7.2 24.7L8.1 25.2L8.1 26.2L7.2 26.7L6.4 26.2L6.4 25.2ZM25.7 24.7L26.5 25.2L26.5 26.2L25.7 26.7L24.8 26.2L24.8 25.2ZM27.7 24.7L28.6 25.2L28.6 26.2L27.7 26.7L26.9 26.2L26.9 25.2ZM29.8 24.7L30.6 25.2L30.6 26.2L29.8 26.7L28.9 26.2L28.9 25.2ZM31.8 24.7L32.7 25.2L32.7 26.2L31.8 26.7L31.0 26.2L31.0 25.2ZM33.9 24.7L34.7 25.2L34.7 26.2L33.9 26.7L33.0 26.2L33.0 25.2ZM35.9 24.7L36.8 25.2L36.8 26.2L35.9 26.7L35.1 26.2L35.1 25.2ZM38.0 24.7L38.8 25.2L38.8 26.2L38.0 26.7L37.1 26.2L37.1 25.2ZM40.0 24.7L40.9 25.2L40.9 26.2L40.0 26.7L39.2 26.2L39.2 25.2ZM42.1 24.7L42.9 25.2L42.9 26.2L42.1 26.7L41.2 26.2L41.2 25.2ZM44.1 24.7L45.0 25.2L45.0 26.2L44.1 26.7L43.3 26.2L43.3 25.2ZM46.2 24.7L47.0 25.2L47.0 26.2L46.2 26.7L45.3 26.2L45.3 25.2ZM-2.0 26.5L-1.1 27.0L-1.1 28.0L-2.0 28.5L-2.9 28.0L-2.9 27.0ZM0.0 26.5L0.9 27.0L0.9 28.0L0.0 28.5L-0.8 28.0L-0.8 27.0ZM2.1 26.5L3.0 27.0L3.0 28.0L2.1 28.5L1.2 28.0L1.2 27.0ZM4.1 26.5L5.0 27.0L5.0 28.0L4.1 28.5L3.3 28.0L3.3 27.0ZM6.2 26.5L7.1 27.0L7.1 28.0L6.2 28.5L5.3 28.0L5.3 27.0ZM8.2 26.5L9.1 27.0L9.1 28.0L8.2 28.5L7.4 28.0L7.4 27.0ZM24.6 26.5L25.5 27.0L25.5 28.0L24.6 28.5L23.8 28.0L23.8 27.0ZM26.7 26.5L27.6 27.0L27.6 28.0L26.7 28.5L25.8 28.0L25.8 27.0ZM28.7 26.5L29.6 27.0L29.6 28.0L28.7 28.5L27.9 28.0L27.9 27.0ZM30.8 26.5L31.7 27.0L31.7 28.0L30.8 28.5L29.9 28.0L29.9 27.0ZM32.8 26.5L33.7 27.0L33.7 28.0L32.8 28.5L32.0 28.0L32.0 27.0ZM34.9 26.5L35.8 27.0L35.8 28.0L34.9 28.5L34.0 28.0L34.0 27.0ZM36.9 26.5L37.8 27.0L37.8 28.0L36.9 28.5L36.1 28.0L36.1 27.0ZM39.0 26.5L39.9 27.0L39.9 28.0L39.0 28.5L38.1 28.0L38.1 27.0ZM41.0 26.5L41.9 27.0L41.9 28.0L41.0 28.5L40.2 28.0L40.2 27.0ZM43.1 26.5L44.0 27.0L44.0 28.0L43.1 28.5L42.2 28.0L42.2 27.0ZM45.1 26.5L46.0 27.0L46.0 28.0L45.1 28.5L44.3 28.0L44.3 27.0ZM47.2 26.5L48.1 27.0L48.1 28.0L47.2 28.5L46.3 28.0L46.3 27.0ZM-1.0 28.3L-0.1 28.8L-0.1 29.8L-1.0 30.3L-1.8 29.8L-1.8 28.8ZM1.1 28.3L1.9 28.8L1.9 29.8L1.1 30.3L0.2 29.8L0.2 28.8ZM3.1 28.3L4.0 28.8L4.0 29.8L3.1 30.3L2.3 29.8L2.3 28.8ZM5.2 28.3L6.0 28.8L6.0 29.8L5.2 30.3L4.3 29.8L4.3 28.8ZM7.2 28.3L8.1 28.8L8.1 29.8L7.2 30.3L6.4 29.8L6.4 28.8ZM9.3 28.3L10.1 28.8L10.1 29.8L9.3 30.3L8.4 29.8L8.4 28.8ZM23.6 28.3L24.5 28.8L24.5 29.8L23.6 30.3L22.8 29.8L22.8 28.8ZM25.7 28.3L26.5 28.8L26.5 29.8L25.7 30.3L24.8 29.8L24.8 28.8ZM27.7 28.3L28.6 28.8L28.6 29.8L27.7 30.3L26.9 29.8L26.9 28.8ZM29.8 28.3L30.6 28.8L30.6 29.8L29.8 30.3L28.9 29.8L28.9 28.8ZM31.8 28.3L32.7 28.8L32.7 29.8L31.8 30.3L31.0 29.8L31.0 28.8ZM33.9 28.3L34.7 28.8L34.7 29.8L33.9 30.3L33.0 29.8L33.0 28.8ZM35.9 28.3L36.8 28.8L36.8 29.8L35.9 30.3L35.1 29.8L35.1 28.8ZM38.0 28.3L38.8 28.8L38.8 29.8L38.0 30.3L37.1 29.8L37.1 28.8ZM40.0 28.3L40.9 28.8L40.9 29.8L40.0 30.3L39.2 29.8L39.2 28.8ZM42.1 28.3L42.9 28.8L42.9 29.8L42.1 30.3L41.2 29.8L41.2 28.8ZM44.1 28.3L45.0 28.8L45.0 29.8L44.1 30.3L43.3 29.8L43.3 28.8ZM46.2 28.3L47.0 28.8L47.0 29.8L46.2 30.3L45.3 29.8L45.3 28.8ZM-2.0 30.0L-1.1 30.5L-1.1 31.5L-2.0 32.0L-2.9 31.5L-2.9 30.5ZM0.0 30.0L0.9 30.5L0.9 31.5L0.0 32.0L-0.8 31.5L-0.8 30.5ZM2.1 30.0L3.0 30.5L3.0 31.5L2.1 32.0L1.2 31.5L1.2 30.5ZM4.1 30.0L5.0 30.5L5.0 31.5L4.1 32.0L3.3 31.5L3.3 30.5ZM6.2 30.0L7.1 30.5L7.1 31.5L6.2 32.0L5.3 31.5L5.3 30.5ZM8.2 30.0L9.1 30.5L9.1 31.5L8.2 32.0L7.4 31.5L7.4 30.5ZM10.3 30.0L11.2 30.5L11.2 31.5L10.3 32.0L9.4 31.5L9.4 30.5ZM12.3 30.0L13.2 30.5L13.2 31.5L12.3 32.0L11.5 31.5L11.5 30.5ZM22.6 30.0L23.5 30.5L23.5 31.5L22.6 32.0L21.7 31.5L21.7 30.5ZM24.6 30.0L25.5 30.5L25.5 31.5L24.6 32.0L23.8 31.5L23.8 30.5ZM26.7 30.0L27.6 30.5L27.6 31.5L26.7 32.0L25.8 31.5L25.8 30.5ZM28.7 30.0L29.6 30.5L29.6 31.5L28.7 32.0L27.9 31.5L27.9 30.5ZM30.8 30.0L31.7 30.5L31.7 31.5L30.8 32.0L29.9 31.5L29.9 30.5ZM32.8 30.0L33.7 30.5L33.7 31.5L32.8 32.0L32.0 31.5L32.0 30.5ZM34.9 30.0L35.8 30.5L35.8 31.5L34.9 32.0L34.0 31.5L34.0 30.5ZM36.9 30.0L37.8 30.5L37.8 31.5L36.9 32.0L36.1 31.5L36.1 30.5ZM39.0 30.0L39.9 30.5L39.9 31.5L39.0 32.0L38.1 31.5L38.1 30.5ZM41.0 30.0L41.9 30.5L41.9 31.5L41.0 32.0L40.2 31.5L40.2 30.5ZM43.1 30.0L44.0 30.5L44.0 31.5L43.1 32.0L42.2 31.5L42.2 30.5ZM45.1 30.0L46.0 30.5L46.0 31.5L45.1 32.0L44.3 31.5L44.3 30.5ZM-1.0 31.8L-0.1 32.3L-0.1 33.3L-1.0 33.8L-1.8 33.3L-1.8 32.3ZM1.1 31.8L1.9 32.3L1.9 33.3L1.1 33.8L0.2 33.3L0.2 32.3ZM3.1 31.8L4.0 32.3L4.0 33.3L3.1 33.8L2.3 33.3L2.3 32.3ZM5.2 31.8L6.0 32.3L6.0 33.3L5.2 33.8L4.3 33.3L4.3 32.3ZM7.2 31.8L8.1 32.3L8.1 33.3L7.2 33.8L6.4 33.3L6.4 32.3ZM9.3 31.8L10.1 32.3L10.1 33.3L9.3 33.8L8.4 33.3L8.4 32.3ZM11.3 31.8L12.2 32.3L12.2 33.3L11.3 33.8L10.5 33.3L10.5 32.3ZM13.4 31.8L14.2 32.3L14.2 33.3L13.4 33.8L12.5 33.3L12.5 32.3ZM15.4 31.8L16.3 32.3L16.3 33.3L15.4 33.8L14.6 33.3L14.6 32.3ZM17.5 31.8L18.3 32.3L18.3 33.3L17.5 33.8L16.6 33.3L16.6 32.3ZM19.5 31.8L20.4 32.3L20.4 33.3L19.5 33.8L18.7 33.3L18.7 32.3ZM21.6 31.8L22.4 32.3L22.4 33.3L21.6 33.8L20.7 33.3L20.7 32.3ZM23.6 31.8L24.5 32.3L24.5 33.3L23.6 33.8L22.8 33.3L22.8 32.3ZM25.7 31.8L26.5 32.3L26.5 33.3L25.7 33.8L24.8 33.3L24.8 32.3ZM27.7 31.8L28.6 32.3L28.6 33.3L27.7 33.8L26.9 33.3L26.9 32.3ZM29.8 31.8L30.6 32.3L30.6 33.3L29.8 33.8L28.9 33.3L28.9 32.3ZM31.8 31.8L32.7 32.3L32.7 33.3L31.8 33.8L31.0 33.3L31.0 32.3ZM33.9 31.8L34.7 32.3L34.7 33.3L33.9 33.8L33.0 33.3L33.0 32.3ZM35.9 31.8L36.8 32.3L36.8 33.3L35.9 33.8L35.1 33.3L35.1 32.3ZM38.0 31.8L38.8 32.3L38.8 33.3L38.0 33.8L37.1 33.3L37.1 32.3ZM40.0 31.8L40.9 32.3L40.9 33.3L40.0 33.8L39.2 33.3L39.2 32.3ZM42.1 31.8L42.9 32.3L42.9 33.3L42.1 33.8L41.2 33.3L41.2 32.3ZM44.1 31.8L45.0 32.3L45.0 33.3L44.1 33.8L43.3 33.3L43.3 32.3ZM46.2 31.8L47.0 32.3L47.0 33.3L46.2 33.8L45.3 33.3L45.3 32.3ZM-2.0 33.6L-1.1 34.1L-1.1 35.1L-2.0 35.6L-2.9 35.1L-2.9 34.1ZM0.0 33.6L0.9 34.1L0.9 35.1L0.0 35.6L-0.8 35.1L-0.8 34.1ZM2.1 33.6L3.0 34.1L3.0 35.1L2.1 35.6L1.2 35.1L1.2 34.1ZM4.1 33.6L5.0 34.1L5.0 35.1L4.1 35.6L3.3 35.1L3.3 34.1ZM6.2 33.6L7.1 34.1L7.1 35.1L6.2 35.6L5.3 35.1L5.3 34.1ZM8.2 33.6L9.1 34.1L9.1 35.1L8.2 35.6L7.4 35.1L7.4 34.1ZM10.3 33.6L11.2 34.1L11.2 35.1L10.3 35.6L9.4 35.1L9.4 34.1ZM12.3 33.6L13.2 34.1L13.2 35.1L12.3 35.6L11.5 35.1L11.5 34.1ZM14.4 33.6L15.3 34.1L15.3 35.1L14.4 35.6L13.5 35.1L13.5 34.1ZM16.4 33.6L17.3 34.1L17.3 35.1L16.4 35.6L15.6 35.1L15.6 34.1ZM18.5 33.6L19.4 34.1L19.4 35.1L18.5 35.6L17.6 35.1L17.6 34.1ZM20.5 33.6L21.4 34.1L21.4 35.1L20.5 35.6L19.7 35.1L19.7 34.1ZM22.6 33.6L23.5 34.1L23.5 35.1L22.6 35.6L21.7 35.1L21.7 34.1ZM24.6 33.6L25.5 34.1L25.5 35.1L24.6 35.6L23.8 35.1L23.8 34.1ZM26.7 33.6L27.6 34.1L27.6 35.1L26.7 35.6L25.8 35.1L25.8 34.1ZM28.7 33.6L29.6 34.1L29.6 35.1L28.7 35.6L27.9 35.1L27.9 34.1ZM30.8 33.6L31.7 34.1L31.7 35.1L30.8 35.6L29.9 35.1L29.9 34.1ZM32.8 33.6L33.7 34.1L33.7 35.1L32.8 35.6L32.0 35.1L32.0 34.1ZM34.9 33.6L35.8 34.1L35.8 35.1L34.9 35.6L34.0 35.1L34.0 34.1ZM36.9 33.6L37.8 34.1L37.8 35.1L36.9 35.6L36.1 35.1L36.1 34.1ZM39.0 33.6L39.9 34.1L39.9 35.1L39.0 35.6L38.1 35.1L38.1 34.1ZM41.0 33.6L41.9 34.1L41.9 35.1L41.0 35.6L40.2 35.1L40.2 34.1ZM43.1 33.6L44.0 34.1L44.0 35.1L43.1 35.6L42.2 35.1L42.2 34.1ZM45.1 33.6L46.0 34.1L46.0 35.1L45.1 35.6L44.3 35.1L44.3 34.1ZM-1.0 35.4L-0.1 35.9L-0.1 36.9L-1.0 37.4L-1.8 36.9L-1.8 35.9ZM1.1 35.4L1.9 35.9L1.9 36.9L1.1 37.4L0.2 36.9L0.2 35.9ZM3.1 35.4L4.0 35.9L4.0 36.9L3.1 37.4L2.3 36.9L2.3 35.9ZM5.2 35.4L6.0 35.9L6.0 36.9L5.2 37.4L4.3 36.9L4.3 35.9ZM7.2 35.4L8.1 35.9L8.1 36.9L7.2 37.4L6.4 36.9L6.4 35.9ZM9.3 35.4L10.1 35.9L10.1 36.9L9.3 37.4L8.4 36.9L8.4 35.9ZM11.3 35.4L12.2 35.9L12.2 36.9L11.3 37.4L10.5 36.9L10.5 35.9ZM13.4 35.4L14.2 35.9L14.2 36.9L13.4 37.4L12.5 36.9L12.5 35.9ZM15.4 35.4L16.3 35.9L16.3 36.9L15.4 37.4L14.6 36.9L14.6 35.9ZM17.5 35.4L18.3 35.9L18.3 36.9L17.5 37.4L16.6 36.9L16.6 35.9ZM19.5 35.4L20.4 35.9L20.4 36.9L19.5 37.4L18.7 36.9L18.7 35.9ZM21.6 35.4L22.4 35.9L22.4 36.9L21.6 37.4L20.7 36.9L20.7 35.9ZM23.6 35.4L24.5 35.9L24.5 36.9L23.6 37.4L22.8 36.9L22.8 35.9ZM25.7 35.4L26.5 35.9L26.5 36.9L25.7 37.4L24.8 36.9L24.8 35.9ZM27.7 35.4L28.6 35.9L28.6 36.9L27.7 37.4L26.9 36.9L26.9 35.9ZM29.8 35.4L30.6 35.9L30.6 36.9L29.8 37.4L28.9 36.9L28.9 35.9ZM31.8 35.4L32.7 35.9L32.7 36.9L31.8 37.4L31.0 36.9L31.0 35.9ZM33.9 35.4L34.7 35.9L34.7 36.9L33.9 37.4L33.0 36.9L33.0 35.9ZM35.9 35.4L36.8 35.9L36.8 36.9L35.9 37.4L35.1 36.9L35.1 35.9ZM38.0 35.4L38.8 35.9L38.8 36.9L38.0 37.4L37.1 36.9L37.1 35.9ZM40.0 35.4L40.9 35.9L40.9 36.9L40.0 37.4L39.2 36.9L39.2 35.9ZM42.1 35.4L42.9 35.9L42.9 36.9L42.1 37.4L41.2 36.9L41.2 35.9ZM44.1 35.4L45.0 35.9L45.0 36.9L44.1 37.4L43.3 36.9L43.3 35.9ZM-2.0 37.2L-1.1 37.7L-1.1 38.7L-2.0 39.2L-2.9 38.7L-2.9 37.7ZM0.0 37.2L0.9 37.7L0.9 38.7L0.0 39.2L-0.8 38.7L-0.8 37.7ZM2.1 37.2L3.0 37.7L3.0 38.7L2.1 39.2L1.2 38.7L1.2 37.7ZM4.1 37.2L5.0 37.7L5.0 38.7L4.1 39.2L3.3 38.7L3.3 37.7ZM6.2 37.2L7.1 37.7L7.1 38.7L6.2 39.2L5.3 38.7L5.3 37.7ZM8.2 37.2L9.1 37.7L9.1 38.7L8.2 39.2L7.4 38.7L7.4 37.7ZM10.3 37.2L11.2 37.7L11.2 38.7L10.3 39.2L9.4 38.7L9.4 37.7ZM12.3 37.2L13.2 37.7L13.2 38.7L12.3 39.2L11.5 38.7L11.5 37.7ZM14.4 37.2L15.3 37.7L15.3 38.7L14.4 39.2L13.5 38.7L13.5 37.7ZM16.4 37.2L17.3 37.7L17.3 38.7L16.4 39.2L15.6 38.7L15.6 37.7ZM18.5 37.2L19.4 37.7L19.4 38.7L18.5 39.2L17.6 38.7L17.6 37.7ZM20.5 37.2L21.4 37.7L21.4 38.7L20.5 39.2L19.7 38.7L19.7 37.7ZM22.6 37.2L23.5 37.7L23.5 38.7L22.6 39.2L21.7 38.7L21.7 37.7ZM24.6 37.2L25.5 37.7L25.5 38.7L24.6 39.2L23.8 38.7L23.8 37.7ZM26.7 37.2L27.6 37.7L27.6 38.7L26.7 39.2L25.8 38.7L25.8 37.7ZM28.7 37.2L29.6 37.7L29.6 38.7L28.7 39.2L27.9 38.7L27.9 37.7ZM30.8 37.2L31.7 37.7L31.7 38.7L30.8 39.2L29.9 38.7L29.9 37.7ZM32.8 37.2L33.7 37.7L33.7 38.7L32.8 39.2L32.0 38.7L32.0 37.7ZM34.9 37.2L35.8 37.7L35.8 38.7L34.9 39.2L34.0 38.7L34.0 37.7ZM36.9 37.2L37.8 37.7L37.8 38.7L36.9 39.2L36.1 38.7L36.1 37.7ZM39.0 37.2L39.9 37.7L39.9 38.7L39.0 39.2L38.1 38.7L38.1 37.7ZM41.0 37.2L41.9 37.7L41.9 38.7L41.0 39.2L40.2 38.7L40.2 37.7ZM43.1 37.2L44.0 37.7L44.0 38.7L43.1 39.2L42.2 38.7L42.2 37.7ZM-1.0 38.9L-0.1 39.4L-0.1 40.4L-1.0 40.9L-1.8 40.4L-1.8 39.4ZM1.1 38.9L1.9 39.4L1.9 40.4L1.1 40.9L0.2 40.4L0.2 39.4ZM3.1 38.9L4.0 39.4L4.0 40.4L3.1 40.9L2.3 40.4L2.3 39.4ZM5.2 38.9L6.0 39.4L6.0 40.4L5.2 40.9L4.3 40.4L4.3 39.4ZM7.2 38.9L8.1 39.4L8.1 40.4L7.2 40.9L6.4 40.4L6.4 39.4ZM9.3 38.9L10.1 39.4L10.1 40.4L9.3 40.9L8.4 40.4L8.4 39.4ZM11.3 38.9L12.2 39.4L12.2 40.4L11.3 40.9L10.5 40.4L10.5 39.4ZM13.4 38.9L14.2 39.4L14.2 40.4L13.4 40.9L12.5 40.4L12.5 39.4ZM15.4 38.9L16.3 39.4L16.3 40.4L15.4 40.9L14.6 40.4L14.6 39.4ZM17.5 38.9L18.3 39.4L18.3 40.4L17.5 40.9L16.6 40.4L16.6 39.4ZM19.5 38.9L20.4 39.4L20.4 40.4L19.5 40.9L18.7 40.4L18.7 39.4ZM21.6 38.9L22.4 39.4L22.4 40.4L21.6 40.9L20.7 40.4L20.7 39.4ZM23.6 38.9L24.5 39.4L24.5 40.4L23.6 40.9L22.8 40.4L22.8 39.4ZM25.7 38.9L26.5 39.4L26.5 40.4L25.7 40.9L24.8 40.4L24.8 39.4ZM27.7 38.9L28.6 39.4L28.6 40.4L27.7 40.9L26.9 40.4L26.9 39.4ZM29.8 38.9L30.6 39.4L30.6 40.4L29.8 40.9L28.9 40.4L28.9 39.4ZM31.8 38.9L32.7 39.4L32.7 40.4L31.8 40.9L31.0 40.4L31.0 39.4ZM33.9 38.9L34.7 39.4L34.7 40.4L33.9 40.9L33.0 40.4L33.0 39.4ZM35.9 38.9L36.8 39.4L36.8 40.4L35.9 40.9L35.1 40.4L35.1 39.4ZM38.0 38.9L38.8 39.4L38.8 40.4L38.0 40.9L37.1 40.4L37.1 39.4ZM40.0 38.9L40.9 39.4L40.9 40.4L40.0 40.9L39.2 40.4L39.2 39.4ZM42.1 38.9L42.9 39.4L42.9 40.4L42.1 40.9L41.2 40.4L41.2 39.4ZM-2.0 40.7L-1.1 41.2L-1.1 42.2L-2.0 42.7L-2.9 42.2L-2.9 41.2ZM0.0 40.7L0.9 41.2L0.9 42.2L0.0 42.7L-0.8 42.2L-0.8 41.2ZM2.1 40.7L3.0 41.2L3.0 42.2L2.1 42.7L1.2 42.2L1.2 41.2ZM4.1 40.7L5.0 41.2L5.0 42.2L4.1 42.7L3.3 42.2L3.3 41.2ZM6.2 40.7L7.1 41.2L7.1 42.2L6.2 42.7L5.3 42.2L5.3 41.2ZM8.2 40.7L9.1 41.2L9.1 42.2L8.2 42.7L7.4 42.2L7.4 41.2ZM10.3 40.7L11.2 41.2L11.2 42.2L10.3 42.7L9.4 42.2L9.4 41.2ZM12.3 40.7L13.2 41.2L13.2 42.2L12.3 42.7L11.5 42.2L11.5 41.2ZM14.4 40.7L15.3 41.2L15.3 42.2L14.4 42.7L13.5 42.2L13.5 41.2ZM16.4 40.7L17.3 41.2L17.3 42.2L16.4 42.7L15.6 42.2L15.6 41.2ZM18.5 40.7L19.4 41.2L19.4 42.2L18.5 42.7L17.6 42.2L17.6 41.2ZM20.5 40.7L21.4 41.2L21.4 42.2L20.5 42.7L19.7 42.2L19.7 41.2ZM22.6 40.7L23.5 41.2L23.5 42.2L22.6 42.7L21.7 42.2L21.7 41.2ZM24.6 40.7L25.5 41.2L25.5 42.2L24.6 42.7L23.8 42.2L23.8 41.2ZM26.7 40.7L27.6 41.2L27.6 42.2L26.7 42.7L25.8 42.2L25.8 41.2ZM28.7 40.7L29.6 41.2L29.6 42.2L28.7 42.7L27.9 42.2L27.9 41.2ZM30.8 40.7L31.7 41.2L31.7 42.2L30.8 42.7L29.9 42.2L29.9 41.2ZM32.8 40.7L33.7 41.2L33.7 42.2L32.8 42.7L32.0 42.2L32.0 41.2ZM34.9 40.7L35.8 41.2L35.8 42.2L34.9 42.7L34.0 42.2L34.0 41.2ZM36.9 40.7L37.8 41.2L37.8 42.2L36.9 42.7L36.1 42.2L36.1 41.2ZM39.0 40.7L39.9 41.2L39.9 42.2L39.0 42.7L38.1 42.2L38.1 41.2ZM41.0 40.7L41.9 41.2L41.9 42.2L41.0 42.7L40.2 42.2L40.2 41.2ZM-1.0 42.5L-0.1 43.0L-0.1 44.0L-1.0 44.5L-1.8 44.0L-1.8 43.0ZM1.1 42.5L1.9 43.0L1.9 44.0L1.1 44.5L0.2 44.0L0.2 43.0ZM3.1 42.5L4.0 43.0L4.0 44.0L3.1 44.5L2.3 44.0L2.3 43.0ZM5.2 42.5L6.0 43.0L6.0 44.0L5.2 44.5L4.3 44.0L4.3 43.0ZM7.2 42.5L8.1 43.0L8.1 44.0L7.2 44.5L6.4 44.0L6.4 43.0ZM9.3 42.5L10.1 43.0L10.1 44.0L9.3 44.5L8.4 44.0L8.4 43.0ZM11.3 42.5L12.2 43.0L12.2 44.0L11.3 44.5L10.5 44.0L10.5 43.0ZM13.4 42.5L14.2 43.0L14.2 44.0L13.4 44.5L12.5 44.0L12.5 43.0ZM15.4 42.5L16.3 43.0L16.3 44.0L15.4 44.5L14.6 44.0L14.6 43.0ZM17.5 42.5L18.3 43.0L18.3 44.0L17.5 44.5L16.6 44.0L16.6 43.0ZM19.5 42.5L20.4 43.0L20.4 44.0L19.5 44.5L18.7 44.0L18.7 43.0ZM21.6 42.5L22.4 43.0L22.4 44.0L21.6 44.5L20.7 44.0L20.7 43.0ZM23.6 42.5L24.5 43.0L24.5 44.0L23.6 44.5L22.8 44.0L22.8 43.0ZM25.7 42.5L26.5 43.0L26.5 44.0L25.7 44.5L24.8 44.0L24.8 43.0ZM27.7 42.5L28.6 43.0L28.6 44.0L27.7 44.5L26.9 44.0L26.9 43.0ZM29.8 42.5L30.6 43.0L30.6 44.0L29.8 44.5L28.9 44.0L28.9 43.0ZM31.8 42.5L32.7 43.0L32.7 44.0L31.8 44.5L31.0 44.0L31.0 43.0ZM33.9 42.5L34.7 43.0L34.7 44.0L33.9 44.5L33.0 44.0L33.0 43.0ZM35.9 42.5L36.8 43.0L36.8 44.0L35.9 44.5L35.1 44.0L35.1 43.0ZM38.0 42.5L38.8 43.0L38.8 44.0L38.0 44.5L37.1 44.0L37.1 43.0ZM40.0 42.5L40.9 43.0L40.9 44.0L40.0 44.5L39.2 44.0L39.2 43.0ZM-2.0 44.3L-1.1 44.8L-1.1 45.8L-2.0 46.3L-2.9 45.8L-2.9 44.8ZM0.0 44.3L0.9 44.8L0.9 45.8L0.0 46.3L-0.8 45.8L-0.8 44.8ZM2.1 44.3L3.0 44.8L3.0 45.8L2.1 46.3L1.2 45.8L1.2 44.8ZM4.1 44.3L5.0 44.8L5.0 45.8L4.1 46.3L3.3 45.8L3.3 44.8ZM6.2 44.3L7.1 44.8L7.1 45.8L6.2 46.3L5.3 45.8L5.3 44.8ZM8.2 44.3L9.1 44.8L9.1 45.8L8.2 46.3L7.4 45.8L7.4 44.8ZM10.3 44.3L11.2 44.8L11.2 45.8L10.3 46.3L9.4 45.8L9.4 44.8ZM12.3 44.3L13.2 44.8L13.2 45.8L12.3 46.3L11.5 45.8L11.5 44.8ZM14.4 44.3L15.3 44.8L15.3 45.8L14.4 46.3L13.5 45.8L13.5 44.8ZM16.4 44.3L17.3 44.8L17.3 45.8L16.4 46.3L15.6 45.8L15.6 44.8ZM18.5 44.3L19.4 44.8L19.4 45.8L18.5 46.3L17.6 45.8L17.6 44.8ZM20.5 44.3L21.4 44.8L21.4 45.8L20.5 46.3L19.7 45.8L19.7 44.8ZM22.6 44.3L23.5 44.8L23.5 45.8L22.6 46.3L21.7 45.8L21.7 44.8ZM24.6 44.3L25.5 44.8L25.5 45.8L24.6 46.3L23.8 45.8L23.8 44.8ZM26.7 44.3L27.6 44.8L27.6 45.8L26.7 46.3L25.8 45.8L25.8 44.8ZM28.7 44.3L29.6 44.8L29.6 45.8L28.7 46.3L27.9 45.8L27.9 44.8ZM30.8 44.3L31.7 44.8L31.7 45.8L30.8 46.3L29.9 45.8L29.9 44.8ZM32.8 44.3L33.7 44.8L33.7 45.8L32.8 46.3L32.0 45.8L32.0 44.8ZM34.9 44.3L35.8 44.8L35.8 45.8L34.9 46.3L34.0 45.8L34.0 44.8ZM36.9 44.3L37.8 44.8L37.8 45.8L36.9 46.3L36.1 45.8L36.1 44.8ZM39.0 44.3L39.9 44.8L39.9 45.8L39.0 46.3L38.1 45.8L38.1 44.8ZM-1.0 46.1L-0.1 46.6L-0.1 47.6L-1.0 48.1L-1.8 47.6L-1.8 46.6ZM1.1 46.1L1.9 46.6L1.9 47.6L1.1 48.1L0.2 47.6L0.2 46.6ZM3.1 46.1L4.0 46.6L4.0 47.6L3.1 48.1L2.3 47.6L2.3 46.6ZM5.2 46.1L6.0 46.6L6.0 47.6L5.2 48.1L4.3 47.6L4.3 46.6ZM7.2 46.1L8.1 46.6L8.1 47.6L7.2 48.1L6.4 47.6L6.4 46.6ZM9.3 46.1L10.1 46.6L10.1 47.6L9.3 48.1L8.4 47.6L8.4 46.6ZM11.3 46.1L12.2 46.6L12.2 47.6L11.3 48.1L10.5 47.6L10.5 46.6ZM13.4 46.1L14.2 46.6L14.2 47.6L13.4 48.1L12.5 47.6L12.5 46.6ZM15.4 46.1L16.3 46.6L16.3 47.6L15.4 48.1L14.6 47.6L14.6 46.6ZM17.5 46.1L18.3 46.6L18.3 47.6L17.5 48.1L16.6 47.6L16.6 46.6ZM19.5 46.1L20.4 46.6L20.4 47.6L19.5 48.1L18.7 47.6L18.7 46.6ZM21.6 46.1L22.4 46.6L22.4 47.6L21.6 48.1L20.7 47.6L20.7 46.6ZM23.6 46.1L24.5 46.6L24.5 47.6L23.6 48.1L22.8 47.6L22.8 46.6ZM25.7 46.1L26.5 46.6L26.5 47.6L25.7 48.1L24.8 47.6L24.8 46.6ZM27.7 46.1L28.6 46.6L28.6 47.6L27.7 48.1L26.9 47.6L26.9 46.6ZM29.8 46.1L30.6 46.6L30.6 47.6L29.8 48.1L28.9 47.6L28.9 46.6ZM31.8 46.1L32.7 46.6L32.7 47.6L31.8 48.1L31.0 47.6L31.0 46.6ZM33.9 46.1L34.7 46.6L34.7 47.6L33.9 48.1L33.0 47.6L33.0 46.6ZM35.9 46.1L36.8 46.6L36.8 47.6L35.9 48.1L35.1 47.6L35.1 46.6ZM0.0 47.8L0.9 48.3L0.9 49.3L0.0 49.8L-0.8 49.3L-0.8 48.3ZM2.1 47.8L3.0 48.3L3.0 49.3L2.1 49.8L1.2 49.3L1.2 48.3ZM4.1 47.8L5.0 48.3L5.0 49.3L4.1 49.8L3.3 49.3L3.3 48.3ZM6.2 47.8L7.1 48.3L7.1 49.3L6.2 49.8L5.3 49.3L5.3 48.3ZM8.2 47.8L9.1 48.3L9.1 49.3L8.2 49.8L7.4 49.3L7.4 48.3ZM10.3 47.8L11.2 48.3L11.2 49.3L10.3 49.8L9.4 49.3L9.4 48.3ZM12.3 47.8L13.2 48.3L13.2 49.3L12.3 49.8L11.5 49.3L11.5 48.3ZM14.4 47.8L15.3 48.3L15.3 49.3L14.4 49.8L13.5 49.3L13.5 48.3ZM16.4 47.8L17.3 48.3L17.3 49.3L16.4 49.8L15.6 49.3L15.6 48.3ZM18.5 47.8L19.4 48.3L19.4 49.3L18.5 49.8L17.6 49.3L17.6 48.3ZM20.5 47.8L21.4 48.3L21.4 49.3L20.5 49.8L19.7 49.3L19.7 48.3ZM22.6 47.8L23.5 48.3L23.5 49.3L22.6 49.8L21.7 49.3L21.7 48.3ZM24.6 47.8L25.5 48.3L25.5 49.3L24.6 49.8L23.8 49.3L23.8 48.3ZM26.7 47.8L27.6 48.3L27.6 49.3L26.7 49.8L25.8 49.3L25.8 48.3ZM28.7 47.8L29.6 48.3L29.6 49.3L28.7 49.8L27.9 49.3L27.9 48.3ZM30.8 47.8L31.7 48.3L31.7 49.3L30.8 49.8L29.9 49.3L29.9 48.3ZM32.8 47.8L33.7 48.3L33.7 49.3L32.8 49.8L32.0 49.3L32.0 48.3ZM34.9 47.8L35.8 48.3L35.8 49.3L34.9 49.8L34.0 49.3L34.0 48.3ZM3.1 49.6L4.0 50.1L4.0 51.1L3.1 51.6L2.3 51.1L2.3 50.1ZM5.2 49.6L6.0 50.1L6.0 51.1L5.2 51.6L4.3 51.1L4.3 50.1ZM7.2 49.6L8.1 50.1L8.1 51.1L7.2 51.6L6.4 51.1L6.4 50.1ZM9.3 49.6L10.1 50.1L10.1 51.1L9.3 51.6L8.4 51.1L8.4 50.1ZM11.3 49.6L12.2 50.1L12.2 51.1L11.3 51.6L10.5 51.1L10.5 50.1ZM13.4 49.6L14.2 50.1L14.2 51.1L13.4 51.6L12.5 51.1L12.5 50.1ZM15.4 49.6L16.3 50.1L16.3 51.1L15.4 51.6L14.6 51.1L14.6 50.1ZM17.5 49.6L18.3 50.1L18.3 51.1L17.5 51.6L16.6 51.1L16.6 50.1ZM19.5 49.6L20.4 50.1L20.4 51.1L19.5 51.6L18.7 51.1L18.7 50.1ZM21.6 49.6L22.4 50.1L22.4 51.1L21.6 51.6L20.7 51.1L20.7 50.1ZM23.6 49.6L24.5 50.1L24.5 51.1L23.6 51.6L22.8 51.1L22.8 50.1ZM25.7 49.6L26.5 50.1L26.5 51.1L25.7 51.6L24.8 51.1L24.8 50.1ZM27.7 49.6L28.6 50.1L28.6 51.1L27.7 51.6L26.9 51.1L26.9 50.1ZM29.8 49.6L30.6 50.1L30.6 51.1L29.8 51.6L28.9 51.1L28.9 50.1ZM31.8 49.6L32.7 50.1L32.7 51.1L31.8 51.6L31.0 51.1L31.0 50.1ZM6.2 51.4L7.1 51.9L7.1 52.9L6.2 53.4L5.3 52.9L5.3 51.9ZM8.2 51.4L9.1 51.9L9.1 52.9L8.2 53.4L7.4 52.9L7.4 51.9ZM10.3 51.4L11.2 51.9L11.2 52.9L10.3 53.4L9.4 52.9L9.4 51.9ZM12.3 51.4L13.2 51.9L13.2 52.9L12.3 53.4L11.5 52.9L11.5 51.9ZM14.4 51.4L15.3 51.9L15.3 52.9L14.4 53.4L13.5 52.9L13.5 51.9ZM16.4 51.4L17.3 51.9L17.3 52.9L16.4 53.4L15.6 52.9L15.6 51.9ZM18.5 51.4L19.4 51.9L19.4 52.9L18.5 53.4L17.6 52.9L17.6 51.9ZM20.5 51.4L21.4 51.9L21.4 52.9L20.5 53.4L19.7 52.9L19.7 51.9ZM22.6 51.4L23.5 51.9L23.5 52.9L22.6 53.4L21.7 52.9L21.7 51.9ZM24.6 51.4L25.5 51.9L25.5 52.9L24.6 53.4L23.8 52.9L23.8 51.9ZM26.7 51.4L27.6 51.9L27.6 52.9L26.7 53.4L25.8 52.9L25.8 51.9ZM28.7 51.4L29.6 51.9L29.6 52.9L28.7 53.4L27.9 52.9L27.9 51.9ZM11.3 53.2L12.2 53.7L12.2 54.7L11.3 55.2L10.5 54.7L10.5 53.7ZM13.4 53.2L14.2 53.7L14.2 54.7L13.4 55.2L12.5 54.7L12.5 53.7ZM15.4 53.2L16.3 53.7L16.3 54.7L15.4 55.2L14.6 54.7L14.6 53.7ZM17.5 53.2L18.3 53.7L18.3 54.7L17.5 55.2L16.6 54.7L16.6 53.7ZM19.5 53.2L20.4 53.7L20.4 54.7L19.5 55.2L18.7 54.7L18.7 53.7ZM21.6 53.2L22.4 53.7L22.4 54.7L21.6 55.2L20.7 54.7L20.7 53.7ZM23.6 53.2L24.5 53.7L24.5 54.7L23.6 55.2L22.8 54.7L22.8 53.7Z",
+        "fill": "#00FFFFFF",
+        "stroke": "#8C7A55",
+        "strokeWidth": 0.2,
+        "opacity": 0.55
+       },
+       {
+        "d": "M3.6 22.8L7.6 20.4V25.2Z",
+        "fill": "#FFFFFF"
+       }
+      ],
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Bild: Gruppenfoto der drei Karten auf der Produktseite (linker Rand teilweise verdeckt, Aufbau wie Silver). Wabenmuster nachgebaut. Rückseite ohne Foto. Prüfabweichung erwartet: Vergleichsfoto zeigt die Silver-Karte, die Farbe stammt aus dem Gruppenfoto.",
+     "sources": [
+      "https://www.kbc.be/particulieren/nl/product/betalen/betaalkaarten/kredietkaarten-en-prepaid-kaarten/kredietkaart-silver-gold-platinum.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "keytrade",
+   "name": "Keytrade Bank",
+   "country": "BE",
+   "bins": [],
+   "products": [
+    {
+     "product": "Keytrade Visa Classic",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.keytrade.classic",
+      "name": "Keytrade Visa Classic",
+      "base": {
+       "colors": [
+        "#010D1A"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         63.7,
+         3.5,
+         18.8,
+         6.1
+        ],
+        "chip": [
+         10.4,
+         19,
+         10.7,
+         7.7
+        ],
+        "contactless": [
+         25.9,
+         23.5,
+         5.9
+        ],
+        "number": [
+         10.4,
+         35.5
+        ],
+        "numberSize": 5.4,
+        "numberWidth": 62.5,
+        "expiry": [
+         40.8,
+         10.4,
+         10.4
+        ],
+        "expiryLabel": "none",
+        "expirySize": 2.4,
+        "holder": [
+         10.4,
+         46.5
+        ],
+        "holderSize": 3.2,
+        "texts": [
+         {
+          "t": "CREDIT",
+          "x": 82.4,
+          "y": 51.2,
+          "size": 2.1,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         },
+         {
+          "t": "Classic",
+          "x": 82.4,
+          "y": 12.9,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "logo",
+         "issuer"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         26.3,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/keytrade motiv classic form.svg",
+      "areas": [
+       {
+        "d": "M7.8 21.7L5.9 23.6L7.8 25.6",
+        "fill": "#00FFFFFF",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55
+       }
+      ],
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Bild: Vektorgrafik der Bank; Linien und Logo unverändert übernommen. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.keytradebank.be/fr/banque/cartesdecredit"
+     ]
+    },
+    {
+     "product": "Keytrade Visa Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.keytrade.gold",
+      "name": "Keytrade Visa Gold",
+      "base": {
+       "colors": [
+        "#010D1A"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         63.7,
+         3.5,
+         18.8,
+         6.1
+        ],
+        "chip": [
+         10.4,
+         19,
+         10.7,
+         7.7
+        ],
+        "contactless": [
+         25.9,
+         23.5,
+         5.9
+        ],
+        "number": [
+         10.4,
+         35.5
+        ],
+        "numberSize": 5.4,
+        "numberWidth": 62.5,
+        "expiry": [
+         40.8,
+         10.4,
+         10.4
+        ],
+        "expiryLabel": "none",
+        "expirySize": 2.4,
+        "holder": [
+         10.4,
+         46.5
+        ],
+        "holderSize": 3.2,
+        "texts": [
+         {
+          "t": "CREDIT",
+          "x": 82.4,
+          "y": 51.2,
+          "size": 2.1,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         },
+         {
+          "t": "Gold",
+          "x": 82.4,
+          "y": 12.9,
+          "size": 2.9,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "logo",
+         "issuer"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         26.3,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/keytrade motiv gold form.svg",
+      "areas": [
+       {
+        "d": "M7.8 21.7L5.9 23.6L7.8 25.6",
+        "fill": "#00FFFFFF",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55
+       }
+      ],
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Bild: Vektorgrafik der Bank; Linien und Logo unverändert übernommen. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.keytradebank.be/fr/banque/cartesdecredit"
+     ]
+    },
+    {
+     "product": "Keytrade Visa Platinum",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.keytrade.platinum",
+      "name": "Keytrade Visa Platinum",
+      "base": {
+       "colors": [
+        "#010D1A"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "network": [
+         63.7,
+         3.5,
+         18.8,
+         6.1
+        ],
+        "chip": [
+         10.4,
+         19,
+         10.7,
+         7.7
+        ],
+        "contactless": [
+         25.9,
+         23.5,
+         5.9
+        ],
+        "number": [
+         10.4,
+         35.5
+        ],
+        "numberSize": 5.4,
+        "numberWidth": 62.5,
+        "expiry": [
+         40.8,
+         10.4,
+         10.4
+        ],
+        "expiryLabel": "none",
+        "expirySize": 2.4,
+        "holder": [
+         10.4,
+         46.5
+        ],
+        "holderSize": 3.2,
+        "texts": [
+         {
+          "t": "CREDIT",
+          "x": 82.4,
+          "y": 51.2,
+          "size": 2.1,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         },
+         {
+          "t": "Platinum",
+          "x": 82.4,
+          "y": 12.9,
+          "size": 2.9,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "logo",
+         "issuer"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         26.3,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/keytrade motiv platinum form.svg",
+      "areas": [
+       {
+        "d": "M7.8 21.7L5.9 23.6L7.8 25.6",
+        "fill": "#00FFFFFF",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55
+       }
+      ],
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Bild: Vektorgrafik der Bank; Linien und Logo unverändert übernommen. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.keytradebank.be/fr/banque/cartesdecredit"
+     ]
+    },
+    {
+     "product": "Keytrade Debit Bancontact Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.keytrade.debit",
+      "name": "Keytrade Debit",
+      "base": {
+       "colors": [
+        "#3B434E"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         2,
+         3.6,
+         25.8,
+         6.6
+        ],
+        "chip": [
+         12.6,
+         66,
+         7.6,
+         9.6
+        ],
+        "contactless": [
+         17.7,
+         77.5,
+         4.6
+        ],
+        "network": [
+         33.8,
+         59.6,
+         17.4,
+         5.7
+        ],
+        "notchAt": [
+         "top",
+         40
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 49.6,
+          "y": 8.3,
+          "size": 3.2,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "Debit",
+          "x": 39.6,
+          "y": 68.6,
+          "size": 2.5,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "center"
+         },
+         {
+          "t": "Bancontact",
+          "x": 42.5,
+          "y": 81.3,
+          "size": 2.5,
+          "weight": 700,
+          "color": "#14233F",
+          "align": "center"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "logo",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         23.0,
+         9,
+         26.3,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/keytrade.svg",
+      "logoTint": null,
+      "networkTint": "#FFFFFF",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "motif": "asset:logos/keytrade motiv debit form.svg"
+     },
+     "notes": "Bild: kleine Abbildung der Bank. Stern und Bancontact-Zeichen nachgebaut. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.keytradebank.be/fr/banque/cartesdecredit"
+     ]
+    }
+   ]
+  }
+ ]
+}

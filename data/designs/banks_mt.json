@@ -1,0 +1,1550 @@
+{
+ "version": 1,
+ "country": "MT",
+ "banks": [
+  {
+   "id": "aps",
+   "name": "APS Bank",
+   "country": "MT",
+   "bins": [],
+   "products": [
+    {
+     "product": "APS Visa Debit Grün",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.aps.debit",
+      "name": "APS Visa Debit Grün",
+      "base": {
+       "colors": [
+        "#69BE47"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         26.8,
+         10.1,
+         8.2,
+         11.3
+        ],
+        "contactless": [
+         46.4,
+         8.4,
+         6.6
+        ],
+        "network": [
+         32.3,
+         72.6,
+         18.8,
+         6.4
+        ],
+        "holder": [
+         3.8,
+         67.6
+        ],
+        "holderSize": 3.4,
+        "holderWeight": 700,
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 50.8,
+          "y": 82.4,
+          "size": 3,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "number",
+         "issuer",
+         "logo"
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/aps motiv debit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der myAPS-App (App Store); der Name steht vorn. Die weiteren Farben sind dort nur angeschnitten zu sehen. Rückseite ohne Foto.",
+     "sources": [
+      "https://apps.apple.com/mt/search?term=myaps",
+      "https://www.apsbank.com.mt/"
+     ]
+    },
+    {
+     "product": "APS Visa Debit Orange",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "low",
+     "design": {
+      "id": "bank.aps.debit-orange",
+      "name": "APS Visa Debit Orange",
+      "base": {
+       "colors": [
+        "#F28C28"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         26.8,
+         10.1,
+         8.2,
+         11.3
+        ],
+        "contactless": [
+         46.4,
+         8.4,
+         6.6
+        ],
+        "network": [
+         32.3,
+         72.6,
+         18.8,
+         6.4
+        ],
+        "holder": [
+         3.8,
+         67.6
+        ],
+        "holderSize": 3.4,
+        "holderWeight": 700,
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 50.8,
+          "y": 82.4,
+          "size": 3,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "number",
+         "issuer",
+         "logo"
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/aps motiv debit-orange form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der myAPS-App (App Store); der Name steht vorn. Die weiteren Farben sind dort nur angeschnitten zu sehen. Rückseite ohne Foto.",
+     "sources": [
+      "https://apps.apple.com/mt/search?term=myaps",
+      "https://www.apsbank.com.mt/"
+     ]
+    },
+    {
+     "product": "APS Visa Debit Magenta",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "low",
+     "design": {
+      "id": "bank.aps.debit-magenta",
+      "name": "APS Visa Debit Magenta",
+      "base": {
+       "colors": [
+        "#C2267E"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         26.8,
+         10.1,
+         8.2,
+         11.3
+        ],
+        "contactless": [
+         46.4,
+         8.4,
+         6.6
+        ],
+        "network": [
+         32.3,
+         72.6,
+         18.8,
+         6.4
+        ],
+        "holder": [
+         3.8,
+         67.6
+        ],
+        "holderSize": 3.4,
+        "holderWeight": 700,
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 50.8,
+          "y": 82.4,
+          "size": 3,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "number",
+         "issuer",
+         "logo"
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/aps motiv debit-magenta form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der myAPS-App (App Store); der Name steht vorn. Die weiteren Farben sind dort nur angeschnitten zu sehen. Rückseite ohne Foto.",
+     "sources": [
+      "https://apps.apple.com/mt/search?term=myaps",
+      "https://www.apsbank.com.mt/"
+     ]
+    },
+    {
+     "product": "APS Visa Debit Violett",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "low",
+     "design": {
+      "id": "bank.aps.debit-violett",
+      "name": "APS Visa Debit Violett",
+      "base": {
+       "colors": [
+        "#5B3A8E"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         26.8,
+         10.1,
+         8.2,
+         11.3
+        ],
+        "contactless": [
+         46.4,
+         8.4,
+         6.6
+        ],
+        "network": [
+         32.3,
+         72.6,
+         18.8,
+         6.4
+        ],
+        "holder": [
+         3.8,
+         67.6
+        ],
+        "holderSize": 3.4,
+        "holderWeight": 700,
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 50.8,
+          "y": 82.4,
+          "size": 3,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "number",
+         "issuer",
+         "logo"
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/aps motiv debit-violett form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der myAPS-App (App Store); der Name steht vorn. Die weiteren Farben sind dort nur angeschnitten zu sehen. Rückseite ohne Foto.",
+     "sources": [
+      "https://apps.apple.com/mt/search?term=myaps",
+      "https://www.apsbank.com.mt/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bnf",
+   "name": "BNF Bank",
+   "country": "MT",
+   "bins": [],
+   "products": [
+    {
+     "product": "BNF Mastercard Credit",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bnf.credit",
+      "name": "BNF Mastercard Credit",
+      "base": {
+       "colors": [
+        "#8B6BF2"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/bnf.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         8.8,
+         18,
+         11.9,
+         11
+        ],
+        "network": [
+         62.6,
+         4.2,
+         18.6,
+         11.6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "notchAt": [
+         "right",
+         38
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bnf motiv credit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; Rückseite ohne Foto.",
+     "sources": [
+      "https://bnf.bank/personal/debit-card",
+      "https://bnf.bank/"
+     ]
+    },
+    {
+     "product": "BNF Mastercard Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bnf.gold",
+      "name": "BNF Mastercard Gold",
+      "base": {
+       "colors": [
+        "#E1CCA8"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard silber.svg",
+      "bankLogoRef": "asset:logos/bnf.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         8.8,
+         18,
+         11.9,
+         11
+        ],
+        "network": [
+         62.6,
+         4.2,
+         18.6,
+         11.6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "notchAt": [
+         "right",
+         38
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bnf motiv gold form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; Rückseite ohne Foto.",
+     "sources": [
+      "https://bnf.bank/personal/debit-card",
+      "https://bnf.bank/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bov",
+   "name": "Bank of Valletta",
+   "country": "MT",
+   "bins": [],
+   "products": [
+    {
+     "product": "BOV Cashlink Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bov.cashlink",
+      "name": "BOV Cashlink Visa Debit",
+      "base": {
+       "colors": [
+        "#DBDADC"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#232326",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         26.6,
+         9.2,
+         8.5,
+         11.2
+        ],
+        "contactless": [
+         43.4,
+         14.7,
+         7
+        ],
+        "network": [
+         31.6,
+         72.4,
+         19,
+         6.3
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "Cashlink",
+          "x": 3.2,
+          "y": 5.4,
+          "size": 2.05,
+          "weight": 700,
+          "color": "#232326"
+         },
+         {
+          "t": "Debit",
+          "x": 49.8,
+          "y": 81.8,
+          "size": 2.3,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "Bank of Valletta",
+          "x": 2.6,
+          "y": 81.6,
+          "size": 1.95,
+          "weight": 400,
+          "color": "#FFFFFF"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bov motiv cashlink form.svg"
+     },
+     "notes": "Vorn nach dem Pressebild der Bank zu den neuen Karten; Rückseite ohne Foto. Im Bild verdeckt ein Finger einen Teil des unteren Streifens.",
+     "sources": [
+      "https://maltabusinessweekly.com/bank-of-valletta-unveils-new-card-designs/13803/",
+      "https://www.bov.com/"
+     ]
+    },
+    {
+     "product": "BOV Visa Classic Kreditkarte",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bov.credit",
+      "name": "BOV Visa Classic Kreditkarte",
+      "base": {
+       "colors": [
+        "#C49324"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         26.4,
+         8.4,
+         8.3,
+         11
+        ],
+        "contactless": [
+         44.4,
+         17.6,
+         7
+        ],
+        "network": [
+         32.6,
+         73.8,
+         19,
+         6.3
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "Visa Classic",
+          "x": 2.2,
+          "y": 6.2,
+          "size": 2.05,
+          "weight": 700,
+          "color": "#F3E4BC"
+         },
+         {
+          "t": "Credit",
+          "x": 51.4,
+          "y": 83.8,
+          "size": 2,
+          "weight": 400,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "Bank of Valletta",
+          "x": 2.6,
+          "y": 82.7,
+          "size": 1.95,
+          "weight": 400,
+          "color": "#FFFFFF"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "logo"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bov motiv credit form.svg"
+     },
+     "notes": "Vorn nach dem Pressebild der Bank zu den neuen Karten; Rückseite ohne Foto.",
+     "sources": [
+      "https://maltabusinessweekly.com/bank-of-valletta-unveils-new-card-designs/13803/",
+      "https://www.bov.com/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hsbc-mt",
+   "name": "HSBC Malta",
+   "country": "MT",
+   "bins": [],
+   "products": [
+    {
+     "product": "HSBC Advance Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hsbc-mt.advance-debit",
+      "name": "HSBC Advance Visa Debit",
+      "base": {
+       "colors": [
+        "#4C4A4F",
+        "#77747A"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "bankLogoRef": "asset:logos/hsbc.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         27,
+         9.3,
+         8.8,
+         11.6
+        ],
+        "network": [
+         32.2,
+         76.6,
+         19,
+         6.4
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "Advance",
+          "x": 6.1,
+          "y": 20.3,
+          "size": 2.75,
+          "weight": 700,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "Debit",
+          "x": 6.1,
+          "y": 23.8,
+          "size": 2.75,
+          "weight": 400,
+          "color": "#FFFFFF"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         20.5,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hsbc-mt motiv advance-debit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; Rückseite ohne Foto. Der Verkauf von HSBC Malta an die CrediaBank ist genehmigt (Abschluss bis Anfang 2027 erwartet, neuer Name CrediaBank Malta); das Kartenbild wird sich danach ändern.",
+     "sources": [
+      "https://www.hsbc.com.mt/debit-cards/",
+      "https://www.hsbc.com.mt/credit-cards/"
+     ]
+    },
+    {
+     "product": "HSBC Advance Visa Kreditkarte",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hsbc-mt.advance-credit",
+      "name": "HSBC Advance Visa Kreditkarte",
+      "base": {
+       "colors": [
+        "#450C02",
+        "#C20F12"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "bankLogoRef": "asset:logos/hsbc.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         27,
+         9.3,
+         8.8,
+         11.6
+        ],
+        "network": [
+         32.2,
+         76.6,
+         19,
+         6.4
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "Advance",
+          "x": 6.1,
+          "y": 20.3,
+          "size": 2.75,
+          "weight": 700,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "Credit",
+          "x": 6.1,
+          "y": 23.8,
+          "size": 2.75,
+          "weight": 400,
+          "color": "#FFFFFF"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         20.5,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hsbc-mt motiv advance-credit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; Rückseite ohne Foto. Der Verkauf von HSBC Malta an die CrediaBank ist genehmigt (Abschluss bis Anfang 2027 erwartet, neuer Name CrediaBank Malta); das Kartenbild wird sich danach ändern.",
+     "sources": [
+      "https://www.hsbc.com.mt/debit-cards/",
+      "https://www.hsbc.com.mt/credit-cards/"
+     ]
+    },
+    {
+     "product": "HSBC Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hsbc-mt.intl-debit",
+      "name": "HSBC Visa Debit",
+      "base": {
+       "colors": [
+        "#CACACA",
+        "#E2E2E2"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1A1A1C",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "bankLogoRef": "asset:logos/hsbc.svg",
+      "networkTint": "#1A1A1C",
+      "place": {
+       "front": {
+        "chip": [
+         27,
+         9.3,
+         8.8,
+         11.6
+        ],
+        "network": [
+         32.2,
+         76.6,
+         19,
+         6.4
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 6.1,
+          "y": 20.3,
+          "size": 2.75,
+          "weight": 700,
+          "color": "#1A1A1C"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         20.5,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hsbc-mt motiv intl-debit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; Rückseite ohne Foto. Der Verkauf von HSBC Malta an die CrediaBank ist genehmigt (Abschluss bis Anfang 2027 erwartet, neuer Name CrediaBank Malta); das Kartenbild wird sich danach ändern.",
+     "sources": [
+      "https://www.hsbc.com.mt/debit-cards/",
+      "https://www.hsbc.com.mt/credit-cards/"
+     ]
+    },
+    {
+     "product": "HSBC Visa Kreditkarte",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hsbc-mt.intl-credit",
+      "name": "HSBC Visa Kreditkarte",
+      "base": {
+       "colors": [
+        "#4A4A4C",
+        "#C8C8C8"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "bankLogoRef": "asset:logos/hsbc.svg",
+      "networkTint": "#0A52A0",
+      "place": {
+       "front": {
+        "chip": [
+         27,
+         9.3,
+         8.8,
+         11.6
+        ],
+        "network": [
+         32.2,
+         76.6,
+         19,
+         6.4
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 6.1,
+          "y": 20.3,
+          "size": 2.75,
+          "weight": 700,
+          "color": "#FFFFFF"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         20.5,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hsbc-mt motiv intl-credit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; Rückseite ohne Foto. Der Verkauf von HSBC Malta an die CrediaBank ist genehmigt (Abschluss bis Anfang 2027 erwartet, neuer Name CrediaBank Malta); das Kartenbild wird sich danach ändern.",
+     "sources": [
+      "https://www.hsbc.com.mt/debit-cards/",
+      "https://www.hsbc.com.mt/credit-cards/"
+     ]
+    },
+    {
+     "product": "HSBC Mastercard Kreditkarte",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hsbc-mt.mastercard",
+      "name": "HSBC Mastercard Kreditkarte",
+      "base": {
+       "colors": [
+        "#4A4A4C",
+        "#C8C8C8"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/hsbc.svg",
+      "place": {
+       "front": {
+        "chip": [
+         27,
+         9.3,
+         8.8,
+         11.6
+        ],
+        "network": [
+         33,
+         71.8,
+         18.4,
+         11.4
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 6.1,
+          "y": 20.3,
+          "size": 2.75,
+          "weight": 700,
+          "color": "#FFFFFF"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         20.5,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hsbc-mt motiv mastercard form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; Rückseite ohne Foto. Der Verkauf von HSBC Malta an die CrediaBank ist genehmigt (Abschluss bis Anfang 2027 erwartet, neuer Name CrediaBank Malta); das Kartenbild wird sich danach ändern.",
+     "sources": [
+      "https://www.hsbc.com.mt/debit-cards/",
+      "https://www.hsbc.com.mt/credit-cards/"
+     ]
+    },
+    {
+     "product": "HSBC Premier Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hsbc-mt.premier-debit",
+      "name": "HSBC Premier Visa Debit",
+      "base": {
+       "colors": [
+        "#262527"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M71.4 14.2H71.6V18H71.4Z",
+        "fill": "#FFFFFF"
+       }
+      ],
+      "networkLogoRef": "asset:logos/visa.svg",
+      "bankLogoRef": "asset:logos/hsbc.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "chip": [
+         9.4,
+         18.3,
+         11.2,
+         8.7
+        ],
+        "network": [
+         62,
+         44.8,
+         19.2,
+         6.4
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "Premier",
+          "x": 70.4,
+          "y": 17.4,
+          "size": 3.4,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "Debit",
+          "x": 81.9,
+          "y": 17.4,
+          "size": 3.4,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "notchAt": [
+         "right",
+         38
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         20.5,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hsbc-mt motiv premier-debit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; Rückseite ohne Foto. Der Verkauf von HSBC Malta an die CrediaBank ist genehmigt (Abschluss bis Anfang 2027 erwartet, neuer Name CrediaBank Malta); das Kartenbild wird sich danach ändern.",
+     "sources": [
+      "https://www.hsbc.com.mt/debit-cards/",
+      "https://www.hsbc.com.mt/credit-cards/"
+     ]
+    },
+    {
+     "product": "HSBC Premier World Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hsbc-mt.premier-credit",
+      "name": "HSBC Premier World Mastercard",
+      "base": {
+       "colors": [
+        "#1F1842"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M70.4 14.2H70.6V18H70.4Z",
+        "fill": "#FFFFFF"
+       }
+      ],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/hsbc.svg",
+      "place": {
+       "front": {
+        "chip": [
+         9.4,
+         18.3,
+         11.2,
+         8.7
+        ],
+        "network": [
+         64.8,
+         40,
+         18,
+         11.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [
+         {
+          "t": "Premier",
+          "x": 69.4,
+          "y": 17.4,
+          "size": 3.4,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "Credit",
+          "x": 81.9,
+          "y": 17.4,
+          "size": 3.4,
+          "weight": 600,
+          "color": "#FFFFFF",
+          "align": "right"
+         },
+         {
+          "t": "world",
+          "x": 61.6,
+          "y": 25.8,
+          "size": 4.2,
+          "weight": 600,
+          "color": "#56488E"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless",
+         "logo"
+        ],
+        "notchAt": [
+         "right",
+         38
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         20.5,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hsbc-mt motiv premier-credit form.svg"
+     },
+     "notes": "Vorn nach dem Kartenbild der Bank; Rückseite ohne Foto. Der Verkauf von HSBC Malta an die CrediaBank ist genehmigt (Abschluss bis Anfang 2027 erwartet, neuer Name CrediaBank Malta); das Kartenbild wird sich danach ändern.",
+     "sources": [
+      "https://www.hsbc.com.mt/debit-cards/",
+      "https://www.hsbc.com.mt/credit-cards/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "medirect",
+   "name": "MeDirect",
+   "country": "MT",
+   "bins": [],
+   "products": [
+    {
+     "product": "MeDirect Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.medirect.debit",
+      "name": "MeDirect Debit Mastercard",
+      "base": {
+       "colors": [
+        "#1E1F1C"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "bankLogoRef": "asset:logos/medirect.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "place": {
+       "front": {
+        "chip": [
+         8,
+         19,
+         11,
+         8.5
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "texts": [],
+        "hide": [
+         "expiry",
+         "holder",
+         "number",
+         "issuer",
+         "contactless",
+         "logo",
+         "network"
+        ],
+        "issuer": [
+         64.4,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/medirect motiv debit form.svg"
+     },
+     "notes": "Vorn nach dem Pressebild der Bank (Mastercard-Zeichen und Logo hochkant). Das Kartenbild zeigt den Chip nicht; er steht an der Normlage. Rückseite ohne Foto.",
+     "sources": [
+      "https://maltabusinessweekly.com/medirects-new-debit-card-offers-winning-opportunities-for-customers/",
+      "https://www.medirect.com.mt/"
+     ]
+    }
+   ]
+  }
+ ]
+}

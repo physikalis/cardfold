@@ -1,0 +1,2447 @@
+{
+ "version": 1,
+ "country": "NL",
+ "banks": [
+  {
+   "id": "abn-amro",
+   "name": "ABN AMRO",
+   "country": "NL",
+   "bins": [],
+   "products": [
+    {
+     "product": "ABN AMRO Betaalpas",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.abn-amro.debit",
+      "name": "ABN AMRO Betaalpas",
+      "base": {
+       "colors": [
+        "#2D8D89"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#101010",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/abn-amro weiss.svg",
+      "place": {
+       "front": {
+        "logo": [
+         3.8,
+         3,
+         29.4,
+         7.3
+        ],
+        "network": [
+         64.6,
+         2.9,
+         18.1,
+         11.4
+        ],
+        "chip": [
+         8.9,
+         18.6,
+         11,
+         8.4
+        ],
+        "number": [
+         4.1,
+         49.4
+        ],
+        "numberSize": 4.4,
+        "numberWidth": 44.5,
+        "texts": [
+         {
+          "t": "Betaalpas",
+          "x": 82.4,
+          "y": 49.5,
+          "size": 3,
+          "weight": 500,
+          "color": "#FFFFFF",
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "expiry",
+         "contactless"
+        ],
+        "notchAt": [
+         "right",
+         30
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "areas": [
+       {
+        "d": "M0 0H85.6V53.98H0Z",
+        "fill": {
+         "colors": [
+          "#009289",
+          "#2E9089"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M70.9 0H85.6V53.98H72.4L44.5 26.4Z",
+        "fill": {
+         "colors": [
+          "#006A62",
+          "#00706B",
+          "#00827A",
+          "#58A39E"
+         ],
+         "angle": 180
+        }
+       },
+       {
+        "d": "M0 0H17.9L72.4 53.98H0Z",
+        "fill": {
+         "colors": [
+          "#80C0BC",
+          "#7FC0BD",
+          "#45AEA0"
+         ],
+         "angle": 200
+        }
+       }
+      ],
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/abn-amro motiv debit flaechen.svg"
+     },
+     "notes": "Bild: Übersichtsgrafik der Bank (Debit Mastercard seit Oktober 2025). Geometrisches Motiv nachgezeichnet, Nummer vorn, Seitenkerbe. Rückseite ohne eigenes Foto.",
+     "sources": [
+      "https://www.abnamro.nl/en/personal/payments/debit-card/mastercard-debit-card.html",
+      "https://assets.abnamro.com/api/public/content/betaalpas-overzicht-original.png"
+     ]
+    },
+    {
+     "product": "ABN AMRO Creditcard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.abn-amro.creditcard",
+      "name": "ABN AMRO Credit Card",
+      "base": {
+       "colors": [
+        "#BDBDBD"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#E8E8E8",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/abn-amro.svg",
+      "motif": "asset:logos/abn-amro motiv creditcard form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         5,
+         3.1,
+         28,
+         6.8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9,
+         17.3,
+         12.6,
+         11.2
+        ],
+        "network": [
+         62,
+         37.6,
+         19,
+         11.8
+        ],
+        "number": [
+         9.2,
+         34.6
+        ],
+        "numberSize": 5.4,
+        "numberWidth": 68,
+        "expiry": [
+         42.8,
+         32.4,
+         39.8
+        ],
+        "expirySize": 3.6,
+        "expiryLabel": "none",
+        "holder": [
+         7.2,
+         46.6
+        ],
+        "holderSize": 3.6,
+        "texts": [
+         {
+          "t": "Credit Card",
+          "x": 80,
+          "y": 6.8,
+          "size": 3.3,
+          "weight": 500,
+          "color": "#00786C",
+          "align": "right"
+         },
+         {
+          "t": "VALID",
+          "x": 27.6,
+          "y": 40.9,
+          "size": 1.9,
+          "weight": 700,
+          "color": "#151515"
+         },
+         {
+          "t": "THRU",
+          "x": 27.6,
+          "y": 43.2,
+          "size": 1.9,
+          "weight": 700,
+          "color": "#151515"
+         }
+        ]
+       },
+       "back": {}
+      },
+      "areas": [
+       {
+        "d": "M5 14.8L2.6 21.6L5 28.4",
+        "fill": "#00FFFFFF",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.6
+       }
+      ]
+     },
+     "notes": "Bild: ICS (Herausgeber der ABN-AMRO-Kreditkarten). Motiv nachgezeichnet. Rückseite ohne Foto. Motiv als Formen gezeichnet (zeichnungen/nl be gb.py), nicht nachgefahren; der dE-Hinweis von karten.py pruefen kommt von Verläufen, Feinstruktur bzw. Fotoinhalt.",
+     "sources": [
+      "https://www.icscards.nl/abnamro"
+     ]
+    },
+    {
+     "product": "ABN AMRO Gold Card",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.abn-amro.goldcard",
+      "name": "ABN AMRO Gold Card",
+      "base": {
+       "colors": [
+        "#DDB146"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#E8E8E8",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/abn-amro.svg",
+      "motif": "asset:logos/abn-amro motiv goldcard form.svg",
+      "place": {
+       "front": {
+        "logo": [
+         5,
+         3.1,
+         28,
+         6.8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9,
+         17.3,
+         12.6,
+         11.2
+        ],
+        "network": [
+         62,
+         37.6,
+         19,
+         11.8
+        ],
+        "number": [
+         9.2,
+         34.6
+        ],
+        "numberSize": 5.4,
+        "numberWidth": 68,
+        "expiry": [
+         42.8,
+         32.4,
+         39.8
+        ],
+        "expirySize": 3.6,
+        "expiryLabel": "none",
+        "holder": [
+         7.2,
+         46.6
+        ],
+        "holderSize": 3.6,
+        "texts": [
+         {
+          "t": "Gold Card",
+          "x": 80,
+          "y": 6.8,
+          "size": 3.3,
+          "weight": 500,
+          "color": "#00786C",
+          "align": "right"
+         },
+         {
+          "t": "VALID",
+          "x": 27.6,
+          "y": 40.9,
+          "size": 1.9,
+          "weight": 700,
+          "color": "#151515"
+         },
+         {
+          "t": "THRU",
+          "x": 27.6,
+          "y": 43.2,
+          "size": 1.9,
+          "weight": 700,
+          "color": "#151515"
+         }
+        ]
+       },
+       "back": {}
+      },
+      "areas": [
+       {
+        "d": "M5 14.8L2.6 21.6L5 28.4",
+        "fill": "#00FFFFFF",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.6
+       }
+      ]
+     },
+     "notes": "Bild: ICS (Herausgeber der ABN-AMRO-Kreditkarten). Motiv nachgezeichnet. Rückseite ohne Foto. Motiv als Formen gezeichnet (zeichnungen/nl be gb.py), nicht nachgefahren; der dE-Hinweis von karten.py pruefen kommt von Verläufen, Feinstruktur bzw. Fotoinhalt.",
+     "sources": [
+      "https://www.icscards.nl/abnamro"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "amex-nl",
+   "name": "American Express",
+   "country": "NL",
+   "bins": [],
+   "products": [
+    {
+     "product": "Flying Blue American Express Entry Card",
+     "network": "amex",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.amex-nl.flying-blue-entry",
+      "name": "Flying Blue American Express Entry Card",
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "base": {
+       "colors": [
+        "#F1F2F1"
+       ],
+       "angle": 0
+      },
+      "motif": "asset:logos/amex-nl motiv flying-blue-entry form.svg",
+      "textColor": "#C9CCCF",
+      "bankLogoRef": "asset:logos/airfrance-klm.svg",
+      "place": {
+       "front": {
+        "logo": [
+         27,
+         3.7,
+         49.3,
+         6.5
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.4,
+         18.4,
+         11,
+         8.3
+        ],
+        "contactless": [
+         72.2,
+         26,
+         4.6
+        ],
+        "network": [
+         69,
+         37.1,
+         13.9,
+         13.8
+        ],
+        "holder": [
+         8.7,
+         51.2
+        ],
+        "holderSize": 3.6,
+        "texts": [
+         {
+          "t": "Member Since",
+          "x": 60.6,
+          "y": 37.9,
+          "size": 1.9,
+          "color": "#101010",
+          "weight": 700,
+          "align": "right"
+         },
+         {
+          "t": "© AMEX",
+          "x": 50.3,
+          "y": 51.1,
+          "size": 1.5,
+          "color": "#101010",
+          "weight": 700
+         }
+        ],
+        "hide": [
+         "expiry"
+        ],
+        "number": [
+         12.2,
+         34.3
+        ],
+        "numberSize": 5.3,
+        "numberWidth": 59.5
+       },
+       "back": {}
+      },
+      "areas": []
+     },
+     "notes": "Bild: American Express Niederlande. Schwungmotiv nachgezeichnet, Ziffern und Jahreszahl des Musters weggelassen. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.americanexpress.com/en-nl/cards/flying-blue-silver-card/"
+     ]
+    },
+    {
+     "product": "Flying Blue American Express Silver Card",
+     "network": "amex",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.amex-nl.flying-blue-silver",
+      "name": "Flying Blue American Express Silver Card",
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "base": {
+       "colors": [
+        "#BFC2C5"
+       ],
+       "angle": 0
+      },
+      "motif": "asset:logos/amex-nl motiv flying-blue-silver form.svg",
+      "textColor": "#3A3C3E",
+      "bankLogoRef": "asset:logos/airfrance-klm.svg",
+      "place": {
+       "front": {
+        "logo": [
+         17.9,
+         5.2,
+         43.2,
+         5.7
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.4,
+         18.4,
+         11,
+         8.3
+        ],
+        "contactless": [
+         72.2,
+         26,
+         4.6
+        ],
+        "network": [
+         69,
+         37.1,
+         13.9,
+         13.8
+        ],
+        "holder": [
+         8.7,
+         49.4
+        ],
+        "holderSize": 3.6,
+        "texts": [
+         {
+          "t": "Member Since",
+          "x": 60.6,
+          "y": 37.9,
+          "size": 1.9,
+          "color": "#101010",
+          "weight": 700,
+          "align": "right"
+         },
+         {
+          "t": "© AMEX",
+          "x": 50.3,
+          "y": 51.1,
+          "size": 1.5,
+          "color": "#101010",
+          "weight": 700
+         },
+         {
+          "t": "AMERICAN EXPRESS",
+          "x": 6,
+          "y": 43.6,
+          "size": 3.55,
+          "color": "#3A3C3E",
+          "weight": 800,
+          "rotate": -90
+         },
+         {
+          "t": "FLYING",
+          "x": 76,
+          "y": 8,
+          "size": 2.1,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "center"
+         },
+         {
+          "t": "BLUE",
+          "x": 76,
+          "y": 10.4,
+          "size": 2.1,
+          "color": "#FFFFFF",
+          "weight": 700,
+          "align": "center"
+         },
+         {
+          "t": "FOR ME",
+          "x": 76,
+          "y": 12.8,
+          "size": 1.9,
+          "color": "#FFFFFF",
+          "weight": 700,
+          "align": "center"
+         }
+        ],
+        "hide": [
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      },
+      "areas": [
+       {
+        "d": "M70.8 4.7H81V14.6H70.8V11L69.9 9.7L70.8 8.4Z",
+        "fill": "#0A47A0"
+       }
+      ]
+     },
+     "notes": "Bild: American Express Niederlande. Schwungmotiv nachgezeichnet, Ziffern und Jahreszahl des Musters weggelassen. Rückseite ohne Foto. Motiv als Formen gezeichnet (zeichnungen/nl be gb.py), nicht nachgefahren; der dE-Hinweis von karten.py pruefen kommt von Verläufen, Feinstruktur bzw. Fotoinhalt.",
+     "sources": [
+      "https://www.americanexpress.com/en-nl/cards/flying-blue-silver-card/"
+     ]
+    },
+    {
+     "product": "Flying Blue American Express Gold Card",
+     "network": "amex",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.amex-nl.flying-blue-gold",
+      "name": "Flying Blue American Express Gold Card",
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "base": {
+       "colors": [
+        "#E0BE72"
+       ],
+       "angle": 0
+      },
+      "motif": "asset:logos/amex-nl motiv flying-blue-gold form.svg",
+      "textColor": "#4A3A16",
+      "bankLogoRef": "asset:logos/airfrance-klm.svg",
+      "place": {
+       "front": {
+        "logo": [
+         17.9,
+         5.2,
+         43.2,
+         5.7
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.4,
+         18.4,
+         11,
+         8.3
+        ],
+        "contactless": [
+         72.2,
+         26,
+         4.6
+        ],
+        "network": [
+         69,
+         37.1,
+         13.9,
+         13.8
+        ],
+        "holder": [
+         8.7,
+         49.4
+        ],
+        "holderSize": 3.6,
+        "texts": [
+         {
+          "t": "Member Since",
+          "x": 60.6,
+          "y": 37.9,
+          "size": 1.9,
+          "color": "#101010",
+          "weight": 700,
+          "align": "right"
+         },
+         {
+          "t": "© AMEX",
+          "x": 50.3,
+          "y": 51.1,
+          "size": 1.5,
+          "color": "#101010",
+          "weight": 700
+         },
+         {
+          "t": "AMERICAN EXPRESS",
+          "x": 6,
+          "y": 43.6,
+          "size": 3.55,
+          "color": "#4A3A16",
+          "weight": 800,
+          "rotate": -90
+         },
+         {
+          "t": "FLYING",
+          "x": 76,
+          "y": 8,
+          "size": 2.1,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "center"
+         },
+         {
+          "t": "BLUE",
+          "x": 76,
+          "y": 10.4,
+          "size": 2.1,
+          "color": "#FFFFFF",
+          "weight": 700,
+          "align": "center"
+         },
+         {
+          "t": "FOR ME",
+          "x": 76,
+          "y": 12.8,
+          "size": 1.9,
+          "color": "#FFFFFF",
+          "weight": 700,
+          "align": "center"
+         }
+        ],
+        "hide": [
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      },
+      "areas": [
+       {
+        "d": "M70.8 4.7H81V14.6H70.8V11L69.9 9.7L70.8 8.4Z",
+        "fill": "#0A47A0"
+       }
+      ]
+     },
+     "notes": "Bild: American Express Niederlande. Schwungmotiv nachgezeichnet, Ziffern und Jahreszahl des Musters weggelassen. Rückseite ohne Foto. Motiv als Formen gezeichnet (zeichnungen/nl be gb.py), nicht nachgefahren; der dE-Hinweis von karten.py pruefen kommt von Verläufen, Feinstruktur bzw. Fotoinhalt.",
+     "sources": [
+      "https://www.americanexpress.com/en-nl/cards/flying-blue-silver-card/"
+     ]
+    },
+    {
+     "product": "Flying Blue American Express Platinum Card",
+     "network": "amex",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.amex-nl.flying-blue-platinum",
+      "name": "Flying Blue American Express Platinum Card",
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "base": {
+       "colors": [
+        "#2B3033"
+       ],
+       "angle": 0
+      },
+      "motif": "asset:logos/amex-nl motiv flying-blue-platinum form.svg",
+      "textColor": "#E8E8E8",
+      "bankLogoRef": "asset:logos/airfrance-klm weiss.svg",
+      "place": {
+       "front": {
+        "logo": [
+         17.9,
+         5.2,
+         43.2,
+         5.7
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.4,
+         18.4,
+         11,
+         8.3
+        ],
+        "contactless": [
+         72.2,
+         26,
+         4.6
+        ],
+        "network": [
+         69,
+         37.1,
+         13.9,
+         13.8
+        ],
+        "holder": [
+         8.7,
+         49.4
+        ],
+        "holderSize": 3.6,
+        "texts": [
+         {
+          "t": "Member Since",
+          "x": 60.6,
+          "y": 37.9,
+          "size": 1.9,
+          "color": "#FFFFFF",
+          "weight": 700,
+          "align": "right"
+         },
+         {
+          "t": "© AMEX",
+          "x": 50.3,
+          "y": 51.1,
+          "size": 1.5,
+          "color": "#FFFFFF",
+          "weight": 700
+         },
+         {
+          "t": "AMERICAN EXPRESS",
+          "x": 6,
+          "y": 43.6,
+          "size": 3.55,
+          "color": "#E8E8E8",
+          "weight": 800,
+          "rotate": -90
+         },
+         {
+          "t": "FLYING",
+          "x": 76,
+          "y": 8,
+          "size": 2.1,
+          "color": "#3A3D40",
+          "weight": 600,
+          "align": "center"
+         },
+         {
+          "t": "BLUE",
+          "x": 76,
+          "y": 10.4,
+          "size": 2.1,
+          "color": "#3A3D40",
+          "weight": 700,
+          "align": "center"
+         },
+         {
+          "t": "FOR ME",
+          "x": 76,
+          "y": 12.8,
+          "size": 1.9,
+          "color": "#3A3D40",
+          "weight": 700,
+          "align": "center"
+         }
+        ],
+        "hide": [
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      },
+      "areas": [
+       {
+        "d": "M70.8 4.7H81V14.6H70.8V11L69.9 9.7L70.8 8.4Z",
+        "fill": "#D9DADB"
+       }
+      ]
+     },
+     "notes": "Bild: American Express Niederlande. Schwungmotiv nachgezeichnet, Ziffern und Jahreszahl des Musters weggelassen. Rückseite ohne Foto. Motiv als Formen gezeichnet (zeichnungen/nl be gb.py), nicht nachgefahren; der dE-Hinweis von karten.py pruefen kommt von Verläufen, Feinstruktur bzw. Fotoinhalt.",
+     "sources": [
+      "https://www.americanexpress.com/en-nl/cards/flying-blue-silver-card/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ics",
+   "name": "ICS",
+   "country": "NL",
+   "bins": [],
+   "products": [
+    {
+     "product": "ICS Visa World Card",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ics.world-card",
+      "name": "ICS Visa World Card",
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "base": {
+       "colors": [
+        "#121844"
+       ],
+       "angle": 0
+      },
+      "textColor": "#FFFFFF",
+      "bankLogoRef": "asset:logos/ics.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "areas": [
+       {
+        "d": "M0 53.98V47C0 37 6 34 14 34H28C37 34 39 26 47 26H66C70 26 74 23 74 18V0H0Z",
+        "fill": {
+         "colors": [
+          "#2A3560",
+          "#1A214C"
+         ],
+         "angle": 180
+        },
+        "opacity": 0.45
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         8.8,
+         5.5,
+         17.2,
+         8.8
+        ],
+        "chip": [
+         9,
+         18.3,
+         11,
+         8.4
+        ],
+        "network": [
+         63.5,
+         45,
+         19,
+         6.1
+        ],
+        "texts": [
+         {
+          "t": "Classic",
+          "x": 77.8,
+          "y": 8.8,
+          "size": 3,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         },
+         {
+          "t": "Credit",
+          "x": 77.2,
+          "y": 35.8,
+          "size": 3,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless"
+        ],
+        "contactlessColor": "#FFFFFF"
+       },
+       "back": {}
+      }
+     },
+     "notes": "Bild: ICS-Startseite (neues flaches Design, Darstellung ohne Chip; Chip an Normlage ergänzt). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.icscards.nl/"
+     ]
+    },
+    {
+     "product": "ICS Visa World Card Panda",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ics.world-panda",
+      "name": "ICS Visa World Card Panda",
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "base": {
+       "colors": [
+        "#6E8A4A"
+       ],
+       "angle": 0
+      },
+      "motif": "asset:logos/ics motiv world-panda form.svg",
+      "textColor": "#E9E4D6",
+      "bankLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.5,
+         18,
+         11,
+         8.7
+        ],
+        "contactless": [
+         74.6,
+         22.5,
+         7
+        ],
+        "network": [
+         63.5,
+         2.8,
+         19,
+         6.1
+        ],
+        "number": [
+         8.6,
+         34.7
+        ],
+        "numberSize": 5.4,
+        "numberWidth": 68,
+        "expiry": [
+         43,
+         44.7,
+         39.5
+        ],
+        "expiryLabel": "none",
+        "holder": [
+         8.6,
+         50.6
+        ],
+        "holderSize": 3.6,
+        "texts": [
+         {
+          "t": "VALID THRU",
+          "x": 44.7,
+          "y": 38.2,
+          "size": 2,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "center"
+         },
+         {
+          "t": "Credit",
+          "x": 82.6,
+          "y": 51.2,
+          "size": 2.2,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "logo",
+         "issuer"
+        ],
+        "contactlessColor": "#FFFFFF",
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ],
+        "issuerLogo": "none"
+       },
+       "back": {}
+      }
+     },
+     "notes": "Bild: ICS-Startseite. Motiv nachgezeichnet. Rückseite ohne Foto. Motiv als Formen gezeichnet (zeichnungen/nl be gb.py), nicht nachgefahren; der dE-Hinweis von karten.py pruefen kommt von Verläufen, Feinstruktur bzw. Fotoinhalt.",
+     "sources": [
+      "https://www.icscards.nl/"
+     ]
+    },
+    {
+     "product": "ICS Visa World Card Gold",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ics.world-gold",
+      "name": "ICS Visa World Card Gold",
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "base": {
+       "colors": [
+        "#AE8646"
+       ],
+       "angle": 0
+      },
+      "motif": "asset:logos/ics motiv world-gold form.svg",
+      "textColor": "#E9E4D6",
+      "bankLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.5,
+         18,
+         11,
+         8.7
+        ],
+        "contactless": [
+         74.6,
+         22.5,
+         7
+        ],
+        "network": [
+         63.5,
+         2.8,
+         19,
+         6.1
+        ],
+        "number": [
+         8.6,
+         34.7
+        ],
+        "numberSize": 5.4,
+        "numberWidth": 68,
+        "expiry": [
+         43,
+         44.7,
+         39.5
+        ],
+        "expiryLabel": "none",
+        "holder": [
+         8.6,
+         50.6
+        ],
+        "holderSize": 3.6,
+        "texts": [
+         {
+          "t": "VALID THRU",
+          "x": 44.7,
+          "y": 38.2,
+          "size": 2,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "center"
+         },
+         {
+          "t": "Credit",
+          "x": 82.6,
+          "y": 51.2,
+          "size": 2.2,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         },
+         {
+          "t": "Gold",
+          "x": 82.6,
+          "y": 12.3,
+          "size": 3,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "logo",
+         "issuer"
+        ],
+        "contactlessColor": "#FFFFFF",
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A",
+        "issuerLogo": "none"
+       },
+       "back": {}
+      }
+     },
+     "notes": "Bild: ICS-Startseite. Motiv nachgezeichnet. Rückseite ohne Foto. Motiv als Formen gezeichnet (zeichnungen/nl be gb.py), nicht nachgefahren; der dE-Hinweis von karten.py pruefen kommt von Verläufen, Feinstruktur bzw. Fotoinhalt.",
+     "sources": [
+      "https://www.icscards.nl/"
+     ]
+    },
+    {
+     "product": "ICS Visa World Card Platinum",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ics.world-platinum",
+      "name": "ICS Visa World Card Platinum",
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "base": {
+       "colors": [
+        "#A9A9A9"
+       ],
+       "angle": 0
+      },
+      "motif": "asset:logos/ics motiv world-platinum form.svg",
+      "textColor": "#E9E4D6",
+      "bankLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.5,
+         18,
+         11,
+         8.7
+        ],
+        "contactless": [
+         74.6,
+         22.5,
+         7
+        ],
+        "network": [
+         63.5,
+         2.8,
+         19,
+         6.1
+        ],
+        "number": [
+         8.6,
+         34.7
+        ],
+        "numberSize": 5.4,
+        "numberWidth": 68,
+        "expiry": [
+         43,
+         44.7,
+         39.5
+        ],
+        "expiryLabel": "none",
+        "holder": [
+         8.6,
+         50.6
+        ],
+        "holderSize": 3.6,
+        "texts": [
+         {
+          "t": "VALID THRU",
+          "x": 44.7,
+          "y": 38.2,
+          "size": 2,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "center"
+         },
+         {
+          "t": "Credit",
+          "x": 82.6,
+          "y": 51.2,
+          "size": 2.2,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         },
+         {
+          "t": "Platinum",
+          "x": 82.6,
+          "y": 12.3,
+          "size": 3,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "logo",
+         "issuer"
+        ],
+        "contactlessColor": "#FFFFFF",
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A",
+        "issuerLogo": "none"
+       },
+       "back": {}
+      }
+     },
+     "notes": "Bild: ICS-Startseite. Motiv nachgezeichnet. Rückseite ohne Foto. Motiv als Formen gezeichnet (zeichnungen/nl be gb.py), nicht nachgefahren; der dE-Hinweis von karten.py pruefen kommt von Verläufen, Feinstruktur bzw. Fotoinhalt.",
+     "sources": [
+      "https://www.icscards.nl/"
+     ]
+    },
+    {
+     "product": "ANWB Visa Gold Card",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ics.anwb-gold",
+      "name": "ANWB Visa Gold Card",
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "base": {
+       "colors": [
+        "#B8841C"
+       ],
+       "angle": 0
+      },
+      "motif": "asset:logos/ics motiv anwb-gold form.svg",
+      "textColor": "#ECECEC",
+      "bankLogoRef": "asset:logos/anwb.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         3.6,
+         2.6,
+         21,
+         9
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.5,
+         18,
+         11,
+         8.7
+        ],
+        "contactless": [
+         27,
+         22.5,
+         7
+        ],
+        "network": [
+         63.5,
+         2.8,
+         19,
+         6.1
+        ],
+        "number": [
+         8.6,
+         34.7
+        ],
+        "numberSize": 5.4,
+        "numberWidth": 68,
+        "expiry": [
+         43,
+         32.3,
+         39.5
+        ],
+        "expiryLabel": "none",
+        "holder": [
+         8.6,
+         50.6
+        ],
+        "holderSize": 3.6,
+        "texts": [
+         {
+          "t": "VALID",
+          "x": 32.3,
+          "y": 40.9,
+          "size": 1.9,
+          "color": "#FFFFFF",
+          "weight": 500
+         },
+         {
+          "t": "THRU",
+          "x": 32.3,
+          "y": 43.1,
+          "size": 1.9,
+          "color": "#FFFFFF",
+          "weight": 500
+         }
+        ],
+        "contactlessColor": "#FFFFFF"
+       },
+       "back": {}
+      },
+      "areas": [
+       {
+        "d": "M25.75 5.6a0.65 0.65 0 1 0 1.3 0a0.65 0.65 0 1 0 -1.3 0Z",
+        "fill": "#FFFFFF"
+       },
+       {
+        "d": "M31.75 5.6a0.65 0.65 0 1 0 1.3 0a0.65 0.65 0 1 0 -1.3 0Z",
+        "fill": "#FFFFFF"
+       },
+       {
+        "d": "M37.75 5.6a0.65 0.65 0 1 0 1.3 0a0.65 0.65 0 1 0 -1.3 0Z",
+        "fill": "#FFFFFF"
+       },
+       {
+        "d": "M43.75 5.6a0.65 0.65 0 1 0 1.3 0a0.65 0.65 0 1 0 -1.3 0Z",
+        "fill": "#FFFFFF"
+       },
+       {
+        "d": "M49.75 5.6a0.65 0.65 0 1 0 1.3 0a0.65 0.65 0 1 0 -1.3 0Z",
+        "fill": "#FFFFFF"
+       },
+       {
+        "d": "M55.550000000000004 5.6a0.65 0.65 0 1 0 1.3 0a0.65 0.65 0 1 0 -1.3 0Z",
+        "fill": "#FFFFFF"
+       }
+      ]
+     },
+     "notes": "Bild: ICS, Seite ANWB Visa Card. Motiv nachgezeichnet. Rückseite ohne Foto. Motiv als Formen gezeichnet (zeichnungen/nl be gb.py), nicht nachgefahren; der dE-Hinweis von karten.py pruefen kommt von Verläufen, Feinstruktur bzw. Fotoinhalt.",
+     "sources": [
+      "https://www.icscards.nl/anwb",
+      "https://www.anwb.nl/creditcard"
+     ]
+    },
+    {
+     "product": "ANWB Visa Silver Card",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ics.anwb-silver",
+      "name": "ANWB Visa Silver Card",
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "base": {
+       "colors": [
+        "#B4B4B4"
+       ],
+       "angle": 0
+      },
+      "motif": "asset:logos/ics motiv anwb-silver form.svg",
+      "textColor": "#ECECEC",
+      "bankLogoRef": "asset:logos/anwb.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         3.6,
+         2.6,
+         21,
+         9
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.5,
+         18,
+         11,
+         8.7
+        ],
+        "contactless": [
+         27,
+         22.5,
+         7
+        ],
+        "network": [
+         63.5,
+         2.8,
+         19,
+         6.1
+        ],
+        "number": [
+         8.6,
+         34.7
+        ],
+        "numberSize": 5.4,
+        "numberWidth": 68,
+        "expiry": [
+         43,
+         32.3,
+         39.5
+        ],
+        "expiryLabel": "none",
+        "holder": [
+         8.6,
+         50.6
+        ],
+        "holderSize": 3.6,
+        "texts": [
+         {
+          "t": "VALID",
+          "x": 32.3,
+          "y": 40.9,
+          "size": 1.9,
+          "color": "#FFFFFF",
+          "weight": 500
+         },
+         {
+          "t": "THRU",
+          "x": 32.3,
+          "y": 43.1,
+          "size": 1.9,
+          "color": "#FFFFFF",
+          "weight": 500
+         }
+        ],
+        "contactlessColor": "#FFFFFF"
+       },
+       "back": {}
+      }
+     },
+     "notes": "Bild: ICS, Seite ANWB Visa Card. Motiv nachgezeichnet. Rückseite ohne Foto. Motiv als Formen gezeichnet (zeichnungen/nl be gb.py), nicht nachgefahren; der dE-Hinweis von karten.py pruefen kommt von Verläufen, Feinstruktur bzw. Fotoinhalt.",
+     "sources": [
+      "https://www.icscards.nl/anwb",
+      "https://www.anwb.nl/creditcard"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ing-nl",
+   "name": "ING",
+   "country": "NL",
+   "bins": [],
+   "products": [
+    {
+     "product": "ING Betaalpas",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ing-nl.debit",
+      "name": "ING Betaalpas",
+      "base": {
+       "colors": [
+        "#FF8B10",
+        "#FF6A04",
+        "#FA5800"
+       ],
+       "angle": 190
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/ing-nl icon.svg",
+      "networkTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         4.1,
+         4.1,
+         15.3,
+         15.3
+        ],
+        "contactless": [
+         48.1,
+         10.4,
+         4.2
+        ],
+        "chip": [
+         18.6,
+         64.2,
+         8,
+         10.7
+        ],
+        "network": [
+         31,
+         75,
+         18.8,
+         6.2
+        ],
+        "holder": [
+         4,
+         40.3
+        ],
+        "holderSize": 3.3,
+        "holderCase": "mixed",
+        "holderWeight": 500,
+        "iban": [
+         4,
+         52.2,
+         3.1
+        ],
+        "texts": [
+         {
+          "t": "Betaalpas",
+          "x": 22.8,
+          "y": 11.6,
+          "size": 3.4,
+          "weight": 600,
+          "color": "#FFFFFF"
+         },
+         {
+          "t": "Betaalrekening",
+          "x": 4,
+          "y": 48.3,
+          "size": 1.9,
+          "weight": 600,
+          "color": "#FFFFFF"
+         }
+        ],
+        "notchAt": [
+         "top",
+         39
+        ],
+        "hide": [
+         "expiry",
+         "number"
+        ]
+       },
+       "back": {}
+      },
+      "areas": [
+       {
+        "d": "M20.3 78L22.5 80.1L24.7 78",
+        "fill": "#00FFFFFF",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.45
+       }
+      ],
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Bild: ING-Pressebild der neuen Pässe (Adformatie). Löwen-Bildmarke im Umriss-Quadrat, Kerbe oben, Einführpfeil unten, IBAN vorn. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.adformatie.nl/marketing/martech/pinnen-bestaat-40-jaar-ing-komt-met-deze-nieuwe-bankpassen",
+      "https://www.ing.nl/particulier/betalen/passen/nieuwe-betaalpas"
+     ]
+    },
+    {
+     "product": "ING Creditcard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ing-nl.creditcard",
+      "name": "ING Creditcard",
+      "base": {
+       "colors": [
+        "#B9BABC",
+        "#C0C1C3",
+        "#ABACAE",
+        "#A4A4A5"
+       ],
+       "angle": 170
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#D6D7D9",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "bankLogoRef": "asset:logos/ing.svg",
+      "place": {
+       "front": {
+        "logo": [
+         4.5,
+         2.8,
+         24.6,
+         6.2
+        ],
+        "network": [
+         64.4,
+         2.2,
+         18.3,
+         11.3
+        ],
+        "chip": [
+         9,
+         18.3,
+         11.8,
+         8.8
+        ],
+        "contactless": [
+         25.8,
+         22.5,
+         7
+        ],
+        "number": [
+         8.8,
+         35
+        ],
+        "numberSize": 5.4,
+        "numberWidth": 68,
+        "expiry": [
+         44,
+         39,
+         39
+        ],
+        "expiryLabel": "none",
+        "expirySize": 3.4,
+        "holder": [
+         9,
+         48.3
+        ],
+        "holderSize": 3.6,
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 30.7,
+          "y": 23.8,
+          "size": 3.4,
+          "weight": 700,
+          "color": "#FF6200"
+         },
+         {
+          "t": "Valid thru",
+          "x": 39,
+          "y": 40.2,
+          "size": 2.1,
+          "weight": 700,
+          "color": "#FF6200"
+         }
+        ],
+        "hide": [
+         "contactless"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "areas": [
+       {
+        "d": "M7 19.6L4.8 22.7L7 25.8",
+        "fill": "#00FFFFFF",
+        "stroke": "#FF6200",
+        "strokeWidth": 0.55
+       },
+       {
+        "d": "M23.90 21.86A1.36 1.36 0 0 1 23.90 23.54",
+        "fill": "#00FFFFFF",
+        "stroke": "#FF6200",
+        "strokeWidth": 0.63
+       },
+       {
+        "d": "M24.72 21.23A2.39 2.39 0 0 1 24.72 24.17",
+        "fill": "#00FFFFFF",
+        "stroke": "#FF6200",
+        "strokeWidth": 0.63
+       },
+       {
+        "d": "M25.53 20.59A3.42 3.42 0 0 1 25.53 24.81",
+        "fill": "#00FFFFFF",
+        "stroke": "#FF6200",
+        "strokeWidth": 0.63
+       },
+       {
+        "d": "M26.34 19.96A4.46 4.46 0 0 1 26.34 25.44",
+        "fill": "#00FFFFFF",
+        "stroke": "#FF6200",
+        "strokeWidth": 0.63
+       }
+      ],
+      "motif": "asset:logos/ing-nl motiv creditcard form.svg"
+     },
+     "notes": "Bild: ING-Newsroom (eckige Kerbe, 2024). Rückseite ohne Foto.",
+     "sources": [
+      "https://ing.com/news/2024/03/new-dutch-cards-to-feature-angular-notch.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "knab",
+   "name": "Knab",
+   "country": "NL",
+   "bins": [],
+   "products": [
+    {
+     "product": "Knab Betaalpas",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.knab.debit",
+      "name": "Knab Betaalpas",
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "base": {
+       "colors": [
+        "#FFFFFF"
+       ],
+       "angle": 0
+      },
+      "motif": "asset:logos/knab motiv debit.svg",
+      "textColor": "#102A4C",
+      "bankLogoRef": "asset:logos/knab.svg",
+      "logoTint": "#102A4C",
+      "place": {
+       "front": {
+        "logo": [
+         4.2,
+         3.9,
+         17.1,
+         5.9
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         8.7,
+         18.4,
+         11.1,
+         8.2
+        ],
+        "contactless": [
+         80,
+         6.9,
+         5.7
+        ],
+        "network": [
+         63.1,
+         39.8,
+         19.1,
+         11.8
+        ],
+        "number": [
+         3.9,
+         38.4
+        ],
+        "numberSize": 5.1,
+        "numberWidth": 47.9,
+        "holder": [
+         3.6,
+         45.8
+        ],
+        "holderSize": 3.3,
+        "holderCase": "mixed",
+        "expiry": [
+         50.6,
+         3.8,
+         10.2
+        ],
+        "expiryLabel": "none",
+        "expirySize": 3.3,
+        "texts": [
+         {
+          "t": "debit",
+          "x": 4.2,
+          "y": 14.2,
+          "size": 3.6,
+          "color": "#102A4C",
+          "weight": 600
+         },
+         {
+          "t": "GELDIG",
+          "x": 3.7,
+          "y": 49.3,
+          "size": 1.5,
+          "color": "#E6427E",
+          "weight": 700
+         },
+         {
+          "t": "T/M",
+          "x": 3.9,
+          "y": 50.9,
+          "size": 1.5,
+          "color": "#E6427E",
+          "weight": 700
+         }
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Bild: Kartenmuster der Bank (Seite Betalen). Motiv als Pfade nachgebaut. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.knab.nl/particulier/betalen"
+     ]
+    },
+    {
+     "product": "Knab Creditcard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.knab.creditcard",
+      "name": "Knab Creditcard",
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "base": {
+       "colors": [
+        "#E4425F"
+       ],
+       "angle": 0
+      },
+      "motif": "asset:logos/knab motiv creditcard flaechen.svg",
+      "textColor": "#E6E6E6",
+      "bankLogoRef": "asset:logos/knab.svg",
+      "logoTint": "#FFFFFF",
+      "place": {
+       "front": {
+        "logo": [
+         4.5,
+         4.6,
+         18,
+         6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         9.6,
+         18.5,
+         11,
+         8.3
+        ],
+        "contactless": [
+         27.6,
+         22.5,
+         6.8
+        ],
+        "network": [
+         64.6,
+         39.8,
+         18,
+         11.2
+        ],
+        "number": [
+         8.7,
+         34.7
+        ],
+        "numberSize": 5.4,
+        "numberWidth": 68,
+        "expiry": [
+         43,
+         32.5,
+         39.7
+        ],
+        "expiryLabel": "none",
+        "holder": [
+         6.6,
+         47
+        ],
+        "holderSize": 3.6,
+        "texts": [
+         {
+          "t": "VALID",
+          "x": 32.5,
+          "y": 41,
+          "size": 2,
+          "color": "#1E2A47",
+          "weight": 500
+         },
+         {
+          "t": "THRU",
+          "x": 32.5,
+          "y": 43.3,
+          "size": 2,
+          "color": "#1E2A47",
+          "weight": 500
+         }
+        ],
+        "hide": [
+         "contactless"
+        ]
+       },
+       "back": {}
+      },
+      "areas": [
+       {
+        "d": "M25.90 21.66A1.36 1.36 0 0 1 25.90 23.34",
+        "fill": "#00FFFFFF",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.63
+       },
+       {
+        "d": "M26.72 21.03A2.39 2.39 0 0 1 26.72 23.97",
+        "fill": "#00FFFFFF",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.63
+       },
+       {
+        "d": "M27.53 20.39A3.42 3.42 0 0 1 27.53 24.61",
+        "fill": "#00FFFFFF",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.63
+       },
+       {
+        "d": "M28.34 19.76A4.46 4.46 0 0 1 28.34 25.24",
+        "fill": "#00FFFFFF",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.63
+       }
+      ]
+     },
+     "notes": "Bild: Produktseite Knab. Motiv nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.knab.nl/betalen/creditcard"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rabobank",
+   "name": "Rabobank",
+   "country": "NL",
+   "bins": [],
+   "products": [
+    {
+     "product": "Rabo Betaalpas",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.rabobank.debit",
+      "name": "Rabo Betaalpas",
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "base": {
+       "colors": [
+        "#EFEFEF"
+       ],
+       "angle": 0
+      },
+      "textColor": "#151515",
+      "bankLogoRef": "asset:logos/rabobank.svg",
+      "areas": [
+       {
+        "d": "M44.6 0C45.8 22 37 41 20.5 53.98",
+        "fill": "#00FFFFFF",
+        "stroke": "#105FFB",
+        "strokeWidth": 0.34
+       },
+       {
+        "d": "M0 16.2C6 36 22 43.4 37.7 43.3C57 43.2 76 30 85.6 16.5",
+        "fill": "#00FFFFFF",
+        "stroke": "#105FFB",
+        "strokeWidth": 0.34
+       },
+       {
+        "d": "M84.35 0H85.6V53.98H84.35Z",
+        "fill": "#105FFB"
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         50.2,
+         5.2,
+         23.3,
+         5.4
+        ],
+        "chip": [
+         8.5,
+         18.3,
+         10.8,
+         8.3
+        ],
+        "network": [
+         5.4,
+         37.4,
+         18,
+         11.3
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 80.4,
+          "y": 45.8,
+          "size": 2.3,
+          "color": "#9A9A9A",
+          "weight": 500,
+          "align": "right"
+         },
+         {
+          "t": "Betaalpas",
+          "x": 80.4,
+          "y": 48.9,
+          "size": 2.7,
+          "color": "#151515",
+          "weight": 500,
+          "align": "right",
+          "italic": true
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/rabobank motiv debit flaechen.svg"
+     },
+     "notes": "Bild: banken.nl (Debit-Mastercard-Pass seit 2024). Bögen und blauer Rand nachgebaut, Bildmarke vereinfacht gezeichnet. Kein Kontaktlos-Zeichen vorn. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.banken.nl/nieuws/25308/rabobank-stapt-over-op-nieuwe-debit-mastercard-betaalpas"
+     ]
+    },
+    {
+     "product": "Rabo GoldCard Visa",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.rabobank.goldcard",
+      "name": "Rabo GoldCard Visa",
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "base": {
+       "colors": [
+        "#C3A264"
+       ],
+       "angle": 0
+      },
+      "motif": "asset:logos/rabobank motiv goldcard flaechen.svg",
+      "textColor": "#E8D28A",
+      "bankLogoRef": "asset:logos/rabobank.svg",
+      "areas": [
+       {
+        "d": "M2.6 22.4L5.3 20.3V24.5Z",
+        "fill": "#1B2A80"
+       }
+      ],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "chip": [
+         8,
+         17.3,
+         10.8,
+         9
+        ],
+        "network": [
+         65.6,
+         44.6,
+         16.2,
+         5.4
+        ],
+        "number": [
+         7.2,
+         34.5
+        ],
+        "numberSize": 5.4,
+        "numberWidth": 67,
+        "expiry": [
+         43.8,
+         38.4,
+         37.4
+        ],
+        "expiryLabel": "none",
+        "holder": [
+         8.4,
+         48
+        ],
+        "holderSize": 3.6,
+        "texts": [
+         {
+          "t": "Rabo GoldCard",
+          "x": 2.3,
+          "y": 7,
+          "size": 4.4,
+          "color": "#FFFFFF",
+          "weight": 700,
+          "italic": true
+         },
+         {
+          "t": "Credit",
+          "x": 2.8,
+          "y": 10.5,
+          "size": 2.6,
+          "color": "#1B2A80",
+          "weight": 500
+         },
+         {
+          "t": "VALID THRU",
+          "x": 38.4,
+          "y": 39.5,
+          "size": 2,
+          "color": "#FFFFFF",
+          "weight": 500
+         },
+         {
+          "t": "Rabobank",
+          "x": 75.6,
+          "y": 14.6,
+          "size": 1.6,
+          "color": "#1B1F8A",
+          "weight": 700,
+          "align": "center"
+         }
+        ],
+        "hide": [
+         "logo",
+         "issuer"
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Bild: banken.nl (Rabo GoldCard, Generation seit 2020; Visa und Mastercard). Prägemotiv nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.banken.nl/nieuws/22637/rabobank-start-in-stilte-met-grootscheepse-vervanging-creditcards",
+      "https://www.rabobank.nl/particulieren/betalen/creditcard/rabo-goldcard"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "triodos",
+   "name": "Triodos Bank",
+   "country": "NL",
+   "bins": [],
+   "products": [
+    {
+     "product": "Triodos Betaalpas",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.triodos.debit",
+      "name": "Triodos Betaalpas",
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "base": {
+       "colors": [
+        "#1B6A55"
+       ],
+       "angle": 0
+      },
+      "motif": "asset:logos/triodos motiv debit form.svg",
+      "textColor": "#FFFFFF",
+      "bankLogoRef": "asset:logos/triodos karte.svg",
+      "networkTint": "#B5B8BA",
+      "place": {
+       "front": {
+        "logo": [
+         4.3,
+         73.6,
+         45.4,
+         5.2
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "chip": [
+         25.4,
+         10,
+         9.4,
+         11
+        ],
+        "contactless": [
+         49,
+         6,
+         5.6
+        ],
+        "network": [
+         3.1,
+         2.9,
+         18.8,
+         6.1
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 21.9,
+          "y": 12.3,
+          "size": 2.8,
+          "color": "#B5B8BA",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Bild: Erklärgrafik der Bank (Markierungskreise wegretuschiert), Blattmotiv nachgezeichnet. Wortmarke wie auf der Karte (Fassung vor 2026). Rückseite ohne Foto. Motiv als Formen gezeichnet (zeichnungen/nl be gb.py), nicht nachgefahren; der dE-Hinweis von karten.py pruefen kommt von Verläufen, Feinstruktur bzw. Fotoinhalt.",
+     "sources": [
+      "https://www.triodos.nl/betaalpas"
+     ]
+    }
+   ]
+  }
+ ]
+}

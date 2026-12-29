@@ -1,0 +1,5022 @@
+{
+ "version": 1,
+ "country": "GB",
+ "banks": [
+  {
+   "id": "aqua",
+   "name": "aqua",
+   "country": "GB",
+   "bins": [],
+   "products": [
+    {
+     "product": "aqua Classic Credit Card",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.aqua.credit",
+      "name": "aqua Classic Credit Card",
+      "base": {
+       "colors": [
+        "#68C6EE"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M-18.00 0.00a22 22 0 1 0 44.00 0a22 22 0 1 0 -44.00 0Z",
+        "fill": {
+         "colors": [
+          "#FF4F90FC",
+          "#B04F90FC",
+          "#004F90FC"
+         ],
+         "radial": [
+          4,
+          0,
+          22
+         ]
+        }
+       },
+       {
+        "d": "M-16.00 54.00a18 18 0 1 0 36.00 0a18 18 0 1 0 -36.00 0Z",
+        "fill": {
+         "colors": [
+          "#FF5598E0",
+          "#B05598E0",
+          "#005598E0"
+         ],
+         "radial": [
+          2,
+          54,
+          18
+         ]
+        }
+       },
+       {
+        "d": "M19.00 18.00a27 27 0 1 0 54.00 0a27 27 0 1 0 -54.00 0Z",
+        "fill": {
+         "colors": [
+          "#FF86F2BC",
+          "#B086F2BC",
+          "#0086F2BC"
+         ],
+         "radial": [
+          46,
+          18,
+          27
+         ]
+        }
+       },
+       {
+        "d": "M14.00 44.00a24 24 0 1 0 48.00 0a24 24 0 1 0 -48.00 0Z",
+        "fill": {
+         "colors": [
+          "#FF70CBA4",
+          "#B070CBA4",
+          "#0070CBA4"
+         ],
+         "radial": [
+          38,
+          44,
+          24
+         ]
+        }
+       },
+       {
+        "d": "M62.00 34.00a20 20 0 1 0 40.00 0a20 20 0 1 0 -40.00 0Z",
+        "fill": {
+         "colors": [
+          "#FF70CFFF",
+          "#B070CFFF",
+          "#0070CFFF"
+         ],
+         "radial": [
+          82,
+          34,
+          20
+         ]
+        }
+       },
+       {
+        "d": "M46.00 52.00a16 16 0 1 0 32.00 0a16 16 0 1 0 -32.00 0Z",
+        "fill": {
+         "colors": [
+          "#FF6FD0E8",
+          "#B06FD0E8",
+          "#006FD0E8"
+         ],
+         "radial": [
+          62,
+          52,
+          16
+         ]
+        }
+       },
+       {
+        "d": "M10.00 4.00a14 14 0 1 0 28.00 0a14 14 0 1 0 -28.00 0Z",
+        "fill": {
+         "colors": [
+          "#FF66BCFA",
+          "#B066BCFA",
+          "#0066BCFA"
+         ],
+         "radial": [
+          24,
+          4,
+          14
+         ]
+        }
+       },
+       {
+        "d": "M64.00 46.00a5.7 5.7 0 1 0 11.40 0a5.7 5.7 0 1 0 -11.40 0Z",
+        "fill": "#C8301E"
+       },
+       {
+        "d": "M71.30 46.00a5.7 5.7 0 1 0 11.40 0a5.7 5.7 0 1 0 -11.40 0Z",
+        "fill": "#EA8A24"
+       },
+       {
+        "d": "M73.35 50.38A5.7 5.7 0 0 1 73.35 41.62A5.7 5.7 0 0 1 73.35 50.38Z",
+        "fill": "#D85518"
+       },
+       {
+        "d": "M77.01 21.52A1.58 1.58 0 0 1 77.01 23.48",
+        "stroke": "#14145A",
+        "strokeWidth": 0.8,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M78.14 20.64A3.02 3.02 0 0 1 78.14 24.36",
+        "stroke": "#14145A",
+        "strokeWidth": 0.8,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M79.28 19.75A4.46 4.46 0 0 1 79.28 25.25",
+        "stroke": "#14145A",
+        "strokeWidth": 0.8,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M80.41 18.87A5.90 5.90 0 0 1 80.41 26.13",
+        "stroke": "#14145A",
+        "strokeWidth": 0.8,
+        "fill": "#00000000"
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         9.3,
+         18,
+         11.3,
+         8.7
+        ],
+        "logo": [
+         4.2,
+         3.2,
+         20.4,
+         6.4
+        ],
+        "number": [
+         8.7,
+         34.5
+        ],
+        "numberSize": 5.6,
+        "numberWidth": 66,
+        "holder": [
+         6.4,
+         50
+        ],
+        "holderSize": 3.4,
+        "expiry": [
+         42.5,
+         29,
+         36.5
+        ],
+        "expiryLabel": "expires",
+        "hide": [
+         "issuer",
+         "network",
+         "contactless"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/aqua.svg"
+     },
+     "notes": "Bild der Startseite aquacard.co.uk (Störer mit Zinssatz im Foto). Rückseite ohne Foto. Restabweichung: Median dE 11,7 (weiche Farbflecken des Originals nur angenähert; Werbefoto mit Überblendung).",
+     "sources": [
+      "https://www.aquacard.co.uk/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bank-of-scotland",
+   "name": "Bank of Scotland",
+   "country": "GB",
+   "bins": [],
+   "products": [
+    {
+     "product": "Bank of Scotland Classic Debit Card",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bank-of-scotland.classic-debit",
+      "name": "Bank of Scotland Classic Debit Card",
+      "base": {
+       "colors": [
+        "#143668"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27,
+         8.6,
+         8.8,
+         11.2
+        ],
+        "contactless": [
+         48.8,
+         14,
+         5.2
+        ],
+        "network": [
+         32.6,
+         73,
+         18.4,
+         6.2
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "BANK OF",
+          "x": 3.2,
+          "y": 5.3,
+          "size": 3.6,
+          "color": "#FFFFFF",
+          "weight": 700
+         },
+         {
+          "t": "SCOTLAND",
+          "x": 3.2,
+          "y": 9.5,
+          "size": 3.6,
+          "color": "#FFFFFF",
+          "weight": 700
+         },
+         {
+          "t": "Debit",
+          "x": 50.6,
+          "y": 81.8,
+          "size": 2.8,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bank-of-scotland motiv classic-debit form.svg",
+      "bankLogoRef": "asset:logos/bank-of-scotland.svg",
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Foto bankofscotland.co.uk (Karte im Werbebild, nur ca. 126 px breit); Landschaftsfoto nachgezeichnet, Kreuz als Fläche im Motiv. Rückseite ohne Foto. Motiv als Formen gezeichnet (zeichnungen/nl be gb.py), nicht nachgefahren; der dE-Hinweis von karten.py pruefen kommt von Verläufen, Feinstruktur bzw. Fotoinhalt.",
+     "sources": [
+      "https://www.bankofscotland.co.uk/bankaccounts.html"
+     ]
+    },
+    {
+     "product": "Bank of Scotland Platinum Debit Card",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bank-of-scotland.platinum-debit",
+      "name": "Bank of Scotland Platinum Debit Card",
+      "base": {
+       "colors": [
+        "#143668"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27,
+         8.6,
+         8.8,
+         11.2
+        ],
+        "contactless": [
+         48.8,
+         14,
+         5.2
+        ],
+        "network": [
+         32.6,
+         73,
+         18.4,
+         6.2
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "BANK OF",
+          "x": 3.2,
+          "y": 5.3,
+          "size": 3.6,
+          "color": "#FFFFFF",
+          "weight": 700
+         },
+         {
+          "t": "SCOTLAND",
+          "x": 3.2,
+          "y": 9.5,
+          "size": 3.6,
+          "color": "#FFFFFF",
+          "weight": 700
+         },
+         {
+          "t": "Debit",
+          "x": 50.6,
+          "y": 81.8,
+          "size": 2.8,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         },
+         {
+          "t": "Platinum",
+          "x": 50.8,
+          "y": 5.3,
+          "size": 3.3,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bank-of-scotland motiv platinum-debit form.svg",
+      "bankLogoRef": "asset:logos/bank-of-scotland.svg",
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Foto bankofscotland.co.uk (Karte im Werbebild, nur ca. 126 px breit); Landschaftsfoto nachgezeichnet, Kreuz als Fläche im Motiv. Rückseite ohne Foto. Motiv als Formen gezeichnet (zeichnungen/nl be gb.py), nicht nachgefahren; der dE-Hinweis von karten.py pruefen kommt von Verläufen, Feinstruktur bzw. Fotoinhalt.",
+     "sources": [
+      "https://www.bankofscotland.co.uk/bankaccounts.html"
+     ]
+    },
+    {
+     "product": "Bank of Scotland Silver Debit Card",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bank-of-scotland.silver-debit",
+      "name": "Bank of Scotland Silver Debit Card",
+      "base": {
+       "colors": [
+        "#143668"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27,
+         8.6,
+         8.8,
+         11.2
+        ],
+        "contactless": [
+         48.8,
+         14,
+         5.2
+        ],
+        "network": [
+         32.6,
+         73,
+         18.4,
+         6.2
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "texts": [
+         {
+          "t": "BANK OF",
+          "x": 3.2,
+          "y": 5.3,
+          "size": 3.6,
+          "color": "#FFFFFF",
+          "weight": 700
+         },
+         {
+          "t": "SCOTLAND",
+          "x": 3.2,
+          "y": 9.5,
+          "size": 3.6,
+          "color": "#FFFFFF",
+          "weight": 700
+         },
+         {
+          "t": "Debit",
+          "x": 50.6,
+          "y": 81.8,
+          "size": 2.8,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         },
+         {
+          "t": "Silver",
+          "x": 50.8,
+          "y": 5.3,
+          "size": 3.3,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bank-of-scotland motiv silver-debit form.svg",
+      "bankLogoRef": "asset:logos/bank-of-scotland.svg",
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Foto bankofscotland.co.uk (Karte im Werbebild, nur ca. 126 px breit); Landschaftsfoto nachgezeichnet, Kreuz als Fläche im Motiv. Rückseite ohne Foto. Motiv als Formen gezeichnet (zeichnungen/nl be gb.py), nicht nachgefahren; der dE-Hinweis von karten.py pruefen kommt von Verläufen, Feinstruktur bzw. Fotoinhalt.",
+     "sources": [
+      "https://www.bankofscotland.co.uk/bankaccounts.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "barclays",
+   "name": "Barclays",
+   "country": "GB",
+   "bins": [],
+   "products": [
+    {
+     "product": "Barclaycard Platinum",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.barclays.platinum",
+      "name": "Barclaycard Platinum",
+      "base": {
+       "colors": [
+        "#D8D9D9",
+        "#EFF0F1",
+        "#D4D5D6"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M0 0H53.98V85.6H0Z",
+        "fill": {
+         "colors": [
+          "#00FFFFFF",
+          "#10FFFFFF",
+          "#90FFFFFF",
+          "#00FFFFFF",
+          "#14000000",
+          "#00FFFFFF",
+          "#B0FFFFFF",
+          "#10FFFFFF",
+          "#00FFFFFF"
+         ],
+         "angle": 45
+        }
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         27.5,
+         9.8,
+         8,
+         11.4
+        ],
+        "logo": [
+         9.6,
+         38.6,
+         35.2,
+         8.6
+        ],
+        "network": [
+         32.4,
+         75.6,
+         18.6,
+         6.2
+        ],
+        "notchAt": [
+         "bottom",
+         15.3
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Platinum",
+          "x": 3.2,
+          "y": 80.2,
+          "size": 4.3,
+          "color": "#6F7072",
+          "weight": 700
+         }
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/barclaycard.svg",
+      "logoTint": "#7A7B7D",
+      "networkTint": "#A9AAAC"
+     },
+     "notes": "Foto barclaycard.co.uk (Vorderseite). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.barclaycard.co.uk/personal/credit-cards"
+     ]
+    },
+    {
+     "product": "Barclaycard Rewards",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.barclays.rewards",
+      "name": "Barclaycard Rewards",
+      "base": {
+       "colors": [
+        "#2A0950"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.5,
+         9.8,
+         8,
+         11.4
+        ],
+        "logo": [
+         9.6,
+         38.6,
+         35.2,
+         8.6
+        ],
+        "network": [
+         32.4,
+         75.6,
+         18.6,
+         6.2
+        ],
+        "notchAt": [
+         "bottom",
+         15.3
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Rewards",
+          "x": 3.2,
+          "y": 80.2,
+          "size": 4.3,
+          "color": "#2BB4EE",
+          "weight": 700
+         }
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/barclaycard.svg",
+      "logoTint": "#2BB4EE",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Foto barclaycard.co.uk (Vorderseite). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.barclaycard.co.uk/personal/credit-cards"
+     ]
+    },
+    {
+     "product": "Barclaycard Forward",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.barclays.forward",
+      "name": "Barclaycard Forward",
+      "base": {
+       "colors": [
+        "#11A1A1"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.5,
+         9.8,
+         8,
+         11.4
+        ],
+        "logo": [
+         9.6,
+         38.6,
+         35.2,
+         8.6
+        ],
+        "network": [
+         32.4,
+         75.6,
+         18.6,
+         6.2
+        ],
+        "notchAt": [
+         "bottom",
+         15.3
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless"
+        ],
+        "texts": [
+         {
+          "t": "Forward",
+          "x": 3.2,
+          "y": 80.2,
+          "size": 4.3,
+          "color": "#24135F",
+          "weight": 700
+         }
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/barclaycard.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Foto barclaycard.co.uk (Vorderseite). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.barclaycard.co.uk/personal/credit-cards"
+     ]
+    },
+    {
+     "product": "Barclaycard Avios",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.barclays.avios",
+      "name": "Barclaycard Avios",
+      "base": {
+       "colors": [
+        "#002342"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.5,
+         9.8,
+         8,
+         11.4
+        ],
+        "logo": [
+         9.6,
+         38.6,
+         35.2,
+         8.6
+        ],
+        "network": [
+         32.2,
+         68.5,
+         18.6,
+         12
+        ],
+        "notchAt": [
+         "bottom",
+         15.3
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/barclaycard.svg",
+      "logoTint": "#C9CDD1",
+      "motif": "asset:logos/barclays motiv avios.svg"
+     },
+     "notes": "Foto barclaycard.co.uk (Vorderseite). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.barclaycard.co.uk/personal/credit-cards"
+     ]
+    },
+    {
+     "product": "Amazon Barclaycard",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.barclays.amazon",
+      "name": "Amazon Barclaycard",
+      "base": {
+       "colors": [
+        "#1A2736"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         28.3,
+         7.1,
+         8.3,
+         11.2
+        ],
+        "contactless": [
+         7.6,
+         77.4,
+         6.5
+        ],
+        "network": [
+         32.4,
+         75,
+         18.6,
+         6.2
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "notchAt": [
+         "bottom",
+         15.3
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/barclays motiv amazon form.svg",
+      "networkTint": "#FFFFFF",
+      "bankLogoRef": "asset:logos/barclaycard.svg"
+     },
+     "notes": "Foto barclaycard.co.uk (Vorderseite). Amazon-Lächeln (irisierend) nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.barclaycard.co.uk/personal/credit-cards"
+     ]
+    },
+    {
+     "product": "Barclays Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.barclays.debit",
+      "name": "Barclays Visa Debit",
+      "base": {
+       "colors": [
+        "#00ABEE"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M44.40 68.40a0.6 0.6 0 1 0 1.20 0a0.6 0.6 0 1 0 -1.20 0Z",
+        "fill": "#0078B5"
+       },
+       {
+        "d": "M44.40 71.20a0.6 0.6 0 1 0 1.20 0a0.6 0.6 0 1 0 -1.20 0Z",
+        "fill": "#0078B5"
+       },
+       {
+        "d": "M46.60 68.40a0.6 0.6 0 1 0 1.20 0a0.6 0.6 0 1 0 -1.20 0Z",
+        "fill": "#0078B5"
+       },
+       {
+        "d": "M46.60 71.20a0.6 0.6 0 1 0 1.20 0a0.6 0.6 0 1 0 -1.20 0Z",
+        "fill": "#0078B5"
+       },
+       {
+        "d": "M48.80 68.40a0.6 0.6 0 1 0 1.20 0a0.6 0.6 0 1 0 -1.20 0Z",
+        "fill": "#0078B5"
+       },
+       {
+        "d": "M48.80 71.20a0.6 0.6 0 1 0 1.20 0a0.6 0.6 0 1 0 -1.20 0Z",
+        "fill": "#0078B5"
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         27,
+         9.8,
+         8,
+         11.4
+        ],
+        "logo": [
+         19.6,
+         35.7,
+         14,
+         14.8
+        ],
+        "network": [
+         31.8,
+         76,
+         19,
+         6.3
+        ],
+        "notchAt": [
+         "bottom",
+         15.3
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/barclays kurz.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Kartenbild barclays.co.uk/debit-cards. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.barclays.co.uk/debit-cards/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "capital-one-gb",
+   "name": "Capital One UK",
+   "country": "GB",
+   "bins": [],
+   "products": [
+    {
+     "product": "Capital One Classic Credit Card",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.capital-one-gb.credit",
+      "name": "Capital One Classic Credit Card",
+      "base": {
+       "colors": [
+        "#141D3B"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M0 0H14.8C7 1.2 1.2 7 0 15Z",
+        "fill": "#00C2B3"
+       },
+       {
+        "d": "M64.50 45.30a5.6 5.6 0 1 0 11.20 0a5.6 5.6 0 1 0 -11.20 0Z",
+        "fill": "#EB001B"
+       },
+       {
+        "d": "M71.70 45.30a5.6 5.6 0 1 0 11.20 0a5.6 5.6 0 1 0 -11.20 0Z",
+        "fill": "#F79E1B"
+       },
+       {
+        "d": "M73.70 49.59A5.6 5.6 0 0 1 73.70 41.01A5.6 5.6 0 0 1 73.70 49.59Z",
+        "fill": "#FF5F00"
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         9.6,
+         18.3,
+         11.1,
+         8.6
+        ],
+        "logo": [
+         54.8,
+         3.8,
+         28.8,
+         10.3
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "network"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/capital-one.svg"
+     },
+     "notes": "Bild der Startseite capitalone.co.uk. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.capitalone.co.uk/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chase-gb",
+   "name": "Chase UK",
+   "country": "GB",
+   "bins": [],
+   "products": [
+    {
+     "product": "Chase Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.chase-gb.debit",
+      "name": "Chase Debit Mastercard",
+      "base": {
+       "colors": [
+        "#405196",
+        "#172B75",
+        "#05113D"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M64.20 41.60a5.2 5.2 0 1 0 10.40 0a5.2 5.2 0 1 0 -10.40 0Z",
+        "fill": "#C09C9CA2"
+       },
+       {
+        "d": "M70.80 41.60a5.2 5.2 0 1 0 10.40 0a5.2 5.2 0 1 0 -10.40 0Z",
+        "fill": "#C0AEAEB4"
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         8.8,
+         18.7,
+         11.6,
+         9
+        ],
+        "contactless": [
+         26.7,
+         23.2,
+         6
+        ],
+        "logo": [
+         3.9,
+         4.4,
+         31.6,
+         6.6
+        ],
+        "holder": [
+         4.6,
+         49
+        ],
+        "holderSize": 3.3,
+        "notchAt": [
+         "right",
+         40
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 81.4,
+          "y": 10,
+          "size": 3.6,
+          "color": "#FFFFFF",
+          "weight": 400,
+          "align": "right"
+         },
+         {
+          "t": "mastercard",
+          "x": 72.7,
+          "y": 49.8,
+          "size": 3,
+          "color": "#C9C9D0",
+          "weight": 500,
+          "align": "center"
+         }
+        ],
+        "hide": [
+         "number",
+         "expiry",
+         "issuer",
+         "network"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/chase-gb.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#C8C8CE",
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Kartenbild chase.co.uk (schräg im Werbebild, entzerrt). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.chase.co.uk/gb/en/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "first-direct",
+   "name": "first direct",
+   "country": "GB",
+   "bins": [],
+   "products": [
+    {
+     "product": "first direct Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.first-direct.debit",
+      "name": "first direct Debit Mastercard",
+      "base": {
+       "colors": [
+        "#000000"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M4 22.5L7.5 19V26Z",
+        "fill": "#B9BCBE"
+       },
+       {
+        "d": "M62.30 45.60a5.7 5.7 0 1 0 11.40 0a5.7 5.7 0 1 0 -11.40 0Z",
+        "fill": "#EB001B"
+       },
+       {
+        "d": "M69.50 45.60a5.7 5.7 0 1 0 11.40 0a5.7 5.7 0 1 0 -11.40 0Z",
+        "fill": "#F79E1B"
+       },
+       {
+        "d": "M71.60 50.02A5.7 5.7 0 0 1 71.60 41.18A5.7 5.7 0 0 1 71.60 50.02Z",
+        "fill": "#FF5F00"
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         9.4,
+         18.3,
+         11.3,
+         8.4
+        ],
+        "chipColor": "#878D91",
+        "logo": [
+         58,
+         3.3,
+         24.4,
+         9.4
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "network"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/first-direct.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Bild der Girokontoseite firstdirect.com. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.firstdirect.com/banking/current-account/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hsbc-gb",
+   "name": "HSBC UK",
+   "country": "GB",
+   "bins": [],
+   "products": [
+    {
+     "product": "HSBC UK Debit Card",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hsbc-gb.debit",
+      "name": "HSBC UK Debit Card",
+      "base": {
+       "colors": [
+        "#E3E3E3",
+        "#B6B7B7"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         3.3,
+         3.5,
+         28.6,
+         6.4
+        ],
+        "chip": [
+         26.7,
+         9.5,
+         8.3,
+         11
+        ],
+        "network": [
+         31.4,
+         74.8,
+         19,
+         6.6
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 6.2,
+          "y": 18.8,
+          "size": 3.4,
+          "color": "#111111",
+          "weight": 700
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hsbc-gb motiv debit form.svg",
+      "bankLogoRef": "asset:logos/hsbc-gb.svg",
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Foto hsbc.co.uk (Vorderseite). Sechseck-Motiv nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.hsbc.co.uk/current-accounts/",
+      "https://www.hsbc.co.uk/credit-cards/"
+     ]
+    },
+    {
+     "product": "HSBC UK Premier Debit Card",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hsbc-gb.premier-debit",
+      "name": "HSBC UK Premier Debit Card",
+      "base": {
+       "colors": [
+        "#000000"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M43.3 8.5L46.8 5L50.3 8.5Z",
+        "fill": "#FFFFFF"
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         3.3,
+         3.5,
+         28.6,
+         6.4
+        ],
+        "chip": [
+         26.7,
+         9.5,
+         8.3,
+         11
+        ],
+        "network": [
+         31.4,
+         75,
+         19,
+         6.6
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "texts": [
+         {
+          "t": "Premier",
+          "x": 6.2,
+          "y": 18.4,
+          "size": 3.4,
+          "color": "#FFFFFF",
+          "weight": 700
+         },
+         {
+          "t": "Debit",
+          "x": 6.2,
+          "y": 21.9,
+          "size": 3.4,
+          "color": "#B9B9BC",
+          "weight": 500
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hsbc-gb motiv premier-debit.svg",
+      "bankLogoRef": "asset:logos/hsbc-gb silber.svg",
+      "networkTint": "#C9CACD",
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Foto hsbc.co.uk (Vorderseite). Sechseck-Motiv nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.hsbc.co.uk/current-accounts/",
+      "https://www.hsbc.co.uk/credit-cards/"
+     ]
+    },
+    {
+     "product": "HSBC UK Premier World Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hsbc-gb.premier-credit",
+      "name": "HSBC UK Premier World Mastercard",
+      "base": {
+       "colors": [
+        "#323234",
+        "#222224"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M43.3 8.5L46.8 5L50.3 8.5Z",
+        "fill": "#FFFFFF"
+       }
+      ],
+      "place": {
+       "front": {
+        "logo": [
+         3.3,
+         3.5,
+         28.6,
+         6.4
+        ],
+        "chip": [
+         27.2,
+         9.9,
+         8.3,
+         11
+        ],
+        "network": [
+         32.6,
+         70.6,
+         18,
+         11.4
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "texts": [
+         {
+          "t": "Premier",
+          "x": 4.6,
+          "y": 76.2,
+          "size": 3.6,
+          "color": "#FFFFFF",
+          "weight": 700
+         },
+         {
+          "t": "Credit",
+          "x": 4.6,
+          "y": 80.2,
+          "size": 3.6,
+          "color": "#FFFFFF",
+          "weight": 500
+         },
+         {
+          "t": "world",
+          "x": 37.3,
+          "y": 67.6,
+          "size": 3.2,
+          "color": "#FFFFFF",
+          "weight": 700
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hsbc-gb motiv premier-credit.svg",
+      "bankLogoRef": "asset:logos/hsbc-gb weiss.svg"
+     },
+     "notes": "Foto hsbc.co.uk (Vorderseite). Sechseck-Motiv nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.hsbc.co.uk/current-accounts/",
+      "https://www.hsbc.co.uk/credit-cards/"
+     ]
+    },
+    {
+     "product": "HSBC UK Credit Card",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hsbc-gb.credit",
+      "name": "HSBC UK Credit Card",
+      "base": {
+       "colors": [
+        "#363636",
+        "#666666",
+        "#858585",
+        "#A9A9A9",
+        "#C9C9C9"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         3.3,
+         3.5,
+         28.6,
+         6.4
+        ],
+        "chip": [
+         26.9,
+         9.3,
+         8.3,
+         11
+        ],
+        "network": [
+         31.6,
+         75.6,
+         18.6,
+         6.4
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 6.2,
+          "y": 18,
+          "size": 3.2,
+          "color": "#FFFFFF",
+          "weight": 700
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hsbc-gb motiv credit form.svg",
+      "bankLogoRef": "asset:logos/hsbc-gb weiss.svg",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Foto hsbc.co.uk (Vorderseite). Sechseck-Motiv nachgezeichnet. Rückseite ohne Foto. Motiv als Formen gezeichnet (zeichnungen/nl be gb.py), nicht nachgefahren; der dE-Hinweis von karten.py pruefen kommt von Verläufen, Feinstruktur bzw. Fotoinhalt.",
+     "sources": [
+      "https://www.hsbc.co.uk/credit-cards/products/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "john-lewis",
+   "name": "John Lewis Partnership Card",
+   "country": "GB",
+   "bins": [],
+   "products": [
+    {
+     "product": "John Lewis Partnership Credit Card",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.john-lewis.credit",
+      "name": "John Lewis Partnership Credit Card",
+      "base": {
+       "colors": [
+        "#DBDBD6"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#1A1A1A",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M7.6 0H13V53.98H7.6Z",
+        "fill": "#BABBBE"
+       },
+       {
+        "d": "M13 0H15.7V53.98H13Z",
+        "fill": "#D2D2D6"
+       },
+       {
+        "d": "M15.9 0H29.9V53.98H15.9Z",
+        "fill": "#028A40"
+       },
+       {
+        "d": "M32.4 0H34.1V53.98H32.4Z",
+        "fill": "#AFAFB4"
+       },
+       {
+        "d": "M71.1 0H75.6V53.98H71.1Z",
+        "fill": "#028A40"
+       },
+       {
+        "d": "M76.8 0H78.3V53.98H76.8Z",
+        "fill": "#B4B4B9"
+       },
+       {
+        "d": "M62.50 46.00a5.9 5.9 0 1 0 11.80 0a5.9 5.9 0 1 0 -11.80 0Z",
+        "fill": "#D9121E"
+       },
+       {
+        "d": "M69.90 46.00a5.9 5.9 0 1 0 11.80 0a5.9 5.9 0 1 0 -11.80 0Z",
+        "fill": "#EBA000"
+       },
+       {
+        "d": "M72.10 50.60A5.9 5.9 0 0 1 72.10 41.40A5.9 5.9 0 0 1 72.10 50.60Z",
+        "fill": "#E46A06"
+       },
+       {
+        "d": "M2.93 22.28A1.01 1.01 0 0 1 2.93 23.52",
+        "stroke": "#1A1A1A",
+        "strokeWidth": 0.5,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M3.65 21.71A1.93 1.93 0 0 1 3.65 24.09",
+        "stroke": "#1A1A1A",
+        "strokeWidth": 0.5,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M4.38 21.14A2.85 2.85 0 0 1 4.38 24.66",
+        "stroke": "#1A1A1A",
+        "strokeWidth": 0.5,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M5.10 20.58A3.77 3.77 0 0 1 5.10 25.22",
+        "stroke": "#1A1A1A",
+        "strokeWidth": 0.5,
+        "fill": "#00000000"
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         8.7,
+         18.4,
+         11.2,
+         8.6
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "network",
+         "logo"
+        ],
+        "texts": [
+         {
+          "t": "JOHN LEWIS",
+          "x": 3.8,
+          "y": 7.6,
+          "size": 3.5,
+          "color": "#1A1A1A",
+          "weight": 500,
+          "ls": 0.55
+         },
+         {
+          "t": "& PARTNERS",
+          "x": 9.3,
+          "y": 10.7,
+          "size": 2,
+          "color": "#1A1A1A",
+          "weight": 500,
+          "ls": 0.3
+         },
+         {
+          "t": "WAITROSE",
+          "x": 81.4,
+          "y": 6.9,
+          "size": 3.5,
+          "color": "#1A1A1A",
+          "weight": 500,
+          "ls": 0.55,
+          "align": "right"
+         },
+         {
+          "t": "& PARTNERS",
+          "x": 77.2,
+          "y": 9.9,
+          "size": 2,
+          "color": "#1A1A1A",
+          "weight": 500,
+          "ls": 0.3,
+          "align": "right"
+         },
+         {
+          "t": "PARTNERSHIP CARD",
+          "x": 24,
+          "y": 24.6,
+          "size": 3.6,
+          "color": "#1A1A1A",
+          "weight": 500,
+          "ls": 0.85
+         }
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/john-lewis.svg"
+     },
+     "notes": "Kartenbild johnlewismoney.com (leicht schräg, entzerrt; Markenschriftzüge in Manrope). Aktuelle Gültigkeit der Aufschrift „& Partners“ nicht gesondert belegt. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.johnlewismoney.com/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lloyds",
+   "name": "Lloyds",
+   "country": "GB",
+   "bins": [],
+   "products": [
+    {
+     "product": "Lloyds Ultra Credit Card",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.lloyds.ultra",
+      "name": "Lloyds Ultra Credit Card",
+      "base": {
+       "colors": [
+        "#006545"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         9.4,
+         19.3,
+         11,
+         8.8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "logo": [
+         3,
+         3.2,
+         22,
+         5
+        ],
+        "network": [
+         61,
+         45,
+         20,
+         6.5
+        ],
+        "texts": [
+         {
+          "t": "Ultra",
+          "x": 82.8,
+          "y": 6.8,
+          "size": 5.0,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "right"
+         },
+         {
+          "t": "Credit",
+          "x": 82.8,
+          "y": 11.9,
+          "size": 5.0,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "notchAt": [
+         "right",
+         39.0
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/lloyds motiv ultra form.svg",
+      "bankLogoRef": "asset:logos/lloyds.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Kartenbild (flache Gestaltung) von moneytothemasses.com. Rückseite ohne Foto. OFFEN: Prüfwerkzeug meldet Median dE 8,0 und 45 % Abweichung – Motiv und Lage prüfen.",
+     "sources": [
+      "https://moneytothemasses.com/",
+      "https://www.lloydsbank.com/credit-cards.html"
+     ]
+    },
+    {
+     "product": "Lloyds Classic Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.lloyds.debit",
+      "name": "Lloyds Classic Visa Debit",
+      "base": {
+       "colors": [
+        "#076B48"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "logo": [
+         3.2,
+         3.6,
+         21,
+         5
+        ],
+        "network": [
+         62.5,
+         41,
+         19,
+         6.2
+        ],
+        "texts": [
+         {
+          "t": "Classic",
+          "x": 82.8,
+          "y": 5.8,
+          "size": 4.9,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "right"
+         },
+         {
+          "t": "Debit",
+          "x": 82.3,
+          "y": 50.3,
+          "size": 2.6,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "chip",
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/lloyds motiv debit form.svg",
+      "bankLogoRef": "asset:logos/lloyds.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Werbebild lloydsbank.com (Karte schräg, entzerrt; ohne sichtbaren Chip, Chip bewusst weggelassen). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.lloydsbank.com/current-accounts/classic-account.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mbna",
+   "name": "MBNA",
+   "country": "GB",
+   "bins": [],
+   "products": [
+    {
+     "product": "MBNA Credit Card (petrol)",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.mbna.credit-petrol",
+      "name": "MBNA Credit Card (petrol)",
+      "base": {
+       "colors": [
+        "#0092A3"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.2,
+         9.2,
+         8.5,
+         11
+        ],
+        "contactless": [
+         40.6,
+         14.6,
+         5.6
+        ],
+        "logo": [
+         3.6,
+         37,
+         46.8,
+         13.7
+        ],
+        "network": [
+         31.4,
+         72,
+         19,
+         6.4
+        ],
+        "notchAt": [
+         "bottom",
+         15.3
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 50.2,
+          "y": 82.4,
+          "size": 2.8,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/mbna.svg",
+      "logoTint": "#1B2A3A",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Foto mbna.co.uk (Vorderseite). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.mbna.co.uk/credit-cards.html"
+     ]
+    },
+    {
+     "product": "MBNA Credit Card (dunkelblau)",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.mbna.credit-dunkel",
+      "name": "MBNA Credit Card (dunkelblau)",
+      "base": {
+       "colors": [
+        "#002233"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.2,
+         9.2,
+         8.5,
+         11
+        ],
+        "contactless": [
+         40.6,
+         14.6,
+         5.6
+        ],
+        "logo": [
+         3.6,
+         37,
+         46.8,
+         13.7
+        ],
+        "network": [
+         31.4,
+         72,
+         19,
+         6.4
+        ],
+        "notchAt": [
+         "bottom",
+         15.3
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 50.2,
+          "y": 82.4,
+          "size": 2.8,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/mbna.svg",
+      "logoTint": "#0096A6",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Foto mbna.co.uk (Vorderseite). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.mbna.co.uk/credit-cards.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "monzo",
+   "name": "Monzo Bank",
+   "country": "GB",
+   "bins": [],
+   "products": [
+    {
+     "product": "Monzo Debit Mastercard (Hot Coral)",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.monzo.debit",
+      "name": "Monzo Debit Mastercard (Hot Coral)",
+      "base": {
+       "colors": [
+        "#E73B24",
+        "#E94F34"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         10,
+         17,
+         11,
+         8.6
+        ],
+        "logo": [
+         53,
+         3,
+         29,
+         6
+        ],
+        "network": [
+         63.6,
+         39,
+         18.6,
+         11.6
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/monzo.svg",
+      "logoTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Kartengrafik monzo.com (nur 160 px breit, flache Gestaltung). Rückseite ohne Foto. OFFEN: Grundfarbe weicht ab (Median dE 8), nachstellen.",
+     "sources": [
+      "https://monzo.com/current-account"
+     ]
+    },
+    {
+     "product": "Monzo Max Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.monzo.max",
+      "name": "Monzo Max Debit Mastercard",
+      "base": {
+       "colors": [
+        "#75161B",
+        "#A53027",
+        "#751A16"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         10,
+         17,
+         11,
+         8.6
+        ],
+        "logo": [
+         53,
+         3,
+         29,
+         6
+        ],
+        "network": [
+         64,
+         37,
+         18.2,
+         14.2
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/monzo.svg",
+      "logoTint": "#E8E4EC",
+      "networkLogoRef": "asset:logos/mastercard silber schrift.svg",
+      "motif": "asset:logos/monzo motiv max form.svg"
+     },
+     "notes": "Kartengrafik monzo.com (nur 160 px breit, flache Gestaltung). Rückseite ohne Foto. OFFEN: Grundfarbe weicht ab (Median dE 8), nachstellen.",
+     "sources": [
+      "https://monzo.com/current-account"
+     ]
+    },
+    {
+     "product": "Monzo Aura Credit Card",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.monzo.aura",
+      "name": "Monzo Aura Credit Card",
+      "base": {
+       "colors": [
+        "#54A5D6"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M65.00 42.50a5.3 5.3 0 1 0 10.60 0a5.3 5.3 0 1 0 -10.60 0Z",
+        "fill": "#B29A9AA0"
+       },
+       {
+        "d": "M71.10 42.50a5.3 5.3 0 1 0 10.60 0a5.3 5.3 0 1 0 -10.60 0Z",
+        "fill": "#B2A8A8AE"
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         10,
+         18.4,
+         11.3,
+         8.4
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "logo": [
+         54,
+         3.1,
+         27.8,
+         5.6
+        ],
+        "texts": [
+         {
+          "t": "mastercard",
+          "x": 73.4,
+          "y": 50.4,
+          "size": 3,
+          "color": "#6E6E74",
+          "weight": 500,
+          "align": "center"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless"
+        ],
+        "network": [
+         64.6,
+         36.6,
+         17.6,
+         10.9
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/monzo motiv aura form.svg",
+      "bankLogoRef": "asset:logos/monzo.svg",
+      "logoTint": "#FF4B47",
+      "networkLogoRef": "asset:logos/mastercard silber.svg"
+     },
+     "notes": "Kartenbild monzo.com/credit-cards/aura (Metallkarte). Netzzeichen silbern als Flächen. Rückseite ohne Foto. Motiv als Formen gezeichnet (zeichnungen/nl be gb.py), nicht nachgefahren; der dE-Hinweis von karten.py pruefen kommt von Verläufen, Feinstruktur bzw. Fotoinhalt.",
+     "sources": [
+      "https://monzo.com/credit-cards/aura"
+     ]
+    },
+    {
+     "product": "Monzo Flex Credit Card",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.monzo.flex",
+      "name": "Monzo Flex Credit Card",
+      "base": {
+       "colors": [
+        "#001D36"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M62.00 44.90a5.5 5.5 0 1 0 11.00 0a5.5 5.5 0 1 0 -11.00 0Z",
+        "fill": "#E30613"
+       },
+       {
+        "d": "M69.10 44.90a5.5 5.5 0 1 0 11.00 0a5.5 5.5 0 1 0 -11.00 0Z",
+        "fill": "#F2A000"
+       },
+       {
+        "d": "M71.05 49.10A5.5 5.5 0 0 1 71.05 40.70A5.5 5.5 0 0 1 71.05 49.10Z",
+        "fill": "#E9590C"
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         10.1,
+         18.8,
+         11.2,
+         8.3
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "logo": [
+         54.3,
+         3,
+         27.6,
+         5.6
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "network"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/monzo motiv flex.svg",
+      "bankLogoRef": "asset:logos/monzo.svg",
+      "logoTint": "#FFFFFF"
+     },
+     "notes": "Kartengrafik monzo.com (240 px, flache Gestaltung). Rückseite ohne Foto.",
+     "sources": [
+      "https://monzo.com/credit-cards/aura"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ms-bank",
+   "name": "M&S Bank",
+   "country": "GB",
+   "bins": [],
+   "products": [
+    {
+     "product": "M&S Credit Card",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ms-bank.credit",
+      "name": "M&S Credit Card",
+      "base": {
+       "colors": [
+        "#141412"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M28.7 5.8L31 3.6L33.3 5.8Z",
+        "fill": "#98989A"
+       },
+       {
+        "d": "M31.00 76.00a5.6 5.6 0 1 0 11.20 0a5.6 5.6 0 1 0 -11.20 0Z",
+        "fill": "#E32119"
+       },
+       {
+        "d": "M38.70 76.00a5.6 5.6 0 1 0 11.20 0a5.6 5.6 0 1 0 -11.20 0Z",
+        "fill": "#F2C318"
+       },
+       {
+        "d": "M40.45 80.07A5.6 5.6 0 0 1 40.45 71.93A5.6 5.6 0 0 1 40.45 80.07Z",
+        "fill": "#E8861B"
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         26.9,
+         9.2,
+         8.3,
+         11.1
+        ],
+        "contactless": [
+         40,
+         12.8,
+         5
+        ],
+        "logo": [
+         31,
+         59,
+         19.6,
+         8.4
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 37.8,
+          "y": 19.8,
+          "size": 2.9,
+          "color": "#FFFFFF",
+          "weight": 600
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "network"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/ms-bank.svg",
+      "logoTint": "#FFFFFF"
+     },
+     "notes": "Kartenbild bank.marksandspencer.com (Werbefoto, Karte frontal). Rückseite ohne Foto.",
+     "sources": [
+      "https://bank.marksandspencer.com/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nationwide",
+   "name": "Nationwide Building Society",
+   "country": "GB",
+   "bins": [],
+   "products": [
+    {
+     "product": "Nationwide FlexDirect Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nationwide.flexdirect",
+      "name": "Nationwide FlexDirect Visa Debit",
+      "base": {
+       "colors": [
+        "#445479",
+        "#172350",
+        "#12183B",
+        "#12183B"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M0 51.6H85.6V53.98H0Z",
+        "fill": "#69BE8C"
+       },
+       {
+        "d": "M55.50 4.5h23.30a2.5 2.5 0 0 1 2.5 2.5v0.00a2.5 2.5 0 0 1 -2.5 2.5h-23.30a2.5 2.5 0 0 1 -2.5 -2.5v-0.00a2.5 2.5 0 0 1 2.5 -2.5Z",
+        "fill": "#69BE8C"
+       },
+       {
+        "d": "M3.35 43.87a0.65 0.65 0 1 0 1.30 0a0.65 0.65 0 1 0 -1.30 0Z",
+        "fill": "#E6E8EE"
+       },
+       {
+        "d": "M5.62 43.87a0.65 0.65 0 1 0 1.30 0a0.65 0.65 0 1 0 -1.30 0Z",
+        "fill": "#E6E8EE"
+       },
+       {
+        "d": "M5.62 45.87a0.65 0.65 0 1 0 1.30 0a0.65 0.65 0 1 0 -1.30 0Z",
+        "fill": "#E6E8EE"
+       },
+       {
+        "d": "M3.35 48.13a0.65 0.65 0 1 0 1.30 0a0.65 0.65 0 1 0 -1.30 0Z",
+        "fill": "#E6E8EE"
+       },
+       {
+        "d": "M8.95 43.87a0.65 0.65 0 1 0 1.30 0a0.65 0.65 0 1 0 -1.30 0Z",
+        "fill": "#E6E8EE"
+       },
+       {
+        "d": "M8.95 45.87a0.65 0.65 0 1 0 1.30 0a0.65 0.65 0 1 0 -1.30 0Z",
+        "fill": "#E6E8EE"
+       },
+       {
+        "d": "M16.55 43.87a0.65 0.65 0 1 0 1.30 0a0.65 0.65 0 1 0 -1.30 0Z",
+        "fill": "#E6E8EE"
+       },
+       {
+        "d": "M14.28 45.87a0.65 0.65 0 1 0 1.30 0a0.65 0.65 0 1 0 -1.30 0Z",
+        "fill": "#E6E8EE"
+       },
+       {
+        "d": "M14.28 48.13a0.65 0.65 0 1 0 1.30 0a0.65 0.65 0 1 0 -1.30 0Z",
+        "fill": "#E6E8EE"
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         9.3,
+         18.3,
+         11.3,
+         8.6
+        ],
+        "contactless": [
+         27.3,
+         22.5,
+         7
+        ],
+        "logo": [
+         3.9,
+         3.8,
+         40.9,
+         6
+        ],
+        "network": [
+         61.7,
+         40.4,
+         18.8,
+         6.4
+        ],
+        "notchAt": [
+         "right",
+         39
+        ],
+        "texts": [
+         {
+          "t": "FlexDirect",
+          "x": 67.2,
+          "y": 8.2,
+          "size": 3.3,
+          "color": "#1B2142",
+          "weight": 700,
+          "align": "center"
+         },
+         {
+          "t": "Debit",
+          "x": 80.4,
+          "y": 50.1,
+          "size": 2.7,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/nationwide motiv flexdirect.svg",
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Offizielles Kartenbild der Seite zu den barrierefreien Karten. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.nationwide.co.uk/help/accessibility/accessibility-tools/accessible-cards"
+     ]
+    },
+    {
+     "product": "Nationwide Member Credit Card",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nationwide.credit",
+      "name": "Nationwide Member Credit Card",
+      "base": {
+       "colors": [
+        "#F9EDE9",
+        "#F5E4DE"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1C2242",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M0 51.6H85.6V53.98H0Z",
+        "fill": "#E84B4F"
+       },
+       {
+        "d": "M55.50 4.5h23.30a2.5 2.5 0 0 1 2.5 2.5v0.00a2.5 2.5 0 0 1 -2.5 2.5h-23.30a2.5 2.5 0 0 1 -2.5 -2.5v-0.00a2.5 2.5 0 0 1 2.5 -2.5Z",
+        "fill": "#1C2242"
+       },
+       {
+        "d": "M3.35 43.87a0.65 0.65 0 1 0 1.30 0a0.65 0.65 0 1 0 -1.30 0Z",
+        "fill": "#E9DFDC"
+       },
+       {
+        "d": "M5.62 43.87a0.65 0.65 0 1 0 1.30 0a0.65 0.65 0 1 0 -1.30 0Z",
+        "fill": "#E9DFDC"
+       },
+       {
+        "d": "M5.62 45.87a0.65 0.65 0 1 0 1.30 0a0.65 0.65 0 1 0 -1.30 0Z",
+        "fill": "#E9DFDC"
+       },
+       {
+        "d": "M3.35 48.13a0.65 0.65 0 1 0 1.30 0a0.65 0.65 0 1 0 -1.30 0Z",
+        "fill": "#E9DFDC"
+       },
+       {
+        "d": "M8.95 43.87a0.65 0.65 0 1 0 1.30 0a0.65 0.65 0 1 0 -1.30 0Z",
+        "fill": "#E9DFDC"
+       },
+       {
+        "d": "M8.95 45.87a0.65 0.65 0 1 0 1.30 0a0.65 0.65 0 1 0 -1.30 0Z",
+        "fill": "#E9DFDC"
+       },
+       {
+        "d": "M16.55 43.87a0.65 0.65 0 1 0 1.30 0a0.65 0.65 0 1 0 -1.30 0Z",
+        "fill": "#E9DFDC"
+       },
+       {
+        "d": "M14.28 45.87a0.65 0.65 0 1 0 1.30 0a0.65 0.65 0 1 0 -1.30 0Z",
+        "fill": "#E9DFDC"
+       },
+       {
+        "d": "M14.28 48.13a0.65 0.65 0 1 0 1.30 0a0.65 0.65 0 1 0 -1.30 0Z",
+        "fill": "#E9DFDC"
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         9.3,
+         18.3,
+         11.3,
+         8.6
+        ],
+        "contactless": [
+         27.3,
+         22.5,
+         7
+        ],
+        "logo": [
+         3.9,
+         3.8,
+         40.9,
+         6
+        ],
+        "network": [
+         61.7,
+         40.4,
+         18.8,
+         6.4
+        ],
+        "notchAt": [
+         "right",
+         39
+        ],
+        "texts": [
+         {
+          "t": "Credit Card",
+          "x": 67.2,
+          "y": 8.2,
+          "size": 3.3,
+          "color": "#FFFFFF",
+          "weight": 700,
+          "align": "center"
+         },
+         {
+          "t": "Credit",
+          "x": 80.4,
+          "y": 50.1,
+          "size": 2.7,
+          "color": "#00529C",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/nationwide motiv credit.svg",
+      "networkTint": "#00529C"
+     },
+     "notes": "Offizielles Kartenbild der Seite zu den barrierefreien Karten. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.nationwide.co.uk/help/accessibility/accessibility-tools/accessible-cards"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "natwest",
+   "name": "NatWest",
+   "country": "GB",
+   "bins": [],
+   "products": [
+    {
+     "product": "NatWest Credit Card",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.natwest.classic-credit",
+      "name": "NatWest Credit Card",
+      "base": {
+       "colors": [
+        "#52247A"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M22.3 0V20C22.3 34 28 39.9 45 39.9H60C76 39.9 83 37 85.6 34",
+        "stroke": "#8E77B6",
+        "strokeWidth": 0.9,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M0 20.2C6 19.8 10 19.6 17 19.6H27C43 19.6 49.8 25 49.8 42V53.98",
+        "stroke": "#8E77B6",
+        "strokeWidth": 0.9,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M70.50 3.7h8.10a3.4 3.4 0 0 1 3.4 3.4v8.20a3.4 3.4 0 0 1 -3.4 3.4h-8.10a3.4 3.4 0 0 1 -3.4 -3.4v-8.20a3.4 3.4 0 0 1 3.4 -3.4Z",
+        "fill": "#3B1A55"
+       },
+       {
+        "d": "M7.45 30.30a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M9.95 30.30a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M12.45 30.30a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M14.95 30.30a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M3.78 39.10a5.55 5.55 0 1 0 11.10 0a5.55 5.55 0 1 0 -11.10 0Z",
+        "fill": "#EB001B"
+       },
+       {
+        "d": "M3.78 46.00a5.55 5.55 0 1 0 11.10 0a5.55 5.55 0 1 0 -11.10 0Z",
+        "fill": "#F79E1B"
+       },
+       {
+        "d": "M4.98 42.55A5.55 5.55 0 0 1 13.68 42.55A5.55 5.55 0 0 1 4.98 42.55Z",
+        "fill": "#FF5F00"
+       },
+       {
+        "d": "M71.12 47.33A1.01 1.01 0 0 1 69.88 47.33",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M71.69 48.05A1.93 1.93 0 0 1 69.31 48.05",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M72.26 48.78A2.85 2.85 0 0 1 68.74 48.78",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M72.82 49.50A3.77 3.77 0 0 1 68.18 49.50",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         65.1,
+         27.2,
+         11,
+         8.4
+        ],
+        "notchAt": [
+         "left",
+         14.8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "network",
+         "logo"
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 79.3,
+          "y": 41,
+          "size": 3.6,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "rotate": 90
+         }
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         14.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/natwest motiv cube.svg"
+     },
+     "notes": "Foto der Kartenübersicht natwest.com (Vorderseite). Rückseite ohne Foto. Notch links, Mastercard hochkant gezeichnet.",
+     "sources": [
+      "https://www.natwest.com/credit-cards.html"
+     ]
+    },
+    {
+     "product": "NatWest Reward Credit Card",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.natwest.reward-credit",
+      "name": "NatWest Reward Credit Card",
+      "base": {
+       "colors": [
+        "#52247A"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M22.3 0V20C22.3 34 28 39.9 45 39.9H60C76 39.9 83 37 85.6 34",
+        "stroke": "#E6145F",
+        "strokeWidth": 0.9,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M0 20.2C6 19.8 10 19.6 17 19.6H27C43 19.6 49.8 25 49.8 42V53.98",
+        "stroke": "#E6145F",
+        "strokeWidth": 0.9,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M70.50 3.7h8.10a3.4 3.4 0 0 1 3.4 3.4v8.20a3.4 3.4 0 0 1 -3.4 3.4h-8.10a3.4 3.4 0 0 1 -3.4 -3.4v-8.20a3.4 3.4 0 0 1 3.4 -3.4Z",
+        "fill": "#3B1A55"
+       },
+       {
+        "d": "M7.45 30.30a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M9.95 30.30a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M12.45 30.30a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M14.95 30.30a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M3.78 39.10a5.55 5.55 0 1 0 11.10 0a5.55 5.55 0 1 0 -11.10 0Z",
+        "fill": "#EB001B"
+       },
+       {
+        "d": "M3.78 46.00a5.55 5.55 0 1 0 11.10 0a5.55 5.55 0 1 0 -11.10 0Z",
+        "fill": "#F79E1B"
+       },
+       {
+        "d": "M4.98 42.55A5.55 5.55 0 0 1 13.68 42.55A5.55 5.55 0 0 1 4.98 42.55Z",
+        "fill": "#FF5F00"
+       },
+       {
+        "d": "M71.12 47.33A1.01 1.01 0 0 1 69.88 47.33",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M71.69 48.05A1.93 1.93 0 0 1 69.31 48.05",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M72.26 48.78A2.85 2.85 0 0 1 68.74 48.78",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M72.82 49.50A3.77 3.77 0 0 1 68.18 49.50",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         65.1,
+         27.2,
+         11,
+         8.4
+        ],
+        "notchAt": [
+         "left",
+         14.8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "network",
+         "logo"
+        ],
+        "texts": [
+         {
+          "t": "Reward",
+          "x": 79.3,
+          "y": 39.5,
+          "size": 3.6,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "rotate": 90
+         }
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         14.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/natwest motiv cube.svg"
+     },
+     "notes": "Foto der Kartenübersicht natwest.com (Vorderseite). Rückseite ohne Foto. Notch links, Mastercard hochkant gezeichnet.",
+     "sources": [
+      "https://www.natwest.com/credit-cards.html"
+     ]
+    },
+    {
+     "product": "NatWest Reward Black Credit Card",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.natwest.reward-black",
+      "name": "NatWest Reward Black Credit Card",
+      "base": {
+       "colors": [
+        "#000000"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M22.3 0V20C22.3 34 28 39.9 45 39.9H60C76 39.9 83 37 85.6 34",
+        "stroke": "#4E4E4E",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M0 20.2C6 19.8 10 19.6 17 19.6H27C43 19.6 49.8 25 49.8 42V53.98",
+        "stroke": "#4E4E4E",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M70.50 3.7h8.10a3.4 3.4 0 0 1 3.4 3.4v8.20a3.4 3.4 0 0 1 -3.4 3.4h-8.10a3.4 3.4 0 0 1 -3.4 -3.4v-8.20a3.4 3.4 0 0 1 3.4 -3.4Z",
+        "fill": "#3B1A55"
+       },
+       {
+        "d": "M7.45 30.30a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M9.95 30.30a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M12.45 30.30a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M14.95 30.30a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M3.78 39.10a5.55 5.55 0 1 0 11.10 0a5.55 5.55 0 1 0 -11.10 0Z",
+        "fill": "#EB001B"
+       },
+       {
+        "d": "M3.78 46.00a5.55 5.55 0 1 0 11.10 0a5.55 5.55 0 1 0 -11.10 0Z",
+        "fill": "#F79E1B"
+       },
+       {
+        "d": "M4.98 42.55A5.55 5.55 0 0 1 13.68 42.55A5.55 5.55 0 0 1 4.98 42.55Z",
+        "fill": "#FF5F00"
+       },
+       {
+        "d": "M71.12 47.33A1.01 1.01 0 0 1 69.88 47.33",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M71.69 48.05A1.93 1.93 0 0 1 69.31 48.05",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M72.26 48.78A2.85 2.85 0 0 1 68.74 48.78",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M72.82 49.50A3.77 3.77 0 0 1 68.18 49.50",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         65.1,
+         27.2,
+         11,
+         8.4
+        ],
+        "notchAt": [
+         "left",
+         14.8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "network",
+         "logo"
+        ],
+        "texts": [
+         {
+          "t": "Black",
+          "x": 79.6,
+          "y": 41.5,
+          "size": 3.6,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "rotate": 90
+         },
+         {
+          "t": "Credit",
+          "x": 75.6,
+          "y": 41.2,
+          "size": 3.6,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "rotate": 90
+         }
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         14.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/natwest motiv cube.svg"
+     },
+     "notes": "Foto der Kartenübersicht natwest.com (Vorderseite). Rückseite ohne Foto. Notch links, Mastercard hochkant gezeichnet.",
+     "sources": [
+      "https://www.natwest.com/credit-cards.html"
+     ]
+    },
+    {
+     "product": "NatWest Travel Reward Credit Card (Visa Platinum)",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.natwest.platinum",
+      "name": "NatWest Travel Reward Credit Card (Visa Platinum)",
+      "base": {
+       "colors": [
+        "#52247A"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         65.1,
+         27.6,
+         11,
+         8.4
+        ],
+        "notchAt": [
+         "left",
+         14.8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "network",
+         "logo"
+        ],
+        "texts": [
+         {
+          "t": "Travel",
+          "x": 82.4,
+          "y": 41.5,
+          "size": 3.2,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "rotate": 90
+         },
+         {
+          "t": "Reward",
+          "x": 78.8,
+          "y": 39.8,
+          "size": 3.2,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "rotate": 90
+         },
+         {
+          "t": "Platinum",
+          "x": 3.8,
+          "y": 37.4,
+          "size": 2.9,
+          "weight": 500,
+          "color": "#C9C4D6",
+          "rotate": 90
+         }
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         14.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/natwest motiv platinum form.svg",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Foto natwest.com. Visa-Platinum-Zeichen und Würfel nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.natwest.com/credit-cards.html"
+     ]
+    },
+    {
+     "product": "NatWest Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.natwest.debit",
+      "name": "NatWest Debit Mastercard",
+      "base": {
+       "colors": [
+        "#8A439A"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         26.8,
+         9.7,
+         8.6,
+         11.4
+        ],
+        "contactless": [
+         48.2,
+         6.6,
+         4.8
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 41.8,
+          "y": 79,
+          "size": 3.6,
+          "color": "#3A1670",
+          "weight": 500
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo"
+        ],
+        "network": [
+         3,
+         66.6,
+         17.8,
+         11
+        ],
+        "contactlessColor": "#3A1670",
+        "issuer": [
+         4.6,
+         24,
+         14.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/natwest motiv debit form.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Offizielles Kartenbild natwest.com. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.natwest.com/current-accounts/existing-customers/new-mastercard.html"
+     ]
+    },
+    {
+     "product": "NatWest Visa Debit",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.natwest.debit-visa",
+      "name": "NatWest Visa Debit",
+      "base": {
+       "colors": [
+        "#8A439A"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         26.8,
+         9.7,
+         8.6,
+         11.4
+        ],
+        "contactless": [
+         48.2,
+         6.6,
+         4.8
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 41.8,
+          "y": 79,
+          "size": 3.6,
+          "color": "#3A1670",
+          "weight": 500
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo"
+        ],
+        "network": [
+         3.5,
+         74.5,
+         17,
+         6.2
+        ],
+        "contactlessColor": "#3A1670",
+        "issuer": [
+         4.6,
+         24,
+         14.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/natwest motiv debit-visa form.svg",
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg"
+     },
+     "notes": "Offizielles Kartenbild natwest.com. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.natwest.com/current-accounts/existing-customers/new-mastercard.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rbs",
+   "name": "Royal Bank of Scotland",
+   "country": "GB",
+   "bins": [],
+   "products": [
+    {
+     "product": "Royal Bank of Scotland Credit Card",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.rbs.classic-credit",
+      "name": "Royal Bank of Scotland Credit Card",
+      "base": {
+       "colors": [
+        "#52247A"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M63.3 53.98V34C63.3 20 57.6 14.1 40.6 14.1H25.6C9.6 14.1 2.6 17 0 20",
+        "stroke": "#8E77B6",
+        "strokeWidth": 0.9,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M85.6 33.8C79.6 34.2 75.6 34.4 68.6 34.4H58.6C42.6 34.4 35.8 29 35.8 12V0",
+        "stroke": "#8E77B6",
+        "strokeWidth": 0.9,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M7.30 35.6h8.20a3.4 3.4 0 0 1 3.4 3.4v8.20a3.4 3.4 0 0 1 -3.4 3.4h-8.20a3.4 3.4 0 0 1 -3.4 -3.4v-8.20a3.4 3.4 0 0 1 3.4 -3.4Z",
+        "fill": "#3B1A55"
+       },
+       {
+        "d": "M69.55 23.50a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M72.05 23.50a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M74.55 23.50a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M77.05 23.50a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M70.75 8.10a5.55 5.55 0 1 0 11.10 0a5.55 5.55 0 1 0 -11.10 0Z",
+        "fill": "#F79E1B"
+       },
+       {
+        "d": "M70.75 14.90a5.55 5.55 0 1 0 11.10 0a5.55 5.55 0 1 0 -11.10 0Z",
+        "fill": "#EB001B"
+       },
+       {
+        "d": "M71.91 11.50A5.55 5.55 0 0 1 80.69 11.50A5.55 5.55 0 0 1 71.91 11.50Z",
+        "fill": "#FF5F00"
+       },
+       {
+        "d": "M14.78 6.57A1.01 1.01 0 0 1 16.02 6.57",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M14.21 5.85A1.93 1.93 0 0 1 16.59 5.85",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M13.64 5.12A2.85 2.85 0 0 1 17.16 5.12",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M13.08 4.40A3.77 3.77 0 0 1 17.72 4.40",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         9.6,
+         18.4,
+         11,
+         8.4
+        ],
+        "notchAt": [
+         "right",
+         39.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "network",
+         "logo"
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 6.3,
+          "y": 12.6,
+          "size": 3.6,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "rotate": -90
+         }
+        ],
+        "issuer": [
+         4.6,
+         40,
+         40,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/rbs motiv daisy.svg"
+     },
+     "notes": "Foto rbs.co.uk (Vorderseite). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.rbs.co.uk/credit-cards.html"
+     ]
+    },
+    {
+     "product": "Royal Bank of Scotland Reward Credit Card",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.rbs.reward-credit",
+      "name": "Royal Bank of Scotland Reward Credit Card",
+      "base": {
+       "colors": [
+        "#52247A"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M63.3 53.98V34C63.3 20 57.6 14.1 40.6 14.1H25.6C9.6 14.1 2.6 17 0 20",
+        "stroke": "#E6145F",
+        "strokeWidth": 0.9,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M85.6 33.8C79.6 34.2 75.6 34.4 68.6 34.4H58.6C42.6 34.4 35.8 29 35.8 12V0",
+        "stroke": "#E6145F",
+        "strokeWidth": 0.9,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M7.30 35.6h8.20a3.4 3.4 0 0 1 3.4 3.4v8.20a3.4 3.4 0 0 1 -3.4 3.4h-8.20a3.4 3.4 0 0 1 -3.4 -3.4v-8.20a3.4 3.4 0 0 1 3.4 -3.4Z",
+        "fill": "#3B1A55"
+       },
+       {
+        "d": "M69.55 23.50a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M72.05 23.50a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M74.55 23.50a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M77.05 23.50a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M70.75 8.10a5.55 5.55 0 1 0 11.10 0a5.55 5.55 0 1 0 -11.10 0Z",
+        "fill": "#F79E1B"
+       },
+       {
+        "d": "M70.75 14.90a5.55 5.55 0 1 0 11.10 0a5.55 5.55 0 1 0 -11.10 0Z",
+        "fill": "#EB001B"
+       },
+       {
+        "d": "M71.91 11.50A5.55 5.55 0 0 1 80.69 11.50A5.55 5.55 0 0 1 71.91 11.50Z",
+        "fill": "#FF5F00"
+       },
+       {
+        "d": "M14.78 6.57A1.01 1.01 0 0 1 16.02 6.57",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M14.21 5.85A1.93 1.93 0 0 1 16.59 5.85",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M13.64 5.12A2.85 2.85 0 0 1 17.16 5.12",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M13.08 4.40A3.77 3.77 0 0 1 17.72 4.40",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         9.6,
+         18.4,
+         11,
+         8.4
+        ],
+        "notchAt": [
+         "right",
+         39.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "network",
+         "logo"
+        ],
+        "texts": [
+         {
+          "t": "Reward",
+          "x": 6.3,
+          "y": 14.8,
+          "size": 3.6,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "rotate": -90
+         }
+        ],
+        "issuer": [
+         4.6,
+         40,
+         40,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/rbs motiv daisy.svg"
+     },
+     "notes": "Foto rbs.co.uk (Vorderseite). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.rbs.co.uk/credit-cards.html"
+     ]
+    },
+    {
+     "product": "Royal Bank of Scotland Reward Black Credit Card",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.rbs.reward-black",
+      "name": "Royal Bank of Scotland Reward Black Credit Card",
+      "base": {
+       "colors": [
+        "#000000"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M63.3 53.98V34C63.3 20 57.6 14.1 40.6 14.1H25.6C9.6 14.1 2.6 17 0 20",
+        "stroke": "#5E5E5E",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M85.6 33.8C79.6 34.2 75.6 34.4 68.6 34.4H58.6C42.6 34.4 35.8 29 35.8 12V0",
+        "stroke": "#5E5E5E",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M7.30 35.6h8.20a3.4 3.4 0 0 1 3.4 3.4v8.20a3.4 3.4 0 0 1 -3.4 3.4h-8.20a3.4 3.4 0 0 1 -3.4 -3.4v-8.20a3.4 3.4 0 0 1 3.4 -3.4Z",
+        "fill": "#3B1A55"
+       },
+       {
+        "d": "M69.55 23.50a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M72.05 23.50a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M74.55 23.50a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M77.05 23.50a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M70.75 8.10a5.55 5.55 0 1 0 11.10 0a5.55 5.55 0 1 0 -11.10 0Z",
+        "fill": "#F79E1B"
+       },
+       {
+        "d": "M70.75 14.90a5.55 5.55 0 1 0 11.10 0a5.55 5.55 0 1 0 -11.10 0Z",
+        "fill": "#EB001B"
+       },
+       {
+        "d": "M71.91 11.50A5.55 5.55 0 0 1 80.69 11.50A5.55 5.55 0 0 1 71.91 11.50Z",
+        "fill": "#FF5F00"
+       },
+       {
+        "d": "M14.78 6.57A1.01 1.01 0 0 1 16.02 6.57",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M14.21 5.85A1.93 1.93 0 0 1 16.59 5.85",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M13.64 5.12A2.85 2.85 0 0 1 17.16 5.12",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M13.08 4.40A3.77 3.77 0 0 1 17.72 4.40",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         9.6,
+         18.4,
+         11,
+         8.4
+        ],
+        "notchAt": [
+         "right",
+         39.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "network",
+         "logo"
+        ],
+        "texts": [
+         {
+          "t": "Black",
+          "x": 6.3,
+          "y": 11.8,
+          "size": 3.6,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "rotate": -90
+         },
+         {
+          "t": "Credit",
+          "x": 10,
+          "y": 12.9,
+          "size": 3.6,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "rotate": -90
+         }
+        ],
+        "issuer": [
+         4.6,
+         28,
+         40,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/rbs motiv daisy.svg"
+     },
+     "notes": "Foto rbs.co.uk (Vorderseite). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.rbs.co.uk/credit-cards.html"
+     ]
+    },
+    {
+     "product": "Royal Bank of Scotland Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.rbs.debit",
+      "name": "Royal Bank of Scotland Debit Mastercard",
+      "base": {
+       "colors": [
+        "#592F8D"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         26.9,
+         8.9,
+         8.6,
+         11.4
+        ],
+        "contactless": [
+         48.6,
+         5.4,
+         4.8
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "notchAt": [
+         "bottom",
+         15
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 41.7,
+          "y": 80.5,
+          "size": 3.6,
+          "color": "#FFFFFF",
+          "weight": 500
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "logo"
+        ],
+        "network": [
+         3,
+         66.6,
+         17.8,
+         11
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         42,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/rbs motiv debit form.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Kartenbild rbs.co.uk (schräg im Werbebild, entzerrt). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.rbs.co.uk/current-accounts.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "starling",
+   "name": "Starling Bank",
+   "country": "GB",
+   "bins": [],
+   "products": [
+    {
+     "product": "Starling Debit Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.starling.debit",
+      "name": "Starling Debit Mastercard",
+      "base": {
+       "colors": [
+        "#4BFFED"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#2C1C44",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M62.50 43.20a5.6 5.6 0 1 0 11.20 0a5.6 5.6 0 1 0 -11.20 0Z",
+        "fill": "#EB001B"
+       },
+       {
+        "d": "M69.50 43.20a5.6 5.6 0 1 0 11.20 0a5.6 5.6 0 1 0 -11.20 0Z",
+        "fill": "#F79E1B"
+       },
+       {
+        "d": "M71.60 47.57A5.6 5.6 0 0 1 71.60 38.83A5.6 5.6 0 0 1 71.60 47.57Z",
+        "fill": "#FF5F00"
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         9.6,
+         18.5,
+         11,
+         8.4
+        ],
+        "contactless": [
+         26.3,
+         22.7,
+         5.6
+        ],
+        "logo": [
+         4.6,
+         5.1,
+         37.2,
+         6.9
+        ],
+        "notchAt": [
+         "right",
+         38
+        ],
+        "texts": [
+         {
+          "t": "world",
+          "x": 59.2,
+          "y": 42.4,
+          "size": 3.3,
+          "color": "#2C1C44",
+          "weight": 500,
+          "align": "right"
+         },
+         {
+          "t": "debit",
+          "x": 59.2,
+          "y": 46.2,
+          "size": 3.3,
+          "color": "#2C1C44",
+          "weight": 800,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "network"
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/starling.svg",
+      "logoTint": "#2C1C44",
+      "networkLogoRef": "asset:logos/mastercard.svg"
+     },
+     "notes": "Bild der Girokontoseite starlingbank.com. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.starlingbank.com/current-account/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tesco-bank",
+   "name": "Tesco Bank",
+   "country": "GB",
+   "bins": [],
+   "products": [
+    {
+     "product": "Tesco Bank Clubcard Credit Card",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.tesco-bank.credit",
+      "name": "Tesco Bank Clubcard Credit Card",
+      "base": {
+       "colors": [
+        "#004BA0"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "embossed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M62.70 44.90a6 6 0 1 0 12.00 0a6 6 0 1 0 -12.00 0Z",
+        "fill": "#EB001B"
+       },
+       {
+        "d": "M70.30 44.90a6 6 0 1 0 12.00 0a6 6 0 1 0 -12.00 0Z",
+        "fill": "#F79E1B"
+       },
+       {
+        "d": "M72.50 49.54A6 6 0 0 1 72.50 40.26A6 6 0 0 1 72.50 49.54Z",
+        "fill": "#FF5F00"
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         6.1,
+         17,
+         12.8,
+         11.3
+        ],
+        "logo": [
+         5.5,
+         4.6,
+         31.5,
+         6
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "number": [
+         6.3,
+         36.3
+        ],
+        "numberSize": 6.4,
+        "numberWidth": 72,
+        "holder": [
+         6.3,
+         47
+        ],
+        "holderSize": 3.4,
+        "expiry": [
+         43,
+         31,
+         45.6
+        ],
+        "expiryLabel": "none",
+        "hide": [
+         "issuer",
+         "contactless",
+         "network"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/tesco-bank motiv credit.svg",
+      "bankLogoRef": "asset:logos/tesco-bank.svg"
+     },
+     "notes": "Bild der Kreditkartenseite tescobank.com (Musterdaten). Schriftzug und Logo nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.tescobank.com/credit-cards/balance-transfer/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tsb",
+   "name": "TSB",
+   "country": "GB",
+   "bins": [],
+   "products": [
+    {
+     "product": "TSB Advance Credit Card",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.tsb.black",
+      "name": "TSB Advance Credit Card",
+      "base": {
+       "colors": [
+        "#404040",
+        "#000000"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M7.50 43.00a19.5 19.5 0 1 0 39.00 0a19.5 19.5 0 1 0 -39.00 0Z",
+        "stroke": "#6A6A6A",
+        "strokeWidth": 0.3,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M31.70 76.60a5.2 5.2 0 1 0 10.40 0a5.2 5.2 0 1 0 -10.40 0Z",
+        "fill": "#EB001B"
+       },
+       {
+        "d": "M38.40 76.60a5.2 5.2 0 1 0 10.40 0a5.2 5.2 0 1 0 -10.40 0Z",
+        "fill": "#F79E1B"
+       },
+       {
+        "d": "M40.25 80.58A5.2 5.2 0 0 1 40.25 72.62A5.2 5.2 0 0 1 40.25 80.58Z",
+        "fill": "#FF5F00"
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         32.3,
+         7.6,
+         7.6,
+         10.2
+        ],
+        "contactless": [
+         46,
+         12.6,
+         7.4
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "network",
+         "logo"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ],
+        "issuerLogo": "original"
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/tsb.svg",
+      "motif": "asset:logos/tsb motiv black flaechen.svg"
+     },
+     "notes": "Foto tsb.co.uk (Vorderseite, ohne Kerbe im Bild). Rückseite ohne Foto. Produktzuordnung nach Reihenfolge auf der Seite.",
+     "sources": [
+      "https://www.tsb.co.uk/credit-cards.html"
+     ]
+    },
+    {
+     "product": "TSB Platinum Credit Card",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.tsb.grey",
+      "name": "TSB Platinum Credit Card",
+      "base": {
+       "colors": [
+        "#7B7B7C",
+        "#A0A0A3"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M7.50 43.00a19.5 19.5 0 1 0 39.00 0a19.5 19.5 0 1 0 -39.00 0Z",
+        "stroke": "#C4C4C6",
+        "strokeWidth": 0.3,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M31.70 76.60a5.2 5.2 0 1 0 10.40 0a5.2 5.2 0 1 0 -10.40 0Z",
+        "fill": "#EB001B"
+       },
+       {
+        "d": "M38.40 76.60a5.2 5.2 0 1 0 10.40 0a5.2 5.2 0 1 0 -10.40 0Z",
+        "fill": "#F79E1B"
+       },
+       {
+        "d": "M40.25 80.58A5.2 5.2 0 0 1 40.25 72.62A5.2 5.2 0 0 1 40.25 80.58Z",
+        "fill": "#FF5F00"
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         32.3,
+         7.6,
+         7.6,
+         10.2
+        ],
+        "contactless": [
+         46,
+         12.6,
+         7.4
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "network",
+         "logo"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ],
+        "issuerLogo": "original"
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/tsb.svg",
+      "motif": "asset:logos/tsb motiv grey flaechen.svg"
+     },
+     "notes": "Foto tsb.co.uk (Vorderseite, ohne Kerbe im Bild). Rückseite ohne Foto. Produktzuordnung nach Reihenfolge auf der Seite.",
+     "sources": [
+      "https://www.tsb.co.uk/credit-cards.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ulster",
+   "name": "Ulster Bank",
+   "country": "GB",
+   "bins": [],
+   "products": [
+    {
+     "product": "Ulster Bank Credit Card",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ulster.classic-credit",
+      "name": "Ulster Bank Credit Card",
+      "base": {
+       "colors": [
+        "#52247A"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [
+       {
+        "d": "M63.3 53.98V34C63.3 20 57.6 14.1 40.6 14.1H25.6C9.6 14.1 2.6 17 0 20",
+        "stroke": "#8E77B6",
+        "strokeWidth": 0.9,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M85.6 33.8C79.6 34.2 75.6 34.4 68.6 34.4H58.6C42.6 34.4 35.8 29 35.8 12V0",
+        "stroke": "#8E77B6",
+        "strokeWidth": 0.9,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M7.30 35.6h8.20a3.4 3.4 0 0 1 3.4 3.4v8.20a3.4 3.4 0 0 1 -3.4 3.4h-8.20a3.4 3.4 0 0 1 -3.4 -3.4v-8.20a3.4 3.4 0 0 1 3.4 -3.4Z",
+        "fill": "#3B1A55"
+       },
+       {
+        "d": "M69.55 23.50a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M72.05 23.50a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M74.55 23.50a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M77.05 23.50a0.55 0.55 0 1 0 1.10 0a0.55 0.55 0 1 0 -1.10 0Z",
+        "fill": "#2A1240",
+        "opacity": 0.8
+       },
+       {
+        "d": "M70.75 8.10a5.55 5.55 0 1 0 11.10 0a5.55 5.55 0 1 0 -11.10 0Z",
+        "fill": "#F79E1B"
+       },
+       {
+        "d": "M70.75 14.90a5.55 5.55 0 1 0 11.10 0a5.55 5.55 0 1 0 -11.10 0Z",
+        "fill": "#EB001B"
+       },
+       {
+        "d": "M71.91 11.50A5.55 5.55 0 0 1 80.69 11.50A5.55 5.55 0 0 1 71.91 11.50Z",
+        "fill": "#FF5F00"
+       },
+       {
+        "d": "M14.78 6.57A1.01 1.01 0 0 1 16.02 6.57",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M14.21 5.85A1.93 1.93 0 0 1 16.59 5.85",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M13.64 5.12A2.85 2.85 0 0 1 17.16 5.12",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       },
+       {
+        "d": "M13.08 4.40A3.77 3.77 0 0 1 17.72 4.40",
+        "stroke": "#FFFFFF",
+        "strokeWidth": 0.55,
+        "fill": "#00000000"
+       }
+      ],
+      "place": {
+       "front": {
+        "chip": [
+         9.6,
+         18.4,
+         11,
+         8.4
+        ],
+        "notchAt": [
+         "right",
+         39.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer",
+         "contactless",
+         "network",
+         "logo"
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 6.3,
+          "y": 12.6,
+          "size": 3.6,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "rotate": -90
+         }
+        ],
+        "issuer": [
+         4.6,
+         28,
+         22.4,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/rbs motiv daisy.svg"
+     },
+     "notes": "Foto ulsterbank.co.uk; Gestaltung entspricht der RBS-Karte.",
+     "sources": [
+      "https://www.ulsterbank.co.uk/credit-cards.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vanquis",
+   "name": "Vanquis",
+   "country": "GB",
+   "bins": [],
+   "products": [
+    {
+     "product": "Vanquis Credit Card",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.vanquis.credit",
+      "name": "Vanquis Credit Card",
+      "base": {
+       "colors": [
+        "#191563"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "matte",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         9.1,
+         18.3,
+         11.2,
+         8.3
+        ],
+        "contactless": [
+         26.8,
+         22.4,
+         7
+        ],
+        "logo": [
+         41,
+         3,
+         39.4,
+         7.6
+        ],
+        "network": [
+         5,
+         41.3,
+         18.6,
+         6.4
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "notchAt": [
+         "right",
+         39.0
+        ],
+        "texts": [
+         {
+          "t": "Credit",
+          "x": 7,
+          "y": 50.8,
+          "size": 2.8,
+          "color": "#FFFFFF",
+          "weight": 600
+         }
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "issuer"
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/vanquis motiv credit form.svg",
+      "bankLogoRef": "asset:logos/vanquis.svg",
+      "logoTint": "#FFFFFF",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Bild der Kreditkartenseite vanquis.com. Wasserzeichen nachgezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.vanquis.co.uk/credit-cards"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,6350 @@
+{
+ "version": 1,
+ "country": "JP",
+ "banks": [
+  {
+   "id": "aeon-card",
+   "name": "イオンカード (AEON)",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "イオンカードセレクト",
+     "network": "jcb",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.aeon-card.select",
+      "name": "イオンカードセレクト",
+      "base": {
+       "colors": [
+        "#5B6BB5",
+        "#33509C"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         25.6,
+         8.4,
+         12,
+         13.2
+        ],
+        "contactless": [
+         43.8,
+         14.9,
+         6.8
+        ],
+        "network": [
+         36.6,
+         72,
+         15.2,
+         11.6
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/netz jcb aeon select.svg",
+      "motif": "asset:logos/aeon-card motiv select form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/019005_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    },
+    {
+     "product": "イオンゴールドカードセレクト",
+     "network": "jcb",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.aeon-card.gold-select",
+      "name": "イオンゴールドカードセレクト",
+      "base": {
+       "colors": [
+        "#D9AE62",
+        "#BF8E3D"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         25.6,
+         8.4,
+         12,
+         13.2
+        ],
+        "contactless": [
+         43.8,
+         14.9,
+         6.8
+        ],
+        "network": [
+         36.6,
+         72,
+         15.2,
+         11.6
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/netz jcb aeon gold-select.svg",
+      "motif": "asset:logos/aeon-card motiv gold-select form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/019008_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "amazon-jp",
+   "name": "Amazon Mastercard (Japan)",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "Amazon Prime Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.amazon-jp.prime",
+      "name": "Amazon Prime Mastercard",
+      "base": {
+       "colors": [
+        "#4A4A4C",
+        "#262628"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         7.7,
+         17,
+         13.3,
+         11.8
+        ],
+        "contactless": [
+         77,
+         26.6,
+         7
+        ],
+        "holder": [
+         8,
+         49.8
+        ],
+        "holderSize": 2.9,
+        "network": [
+         64.3,
+         39.6,
+         17.9,
+         11.4
+        ],
+        "hide": [
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         34.1,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/amazon-jp motiv prime form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto. Ausgabe durch Sumitomo Mitsui Card.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/008199_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    },
+    {
+     "product": "Amazon Mastercard",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.amazon-jp.standard",
+      "name": "Amazon Mastercard",
+      "base": {
+       "colors": [
+        "#EFF0F1",
+        "#D4D5D7"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#161616",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         7.7,
+         17,
+         13.3,
+         11.8
+        ],
+        "contactless": [
+         77,
+         26.6,
+         7
+        ],
+        "holder": [
+         8,
+         49.8
+        ],
+        "holderSize": 2.9,
+        "network": [
+         64.3,
+         39.6,
+         17.9,
+         11.4
+        ],
+        "hide": [
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         34.1,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/amazon-jp motiv standard form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto. Ausgabe durch Sumitomo Mitsui Card.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/008197_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ana-card",
+   "name": "ANAカード",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "ANA JCB 一般カード",
+     "network": "jcb",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ana-card.jcb",
+      "name": "ANA JCB 一般カード",
+      "base": {
+       "colors": [
+        "#063A6E",
+        "#03305E"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.6,
+         16.6,
+         12.8,
+         11.7
+        ],
+        "contactless": [
+         79.6,
+         33,
+         6.8
+        ],
+        "network": [
+         65.2,
+         39.2,
+         16.2,
+         12.5
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/jcb.svg",
+      "motif": "asset:logos/ana-card motiv jcb form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/036003_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "au-pay-card",
+   "name": "au PAY カード",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "au PAY カード",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.au-pay-card.standard",
+      "name": "au PAY カード",
+      "base": {
+       "colors": [
+        "#D6D2CD",
+        "#9C9794"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         9.3,
+         18.2,
+         11.4,
+         8.7
+        ],
+        "contactless": [
+         26,
+         23,
+         4.4
+        ],
+        "network": [
+         64.2,
+         44.9,
+         18.6,
+         6.1
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         6,
+         20.5,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/au-pay-card motiv standard form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/063001_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    },
+    {
+     "product": "au PAY ゴールドカード",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.au-pay-card.gold",
+      "name": "au PAY ゴールドカード",
+      "base": {
+       "colors": [
+        "#EDDDA4",
+        "#BBA76F"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         9.3,
+         18.2,
+         11.4,
+         8.7
+        ],
+        "contactless": [
+         25.8,
+         23,
+         4.4
+        ],
+        "network": [
+         64.2,
+         44.9,
+         18.6,
+         6.1
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         6,
+         20.5,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#A98F4C",
+      "motif": "asset:logos/au-pay-card motiv gold form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/063002_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dcard",
+   "name": "dカード (NTTドコモ)",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "dカード",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.dcard.regular",
+      "name": "dカード",
+      "base": {
+       "colors": [
+        "#F0F0F0",
+        "#E9E9EA"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#2B2B2B",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "signaturePanel": true,
+      "areas": [],
+      "place": {
+       "front": {
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "chip": [
+         8.3,
+         16.5,
+         13.4,
+         12.1
+        ],
+        "chipColor": "#C4D4DA",
+        "contactless": [
+         57.75,
+         5.7,
+         5.6
+        ],
+        "network": [
+         63.7,
+         44.2,
+         18.6,
+         6.8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#9A9A9A",
+      "motif": "asset:logos/dcard motiv regular form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild der offiziellen Seite; Grund als Verlauf aus dem Bild, Schriftzüge und Zeichen nachgezogen. Rückseite ohne Foto.",
+     "sources": [
+      "https://d1mts1n1u0bek1.cloudfront.net/st/common/images/dCARD_REGULAR_white_VISA_large.jpg",
+      "https://dcard.docomo.ne.jp/"
+     ]
+    },
+    {
+     "product": "dカード GOLD",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.dcard.gold",
+      "name": "dカード GOLD",
+      "base": {
+       "colors": [
+        "#AB8648",
+        "#A68041"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#3A200C",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "signaturePanel": true,
+      "areas": [],
+      "place": {
+       "front": {
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "chip": [
+         8.4,
+         16.4,
+         13.6,
+         12.4
+        ],
+        "chipColor": "#B99524",
+        "contactless": [
+         57.9,
+         5.8,
+         5.6
+        ],
+        "network": [
+         63.7,
+         44.2,
+         18.6,
+         6.8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#E6C270",
+      "motif": "asset:logos/dcard motiv gold form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild der offiziellen Seite; Grund als Verlauf aus dem Bild, Schriftzüge und Zeichen nachgezogen. Rückseite ohne Foto.",
+     "sources": [
+      "https://d1mts1n1u0bek1.cloudfront.net/st/common/images/dCARD_gold_VISA_large.jpg",
+      "https://dcard.docomo.ne.jp/"
+     ]
+    },
+    {
+     "product": "dカード GOLD U",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.dcard.goldu",
+      "name": "dカード GOLD U",
+      "base": {
+       "colors": [
+        "#EAD286",
+        "#E9D183"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#8C7A46",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "signaturePanel": true,
+      "areas": [],
+      "place": {
+       "front": {
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "chip": [
+         8.6,
+         16.7,
+         13,
+         11.8
+        ],
+        "chipColor": "#E5C31E",
+        "contactless": [
+         69.7,
+         5.6,
+         5.6
+        ],
+        "network": [
+         63.7,
+         44.2,
+         18.6,
+         6.8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#C9A95A",
+      "motif": "asset:logos/dcard motiv goldu form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild der offiziellen Seite; Grund als Verlauf aus dem Bild, Schriftzüge und Zeichen nachgezogen. Rückseite ohne Foto.",
+     "sources": [
+      "https://d1mts1n1u0bek1.cloudfront.net/st/common/images/dCARD_gold_u_VISA_large.jpg",
+      "https://dcard.docomo.ne.jp/"
+     ]
+    },
+    {
+     "product": "dカード PLATINUM",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.dcard.platinum",
+      "name": "dカード PLATINUM",
+      "base": {
+       "colors": [
+        "#343434",
+        "#2C2C2C"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#E6E6E6",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "signaturePanel": true,
+      "areas": [],
+      "place": {
+       "front": {
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "chip": [
+         8.6,
+         16.75,
+         12.8,
+         11.5
+        ],
+        "contactless": [
+         80.2,
+         5.8,
+         5.6
+        ],
+        "network": [
+         63.7,
+         44.2,
+         18.6,
+         6.8
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#DCDCDC",
+      "motif": "asset:logos/dcard motiv platinum form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild der offiziellen Seite; Grund als Verlauf aus dem Bild, Schriftzüge und Zeichen nachgezogen. Rückseite ohne Foto.",
+     "sources": [
+      "https://d1mts1n1u0bek1.cloudfront.net/st/common/images/dCARD_platinum_VISA_large.jpg",
+      "https://dcard.docomo.ne.jp/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "epos",
+   "name": "エポスカード",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "エポスカード",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.epos.standard",
+      "name": "エポスカード",
+      "base": {
+       "colors": [
+        "#E7E5E1",
+        "#C6C4C0"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#777777",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         22.9,
+         7.9,
+         11.2,
+         12.2
+        ],
+        "contactless": [
+         5.6,
+         6.2,
+         6.8
+        ],
+        "network": [
+         3.2,
+         74.5,
+         17.8,
+         6
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         36.7,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#BDBDC0",
+      "motif": "asset:logos/epos motiv standard form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild von eposcard.co.jp; der geprägte Schriftzug ist neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.eposcard.co.jp/img-files/top/sp_index_card02.png",
+      "https://www.eposcard.co.jp/index.html"
+     ]
+    },
+    {
+     "product": "エポスゴールドカード",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.epos.gold",
+      "name": "エポスゴールドカード",
+      "base": {
+       "colors": [
+        "#F1E5BC",
+        "#C9BC8B"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#8F7E4C",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         22.9,
+         7.9,
+         11.2,
+         12.2
+        ],
+        "contactless": [
+         5.6,
+         6.2,
+         6.8
+        ],
+        "network": [
+         3.2,
+         74.5,
+         17.8,
+         6
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         36.7,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#C2A55A",
+      "motif": "asset:logos/epos motiv gold form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild von eposcard.co.jp; der geprägte Schriftzug ist neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.eposcard.co.jp/img-files/top/sp_index_card03.png",
+      "https://www.eposcard.co.jp/index.html"
+     ]
+    },
+    {
+     "product": "エポスプラチナカード",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.epos.platinum",
+      "name": "エポスプラチナカード",
+      "base": {
+       "colors": [
+        "#454140",
+        "#1F1D1D"
+       ],
+       "angle": 135
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#0A0A0A",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         22.9,
+         7.9,
+         11.2,
+         12.2
+        ],
+        "contactless": [
+         5.6,
+         6.2,
+         6.8
+        ],
+        "network": [
+         3.2,
+         74.5,
+         17.8,
+         6
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         36.7,
+         3.6,
+         12.7,
+         5.4
+        ],
+        "issuerColor": "#FFFFFF"
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#E4E4E4",
+      "motif": "asset:logos/epos motiv platinum form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild von eposcard.co.jp; der geprägte Schriftzug ist neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.eposcard.co.jp/img-files/top/sp_index_card04.png",
+      "https://www.eposcard.co.jp/index.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "famima-card",
+   "name": "ファミマカード",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "ファミマカード",
+     "network": "jcb",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.famima-card.standard",
+      "name": "ファミマカード",
+      "base": {
+       "colors": [
+        "#DCDBDA",
+        "#A9A7A6"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.4,
+         17.6,
+         13.2,
+         12
+        ],
+        "contactless": [
+         28.6,
+         23.8,
+         6.2
+        ],
+        "network": [
+         65.4,
+         39.6,
+         14.8,
+         11.4
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         66.3,
+         3.6,
+         14.7,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/netz jcb famima.svg",
+      "motif": "asset:logos/famima-card motiv standard form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/038038_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jaccs",
+   "name": "JACCSカード",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "REX CARD Lite",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.jaccs.rex-lite",
+      "name": "REX CARD Lite",
+      "base": {
+       "colors": [
+        "#3A3634",
+        "#2C2928"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#E8E8E8",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.6,
+         17.8,
+         13,
+         11.6
+        ],
+        "number": [
+         8.4,
+         34.6
+        ],
+        "numberSize": 4.8,
+        "numberWidth": 68,
+        "holder": [
+         9,
+         45.6
+        ],
+        "holderSize": 3,
+        "expiry": [
+         42.4,
+         37,
+         37
+        ],
+        "expiryLabel": "none",
+        "network": [
+         64.2,
+         37,
+         18.2,
+         11.4
+        ],
+        "hide": [
+         "contactless",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         64.4,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/jaccs motiv rex-lite form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/035005_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jal-card",
+   "name": "JALカード",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "JALカード 普通カード",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.jal-card.standard",
+      "name": "JALカード 普通カード",
+      "base": {
+       "colors": [
+        "#ADADAD",
+        "#9B9B9B"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#2A2A2A",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.6,
+         17.6,
+         13.2,
+         12
+        ],
+        "contactless": [
+         80.4,
+         28.6,
+         6.6
+        ],
+        "network": [
+         64.3,
+         39.6,
+         17.9,
+         11.4
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/jal-card motiv standard form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/027001_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    },
+    {
+     "product": "JALカード CLUB-Aカード",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.jal-card.club-a",
+      "name": "JALカード CLUB-Aカード",
+      "base": {
+       "colors": [
+        "#B6AC52",
+        "#968B35"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#5A3A1C",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.6,
+         17.6,
+         13.2,
+         12
+        ],
+        "contactless": [
+         80.4,
+         28.6,
+         6.6
+        ],
+        "network": [
+         64.3,
+         39.6,
+         17.9,
+         11.4
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/jal-card motiv club-a form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/027002_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    },
+    {
+     "product": "JALカード CLUB-Aゴールドカード",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.jal-card.club-a-gold",
+      "name": "JALカード CLUB-Aゴールドカード",
+      "base": {
+       "colors": [
+        "#B4901F",
+        "#8C6A10"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#4A2600",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.6,
+         17.6,
+         13.2,
+         12
+        ],
+        "contactless": [
+         80.4,
+         28.6,
+         6.6
+        ],
+        "network": [
+         64.3,
+         39.6,
+         17.9,
+         11.4
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/jal-card motiv club-a-gold form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/027003_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "japan-post-bank",
+   "name": "ゆうちょ銀行 (JP BANK)",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "JP BANK カード 一般カード",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.japan-post-bank.standard",
+      "name": "JP BANK カード 一般カード",
+      "base": {
+       "colors": [
+        "#00925A",
+        "#D5D879"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.6,
+         17,
+         13,
+         12
+        ],
+        "network": [
+         64.4,
+         39.7,
+         18,
+         11.3
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         68.3,
+         3.6,
+         12.7,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/japan-post-bank motiv standard form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/237002_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    },
+    {
+     "product": "JP BANKカード ゴールド",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.japan-post-bank.gold",
+      "name": "JP BANKカード ゴールド",
+      "base": {
+       "colors": [
+        "#A27200",
+        "#D6D3CC"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#4E3300",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         7.6,
+         17.4,
+         13.3,
+         12.3
+        ],
+        "contactless": [
+         26,
+         23.6,
+         6
+        ],
+        "network": [
+         64,
+         44.8,
+         18.7,
+         6.2
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#C49A3C",
+      "motif": "asset:logos/japan-post-bank motiv gold form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/237004_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    },
+    {
+     "product": "ゆうちょデビット（ブラック）",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.japan-post-bank.debit-black",
+      "name": "ゆうちょデビット（ブラック）",
+      "base": {
+       "colors": [
+        "#0C0C09",
+        "#10140E"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.6,
+         16.6,
+         13.1,
+         11.9
+        ],
+        "contactless": [
+         80,
+         38.8,
+         5.8
+        ],
+        "network": [
+         65.3,
+         44.5,
+         17.4,
+         6.4
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/japan-post-bank motiv debit-black form.svg"
+     },
+     "notes": "Vorlage nach dem Bild der Kartenübersicht von jp-bank.japanpost.jp. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.jp-bank.japanpost.jp/kojin/cashless/yuchodebit/images/lineup/img_lineup01.png",
+      "https://www.jp-bank.japanpost.jp/kojin/cashless/yuchodebit/kj_crd_dbt_lineup.html"
+     ]
+    },
+    {
+     "product": "ゆうちょデビット（ホワイト）",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.japan-post-bank.debit-white",
+      "name": "ゆうちょデビット（ホワイト）",
+      "base": {
+       "colors": [
+        "#FFFFFF",
+        "#3FA45E"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#008A45",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.6,
+         16.6,
+         13.1,
+         11.9
+        ],
+        "contactless": [
+         80,
+         38.8,
+         5.8
+        ],
+        "network": [
+         65.3,
+         44.5,
+         17.4,
+         6.4
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "contactlessColor": "#E4F2EA",
+        "issuer": [
+         68.3,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/japan-post-bank motiv debit-white form.svg"
+     },
+     "notes": "Vorlage nach dem Bild der Kartenübersicht von jp-bank.japanpost.jp. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.jp-bank.japanpost.jp/kojin/cashless/yuchodebit/images/lineup/img_lineup02.png",
+      "https://www.jp-bank.japanpost.jp/kojin/cashless/yuchodebit/kj_crd_dbt_lineup.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jcb",
+   "name": "JCB",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "JCB CARD W",
+     "network": "jcb",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.jcb.w",
+      "name": "JCB CARD W",
+      "base": {
+       "colors": [
+        "#B5B8C4",
+        "#05082A"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "chip": [
+         8.6,
+         17.8,
+         13,
+         11.9
+        ],
+        "contactless": [
+         73.6,
+         33.5,
+         6.8
+        ],
+        "network": [
+         66.2,
+         39.6,
+         15.2,
+         11.3
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A",
+        "issuerLogo": "original"
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/netz jcb w form.svg",
+      "motif": "asset:logos/jcb motiv w form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild von jcb.co.jp; Schriftzug und JCB-Zeichen nachgezogen. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.jcb.co.jp/promotion/tstosab/os-assets/w/images/pic_card_w.png",
+      "https://www.jcb.co.jp/ordercard/kojin_card/os_card_w2.html"
+     ]
+    },
+    {
+     "product": "JCB CARD W plus L",
+     "network": "jcb",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.jcb.w-plus-l",
+      "name": "JCB CARD W plus L",
+      "base": {
+       "colors": [
+        "#E5C8DA",
+        "#CC5C8E"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "chip": [
+         8.6,
+         17.8,
+         13,
+         11.9
+        ],
+        "contactless": [
+         73.6,
+         33.5,
+         6.8
+        ],
+        "network": [
+         66.2,
+         39.6,
+         15.2,
+         11.3
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         69.0,
+         24,
+         12,
+         5.4
+        ],
+        "issuerLogo": "original"
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/netz jcb w-plus-l form.svg",
+      "motif": "asset:logos/jcb motiv w-plus-l form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild von jcb.co.jp; Schriftzug und JCB-Zeichen nachgezogen. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.jcb.co.jp/promotion/tstosab/os-assets/common/images/card_w_plus_l.png",
+      "https://www.jcb.co.jp/ordercard/kojin_card/os_card_w2.html"
+     ]
+    },
+    {
+     "product": "JCB ゴールド",
+     "network": "jcb",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.jcb.gold",
+      "name": "JCB ゴールド",
+      "base": {
+       "colors": [
+        "#F0CE6E",
+        "#CB8A20"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1E1600",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "chip": [
+         8.6,
+         17.8,
+         13,
+         11.9
+        ],
+        "contactless": [
+         73.6,
+         33.5,
+         6.8
+        ],
+        "network": [
+         66.2,
+         39.6,
+         15.2,
+         11.3
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ],
+        "issuerLogo": "original"
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/netz jcb gold form.svg",
+      "motif": "asset:logos/jcb motiv gold form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild von jcb.co.jp; Schriftzug und JCB-Zeichen nachgezogen. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.jcb.co.jp/promotion/tstosab/os-assets/common/images/card_gold.png",
+      "https://www.jcb.co.jp/ordercard/kojin_card/os_card_w2.html"
+     ]
+    },
+    {
+     "product": "JCB プラチナ",
+     "network": "jcb",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.jcb.platinum",
+      "name": "JCB プラチナ",
+      "base": {
+       "colors": [
+        "#000000",
+        "#000000"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "chip": [
+         8.6,
+         17.8,
+         13,
+         11.9
+        ],
+        "contactless": [
+         73.6,
+         33.5,
+         6.8
+        ],
+        "network": [
+         66.2,
+         39.6,
+         15.2,
+         11.3
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ],
+        "issuerLogo": "original"
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/netz jcb platinum form.svg",
+      "motif": "asset:logos/jcb motiv platinum form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild von jcb.co.jp; Schriftzug und JCB-Zeichen nachgezogen. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.jcb.co.jp/promotion/tstosab/os-assets/common/images/card_platinum.png",
+      "https://www.jcb.co.jp/ordercard/kojin_card/os_card_w2.html"
+     ]
+    },
+    {
+     "product": "JCB CARD S",
+     "network": "jcb",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.jcb.s",
+      "name": "JCB CARD S",
+      "base": {
+       "colors": [
+        "#D0C8C2",
+        "#76685F"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#4A403A",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "chip": [
+         8.6,
+         17.8,
+         13,
+         11.9
+        ],
+        "contactless": [
+         73.6,
+         33.5,
+         6.8
+        ],
+        "network": [
+         66.2,
+         39.6,
+         15.2,
+         11.3
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ],
+        "issuerLogo": "original"
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/netz jcb s form.svg",
+      "motif": "asset:logos/jcb motiv s form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild von jcb.co.jp; Schriftzug und JCB-Zeichen nachgezogen. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.jcb.co.jp/promotion/tstosab/os-assets/common/images/card_s.png",
+      "https://www.jcb.co.jp/ordercard/kojin_card/os_card_w2.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lawson-bank",
+   "name": "ローソン銀行",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "ローソン Ponta プラス",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.lawson-bank.ponta-plus",
+      "name": "ローソン Ponta プラス",
+      "base": {
+       "colors": [
+        "#231815",
+        "#1D1411"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.6,
+         17.4,
+         12.8,
+         11.8
+        ],
+        "contactless": [
+         6.4,
+         46.9,
+         4.6
+        ],
+        "contactlessColor": "#1479BE",
+        "network": [
+         64.4,
+         39.9,
+         18,
+         11.2
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/lawson-bank motiv ponta-plus form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/007026_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "life-card",
+   "name": "ライフカード",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "ライフカード",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.life-card.standard",
+      "name": "ライフカード",
+      "base": {
+       "colors": [
+        "#FFFFFF",
+        "#FDFDFD"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#555555",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.2,
+         17.6,
+         13.2,
+         12
+        ],
+        "contactless": [
+         80.4,
+         5,
+         5
+        ],
+        "network": [
+         64.4,
+         44.8,
+         18.2,
+         6
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "contactlessColor": "#B9B9BB",
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#A9ABAE",
+      "motif": "asset:logos/life-card motiv standard form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/043001_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    },
+    {
+     "product": "ライフカードゴールド Be",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.life-card.gold",
+      "name": "ライフカードゴールド Be",
+      "base": {
+       "colors": [
+        "#D99A18",
+        "#D7A032"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#555555",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.2,
+         17.6,
+         13.2,
+         12
+        ],
+        "network": [
+         64.3,
+         39.6,
+         17.9,
+         11.4
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/life-card motiv gold form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/043003_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mizuho",
+   "name": "みずほ銀行",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "みずほマイレージクラブカード／THE POINT",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.mizuho.the-point",
+      "name": "みずほマイレージクラブカード／THE POINT",
+      "base": {
+       "colors": [
+        "#00287A",
+        "#0063B5"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.6,
+         17.9,
+         12.6,
+         11.6
+        ],
+        "contactless": [
+         72.6,
+         24.2,
+         7
+        ],
+        "number": [
+         8.6,
+         34.9
+        ],
+        "numberSize": 4.9,
+        "numberWidth": 49,
+        "holder": [
+         8.8,
+         39.2
+        ],
+        "holderSize": 3.6,
+        "expiry": [
+         39.2,
+         69.4,
+         69.6
+        ],
+        "expiryLabel": "none",
+        "network": [
+         64.2,
+         2.9,
+         18.1,
+         11.2
+        ],
+        "hide": [
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         69.0,
+         28,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/mizuho motiv the-point form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto. Die Kontonummernfelder sind nicht übernommen.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/010108_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mufg",
+   "name": "三菱UFJカード／三菱UFJ銀行",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "三菱UFJカード",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.mufg.standard",
+      "name": "三菱UFJカード",
+      "base": {
+       "colors": [
+        "#3A0003",
+        "#77001A"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.6,
+         17.4,
+         12.8,
+         11.5
+        ],
+        "contactless": [
+         80.4,
+         11.2,
+         5.4
+        ],
+        "network": [
+         64.3,
+         39.6,
+         17.9,
+         11.4
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         48.8,
+         16,
+         32.2,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/mufg motiv standard form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild von cr.mufg.jp: großer Kreisbogen. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.cr.mufg.jp/cmn/img/webp_index_cardface_0002.png",
+      "https://www.cr.mufg.jp/"
+     ]
+    },
+    {
+     "product": "三菱UFJカード ゴールドプレステージ",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.mufg.gold",
+      "name": "三菱UFJカード ゴールドプレステージ",
+      "base": {
+       "colors": [
+        "#8A5E22",
+        "#B58C48"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#3A1C00",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.6,
+         17.4,
+         12.8,
+         11.5
+        ],
+        "contactless": [
+         80.4,
+         11.2,
+         5.4
+        ],
+        "network": [
+         64.6,
+         44.6,
+         17.8,
+         5.9
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         48.8,
+         16,
+         32.2,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#E9CC80",
+      "motif": "asset:logos/mufg motiv gold form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild von cr.mufg.jp: großer Kreisbogen. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.cr.mufg.jp/cmn/img/webp_index_cardface_0003.png",
+      "https://www.cr.mufg.jp/"
+     ]
+    },
+    {
+     "product": "三菱UFJ-VISAデビット",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.mufg.debit-visa",
+      "name": "三菱UFJ-VISAデビット",
+      "base": {
+       "colors": [
+        "#CB1E27",
+        "#C11820"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         9.1,
+         18.3,
+         11.3,
+         9
+        ],
+        "contactless": [
+         27.2,
+         23,
+         4.6
+        ],
+        "network": [
+         64,
+         45,
+         19,
+         6.2
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "contactlessColor": "#8E1219",
+        "issuer": [
+         4.6,
+         3.6,
+         32.2,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#D5D5D8",
+      "motif": "asset:logos/mufg motiv debit-visa form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild von bk.mufg.jp. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bk.mufg.jp/tsukau/debit/imgs/img_card_visa_jcb.png",
+      "https://www.bk.mufg.jp/tsukau/debit/"
+     ]
+    },
+    {
+     "product": "三菱UFJ-JCBデビット",
+     "network": "jcb",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.mufg.debit-jcb",
+      "name": "三菱UFJ-JCBデビット",
+      "base": {
+       "colors": [
+        "#D40D18",
+        "#6E0004"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.8,
+         18,
+         13,
+         11.7
+        ],
+        "contactless": [
+         80,
+         11.2,
+         7
+        ],
+        "holder": [
+         25,
+         30.4
+        ],
+        "holderSize": 3.6,
+        "network": [
+         66,
+         35.6,
+         14.6,
+         11.3
+        ],
+        "hide": [
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         32.2,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/netz jcb mufg debit.svg",
+      "motif": "asset:logos/mufg motiv debit-jcb form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild von bk.mufg.jp: gewellte Rotstufen. Die Kontonummernzeile ist nicht übernommen. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.bk.mufg.jp/tsukau/debit/imgs/img_card_visa_jcb.png",
+      "https://www.bk.mufg.jp/tsukau/debit/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "orico",
+   "name": "オリコカード (Orico)",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "Orico Card THE POINT",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.orico.thepoint",
+      "name": "Orico Card THE POINT",
+      "base": {
+       "colors": [
+        "#221815",
+        "#221815"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "signaturePanel": true,
+      "areas": [],
+      "place": {
+       "front": {
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "chip": [
+         8.5,
+         17,
+         12.9,
+         11.9
+        ],
+        "chipColor": "#DDD08A",
+        "contactless": [
+         80.6,
+         11.2,
+         6.8
+        ],
+        "network": [
+         64.4,
+         39.7,
+         18.3,
+         11.4
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/orico motiv thepoint form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild der offiziellen Seite; Grund als Verlauf aus dem Bild, Schriftzüge und Zeichen nachgezogen. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.orico.co.jp/common/images/card/thepoint/thepoint-01-mastercard.png",
+      "https://www.orico.co.jp/creditcard/"
+     ]
+    },
+    {
+     "product": "Orico Card THE POINT PREMIUM GOLD",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.orico.premium",
+      "name": "Orico Card THE POINT PREMIUM GOLD",
+      "base": {
+       "colors": [
+        "#000000",
+        "#000000"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#E3CD70",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "signaturePanel": true,
+      "areas": [],
+      "place": {
+       "front": {
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "chip": [
+         8.5,
+         17,
+         12.9,
+         11.9
+        ],
+        "chipColor": "#DDD08A",
+        "contactless": [
+         80.6,
+         11.2,
+         6.8
+        ],
+        "network": [
+         64.4,
+         39.7,
+         18.3,
+         11.4
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/orico motiv premium form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild der offiziellen Seite; Grund als Verlauf aus dem Bild, Schriftzüge und Zeichen nachgezogen. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.orico.co.jp/common/images/card/thepointpremiumgold/thepointpremiumgold-01-mastercard.png",
+      "https://www.orico.co.jp/creditcard/"
+     ]
+    },
+    {
+     "product": "Orico Card THE GOLD PRIME",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.orico.prime",
+      "name": "Orico Card THE GOLD PRIME",
+      "base": {
+       "colors": [
+        "#150201",
+        "#150201"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#E8C578",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "signaturePanel": true,
+      "areas": [],
+      "place": {
+       "front": {
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "chip": [
+         8.5,
+         16.75,
+         13,
+         11.85
+        ],
+        "chipColor": "#C8AE5F",
+        "contactless": [
+         79.8,
+         10.4,
+         6.6
+        ],
+        "network": [
+         64.4,
+         39.7,
+         18.3,
+         11.4
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/orico motiv prime form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild der offiziellen Seite; Grund als Verlauf aus dem Bild, Schriftzüge und Zeichen nachgezogen. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.orico.co.jp/common/images/card/thegoldprime/thegoldprime-01-master.png",
+      "https://www.orico.co.jp/creditcard/"
+     ]
+    },
+    {
+     "product": "Orico Card THE PLATINUM",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.orico.plat",
+      "name": "Orico Card THE PLATINUM",
+      "base": {
+       "colors": [
+        "#140401",
+        "#140401"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "signaturePanel": true,
+      "areas": [],
+      "place": {
+       "front": {
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "chip": [
+         8.6,
+         16.8,
+         13,
+         11.7
+        ],
+        "contactless": [
+         79.8,
+         10.4,
+         6.6
+        ],
+        "network": [
+         64.4,
+         39.7,
+         18.3,
+         11.4
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/orico motiv plat form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild der offiziellen Seite; Grund als Verlauf aus dem Bild, Schriftzüge und Zeichen nachgezogen. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.orico.co.jp/common/images/card/platinum/platinum-01-mastercard.png",
+      "https://www.orico.co.jp/creditcard/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "paypay-bank",
+   "name": "PayPay銀行",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "PayPay銀行 キャッシュカード Visaデビット",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.paypay-bank.debit-visa",
+      "name": "PayPay銀行 キャッシュカード Visaデビット",
+      "base": {
+       "colors": [
+        "#231815",
+        "#231815"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.8,
+         17.8,
+         12.8,
+         11.8
+        ],
+        "contactless": [
+         79.6,
+         15.6,
+         7
+        ],
+        "number": [
+         8.8,
+         34.3
+        ],
+        "numberSize": 4.4,
+        "numberWidth": 68,
+        "holder": [
+         9,
+         38.4
+        ],
+        "holderSize": 3.2,
+        "expiry": [
+         37.6,
+         64,
+         64
+        ],
+        "expiryLabel": "none",
+        "network": [
+         64.6,
+         3.1,
+         18.4,
+         6
+        ],
+        "hide": [
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/paypay-bank motiv debit-visa form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild von paypay-bank.co.jp. Kontonummernzeile nicht übernommen. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.paypay-bank.co.jp/common/images/com_card001.png",
+      "https://www.paypay-bank.co.jp/cashcard/index.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "paypay-card",
+   "name": "PayPayカード",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "PayPayカード",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.paypay-card.standard",
+      "name": "PayPayカード",
+      "base": {
+       "colors": [
+        "#222222",
+        "#1C1C1C"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#BDBDBD",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         64.1,
+         24.3,
+         12.9,
+         11.6
+        ],
+        "contactless": [
+         78.8,
+         46.2,
+         6.8
+        ],
+        "network": [
+         63.8,
+         3,
+         19,
+         6.2
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         18.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/paypay-card motiv standard form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/061004_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    },
+    {
+     "product": "PayPayカード ゴールド",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.paypay-card.gold",
+      "name": "PayPayカード ゴールド",
+      "base": {
+       "colors": [
+        "#E6DCBE",
+        "#F6F1E3"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         64.1,
+         24.3,
+         12.9,
+         11.6
+        ],
+        "contactless": [
+         78.8,
+         46.2,
+         6.8
+        ],
+        "network": [
+         63.8,
+         3,
+         19,
+         6.2
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         18.6,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#B08C46",
+      "motif": "asset:logos/paypay-card motiv gold form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/061005_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rakuten-bank",
+   "name": "楽天銀行",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "楽天銀行デビットカード（Visa）",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.rakuten-bank.debit-visa",
+      "name": "楽天銀行デビットカード（Visa）",
+      "base": {
+       "colors": [
+        "#FAFAFA",
+        "#E4E4E5"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#3A3A3C",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.6,
+         17.8,
+         12.6,
+         11.4
+        ],
+        "contactless": [
+         27.2,
+         24.1,
+         6.6
+        ],
+        "number": [
+         8.6,
+         35.2
+        ],
+        "numberSize": 4.4,
+        "numberWidth": 64,
+        "holder": [
+         9.4,
+         40
+        ],
+        "holderSize": 2.8,
+        "expiry": [
+         39.8,
+         67,
+         67
+        ],
+        "expiryLabel": "none",
+        "network": [
+         63.6,
+         3,
+         19.2,
+         6.2
+        ],
+        "logo": [
+         5.4,
+         8.7,
+         19.6,
+         6.6
+        ],
+        "hide": [],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#1A3C9E",
+      "bankLogoRef": "asset:logos/rakuten-card.svg",
+      "logoTint": "#BF0F23",
+      "motif": "asset:logos/rakuten-bank motiv debit-visa form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild von rakuten-bank.co.jp. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.rakuten-bank.co.jp/debit-card/images/top/img-debit-visa.png",
+      "https://www.rakuten-bank.co.jp/debit-card/"
+     ]
+    },
+    {
+     "product": "楽天銀行デビットカード（JCB）",
+     "network": "jcb",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.rakuten-bank.debit-jcb",
+      "name": "楽天銀行デビットカード（JCB）",
+      "base": {
+       "colors": [
+        "#FAFAFA",
+        "#E4E4E5"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#8B8C8E",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.6,
+         17.8,
+         12.6,
+         11.4
+        ],
+        "contactless": [
+         27.2,
+         24.1,
+         6.6
+        ],
+        "number": [
+         8.6,
+         35.2
+        ],
+        "numberSize": 4.4,
+        "numberWidth": 64,
+        "holder": [
+         9.4,
+         40
+        ],
+        "holderSize": 2.8,
+        "expiry": [
+         39.8,
+         67,
+         67
+        ],
+        "expiryLabel": "none",
+        "network": [
+         65.8,
+         3.2,
+         15.4,
+         11.2
+        ],
+        "logo": [
+         5.4,
+         8.7,
+         19.6,
+         6.6
+        ],
+        "hide": [],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/jcb.svg",
+      "bankLogoRef": "asset:logos/rakuten-card.svg",
+      "logoTint": "#BF0F23",
+      "motif": "asset:logos/rakuten-bank motiv debit-jcb form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild von rakuten-bank.co.jp. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.rakuten-bank.co.jp/debit-card/images/top/img-debit-jcb.png",
+      "https://www.rakuten-bank.co.jp/debit-card/"
+     ]
+    },
+    {
+     "product": "楽天銀行デビットカード（Mastercard）",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.rakuten-bank.debit-master",
+      "name": "楽天銀行デビットカード（Mastercard）",
+      "base": {
+       "colors": [
+        "#FAFAFA",
+        "#E4E4E5"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#8B8C8E",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.6,
+         17.8,
+         12.6,
+         11.4
+        ],
+        "contactless": [
+         27.2,
+         24.1,
+         6.6
+        ],
+        "number": [
+         8.6,
+         35.2
+        ],
+        "numberSize": 4.4,
+        "numberWidth": 64,
+        "holder": [
+         9.4,
+         40
+        ],
+        "holderSize": 2.8,
+        "expiry": [
+         39.8,
+         67,
+         67
+        ],
+        "expiryLabel": "none",
+        "network": [
+         64.3,
+         3.9,
+         17.9,
+         11
+        ],
+        "logo": [
+         5.4,
+         8.7,
+         19.6,
+         6.6
+        ],
+        "hide": [],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "bankLogoRef": "asset:logos/rakuten-card.svg",
+      "logoTint": "#BF0F23",
+      "motif": "asset:logos/rakuten-bank motiv debit-master form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild von rakuten-bank.co.jp. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.rakuten-bank.co.jp/debit-card/images/top/img-debit-master.png",
+      "https://www.rakuten-bank.co.jp/debit-card/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rakuten-card",
+   "name": "Rakuten Card (楽天カード)",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "楽天カード",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.rakuten-card.standard",
+      "name": "楽天カード",
+      "base": {
+       "colors": [
+        "#E4E4E4",
+        "#C8C8C8"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#96999C",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "chip": [
+         8.6,
+         17.9,
+         13,
+         11.8
+        ],
+        "contactless": [
+         28.3,
+         23.3,
+         6.1
+        ],
+        "network": [
+         64,
+         44.9,
+         18.6,
+         5.9
+        ],
+        "logo": [
+         6.8,
+         6.8,
+         21.3,
+         6.1
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#F8F8F8",
+      "bankLogoRef": "asset:logos/rakuten-card.svg",
+      "motif": "asset:logos/rakuten-card motiv standard form.svg",
+      "metallicLogos": true
+     },
+     "notes": "Vorlage nach dem Kartenbild von rakuten-card.co.jp. Grund als weicher Verlauf aus dem Bild; R-POINT- und Pfeilzeichen nachgezogen. Rückseite ohne Foto.",
+     "sources": [
+      "https://image.card.jp.rakuten-static.com/card_corp/common/cardface/cardface_n_visa_touch_rp_e_front_440_279.png",
+      "https://www.rakuten-card.co.jp/card/"
+     ]
+    },
+    {
+     "product": "楽天ゴールドカード",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.rakuten-card.gold",
+      "name": "楽天ゴールドカード",
+      "base": {
+       "colors": [
+        "#F6EBC2",
+        "#DEC58A"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#96999C",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "chip": [
+         9.4,
+         18.2,
+         11.4,
+         8.8
+        ],
+        "contactless": [
+         28.3,
+         23.3,
+         6.1
+        ],
+        "network": [
+         64,
+         44.9,
+         18.6,
+         5.9
+        ],
+        "logo": [
+         6.8,
+         6.8,
+         21.3,
+         6.1
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#C69A3E",
+      "bankLogoRef": "asset:logos/rakuten-card.svg",
+      "motif": "asset:logos/rakuten-card motiv gold form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild von rakuten-card.co.jp. Grund als weicher Verlauf aus dem Bild; R-POINT- und Pfeilzeichen nachgezogen. Rückseite ohne Foto.",
+     "sources": [
+      "https://image.card.jp.rakuten-static.com/card_corp/common/cardface/cardface_g_visa_touch_rp_e_front_440_279.png",
+      "https://www.rakuten-card.co.jp/card/"
+     ]
+    },
+    {
+     "product": "楽天プレミアムカード",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.rakuten-card.premium",
+      "name": "楽天プレミアムカード",
+      "base": {
+       "colors": [
+        "#E9B862",
+        "#C58F3E"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "chip": [
+         9.4,
+         18.2,
+         11.4,
+         8.8
+        ],
+        "contactless": [
+         28.3,
+         23.3,
+         6.1
+        ],
+        "network": [
+         64,
+         44.9,
+         18.6,
+         5.9
+        ],
+        "logo": [
+         6.8,
+         6.8,
+         21.3,
+         6.1
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#F3D58F",
+      "bankLogoRef": "asset:logos/rakuten-card.svg",
+      "motif": "asset:logos/rakuten-card motiv premium form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild von rakuten-card.co.jp. Grund als weicher Verlauf aus dem Bild; R-POINT- und Pfeilzeichen nachgezogen. Rückseite ohne Foto.",
+     "sources": [
+      "https://image.card.jp.rakuten-static.com/card_corp/common/cardface/cardface_p_visa_touch_rp_e_front_440_279.png",
+      "https://www.rakuten-card.co.jp/card/"
+     ]
+    },
+    {
+     "product": "楽天ブラックカード",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.rakuten-card.black",
+      "name": "楽天ブラックカード",
+      "base": {
+       "colors": [
+        "#3A3A3A",
+        "#151515"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "hide": [
+         "holder",
+         "number",
+         "expiry"
+        ],
+        "chip": [
+         8.6,
+         16.8,
+         13,
+         11.6
+        ],
+        "contactless": [
+         28.3,
+         23.3,
+         6.1
+        ],
+        "network": [
+         64,
+         44.9,
+         18.6,
+         5.9
+        ],
+        "logo": [
+         6.8,
+         6.8,
+         21.3,
+         6.1
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#E8E8E8",
+      "bankLogoRef": "asset:logos/rakuten-card.svg",
+      "logoTint": "#FFFFFF",
+      "motif": "asset:logos/rakuten-card motiv black form.svg",
+      "metallicLogos": true
+     },
+     "notes": "Vorlage nach dem Kartenbild von rakuten-card.co.jp. Grund als weicher Verlauf aus dem Bild; R-POINT- und Pfeilzeichen nachgezogen. Rückseite ohne Foto.",
+     "sources": [
+      "https://image.card.jp.rakuten-static.com/card_corp/common/cardface/cardface_blk_visa_rp_e_front_440_278.png",
+      "https://www.rakuten-card.co.jp/card/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "recruit-card",
+   "name": "リクルートカード",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "リクルートカード",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.recruit-card.standard",
+      "name": "リクルートカード",
+      "base": {
+       "colors": [
+        "#D9DCDA",
+        "#BFC4C1"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#2C2C2C",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.6,
+         17.4,
+         13,
+         11.8
+        ],
+        "number": [
+         8.4,
+         34.4
+        ],
+        "numberSize": 4.6,
+        "numberWidth": 69,
+        "holder": [
+         9.6,
+         51
+        ],
+        "holderSize": 3,
+        "expiry": [
+         43.8,
+         37,
+         37
+        ],
+        "expiryLabel": "none",
+        "network": [
+         64.6,
+         39.8,
+         18.2,
+         11.3
+        ],
+        "hide": [
+         "contactless",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         16.6,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/recruit-card motiv standard form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/058001_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "resona",
+   "name": "りそなカード",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "りそなカード《セゾン》スタンダード",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.resona.standard",
+      "name": "りそなカード《セゾン》スタンダード",
+      "base": {
+       "colors": [
+        "#FFFFFF",
+        "#F1F1F1"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#555555",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.3,
+         17.7,
+         13,
+         11.8
+        ],
+        "contactless": [
+         79.8,
+         6.7,
+         7
+        ],
+        "number": [
+         8,
+         35.2
+        ],
+        "numberSize": 5,
+        "numberWidth": 69,
+        "holder": [
+         8.6,
+         50.9
+        ],
+        "holderSize": 3.4,
+        "expiry": [
+         42.7,
+         34.3,
+         34.3
+        ],
+        "expiryLabel": "none",
+        "network": [
+         64,
+         44.7,
+         18.8,
+         6.2
+        ],
+        "hide": [
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "contactlessColor": "#FFFFFF",
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#E2E2E2",
+      "motif": "asset:logos/resona motiv standard form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto. Das Karomuster im Quellbild der weißen Karte ist als Darstellungsrest gewertet (weiße Fläche).",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/025001_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    },
+    {
+     "product": "りそなゴールド《セゾン》",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.resona.gold",
+      "name": "りそなゴールド《セゾン》",
+      "base": {
+       "colors": [
+        "#E3C16D",
+        "#DEB964"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#8A7A55",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.3,
+         17.7,
+         13,
+         11.8
+        ],
+        "contactless": [
+         79.8,
+         6.7,
+         7
+        ],
+        "number": [
+         8,
+         35.2
+        ],
+        "numberSize": 5,
+        "numberWidth": 69,
+        "holder": [
+         8.6,
+         50.9
+        ],
+        "holderSize": 3.4,
+        "expiry": [
+         42.7,
+         34.3,
+         34.3
+        ],
+        "expiryLabel": "none",
+        "network": [
+         64,
+         44.7,
+         18.8,
+         6.2
+        ],
+        "hide": [
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "contactlessColor": "#E3BE66",
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#E3BE66",
+      "motif": "asset:logos/resona motiv gold form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/025002_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "saison",
+   "name": "セゾンカード (クレディセゾン)",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "セゾンカードインターナショナル",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.saison.international",
+      "name": "セゾンカードインターナショナル",
+      "base": {
+       "colors": [
+        "#E9EAEA",
+        "#E3E4E4"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#4A4A4A",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         7.5,
+         17.4,
+         13.2,
+         12
+        ],
+        "contactless": [
+         80.6,
+         25,
+         7
+        ],
+        "number": [
+         7,
+         35
+        ],
+        "numberSize": 5,
+        "numberWidth": 73,
+        "holder": [
+         7.2,
+         51
+        ],
+        "holderSize": 3.4,
+        "expiry": [
+         43.4,
+         33.8,
+         33.8
+        ],
+        "expiryLabel": "none",
+        "network": [
+         64.6,
+         45,
+         19,
+         6.2
+        ],
+        "hide": [
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "contactlessColor": "#111111",
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ],
+        "issuerColor": "#FFFFFF"
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#B9B9B9",
+      "motif": "asset:logos/saison motiv international form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/026007_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    },
+    {
+     "product": "SAISON CARD Digital",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.saison.digital",
+      "name": "SAISON CARD Digital",
+      "base": {
+       "colors": [
+        "#FFFFFF",
+        "#FDFDFD"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1D2070",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         64,
+         24.1,
+         13,
+         11.8
+        ],
+        "contactless": [
+         58.3,
+         47.6,
+         6.8
+        ],
+        "holder": [
+         3.2,
+         34.2
+        ],
+        "holderSize": 3.2,
+        "network": [
+         64.2,
+         45,
+         18.6,
+         6.1
+        ],
+        "hide": [
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#1D2070",
+      "motif": "asset:logos/saison motiv digital form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/026116_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "seven-bank",
+   "name": "セブン銀行",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "セブン銀行 デビット付きキャッシュカード（スタンダード）",
+     "network": "jcb",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.seven-bank.debit",
+      "name": "セブン銀行 デビット付きキャッシュカード（スタンダード）",
+      "base": {
+       "colors": [
+        "#4B3318",
+        "#6A5A48"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         9,
+         17.2,
+         13,
+         11.8
+        ],
+        "contactless": [
+         28.3,
+         24,
+         7
+        ],
+        "network": [
+         67.6,
+         36.8,
+         14.6,
+         10.9
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/netz jcb seven.svg",
+      "motif": "asset:logos/seven-bank motiv debit form.svg"
+     },
+     "notes": "Vorlage nach einem kleinen Kartenbild (paymentnavi.com, Darstellung zur Neugestaltung 2023). Die Bonoron-Variante (lizenzierte Figur) ist nicht übernommen.",
+     "sources": [
+      "https://paymentnavi.com/wp-content/uploads/2023/11/202311027bank.png",
+      "https://paymentnavi.com/paymentnews/136878.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "seven-card",
+   "name": "セブンカード (セブン・カードサービス)",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "セブンカード・プラス",
+     "network": "jcb",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.seven-card.plus",
+      "name": "セブンカード・プラス",
+      "base": {
+       "colors": [
+        "#061440",
+        "#2C5A94"
+       ],
+       "angle": 60
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.9,
+         16.6,
+         12.8,
+         11.6
+        ],
+        "contactless": [
+         11.3,
+         41.7,
+         6.8
+        ],
+        "network": [
+         65.6,
+         39.1,
+         16,
+         12.3
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/jcb.svg",
+      "motif": "asset:logos/seven-card motiv plus form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/034002_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    },
+    {
+     "product": "セブンカード・プラス（ゴールド）",
+     "network": "jcb",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.seven-card.plus-gold",
+      "name": "セブンカード・プラス（ゴールド）",
+      "base": {
+       "colors": [
+        "#C7A651",
+        "#BC993F"
+       ],
+       "angle": 60
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#2E2460",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.9,
+         16.6,
+         12.8,
+         11.6
+        ],
+        "contactless": [
+         11.3,
+         41.7,
+         6.8
+        ],
+        "network": [
+         65.6,
+         39.1,
+         16,
+         12.3
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/jcb.svg",
+      "motif": "asset:logos/seven-card motiv plus-gold form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/034003_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "smbc",
+   "name": "三井住友カード (SMBC)",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "Olive フレキシブルペイ（一般）",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "high",
+     "design": {
+      "id": "bank.smbc.olive-standard",
+      "name": "Olive フレキシブルペイ（一般）",
+      "base": {
+       "colors": [
+        "#545454",
+        "#545555"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#B9BCBC",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "none",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "signaturePanel": false,
+      "areas": [
+       {
+        "d": "M0 0H85.6V53.98H0Z",
+        "fill": "#545454",
+        "back": true
+       },
+       {
+        "d": "M0 39L85.6 19V53.98H0Z",
+        "fill": {
+         "colors": [
+          "#4F4F4F",
+          "#5A5C5B"
+         ],
+         "angle": 90
+        },
+        "back": true
+       },
+       {
+        "d": "M63 24.3L85.6 19.1V28.6Z",
+        "fill": {
+         "colors": [
+          "#E6E86A",
+          "#3A8A8A",
+          "#6A4FA0"
+         ],
+         "angle": 90
+        },
+        "back": true
+       }
+      ],
+      "place": {
+       "front": {
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo"
+        ],
+        "chip": [
+         9,
+         19.6,
+         12.8,
+         11.7
+        ],
+        "contactless": [
+         79.9,
+         6.6,
+         6.6
+        ],
+        "network": [
+         63.8,
+         44.8,
+         18.9,
+         6.3
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         12,
+         14.7,
+         5.4
+        ],
+        "issuerLogo": "none"
+       },
+       "back": {
+        "hide": [
+         "signature",
+         "stripe",
+         "phone",
+         "holder",
+         "network",
+         "issuer",
+         "cvv"
+        ],
+        "logo": [
+         59.3,
+         40.8,
+         23.8,
+         10.6
+        ]
+       }
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#EDEDED",
+      "motif": "asset:logos/smbc motiv olive-standard form.svg",
+      "bankLogoRef": "asset:logos/smbc olive standard.svg"
+     },
+     "notes": "Vorderseite (Chipseite) und Rückseite (SMBC-Olive-Seite) nach den Bildern von smbc.co.jp. Die aufgedruckten Seriennummern und der Mustername der Rückseite sind nicht übernommen.",
+     "sources": [
+      "https://www.smbc.co.jp/kojin/olive/imgs/index_img_card01_back.jpg",
+      "https://www.smbc.co.jp/kojin/olive/"
+     ]
+    },
+    {
+     "product": "Olive フレキシブルペイ ゴールド",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "high",
+     "design": {
+      "id": "bank.smbc.olive-gold",
+      "name": "Olive フレキシブルペイ ゴールド",
+      "base": {
+       "colors": [
+        "#E8CD7E",
+        "#E9D689"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#B08B3A",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "none",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "signaturePanel": false,
+      "areas": [
+       {
+        "d": "M0 0H85.6V53.98H0Z",
+        "fill": {
+         "colors": [
+          "#DEB742",
+          "#E2C75C"
+         ],
+         "angle": 180
+        },
+        "back": true
+       },
+       {
+        "d": "M0 39L85.6 19V53.98H0Z",
+        "fill": {
+         "colors": [
+          "#CDA010",
+          "#EDE896"
+         ],
+         "angle": 90
+        },
+        "back": true
+       },
+       {
+        "d": "M63 24.3L85.6 19.1V28.6Z",
+        "fill": {
+         "colors": [
+          "#E9EBAA",
+          "#8FB9B0",
+          "#B68FB0"
+         ],
+         "angle": 90
+        },
+        "back": true
+       }
+      ],
+      "place": {
+       "front": {
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo"
+        ],
+        "chip": [
+         9,
+         19.6,
+         12.8,
+         11.7
+        ],
+        "contactless": [
+         79.9,
+         6.6,
+         6.6
+        ],
+        "network": [
+         63.8,
+         41.3,
+         18.9,
+         6.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         12,
+         14.7,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A",
+        "issuerLogo": "none"
+       },
+       "back": {
+        "hide": [
+         "signature",
+         "stripe",
+         "phone",
+         "holder",
+         "network",
+         "issuer",
+         "cvv"
+        ],
+        "logo": [
+         59.3,
+         40.8,
+         23.8,
+         10.6
+        ]
+       }
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#C39A47",
+      "motif": "asset:logos/smbc motiv olive-gold form.svg",
+      "bankLogoRef": "asset:logos/smbc olive gold.svg"
+     },
+     "notes": "Vorderseite (Chipseite) und Rückseite (SMBC-Olive-Seite) nach den Bildern von smbc.co.jp. Die aufgedruckten Seriennummern und der Mustername der Rückseite sind nicht übernommen.",
+     "sources": [
+      "https://www.smbc.co.jp/kojin/olive/imgs/index_img_card04_back.jpg",
+      "https://www.smbc.co.jp/kojin/olive/"
+     ]
+    },
+    {
+     "product": "Olive フレキシブルペイ プラチナプリファード",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "high",
+     "design": {
+      "id": "bank.smbc.olive-platinum",
+      "name": "Olive フレキシブルペイ プラチナプリファード",
+      "base": {
+       "colors": [
+        "#090303",
+        "#090504"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#CFCFCF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "none",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "signaturePanel": false,
+      "areas": [
+       {
+        "d": "M0 0H85.6V53.98H0Z",
+        "fill": "#090303",
+        "back": true
+       },
+       {
+        "d": "M0 39L85.6 19V53.98H0Z",
+        "fill": {
+         "colors": [
+          "#090303",
+          "#1A1C1B"
+         ],
+         "angle": 90
+        },
+        "back": true
+       },
+       {
+        "d": "M63 24.3L85.6 19.1V28.6Z",
+        "fill": {
+         "colors": [
+          "#1E2224",
+          "#2A3032"
+         ],
+         "angle": 90
+        },
+        "back": true
+       }
+      ],
+      "place": {
+       "front": {
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo"
+        ],
+        "chip": [
+         9,
+         19.6,
+         12.8,
+         11.7
+        ],
+        "contactless": [
+         79.9,
+         6.6,
+         6.6
+        ],
+        "network": [
+         63.8,
+         41.3,
+         18.9,
+         6.2
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         12,
+         14.7,
+         5.4
+        ],
+        "issuerLogo": "none"
+       },
+       "back": {
+        "hide": [
+         "signature",
+         "stripe",
+         "phone",
+         "holder",
+         "network",
+         "issuer",
+         "cvv"
+        ],
+        "logo": [
+         59.3,
+         40.8,
+         23.8,
+         10.6
+        ]
+       }
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#EDEDED",
+      "motif": "asset:logos/smbc motiv olive-platinum form.svg",
+      "bankLogoRef": "asset:logos/smbc olive platinum.svg"
+     },
+     "notes": "Vorderseite (Chipseite) und Rückseite (SMBC-Olive-Seite) nach den Bildern von smbc.co.jp. Die aufgedruckten Seriennummern und der Mustername der Rückseite sind nicht übernommen.",
+     "sources": [
+      "https://www.smbc.co.jp/kojin/olive/imgs/index_img_card06_back.jpg",
+      "https://www.smbc.co.jp/kojin/olive/"
+     ]
+    },
+    {
+     "product": "三井住友カード（NL）",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.smbc.numberless",
+      "name": "三井住友カード（NL）",
+      "base": {
+       "colors": [
+        "#00402B",
+        "#001A12"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "chip": [
+         8.6,
+         17.1,
+         13,
+         11.6
+        ],
+        "contactless": [
+         79.9,
+         6.7,
+         6.6
+        ],
+        "network": [
+         64,
+         44.6,
+         18.9,
+         6.3
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         6,
+         14.7,
+         5.4
+        ],
+        "issuerLogo": "none"
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#EDEDED",
+      "motif": "asset:logos/smbc motiv numberless form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild von smbc-card.com (Flächenmotiv aus dem Bild, Schriftzug nachgezogen). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.smbc-card.com/content/dam/smcc/jp/ja/card/nyukai_numberless.png",
+      "https://www.smbc-card.com/nyukai/card/numberless.jsp"
+     ]
+    },
+    {
+     "product": "三井住友カード ゴールド（NL）",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.smbc.gold-nl",
+      "name": "三井住友カード ゴールド（NL）",
+      "base": {
+       "colors": [
+        "#EBCB63",
+        "#F8EDB0"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#0B4A2E",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "chip": [
+         8.6,
+         17.1,
+         13,
+         11.6
+        ],
+        "contactless": [
+         79.9,
+         6.7,
+         6.6
+        ],
+        "network": [
+         64,
+         44.6,
+         18.9,
+         6.3
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         6,
+         14.7,
+         5.4
+        ],
+        "issuerLogo": "none"
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#B98D35",
+      "motif": "asset:logos/smbc motiv gold-nl form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild von smbc-card.com (Flächenmotiv aus dem Bild, Schriftzug nachgezogen). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.smbc-card.com/content/dam/smcc/jp/ja/card/nyukai_goldcard-numberless.png",
+      "https://www.smbc-card.com/nyukai/card/gold-numberless.jsp"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sony-bank",
+   "name": "ソニー銀行 (Sony Card)",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "Sony Bank WALLET（Visaデビット付きキャッシュカード）",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.sony-bank.wallet",
+      "name": "Sony Bank WALLET（Visaデビット付きキャッシュカード）",
+      "base": {
+       "colors": [
+        "#5F7F78",
+        "#8A7A7E"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         9.8,
+         18.4,
+         10.8,
+         8.3
+        ],
+        "contactless": [
+         58,
+         6,
+         6.4
+        ],
+        "holder": [
+         9,
+         35.2
+        ],
+        "holderSize": 3.1,
+        "network": [
+         64,
+         3.2,
+         18.8,
+         6.1
+        ],
+        "hide": [
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         69.0,
+         12,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#D5E6EE",
+      "motif": "asset:logos/sony-bank motiv wallet form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild von sonybank.jp: senkrechte Farbbahnen mit feinen Sicherheitsmustern. Rückseite ohne Foto.",
+     "sources": [
+      "https://sonybank.jp/common/image/card/sbw.png",
+      "https://sonybank.jp/products/sbw/"
+     ]
+    },
+    {
+     "product": "Sony Card（クラシック）",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.sony-bank.classic",
+      "name": "Sony Card（クラシック）",
+      "base": {
+       "colors": [
+        "#F7F7F7",
+        "#E4E4E4"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#555555",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         7.8,
+         16.8,
+         13.3,
+         11.8
+        ],
+        "contactless": [
+         80.1,
+         6.2,
+         7
+        ],
+        "contactlessColor": "#1C1C1C",
+        "number": [
+         7.6,
+         35.2
+        ],
+        "numberSize": 5,
+        "numberWidth": 70,
+        "holder": [
+         8,
+         51
+        ],
+        "holderSize": 3.2,
+        "expiry": [
+         43.2,
+         36,
+         36
+        ],
+        "expiryLabel": "none",
+        "network": [
+         64,
+         44.7,
+         18.8,
+         6.2
+        ],
+        "hide": [
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#14246E",
+      "motif": "asset:logos/sony-bank motiv classic form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/008023_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    },
+    {
+     "product": "Sony Card ゴールド",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.sony-bank.gold",
+      "name": "Sony Card ゴールド",
+      "base": {
+       "colors": [
+        "#E9C873",
+        "#D9B058"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "embossed",
+      "textColor": "#6E5A32",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         7.8,
+         16.8,
+         13.3,
+         11.8
+        ],
+        "contactless": [
+         80.1,
+         6.2,
+         7
+        ],
+        "contactlessColor": "#1C1C1C",
+        "number": [
+         7.6,
+         35.2
+        ],
+        "numberSize": 5,
+        "numberWidth": 70,
+        "holder": [
+         8,
+         51
+        ],
+        "holderSize": 3.2,
+        "expiry": [
+         43.2,
+         36,
+         36
+        ],
+        "expiryLabel": "none",
+        "network": [
+         64,
+         44.7,
+         18.8,
+         6.2
+        ],
+        "hide": [
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/sony-bank motiv gold form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/008024_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ts-cubic",
+   "name": "TS CUBIC CARD (Toyota Finance)",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "TS CUBIC CARD レギュラー",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ts-cubic.regular",
+      "name": "TS CUBIC CARD レギュラー",
+      "base": {
+       "colors": [
+        "#8F9090",
+        "#D8D9D9"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.4,
+         17.6,
+         13.2,
+         12
+        ],
+        "contactless": [
+         73.4,
+         9.4,
+         6.8
+        ],
+        "network": [
+         64.6,
+         44.9,
+         18,
+         6
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         6,
+         26.3,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#EDEDED",
+      "motif": "asset:logos/ts-cubic motiv regular form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/066001_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    },
+    {
+     "product": "TS CUBIC CARD ゴールド",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ts-cubic.gold",
+      "name": "TS CUBIC CARD ゴールド",
+      "base": {
+       "colors": [
+        "#94742A",
+        "#E4C76C"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.4,
+         17.6,
+         13.2,
+         12
+        ],
+        "contactless": [
+         73.4,
+         9.4,
+         6.8
+        ],
+        "network": [
+         64.6,
+         44.9,
+         18,
+         6
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         6,
+         26.3,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#D6B760",
+      "motif": "asset:logos/ts-cubic motiv gold form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/066003_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "uc-card",
+   "name": "UCカード",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "UCカード ゴールド",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.uc-card.gold",
+      "name": "UCカード ゴールド",
+      "base": {
+       "colors": [
+        "#E6C988",
+        "#F6E9CB"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#A9832F",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.2,
+         17.8,
+         13,
+         11.8
+        ],
+        "contactless": [
+         79.6,
+         38,
+         4.6
+        ],
+        "network": [
+         65,
+         45,
+         17.8,
+         5.9
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#B8943F",
+      "motif": "asset:logos/uc-card motiv gold form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/020002_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ucs-card",
+   "name": "UCSカード",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "UCSカード majica",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ucs-card.majica",
+      "name": "UCSカード majica",
+      "base": {
+       "colors": [
+        "#F26A0F",
+        "#E3000F"
+       ],
+       "angle": 150
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         25.4,
+         8.2,
+         12,
+         13
+        ],
+        "contactless": [
+         42,
+         15,
+         7
+        ],
+        "holder": [
+         3.1,
+         64.4
+        ],
+        "holderSize": 3.3,
+        "network": [
+         2.8,
+         76,
+         18.8,
+         6.2
+        ],
+        "hide": [
+         "number",
+         "expiry",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#F2F2F2",
+      "motif": "asset:logos/ucs-card motiv majica form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (Kartenliste kakaku.com); Formen neu gezeichnet. Rückseite ohne Foto. Hochkantkarte; das Kartenbild zeigt sie um 90° gedreht.",
+     "sources": [
+      "https://img1.kakaku.k-img.com/images/card/face_list400x252/064001_0.png",
+      "https://kakaku.com/card/list/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "view-card",
+   "name": "ビューカード (JR東日本)",
+   "country": "JP",
+   "bins": [],
+   "products": [
+    {
+     "product": "ビュー・スイカカード",
+     "network": "jcb",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.view-card.standard",
+      "name": "ビュー・スイカカード",
+      "base": {
+       "colors": [
+        "#0067B1",
+        "#003F8E"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.4,
+         17.1,
+         13.1,
+         11.9
+        ],
+        "network": [
+         66.4,
+         36,
+         14.5,
+         10.9
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         68.3,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/netz jcb view standard.svg",
+      "motif": "asset:logos/view-card motiv standard form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild von jreast.co.jp: gestreiftes Dreieck (V). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.jreast.co.jp/card/shared/img/img_card_viewsuica.jpg",
+      "https://www.jreast.co.jp/card/"
+     ]
+    },
+    {
+     "product": "ビューカード ゴールドプラス",
+     "network": "jcb",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.view-card.goldplus",
+      "name": "ビューカード ゴールドプラス",
+      "base": {
+       "colors": [
+        "#EAA63C",
+        "#A97318"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.4,
+         17.1,
+         13.1,
+         11.6
+        ],
+        "network": [
+         66.4,
+         40,
+         14.5,
+         10.9
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         68.3,
+         3.6,
+         12.7,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/netz jcb view goldplus.svg",
+      "motif": "asset:logos/view-card motiv goldplus form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild von jreast.co.jp: gestreiftes Dreieck (V). Rückseite ohne Foto.",
+     "sources": [
+      "https://www.jreast.co.jp/card/shared/img/img_card_viewgoldplus.jpg",
+      "https://www.jreast.co.jp/card/"
+     ]
+    },
+    {
+     "product": "JRE CARD",
+     "network": "jcb",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.view-card.jre",
+      "name": "JRE CARD",
+      "base": {
+       "colors": [
+        "#D6D6D6",
+        "#D0D0D0"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1C1310",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "front",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.4,
+         17.1,
+         13.1,
+         11.6
+        ],
+        "number": [
+         5.8,
+         34.2
+        ],
+        "numberSize": 4.8,
+        "numberWidth": 53,
+        "holder": [
+         8.8,
+         50.9
+        ],
+        "holderSize": 3.2,
+        "expiry": [
+         43.7,
+         38.2,
+         38.2
+        ],
+        "expiryLabel": "none",
+        "network": [
+         65.6,
+         35.4,
+         16,
+         12.4
+        ],
+        "hide": [
+         "contactless",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "expirySize": 3.3,
+        "issuer": [
+         4.6,
+         9,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/jcb.svg",
+      "motif": "asset:logos/view-card motiv jre form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild von jreast.co.jp. Hologramm und die drei Systemzeichen (Suica, JRE POINT, VIEW) sind vereinfacht gezeichnet. Rückseite ohne Foto.",
+     "sources": [
+      "https://www.jreast.co.jp/card/shared/img/img_card_jrecard.jpg",
+      "https://www.jreast.co.jp/card/"
+     ]
+    }
+   ]
+  }
+ ]
+}

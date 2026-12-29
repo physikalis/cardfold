@@ -1,0 +1,981 @@
+{
+ "version": 1,
+ "country": "CZ",
+ "banks": [
+  {
+   "id": "air-bank",
+   "name": "Air Bank",
+   "country": "CZ",
+   "bins": [],
+   "products": [
+    {
+     "product": "Dětská debetní karta Mastercard",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.air-bank.debit-kinder",
+      "name": "Dětská debetní karta Mastercard",
+      "base": {
+       "colors": [
+        "#D3EC94",
+        "#D3EC94"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#0B1A12",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         60.8,
+         4.2,
+         20.6,
+         7
+        ],
+        "chip": [
+         12.2,
+         18.8,
+         9.6,
+         8.1
+        ],
+        "contactless": [
+         6.4,
+         22.7,
+         4.8
+        ],
+        "network": [
+         64.4,
+         39.4,
+         17.5,
+         10.9
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 68.9,
+          "y": 35,
+          "size": 3.2,
+          "color": "#0B1A12",
+          "weight": 700
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/air-bank.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/air-bank motiv debit-kinder form.svg"
+     },
+     "notes": "Gerades Bild der Kinderkarte von der Website; die fünf neuen Erwachsenenmotive liegen nur schräg und klein vor.",
+     "sources": [
+      "https://www.airbank.cz/data/ml/2713-detska-karta-0912e6cd-8e618ebdd51f12cb70974f09282e8009.png",
+      "https://www.airbank.cz/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ceska-sporitelna",
+   "name": "Česká spořitelna",
+   "country": "CZ",
+   "bins": [],
+   "products": [
+    {
+     "product": "Debetní karta Visa (George)",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ceska-sporitelna.debit",
+      "name": "Debetní karta Visa (George)",
+      "base": {
+       "colors": [
+        "#0072F0",
+        "#0072F0"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "network": [
+         66.8,
+         4.4,
+         15.2,
+         5
+        ],
+        "chip": [
+         10,
+         19,
+         10.5,
+         8.3
+        ],
+        "texts": [
+         {
+          "t": "ČESKÁ",
+          "x": 3.1,
+          "y": 7.6,
+          "size": 4.3,
+          "color": "#FFFFFF",
+          "weight": 700
+         },
+         {
+          "t": "spořitelna",
+          "x": 3.2,
+          "y": 10.6,
+          "size": 2.85,
+          "color": "#FFFFFF",
+          "weight": 600
+         },
+         {
+          "t": "Debit",
+          "x": 71.6,
+          "y": 47.9,
+          "size": 3.6,
+          "color": "#FFFFFF",
+          "weight": 500
+         }
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/ceska-sporitelna motiv debit form.svg"
+     },
+     "notes": "Bild der Bank (schräg, entzerrt, ca. 370 px). Chip auf dem Werbebild nicht gezeichnet, an der Normlage ergänzt.",
+     "sources": [
+      "https://www.csas.cz/content/dam/cz/csas/www_csas_cz/obrazky/obecne/Virtualni_karta_V02.png",
+      "https://www.csas.cz/cs/osobni-finance/ucty-karty"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fio",
+   "name": "Fio banka",
+   "country": "CZ",
+   "bins": [],
+   "products": [
+    {
+     "product": "Debetní karta Visa",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.fio.debit",
+      "name": "Debetní karta Visa",
+      "base": {
+       "colors": [
+        "#2C3F92",
+        "#93BD45"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         9.7,
+         19,
+         10.7,
+         8.3
+        ],
+        "contactless": [
+         5.2,
+         6.1,
+         5.6
+        ],
+        "network": [
+         63.7,
+         45.2,
+         19,
+         6.1
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 2.8,
+          "y": 50.1,
+          "size": 3.2,
+          "color": "#FFFFFF",
+          "weight": 500
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "issuer",
+         "logo",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         62.5,
+         3.6,
+         18.6,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/fio motiv debit form.svg"
+     },
+     "notes": "Logo als Teil des Motivs gezeichnet.",
+     "sources": [
+      "https://e15.cz/finexpert/banky-a-ucty/fio-banka-zrychluje-spousti-digitalni-karty-1432500"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "komercni-banka",
+   "name": "Komerční banka",
+   "country": "CZ",
+   "bins": [],
+   "products": [
+    {
+     "product": "Debetní karta KB (standardní design)",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.komercni-banka.debit",
+      "name": "Debetní karta KB (standardní design)",
+      "base": {
+       "colors": [
+        "#000000",
+        "#000000"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         2.9,
+         3,
+         21,
+         8.4
+        ],
+        "chip": [
+         10,
+         18.8,
+         10.5,
+         8.2
+        ],
+        "network": [
+         65,
+         40,
+         18,
+         11
+        ],
+        "texts": [
+         {
+          "t": "debit",
+          "x": 77.9,
+          "y": 7.1,
+          "size": 3.5,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "network",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/komercni-banka.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/komercni-banka motiv debit form.svg"
+     },
+     "notes": "Bild der Bank, gerade. Vorderseite ohne Netzlogo wie im Original.",
+     "sources": [
+      "https://www.kb.cz/cs/obcane/karty/designy-ke-karte",
+      "https://www.kb.cz/mojekarta"
+     ]
+    },
+    {
+     "product": "Debetní karta KB (design UMPRUM, černá)",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.komercni-banka.debit-schwarz",
+      "name": "Debetní karta KB (design UMPRUM, černá)",
+      "base": {
+       "colors": [
+        "#3F3F3F",
+        "#1E1E1E",
+        "#020202",
+        "#000000",
+        "#000000",
+        "#000000",
+        "#161616",
+        "#2F2F2F",
+        "#3F3F3F"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         3.6,
+         3.5,
+         20.6,
+         8.2
+        ],
+        "chip": [
+         10,
+         18.8,
+         10.5,
+         8.2
+        ],
+        "network": [
+         65,
+         40,
+         18,
+         11
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 82.5,
+          "y": 7.9,
+          "size": 3.1,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "network",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/komercni-banka.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/komercni-banka motiv debit-schwarz form.svg"
+     },
+     "notes": "Bild der Bank, gerade. Vorderseite ohne Netzlogo wie im Original.",
+     "sources": [
+      "https://www.kb.cz/cs/obcane/karty/designy-ke-karte",
+      "https://www.kb.cz/mojekarta"
+     ]
+    },
+    {
+     "product": "Debetní karta KB (design UMPRUM, červená)",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.komercni-banka.debit-rot",
+      "name": "Debetní karta KB (design UMPRUM, červená)",
+      "base": {
+       "colors": [
+        "#DF1B2C",
+        "#DF1B2C"
+       ],
+       "angle": 180
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         3.7,
+         3.8,
+         20.6,
+         8.2
+        ],
+        "chip": [
+         10,
+         18.8,
+         10.5,
+         8.2
+        ],
+        "network": [
+         65,
+         40,
+         18,
+         11
+        ],
+        "texts": [
+         {
+          "t": "Debit",
+          "x": 82.5,
+          "y": 8.2,
+          "size": 3.1,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "network",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/komercni-banka.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/komercni-banka motiv debit-rot form.svg"
+     },
+     "notes": "Bild der Bank, gerade. Vorderseite ohne Netzlogo wie im Original.",
+     "sources": [
+      "https://www.kb.cz/cs/obcane/karty/designy-ke-karte",
+      "https://www.kb.cz/mojekarta"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mbank-cz",
+   "name": "mBank",
+   "country": "CZ",
+   "bins": [],
+   "products": [
+    {
+     "product": "Mastercard World Elite debit",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.mbank-cz.world-elite",
+      "name": "Mastercard World Elite debit",
+      "base": {
+       "colors": [
+        "#0D0D0D",
+        "#0D0D0D"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         8.7,
+         5.2,
+         34.5,
+         7.6
+        ],
+        "contactless": [
+         78.9,
+         7.5,
+         6.6
+        ],
+        "network": [
+         65.2,
+         37,
+         16.6,
+         13.2
+        ],
+        "texts": [
+         {
+          "t": "world elite",
+          "x": 81.6,
+          "y": 19.7,
+          "size": 3.3,
+          "color": "#FFFFFF",
+          "weight": 500,
+          "align": "right"
+         }
+        ],
+        "notchAt": [
+         "right",
+         38
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/mbank wort.svg",
+      "networkLogoRef": "asset:logos/mastercard silber schrift.svg",
+      "motif": "asset:logos/mbank-cz motiv world-elite zeichen.svg"
+     },
+     "notes": "Bild der Bank, gerade. Chip auf dem Bild nicht gezeichnet.",
+     "sources": [
+      "https://www.mbank.cz/osobni/karty/debetni-karty/"
+     ]
+    },
+    {
+     "product": "Mastercard Gold",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.mbank-cz.gold",
+      "name": "Mastercard Gold",
+      "base": {
+       "colors": [
+        "#100C08",
+        "#100C08"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "gold",
+      "contactless": true,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         3.6,
+         4.8,
+         30.4,
+         6.7
+        ],
+        "chip": [
+         9.9,
+         17.7,
+         10.5,
+         9.5
+        ],
+        "contactless": [
+         79.3,
+         6.3,
+         5.6
+        ],
+        "network": [
+         64.4,
+         38,
+         17.6,
+         13.6
+        ],
+        "texts": [
+         {
+          "t": "gold",
+          "x": 82,
+          "y": 21.5,
+          "size": 3.9,
+          "color": "#FFFFFF",
+          "weight": 600,
+          "align": "right"
+         }
+        ],
+        "hide": [
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/mbank wort.svg",
+      "networkLogoRef": "asset:logos/mastercard schrift weiss.svg",
+      "motif": "asset:logos/mbank-cz motiv gold form.svg"
+     },
+     "notes": "Bild der Bank (312 px).",
+     "sources": [
+      "https://www.mbank.cz/osobni/karty/debetni-karty/"
+     ]
+    },
+    {
+     "product": "Debetní karta Mastercard (mKarta Svět)",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.mbank-cz.debit",
+      "name": "Debetní karta Mastercard (mKarta Svět)",
+      "base": {
+       "colors": [
+        "#FFFFFF",
+        "#FFFFFF"
+       ],
+       "angle": 0
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1E1E1E",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "logo": [
+         48.6,
+         8.6,
+         24.4,
+         4.9
+        ],
+        "chip": [
+         9.4,
+         18.3,
+         10.9,
+         8.3
+        ],
+        "network": [
+         64,
+         40,
+         18,
+         11
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "network",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/mbank wort.svg",
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/mbank-cz motiv debit form.svg"
+     },
+     "notes": "Bild der Bank ohne Netzlogo (312 px).",
+     "sources": [
+      "https://www.mbank.cz/osobni/karty/debetni-karty/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "raiffeisen-cz",
+   "name": "Raiffeisenbank",
+   "country": "CZ",
+   "bins": [],
+   "products": [
+    {
+     "product": "Debetní karta Visa (standard)",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.raiffeisen-cz.debit",
+      "name": "Debetní karta Visa (standard)",
+      "base": {
+       "colors": [
+        "#0A0A0A",
+        "#141414",
+        "#262626"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         2.7,
+         2.4,
+         6.4,
+         5.8
+        ],
+        "network": [
+         63.4,
+         41.1,
+         19,
+         6.3
+        ],
+        "label": [
+         82.8,
+         50.9,
+         2.8
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/raiffeisen-cz.svg",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "networkLabel": "Debit",
+      "motif": "asset:logos/raiffeisen-cz motiv debit flaechen.svg"
+     },
+     "notes": "Bild der Bank, gerade. Auf der Vorderseite des Bildes kein Chip.",
+     "sources": [
+      "https://www.rb.cz/pictures/osobni/karty/2026/VISA-debetni-standard.png",
+      "https://www.rb.cz/osobni/ucty/sluzby-k-uctum/platebni-karty"
+     ]
+    },
+    {
+     "product": "Debetní karta Visa Gold",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.raiffeisen-cz.debit-gold",
+      "name": "Debetní karta Visa Gold",
+      "base": {
+       "colors": [
+        "#090909",
+        "#131313",
+        "#262626"
+       ],
+       "angle": 90
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#E7C45C",
+      "chip": "none",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "place": {
+       "front": {
+        "logo": [
+         2.7,
+         2.4,
+         6.4,
+         5.8
+        ],
+        "network": [
+         63.4,
+         41.1,
+         19,
+         6.3
+        ],
+        "label": [
+         82.8,
+         50.9,
+         2.8
+        ],
+        "hide": [
+         "contactless",
+         "expiry",
+         "holder",
+         "number"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ]
+       },
+       "back": {}
+      },
+      "bankLogoRef": "asset:logos/raiffeisen-cz.svg",
+      "logoTint": "#E7C45C",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#E7C45C",
+      "networkLabel": "Gold Debit",
+      "motif": "asset:logos/raiffeisen-cz motiv debit-gold flaechen.svg"
+     },
+     "notes": "Bild der Bank, gerade. Auf der Vorderseite des Bildes kein Chip.",
+     "sources": [
+      "https://www.rb.cz/pictures/osobni/karty/2026/VISA-debetni-standard.png",
+      "https://www.rb.cz/osobni/ucty/sluzby-k-uctum/platebni-karty"
+     ]
+    }
+   ]
+  }
+ ]
+}

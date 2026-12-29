@@ -1,8 +1,11 @@
 //! Bankdaten in der Oberfläche: Vorausfüllen im Editor, Auswahl von Bank, Produkt und
-//! Nummern, der Hinweis „Aktualisierte Daten verfügbar“ und das Nachladen der Liste.
+//! Nummern, der Hinweis „Aktualisierte Daten verfügbar“ und das Importieren der Pakete
+//! (Bankdaten, Designs, Logos). Cardfold ruft nichts selbst aus dem Internet ab: Die Pakete
+//! werden im Browser geholt und als Datei importiert.
 
 use super::*;
-use crate::bankdaten::{self, Abweichung, Auswahl, Bankdaten, Eingabe, Fehler, Produkt};
+use crate::bankdaten::{self, Abweichung, Auswahl, Bankdaten, Eingabe, Produkt};
+use crate::datenpaket::{self, Art};
 use crate::vorbelegung::{self, Herkunft};
 
 /// Was der Editor sich zur Bank eines Eintrags merkt.
@@ -47,17 +50,10 @@ fn land_des_systems() -> Option<String> {
     (bankdaten::landesname(&code) != code).then_some(code)
 }
 
-fn holen(adresse: &str) -> Result<Vec<u8>, String> {
-    let agent: ureq::Agent = ureq::Agent::config_builder()
-        .https_only(true).timeout_global(Some(Duration::from_secs(30))).build().into();
-    let antwort = agent.get(adresse).call().map_err(|e| e.to_string())?;
-    antwort.into_body().with_config().limit(9 * 1024 * 1024).read_to_vec().map_err(|e| e.to_string())
-}
-
 /// Beim Start: die Liste und, wenn sie nachgeladen wurde, der eingebaute Stand zum Vergleich.
 pub fn starten() -> (Bankdaten, Option<Bankdaten>) {
     let daten = bankdaten::laden(Some(&datenort::config_dir()));
-    let bisher = bankdaten::PRUEFSCHLUESSEL.is_some().then(Bankdaten::eingebaut).filter(|b| b.stand != daten.stand);
+    let bisher = Some(Bankdaten::eingebaut()).filter(|b| b.stand != daten.stand);
     (daten, bisher)
 }
 
@@ -370,7 +366,7 @@ impl App {
         let t = self.vaults[vi].type_of(&e.type_id);
         let zeilen: Vec<Aenderung> = self.abweichungen(&e, &t).into_iter().map(|a| Aenderung {
             feld: ss(t.field(a.schluessel).map(|f| self.field_label(f)).unwrap_or_else(|| a.schluessel.to_string())),
-            vorher: ss(a.vorher), nachher: ss(a.nachher), pruefen: a.unsicher,
+            vorher: ss(a.vorher), nachher: ss(a.nachher), pruefen: a.unsicher, quelle: ss(a.quelle),
         }).collect();
         if zeilen.is_empty() { return; }
         let w = self.w();
@@ -378,14 +374,25 @@ impl App {
         w.set_neu_open(true);
     }
 
-    /// „Übernehmen“ (true) oder „Nicht mehr anzeigen“.
-    pub(crate) fn neu_ergebnis(&mut self, uebernehmen: bool) {
+    /// 0 = „Nicht mehr anzeigen“, 1 = „Übernehmen“, 2 = „Beide behalten“ (neue Angabe übernehmen, die
+    /// alte mit Datum in die Notizen schreiben, damit sie nicht verloren geht).
+    pub(crate) fn neu_ergebnis(&mut self, modus: i32) {
         self.w().set_neu_open(false);
         let Some((vi, mut e)) = self.selected_entry() else { return };
         let t = self.vaults[vi].type_of(&e.type_id);
         let v = self.abweichungen(&e, &t);
         if v.is_empty() { return; }
-        if uebernehmen {
+        if modus != 0 {
+            if modus == 2 {
+                let heute = chrono::Local::now().format("%d.%m.%Y").to_string();
+                let mut notiz = e.get("Notes").unwrap_or("").trim_end().to_string();
+                for a in &v {
+                    let feld = t.field(a.schluessel).map(|f| self.field_label(f)).unwrap_or_else(|| a.schluessel.to_string());
+                    if !notiz.is_empty() { notiz.push('\n'); }
+                    notiz.push_str(&self.tf("bankDataKeptOld", &[("date", &heute), ("field", &feld), ("old", &a.vorher), ("new", &a.nachher)]));
+                }
+                e.set("Notes", &notiz);
+            }
             for a in &v { e.set(a.schluessel, &a.nachher); }
             e.set(F_BANKDATEN, "");
         } else {
@@ -414,51 +421,93 @@ impl App {
         let t: Vec<&str> = self.daten.stand.get(..10).unwrap_or("").split('-').collect();
         let stand = if t.len() == 3 { format!("{}.{}.{}", t[2], t[1], t[0]) } else { self.daten.stand.clone() };
         let mut text = self.tf("bankDataState", &[("date", &stand)]);
-        if bankdaten::PRUEFSCHLUESSEL.is_none() { text = format!("{text}\n{}", self.t("bankDataNoKey")); }
-        else if self.laedt { text = format!("{text}\n{}", self.t("bankDataRunning")); }
+        // Designs und Logos stehen nur da, wenn sie importiert wurden.
+        for art in [Art::Designs, Art::Logos, Art::Eigene, Art::Vorlagen] {
+            if let Some(s) = datenpaket::stand_der_datei(art, &datenort::config_dir()) {
+                let tag = s.get(..10).unwrap_or(&s).split('-').rev().collect::<Vec<_>>().join(".");
+                text = format!("{text}\n{}: {}", self.t(art.name_schluessel()), self.tf("bankDataState", &[("date", &tag)]));
+            }
+        }
         w.set_st_bankdaten(ss(text));
-        w.set_st_bankdaten_bereit(bankdaten::PRUEFSCHLUESSEL.is_some() && !self.laedt);
+        w.set_st_bankdaten_bereit(true);
     }
 
     pub(crate) fn land_gewaehlt(&mut self, i: usize) {
         self.st.land = i.checked_sub(1).and_then(|k| self.laender().get(k).map(|l| l.0.clone()));
     }
 
-    /// Nur auf Knopfdruck; ohne Prüfschlüssel wird nichts abgerufen.
-    pub(crate) fn bankdaten_laden(&mut self) {
-        if self.laedt || bankdaten::PRUEFSCHLUESSEL.is_none() { return; }
-        self.laedt = true;
-        self.refresh_bankdaten_settings();
-        std::thread::spawn(|| {
-            let ordner = datenort::config_dir();
-            let bisher = bankdaten::laden(Some(&ordner));
-            let r = bankdaten::nachladen(&holen, &ordner, &bisher);
-            let _ = slint::invoke_from_event_loop(move || with_app(move |a| a.bankdaten_geladen(r)));
-        });
+    /// „Im Browser holen“: öffnet die Adressen der Pakete im Browser. Cardfold lädt nichts selbst.
+    pub(crate) fn daten_holen(&mut self) {
+        let offen: Vec<&str> = Art::ALLE.iter().filter_map(|a| a.adresse()).collect();
+        if offen.is_empty() { self.snack(self.t("dataNoLink"), None); return; }
+        for adresse in offen { crate::share::open_external(adresse); }
+        self.snack(self.t("dataDownloadHint"), None);
     }
 
-    fn bankdaten_geladen(&mut self, r: Result<Bankdaten, Fehler>) {
-        self.laedt = false;
-        match r {
-            Ok(neu) => {
-                self.daten_bisher = Some(std::mem::replace(&mut self.daten, neu));
-                self.snack(self.tf("bankDataDone", &[("date", &self.daten.stand)]), None);
-                self.refresh_detail();
+    /// „Datei importieren …“: heruntergeladene Pakete wählen, prüfen und übernehmen.
+    pub(crate) fn daten_importieren(&mut self) {
+        let Some(dateien) = rfd::FileDialog::new().set_title(self.t("dataPickTitle")).add_filter(self.t("dataFilter"), &["paket", "svg", "svgz", "md", "csv"]).pick_files() else { return };
+        let ordner = datenort::config_dir();
+        let mut meldungen = vec![];
+        for p in dateien {
+            let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+            let eingebaut = Bankdaten::eingebaut().stand;
+            let jetzt = chrono::Local::now().format("%Y-%m-%dT%H:%M").to_string();
+            // Übergroße Dateien gar nicht erst einlesen.
+            let gelesen = match std::fs::metadata(&p) {
+                Ok(m) if m.len() > datenpaket::ABSOLUT_HOECHSTENS as u64 => Err(datenpaket::Fehler::Format),
+                _ => std::fs::read(&p).map_err(|e| datenpaket::Fehler::Speichern(e.to_string())),
+            };
+            let r = gelesen
+                .and_then(|b| datenpaket::datei_zu_paket(&name, &b, &jetzt))
+                .and_then(|b| datenpaket::importieren(&b, &ordner, &eingebaut, |p| self.rueckfrage(p)));
+            match r {
+                Ok(paket) => meldungen.push(self.paket_angewendet(&paket, &ordner)),
+                Err(datenpaket::Fehler::Abgelehnt) => {}
+                Err(e) => meldungen.push(format!("{name}: {e}")),
             }
-            Err(e) => self.snack(e.to_string(), None),
         }
         self.refresh_bankdaten_settings();
+        self.snack(meldungen.join("\n"), None);
     }
-}
 
-#[cfg(test)]
-mod tests {
-    /// Abruf über HTTPS; braucht das Netz: `cargo test -j 2 --bins -- --ignored abruf`
-    #[test]
-    #[ignore]
-    fn abruf_der_veroeffentlichten_liste() {
-        let inhalt = super::holen(crate::bankdaten::PAKET_ADRESSE).unwrap();
-        assert!(inhalt.starts_with(b"cardfold-bankdaten 1"));
-        assert!(super::holen("http://example.com/").is_err());
+    /// Rückfrage vor einem Paket ohne Unterschrift.
+    fn rueckfrage(&self, p: &datenpaket::Paket) -> bool {
+        let tag = p.stand.get(..10).unwrap_or(&p.stand).split('-').rev().collect::<Vec<_>>().join(".");
+        let quelle = if p.quelle.is_empty() { self.t("dataSourceUnknown") } else { p.quelle.clone() };
+        let text = self.tf("dataConfirmText", &[("what", &self.t(p.art.name_schluessel())), ("date", &tag),
+            ("count", &p.dateien.len().to_string()), ("source", &quelle)]);
+        rfd::MessageDialog::new().set_title(self.t("dataConfirmTitle")).set_description(text)
+            .set_level(rfd::MessageLevel::Warning).set_buttons(rfd::MessageButtons::YesNo).show() == rfd::MessageDialogResult::Yes
+    }
+
+    /// Ein geprüftes, abgelegtes Paket in Betrieb nehmen; gibt die Meldung dazu zurück.
+    fn paket_angewendet(&mut self, paket: &datenpaket::Paket, ordner: &Path) -> String {
+        let art = self.t(paket.art.name_schluessel());
+        let tag = paket.stand.get(..10).unwrap_or(&paket.stand).split('-').rev().collect::<Vec<_>>().join(".");
+        match paket.art {
+            Art::Bankdaten | Art::Eigene => {
+                // Liste samt eigenen Ergänzungen neu aufbauen; bei neuer Liste dient die alte zum Vergleich.
+                let neu = bankdaten::laden(Some(ordner));
+                if paket.art == Art::Bankdaten { self.daten_bisher = Some(std::mem::replace(&mut self.daten, neu)); } else { self.daten = neu; }
+                self.refresh_detail();
+            }
+            Art::Designs => {
+                self.tpl = Templates::load_mit(&datenpaket::designs(ordner));
+                self.refresh_all();
+            }
+            Art::Vorlagen => {
+                crate::vorlagen::neu_laden();
+                self.refresh_all();
+            }
+            Art::Logos => {
+                // Nur im selbst ausgepackten Ordner; ein Entwicklerordner mit eigenen Logos bleibt unberührt.
+                if let Some(dir) = self.logo_dir.as_ref().filter(|d| d.starts_with(datenort::cache_dir())) {
+                    datenpaket::logos_auspacken(ordner, dir);
+                }
+                self.refresh_all();
+            }
+        }
+        self.tf("dataImported", &[("what", &art), ("date", &tag)])
     }
 }

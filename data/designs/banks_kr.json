@@ -1,0 +1,3659 @@
+{
+ "version": 1,
+ "country": "KR",
+ "banks": [
+  {
+   "id": "bc-card",
+   "name": "BC카드 (BC Card)",
+   "country": "KR",
+   "bins": [],
+   "products": [
+    {
+     "product": "BC 바로 케이뱅크 히든카드",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bc-card.hidden",
+      "name": "BC 바로 케이뱅크 히든카드",
+      "base": {
+       "colors": [
+        "#020D0F",
+        "#020D0F"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9.9,
+         8.2,
+         11
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bc-card motiv hidden form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/3025/card_img/50144/3025card.png",
+      "https://www.card-gorilla.com/card/detail/3025"
+     ]
+    },
+    {
+     "product": "BC 바로 On&Off 카드",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bc-card.on-off",
+      "name": "BC 바로 On&Off 카드",
+      "base": {
+       "colors": [
+        "#1FA8F0",
+        "#0246B8"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9.9,
+         8.2,
+         11
+        ],
+        "network": [
+         32.6,
+         71.4,
+         18.6,
+         11.6
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/bc-card motiv on-off form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2591/card_img/30912/2591card.png",
+      "https://www.card-gorilla.com/card/detail/2591"
+     ]
+    },
+    {
+     "product": "BC 바로 MACAO 카드",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.bc-card.macao",
+      "name": "BC 바로 MACAO 카드",
+      "base": {
+       "colors": [
+        "#F2F3F4",
+        "#1466C8"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.4,
+         9.2,
+         8.2,
+         11
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         37.4,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/bc-card motiv macao form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name. Motiv: Einkaufstasche aus Planenstoff mit Großbuchstaben.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2728/card_img/36134/2728card.png",
+      "https://www.card-gorilla.com/card/detail/2728"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hana",
+   "name": "하나카드 (Hana Card)",
+   "country": "KR",
+   "bins": [],
+   "products": [
+    {
+     "product": "MOVING카드 ALLDAY모드",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hana.moving-allday",
+      "name": "MOVING카드 ALLDAY모드",
+      "base": {
+       "colors": [
+        "#060606",
+        "#060606"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.4,
+         9.5,
+         8.2,
+         11
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hana motiv moving-allday form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2995/card_img/49765/2995card.png",
+      "https://www.card-gorilla.com/card/detail/2995"
+     ]
+    },
+    {
+     "product": "JADE Classic",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hana.jade-classic",
+      "name": "JADE Classic",
+      "base": {
+       "colors": [
+        "#E4F2F1",
+        "#E4F2F1"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#8A8F92",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.4,
+         9.4,
+         8.5,
+         11
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         21.0,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hana motiv jade-classic form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2657/card_img/32434/2657card.png",
+      "https://www.card-gorilla.com/card/detail/2657"
+     ]
+    },
+    {
+     "product": "트래블로그 체크카드",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hana.travlog",
+      "name": "트래블로그 체크카드",
+      "base": {
+       "colors": [
+        "#2A1712",
+        "#4A1830"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.4,
+         9.4,
+         8.5,
+         11
+        ],
+        "network": [
+         32,
+         71.4,
+         18.2,
+         11.4
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/hana motiv travlog form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name. Aufkleber-Collage als Flächen mit Schriftzügen nachgebaut.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2394/card_img/25975/2394card.png",
+      "https://www.card-gorilla.com/card/detail/2394"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hyundai-card",
+   "name": "현대카드 (Hyundai Card)",
+   "country": "KR",
+   "bins": [],
+   "products": [
+    {
+     "product": "알파벳카드S (Alphabet S)",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hyundai-card.alphabet-s",
+      "name": "알파벳카드S (Alphabet S)",
+      "base": {
+       "colors": [
+        "#A5FFC4",
+        "#74F0AC"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#111111",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.9,
+         9.6,
+         8.3,
+         11.1
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hyundai-card motiv alphabet-s form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2881/card_img/49416/2881card.png",
+      "https://www.card-gorilla.com/card/detail/2881"
+     ]
+    },
+    {
+     "product": "알파벳카드O (Alphabet O)",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hyundai-card.alphabet-o",
+      "name": "알파벳카드O (Alphabet O)",
+      "base": {
+       "colors": [
+        "#4E8C52",
+        "#166A26"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#111111",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.9,
+         9.6,
+         8.3,
+         11.1
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         21.0,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "motif": "asset:logos/hyundai-card motiv alphabet-o form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2880/card_img/49415/2880card.png",
+      "https://www.card-gorilla.com/card/detail/2880"
+     ]
+    },
+    {
+     "product": "알파벳카드R (Alphabet R)",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hyundai-card.alphabet-r",
+      "name": "알파벳카드R (Alphabet R)",
+      "base": {
+       "colors": [
+        "#8FE8BA",
+        "#4FCB94"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#111111",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.9,
+         9.6,
+         8.3,
+         11.1
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         21.0,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/hyundai-card motiv alphabet-r form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2969/card_img/49235/2969card.png",
+      "https://www.card-gorilla.com/card/detail/2969"
+     ]
+    },
+    {
+     "product": "대한항공카드 300 (Korean Air)",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hyundai-card.korean-air-300",
+      "name": "대한항공카드 300 (Korean Air)",
+      "base": {
+       "colors": [
+        "#2B2826",
+        "#2B2826"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#E8C79A",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         24.4,
+         8.9,
+         11.4,
+         12.7
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "motif": "asset:logos/hyundai-card motiv korean-air-300 form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2711/card_img/45301/2711card_1.png",
+      "https://www.card-gorilla.com/card/detail/2711"
+     ]
+    },
+    {
+     "product": "현대카드M CHECK",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.hyundai-card.m-check",
+      "name": "현대카드M CHECK",
+      "base": {
+       "colors": [
+        "#0079B4",
+        "#0079B4"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.3,
+         9.4,
+         8.3,
+         11.3
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "networkTint": "#FFFFFF",
+      "networkLogoRef": "asset:logos/visa.svg",
+      "motif": "asset:logos/hyundai-card motiv m-check form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/407/card_img/28394/407card.png",
+      "https://www.card-gorilla.com/card/detail/407"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ibk",
+   "name": "IBK기업은행 (IBK)",
+   "country": "KR",
+   "bins": [],
+   "products": [
+    {
+     "product": "IBK포인트 카드",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "low",
+     "design": {
+      "id": "bank.ibk.point",
+      "name": "IBK포인트 카드",
+      "base": {
+       "colors": [
+        "#8A8D8D",
+        "#8A8D8D"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.2,
+         8.9,
+         8.1,
+         11
+        ],
+        "network": [
+         32.6,
+         71.4,
+         18.2,
+         11.4
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         14.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/ibk motiv point form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name. Das Karomuster des Quellbilds wurde als Darstellungsrest gewertet (graue Fläche).",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2779/card_img/39564/2779card.png",
+      "https://www.card-gorilla.com/card/detail/2779"
+     ]
+    },
+    {
+     "product": "IBK포인트 체크카드",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ibk.point-check",
+      "name": "IBK포인트 체크카드",
+      "base": {
+       "colors": [
+        "#EAE7E8",
+        "#C8CC5A"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1B47B0",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.2,
+         9,
+         8.3,
+         11
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         14.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/ibk motiv point-check form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2783/card_img/38747/2783card.png",
+      "https://www.card-gorilla.com/card/detail/2783"
+     ]
+    },
+    {
+     "product": "IBK I-ALL 카드",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ibk.i-all",
+      "name": "IBK I-ALL 카드",
+      "base": {
+       "colors": [
+        "#D2CBE2",
+        "#D2CBE2"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#E01A6E",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27,
+         9.8,
+         8.3,
+         11
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         14.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/ibk motiv i-all form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2482/card_img/28405/2482card.png",
+      "https://www.card-gorilla.com/card/detail/2482"
+     ]
+    },
+    {
+     "product": "IBK I-Travel 체크카드",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.ibk.i-travel",
+      "name": "IBK I-Travel 체크카드",
+      "base": {
+       "colors": [
+        "#FBFBFB",
+        "#FBFBFB"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1FB5A8",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.2,
+         9.5,
+         8.3,
+         11
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         14.7,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/ibk motiv i-travel form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name. Motiv Kofferrolle mit Umschrift, Verläufe vereinfacht.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2866/card_img/43877/2866card.png",
+      "https://www.card-gorilla.com/card/detail/2866"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kakaobank",
+   "name": "카카오뱅크 (KakaoBank)",
+   "country": "KR",
+   "bins": [],
+   "products": [
+    {
+     "product": "카카오뱅크 더(The) 체크카드",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.kakaobank.the-check",
+      "name": "카카오뱅크 더(The) 체크카드",
+      "base": {
+       "colors": [
+        "#FFFFFF",
+        "#FFFFFF"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1E9C9A",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         26.8,
+         9.5,
+         8.7,
+         12
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ],
+        "issuerLogo": "original"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/kakaobank motiv the-check form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild (über Card Gorilla): weiße Karte mit kleinem Kopfumriss unten links. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/3087/card_img/50827/3087card_1.png",
+      "https://www.card-gorilla.com/card/detail/3087"
+     ]
+    },
+    {
+     "product": "카카오뱅크 트래블 체크카드",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.kakaobank.travel",
+      "name": "카카오뱅크 트래블 체크카드",
+      "base": {
+       "colors": [
+        "#C9CBC8",
+        "#C9CBC8"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#333333",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.6,
+         9.4,
+         8.3,
+         11.2
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ],
+        "issuerLogo": "original"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/kakaobank motiv travel form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Kabinenfenster mit drei stark vereinfachten Katzenköpfen. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/3103/card_img/51362/3103card_1.png",
+      "https://www.card-gorilla.com/card/detail/3103"
+     ]
+    },
+    {
+     "product": "카카오뱅크 mini 카드",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.kakaobank.mini",
+      "name": "카카오뱅크 mini 카드",
+      "base": {
+       "colors": [
+        "#D2E2DC",
+        "#D2E2DC"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9.2,
+         8.3,
+         11.1
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A",
+        "issuerLogo": "original"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/kakaobank motiv mini form.svg"
+     },
+     "notes": "Prepaid-Karte für Jugendliche, Vorlage nach dem Kartenbild (über Card Gorilla). „your name here“ steht im Original als Platzhalter für den frei wählbaren Namen.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/686/card_img/21451/686card.png",
+      "https://www.card-gorilla.com/card/detail/686"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kb-card",
+   "name": "KB국민카드 (KB Kookmin Card)",
+   "country": "KR",
+   "bins": [],
+   "products": [
+    {
+     "product": "KB국민 노리2 체크카드 (KB Pay)",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.kb-card.nori2",
+      "name": "KB국민 노리2 체크카드 (KB Pay)",
+      "base": {
+       "colors": [
+        "#00ADE6",
+        "#00ADE6"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.5,
+         9,
+         8.1,
+         11.1
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/kb-card motiv nori2 form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name. Buchstaben N O R I als Film, Platte, Zeiger und Punkteraster.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2422/card_img/27141/2422card.png",
+      "https://www.card-gorilla.com/card/detail/2422"
+     ]
+    },
+    {
+     "product": "KB NEED Pay 카드",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.kb-card.need-pay",
+      "name": "KB NEED Pay 카드",
+      "base": {
+       "colors": [
+        "#FFD91C",
+        "#FFE000"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#1C1B1B",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9.6,
+         8.3,
+         10.9
+        ],
+        "network": [
+         32.6,
+         71.4,
+         18.2,
+         11.4
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/kb-card motiv need-pay form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2964/card_img/50845/2964card_1_480.png",
+      "https://www.card-gorilla.com/card/detail/2964"
+     ]
+    },
+    {
+     "product": "KB YOU Prime 카드",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.kb-card.you-prime",
+      "name": "KB YOU Prime 카드",
+      "base": {
+       "colors": [
+        "#F2F3F3",
+        "#111111"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9.4,
+         8.3,
+         11
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/kb-card motiv you-prime form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name. Seidige Lichtbahn, Bogen und Schriftzug Prime.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2930/card_img/46558/2930card_1.png",
+      "https://www.card-gorilla.com/card/detail/2930"
+     ]
+    },
+    {
+     "product": "KB국민 굿데이카드",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.kb-card.goodday",
+      "name": "KB국민 굿데이카드",
+      "base": {
+       "colors": [
+        "#E67E27",
+        "#E67E27"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#3E2008",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.3,
+         18,
+         13,
+         11.6
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/kb-card motiv goodday form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/106/card_img/20264/106card.png",
+      "https://www.card-gorilla.com/card/detail/106"
+     ]
+    },
+    {
+     "product": "KB국민 트래블러스 체크카드",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.kb-card.travelers",
+      "name": "KB국민 트래블러스 체크카드",
+      "base": {
+       "colors": [
+        "#3F048C",
+        "#3F048C"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9.5,
+         8.3,
+         10.9
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/kb-card motiv travelers form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2905/card_img/49827/2905card_1.png",
+      "https://www.card-gorilla.com/card/detail/2905"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kbank",
+   "name": "케이뱅크 (K bank)",
+   "country": "KR",
+   "bins": [],
+   "products": [
+    {
+     "product": "ONE 체크카드",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.kbank.one-check",
+      "name": "ONE 체크카드",
+      "base": {
+       "colors": [
+        "#E4E2E3",
+        "#E4E2E3"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#B9BCD6",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         25.5,
+         7,
+         7.9,
+         10.8
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/kbank motiv one-check form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2749/card_img/51037/2749card_2.png",
+      "https://www.card-gorilla.com/card/detail/2749"
+     ]
+    },
+    {
+     "product": "케이뱅크 플러스 체크카드",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.kbank.plus-check",
+      "name": "케이뱅크 플러스 체크카드",
+      "base": {
+       "colors": [
+        "#E02C63",
+        "#E02C63"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.2,
+         9.5,
+         8.3,
+         11
+        ],
+        "network": [
+         32.6,
+         74.4,
+         18.6,
+         6.1
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/kbank motiv plus-check form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/669/card_img/21434/669card.png",
+      "https://www.card-gorilla.com/card/detail/669"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lotte-card",
+   "name": "롯데카드 (Lotte Card)",
+   "country": "KR",
+   "bins": [],
+   "products": [
+    {
+     "product": "LOCA 365 카드",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.lotte-card.loca-365",
+      "name": "LOCA 365 카드",
+      "base": {
+       "colors": [
+        "#F2C3A2",
+        "#F2C3A2"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#B85412",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.7,
+         18.3,
+         11,
+         8
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         44,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/lotte-card motiv loca-365 form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name. Stadtplan als Liniennetz neu aufgebaut, keine Kartendaten des Originals.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2330/card_img/24131/2330card.png",
+      "https://www.card-gorilla.com/card/detail/2330"
+     ]
+    },
+    {
+     "product": "LOCA LIKIT 1.5",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "low",
+     "design": {
+      "id": "bank.lotte-card.likit-15",
+      "name": "LOCA LIKIT 1.5",
+      "base": {
+       "colors": [
+        "#DCE2C8",
+        "#DCE2C8"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#5A6A50",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.7,
+         9,
+         8,
+         11
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/lotte-card motiv likit-15 form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name. Die Stadtillustration ist stark vereinfacht (Ufer, Straßen, Häuser, Bäume, Brücke, Statue als Flächen).",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2975/card_img/48266/2975card.png",
+      "https://www.card-gorilla.com/card/detail/2975"
+     ]
+    },
+    {
+     "product": "LOCA LIKIT 2.0",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "low",
+     "design": {
+      "id": "bank.lotte-card.likit-20",
+      "name": "LOCA LIKIT 2.0",
+      "base": {
+       "colors": [
+        "#D3E3EA",
+        "#D3E3EA"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#4A6272",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.7,
+         9,
+         8,
+         11
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/lotte-card motiv likit-20 form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name. Die Stadtillustration ist stark vereinfacht (Ufer, Straßen, Häuser, Bäume, Brücke, Statue als Flächen).",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2987/card_img/48809/2987card.png",
+      "https://www.card-gorilla.com/card/detail/2987"
+     ]
+    },
+    {
+     "product": "위클리 VISA 롯데체크카드",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.lotte-card.weekly-check",
+      "name": "위클리 VISA 롯데체크카드",
+      "base": {
+       "colors": [
+        "#FFFFFF",
+        "#FFFFFF"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#222222",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.2,
+         18,
+         13.3,
+         12.4
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         40,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/lotte-card motiv weekly-check form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name. Punktkränze nachgebaut.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2147/card_img/21829/2147card.jpg",
+      "https://www.card-gorilla.com/card/detail/2147"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nh-card",
+   "name": "NH농협카드 (NH NongHyup)",
+   "country": "KR",
+   "bins": [],
+   "products": [
+    {
+     "product": "zgm 할인카드",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nh-card.zgm",
+      "name": "zgm 할인카드",
+      "base": {
+       "colors": [
+        "#F25945",
+        "#F25945"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.4,
+         9.7,
+         8,
+         10.9
+        ],
+        "network": [
+         32.6,
+         73,
+         18.6,
+         6.1
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#DCD2D0",
+      "motif": "asset:logos/nh-card motiv zgm form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2706/card_img/34299/2706card_3.png",
+      "https://www.card-gorilla.com/card/detail/2706"
+     ]
+    },
+    {
+     "product": "NH트래블리 체크카드",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nh-card.travely",
+      "name": "NH트래블리 체크카드",
+      "base": {
+       "colors": [
+        "#F3C6DC",
+        "#F3C6DC"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.4,
+         9.4,
+         8,
+         10.9
+        ],
+        "network": [
+         33,
+         71.6,
+         18.2,
+         11.4
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/nh-card motiv travely form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2727/card_img/36095/2727_1card.png",
+      "https://www.card-gorilla.com/card/detail/2727"
+     ]
+    },
+    {
+     "product": "NH20 해봄 체크카드",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nh-card.haebom",
+      "name": "NH20 해봄 체크카드",
+      "base": {
+       "colors": [
+        "#F9F4E6",
+        "#F9F4E6"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#C98F00",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         8.3,
+         18,
+         13.3,
+         12.2
+        ],
+        "network": [
+         63.8,
+         37.4,
+         18,
+         11.2
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/mastercard.svg",
+      "motif": "asset:logos/nh-card motiv haebom form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/362/card_img/45717/362card.png",
+      "https://www.card-gorilla.com/card/detail/362"
+     ]
+    },
+    {
+     "product": "올바른 FLEX 카드",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.nh-card.flex",
+      "name": "올바른 FLEX 카드",
+      "base": {
+       "colors": [
+        "#5FC3C4",
+        "#D81B72"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         9.2,
+         18.2,
+         11,
+         8.2
+        ],
+        "network": [
+         62.6,
+         45,
+         18.8,
+         6.2
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12.7,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "networkLogoRef": "asset:logos/visa.svg",
+      "networkTint": "#FFFFFF",
+      "motif": "asset:logos/nh-card motiv flex form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/666/card_img/47865/666card.png",
+      "https://www.card-gorilla.com/card/detail/666"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "samsung-card",
+   "name": "삼성카드 (Samsung Card)",
+   "country": "KR",
+   "bins": [],
+   "products": [
+    {
+     "product": "삼성 iD SELECT ALL 카드",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.samsung-card.id-select-all",
+      "name": "삼성 iD SELECT ALL 카드",
+      "base": {
+       "colors": [
+        "#FBF8F7",
+        "#FBF8F7"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#B5B5B8",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9.4,
+         8.3,
+         11.1
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/samsung-card motiv id-select-all form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2885/card_img/44212/2885card_1.png",
+      "https://www.card-gorilla.com/card/detail/2885"
+     ]
+    },
+    {
+     "product": "삼성카드 & MILEAGE PLATINUM (스카이패스)",
+     "network": "amex",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.samsung-card.mileage-platinum",
+      "name": "삼성카드 & MILEAGE PLATINUM (스카이패스)",
+      "base": {
+       "colors": [
+        "#000000",
+        "#000000"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9.4,
+         8.3,
+         11.2
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/samsung-card motiv mileage-platinum form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/49/card_img/42288/49card.png",
+      "https://www.card-gorilla.com/card/detail/49"
+     ]
+    },
+    {
+     "product": "삼성카드 taptap O",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.samsung-card.taptap-o",
+      "name": "삼성카드 taptap O",
+      "base": {
+       "colors": [
+        "#FFFFFF",
+        "#CE2E79"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#D2136E",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9.4,
+         8.3,
+         11.1
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/samsung-card motiv taptap-o form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/51/card_img/37691/51card.png",
+      "https://www.card-gorilla.com/card/detail/51"
+     ]
+    },
+    {
+     "product": "삼성 iD GLOBAL 카드",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.samsung-card.id-global",
+      "name": "삼성 iD GLOBAL 카드",
+      "base": {
+       "colors": [
+        "#E2B81C",
+        "#E2B81C"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#111111",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9.4,
+         8.3,
+         11.1
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/samsung-card motiv id-global form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name. Motiv: Frachtcontainer mit Verschlussstangen.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2676/card_img/32887/2676card_2.png",
+      "https://www.card-gorilla.com/card/detail/2676"
+     ]
+    },
+    {
+     "product": "삼성체크카드 & CASHBACK",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.samsung-card.cashback-check",
+      "name": "삼성체크카드 & CASHBACK",
+      "base": {
+       "colors": [
+        "#BFB6AF",
+        "#BFB6AF"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#4A4546",
+      "chip": "gold",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         9,
+         18.5,
+         13,
+         11.4
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/samsung-card motiv cashback-check form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/394/card_img/28057/394card.png",
+      "https://www.card-gorilla.com/card/detail/394"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shinhan",
+   "name": "신한카드 (Shinhan Card)",
+   "country": "KR",
+   "bins": [],
+   "products": [
+    {
+     "product": "신한카드 Mr.Life",
+     "network": "visa",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.shinhan.mr-life",
+      "name": "신한카드 Mr.Life",
+      "base": {
+       "colors": [
+        "#D01200",
+        "#D01200"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         18.5,
+         65.5,
+         8.1,
+         10.9
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/shinhan motiv mr-life form.svg",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/13/card_img/28201/13card.png",
+      "https://www.card-gorilla.com/card/detail/13"
+     ]
+    },
+    {
+     "product": "신한카드 Deep Oil",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.shinhan.deep-oil",
+      "name": "신한카드 Deep Oil",
+      "base": {
+       "colors": [
+        "#2B2729",
+        "#2B2729"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.3,
+         9.6,
+         8,
+         10.7
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/shinhan motiv deep-oil form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/39/card_img/31864/39card.png",
+      "https://www.card-gorilla.com/card/detail/39"
+     ]
+    },
+    {
+     "product": "신한카드 처음 (ANNIVERSE)",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.shinhan.first",
+      "name": "신한카드 처음 (ANNIVERSE)",
+      "base": {
+       "colors": [
+        "#14101E",
+        "#8E7CC0"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9,
+         8.3,
+         11.1
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/shinhan motiv first form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name. Der Planet ist als Verlaufskugel mit Ringen gezeichnet, ohne die Feinzeichnung des Fotos.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2759/card_img/37240/2759card.png",
+      "https://www.card-gorilla.com/card/detail/2759"
+     ]
+    },
+    {
+     "product": "신한카드 Simple Plan+",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.shinhan.simple-plan",
+      "name": "신한카드 Simple Plan+",
+      "base": {
+       "colors": [
+        "#17222F",
+        "#E9EEF2"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9.2,
+         8.3,
+         11.1
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/shinhan motiv simple-plan form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2950/card_img/47445/2950card_1.png",
+      "https://www.card-gorilla.com/card/detail/2950"
+     ]
+    },
+    {
+     "product": "신한카드 Air One",
+     "network": "amex",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.shinhan.air-one",
+      "name": "신한카드 Air One",
+      "base": {
+       "colors": [
+        "#00C3FA",
+        "#00C3FA"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9,
+         8.3,
+         11.1
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         6,
+         12,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/shinhan motiv air-one form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/466/card_img/37854/466card.png",
+      "https://www.card-gorilla.com/card/detail/466"
+     ]
+    },
+    {
+     "product": "신한카드 SOL트래블 체크",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.shinhan.sol-travel",
+      "name": "신한카드 SOL트래블 체크",
+      "base": {
+       "colors": [
+        "#9BD8F4",
+        "#9BD8F4"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#10151C",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         26.8,
+         9,
+         8.3,
+         11.1
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/shinhan motiv sol-travel form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name. Spielbrett-Motiv vereinfacht.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2667/card_img/32473/2660card.png",
+      "https://www.card-gorilla.com/card/detail/2667"
+     ]
+    },
+    {
+     "product": "신한카드 Deep Dream 체크",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.shinhan.deep-dream",
+      "name": "신한카드 Deep Dream 체크",
+      "base": {
+       "colors": [
+        "#DCE2E8",
+        "#0D2F55"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "landscape",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         9,
+         18.5,
+         11.1,
+         8.5
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         85.6,
+         53.98
+        ],
+        "issuer": [
+         69.0,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/shinhan motiv deep-dream form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/281/card_img/20503/281card.png",
+      "https://www.card-gorilla.com/card/detail/281"
+     ]
+    },
+    {
+     "product": "신한카드 Hey Young 체크",
+     "network": "visa_debit",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.shinhan.hey-young",
+      "name": "신한카드 Hey Young 체크",
+      "base": {
+       "colors": [
+        "#006BFF",
+        "#006BFF"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#0B1420",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.1,
+         9.2,
+         8.1,
+         11
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         37.4,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/shinhan motiv hey-young form.svg",
+      "networkTint": "#FFFFFF"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/618/card_img/21385/618card.png",
+      "https://www.card-gorilla.com/card/detail/618"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "toss-bank",
+   "name": "토스뱅크 (Toss Bank)",
+   "country": "KR",
+   "bins": [],
+   "products": [
+    {
+     "product": "토스뱅크 체크카드",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.toss-bank.check",
+      "name": "토스뱅크 체크카드",
+      "base": {
+       "colors": [
+        "#DEF808",
+        "#DEF808"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#F4F9D8",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.4,
+         9.3,
+         8.1,
+         10.6
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/toss-bank motiv check form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2269/card_img/40299/2269card_1.png",
+      "https://www.card-gorilla.com/card/detail/2269"
+     ]
+    },
+    {
+     "product": "토스뱅크 K-패스 체크카드",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.toss-bank.k-pass",
+      "name": "토스뱅크 K-패스 체크카드",
+      "base": {
+       "colors": [
+        "#1C1C1E",
+        "#1C1C1E"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#FFFFFF",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.2,
+         9,
+         8.3,
+         11
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         21.0,
+         3.6,
+         12,
+         5.4
+        ],
+        "issuerColor": "#1A1A1A"
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/toss-bank motiv k-pass form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/3046/card_img/50540/3046card.png",
+      "https://www.card-gorilla.com/card/detail/3046"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "woori",
+   "name": "우리카드 (Woori Card)",
+   "country": "KR",
+   "bins": [],
+   "products": [
+    {
+     "product": "카드의정석2 SUPER",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.woori.super",
+      "name": "카드의정석2 SUPER",
+      "base": {
+       "colors": [
+        "#0AF5F5",
+        "#0AF5F5"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#111111",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.9,
+         9.9,
+         8.2,
+         11.1
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/woori motiv super form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2980/card_img/50662/2980card_2.png",
+      "https://www.card-gorilla.com/card/detail/2980"
+     ]
+    },
+    {
+     "product": "카드의정석2 ROUTINE",
+     "network": "mastercard",
+     "kind": "credit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.woori.routine",
+      "name": "카드의정석2 ROUTINE",
+      "base": {
+       "colors": [
+        "#FDD00A",
+        "#FDD00A"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#111111",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.4,
+         9.9,
+         8.5,
+         11
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/woori motiv routine form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2993/card_img/49028/2993card_1.png",
+      "https://www.card-gorilla.com/card/detail/2993"
+     ]
+    },
+    {
+     "product": "카드의정석 EVERY CHECK",
+     "network": "debit_mastercard",
+     "kind": "debit",
+     "basedOn": "base.solid-color",
+     "generation": "current",
+     "confidence": "medium",
+     "design": {
+      "id": "bank.woori.every-check",
+      "name": "카드의정석 EVERY CHECK",
+      "base": {
+       "colors": [
+        "#FFFFFF",
+        "#FFFFFF"
+       ],
+       "angle": 160
+      },
+      "shapes": [],
+      "finish": "plain",
+      "textStyle": "printed",
+      "textColor": "#111111",
+      "chip": "silver",
+      "contactless": false,
+      "numberPlacement": "back",
+      "orientation": "portrait",
+      "bankLogoPosition": "topLeft",
+      "layout": "classic",
+      "areas": [],
+      "place": {
+       "front": {
+        "chip": [
+         27.4,
+         9.7,
+         8.2,
+         11
+        ],
+        "hide": [
+         "holder",
+         "number",
+         "expiry",
+         "contactless",
+         "network",
+         "logo",
+         "issuer"
+        ],
+        "motif": [
+         0,
+         0,
+         53.98,
+         85.6
+        ],
+        "issuer": [
+         4.6,
+         3.6,
+         12,
+         5.4
+        ]
+       },
+       "back": {}
+      },
+      "motif": "asset:logos/woori motiv every-check form.svg"
+     },
+     "notes": "Vorlage nach dem Kartenbild des Anbieters (über Card Gorilla); Formen neu gezeichnet. Auf der Vorderseite stehen weder Nummer noch Name. Handgemalte Schrift als Pinselbuchstaben nachgebaut.",
+     "sources": [
+      "https://d1c5n4ri2guedi.cloudfront.net/card/2552/card_img/29589/2552card.png",
+      "https://www.card-gorilla.com/card/detail/2552"
+     ]
+    }
+   ]
+  }
+ ]
+}

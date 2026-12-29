@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cardfold Logo-Werkstatt</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10201f);--ink:light-dark(#18262a,#e6f1ef);--dim:light-dark(#566a6c,#a9c0bd);--line:light-dark(#cbdcda,#2f4a47);--acc:#006a6a;--gold:#e8c46c;--link:light-dark(#00504f,#7fd7d3)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+header{background:var(--acc);color:#fff;padding:16px}h1{font:700 26px/1.1 system-ui,sans-serif;margin:0}header p{margin:6px 0 0;max-width:68ch}
+main{max-width:1000px;margin:auto;padding:16px;display:grid;gap:16px}
+@media(min-width:800px){main{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.voll{grid-column:1/-1}}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+select,button,label.f{font:inherit;min-height:44px;padding:8px 14px;border-radius:6px;border:1px solid var(--dim);background:var(--bg);color:var(--ink);cursor:pointer}
+label.f{display:inline-flex;align-items:center}label.f input{position:absolute;opacity:0;width:1px}select{flex:1 1 180px}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff}button:disabled{opacity:.5;cursor:default}
+:focus-visible,label.f:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+#stage{background:#fff;color:#000;border:1px solid var(--line);border-radius:8px;height:min(46vh,340px);display:grid;place-items:center;padding:16px;overflow:hidden}
+#stage svg{width:100%;height:100%}#stage p{color:#555;text-align:center;max-width:36ch}
+h2{font-size:18px;margin:0 0 6px}section{display:grid;gap:10px;align-content:start}p{margin:0}.dim{color:var(--dim);font-size:15px}a{color:var(--link)}
+progress{width:100%;height:14px;accent-color:var(--acc)}
+#fehlliste{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 12px}
+#fehlliste li{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#fraglich{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#fraglich figure{margin:0;border:1px solid var(--line);border-radius:6px;padding:6px;background:#fff;color:#000;text-align:center;font-size:11px;overflow:hidden}
+#fraglich svg{width:100%;height:64px;display:block}
+#fraglich button{margin:4px 2px 0}
+#proben{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+#proben figure{margin:0;border:1px solid var(--line);border-radius:6px;padding:6px;background:#fff;color:#000;text-align:center;font-size:11px;overflow:hidden}
+#proben svg{width:100%;height:52px;display:block}
+.warn{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.gut{color:light-dark(#0b6b2a,#8fe3a6)}.pruef{color:light-dark(#8a4b00,#f1c27d)}
+</style></head><body>
+<header><h1>Cardfold Logo-Werkstatt</h1>
+<p>Holt die Logos der Banken in deinen Browser, zeichnet Rasterbilder zu SVG um und packt alles zu einer Datei, die du in Cardfold importierst. Alles geschieht auf deinem Rechner; es wird nichts verteilt und nichts hochgeladen.</p></header>
+<main>
+<section><div class="row"><select id="land" aria-label="Land"></select></div>
+<div class="row"><button id="prev" aria-label="Vorige Bank">‹</button><select id="bank" aria-label="Bank"></select><button id="next" aria-label="Nächste Bank">›</button></div>
+<div class="row"><select id="stil" aria-label="Fassung"><option value="auto">Beste vorhandene Fassung</option><option value="umzeichnen">Rasterbild umzeichnen (erzeugt)</option><option value="einbetten">Rasterbild einbetten (unverändert)</option></select></div>
+<div id="stage"><p>Bank wählen. Dafür ist Internet nötig.</p></div></section>
+<section><div><h2 id="name"></h2><p id="info" class="dim"></p></div>
+<div class="row"><button id="uebernehmen" class="p" disabled>Zur Sammlung</button><button id="save" disabled>Dieses Logo als SVG</button><label class="f">Eigene Datei dafür …<input id="eine" type="file" accept=".svg,image/svg+xml,image/png,image/jpeg,image/webp"><input id="fehldatei" type="file" accept=".svg,image/svg+xml,image/png,image/jpeg,image/webp"></label></div>
+<div><h2>Alle in einer Datei</h2><p class="dim">Sucht nacheinander die Logos aller Banken des gewählten Landes (oder aller Länder). Höchstens eine Anfrage pro Sekunde; Gefundenes merkt sich der Browser. Gesammelt werden nur Treffer, deren Webseite zur Bank passt; unsichere Treffer siehst du einzeln und übernimmst sie selbst.</p></div>
+<div class="row"><button id="alle" class="p">Alle einsammeln</button><button id="stop" disabled>Anhalten</button></div>
+<progress id="bar" max="1" value="0" aria-label="Fortschritt"></progress><p id="stat" class="dim" role="status"></p>
+<div class="row"><button id="paket" class="p" disabled>Alle als SVG speichern</button><button id="nachweis" disabled>Nachweisliste (CSV)</button><label class="f">Eigene Dateien dazulegen …<input id="datei" type="file" accept=".svg,image/svg+xml,image/png,image/jpeg,image/webp" multiple></label></div>
+<p class="dim">Die Datei heißt <b>logos_alle.svgz</b>: eine gepackte SVG mit einer Ebene je Logo (wie bei der Wappen-Werkstatt). In Cardfold: Einstellungen → Bankdaten → <b>Datei importieren …</b>. Cardfold fragt vorher nach und ergänzt früher importierte Logos. Eigene Dateien: Der Dateiname bestimmt, wofür das Logo gilt (z. B. <b>meine-bank.svg</b>); trägt er denselben Namen wie ein gesammeltes Logo, ersetzt es dieses.</p></section>
+<section class="voll" id="pruefen" hidden><h2>Bitte prüfen</h2><p class="dim">Bei diesen Treffern ist nicht sicher, dass das Logo zur Bank gehört. Nur übernehmen, was stimmt.</p><div id="fraglich"></div></section>
+<section class="voll" id="fehlt" hidden><h2>Nicht gefunden</h2><p class="dim">Für diese gibt es kein freies Logo bei Wikimedia. Webseite öffnen, Logo speichern, dann „Datei wählen“.</p><ul id="fehlliste"></ul></section>
+<section class="voll" id="vorschau" hidden><h2>Gesammelt</h2><div id="proben"></div></section>
+<div class="warn dim voll"><b>Zu den Quellen:</b> Gesucht wird auf Wikimedia Commons, Wikidata und Wikipedia. Rasterbilder (PNG, JPG) zeichnet die Seite zu SVG um; das sind automatische Umzeichnungen, keine Originale. Bitte vor der Nutzung in der Vorschau ansehen. Die Logos sind für deinen eigenen Tresor gedacht; die Datei gibst du nicht weiter. Die Liste der Banken stammt aus dem öffentlichen Daten-Repository <a href="https://github.com/physikalis/cardfold-bankdaten">physikalis/cardfold-bankdaten</a>; die Seite selbst enthält keine Logos.</div>
+</main>
+<script>
+"use strict";
+/* Je Bank: f = Cardfold-Dateiname, n = Name, k = Kurzname, l = Land (ZZ = Marken und Programme), w = Webseite, q = Wikidata-Kennung, c = freie Commons-Datei – erzeugt aus data/banken/*.md, data/logo-lizenzen.json und data/banken/logo-quellen.json */
+const LISTE=__LISTE__;
+const MOTIVE=__EBENEN__;
+const PAUSE=1000,PAUSE_DATEI=250,MAXBYTES=6000000,MAXGESAMT=60*1024*1024;
+const $=i=>document.getElementById(i),NS="http://www.w3.org/2000/svg";
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const sammlung=new Map();   // Cardfold-Name -> {text, urheber, lizenz, seite, quelle, art}
+let laeuft=false,stopp=false,aktuell=null,gesehen=0;
+
+/* ---------- Zwischenspeicher (IndexedDB) ---------- */
+let db=null;const dbReady=new Promise(r=>{try{const q=indexedDB.open("cardfold-logos",2);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains("svg"))d.createObjectStore("svg")};q.onsuccess=()=>{db=q.result;r()};q.onerror=()=>r()}catch(e){r()}});
+const dbGet=k=>new Promise(r=>{if(!db)return r();try{const q=db.transaction("svg").objectStore("svg").get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r()}catch(e){r()}});
+const dbPut=(k,v)=>{try{db&&db.transaction("svg","readwrite").objectStore("svg").put(v,k)}catch(e){}};
+
+/* ---------- Abruf mit Pause und Wiederholung ---------- */
+let letzter=0;
+async function hole(url,pause=PAUSE){for(let n=0;n<4;n++){const w=letzter+pause-Date.now();if(w>0)await wait(w);letzter=Date.now();
+  const r=await fetch(url);if(r.ok)return r;if(r.status!==429&&r.status<500)throw Error("HTTP "+r.status);await wait(2000*(n+1))}throw Error("Server überlastet")}
+const plain=h=>{const d=new DOMParser().parseFromString(h||"","text/html");return d.body.textContent.replace(/\s+/g," ").trim().slice(0,160)};
+function host(u){try{let h=new URL(/^[a-z]+:\/\//i.test(u)?u:"https://"+u).hostname.toLowerCase().replace(/^www\./,"");const p=h.split(".");
+  return p.length>=3&&/^(co|com|org|ac|gov)$/.test(p[p.length-2])&&p[p.length-1].length===2?p.slice(-3).join("."):p.slice(-2).join(".")}catch(e){return""}}
+const api=(wiki,q)=>hole(`https://${wiki}/w/api.php?format=json&formatversion=2&origin=*&`+q).then(r=>r.json());
+
+/* ---------- Commons: Adresse, Urheber, Lizenz einer Datei ---------- */
+const meta={};
+async function ladeMeta(namen){
+  namen=[...new Set(namen)].filter(n=>!meta[n]);
+  for(let i=0;i<namen.length;i+=40){const teil=namen.slice(i,i+40);
+    const j=await api("commons.wikimedia.org","action=query&redirects=1&prop=imageinfo&iiprop=url|size|extmetadata&iiextmetadatafilter=Artist|LicenseShortName&titles="+encodeURIComponent(teil.map(n=>"File:"+n).join("|")));
+    const q=j.query||{},weg={};
+    for(const k of["normalized","redirects"])for(const x of q[k]||[])weg[x.from.replace(/^File:/,"")]=x.to.replace(/^File:/,"");
+    const by={};for(const p of q.pages||[])if(p.imageinfo)by[p.title.replace(/^File:/,"")]=p.imageinfo[0];
+    for(const n of teil){let z=n,c=0;while(weg[z]&&c++<4)z=weg[z];const m=by[z],e=m&&m.extmetadata||{};
+      meta[n]=m?{url:m.url,seite:m.descriptionurl,groesse:m.size||0,urheber:plain(e.Artist&&e.Artist.value)||"siehe Dateiseite",lizenz:plain(e.LicenseShortName&&e.LicenseShortName.value)||"siehe Dateiseite"}:{fehlt:true}}}}
+const istSvg=n=>/\.svg$/i.test(n||"");
+
+/* ---------- Wikidata: Eintrag der Bank finden (Webseite muss stimmen) und Logo-Datei (P154) ---------- */
+const wert=a=>a.mainsnak&&a.mainsnak.datavalue&&a.mainsnak.datavalue.value;
+function logosVon(ent){const aus=((ent.claims||{}).P154||[]).filter(a=>a.rank!=="deprecated"&&!(a.qualifiers&&a.qualifiers.P582)&&typeof wert(a)==="string");
+  const svg=aus.filter(a=>istSvg(wert(a))),rest=aus.filter(a=>!istSvg(wert(a)));
+  const wahl=l=>(l.find(a=>a.rank==="preferred")||l[0]);const s=wahl(svg),r=wahl(rest);return{svg:s&&wert(s),raster:r&&wert(r)}}
+async function entitaeten(ids){const out={};
+  for(let i=0;i<ids.length;i+=40){const t=ids.slice(i,i+40);
+    const j=await api("www.wikidata.org","action=wbgetentities&props=claims|sitelinks|labels|aliases&languages=de|en|es|pt&ids="+t.join("|"));Object.assign(out,j.entities||{})}return out}
+const namen=e=>[...new Set([e.n.replace(/\s*\([^)]*\)/g,"").replace(/\s+Kreditkarte.*$/i,"").trim(),e.n.split("–")[0].trim(),e.k].filter(Boolean))];
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\.(svg|png|jpe?g|webp)$/,"").replace(/\([^)]*\)/g,"")
+  .replace(/logotipo|logotype|logo|wordmark/g," ").replace(/\b(vector|new|nuevo|novo|color|colour|official|oficial|of|the)\b|(19|20)\d\d/g," ").replace(/[^a-z0-9]/g,"");
+const passt=(e,text)=>namen(e).some(n=>norm(n)&&norm(n)===norm(text));
+const bezeichnungen=ent=>[...Object.values(ent.labels||{}).map(x=>x.value),...Object.values(ent.aliases||{}).flat().map(x=>x.value)];
+async function wikidataFinden(e){
+  if(e.q){const ent=(await entitaeten([e.q]))[e.q];return ent?{q:e.q,ent,bestaetigt:true}:null}
+  const hb=e.w?host(e.w):"",qs=[];
+  for(const term of[...new Set([e.n.replace(/\s*\([^)]*\)/g,"").replace(/\s+Kreditkarte.*$/i,"").trim(),e.n,e.k].filter(Boolean))]){
+    // Volltextsuche: findet Einträge auch ohne deutsche Bezeichnung (viele Banken gibt es nur auf Spanisch oder Portugiesisch)
+    const j=await api("www.wikidata.org","action=query&list=search&srlimit=8&srsearch="+encodeURIComponent(term));
+    for(const x of j.query&&j.query.search||[])if(!qs.includes(x.title))qs.push(x.title);if(qs.length>=8)break}
+  if(!qs.length)return null;
+  const ents=await entitaeten(qs.slice(0,12));let erster=null;
+  for(const q of qs){const ent=ents[q];if(!ent)continue;
+    const webs=((ent.claims||{}).P856||[]).map(wert).filter(x=>typeof x==="string");
+    if(hb&&webs.some(w=>host(w)===hb))return{q,ent,bestaetigt:true};
+    if(!erster&&bezeichnungen(ent).some(x=>passt({n:e.n},x)))erster={q,ent,bestaetigt:false}}
+  return erster}
+
+/* ---------- Wikipedia: Bild am Seitenanfang, wenn Wikidata kein Logo kennt ---------- */
+const LOGO_NAME=/logo|wordmark|signet|schriftzug|brand/i,KEIN_LOGO=/commons-logo|wiki(media|quote|books|source|news|voyage|versity|species)|antennapod|podcast|wikipedia|wikidata|flag|icon-|ambox|question|edit-|padlock|symbol_.*vote|disambig|portal|merge|wiktionary|nuvola|crystal|folder|emblem-/i;
+async function wikiDatei(lang,datei){const j=await api(lang+".wikipedia.org","action=query&prop=imageinfo&iiprop=url|size&titles="+encodeURIComponent("File:"+datei.replace(/^(File|Datei):/i,"")));
+  const i=((j.query&&j.query.pages||[])[0]||{}).imageinfo;return i&&i[0]}
+const FUELL=/^(banco|bank|banca|caja|card|group|grupo|the|del|de|la|el|credito|crédito)$/i;
+function bezug(e,datei){const d=norm(datei),w=namen(e).flatMap(n=>n.split(/[^\p{L}\p{N}]+/u)).filter(w=>w.length>=2&&!FUELL.test(w)).map(norm).filter(Boolean);
+  return w.some(x=>d.includes(x))||namen(e).some(n=>d.includes(norm(n)))}
+async function wikipediaBild(ent,e){
+  const sl=ent.sitelinks||{};
+  for(const k of["enwiki","eswiki","ptwiki","dewiki",...Object.keys(sl).filter(k=>/wiki$/.test(k)&&!/^(commons|species|meta|wikidata|en|es|pt|de)wiki$/.test(k)).slice(0,2)]){
+    const s=sl[k];if(!s)continue;const lang=k.replace(/wiki$/,"").replace(/_/g,"-"),seite=`https://${lang}.wikipedia.org/wiki/`+encodeURIComponent(s.title.replace(/ /g,"_"));
+    try{
+      // Bild am Seitenanfang (auch nicht frei lizenzierte, die nur in dieser Wikipedia liegen)
+      const j=await api(lang+".wikipedia.org","action=query&prop=pageimages&piprop=original|name&pilicense=any&titles="+encodeURIComponent(s.title));
+      const p=(j.query&&j.query.pages||[])[0],o=p&&p.original;
+      if(o&&LOGO_NAME.test(p.pageimage||"")&&!KEIN_LOGO.test(p.pageimage)&&bezug(e,p.pageimage))return{url:o.source.split("?")[0],seite,datei:p.pageimage};
+      // sonst die Bilder der Seite durchsehen: das Logo steht meist im Infokasten
+      const l=await api(lang+".wikipedia.org","action=query&prop=images&imlimit=60&titles="+encodeURIComponent(s.title));
+      const namen=((l.query&&l.query.pages||[])[0]||{}).images||[];
+      const gut=namen.map(x=>x.title.replace(/^[^:]+:/,"")).filter(n=>LOGO_NAME.test(n)&&!KEIN_LOGO.test(n)&&bezug(e,n)&&/\.(svg|png|jpe?g|webp)$/i.test(n));
+      gut.sort((a,b)=>(istSvg(b)-istSvg(a))||(a.length-b.length));
+      for(const n of gut.slice(0,2)){const i=await wikiDatei(lang,n);if(i&&i.url)return{url:i.url,seite,datei:n}}
+    }catch(x){}}
+  return null}
+
+/* ---------- ohne Wikidata-Logo: nach dem Namen suchen (immer zu prüfen) ---------- */
+async function commonsSuche(e){
+  for(const n of namen(e)){
+    const j=await api("commons.wikimedia.org","action=query&list=search&srnamespace=6&srlimit=15&srsearch="+encodeURIComponent(n+" logo"));
+    const d=(j.query&&j.query.search||[]).map(x=>x.title.replace(/^[^:]+:/,"")).filter(d=>/\.(svg|png|jpe?g|webp)$/i.test(d)&&passt(e,d));
+    d.sort((a,b)=>istSvg(b)-istSvg(a));if(d.length)return d[0]}
+  return null}
+async function wikipediaSuche(e){
+  for(const lang of["es","pt","en"])for(const n of namen(e)){
+    const j=await api(lang+".wikipedia.org","action=query&list=search&srlimit=5&srsearch="+encodeURIComponent(n));
+    const s=(j.query&&j.query.search||[]).map(x=>x.title).find(x=>passt(e,x));
+    if(s){const w=await wikipediaBild({sitelinks:{[lang+"wiki"]:{title:s}}},e);if(w)return w}}
+  return null}
+
+/* ---------- SVG säubern: keine Skripte, keine Fremdverweise ---------- */
+function saeubern(text){
+  const raster=/^data:image\/(png|jpe?g|gif|webp);base64,/i;
+  const x=new DOMParser().parseFromString(text,"image/svg+xml"),w=x.documentElement;
+  if(x.querySelector("parsererror")||w.localName!=="svg"||w.namespaceURI!==NS)throw Error("keine lesbare SVG-Datei");
+  for(const e of[w,...w.querySelectorAll("*")]){const n=e.localName; // auch die Angaben am äußersten <svg>
+    if(/^(script|foreignObject|iframe|audio|video|object|embed|animate.*|set|handler|listener)$/i.test(n)){e.remove();continue}
+    if(n==="image"){const h=e.getAttribute("href")||e.getAttribute("xlink:href")||"";if(!/^data:image\/(png|jpeg|gif|webp);base64,/i.test(h)){e.remove();continue}}
+    if(n==="style")e.textContent=e.textContent.replace(/\\/g,"").replace(/@import[^;]*;?/gi,"").replace(/url\(\s*['"]?(?!#|data:image\/(png|jpe?g|gif|webp);)[^)]*\)/gi,"none");
+    for(const a of[...e.attributes]){const v=a.value;
+      if(a.name==="style"&&v.includes("\\"))a.value=v.replace(/\\/g,"");
+      if(/^on/i.test(a.name)||a.name==="xml:base"||(/^(xlink:)?href$/i.test(a.name)&&!raster.test(v.trim())&&!v.trim().startsWith("#"))||/url\((?!\s*['"]?(#|data:image\/(png|jpe?g|gif|webp);))/i.test(v))e.removeAttributeNode(a)}}
+  for(const a of[...w.attributes])if(/^on/i.test(a.name))w.removeAttributeNode(a);
+  const weg=x.createTreeWalker(w,NodeFilter.SHOW_PROCESSING_INSTRUCTION),pi=[];while(weg.nextNode())pi.push(weg.currentNode);pi.forEach(k=>k.remove());
+  let s=new XMLSerializer().serializeToString(w);
+  if(s.split("\n").some(z=>z.startsWith("=== ")))s=s.replace(/^=== /gm,"==&#61; ");
+  return s}
+function sicherName(n){
+  n=n.replace(/[\\/:*?"<>|\u0000-\u001f]/g,"-").replace(/\.{2,}/g,".").replace(/^[.\s]+/,"").trim();
+  if(!/\.svg$/i.test(n))n=n.replace(/\.[^.]*$/,"")+".svg";
+  n=n.replace(/[\s.]+(\.svg)$/i,"$1");
+  if(/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(n))n="_"+n;
+  return n.length>100?n.slice(0,92)+".svg":n}
+
+/* ---------- Rasterbild zu SVG umzeichnen (Farbflächen, Umrisse nachgezogen) ---------- */
+const hex=c=>"#"+c.map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");
+const abst=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+function rasterLesen(bmp,laenge){
+  let s=Math.max(bmp.width,bmp.height);const f=Math.max(240,Math.min(laenge,s))/s,W=Math.max(8,Math.round(bmp.width*f)),H=Math.max(8,Math.round(bmp.height*f));
+  const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d",{willReadFrequently:true});g.imageSmoothingQuality="high";g.drawImage(bmp,0,0,W,H);
+  return{W,H,d:g.getImageData(0,0,W,H).data,canvas:c}}
+function hintergrund(W,H,d){const N=W*H,bg=new Uint8Array(N);let durch=0;
+  for(let i=0;i<N;i++)if(d[i*4+3]<40){bg[i]=1;durch++}
+  if(durch>N*.04)return bg;
+  const ecken=[0,W-1,(H-1)*W,N-1].map(i=>[d[i*4],d[i*4+1],d[i*4+2]]),m=ecken[0];
+  if(!ecken.every(e=>abst(e,m)<36))return bg;       // kein einfarbiger Hintergrund erkennbar
+  const nah=i=>d[i*4+3]>=40&&abst([d[i*4],d[i*4+1],d[i*4+2]],m)<44,st=[];
+  const dran=i=>{if(!bg[i]&&nah(i)){bg[i]=1;st.push(i)}};
+  for(let x=0;x<W;x++){dran(x);dran((H-1)*W+x)}for(let y=0;y<H;y++){dran(y*W);dran(y*W+W-1)}
+  while(st.length){const i=st.pop(),x=i%W,y=(i/W)|0;if(x>0)dran(i-1);if(x<W-1)dran(i+1);if(y>0)dran(i-W);if(y<H-1)dran(i+W)}
+  // eingeschlossene kleine Flächen in Hintergrundfarbe (Innenräume von Buchstaben) ebenfalls frei machen
+  const seen=new Uint8Array(N);
+  for(let i0=0;i0<N;i0++){if(bg[i0]||seen[i0]||!nah(i0))continue;const kl=[i0];seen[i0]=1;const alle=[];
+    while(kl.length){const i=kl.pop();alle.push(i);const x=i%W,y=(i/W)|0;
+      for(const j of[x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1])if(j>=0&&!seen[j]&&!bg[j]&&nah(j)){seen[j]=1;kl.push(j)}}
+    if(alle.length<N*.02)for(const i of alle)bg[i]=1}
+  return bg}
+function palette(d,bg,N,k){
+  const pts=[];const schritt=Math.max(1,Math.floor(N/24000));
+  for(let i=0;i<N;i+=schritt)if(!bg[i])pts.push([d[i*4],d[i*4+1],d[i*4+2]]);
+  if(!pts.length)return[];
+  let z=[pts[0]];
+  while(z.length<k){let best=null,bd=0;for(const p of pts){const m=Math.min(...z.map(c=>abst(c,p)));if(m>bd){bd=m;best=p}}if(!best||bd<50)break;z.push(best)}
+  for(let it=0;it<8;it++){const s=z.map(()=>[0,0,0,0]);
+    for(const p of pts){let b=0,bd=1e9;for(let j=0;j<z.length;j++){const q=abst(z[j],p);if(q<bd){bd=q;b=j}}s[b][0]+=p[0];s[b][1]+=p[1];s[b][2]+=p[2];s[b][3]++}
+    z=z.map((c,j)=>s[j][3]?[s[j][0]/s[j][3],s[j][1]/s[j][3],s[j][2]/s[j][3]]:c)}
+  return z}
+function modus(lab,W,H,n){const o=new Int16Array(lab.length);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(lab[i]<0){o[i]=-1;continue}
+    const z=new Array(n).fill(0);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const l=lab[yy*W+xx];if(l>=0)z[l]++}
+    let b=lab[i];for(let j=0;j<n;j++)if(z[j]>z[b])b=j;o[i]=b}
+  return o}
+function schleifen(m,W,H){const V=W+1,out=new Map(),add=(a,b,c,d)=>{const k=b*V+a;let l=out.get(k);if(!l)out.set(k,l=[]);l.push(d*V+c)};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!m[y*W+x])continue;
+    if(y===0||!m[(y-1)*W+x])add(x,y,x+1,y);if(x===W-1||!m[y*W+x+1])add(x+1,y,x+1,y+1);
+    if(y===H-1||!m[(y+1)*W+x])add(x+1,y+1,x,y+1);if(x===0||!m[y*W+x-1])add(x,y+1,x,y)}
+  const res=[];
+  for(const[start,l0]of out){while(l0.length){const pts=[];let cur=start;
+    do{const l=out.get(cur);if(!l||!l.length)break;const nxt=l.pop();pts.push([cur%V,(cur/V)|0]);cur=nxt}while(cur!==start);
+    if(pts.length>=3)res.push(pts)}}
+  return res}
+function flaeche(p){let a=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];a+=p[i][0]*q[1]-q[0]*p[i][1]}return a/2}
+function dp(p,i0,i1,eps,keep){let md=0,mi=-1;const a=p[i0],b=p[i1],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1e-9;
+  for(let i=i0+1;i<i1;i++){const d=Math.abs((p[i][0]-a[0])*dy-(p[i][1]-a[1])*dx)/L;if(d>md){md=d;mi=i}}
+  if(md>eps&&mi>0){dp(p,i0,mi,eps,keep);keep[mi]=1;dp(p,mi,i1,eps,keep)}}
+function vereinfachen(p,eps){
+  const q=p.filter((c,i)=>{const a=p[(i+p.length-1)%p.length],b=p[(i+1)%p.length];return(c[0]-a[0])*(b[1]-c[1])!==(c[1]-a[1])*(b[0]-c[0])});
+  if(q.length<4)return q;let far=0,fd=0;for(let i=1;i<q.length;i++){const d=Math.hypot(q[i][0]-q[0][0],q[i][1]-q[0][1]);if(d>fd){fd=d;far=i}}
+  const keep=new Uint8Array(q.length);keep[0]=keep[far]=1;
+  const h1=q.slice(0,far+1),h2=q.slice(far).concat([q[0]]);const k1=new Uint8Array(h1.length),k2=new Uint8Array(h2.length);k1[0]=k1[h1.length-1]=k2[0]=k2[h2.length-1]=1;
+  dp(h1,0,h1.length-1,eps,k1);dp(h2,0,h2.length-1,eps,k2);
+  return h1.filter((c,i)=>k1[i]).concat(h2.filter((c,i)=>k2[i]).slice(1,-1))}
+const zahl=v=>String(Math.round(v*10)/10);
+function umzeichnen(bmp){
+  const{W,H,d}=rasterLesen(bmp,640),N=W*H,bg=hintergrund(W,H,d);
+  let pal=palette(d,bg,N,6);if(!pal.length)throw Error("kein Bildinhalt erkannt");
+  let lab=new Int16Array(N);
+  for(let i=0;i<N;i++){if(bg[i]){lab[i]=-1;continue}const p=[d[i*4],d[i*4+1],d[i*4+2]];let b=0,bd=1e9;for(let j=0;j<pal.length;j++){const q=abst(pal[j],p);if(q<bd){bd=q;b=j}}lab[i]=b}
+  lab=modus(lab,W,H,pal.length);
+  const cnt=new Array(pal.length).fill(0);for(let i=0;i<N;i++)if(lab[i]>=0)cnt[lab[i]]++;
+  const gesamt=cnt.reduce((a,b)=>a+b,0),teile=[];
+  for(let j=0;j<pal.length;j++){if(cnt[j]<gesamt*.004)continue;
+    const m=new Uint8Array(N);for(let i=0;i<N;i++)if(lab[i]===j)m[i]=1;
+    const ds=[];for(const s of schleifen(m,W,H)){if(Math.abs(flaeche(s))<5)continue;const v=vereinfachen(s,1.1);if(v.length>=3)ds.push("M"+v.map(c=>zahl(c[0])+" "+zahl(c[1])).join("L")+"Z")}
+    if(ds.length)teile.push({n:cnt[j],c:hex(pal[j]),d:ds.join("")})}
+  if(!teile.length)throw Error("kein Bildinhalt erkannt");
+  teile.sort((a,b)=>b.n-a.n);
+  return`<svg xmlns="${NS}" viewBox="0 0 ${W} ${H}">`+teile.map(t=>`<path fill="${t.c}" fill-rule="evenodd" d="${t.d}"/>`).join("")+`</svg>`}
+function einbetten(bmp){const{W,H,canvas}=rasterLesen(bmp,480);
+  return`<svg xmlns="${NS}" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${W} ${H}"><image width="${W}" height="${H}" xlink:href="${canvas.toDataURL("image/png")}"/></svg>`}
+async function rasterZuSvg(blob,stil){const bmp=await createImageBitmap(blob);try{return stil==="einbetten"?einbetten(bmp):umzeichnen(bmp)}finally{bmp.close&&bmp.close()}}
+
+/* ---------- Ein Logo finden und holen ---------- */
+async function dateiHolen(url,commonsName){
+  const k="f:"+url;let z=await dbGet(k);if(z)return z;
+  const b=await(await hole(url,PAUSE_DATEI)).blob();if(b.size>MAXBYTES)throw Error("Datei zu groß");
+  z={art:/svg/i.test(b.type)||/\.svg(\?|$)/i.test(url)?"svg":"raster",blob:b,text:null};
+  if(z.art==="svg")z.text=await b.text();dbPut(k,z);return z}
+/* ---------- Rezepte: belegte Quelle je Logoname, Varianten aus dem Grundlogo ---------- */
+function umformen(text,r){
+  const x=new DOMParser().parseFromString(text,"image/svg+xml"),w=x.documentElement,pfade=[...w.querySelectorAll("path")];
+  if(r.dreh){ // um 90° gedreht (senkrechte Kartenlogos)
+    const vb=(w.getAttribute("viewBox")||"0 0 "+parseFloat(w.getAttribute("width"))+" "+parseFloat(w.getAttribute("height"))).trim().split(/[\s,]+/).map(Number),g=x.createElementNS(NS,"g");
+    while(w.firstChild)g.appendChild(w.firstChild);g.setAttribute("transform","rotate("+r.dreh+")");w.appendChild(g);
+    w.setAttribute("viewBox",(r.dreh===90?[-(vb[1]+vb[3]),vb[0],vb[3],vb[2]]:[vb[1],-(vb[0]+vb[2]),vb[3],vb[2]]).join(" "));w.removeAttribute("width");w.removeAttribute("height")}
+  if(r.lage){ // gleiche Teile, anders angeordnet: neu zusammensetzen
+    const n=document.createElementNS(NS,"svg");n.setAttribute("viewBox",r.viewBox);
+    const teile=[...w.querySelectorAll("path,polygon,rect,circle,ellipse")];
+    r.lage.forEach((m,i)=>{const q=teile[i];if(!m||!q)return;const p=document.createElementNS(NS,q.localName);
+      for(const a of["d","points","x","y","width","height","cx","cy","r","rx","ry"])if(q.hasAttribute(a))p.setAttribute(a,q.getAttribute(a));
+      p.setAttribute("transform","matrix("+m.join(" ")+")");p.setAttribute("fill",(r.farbe&&r.farbe[i])||"#000");if(r.regel&&r.regel[i])p.setAttribute("fill-rule",r.regel[i]);n.appendChild(p)});
+    return new XMLSerializer().serializeToString(n)}
+  if(r.farbe)pfade.forEach((el,i)=>{const c=Array.isArray(r.farbe)?r.farbe[i]:r.farbe;if(c)el.style.fill=c});
+  if(r.pfade){const bleibt=new Set(r.pfade);pfade.forEach((el,i)=>{if(!bleibt.has(i)&&!el.closest("defs,clipPath,mask"))el.remove()});
+    for(const el of[...w.querySelectorAll("rect,circle,ellipse,polygon,polyline,line,text,image,use")])if(!el.closest("defs,clipPath,mask"))el.remove()}
+  if(r.grund){const[x0,y0,b,h,f]=r.grund,q=x.createElementNS(NS,"rect");q.setAttribute("x",x0);q.setAttribute("y",y0);q.setAttribute("width",b);q.setAttribute("height",h);q.setAttribute("fill",f);w.insertBefore(q,w.firstChild)} // schlichter Rahmen dahinter
+  if(r.kontur){ // Rand um das ganze Logo: eine verbreiterte Kopie dahinter
+    const[f,b]=r.kontur,g=x.createElementNS(NS,"g");for(const k of[...w.childNodes])g.appendChild(k.cloneNode(true));
+    for(const k of[...g.querySelectorAll("*")]){k.removeAttribute("id");if(k.localName==="path")k.setAttribute("style",`fill:${f};stroke:${f};stroke-width:${2*b};stroke-linejoin:round`)}
+    w.insertBefore(g,w.firstChild)}
+if(r.viewBox){w.setAttribute("viewBox",r.viewBox);w.removeAttribute("width");w.removeAttribute("height")}
+  if(r.weg){ // ein Rechteck aus dem Logo ausblenden (überzähliges Wort)
+    const vb=w.getAttribute("viewBox").trim().split(/[\s,]+/).map(Number),neu=(n,o)=>{const e=x.createElementNS(NS,n);for(const k in o)e.setAttribute(k,o[k]);return e},
+      voll={x:vb[0],y:vb[1],width:vb[2],height:vb[3]},m=neu("mask",{id:"weg",maskUnits:"userSpaceOnUse",...voll}),g=neu("g",{mask:"url(#weg)"});
+    while(w.firstChild)g.appendChild(w.firstChild);
+    m.appendChild(neu("rect",{...voll,fill:"#fff"}));m.appendChild(neu("rect",{x:r.weg[0],y:r.weg[1],width:r.weg[2],height:r.weg[3],fill:"#000"}));
+    w.appendChild(m);w.appendChild(g)}
+  return new XMLSerializer().serializeToString(w)}
+async function rezeptHolen(e,stil){
+  const r=e.r;let text,art="Original",info={quelle:"",bestaetigt:true,urheber:"siehe Dateiseite",lizenz:"siehe Dateiseite",seite:r.seite||"",datei:""};
+  if(r.von){
+    const name=r.von+".svg",vorhanden=sammlung.get(name),basis=LISTE.find(x=>x.f===name);
+    if(vorhanden){text=vorhanden.text;info={...info,urheber:vorhanden.urheber,lizenz:vorhanden.lizenz,seite:vorhanden.seite,datei:vorhanden.datei}}
+    else{if(!basis)return{fehlt:"Grundlogo „"+r.von+"“ fehlt"};const b=await finden(basis,stil,true);
+      if(b.fehlt||b.unsicher)return{fehlt:"zuerst das Logo „"+basis.n+"“ holen"};text=b.text;info={...info,...b.r}}
+    info.quelle="aus „"+r.von+"“ abgeleitet";art="abgeleitet"}
+  else{
+    if(r.hand)return{hand:true,fehlt:"Dieses Bild lässt der Anbieter nicht automatisch holen: öffnen, speichern, „Datei wählen“"};
+    const m=r.quelle.match(/^(commons|[a-z]{2}):(.+)$/);let url=r.quelle;
+    if(m){const wiki=m[1]==="commons"?"commons.wikimedia.org":m[1]+".wikipedia.org";
+      const j=await api(wiki,"action=query&prop=imageinfo&iiprop=url|extmetadata&redirects=1&titles="+encodeURIComponent("File:"+m[2]));
+      const i=((j.query&&j.query.pages||[])[0]||{}).imageinfo;if(!i)return{fehlt:"Datei „"+m[2]+"“ gibt es dort nicht mehr"};
+      const x=i[0].extmetadata||{},blank=v=>v?String(v.value).replace(/<[^>]*>/g,"").replace(/\s+/g," ").trim():"";
+      url=i[0].url.split("?")[0];info={...info,urheber:blank(x.Artist)||info.urheber,lizenz:blank(x.LicenseShortName)||info.lizenz,seite:i[0].descriptionurl,datei:m[2]};info.quelle=m[1]==="commons"?"Commons":"Wikipedia"}
+    else{info.quelle="Webseite des Anbieters";info.seite=info.seite||url;info.datei=url.split("/").pop().split("?")[0]}
+    const z=await dateiHolen(url);
+    if(z.art==="svg")text=saeubern(z.text);
+    else{text=saeubern(await rasterZuSvg(z.blob,stil==="einbetten"?"einbetten":"umzeichnen"));art=stil==="einbetten"?"Rasterbild eingebettet":"umgezeichnet aus Rasterbild"}}
+  if(r.farbe||r.pfade||r.viewBox||r.lage||r.grund||r.dreh||r.weg||r.kontur)text=umformen(text,r);
+  return{text,art,r:info}}
+
+async function finden(e,stil,nurSicher){
+  if(e.r)return rezeptHolen(e,stil);
+  // 1. freie Datei auf Commons, 2. Logo (P154) am Wikidata-Eintrag, 3. Bild der Wikipedia-Seite
+  let quelle,commons=e.c,bestaetigt=true,url,urheber="siehe Dateiseite",lizenz="siehe Dateiseite",seite="",datei="";
+  const ck="q5:"+e.f+"|"+(e.q||"")+"|"+(e.w||""),vor=await dbGet(ck);
+  let r=vor;
+  if(!r){
+    if(!commons){
+      const wd=await wikidataFinden(e);
+      if(wd){bestaetigt=wd.bestaetigt;const l=logosVon(wd.ent);commons=l.svg||l.raster||"";
+        if(commons)quelle="Wikidata ("+wd.q+")";
+        else{const wp=await wikipediaBild(wd.ent,e);if(wp){url=wp.url;seite=wp.seite;datei=wp.datei;quelle="Wikipedia"}}}
+      if(!commons&&!url){bestaetigt=false;const c=await commonsSuche(e);
+        if(c){commons=c;quelle="Commons (nach Namen)"}
+        else{const wp=await wikipediaSuche(e);if(!wp)return{fehlt:"kein Logo auf Wikidata, Commons oder Wikipedia"};url=wp.url;seite=wp.seite;datei=wp.datei;quelle="Wikipedia (nach Namen)"}}}
+    else quelle="Commons (frei)";
+    if(commons){await ladeMeta([commons]);const m=meta[commons];if(m.fehlt)return{fehlt:"Datei nicht auf Commons gefunden"};url=m.url;urheber=m.urheber;lizenz=m.lizenz;seite=m.seite;datei=commons}
+    r={url,quelle,bestaetigt,urheber,lizenz,seite,datei};dbPut(ck,r)}
+  if(nurSicher&&!r.bestaetigt)return{unsicher:true,fehlt:"Treffer nicht bestätigt ("+r.datei+")",r};
+  const z=await dateiHolen(r.url);let text,art="Original";
+  if(z.art==="svg")text=saeubern(z.text);
+  else{text=saeubern(await rasterZuSvg(z.blob,stil==="einbetten"?"einbetten":"umzeichnen"));art=stil==="einbetten"?"Rasterbild eingebettet":"umgezeichnet aus Rasterbild"}
+  return{text,art,r}}
+
+/* ---------- Anzeige ---------- */
+function einblenden(el,text){const h=document.createElement("div");h.innerHTML=text.replace(/<\?xml[^>]*\?>/,"");const s=h.querySelector("svg");
+  if(s){if(!s.getAttribute("viewBox")){const w=parseFloat(s.getAttribute("width")),hh=parseFloat(s.getAttribute("height"));if(w>0&&hh>0)s.setAttribute("viewBox",`0 0 ${w} ${hh}`)}s.removeAttribute("width");s.removeAttribute("height");el.appendChild(s)}}
+const proben=new Map();
+function zeigeProbe(name,text){$("vorschau").hidden=false;let f=proben.get(name);
+  if(!f){f=document.createElement("figure");const c=document.createElement("figcaption");c.textContent=name;f.appendChild(document.createElement("span"));f.appendChild(c);$("proben").appendChild(f);proben.set(name,f)}
+  const sp=f.querySelector("span");sp.textContent="";einblenden(sp,text)}
+function aktualisiere(){const n=sammlung.size;$("paket").disabled=!n;$("nachweis").disabled=!n;listeBeschriften()}
+const regionen=(()=>{try{return new Intl.DisplayNames(["de"],{type:"region"})}catch(e){return null}})();
+const landName=c=>c==="ZZ"?"Weitere Marken und Programme":(regionen?regionen.of(c):c);
+function listeBeschriften(){for(const o of $("bank").options){const e=LISTE[+o.value];o.textContent=(sammlung.has(e.f)?"✓ ":"")+e.n}}
+function banken(){const l=$("land").value;return LISTE.map((e,i)=>[e,i]).filter(([e])=>l==="*"||e.l===l)}
+function bankenFuellen(){const s=$("bank");s.textContent="";for(const[e,i]of banken()){const o=document.createElement("option");o.value=i;o.textContent=e.n;s.appendChild(o)}listeBeschriften();if(s.options.length)anzeigen()}
+function landFuellen(){const l=$("land"),codes=[...new Set(LISTE.map(e=>e.l))].sort((a,b)=>a==="ZZ"?1:b==="ZZ"?-1:landName(a).localeCompare(landName(b),"de"));
+  l.add(new Option("Alle Länder ("+LISTE.length+")","*"));for(const c of codes)l.add(new Option(landName(c)+" ("+LISTE.filter(e=>e.l===c).length+")",c))}
+
+async function anzeigen(){
+  const e=LISTE[+$("bank").value];if(!e)return;const mein=++gesehen;aktuell=null;
+  $("name").textContent=e.n;$("info").textContent="";$("info").className="dim";$("uebernehmen").disabled=true;$("save").disabled=true;
+  const st=$("stage");st.textContent="";const p=document.createElement("p");p.textContent="Suche …";st.appendChild(p);await dbReady;
+  try{const r=await finden(e,$("stil").value,false);if(mein!==gesehen)return;st.textContent="";
+    if(r.fehlt){const q=document.createElement("p");q.textContent=r.fehlt+". Nimm „Eigene Datei dafür …“ oder suche das Logo selbst.";st.appendChild(q);return}
+    einblenden(st,r.text);aktuell={e,...r};$("uebernehmen").disabled=false;$("save").disabled=false;
+    const i=$("info");i.className=r.r.bestaetigt?"dim gut":"dim pruef";
+    i.textContent=(r.r.bestaetigt?"Passt zur Bank (Webseite stimmt). ":"Treffer nicht bestätigt – bitte in der Vorschau prüfen. ")+"Quelle: "+r.r.quelle+(r.art!=="Original"?"; "+r.art:"")+(r.r.lizenz&&r.r.lizenz!=="siehe Dateiseite"?"; "+r.r.lizenz:"")}
+  catch(x){if(mein!==gesehen)return;st.textContent="";const q=document.createElement("p");q.textContent="Nicht geladen: "+x.message;st.appendChild(q)}}
+function uebernehmen(r){sammlung.set(r.e.f,{text:r.text,urheber:r.r.urheber,lizenz:r.r.lizenz,seite:r.r.seite,quelle:r.r.quelle+(r.art!=="Original"?" – "+r.art:""),datei:r.r.datei,eigene:false});zeigeProbe(r.e.f,r.text);aktualisiere()}
+
+/* ---------- Alle einsammeln ---------- */
+async function einsammeln(){
+  if(laeuft)return;laeuft=true;stopp=false;$("alle").disabled=true;$("stop").disabled=false;await dbReady;
+  const liste=banken().map(([e])=>e).filter(e=>!(sammlung.has(e.f)&&sammlung.get(e.f).eigene));
+  const bekannt=[...new Set(liste.map(e=>e.c).filter(Boolean))];try{await ladeMeta(bekannt)}catch(x){}
+  $("fraglich").textContent="";$("pruefen").hidden=true;$("fehlliste").textContent="";$("fehlt").hidden=true;
+  $("bar").max=liste.length;$("bar").value=0;let ok=0,unsicher=[],fehler=[],i=0,gesamt=[...sammlung.values()].reduce((a,e)=>a+e.text.length,0);
+  try{for(const e of liste){if(stopp)break;$("bar").value=++i;$("stat").textContent=`${i} von ${liste.length}: ${e.n}`;
+    try{let r=await finden(e,"auto",true);
+      if(r.unsicher){r=await finden(e,"auto",false);if(r.fehlt){fehler.push(e.n);fehltZeigen(e)}else{unsicher.push(e.n);fraglichZeigen(e,r)}continue}if(r.fehlt){fehler.push(e.n);fehltZeigen(e);continue}
+      gesamt+=r.text.length;if(gesamt>MAXGESAMT)throw Error("Sammlung würde zu groß");uebernehmen({e,...r});ok++}
+    catch(x){fehler.push(e.n+" ("+x.message+")");fehltZeigen(e)}}}
+  finally{laeuft=false;$("alle").disabled=false;$("stop").disabled=true}
+  $("stat").textContent=`${ok} Logos gesammelt, ${unsicher.length} zu prüfen (unten), ${fehler.length} nicht gefunden.`+(stopp?" (angehalten)":"")}
+
+function fraglichZeigen(e,r){
+  const f=document.createElement("figure"),bild=document.createElement("span"),c=document.createElement("figcaption"),ja=document.createElement("button"),nein=document.createElement("button");
+  c.textContent=e.n+" ("+landName(e.l)+") – "+r.r.datei;einblenden(bild,r.text);
+  const weg=()=>{f.remove();if(!$("fraglich").children.length)$("pruefen").hidden=true};
+  ja.type=nein.type="button";ja.textContent="Passt";nein.textContent="Falsch";
+  ja.onclick=()=>{uebernehmen({e,...r});weg()};nein.onclick=weg;
+  f.append(bild,c,ja,nein);$("fraglich").appendChild(f);$("pruefen").hidden=false}
+
+let fehlZiel=null;
+function fehltZeigen(e){
+  const li=document.createElement("li"),n=document.createElement("span"),a=document.createElement("a"),b=document.createElement("button");
+  n.textContent=e.n+" ("+landName(e.l)+")";a.textContent=e.r&&e.r.hand?"Bild öffnen":"Webseite";a.href=(e.r&&(e.r.seite||e.r.quelle))||e.w||"https://commons.wikimedia.org/w/index.php?search="+encodeURIComponent(e.n+" logo");a.target="_blank";a.rel="noopener noreferrer";
+  b.type="button";b.textContent="Datei wählen";b.onclick=()=>{fehlZiel={e,li};$("fehldatei").click()};
+  li.append(n,a,b);$("fehlliste").appendChild(li);$("fehlt").hidden=false}
+
+/* ---------- Eigene Dateien ---------- */
+async function eigeneLesen(f,name){
+  if(f.size>MAXBYTES)throw Error("zu groß");
+  const text=/svg/i.test(f.type)||/\.svg$/i.test(f.name)?saeubern(await f.text()):saeubern(await rasterZuSvg(f,"umzeichnen"));
+  sammlung.set(name,{text,urheber:"eigene Datei",lizenz:"eigene Datei",seite:"",quelle:"eigene Datei",datei:f.name,eigene:true});zeigeProbe(name,text)}
+$("datei").addEventListener("change",async e=>{let n=0;const fehler=[];
+  for(const f of e.target.files){try{await eigeneLesen(f,sicherName(f.name));n++}catch(x){fehler.push(f.name+": "+x.message)}}
+  e.target.value="";aktualisiere();$("stat").textContent=`${n} eigene Datei(en) dazugelegt.`+(fehler.length?" Nicht lesbar: "+fehler.join("; "):"")});
+$("fehldatei").addEventListener("change",async ev=>{const f=ev.target.files[0],z=fehlZiel;ev.target.value="";if(!f||!z)return;
+  try{await eigeneLesen(f,z.e.f);
+    // Varianten, die aus diesem Logo entstehen, gleich mit anlegen
+    for(const v of LISTE.filter(x=>x.r&&x.r.von===z.e.f.replace(/\.svg$/,""))){const r=await rezeptHolen(v,"auto");if(!r.fehlt)uebernehmen({e:v,...r})}
+    aktualisiere();z.li.remove();if(!$("fehlliste").children.length)$("fehlt").hidden=true}catch(x){$("stat").textContent=f.name+": "+x.message}});
+$("eine").addEventListener("change",async e=>{const f=e.target.files[0],b=LISTE[+$("bank").value];e.target.value="";if(!f||!b)return;
+  try{await eigeneLesen(f,b.f);aktualisiere();const t=sammlung.get(b.f).text;$("stage").textContent="";einblenden($("stage"),t);
+    aktuell={e:b,text:t,art:"eigene Datei",r:{urheber:"eigene Datei",lizenz:"eigene Datei",seite:"",quelle:"eigene Datei",datei:f.name,bestaetigt:true}};$("save").disabled=false;$("uebernehmen").disabled=true;
+    $("info").className="dim gut";$("info").textContent="Eigene Datei übernommen und zur Sammlung gelegt."}catch(x){$("info").className="dim pruef";$("info").textContent=f.name+": "+x.message}});
+
+/* ---------- Ausgabe ---------- */
+function stand(){const d=new Date(),p=v=>String(v).padStart(2,"0");return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`}
+/* Sammeldatei wie in der Wappen-Werkstatt: ein SVG mit einer Ebene je Logo, nur die erste ist sichtbar. */
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function eigenNamen(w,pre){ // Kennungen und Klassen je Ebene eindeutig machen, sonst greifen die Logos ineinander
+  const alle=[w,...w.querySelectorAll("*")],ids=new Set(),klassen=new Set();
+  for(const e of alle){if(e.getAttribute("id"))ids.add(e.getAttribute("id"));for(const c of(e.getAttribute("class")||"").split(/\s+/))if(c)klassen.add(c)}
+  const verweise=v=>v.replace(/url\(\s*(['"]?)#([^'")\s]+)\1\s*\)/g,(m,q,i)=>ids.has(i)?"url(#"+pre+i+")":m);
+  for(const e of alle){
+    for(const a of[...e.attributes]){
+      if(a.name==="id")a.value=pre+a.value;
+      else if(a.name==="class")a.value=a.value.split(/\s+/).filter(Boolean).map(c=>pre+c).join(" ");
+      else if(a.localName==="href"&&a.value.startsWith("#")){if(ids.has(a.value.slice(1)))a.value="#"+pre+a.value.slice(1)}
+      else if(a.value.includes("url("))a.value=verweise(a.value)}
+    if(e.localName==="style")e.textContent=verweise(e.textContent).replace(/([^{}]+)\{/g,(m,sel)=>sel.replace(/([.#])(-?[A-Za-z_][\w-]*)/g,(n,z,name)=>(z==="."?klassen:ids).has(name)?z+pre+name:n)+"{")}}
+function ebene(name,e,nr){
+  const w=new DOMParser().parseFromString(e.text,"image/svg+xml").documentElement;
+  // nur SVG behalten (keine Angaben der Zeichenprogramme)
+  for(const k of[...w.querySelectorAll("*")])if(k.namespaceURI!==NS||k.localName==="metadata")k.remove();
+  for(const k of[w,...w.querySelectorAll("*")])for(const a of[...k.attributes])if(a.namespaceURI&&!/\/(xlink|XML\/1998\/namespace|xmlns\/)/.test(a.namespaceURI))k.removeAttributeNode(a);
+  const zahl=v=>v&&!v.includes("%")?parseFloat(v):NaN,B=zahl(w.getAttribute("width")),H=zahl(w.getAttribute("height"));
+  let vb=(w.getAttribute("viewBox")||"").trim().split(/[\s,]+/).map(Number);if(vb.length!==4||!(vb[2]>0&&vb[3]>0))vb=[0,0,B,H];
+  if(!(vb[2]>0&&vb[3]>0))return"";
+  // Weichen Breite und Höhe vom Ausschnitt ab, gehört der Rand zum Logo: in den Ausschnitt übernehmen.
+  if(B>0&&H>0&&Math.abs(B/H/(vb[2]/vb[3])-1)>.005){const a=B/H;
+    if(a>vb[2]/vb[3]){const n=vb[3]*a;vb[0]-=(n-vb[2])/2;vb[2]=n}else{const n=vb[2]/a;vb[1]-=(n-vb[3])/2;vb[3]=n}}
+  eigenNamen(w,"L"+nr+"-");
+  const s=1000/Math.max(vb[2],vb[3]),rd=v=>+v.toFixed(3);
+  w.setAttribute("viewBox",vb.map(rd).join(" "));w.setAttribute("width",rd(vb[2]*s));w.setAttribute("height",rd(vb[3]*s));
+  w.setAttribute("x",rd((1000-vb[2]*s)/2));w.setAttribute("y",rd((1000-vb[3]*s)/2));
+  return`<g id="logo-${nr}" class="logo" inkscape:groupmode="layer" inkscape:label="${esc(name.replace(/\.svg$/i,""))}"${nr?' style="display:none"':""}><desc>${esc([e.quelle,e.datei,e.urheber,e.lizenz].filter(Boolean).join("; "))}</desc>${new XMLSerializer().serializeToString(w)}</g>\n`}
+// Logos, die mitten in einem Kartenmotiv sitzen: je Motiv eine Datei in Millimetern der Karte, aus den
+// gesammelten Logos zusammengesetzt. Entsteht nur, wenn alle ihre Logos da sind.
+function motivBild(m){
+  const d=document.implementation.createDocument(NS,"svg"),w=d.documentElement,neu=(n,a)=>{const e=d.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e};
+  w.setAttribute("viewBox",m.viewBox);
+  if(m.schrift){ // mitgelieferte Schrift und Muster liegen unter den Logos
+    const q=new DOMParser().parseFromString(`<svg xmlns="${NS}" xmlns:xlink="http://www.w3.org/1999/xlink">${m.schrift.svg}</svg>`,"image/svg+xml").documentElement,
+      s=d.importNode(q,true),g=m.viewBox.split(/[\s,]+/).map(Number);
+    eigenNamen(s,"S-");
+    for(const[k,v]of Object.entries({x:g[0],y:g[1],width:g[2],height:g[3],viewBox:m.schrift.viewBox}))s.setAttribute(k,v);
+    w.appendChild(s)}
+  for(const[i,t]of m.teile.entries()){
+    const logo=sammlung.get(t.logo+".svg"),mass=(MOTIVE.masse[t.logo]||"").split(/[\s,]+/).map(Number);
+    if(!logo||mass.length!==4)return null;
+    const q=d.importNode(new DOMParser().parseFromString(logo.text,"image/svg+xml").documentElement,true);
+    const vb=q.getAttribute("viewBox")||"0 0 "+parseFloat(q.getAttribute("width"))+" "+parseFloat(q.getAttribute("height"));
+    eigenNamen(q,"M"+i+"-");
+    const lage={x:mass[0],y:mass[1],width:mass[2],height:mass[3],viewBox:vb,preserveAspectRatio:"none"};
+    for(const k in lage)q.setAttribute(k,lage[k]);
+    if(!t.je&&t.farben&&t.farben.length===1)for(const f of q.querySelectorAll("path,rect,polygon,circle,ellipse"))
+      if(!f.closest("mask,clipPath")&&f.getAttribute("fill")!=="none"&&f.style.fill!=="none")f.style.fill=t.farben[0];
+    if(t.je){const formen=q.querySelectorAll("path,rect,polygon,circle,ellipse"); // Farbe je Form (mehrfarbige Einfärbung)
+      t.je.forEach((c,j)=>{if(c&&formen[j])formen[j].style.fill=c})}
+    let k=q;
+    if(t.width!==undefined){const a=neu("svg",{x:t.x||0,y:t.y||0,width:t.width,height:t.height,viewBox:t.viewBox,preserveAspectRatio:"none"});a.appendChild(k);k=a}
+    for(const lagen of[t.transform,...[...(t.gruppen||[])].reverse()])if(lagen){const g=neu("g",{transform:lagen});g.appendChild(k);k=g}
+    if(t.opacity!==undefined){const g=neu("g",{opacity:t.opacity});g.appendChild(k);k=g}
+    w.appendChild(k)}
+  return new XMLSerializer().serializeToString(w)}
+function motivEintraege(){
+  return Object.entries(MOTIVE.ebenen).map(([n,m])=>[n+".svg",motivBild(m)]).filter(([,t])=>t).map(([n,text])=>[n,{text,quelle:MOTIVE.ebenen[n.slice(0,-4)].teile.length?"aus gesammelten Logos zusammengesetzt":"mitgelieferte Schrift",datei:"",urheber:"",lizenz:""}])}
+function bogenText(){
+  let t=`<svg xmlns="${NS}" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" viewBox="0 0 1000 1000">\n<title>Cardfold-Logos ${stand()}</title>\n`,nr=0;
+  for(const[name,e]of[...sammlung,...motivEintraege()].sort((a,b)=>a[0].localeCompare(b[0]))){const g=ebene(name,e,nr);if(g){t+=g;nr++}}
+  return t+"</svg>\n"}
+function nachweisText(){
+  const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  return"\ufeffCardfold-Datei;Quelle;Datei;Urheber;Lizenz;Quellseite\r\n"+[...sammlung].sort((a,b)=>a[0].localeCompare(b[0])).map(([n,e])=>[n,e.quelle,e.datei,e.urheber,e.lizenz,e.seite].map(q).join(";")).join("\r\n")+"\r\n"}
+function speichern(name,text,typ){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:typ}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+$("alle").onclick=einsammeln;$("stop").onclick=()=>{stopp=true};
+// Gepackt (gzip, „.svgz“) ist die Datei rund ein Drittel so groß; ältere Browser speichern ungepackt.
+$("paket").onclick=async()=>{const t=bogenText();
+  if(!window.CompressionStream){speichern("logos_alle.svg",t,"image/svg+xml");return}
+  speichern("logos_alle.svgz",await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream("gzip"))).blob(),"application/octet-stream")};
+$("nachweis").onclick=()=>speichern("logos-nachweis.csv",nachweisText(),"text/csv;charset=utf-8");
+$("uebernehmen").onclick=()=>{if(aktuell){uebernehmen(aktuell);$("uebernehmen").disabled=true}};
+$("save").onclick=()=>{if(aktuell)speichern(aktuell.e.f,aktuell.text,"image/svg+xml")};
+$("land").onchange=bankenFuellen;$("stil").onchange=anzeigen;$("bank").onchange=anzeigen;
+$("prev").onclick=()=>{const s=$("bank");if(s.selectedIndex>0){s.selectedIndex--;anzeigen()}};
+$("next").onclick=()=>{const s=$("bank");if(s.selectedIndex<s.options.length-1){s.selectedIndex++;anzeigen()}};
+landFuellen();$("land").value=LISTE.some(e=>e.l==="DE")?"DE":"*";bankenFuellen();
+window.cardfoldLogos={bogenText,nachweisText,sammlung,umzeichnen,rasterZuSvg,LISTE};
+</script></body></html>
