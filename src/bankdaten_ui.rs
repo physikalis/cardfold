@@ -448,6 +448,11 @@ impl App {
     /// „Datei importieren …“: heruntergeladene Pakete wählen, prüfen und übernehmen.
     pub(crate) fn daten_importieren(&mut self) {
         let Some(dateien) = rfd::FileDialog::new().set_title(self.t("dataPickTitle")).add_filter(self.t("dataFilter"), &["paket", "svg", "svgz", "md", "csv"]).pick_files() else { return };
+        self.daten_uebernehmen(dateien, Self::rueckfrage);
+    }
+
+    /// Gewählte Pakete prüfen und übernehmen; `frage` entscheidet über Pakete ohne Unterschrift.
+    pub(crate) fn daten_uebernehmen(&mut self, dateien: Vec<PathBuf>, frage: impl Fn(&Self, &datenpaket::Paket) -> bool) {
         let ordner = datenort::config_dir();
         let mut meldungen = vec![];
         for p in dateien {
@@ -461,7 +466,7 @@ impl App {
             };
             let r = gelesen
                 .and_then(|b| datenpaket::datei_zu_paket(&name, &b, &jetzt))
-                .and_then(|b| datenpaket::importieren(&b, &ordner, &eingebaut, |p| self.rueckfrage(p)));
+                .and_then(|b| datenpaket::importieren(&b, &ordner, &eingebaut, |p| frage(self, p)));
             match r {
                 Ok(paket) => meldungen.push(self.paket_angewendet(&paket, &ordner)),
                 Err(datenpaket::Fehler::Abgelehnt) => {}

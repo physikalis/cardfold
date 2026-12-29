@@ -1948,16 +1948,13 @@ fn back() -> bool {
 
 mod embedded_logos { include!(concat!(env!("OUT_DIR"), "/logos.rs")); }
 
-/// Eingebaute Banklogos nach files/logos legen (nur fehlende oder geänderte), damit jedes Gerät sie hat.
+/// Eingebaute Banklogos nach files/logos legen, darüber die importierten; ohne Änderung bleibt der Ordner unberührt.
 fn unpack_logos(data_dir: &Path) {
-    let dir = data_dir.join("logos");
-    if std::fs::create_dir_all(&dir).is_err() { return; }
-    let mut n = 0;
-    for (name, bytes) in embedded_logos::LOGOS {
-        let p = dir.join(name);
-        if std::fs::metadata(&p).map(|m| m.len() as usize).ok() != Some(bytes.len()) && std::fs::write(&p, bytes).is_ok() { n += 1; }
+    match datenpaket::logos_bereitstellen(embedded_logos::LOGOS, data_dir, &data_dir.join("logos")) {
+        Ok(0) => {}
+        Ok(n) => log::info!("cardfold: {n} Logos ausgepackt"),
+        Err(e) => log::warn!("cardfold: Logos nicht ausgepackt: {e}"),
     }
-    if n > 0 { log::info!("cardfold: {n} Logos ausgepackt"); }
 }
 
 /// Von Rust gefüllte Auswahllisten und die Hilfe in der aktuellen Sprache setzen.
@@ -2045,8 +2042,6 @@ pub extern "C" fn cardfold_ios_main() {
 /// Zustand anlegen und alle Rückrufe verbinden (auf dem Handy aus `android_main`, am PC aus dem Oberflächentest).
 fn start(w: &AppWindow, data_dir: PathBuf) {
     datenort::setzen(data_dir.clone());
-    // Importierte Logos über die eingebauten legen (nach dem Auspacken, das gleichnamige Dateien zurücksetzt)
-    datenpaket::logos_auspacken(&data_dir, &data_dir.join("logos"));
     let cfg = Cfg::load(&data_dir);
     // Sprache vor allen übersetzten Texten bestimmen: nachgeladene Dateien, dann Wahl bzw. Systemsprache.
     let lang = sprache::start(&data_dir, cfg.sprache.as_deref());

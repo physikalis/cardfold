@@ -406,6 +406,49 @@ pub fn logos_auspacken_mit(schluessel: &[&str], ordner: &Path, ziel: &Path) -> u
 
 pub fn logos_auspacken(ordner: &Path, ziel: &Path) -> usize { logos_auspacken_mit(VERTRAUTE_SCHLUESSEL, ordner, ziel) }
 
+/// Woran sich beim Start erkennen lässt, dass Logoordner, App und Logo-Paket noch zusammenpassen.
+fn logo_stand(eingebaut: &[(&str, &[u8])], ordner: &Path, ziel: &Path) -> Option<String> {
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    let mut h = DefaultHasher::new();
+    for (name, bytes) in eingebaut { (name, bytes.len()).hash(&mut h); }
+    let paket = std::fs::metadata(ordner.join(Art::Logos.datei())).ok()
+        .map(|m| (m.len(), m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_nanos())));
+    Some(format!("{:x} {paket:?} {}", h.finish(), std::fs::read_dir(ziel).ok()?.count()))
+}
+
+/// Logoordner beim Start bereitstellen: eingebaute Logos, darüber die importierten. Passt alles noch
+/// zusammen, wird nichts gelesen oder geschrieben; mit zweitausend importierten Logos dauerte das sonst
+/// bei jedem Start. Gibt die Zahl der geschriebenen Dateien zurück.
+pub fn logos_bereitstellen_mit(schluessel: &[&str], eingebaut: &[(&str, &[u8])], ordner: &Path, ziel: &Path) -> std::io::Result<usize> {
+    std::fs::create_dir_all(ziel)?;
+    // Neben dem Ordner, damit der Merker nicht als Logo zählt.
+    let merker = ziel.with_file_name(format!("{}.stand", ziel.file_name().unwrap_or_default().to_string_lossy()));
+    let stand = logo_stand(eingebaut, ordner, ziel);
+    if stand.is_some() && std::fs::read_to_string(&merker).ok() == stand { return Ok(0); }
+    let paket = gespeichert_mit(schluessel, Art::Logos, ordner);
+    let importiert: std::collections::HashSet<&str> = paket.iter().flat_map(|p| &p.dateien).map(|(n, _)| n.as_str()).collect();
+    let (mut n, mut fehler) = (0, 0);
+    let mut lege = |datei: &Path, inhalt: &[u8]| if std::fs::write(datei, inhalt).is_ok() { n += 1 } else { fehler += 1 };
+    for (name, bytes) in eingebaut.iter().filter(|(name, _)| !importiert.contains(name)) {
+        let datei = ziel.join(name);
+        if std::fs::metadata(&datei).map(|m| m.len() as usize).ok() != Some(bytes.len()) { lege(&datei, bytes); }
+    }
+    for (name, text) in paket.iter().flat_map(|p| &p.dateien) {
+        let datei = ziel.join(name);
+        if std::fs::read(&datei).ok().as_deref() != Some(text.as_bytes()) { lege(&datei, text.as_bytes()); }
+    }
+    // Ließ sich etwas nicht schreiben, versucht es der nächste Start noch einmal.
+    match logo_stand(eingebaut, ordner, ziel) {
+        Some(s) if fehler == 0 => { let _ = std::fs::write(&merker, s); }
+        _ => { let _ = std::fs::remove_file(&merker); }
+    }
+    Ok(n)
+}
+
+pub fn logos_bereitstellen(eingebaut: &[(&str, &[u8])], ordner: &Path, ziel: &Path) -> std::io::Result<usize> {
+    logos_bereitstellen_mit(VERTRAUTE_SCHLUESSEL, eingebaut, ordner, ziel)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -566,6 +609,32 @@ y/rUw2y8/hOUYjZU71eHp/Wo1KZ40fGy2VJEDl34XMJM+TX48Ss/17u3IvIfbVR1FkZZSNCisQbuQY+b
         assert!(designs_mit(&keys, &dir).is_empty());
         let _ = std::fs::remove_dir_all(&dir);
         let _ = std::fs::remove_dir_all(&ziel);
+    }
+
+    #[test]
+    fn logoordner_wird_nur_bei_aenderungen_angefasst() {
+        let kp = schluessel();
+        let pk = kp.pk.to_base64();
+        let keys = [pk.as_str()];
+        let dir = ordner("bereit");
+        let ziel = dir.join("logos");
+        let lies = |n: &str| std::fs::read_to_string(ziel.join(n)).unwrap();
+        let eingebaut: &[(&str, &[u8])] = &[("muster.svg", b"eingebaut"), ("zweites.svg", b"zwei")];
+        assert_eq!(logos_bereitstellen_mit(&keys, eingebaut, &dir, &ziel).unwrap(), 2);
+        assert_eq!(logos_bereitstellen_mit(&keys, eingebaut, &dir, &ziel).unwrap(), 0);
+        // Import: das gleichnamige Logo gewinnt und bleibt es bei jedem weiteren Start
+        importieren_mit(&keys, &signiert(&kp, LOGOS), &dir, "", |_| false).unwrap();
+        assert_eq!(logos_bereitstellen_mit(&keys, eingebaut, &dir, &ziel).unwrap(), 1);
+        assert_eq!((lies("muster.svg").starts_with("<svg"), lies("zweites.svg").as_str()), (true, "zwei"));
+        assert_eq!(logos_bereitstellen_mit(&keys, eingebaut, &dir, &ziel).unwrap(), 0);
+        // neue App mit geändertem Logo, danach eine fehlende Datei
+        let neu: &[(&str, &[u8])] = &[("muster.svg", b"eingebaut"), ("zweites.svg", b"zwei neu")];
+        assert_eq!(logos_bereitstellen_mit(&keys, neu, &dir, &ziel).unwrap(), 1);
+        assert_eq!((lies("muster.svg").starts_with("<svg"), lies("zweites.svg").as_str()), (true, "zwei neu"));
+        std::fs::remove_file(ziel.join("muster.svg")).unwrap();
+        assert_eq!(logos_bereitstellen_mit(&keys, neu, &dir, &ziel).unwrap(), 1);
+        assert!(lies("muster.svg").starts_with("<svg"));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

@@ -1130,3 +1130,97 @@ fn kpxc_gegenprobe() {
     slint::platform::set_platform(Box::new(buehne)).expect("Plattform");
     super::main();
 }
+
+/// Große Pakete (Kartendesigns, Logos) in der echten Oberfläche importieren: annehmen, sofort nutzen, nach einem Neustart noch da.
+fn pakete_drehbuch(b: &Buehne) {
+    b.warten();
+    for _ in 0..100 {
+        if app(|a| !a.vaults.is_empty()) { break; }
+        b.warten();
+    }
+    app(|a| a.st.discreet_secs = 0);
+    let ordner = PathBuf::from(std::env::var_os("CARDFOLD_PAKETE").unwrap());
+    let mut dateien: Vec<PathBuf> = std::fs::read_dir(&ordner).unwrap().flatten().map(|e| e.path()).collect();
+    dateien.sort();
+    let zahl = |t: &Templates| t.banks.iter().map(|x| x.products.len()).sum::<usize>();
+    let vorher = app(|a| zahl(&a.tpl));
+    let fragen = std::cell::Cell::new(0);
+    let t0 = Instant::now();
+    app(|a| a.daten_uebernehmen(dateien.clone(), |_, _| { fragen.set(fragen.get() + 1); true }));
+    println!("Import: {} Dateien, {} Rückfragen, {} ms, Designs {vorher} → {}", dateien.len(), fragen.get(), t0.elapsed().as_millis(), app(|a| zahl(&a.tpl)));
+    app(|a| a.go(Target::Settings));
+    fenster().set_st_page("general".into());
+    b.bild("70_import_meldung");
+    assert_eq!(fragen.get(), dateien.len(), "nicht jedes Paket wurde angenommen: {}", fenster().get_snack());
+    // Neustart: aus dem Datenordner lesen
+    let dir = datenort::config_dir();
+    let neu = Templates::load_mit(&datenpaket::designs(&dir));
+    assert_eq!(zahl(&neu), app(|a| zahl(&a.tpl)), "nach einem Neustart fehlen Designs");
+    assert!(datenpaket::gespeichert(datenpaket::Art::Logos, &dir).is_some(), "Logos nach einem Neustart nicht lesbar");
+    // Dauer der Einzelschritte: Umwandeln, Prüfen und Ablegen, Lesen beim Start, Auspacken beim ersten und bei jedem weiteren Mal
+    let probe = std::env::temp_dir().join("tempo");
+    for d in &dateien {
+        let inhalt = std::fs::read(d).unwrap();
+        let t0 = Instant::now();
+        let paket = datenpaket::datei_zu_paket(&d.file_name().unwrap().to_string_lossy(), &inhalt, "2026-12-29T12:00").unwrap();
+        let t1 = Instant::now();
+        let art = datenpaket::importieren(&paket, &probe, "", |_| true).unwrap().art;
+        let t2 = Instant::now();
+        assert!(datenpaket::gespeichert(art, &probe).is_some());
+        println!("{:?}: umwandeln {} ms, prüfen und ablegen {} ms, lesen {} ms", d.extension().unwrap(), (t1 - t0).as_millis(), (t2 - t1).as_millis(), t2.elapsed().as_millis());
+    }
+    let ziel = probe.join("logos");
+    std::fs::create_dir_all(&ziel).unwrap();
+    for lauf in ["erstes", "weiteres"] {
+        let t0 = Instant::now();
+        let n = datenpaket::logos_auspacken(&probe, &ziel);
+        println!("{lauf} Auspacken: {n} Dateien, {} ms", t0.elapsed().as_millis());
+    }
+    // Je Bank die Vorlagenleiste im Editor, die erste Vorlage wählen und speichern
+    for (n, bank) in ["bcp", "deutsche-bank", "barclays", "banco-nacion"].iter().enumerate() {
+        fenster().invoke_new_entry();
+        b.warten();
+        assert!(app(|a| a.ed.is_some()), "„Neuer Eintrag“ öffnet den Editor nicht (Durchgang {n}, 0 = aus den Einstellungen)");
+        b.tippen("4111111111111111");
+        let t0 = Instant::now();
+        app(|a| { a.ed.as_mut().unwrap().bank = Some(bank.to_string()); a.ed_templates(); });
+        let v = fenster().get_ed_templates();
+        println!("{bank}: {} Vorlagen, {} ms", v.row_count(), t0.elapsed().as_millis());
+        let erste = v.row_data(0).expect("keine Vorlage");
+        fenster().invoke_ed_template(erste.id.clone());
+        app(|a| { let e = a.ed.as_mut().unwrap(); e.work.title = format!("Karte {bank}"); });
+        b.bild(&format!("71{}_editor_{bank}", (b'a' + n as u8) as char));
+        fenster().invoke_ed_save();
+        b.warten();
+        assert!(app(|a| a.ed.is_none()), "Speichern der Karte {bank} fehlgeschlagen");
+        b.bild(&format!("72{}_karte_{bank}", (b'a' + n as u8) as char));
+    }
+    let p = app(|a| a.vaults[0].v.path.clone());
+    app(|a| a.go(Target::Section(p, "_all".into())));
+    b.bild("73_alle_karten");
+}
+
+/// `CARDFOLD_PAKETE=<Ordner nur mit den Paketen>`, `CARDFOLD_PROBE=<Bilderordner>`.
+#[test]
+#[ignore]
+fn pakete_importieren() {
+    if std::env::var_os("CARDFOLD_PAKETE").is_none() { return }
+    let ordner = PathBuf::from(std::env::var_os("CARDFOLD_PROBE").expect("CARDFOLD_PROBE: leerer Ordner"));
+    let lauf = ordner.join(format!("pakete-{}", std::process::id()));
+    std::fs::create_dir_all(lauf.join("Cardfold")).unwrap();
+    let tresor = lauf.join("Probe.kdbx");
+    Vault::create(&tresor, "nur-zum-testen-1", "Probe").unwrap();
+    // SAFETY: der Test läuft allein, bevor weitere Threads die Umgebung lesen.
+    unsafe {
+        for k in ["APPDATA", "LOCALAPPDATA", "TEMP", "TMP"] { std::env::set_var(k, &lauf); }
+        std::env::set_var("CARDFOLD_OPEN", &tresor);
+        std::env::set_var("CARDFOLD_PW", "nur-zum-testen-1");
+    }
+    std::fs::write(lauf.join("Cardfold").join("einstellungen.json"), serde_json::json!({ "ui.locale": "de",
+        "lock.idleDesktopSeconds": 7200, "lock.backgroundDesktopSeconds": 7200 }).to_string()).unwrap();
+    let fenster = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
+    fenster.set_size(slint::PhysicalSize::new(BREIT, HOCH));
+    let buehne = Buehne { fenster, post: Arc::default(), start: Instant::now(), bilder: ordner, ablauf: pakete_drehbuch };
+    slint::platform::set_platform(Box::new(buehne)).expect("Plattform");
+    super::main();
+}

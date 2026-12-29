@@ -1890,6 +1890,11 @@ impl App {
     // ---- Eintrag bearbeiten ------------------------------------------------------------------
 
     fn new_entry(&mut self) {
+        // Der Knopf steht auch über Einstellungen, Hilfe usw.: von dort zuerst in die Liste, der Editor gehört zu ihr.
+        if matches!(self.target, Target::Types | Target::Templates | Target::Settings | Target::Help | Target::Sicherheit) {
+            let Some(p) = self.vaults.first().map(|o| o.v.path.clone()) else { return };
+            self.go(Target::Section(p, ALL.into()));
+        }
         let Target::Section(p, sid) = self.target.clone() else { return };
         let Some(vi) = self.vault_index(&p) else { return };
         let id = self.default_type_for(vi, &sid);
@@ -3800,13 +3805,8 @@ fn logo_dir() -> Option<PathBuf> {
     if let Some(p) = [dir.join("logos"), dir.join("../../../cardfold/assets/brand/logos")].into_iter().find(|p| p.is_dir()) { return Some(p); }
     // Sonst die eingebauten Logos einmalig in den lokalen Programmordner auspacken.
     let out = datenort::cache_dir().join(format!("logos-{}", env!("CARGO_PKG_VERSION")));
-    std::fs::create_dir_all(&out).ok()?;
-    for (name, bytes) in embedded_logos::LOGOS {
-        let p = out.join(name);
-        if std::fs::metadata(&p).map(|m| m.len() as usize) .ok() != Some(bytes.len()) { std::fs::write(&p, bytes).ok()?; }
-    }
     // Importierte Logos (Einstellungen → Daten) gehen den eingebauten vor.
-    datenpaket::logos_auspacken(&datenort::config_dir(), &out);
+    datenpaket::logos_bereitstellen(embedded_logos::LOGOS, &datenort::config_dir(), &out).ok()?;
     Some(out)
 }
 
