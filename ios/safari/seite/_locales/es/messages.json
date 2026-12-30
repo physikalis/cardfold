@@ -3,7 +3,7 @@
   "message": "Tarjetero – Rellenar"
  },
  "beschreibung": {
-  "message": "Rellena inicios de sesión y formularios de pago con la entrada que has compartido en Tarjetero."
+  "message": "Rellena inicios de sesión y formularios con la entrada que has compartido en Tarjetero y anota los nuevos para Tarjetero."
  },
  "leer": {
   "message": "Abre la entrada en Tarjetero y toca «Rellenar paso a paso». Después podrás rellenar la página aquí."
@@ -46,5 +46,17 @@
  },
  "fehler": {
   "message": "No se ha podido rellenar. Vuelve a cargar la página e inténtalo de nuevo."
+ },
+ "speichern": {
+  "message": "Guardar en Tarjetero"
+ },
+ "ohnePasswort": {
+  "message": "Escribe primero el usuario y la contraseña en la página. Después, antes de enviar, toca aquí «Guardar en Tarjetero»."
+ },
+ "vorgemerkt": {
+  "message": "Anotado de forma cifrada. La próxima vez que abras la bóveda, Tarjetero te preguntará si quieres guardar el inicio de sesión."
+ },
+ "nichtVorgemerkt": {
+  "message": "No se pudo anotar el inicio de sesión. Abre Tarjetero una vez e inténtalo de nuevo."
  }
 }

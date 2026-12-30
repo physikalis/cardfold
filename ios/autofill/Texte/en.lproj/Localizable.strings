@@ -1,0 +1,16 @@
+"hauptpasswort" = "Master password";
+"oeffnen" = "Unlock";
+"biometrie" = "Use Touch ID or Face ID";
+"suchen" = "Search";
+"entsperren" = "Unlock your logins with the master password of the vault you opened last.";
+"leer" = "Nothing here yet. Open Cardfold and unlock your vault once, then your logins are available here.";
+"eingerichtet" = "Almost done: now open Cardfold and unlock your vault once. After that your logins are ready for filling in.";
+"falsch" = "The master password is wrong.";
+"defekt" = "The logins cannot be opened. Unlock your vault once in Cardfold, then try again.";
+"grund" = "Fill in login";
+"passend" = "Matching";
+"weitere" = "Others";
+"fremdTitel" = "Different address";
+"fremdText" = "The entry belongs to %@, but you are filling in on %@. Fill in anyway?";
+"abbrechen" = "Cancel";
+"trotzdem" = "Fill in";

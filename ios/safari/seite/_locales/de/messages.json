@@ -3,7 +3,7 @@
   "message": "Cardfold – Ausfüllen"
  },
  "beschreibung": {
-  "message": "Füllt Anmeldungen und Bezahlformulare mit dem Eintrag aus, den du in Cardfold freigegeben hast."
+  "message": "Füllt Anmeldungen und Formulare mit dem Eintrag aus, den du in Cardfold freigegeben hast, und merkt neue Anmeldungen für Cardfold vor."
  },
  "leer": {
   "message": "Öffne in Cardfold den Eintrag und tippe auf „Schrittweise einfügen“. Danach kannst du die Seite hier ausfüllen."
@@ -46,5 +46,17 @@
  },
  "fehler": {
   "message": "Das Ausfüllen ist fehlgeschlagen. Lade die Seite neu und versuche es noch einmal."
+ },
+ "speichern": {
+  "message": "Anmeldung in Cardfold speichern"
+ },
+ "ohnePasswort": {
+  "message": "Fülle auf der Seite zuerst Benutzername und Passwort aus. Tippe dann vor dem Absenden hier auf „Anmeldung in Cardfold speichern“."
+ },
+ "vorgemerkt": {
+  "message": "Verschlüsselt vorgemerkt. Beim nächsten Öffnen des Tresors fragt Cardfold, ob die Anmeldung gespeichert werden soll."
+ },
+ "nichtVorgemerkt": {
+  "message": "Die Anmeldung konnte nicht vorgemerkt werden. Öffne Cardfold einmal und versuche es dann noch einmal."
  }
 }

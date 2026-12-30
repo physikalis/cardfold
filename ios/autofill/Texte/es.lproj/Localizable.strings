@@ -1,0 +1,16 @@
+"hauptpasswort" = "Contraseña maestra";
+"oeffnen" = "Desbloquear";
+"biometrie" = "Con Touch ID o Face ID";
+"suchen" = "Buscar";
+"entsperren" = "Desbloquea tus inicios de sesión con la contraseña maestra de la última bóveda abierta.";
+"leer" = "Aún no hay nada aquí. Abre Tarjetero y desbloquea tu bóveda una vez; después tus inicios de sesión estarán disponibles.";
+"eingerichtet" = "Casi listo: abre ahora Tarjetero y desbloquea tu bóveda una vez. Después tus inicios de sesión estarán listos para rellenar.";
+"falsch" = "La contraseña maestra no es correcta.";
+"defekt" = "No se pueden abrir los inicios de sesión. Desbloquea tu bóveda una vez en Tarjetero e inténtalo de nuevo.";
+"grund" = "Rellenar inicio de sesión";
+"passend" = "Coincidencias";
+"weitere" = "Otros";
+"fremdTitel" = "Otra dirección";
+"fremdText" = "La entrada pertenece a %@, pero estás rellenando en %@. ¿Rellenar de todos modos?";
+"abbrechen" = "Cancelar";
+"trotzdem" = "Rellenar";

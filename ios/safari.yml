@@ -4,6 +4,7 @@ targets:
   Cardfold:
     sources:
       - path: safari/Ablage.swift
+      - path: safari/Eingang.swift
       - path: safari/SafariAppSeite.swift
     dependencies:
       - target: CardfoldSafari
@@ -14,6 +15,7 @@ targets:
     sources:
       - path: widget/Gruppe.swift
       - path: safari/Ablage.swift
+      - path: safari/Eingang.swift
       - path: safari/Erweiterung.swift
       - path: safari/seite
         excludes: [_locales]

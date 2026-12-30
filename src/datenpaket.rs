@@ -71,14 +71,9 @@ impl Art {
         }
     }
 
-    /// Obergrenze gegen unsinnig große Dateien.
-    fn hoechstens(self) -> usize {
-        match self {
-            Art::Bankdaten | Art::Designs | Art::Eigene | Art::Vorlagen => 8 * 1024 * 1024,
-            // Rund 1700 Kartendesigns samt Logos sind entpackt schon über 50 MB groß.
-            Art::Logos => crate::wappen::MAX_BYTES as usize,
-        }
-    }
+    /// Obergrenze gegen unsinnig große Dateien, für alle Arten gleich: Rund 1700 Kartendesigns samt Logos sind entpackt
+    /// schon über 50 MB groß.
+    fn hoechstens(self) -> usize { crate::wappen::MAX_BYTES as usize }
 
     /// Adresse zum Herunterladen im Browser: die Datei im neuesten „Release“ des Repositorys (wird
     /// als Datei geladen; ein Link auf die Rohdatei würde nur als Text angezeigt). Logos von Marken
@@ -184,7 +179,7 @@ fn aufbau(inhalt: &[u8]) -> Result<Paket, Fehler> {
     let text = std::str::from_utf8(inhalt).map_err(|_| Fehler::Format)?;
     let mut zeilen = text.lines();
     let art = zeilen.next().and_then(Art::von_kopf).ok_or(Fehler::Format)?;
-    if inhalt.len() > art.hoechstens() { return Err(if art == Art::Logos { Fehler::ZuGross } else { Fehler::Format }); }
+    if inhalt.len() > art.hoechstens() { return Err(Fehler::ZuGross); }
     let stand = zeilen.next().and_then(|z| z.strip_prefix("stand: ")).map(str::trim).ok_or(Fehler::Format)?;
     if stand.is_empty() || stand.len() > 32 || !stand.chars().all(|c| c.is_ascii_digit() || matches!(c, '-' | ':' | 'T')) {
         return Err(Fehler::Format);
@@ -279,7 +274,7 @@ pub fn importieren_mit(schluessel: &[&str], inhalt: &[u8], ordner: &Path, eingeb
     let ergaenzen = paket.art == Art::Eigene || (paket.art == Art::Logos && paket.vertrauen == Vertrauen::Unsigniert);
     let ablage = if ergaenzen { zusammenfuehren(bisher, &paket) } else { inhalt.to_vec() };
     // Größer würde die Datei beim nächsten Start nicht mehr gelesen.
-    if ablage.len() > paket.art.hoechstens() + 4096 { return Err(if paket.art == Art::Logos { Fehler::ZuGross } else { Fehler::Format }); }
+    if ablage.len() > paket.art.hoechstens() + 4096 { return Err(Fehler::ZuGross); }
     schreiben(&ordner.join(paket.art.datei()), &ablage)?;
     Ok(paket)
 }
@@ -373,7 +368,8 @@ pub fn datei_zu_paket(name: &str, inhalt: &[u8], jetzt: &str) -> Result<Vec<u8>,
     if inhalt.starts_with(b"cardfold-") { return Ok(inhalt.to_vec()); }
     let name = name.to_lowercase();
     if name.ends_with(".svg") || name.ends_with(".svgz") { return logobogen_zu_paket(&name, inhalt, jetzt); }
-    if !Art::Eigene.name_ok(&name) || inhalt.len() > Art::Eigene.hoechstens() { return Err(Fehler::Format); }
+    if inhalt.len() > Art::Eigene.hoechstens() { return Err(Fehler::ZuGross); }
+    if !Art::Eigene.name_ok(&name) { return Err(Fehler::Format); }
     let text = std::str::from_utf8(inhalt).map_err(|_| Fehler::Format)?;
     if text.lines().any(|z| z.starts_with("=== ")) { return Err(Fehler::Format); }
     let mut out = format!("{}\nstand: {}\nquelle: {}\n=== {}\n{}", Art::Eigene.kopf(), jetzt, name, name, text);
@@ -674,6 +670,16 @@ y/rUw2y8/hOUYjZU71eHp/Wo1KZ40fGy2VJEDl34XMJM+TX48Ss/17u3IvIfbVR1FkZZSNCisQbuQY+b
         }
         assert_eq!(datei_zu_paket("de.md", "a\n=== bins.csv\nb".as_bytes(), "x").err(), Some(Fehler::Format), "eingeschleuster Abschnitt");
         assert_eq!(datei_zu_paket("de.md", &[0xff, 0xfe], "x").err(), Some(Fehler::Format), "kein UTF-8");
+    }
+
+    /// Die Obergrenze gilt für jede Paketart, und zu große Dateien heißen auch so (nicht „falsches Format“).
+    #[test]
+    fn grosse_pakete_jeder_art() {
+        let design = |fuell: usize| format!("cardfold-designs 1\nstand: 2026-12-30\n=== banks_xx.json\n{{\"x\":\"{}\"}}\n", "a".repeat(fuell));
+        assert_eq!(aufbau(design(30 << 20).as_bytes()).unwrap().dateien.len(), 1, "30 MB Designs");
+        assert_eq!(aufbau(design(Art::Designs.hoechstens()).as_bytes()).err(), Some(Fehler::ZuGross));
+        assert_eq!(datei_zu_paket("de.md", &vec![b' '; Art::Eigene.hoechstens() + 1], "x").err(), Some(Fehler::ZuGross));
+        for art in Art::ALLE { assert_eq!(art.hoechstens() as u64, crate::wappen::MAX_BYTES); }
     }
 
     /// Ende zu Ende mit den echten, vom GitHub-Arbeitsablauf gebauten Paketen:

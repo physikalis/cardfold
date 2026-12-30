@@ -103,6 +103,7 @@ pub fn entfernen(i: i32) {
     let verknuepft = orte::von(&dir, &p).is_some();
     orte::loesen(&dir, &p);
     let ok = std::fs::remove_file(&p).is_ok();
+    if ok { super::apple_ablage_weg(&p); }
     if std::fs::read_to_string(dir.join("aktuell")).is_ok_and(|n| n.trim() == p.file_name().unwrap().to_string_lossy()) {
         let _ = std::fs::remove_file(dir.join("aktuell"));
     }

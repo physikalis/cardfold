@@ -60,6 +60,7 @@ pub(crate) fn safari(titel: &str, rows: &[DRow], otp: Option<&totp::Totp>, jetzt
     let host = wert("URL").filter(|u| !u.starts_with("androidapp:")).map(import::host_of).unwrap_or_default();
     let host = host.split(':').next().unwrap_or_default();
     let mut werte = serde_json::Map::new();
+    if let Some(n) = wert("Member Number").or_else(|| wert("Customer Number")) { werte.insert("member".into(), json!(n)); }
     for (rolle, k) in [("user", "UserName"), ("number", "Card Number"), ("cvv", "CVV"), ("exp", "Expiry"), ("holder", "Cardholder")] {
         if let Some(w) = wert(k) { werte.insert(rolle.into(), json!(w)); }
     }
@@ -197,6 +198,8 @@ mod tests {
         assert!(safari("App", &rows, None, 1000).unwrap()["passwort"].is_null());
         let karte = [zeile("Card Number", "Kartennummer", "4111 1111 1111 1111", "pan", true), zeile("Expiry", "Gültig bis", "08/2029", "text", false)];
         assert_eq!(safari("Karte", &karte, None, 0).unwrap()["werte"]["exp"], "08/2029");
+        let kunde = [zeile("Customer Number", "Kundennummer", " 123 456 ", "text", false)];
+        assert_eq!(safari("Laden", &kunde, None, 0).unwrap()["werte"]["member"], "123 456");
         assert!(safari("Leer", &[zeile("PIN", "PIN", "1", "text", true)], None, 0).is_none());
     }
 

@@ -28,6 +28,7 @@ mod esta;
 #[allow(dead_code)] // MRZ-Erkennung für den Ausweis-Scan; die Oberfläche baut der Hauptchat
 mod i18n;
 mod browser;
+mod browser_schluessel;
 mod browser_ui;
 mod ewallet;
 mod import;

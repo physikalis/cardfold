@@ -23,6 +23,7 @@ unsafe extern "C" {
     fn cf_ort_waehlen(modus: *const c_char, name: *const c_char, daten: *const u8, laenge: usize);
     fn cf_sprachdatei();
     fn cf_daten_waehlen();
+    fn cf_wappen_waehlen();
     fn cf_vorlage(name: *const c_char, text: *const c_char);
     fn cf_bild();
     fn cf_kamera(modus: *const c_char, hinweis: *const c_char, abbrechen: *const c_char, verboten: *const c_char, fehlt: *const c_char);
@@ -32,6 +33,12 @@ unsafe extern "C" {
     fn cf_schritt_ablegen(json: *const c_char) -> bool;
     fn cf_safari_da() -> bool;
     fn cf_safari_ablegen(json: *const c_char) -> bool;
+    fn cf_eingang_lesen() -> *mut c_char;
+    fn cf_eingang_weg(id: *const c_char);
+    fn cf_autofill_stand() -> i32;
+    fn cf_autofill_ablegen(json: *const c_char, passwort: *const c_char, bio: bool);
+    fn cf_autofill_weg();
+    fn cf_autofill_einstellungen();
     fn cf_code_offen() -> bool;
     fn cf_nfc_da() -> bool;
     fn cf_chip(pace: bool, hinweis: *const c_char, liest: *const c_char, zugang: *const c_char);
@@ -106,6 +113,18 @@ pub fn safari_da() -> bool { unsafe { cf_safari_da() } }
 
 /// Freigegebene Angaben für die Safari-Erweiterung ablegen (`ios/safari/SafariAppSeite.swift`).
 pub fn safari_ablegen(json: &str) -> bool { unsafe { cf_safari_ablegen(c(json).as_ptr()) } }
+
+/// Vorgemerkte Anmeldungen als JSON-Liste (`ios/safari/Eingang.swift`), älteste zuerst.
+pub fn eingang_lesen() -> String { uebernehmen(unsafe { cf_eingang_lesen() }) }
+pub fn eingang_weg(id: &str) { unsafe { cf_eingang_weg(c(id).as_ptr()) } }
+
+/// AutoFill von Apple: 0 = in dieser Fassung nicht enthalten (kostenlose Konten bekommen die Berechtigung nicht),
+/// 1 = in den iOS-Einstellungen aus, 2 = an.
+pub fn autofill_stand() -> i32 { unsafe { cf_autofill_stand() } }
+/// Verschlüsselte Ablage für die Erweiterung erneuern; mit `bio` zusätzlich über Touch ID bzw. Face ID zu öffnen.
+pub fn autofill_ablegen(json: &str, passwort: &str, bio: bool) { unsafe { cf_autofill_ablegen(c(json).as_ptr(), c(passwort).as_ptr(), bio) } }
+pub fn autofill_weg() { unsafe { cf_autofill_weg() } }
+pub fn autofill_einstellungen() { unsafe { cf_autofill_einstellungen() } }
 
 /// Kann dieses Gerät Ausweis-Chips lesen? Beim iPad nie; beim iPhone nur, wenn die App mit der NFC-Berechtigung
 /// signiert ist (kostenlose Apple-Konten bekommen sie nicht).
@@ -182,6 +201,7 @@ pub fn bio_anbieten() {
 }
 pub fn sprachdatei() { unsafe { cf_sprachdatei() } }
 pub fn daten_waehlen() { unsafe { cf_daten_waehlen() } }
+pub fn wappen_waehlen() { unsafe { cf_wappen_waehlen() } }
 pub fn vorlage(name: &str, text: &str) { unsafe { cf_vorlage(c(name).as_ptr(), c(text).as_ptr()) } }
 
 pub fn ort_lesen(uri: &str) -> Option<Vec<u8>> {
@@ -223,7 +243,7 @@ pub extern "C" fn cardfold_ios_sperren() {
 /// App ist wieder vorn (nach dem Verlassen, nicht nach einer Systemabfrage).
 #[unsafe(no_mangle)]
 pub extern "C" fn cardfold_ios_zurueck() {
-    let _ = slint::invoke_from_event_loop(bio_anbieten);
+    let _ = slint::invoke_from_event_loop(|| { bio_anbieten(); crate::eingang::pruefen(); });
 }
 
 #[unsafe(no_mangle)]
@@ -238,6 +258,8 @@ pub extern "C" fn cardfold_ios_bio(ergebnis: i32, passwort: *const c_char) {
             (4, _) => crate::tr("andKtBioChanged"),
             _ => crate::tr("andKtBioUnavailable"),
         };
+        // Gerade eingerichtet: AutoFill soll sich ebenfalls damit öffnen lassen.
+        if ergebnis == 0 && pw.is_none() { crate::apple_ablage(); }
         crate::bio_ergebnis(ergebnis == 0, text, pw);
     });
 }
@@ -316,6 +338,13 @@ pub extern "C" fn cardfold_ios_sprache(daten: *const u8, laenge: usize) {
 pub extern "C" fn cardfold_ios_daten(pfade: *const c_char) {
     let p: Vec<std::path::PathBuf> = aus(pfade).unwrap_or_default().lines().filter(|z| !z.is_empty()).map(Into::into).collect();
     let _ = slint::invoke_from_event_loop(move || crate::daten::gewaehlt(p));
+}
+
+/// Gewählte Sammeldatei mit eigenen Wappen (Kopie im Cache-Ordner).
+#[unsafe(no_mangle)]
+pub extern "C" fn cardfold_ios_wappen(pfad: *const c_char) {
+    let Some(p) = aus(pfad).filter(|p| !p.is_empty()) else { return };
+    let _ = slint::invoke_from_event_loop(move || crate::wappen_einlesen(p.into()));
 }
 
 #[unsafe(no_mangle)]

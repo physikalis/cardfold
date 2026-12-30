@@ -1,6 +1,7 @@
 <!DOCTYPE html><meta charset="utf-8"><title>Ausfüllprobe</title>
 <!-- Probe des Seitenskripts mit erfundenen Daten; Aufruf: siehe probe.sh. Ergebnis steht in #ergebnis. -->
 <form id="anmeldung"><input type="search" name="q"><input type="text" name="falle" style="opacity:0"><input type="text" name="kunde"><input type="password" name="pw"><input type="password" autocomplete="new-password" name="neu"></form>
+<form id="bonus"><label>Mitgliedsnummer <input name="mitglied"></label></form>
 <form id="code"><input type="tel" autocomplete="one-time-code" maxlength="6" name="einmal"></form>
 <form id="karte"><label>Kartennummer <input name="n"></label><select name="expMonth"><option value="">Monat</option><option value="0">01</option><option value="7">08</option></select>
 <select name="expYear"><option>Jahr</option><option value="29">2029</option></select><input type="password" name="cvc" maxlength="3"><div id="schatten"></div><input name="gesperrt" autocomplete="cc-name" disabled></form>
@@ -9,11 +10,12 @@
 <script>
 const s = document.getElementById("schatten").attachShadow({ mode: "open" }); s.innerHTML = '<input autocomplete="cc-name" name="inhaber">';
 const ereignisse = []; document.addEventListener("input", e => ereignisse.push(e.composedPath()[0].name));
-const w = { user: "erika", password: "Test-Kennwort 123", otp: "123 456", number: "4111 1111 1111 1111", exp: "08/2029", cvv: "123", holder: "Erika Muster" };
+const w = { user: "erika", password: "Test-Kennwort 123", otp: "123 456", number: "4111 1111 1111 1111", exp: "08/2029", cvv: "123", holder: "Erika Muster", member: "M 4711" };
 const fremd = CardfoldAusfuellen(w, "fremd.example"), n = CardfoldAusfuellen(w, location.hostname);
-const v = x => document.querySelector(`[name="${x}"]`).value, ist = { fremd, n, q: v("q"), falle: v("falle"), kunde: v("kunde"), pw: v("pw"), neu: v("neu"), einmal: v("einmal"), n2: v("n"),
+const neu = JSON.stringify(CardfoldAuslesen(location.hostname)), neuFremd = CardfoldAuslesen("fremd.example");
+const v = x => document.querySelector(`[name="${x}"]`).value, ist = { fremd, n, neu, neuFremd, mitglied: v("mitglied"), q: v("q"), falle: v("falle"), kunde: v("kunde"), pw: v("pw"), neu: v("neu"), einmal: v("einmal"), n2: v("n"),
   monat: v("expMonth"), jahr: v("expYear"), cvc: v("cvc"), inhaber: s.querySelector("input").value, gesperrt: v("gesperrt"), ereignisse: ereignisse.length };
-const soll = { fremd: 0, n: 8, q: "", falle: "", kunde: "erika", pw: "Test-Kennwort 123", neu: "", einmal: "123456", n2: "4111111111111111", monat: "7", jahr: "29", cvc: "123", inhaber: "Erika Muster", gesperrt: "", ereignisse: 8 };
+const soll = { fremd: 0, n: 9, neu: '{"user":"erika","pass":"Test-Kennwort 123"}', neuFremd: null, mitglied: "M4711", q: "", falle: "", kunde: "erika", pw: "Test-Kennwort 123", neu: "", einmal: "123456", n2: "4111111111111111", monat: "7", jahr: "29", cvc: "123", inhaber: "Erika Muster", gesperrt: "", ereignisse: 9 };
 const falsch = Object.keys(soll).filter(k => soll[k] !== ist[k]);
 document.getElementById("ergebnis").textContent = falsch.length ? "FEHLER " + falsch.map(k => `${k}: ${ist[k]} statt ${soll[k]}`).join("; ") : "BESTANDEN";
 </script>

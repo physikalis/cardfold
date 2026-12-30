@@ -3,7 +3,7 @@
   "message": "Cardfold – Fill in"
  },
  "beschreibung": {
-  "message": "Fills in logins and payment forms with the entry you released in Cardfold."
+  "message": "Fills in logins and forms with the entry you released in Cardfold and notes new logins for Cardfold."
  },
  "leer": {
   "message": "Open the entry in Cardfold and tap “Fill step by step”. Then you can fill in the page here."
@@ -46,5 +46,17 @@
  },
  "fehler": {
   "message": "Filling in failed. Reload the page and try again."
+ },
+ "speichern": {
+  "message": "Save login in Cardfold"
+ },
+ "ohnePasswort": {
+  "message": "First enter the user name and password on the page. Then tap “Save login in Cardfold” here before you submit."
+ },
+ "vorgemerkt": {
+  "message": "Noted in encrypted form. The next time you open the vault, Cardfold asks whether to save the login."
+ },
+ "nichtVorgemerkt": {
+  "message": "The login could not be noted. Open Cardfold once, then try again."
  }
 }

@@ -53,6 +53,12 @@ __attribute__((weak)) bool cf_schritt_da(void) { return false; }
 __attribute__((weak)) bool cf_schritt_ablegen(const char *json) { return false; }
 __attribute__((weak)) bool cf_safari_da(void) { return false; }
 __attribute__((weak)) bool cf_safari_ablegen(const char *json) { return false; }
+__attribute__((weak)) char *cf_eingang_lesen(void) { return NULL; }
+__attribute__((weak)) void cf_eingang_weg(const char *id) {}
+__attribute__((weak)) int32_t cf_autofill_stand(void) { return 0; }
+__attribute__((weak)) void cf_autofill_ablegen(const char *json, const char *passwort, bool bio) {}
+__attribute__((weak)) void cf_autofill_weg(void) {}
+__attribute__((weak)) void cf_autofill_einstellungen(void) {}
 __attribute__((weak)) bool cf_code_offen(void) { return false; }
 
 static void Haupt(dispatch_block_t b) {

@@ -27,31 +27,53 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: android/rust
+      - name: Swift-Teile prüfen
+        run: |
+          # In einer Minute statt nach dem ganzen Bau: Kern des AutoFill rechnen lassen, dann App-Seite und Erweiterung übersetzen.
+          set -o pipefail
+          pruefen() {
+            xcodebuild -version
+            swiftc -o "$RUNNER_TEMP/kern" ios/widget/Gruppe.swift ios/safari/Eingang.swift ios/autofill/Kern.swift ios/autofill/probe/main.swift && "$RUNNER_TEMP/kern" || return 1
+            local SDK F=0; SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+            local T=(xcrun --sdk iphoneos swiftc -typecheck -swift-version 5 -sdk "$SDK")
+            "${T[@]}" -target arm64-apple-ios17.0 -application-extension -module-name CardfoldAutofill \
+              ios/widget/Gruppe.swift ios/safari/Eingang.swift ios/autofill/{Kern,AutofillAblage,Autofill}.swift || F=1
+            "${T[@]}" -target arm64-apple-ios15.4 -application-extension -module-name CardfoldSafari ios/widget/Gruppe.swift ios/safari/{Ablage,Eingang,Erweiterung}.swift || F=1
+            "${T[@]}" -target arm64-apple-ios15.0 -module-name Cardfold -D CARDFOLD_APP -import-objc-header ios/widget/Cardfold-Bridging.h ios/widget/{Gemeinsam,Gruppe,AppSeite}.swift \
+              ios/tastatur/{Freigabe,TastaturAppSeite}.swift ios/safari/{Ablage,Eingang,SafariAppSeite}.swift ios/autofill/{Kern,AutofillAblage,AutofillAppSeite}.swift || F=1
+            return $F
+          }
+          if pruefen 2>&1 | tee swift.log; then E=bestanden; else E=gescheitert; fi
+          { echo "## Swift-Teile $E"; echo '```'; grep -vE "^ +[|0-9]" swift.log | head -80; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          [ $E = bestanden ]
       - name: XcodeGen
         run: brew install xcodegen
       - name: Xcode-Projekt erzeugen
         working-directory: ios
-        run: CARDFOLD_WIDGET=YES CARDFOLD_TASTATUR=YES CARDFOLD_SAFARI=YES xcodegen generate
+        run: CARDFOLD_WIDGET=YES CARDFOLD_TASTATUR=YES CARDFOLD_SAFARI=YES CARDFOLD_AUTOFILL=YES xcodegen generate
       - name: Simulator-Bau
         working-directory: ios
         run: |
-          # Scheitert der Bau, entsteht die App erst ohne Safari-Erweiterung, dann ohne Tastatur, dann auch ohne Widget; die Fehler stehen in der Zusammenfassung.
+          # Scheitert der Bau, entsteht die App erst ohne AutoFill, dann ohne Safari-Erweiterung, dann ohne Tastatur, dann auch ohne Widget; die Fehler stehen in der Zusammenfassung.
           set -o pipefail
           bauen() {
             xcodebuild -project Cardfold.xcodeproj -scheme Cardfold -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=${{ inputs.sim }} \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$(git rev-list --count HEAD)" build 2>&1 | tee ../bau.log
           }
-          ersatz() {   # $1 = was scheiterte, $2 = Widget, $3 = Tastatur, $4 = Safari
+          ersatz() {   # $1 = was scheiterte, $2 = Widget, $3 = Tastatur, $4 = Safari; AutoFill entfällt
             { echo "## Bau mit $1 gescheitert"; echo '```'; grep -E "error:|Undefined symbol|ld: " ../bau.log | sort -u | head -60; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
             rm -rf build/Build/Products/*/Cardfold.app   # sonst blieben halbe Teile darin liegen
-            CARDFOLD_WIDGET=$2 CARDFOLD_TASTATUR=$3 CARDFOLD_SAFARI=$4 xcodegen generate
+            CARDFOLD_WIDGET=$2 CARDFOLD_TASTATUR=$3 CARDFOLD_SAFARI=$4 CARDFOLD_AUTOFILL=NO xcodegen generate
           }
           if ! bauen; then
-            ersatz Safari-Erweiterung YES YES NO
+            ersatz AutoFill YES YES YES
             if ! bauen; then
-              ersatz Tastatur YES NO NO
-              if ! bauen; then ersatz Widget NO NO NO; bauen; fi
+              ersatz Safari-Erweiterung YES YES NO
+              if ! bauen; then
+                ersatz Tastatur YES NO NO
+                if ! bauen; then ersatz Widget NO NO NO; bauen; fi
+              fi
             fi
           fi
       - name: Geräte-Bau (unsigniert)
@@ -86,6 +108,11 @@ jobs:
           ditto -c -k --keepParent Release-iphonesimulator/Cardfold.app ../../../../Cardfold-iOS-Simulator.zip
           # Berechtigung für den gemeinsamen Ordner von App und Widget; beim Signieren fürs Gerät liest das Programm sie hier ab.
           APP=Release-iphoneos/Cardfold.app
+          # Apple-AutoFill gibt es nur mit bezahltem Entwicklerkonto: Die Erweiterung liegt samt Berechtigung einzeln daneben.
+          if [ -d "$APP/PlugIns/CardfoldAutofill.appex" ]; then
+            mkdir -p AutoFill && mv "$APP/PlugIns/CardfoldAutofill.appex" AutoFill/ && cp "$GITHUB_WORKSPACE/ios/Autofill.entitlements" AutoFill/
+            ditto -c -k --keepParent AutoFill ../../../../Cardfold-iOS-AutoFill.zip
+          fi
           for T in "$APP"/PlugIns/*.appex "$APP"; do
             if [ -d "$T" ]; then codesign --force --sign - --entitlements "$GITHUB_WORKSPACE/ios/Cardfold.entitlements" --generate-entitlement-der "$T"; fi
           done
@@ -97,4 +124,5 @@ jobs:
           path: |
             Cardfold-iOS-Simulator.zip
             Cardfold-iOS-unsigniert.ipa
+            Cardfold-iOS-AutoFill.zip
             iphone-simulator.png

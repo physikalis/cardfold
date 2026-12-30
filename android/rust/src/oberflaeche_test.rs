@@ -339,6 +339,42 @@ fn oberflaeche_handy() {
     b.bild("02a_frage_autofill");
     w.invoke_confirm_result(false);
     assert!(!w.get_confirm_open());
+    // Vorgemerkte Anmeldungen (auf iPhone und iPad aus Safari): neu speichern, zurückstellen, verwerfen, aktualisieren
+    {
+        use crate::eingang::{self, Neu, PROBE};
+        let merke = |id: &str, pass: &str| PROBE.lock().unwrap().push(Neu { id: id.into(), seite: "vormerkung.example".into(), user: "erika".into(), pass: pass.into() });
+        let offen = || PROBE.lock().unwrap().len();
+        let im_tresor = || crate::with_st(|s| s.vault.as_mut().unwrap().entries().0.into_iter().filter(|e| e.get("URL") == Some("https://vormerkung.example"))
+            .map(|e| (e.uuid.clone(), e.get("Password").unwrap_or("").to_string())).collect::<Vec<_>>()).unwrap();
+        merke("1", "erstes");
+        eingang::nach_entsperren();
+        assert!(w.get_confirm_open() && w.get_confirm_text().contains("vormerkung.example") && !w.get_confirm_text().contains("erstes"), "Rückfrage fehlt oder zeigt das Passwort");
+        b.bild("02e_anmeldung_vorgemerkt");
+        w.invoke_confirm_result(false);
+        assert!(w.get_confirm_open() && w.get_confirm_danger(), "keine Frage nach dem Verwerfen");
+        b.bild("02f_vorgemerkt_verwerfen");
+        w.invoke_confirm_result(false);
+        assert!(!w.get_confirm_open() && offen() == 1, "zurückgestellte Anmeldung ist weg oder wird sofort wieder gezeigt");
+        eingang::nach_entsperren();
+        w.invoke_confirm_result(true);
+        assert_eq!((offen(), im_tresor().len(), im_tresor()[0].1.as_str()), (0, 1, "erstes"));
+        let uuid = im_tresor()[0].0.clone();
+        // Dieselbe Anmeldung noch einmal: ohne Frage erledigt; ein anderes Passwort: aktualisieren
+        merke("2", "erstes"); merke("3", "zweites");
+        eingang::pruefen();
+        assert_eq!((w.get_confirm_open(), offen()), (true, 1));
+        b.bild("02g_vorgemerkt_aktualisieren");
+        w.invoke_confirm_result(true);
+        assert_eq!((offen(), im_tresor()), (0, vec![(uuid.clone(), "zweites".to_string())]));
+        merke("4", "drittes");
+        eingang::pruefen();
+        w.invoke_confirm_result(false);
+        w.invoke_confirm_result(true);
+        assert_eq!((offen(), w.get_confirm_open(), im_tresor()[0].1.as_str()), (0, false, "zweites"), "Verwerfen ändert den Tresor");
+        let r = crate::with_st(|s| s.vault.as_mut().unwrap().delete_permanently(&uuid)).unwrap();
+        crate::edit::after_change(r, None);
+        w.set_status("".into());
+    }
     // Passwort-Erinnerung (Signal-Prinzip): nach eingetipptem Passwort nie, nach Fingerabdruck, wenn fällig.
     assert_eq!(w.get_screen(), "list", "nach dem ersten Entsperren keine Erinnerung");
     let spaeter = || crate::with_st(|s| s.cfg.reminder_next_ms).flatten().unwrap_or(0) > crate::now_ms();

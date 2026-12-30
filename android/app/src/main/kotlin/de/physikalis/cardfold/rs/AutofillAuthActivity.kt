@@ -132,6 +132,7 @@ class AutofillAuthActivity : Activity() {
         fun t(s: String) = s.takeIf { it.isNotEmpty() }?.let { AutofillValue.forText(it) }
         return when (role) {
             "number" -> t(o.optString("number"))
+            "member" -> t(o.optString("member"))?.takeIf { maxLen <= 0 || o.optString("member").length <= maxLen }
             "holder" -> t(o.optString("holder"))
             "cvv" -> t(o.optString("cvv"))
             "month" -> {
@@ -176,13 +177,15 @@ class AutofillAuthActivity : Activity() {
         val texts = intent.getStringArrayExtra("texts") ?: arrayOf()
         val options = (intent.getStringArrayExtra("options") ?: arrayOf()).map { s -> if (s.isEmpty()) emptyList() else s.split('\u001F') }
         val arr = JSONArray(json)
-        val list = (0 until arr.length()).map { arr.getJSONObject(it) }
+        // Formular mit Kartennummer: Bankkarten; sonst Kunden-, Bonus- und Mitgliedskarten.
+        val nummer = if ("number" in roles) "number" else "member"
+        val list = (0 until arr.length()).map { arr.getJSONObject(it) }.filter { it.optString(nummer).isNotEmpty() }
         Log.i("cardfold", "Autofill (Karte): ${list.size} Karten, Rust $ms ms")
         if (list.isEmpty()) { cancel(T.t(this, "andKtNoCard")); return }
         val r = FillResponse.Builder()
         var n = 0
         for (o in list) {
-            val num = o.optString("number")
+            val num = o.optString(nummer)
             val b = Dataset.Builder(label(o.optString("title").ifEmpty { T.t(this, "group_card") } + " · •••• " + num.takeLast(4)))
             var any = false
             for (i in ids.indices) {

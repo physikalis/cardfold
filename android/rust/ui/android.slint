@@ -1721,7 +1721,7 @@ export component AppWindow inherits Window {
                     Text { text: L.t("langFilesHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                     HorizontalLayout { alignment: start; Btn { text: L.t("langLoad"); icon: Ic.upload-file; kind: "outlined"; clicked => { root.st-lang-load(); } } }
                     HorizontalLayout { alignment: start; Btn { text: L.t("langTemplate"); icon: Ic.download; kind: "text"; clicked => { root.st-lang-template(); } } }
-                    if !root.ios: VerticalLayout { spacing: 8px;
+                    VerticalLayout { spacing: 8px;
                         SectionHeader { text: L.t("wappenTitle"); }
                         Text { text: L.t("wappenHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                         HorizontalLayout { alignment: start; Btn { text: L.t("wappenImport"); icon: Ic.upload-file; kind: "outlined"; height: 44px; enabled: !root.st-wappen-laeuft; clicked => { root.st-wappen-import(); } } }

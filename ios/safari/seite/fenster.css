@@ -4,3 +4,6 @@ h1 { font-size: 1.15em; margin: 0 0 8px; overflow-wrap: anywhere; }
 h1:empty { display: none; }
 p { margin: 0 0 16px; line-height: 1.4; opacity: .8; }
 button { width: 100%; min-height: 50px; border: 0; border-radius: 12px; font: inherit; font-weight: 600; color: #fff; background: #00696e; }
+button + button { margin-top: 10px; }
+button.zweit { color: #00696e; background: #00696e22; }
+@media (prefers-color-scheme: dark) { button.zweit { color: #7fd6db; background: #7fd6db22; } }

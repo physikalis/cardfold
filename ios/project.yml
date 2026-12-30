@@ -7,6 +7,8 @@ include:
     enable: ${CARDFOLD_TASTATUR}
   - path: safari.yml
     enable: ${CARDFOLD_SAFARI}
+  - path: autofill.yml
+    enable: ${CARDFOLD_AUTOFILL}
 options:
   bundleIdPrefix: de.physikalis
   developmentLanguage: de

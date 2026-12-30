@@ -1,0 +1,51 @@
+# Apple-AutoFill „Cardfold“ (Passwörter und Zwei-Faktor-Codes, ab iOS 17). Von project.yml nur mit CARDFOLD_AUTOFILL=YES
+# eingebunden; braucht widget.yml und safari.yml (Gruppe.swift, Eingang.swift).
+# Die Berechtigung gibt Apple nur bezahlten Entwicklerkonten. Der Ablauf baut die Erweiterung deshalb immer mit, nimmt sie
+# aber aus der unsignierten App heraus und legt sie einzeln daneben; ohne sie zeigt Cardfold die Einstellung nicht an.
+targets:
+  Cardfold:
+    sources:
+      - path: autofill/Kern.swift
+      - path: autofill/AutofillAblage.swift
+      - path: autofill/AutofillAppSeite.swift
+    dependencies:
+      - target: CardfoldAutofill
+  CardfoldAutofill:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: widget/Gruppe.swift
+      - path: safari/Eingang.swift
+      - path: autofill/Kern.swift
+      - path: autofill/AutofillAblage.swift
+      - path: autofill/Autofill.swift
+      - path: autofill/Texte
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.physikalis.cardfold.autofill
+        PRODUCT_NAME: CardfoldAutofill
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "0.3.0"
+        CURRENT_PROJECT_VERSION: "4"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+    info:
+      path: autofill/Info.plist
+      properties:
+        CFBundleDisplayName: Cardfold
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleDevelopmentRegion: de
+        CFBundleLocalizations: [de, en, es]
+        NSFaceIDUsageDescription: Cardfold öffnet deine Anmeldungen zum Ausfüllen mit Face ID.
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.authentication-services-credential-provider-ui
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).AutofillController"
+          NSExtensionAttributes:
+            ASCredentialProviderExtensionCapabilities:
+              ProvidesPasswords: true
+              ProvidesOneTimeCodes: true
+              ShowsConfigurationUI: true
+              SupportsSavePasswordCredentials: true

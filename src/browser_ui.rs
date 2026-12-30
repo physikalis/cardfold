@@ -118,16 +118,19 @@ fn connection(c: TcpStream, srv: Arc<Server>) {
     let mut r = match c.try_clone() { Ok(r) => r, Err(_) => return };
     let Ok(Some(hello)) = browser::read_frame(&mut r) else { return };
     let Ok(h) = serde_json::from_slice::<serde_json::Value>(&hello) else { return };
-    let token = h["token"].as_str().unwrap_or("");
-    // Vergleich ohne frühen Abbruch.
-    if token.len() != srv.token.len() || token.bytes().zip(srv.token.bytes()).fold(0u8, |a, (x, y)| a | (x ^ y)) != 0 { return; }
+    use crate::browser_schluessel::{gleich, nachweis};
+    let frage = h["frage"].as_str().unwrap_or("");
+    if frage.is_empty() || !gleich(h["nachweis"].as_str().unwrap_or(""), &nachweis(&srv.token, frage, "vermittler")) { return; }
     let _ = c.set_read_timeout(None);
+    let antwort = serde_json::json!({"nachweis": nachweis(&srv.token, frage, "cardfold")});
+    if browser::write_frame(&mut &c, antwort.to_string().as_bytes()).is_err() { return; }
     let w = Arc::new(Mutex::new(c));
     srv.conns.lock().unwrap().push(w.clone());
     let mut ses = Session::new(h["browser"].as_str().unwrap_or("Browser"));
     let mut be = UiBackend;
     while let Ok(Some(f)) = browser::read_frame(&mut r) {
         let Ok(req) = serde_json::from_slice::<serde_json::Value>(&f) else { continue };
+        if let Some(k) = browser::Schluessel::aus_uebergabe(&req) { ses.uebernehmen(k); continue; }
         if let Some(out) = ses.handle(&mut be, &req) {
             if browser::write_frame(&mut *w.lock().unwrap(), out.to_string().as_bytes()).is_err() { break; }
         }

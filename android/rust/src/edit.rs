@@ -107,7 +107,9 @@ pub struct Ed {
     pub(crate) totp_row: bool,
 }
 
-pub enum ConfirmAct { Discard, DeleteForever(String), EmptyTrash, Dissolve(String), Autofill, Widget, Schritt, Daten, EigeneBankdaten }
+pub enum ConfirmAct { Discard, DeleteForever(String), EmptyTrash, Dissolve(String), Autofill, Widget, Schritt, Daten, EigeneBankdaten,
+    /// vorgemerkte Anmeldung speichern (uuid leer = neuer Eintrag) bzw. verwerfen
+    Eingang(crate::eingang::Neu, String), EingangWeg(crate::eingang::Neu) }
 
 pub enum PickTarget { EdBank, EdValue(String, bool), Provider, FolderBank, Move(String) }
 
@@ -173,18 +175,26 @@ pub(crate) fn ask(title: String, text: String, label: String, danger: bool, act:
 
 /// Frage „Anmeldungen automatisch ausfüllen?“ mit Sprung in die Android-Auswahl des Autofill-Dienstes.
 pub fn ask_autofill() {
+    let tr = crate::tr;   // mit den eigenen Texten für iPhone und iPad
     ask(tr("andAutofillAskTitle"), tr("andAutofillAskText"), tr("andAutofillSetup"), false, ConfirmAct::Autofill);
 }
 
 pub fn confirm_result(ok: bool) {
     let Some(act) = with_st(|s| { s.w().set_confirm_open(false); s.confirm.take() }).flatten() else { return };
     if !ok {
-        if matches!(act, ConfirmAct::Daten) { crate::daten::abgelehnt(); }
+        match act {
+            ConfirmAct::Daten => crate::daten::abgelehnt(),
+            ConfirmAct::Eingang(n, _) => crate::eingang::abgelehnt(n),
+            ConfirmAct::EingangWeg(n) => crate::eingang::behalten(n),
+            _ => {}
+        }
         return;
     }
     match act {
         ConfirmAct::Daten => crate::daten::bestaetigt(),
         ConfirmAct::EigeneBankdaten => crate::daten::eigene_loeschen(),
+        ConfirmAct::Eingang(n, uuid) => crate::eingang::speichern(n, uuid),
+        ConfirmAct::EingangWeg(n) => crate::eingang::verwerfen(&n),
         ConfirmAct::Discard => close_editor(),
         ConfirmAct::Autofill => call_void("openAutofillSettings"),
         ConfirmAct::Widget => crate::widget::anlegen(),
@@ -1719,6 +1729,7 @@ fn pc_submit(a: &str, b: &str, c: &str) {
             w.set_pc_reset(false);
             w.set_screen(ss(if reset { "list" } else { "settings" }));
             sync_android::push(true);
+            crate::apple_ablage();
             if had_bio {
                 // Der Fingerabdruck hat noch das alte Passwort verschlüsselt: verwerfen und mit dem neuen einrichten.
                 call_void("bioClear");

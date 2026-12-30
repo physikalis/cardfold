@@ -1,0 +1,16 @@
+"hauptpasswort" = "Hauptpasswort";
+"oeffnen" = "Entsperren";
+"biometrie" = "Mit Touch ID oder Face ID";
+"suchen" = "Suchen";
+"entsperren" = "Entsperre deine Anmeldungen mit dem Hauptpasswort des zuletzt geöffneten Tresors.";
+"leer" = "Noch nichts hinterlegt. Öffne Cardfold und entsperre deinen Tresor einmal, danach stehen deine Anmeldungen hier bereit.";
+"eingerichtet" = "Fast fertig: Öffne jetzt Cardfold und entsperre deinen Tresor einmal. Danach stehen deine Anmeldungen beim Ausfüllen bereit.";
+"falsch" = "Das Hauptpasswort stimmt nicht.";
+"defekt" = "Die Anmeldungen lassen sich nicht öffnen. Entsperre deinen Tresor einmal in Cardfold und versuche es dann noch einmal.";
+"grund" = "Anmeldung ausfüllen";
+"passend" = "Passend";
+"weitere" = "Weitere";
+"fremdTitel" = "Andere Adresse";
+"fremdText" = "Der Eintrag gehört zu %@, ausgefüllt wird aber auf %@. Trotzdem ausfüllen?";
+"abbrechen" = "Abbrechen";
+"trotzdem" = "Ausfüllen";

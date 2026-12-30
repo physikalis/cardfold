@@ -1,8 +1,5 @@
-// Läuft auf Knopfdruck in der Seite: Felder suchen, zuordnen (felder.js) und füllen. Gibt die Zahl der gefüllten Felder zurück.
-globalThis.CardfoldAusfuellen = (werte, seite) => {
-  // Eingebettete Rahmen fremder Anbieter bekommen nichts.
-  if (location.hostname !== seite || location.protocol !== "https:") return 0;
-  const { zuordnen, wertFuer, auswahl } = globalThis.CardfoldFelder;
+// Läuft auf Knopfdruck in der Seite: Felder suchen, zuordnen (felder.js) und füllen bzw. eine neue Anmeldung auslesen.
+globalThis.CardfoldSichtbareFelder = () => {
   const TYPEN = ["text", "email", "tel", "number", "password", "url", "month", "search", ""];
 
   const sichtbar = e => {
@@ -19,6 +16,22 @@ globalThis.CardfoldAusfuellen = (werte, seite) => {
     hinweis: e.getAttribute("placeholder") || "", laenge: e.maxLength || 0,
     label: `${e.getAttribute("aria-label") || ""} ${[...(e.labels || [])].map(l => l.textContent).join(" ")}`.trim(),
   }));
+  return { elemente, felder };
+};
+
+/// Eingetippte Anmeldung { user, pass } oder null; nur aus der Seite selbst, nie aus fremden Rahmen.
+globalThis.CardfoldAuslesen = seite => {
+  if (location.hostname !== seite || location.protocol !== "https:") return null;
+  const { elemente, felder } = globalThis.CardfoldSichtbareFelder();
+  return globalThis.CardfoldFelder.anmeldung(felder.map((f, i) => ({ ...f, wert: elemente[i].value || "" })));
+};
+
+/// Füllt die Felder und gibt ihre Zahl zurück.
+globalThis.CardfoldAusfuellen = (werte, seite) => {
+  // Eingebettete Rahmen fremder Anbieter bekommen nichts.
+  if (location.hostname !== seite || location.protocol !== "https:") return 0;
+  const { zuordnen, wertFuer, auswahl } = globalThis.CardfoldFelder;
+  const { elemente, felder } = globalThis.CardfoldSichtbareFelder();
 
   const setze = (e, wert) => {
     // Über den Setter des Browsers, damit auch React und Verwandte die Änderung bemerken.

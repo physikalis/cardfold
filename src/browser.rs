@@ -9,9 +9,9 @@ use base64::{engine::general_purpose::STANDARD as B64, Engine};
 use crypto_box::{aead::Aead, PublicKey, SalsaBox, SecretKey};
 use serde_json::{json, Value};
 
+pub use crate::browser_schluessel::{increment_nonce, random_key, Schluessel, VERSION};
+
 pub const HOST_NAME: &str = "org.keepassxc.keepassxc_browser";
-/// Gemeldete Fassung: ab 2.7.0 Passwortgenerator, unter 2.7.7 keine Passkeys (die kann Cardfold nicht).
-pub const VERSION: &str = "2.7.6";
 pub const ASSOC_PREFIX: &str = "KPXC_BROWSER_";
 pub const CREATED_PREFIX: &str = "_CREATED_";
 
@@ -49,17 +49,6 @@ pub fn error_text(code: u8) -> &'static str {
         18 => "No valid UUID provided",
         _ => "Unknown error",
     }
-}
-
-/// Nonce um eins erhöhen (wie `sodium_increment`: Byte 0 zuerst, mit Übertrag).
-pub fn increment_nonce(n: &[u8]) -> Vec<u8> {
-    let mut v = n.to_vec();
-    for b in v.iter_mut() {
-        let (r, carry) = b.overflowing_add(1);
-        *b = r;
-        if !carry { break; }
-    }
-    v
 }
 
 pub fn hex(b: &[u8]) -> String { b.iter().map(|x| format!("{x:02x}")).collect() }
@@ -120,17 +109,6 @@ pub struct Session {
 
 fn s<'a>(v: &'a Value, k: &str) -> &'a str { v.get(k).and_then(Value::as_str).unwrap_or("") }
 
-fn random_key() -> SecretKey {
-    let mut b = [0u8; 32];
-    getrandom::fill(&mut b).expect("Zufallszahlen");
-    SecretKey::from(b)
-}
-
-fn public_key(b64: &str) -> Option<PublicKey> {
-    let b: [u8; 32] = B64.decode(b64).ok()?.try_into().ok()?;
-    Some(PublicKey::from(b))
-}
-
 fn nonce24(b64: &str) -> Option<[u8; 24]> { B64.decode(b64).ok()?.try_into().ok() }
 
 pub fn error_reply(action: &str, code: u8) -> Value {
@@ -167,6 +145,13 @@ fn recall(client_id: &str) -> Option<(SecretKey, PublicKey)> {
 impl Session {
     pub fn new(browser: &str) -> Session { Session { sk: random_key(), client_pk: None, browser: browser.to_string() } }
 
+    /// Schlüssel der Erweiterung, vom Vermittler übergeben oder gerade getauscht.
+    pub fn uebernehmen(&mut self, k: Schluessel) {
+        remember(&k.client_id, &k.sk, &k.pk);
+        self.sk = k.sk;
+        self.client_pk = Some(k.pk);
+    }
+
     fn seal(&self, inner: &Value, nonce: &[u8; 24]) -> Option<String> {
         let b = SalsaBox::new(self.client_pk.as_ref()?, &self.sk);
         b.encrypt(nonce.into(), inner.to_string().as_bytes()).ok().map(|c| B64.encode(c))
@@ -183,12 +168,9 @@ impl Session {
         let action = s(req, "action");
         if action.is_empty() { return None; }
         if action == "change-public-keys" {
-            let (Some(pk), Some(n)) = (public_key(s(req, "publicKey")), nonce24(s(req, "nonce"))) else { return Some(error_reply(action, E_NO_CLIENT_KEY)) };
-            self.sk = random_key();
-            remember(s(req, "clientID"), &self.sk, &pk);
-            self.client_pk = Some(pk);
-            let my_pk = B64.encode(self.sk.public_key().as_bytes());
-            return Some(json!({"action": action, "version": VERSION, "publicKey": my_pk, "success": "true", "nonce": B64.encode(increment_nonce(&n))}));
+            let Some((k, antwort)) = crate::browser_schluessel::tausch(req) else { return Some(error_reply(action, E_NO_CLIENT_KEY)) };
+            self.uebernehmen(k);
+            return Some(antwort);
         }
         // Neue Verbindung ohne eigenen Schlüsseltausch: Schlüssel der Erweiterung von früher übernehmen.
         if self.client_pk.is_none() {
@@ -373,6 +355,8 @@ mod tests {
         fn totp(&mut self, u: &str) -> Option<String> { (u == "00".repeat(16)).then(|| "123456".into()) }
     }
 
+    fn public_key(b64: &str) -> Option<PublicKey> { Some(PublicKey::from(<[u8; 32]>::try_from(B64.decode(b64).ok()?).ok()?)) }
+
     struct Client { sk: SecretKey, server: Option<PublicKey>, nonce: [u8; 24], id: &'static str }
     impl Client {
         fn new() -> Client { Client { sk: random_key(), server: None, nonce: [7; 24], id: "x" } }
@@ -449,6 +433,13 @@ mod tests {
         assert_eq!(c.call(&mut ses, &mut be, json!({"action": "get-databasehash"}))["hash"], "abc");
         let mut neu = Session::new("Firefox");
         assert_eq!(c.call(&mut neu, &mut be, json!({"action": "get-databasehash"}))["hash"], "abc", "Schlüssel nach Neuverbindung vergessen");
+        // Cardfold neu gestartet: Der Vermittler hat die Schlüssel getauscht und übergibt sie.
+        let mut c = Client { id: "neustart", ..Client::new() };
+        let (k, r) = crate::browser_schluessel::tausch(&json!({"action": "change-public-keys", "publicKey": c.pk(), "nonce": B64.encode(c.nonce), "clientID": c.id})).unwrap();
+        c.server = public_key(r["publicKey"].as_str().unwrap());
+        let mut nach = Session::new("Firefox");
+        nach.uebernehmen(Schluessel::aus_uebergabe(&k.uebergabe()).unwrap());
+        assert_eq!(c.call(&mut nach, &mut be, json!({"action": "get-databasehash"}))["hash"], "abc");
         // Andere clientID ohne Schlüsseltausch: weiterhin Fehler 3.
         let mut fremd = Session::new("Edge");
         assert_eq!(fremd.handle(&mut be, &json!({"action": "get-databasehash", "message": "eA==", "nonce": B64.encode([0u8; 24]), "clientID": "unbekannt"})).unwrap()["errorCode"], "3");

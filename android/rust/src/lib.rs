@@ -43,6 +43,7 @@ mod sync_android;
 mod pwgen;
 mod edit;
 mod autofill;
+mod eingang;
 mod einlesen;
 mod chip_handy;
 mod codezeigen;
@@ -116,6 +117,9 @@ fn sdk_int() -> i32 {
 
 /// 0 = Autofill nicht verfügbar, 1 = Cardfold ist nicht der Autofill-Dienst, 2 = Cardfold füllt aus.
 fn autofill_state() -> i32 {
+    #[cfg(target_os = "ios")]
+    return ios::autofill_stand();
+    #[cfg(not(target_os = "ios"))]
     with_activity(|env, act| env.call_method(act, "autofillState", "()I", &[])?.i()).unwrap_or(0)
 }
 
@@ -175,6 +179,7 @@ fn rm_submit(pw: &str) {
     w.set_rm_pw(ss(""));
     w.set_screen(ss("list"));
     flash(tr("reminderCorrect"));
+    eingang::nach_entsperren();
 }
 
 /// „Später“ oder Zurück: morgen wieder fragen.
@@ -195,13 +200,37 @@ fn ask_autofill_once() {
     edit::ask_autofill();
 }
 
+/// Merkdatei: Aus diesem Tresor stammt die Ablage für AutoFill auf iPhone und iPad.
+#[cfg(target_os = "ios")]
+const APPLE_TRESOR: &str = "autofill-tresor";
+
+/// Tresor vom Gerät entfernt: Seine Anmeldungen dürfen auch in der Ablage für AutoFill nicht bleiben.
+fn apple_ablage_weg(_tresor: &Path) {
+    #[cfg(target_os = "ios")]
+    if let Some(dir) = with_st(|s| s.data_dir.clone()) {
+        if std::fs::read_to_string(dir.join(APPLE_TRESOR)).is_ok_and(|n| n == widget::tresor(_tresor)) { ios::autofill_weg(); let _ = std::fs::remove_file(dir.join(APPLE_TRESOR)); }
+    }
+}
+
+/// iPhone/iPad: Anmeldungen für AutoFill verschlüsselt ablegen (nur, wenn es in iOS eingeschaltet ist); ohne offenen Tresor bleibt
+/// der Stand. Auf Android liest der Autofill-Dienst den Tresor selbst.
+fn apple_ablage() {
+    #[cfg(target_os = "ios")]
+    if autofill_state() > 0 {
+        let Some((liste, pw)) = with_st(|s| { let pw = s.password.clone(); s.vault.as_mut().map(|v| (autofill::apple_liste(&v.entries().0), pw)) }).flatten() else { return };
+        if let Some((dir, name)) = with_st(|s| s.vault.as_ref().map(|v| (s.data_dir.clone(), widget::tresor(&v.path)))).flatten() { let _ = std::fs::write(dir.join(APPLE_TRESOR), name); }
+        ios::autofill_ablegen(&liste.to_string(), &pw, ios::bio_da());
+    }
+}
+
 fn call_void(name: &str) {
     #[cfg(target_os = "ios")]
     match name {
-        "bioClear" => ios::bio_weg(),
+        "bioClear" => { ios::bio_weg(); apple_ablage(); }
         "refreshWidgets" => ios::widgets_neu(),
         "askNotify" => ios::mitteilungen_erlauben(),
         "scheduleDue" => ios::mitteilungen_planen(),
+        "openAutofillSettings" => ios::autofill_einstellungen(),
         _ => {}
     }
     with_activity(|env, act| { env.call_method(act, name, "()V", &[])?; Ok(()) });
@@ -335,8 +364,7 @@ fn help_items() -> Vec<HelpPara> {
          p("title", "helpLockTitle"), p("sub", "helpLockShort"), p("text", "helpLockShortPro"), p("text", "helpLockShortCon"),
          p("sub", "helpLockLong"), p("text", "helpLockLongPro"), p("text", "helpLockLongCon"),
          p("tip", "helpRecommendation")];
-    // Den Wappen-Import gibt es auf iPhone/iPad noch nicht.
-    if !cfg!(target_os = "ios") { v.extend([p("title", "helpWappenTitle"), p("text", "helpWappen")]); }
+    v.extend([p("title", "helpWappenTitle"), p("text", "helpWappen")]);
     // ANDROID9: vor Android 10 darf jede App im Hintergrund die Zwischenablage lesen.
     if (1..29).contains(&sdk_int()) {
         v.insert(2, HelpPara { kind: ss("tip"), text: ss(tr("andHelpAndroid9")) });
@@ -1118,6 +1146,7 @@ fn opened(r: Result<vault::Vault, vault::VaultError>, pw: String, unlock_ms: u12
         (s.generation, due, widgets)
     }).unwrap_or_default();
     write_due(&due);
+    apple_ablage();
     if widgets { call_void("refreshWidgets"); }
     let list_ms = t0.elapsed().as_millis();
     refresh_vaults(&w);
@@ -1128,7 +1157,7 @@ fn opened(r: Result<vault::Vault, vault::VaultError>, pw: String, unlock_ms: u12
     let scr = w.get_screen();
     if scr == "unlock" || scr == "adopt" {
         w.set_screen(ss("list"));
-        if !reminder_after_unlock() { ask_autofill_once(); }
+        if !reminder_after_unlock() { ask_autofill_once(); eingang::nach_entsperren(); }
     }
     // Zeitmessung nur auf Android (Prototyp-Vergleich); auf iPhone/iPad bleibt die Zeile leer.
     if unlock_ms > 0 && !cfg!(target_os = "ios") { w.set_info(ss(trf("andTimingInfo", &[("unlock", &unlock_ms.to_string()), ("list", &list_ms.to_string())]))); }
@@ -1850,7 +1879,9 @@ fn find_logins(dir: &Path, pw: &str, pkg: &str, domain: &str) -> String {
         // KeePass-Feldverweise ({REF:…}) und Platzhalter: Autofill bekommt die aufgelösten Werte.
         let f = |k: &str| verweise::feld(&live, e, k);
         let score = url_score(&f("URL"), pkg, &want_host);
-        let mut j = serde_json::json!({"title": f("Title"), "user": f("UserName"), "pass": f("Password"), "match": score > 0});
+        // Vielflieger- und Kundenkonten: Die Nummer der Karte ist dort oft der Benutzername.
+        let user = ["UserName", "Member Number", "Customer Number"].iter().map(|k| f(k)).find(|w| !w.trim().is_empty()).unwrap_or_default();
+        let mut j = serde_json::json!({"title": f("Title"), "user": user, "pass": f("Password"), "match": score > 0});
         // Zwei-Faktor-Code: die Autofill-Activity legt ihn bei eindeutigem Treffer in die Zwischenablage.
         if let Some(t) = totp::from_values(&e.values) { j["totp"] = serde_json::json!(t.code()); j["clipSecs"] = serde_json::json!(Cfg::load(dir).clip_secs); }
         if score > 0 { scored.push((score, j)) } else { others.push(j) }
@@ -2143,7 +2174,11 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     // Nur zu „eingerichtet“ wechseln: 0 hieße „gibt es nicht“ und kommt nach einem Wert 1 nicht mehr vor.
     w.on_st_autofill_check(|| { with_st(|s| { let n = autofill_state(); if n > 0 && s.w().get_st_autofill() != n { s.w().set_st_autofill(n); } }); });
     w.on_st_lang_template(sprache::vorlage_speichern);
-    w.on_st_wappen_import(|| call_void("pickEmblemFile"));
+    w.on_st_wappen_import(|| {
+        #[cfg(target_os = "ios")]
+        ios::wappen_waehlen();
+        call_void("pickEmblemFile");
+    });
     w.on_st_daten_holen(daten::holen);
     w.on_st_eigene_loeschen(daten::eigene_loeschen_fragen);
     w.on_st_daten_holen_art(daten::holen_art);

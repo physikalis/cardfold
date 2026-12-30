@@ -34,6 +34,8 @@ class CardfoldAutofillService : AutofillService() {
         var userValue: String? = null; var passwordValue: String? = null; var lastTextValue: String? = null
         val card = mutableListOf<CardField>()
         fun hasCardNumber() = card.any { it.role == "number" }
+        /** Nummer einer Kunden-, Bonus- oder Mitgliedskarte */
+        fun hasMember() = card.any { it.role == "member" }
     }
 
     /** Rolle eines Kartenfelds aus Autofill-Hinweisen, HTML-Attributen, Kennung und Platzhaltertext; null = kein Kartenfeld. */
@@ -54,6 +56,10 @@ class CardfoldAutofillService : AutofillService() {
             any("expmonth", "exp_month", "exp-month", "expirymonth", "expiry_month", "expirationmonth", "ccmonth", "cc_month", "ablaufmonat") -> "month"
             any("expyear", "exp_year", "exp-year", "expiryyear", "expiry_year", "expirationyear", "ccyear", "cc_year", "ablaufjahr") -> "year"
             any("expir", "expdate", "exp_date", "exp-date", "ablauf", "gültig bis", "gueltig", "valid thru", "mm/yy", "mm/jj", "mm / yy", "mm / jj") -> "exp"
+            any("membernumber", "member_number", "member-number", "member number", "membership", "memberid", "member_id", "member-id", "member id",
+                "mitgliedsnummer", "mitgliedsnr", "mitglieds-nr", "kundennummer", "kundennr", "kunden-nr", "kundenkarte", "treuekarte", "bonusnummer", "bonuskarte", "vielflieger",
+                "customernumber", "customer_number", "customer-number", "customer number", "loyalty", "frequentflyer", "frequent_flyer", "frequent-flyer", "frequent flyer",
+                "número de socio", "numero de socio", "número de cliente", "numero de cliente", "pasajero frecuente") -> "member"
             any("cardnumber", "card_number", "card-number", "card number", "ccnumber", "cc_number", "ccnum", "kartennummer", "creditcard", "kreditkarte") -> "number"
             else -> null
         }
@@ -87,24 +93,27 @@ class CardfoldAutofillService : AutofillService() {
         val htmlPw = attrs["type"] == "password"
         val id = n.autofillId
         val textValue = n.autofillValue?.let { if (it.isText) it.textValue.toString() else null }
-        val role = if (id != null && n.autofillType != View.AUTOFILL_TYPE_NONE) cardRole(hints + htmlHints, words) else null
+        val isPw = hints.any { "password" in it } || htmlPw || htmlHints.any { "password" in it } || (cls == InputType.TYPE_CLASS_TEXT && variation in listOf(
+            InputType.TYPE_TEXT_VARIATION_PASSWORD, InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD, InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD))
+        val isUser = !isPw && (hints.any { "user" in it || "email" in it || "login" in it } || htmlHints.any { it == "username" || it == "email" } ||
+            variation == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS || variation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS ||
+            listOf("user", "mail", "login", "benutzer").any { it in idEntry || it in hint })
+        val role = (if (id != null && n.autofillType != View.AUTOFILL_TYPE_NONE) cardRole(hints + htmlHints, words) else null)
+            .takeIf { it != "member" || (!isPw && !isUser && n.autofillType == View.AUTOFILL_TYPE_TEXT) }
         if (role != null && id != null) {
+            // Kundennummer vor einem Passwortfeld ist die Anmeldekennung (siehe unten).
+            if (role == "member" && f.password == null) { f.lastText = id; f.lastTextValue = textValue }
             if (f.card.none { it.role == role }) {
                 val opts = n.autofillOptions?.map { it.toString() } ?: emptyList()
                 f.card.add(CardField(id, role, n.autofillType, opts, n.maxTextLength, words))
             }
         } else {
-            val isPw = hints.any { "password" in it } || htmlPw || htmlHints.any { "password" in it } || (cls == InputType.TYPE_CLASS_TEXT && variation in listOf(
-                InputType.TYPE_TEXT_VARIATION_PASSWORD, InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD, InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD))
-            val isUser = !isPw && (hints.any { "user" in it || "email" in it || "login" in it } || htmlHints.any { it == "username" || it == "email" } ||
-                variation == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS || variation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS ||
-                listOf("user", "mail", "login", "benutzer").any { it in idEntry || it in hint })
             if (id != null && n.autofillType == View.AUTOFILL_TYPE_TEXT) {
                 when {
                     !isPw && f.otp == null && isOtp(hints + htmlHints, words) -> f.otp = id
                     isPw && f.password == null -> {
                         f.password = id; f.passwordValue = textValue
-                        if (f.user == null) { f.user = f.lastText; f.userValue = f.lastTextValue }
+                        if (f.user == null) { f.user = f.lastText; f.userValue = f.lastTextValue; f.card.removeAll { it.role == "member" && it.id == f.user } }
                     }
                     isUser && f.user == null -> { f.user = id; f.userValue = textValue }
                     !isPw && f.password == null -> { f.lastText = id; f.lastTextValue = textValue }
@@ -151,7 +160,7 @@ class CardfoldAutofillService : AutofillService() {
         // Anmeldung und Karte auf einem Bildschirm: das angetippte Feld entscheidet.
         // ANDROID9: FillContext.focusedId gibt es erst ab Android 10; vorher das fokussierte Feld selbst suchen.
         val focused = if (Build.VERSION.SDK_INT >= 29) request.fillContexts.last().focusedId else focusedIn(st)
-        val cardMode = f.hasCardNumber() && (f.password == null || f.card.any { it.id == focused })
+        val cardMode = (f.hasCardNumber() || f.hasMember()) && (f.password == null || f.card.any { it.id == focused })
         if (cardMode) {
             // Kartenfelder: nach dem Entsperren die Karten aus dem Tresor anbieten.
             val ids = f.card.map { it.id }.toTypedArray()
