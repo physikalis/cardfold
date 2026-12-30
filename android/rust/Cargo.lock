@@ -155,11 +155,11 @@ dependencies = [
 
 [[package]]
 name = "android-activity"
-version = "0.6.1"
+version = "0.6.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0f2a1bb052857d5dd49572219344a7332b31b76405648eabac5bc68978251bcd"
+checksum = "39293b3bf2f082f97795562c97b34b3b0838d487ca06675fbb6756db721ffbaa"
 dependencies = [
- "android-properties",
+ "android_system_properties",
  "bitflags 2.13.2",
  "cc",
  "jni 0.22.4",
@@ -613,12 +613,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "block-modes"
-version = "0.9.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9e2211b0817f061502a8dd9f11a37e879e79763e3c698d2418cf824d8cb2f21e"
-
-[[package]]
 name = "block-padding"
 version = "0.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -789,7 +783,7 @@ name = "cardfold-android"
 version = "0.1.0"
 dependencies = [
  "aes 0.8.4",
- "android-activity 0.6.1",
+ "android-activity 0.6.2",
  "android_logger",
  "base64 0.22.1",
  "blake2",
@@ -2247,7 +2241,7 @@ name = "i-slint-backend-android-activity"
 version = "1.19.1"
 dependencies = [
  "android-activity 0.5.2",
- "android-activity 0.6.1",
+ "android-activity 0.6.2",
  "android-build",
  "i-slint-common",
  "i-slint-core",
@@ -3001,13 +2995,12 @@ dependencies = [
 
 [[package]]
 name = "keepass"
-version = "0.18.7"
+version = "0.18.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eddff4785d4b72b8cde3fbb33a350d83e8309281a1569f9d0f50898fdad29e78"
+checksum = "cbe2bb95d29cc6759831fa77a6a12c1b8f8d86adff9029a3d7991d6c4985584a"
 dependencies = [
  "aes 0.9.4",
  "base64 0.23.1",
- "block-modes",
  "byteorder",
  "cbc",
  "chacha20 0.10.2",
@@ -6754,7 +6747,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a6755fa58a9f8350bd1e472d4c3fcc25f824ec358933bba33306d0b63df5978d"
 dependencies = [
  "ahash",
- "android-activity 0.6.1",
+ "android-activity 0.6.2",
  "atomic-waker",
  "bitflags 2.13.2",
  "block2 0.5.1",
