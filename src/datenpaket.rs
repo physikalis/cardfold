@@ -683,7 +683,7 @@ y/rUw2y8/hOUYjZU71eHp/Wo1KZ40fGy2VJEDl34XMJM+TX48Ss/17u3IvIfbVR1FkZZSNCisQbuQY+b
     }
 
     /// Ende zu Ende mit den echten, vom GitHub-Arbeitsablauf gebauten Paketen:
-    /// `CARDFOLD_PAKETE=<Ordner mit bankdaten.paket, designs.paket, vorlagen.paket> cargo test --bin cardfold-rs echte_pakete -- --ignored`
+    /// `CARDFOLD_PAKETE=<Ordner mit bankdaten.paket, designs.paket, vorlagen.paket> cargo test --bin Cardfold echte_pakete -- --ignored`
     #[test]
     #[ignore]
     fn echte_pakete_ende_zu_ende() {
@@ -833,7 +833,7 @@ y/rUw2y8/hOUYjZU71eHp/Wo1KZ40fGy2VJEDl34XMJM+TX48Ss/17u3IvIfbVR1FkZZSNCisQbuQY+b
     }
 
     /// Prüft ein echtes, vom Arbeitsablauf (oder von Hand) unterschriebenes Paket:
-    /// `CARDFOLD_PAKET=<Datei> cargo test --bin cardfold-rs echtes_paket -- --ignored`
+    /// `CARDFOLD_PAKET=<Datei> cargo test --bin Cardfold echtes_paket -- --ignored`
     #[test]
     #[ignore]
     fn echtes_paket_wird_angenommen() {

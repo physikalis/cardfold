@@ -64,6 +64,12 @@ pub struct Settings {
     pub pw_old_days: i64,
     /// Land für Bankdaten (Kürzel); None = aus der Spracheinstellung des Systems.
     pub land: Option<String>,
+    /// Selbst gewählter Update-Ordner; None = der Ordner, aus dem das Setup gestartet wurde.
+    pub update_ordner: Option<String>,
+    /// Bereitliegendes Update beim Beenden installieren.
+    pub update_beim_beenden: bool,
+    /// Build, dessen Installation beim Beenden abgelehnt wurde; er wird nicht erneut von selbst gestartet.
+    pub update_abgelehnt: u32,
 }
 
 /// Ein bald fälliger Eintrag für den Hinweis bei gesperrtem Tresor.
@@ -120,6 +126,9 @@ impl Settings {
                 })).collect())).collect()).unwrap_or_default(),
             pw_old_days: j.get("security.oldDays").and_then(Value::as_i64).filter(|d| crate::sicherheit::ALT_TAGE.contains(d)).unwrap_or(crate::sicherheit::ALT_VORGABE),
             land: j.get("bank.land").and_then(Value::as_str).map(String::from),
+            update_ordner: j.get("update.dir").and_then(Value::as_str).map(String::from),
+            update_beim_beenden: j.get("update.onQuit").and_then(Value::as_bool).unwrap_or(true),
+            update_abgelehnt: u("update.declinedBuild", 0) as u32,
         }
     }
 
@@ -172,6 +181,8 @@ impl Settings {
             "expiry.notifyNames": self.notify_names,
             "expiry.notifyLocked": self.notify_locked,
             "security.oldDays": self.pw_old_days,
+            "update.onQuit": self.update_beim_beenden,
+            "update.declinedBuild": self.update_abgelehnt,
         });
         let o = j.as_object_mut().unwrap();
         if let Some(e) = self.global_embossed { o.insert("design.globalTextStyle".into(), json!(if e { "embossed" } else { "printed" })); }
@@ -182,6 +193,7 @@ impl Settings {
         if let Some(d) = &self.device_name { o.insert("sync.deviceName".into(), json!(d)); }
         if let Some(w) = self.window { o.insert("ui.window".into(), json!(w)); }
         if let Some(l) = &self.land { o.insert("bank.land".into(), json!(l)); }
+        if let Some(d) = &self.update_ordner { o.insert("update.dir".into(), json!(d)); }
         if !self.due.is_empty() {
             o.insert("expiry.due".into(), json!(self.due.iter().map(|(k, v)| (k.clone(), Value::from(v.iter().map(|d| {
                 let mut e = json!({ "ab": d.ab, "abo": d.abo });

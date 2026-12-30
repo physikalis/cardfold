@@ -1930,5 +1930,51 @@
   "andAutofillSetup": "Set up as autofill service",
   "andAutofillHint": "Android asks once whether you trust Cardfold. After that, Cardfold offers matching logins in sign-in fields.",
   "andAutofillAskTitle": "Fill in logins automatically?",
-  "andAutofillAskText": "Cardfold can enter user names and passwords in other apps and in the browser. For that, Cardfold has to be the phone’s autofill service. You can also do this later at any time under Settings → Autofill."
+  "andAutofillAskText": "Cardfold can enter user names and passwords in other apps and in the browser. For that, Cardfold has to be the phone’s autofill service. You can also do this later at any time under Settings → Autofill.",
+  "settingsUpdate": "Updates",
+  "updReady": "Cardfold {version} is ready",
+  "@updReady": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updHint": "Cardfold closes briefly and then restarts.",
+  "updInstall": "Install now",
+  "updStarting": "The installation is starting. If Windows asks for administrator rights, please agree.",
+  "updCancelled": "Update cancelled. Cardfold keeps running unchanged.",
+  "updFailed": "Update not possible: {error}",
+  "@updFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "updBadSignature": "“{file}” has no valid signature and will not be installed.",
+  "@updBadSignature": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "updFolderMissing": "The update folder is currently not available.",
+  "updNoFolder": "No update folder chosen yet.",
+  "updNotInstalled": "This Cardfold was started without Setup and does not update itself.",
+  "updCurrent": "Cardfold is up to date (checked at {time}).",
+  "@updCurrent": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "updUnsaved": "Something is currently open for editing. Unsaved input will be lost during the update.",
+  "updCheck": "Check now",
+  "updFolder": "Choose update folder",
+  "updFolderHint": "Cardfold looks for new setups in this folder without going online itself. Only setups with a valid signature are accepted.",
+  "updOnQuit": "Install when quitting",
+  "updOnQuitHint": "If an update is ready, it is installed when you close Cardfold."
 }

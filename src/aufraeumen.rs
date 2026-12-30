@@ -1,4 +1,4 @@
-//! `cardfold-rs.exe --aufraeumen`: ruft die Deinstallation auf, bevor sie die Programmdateien löscht.
+//! `Cardfold.exe --aufraeumen`: ruft die Deinstallation auf, bevor sie die Programmdateien löscht.
 //!
 //! Entfernt nur, was Cardfold selbst angelegt hat: Browser-Anschluss (alter Zustand zurück),
 //! Windows-Hello-Schlüssel, Einstellungen, ausgepackte Logos und liegengebliebene Notfallblätter.

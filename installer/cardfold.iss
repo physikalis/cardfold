@@ -1,11 +1,15 @@
 ﻿; Cardfold – Installer für Windows (Inno Setup 6, https://jrsoftware.org/isinfo.php).
 ; Bauen:  pwsh installer\bauen.ps1   (oder nach dem Release-Bau: ISCC.exe installer\cardfold.iss)
+; Update durch Cardfold selbst (src/update.rs): /SILENT /SUPPRESSMSGBOXES [/NEUSTART=1]; Cardfold sucht neue Setups in dem
+; Ordner, aus dem dieses hier gestartet wurde. Dafür gehört neben jedes Setup die Unterschrift (examples/setup_signieren.rs).
 ; Unbeaufsichtigt: /VERYSILENT /CURRENTUSER|/ALLUSERS /DATEN=profil|ordner|portabel /DIR="..."
 
 #ifndef Quelle
   #define Quelle AddBackslash(SourcePath) + "..\target\release"
 #endif
-#define Exe "cardfold-rs.exe"
+#define Exe "Cardfold.exe"
+; So hieß das Programm bis Build 197.
+#define ExeAlt "cardfold-rs.exe"
 #define Bote "cardfold-browser.exe"
 #define Version GetStringFileInfo(AddBackslash(Quelle) + Exe, "ProductVersion")
 ; Fortlaufende Build-Nummer: vierte Stelle der Dateiversion (0 = beim Bauen unbekannt).
@@ -78,7 +82,7 @@ de.OrdnerHatDaten=In diesem Ordner liegt Cardfold mit eigenem Datenordner (cardf
 de.OrdnerHatInstallation=In diesem Ordner ist ein Programm installiert (mit Deinstallation). Für die portable Version wähle bitte einen anderen Ordner.
 de.BitteSchliessen=Cardfold läuft noch. Bitte schließe es und klicke dann auf „Wiederholen“.
 de.NochOffen=Cardfold läuft noch. Bitte schließe es und starte das Setup dann erneut.
-de.FirewallMitAdmin=Firewall: Freigabe für cardfold-rs.exe und die Abgleich-Ports 47820/47821, nur für private Netzwerke und nur für Geräte im eigenen Netz (Abgleich mit dem Handy).
+de.FirewallMitAdmin=Firewall: Freigabe für Cardfold.exe und die Abgleich-Ports 47820/47821, nur für private Netzwerke und nur für Geräte im eigenen Netz (Abgleich mit dem Handy).
 de.FirewallOhneAdmin=Firewall: Es wird keine Regel angelegt. Windows fragt beim ersten Abgleich mit dem Handy selbst (bitte nur private Netzwerke zulassen). Diese Regel kann ohne Admin-Rechte nicht wieder entfernt werden.
 de.GemeinsamHinweis=Hinweis: Der Ordner „Daten“ gilt für alle Benutzer dieses PCs gemeinsam.
 de.TresorTyp=KeePass-Tresor
@@ -99,7 +103,7 @@ en.OrdnerHatDaten=This folder contains Cardfold with its own data folder (cardfo
 en.OrdnerHatInstallation=A program is installed in this folder (with uninstaller). Please choose another folder for the portable version.
 en.BitteSchliessen=Cardfold is still running. Please close it and click “Retry”.
 en.NochOffen=Cardfold is still running. Please close it and then run Setup again.
-en.FirewallMitAdmin=Firewall: rule for cardfold-rs.exe and the sync ports 47820/47821, private networks only and devices on your own network only (sync with your phone).
+en.FirewallMitAdmin=Firewall: rule for Cardfold.exe and the sync ports 47820/47821, private networks only and devices on your own network only (sync with your phone).
 en.FirewallOhneAdmin=Firewall: no rule is added. Windows will ask at the first sync with your phone (please allow private networks only). That rule cannot be removed without administrator rights.
 en.GemeinsamHinweis=Note: the “Daten” folder is shared by all users of this PC.
 en.TresorTyp=KeePass vault
@@ -120,7 +124,7 @@ es.OrdnerHatDaten=Esta carpeta contiene Cardfold con su propia carpeta de datos 
 es.OrdnerHatInstallation=En esta carpeta hay un programa instalado (con desinstalación). Elija otra carpeta para la versión portátil.
 es.BitteSchliessen=Cardfold sigue en ejecución. Ciérrelo y pulse «Reintentar».
 es.NochOffen=Cardfold sigue en ejecución. Ciérrelo y vuelva a ejecutar el instalador.
-es.FirewallMitAdmin=Cortafuegos: regla para cardfold-rs.exe y los puertos de sincronización 47820/47821, solo redes privadas y solo dispositivos de la propia red (sincronización con el móvil).
+es.FirewallMitAdmin=Cortafuegos: regla para Cardfold.exe y los puertos de sincronización 47820/47821, solo redes privadas y solo dispositivos de la propia red (sincronización con el móvil).
 es.FirewallOhneAdmin=Cortafuegos: no se crea ninguna regla. Windows preguntará en la primera sincronización con el móvil (permita solo redes privadas). Esa regla no puede eliminarse sin permisos de administrador.
 es.GemeinsamHinweis=Nota: la carpeta «Daten» es común a todos los usuarios de este PC.
 es.TresorTyp=Bóveda KeePass
@@ -128,6 +132,9 @@ es.TresorTyp=Bóveda KeePass
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked; Check: Installiert
 Name: "autostart"; Description: "{cm:AutoStartProgram,Cardfold}"; Flags: unchecked; Check: Installiert
+
+[InstallDelete]
+Type: files; Name: "{app}\{#ExeAlt}"
 
 [Files]
 Source: "{#Quelle}\{#Exe}"; DestDir: "{app}"; Flags: ignoreversion
@@ -158,7 +165,10 @@ Root: HKA; Subkey: "Software\Classes\Applications\{#Exe}"; ValueType: string; Va
 Root: HKA; Subkey: "Software\Classes\Applications\{#Exe}\SupportedTypes"; ValueType: string; ValueName: ".kdbx"; ValueData: ""; Check: Installiert
 Root: HKA; Subkey: "Software\Classes\Applications\{#Exe}\shell\open\command"; ValueType: string; ValueData: """{app}\{#Exe}"" ""%1"""; Check: Installiert
 
+Root: HKA; Subkey: "Software\Classes\Applications\{#ExeAlt}"; ValueType: none; Flags: deletekey; Check: Installiert
+
 [Run]
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=all program=""{app}\{#ExeAlt}"""; Flags: runhidden; Check: MitFirewall
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=all program=""{app}\{#Exe}"""; Flags: runhidden; Check: MitFirewall
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""Cardfold"" dir=in action=allow program=""{app}\{#Exe}"" profile=private enable=yes"; Flags: runhidden; Check: MitFirewall
 ; Zusätzlich nach Port: Liegt {app} hinter einer Junction oder einem subst-Laufwerk, passt die Programmregel nie,
@@ -167,6 +177,7 @@ Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""Cardfold Abgleich"" dir=in action=allow protocol=TCP localport=47821 remoteip=localsubnet profile=private enable=yes"; Flags: runhidden; Check: MitFirewall
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""Cardfold Abgleich"" dir=in action=allow protocol=UDP localport=47820 remoteip=localsubnet profile=private enable=yes"; Flags: runhidden; Check: MitFirewall
 Filename: "{app}\{#Exe}"; Description: "{cm:LaunchProgram,Cardfold}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#Exe}"; Flags: nowait runasoriginaluser; Check: NachUpdateOeffnen
 
 [UninstallRun]
 ; Läuft vor dem Löschen der Dateien: Browser-Anschluss zurück, Hello-Schlüssel, Einstellungen, Zwischenspeicher.
@@ -176,6 +187,8 @@ Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=
 
 [UninstallDelete]
 Type: files; Name: "{app}\cardfold.ini"
+Type: files; Name: "{app}\update-ordner.txt"
+Type: files; Name: "{app}\cardfold-browser.alt*"
 Type: dirifempty; Name: "{app}\Daten"
 Type: dirifempty; Name: "{app}"
 
@@ -188,7 +201,7 @@ const
 var
   DatenSeite: TInputOptionWizardPage;
   Frueher, Vorschlag: String;
-  NeuStart: Boolean;
+  NeuStart, Beendet, Fertig: Boolean;
 
 function Modus: Integer;
 begin
@@ -228,6 +241,12 @@ end;
 function MitFirewall: Boolean;
 begin
   Result := IsAdminInstallMode and Installiert;
+end;
+
+{ Von Cardfold selbst gestartetes Update: danach wieder öffnen. }
+function NachUpdateOeffnen: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:NEUSTART|0}') = '1');
 end;
 
 procedure InitializeWizard;
@@ -373,7 +392,7 @@ begin
   if not FileExists(Pfad) then exit;
   StringChangeEx(Pfad, '''', '''''', True);
   Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
-    '-NoProfile -NonInteractive -Command "Get-Process cardfold-browser -ErrorAction SilentlyContinue | Where-Object Path -eq ''' + Pfad + ''' | Stop-Process -Force; Start-Sleep -Milliseconds 300"',
+    '-NoProfile -NonInteractive -Command "Get-Process | Where-Object { $_.Path -eq ''' + Pfad + ''' -or $_.Path -like ''' + ChangeFileExt(Pfad, '.alt*') + ''' } | Stop-Process -Force; Start-Sleep -Milliseconds 300"',
     '', SW_HIDE, ewWaitUntilTerminated, Code);
 end;
 
@@ -392,18 +411,107 @@ begin
   end;
 end;
 
+{ Ein laufender Bote wird bei einem Update nur umbenannt: So bleibt der Browser verbunden, und erst der nächste
+  Start des Browsers nimmt den neuen. Cardfold löscht den alten, sobald er nicht mehr läuft. }
+procedure BoteBeiseite;
+var
+  Pfad, Alt: String;
+  I: Integer;
+begin
+  Pfad := ExpandConstant('{app}\{#Bote}');
+  for I := 1 to 20 do DeleteFile(ChangeFileExt(Pfad, '.alt' + IntToStr(I)));
+  if not Gesperrt(Pfad) then exit;
+  for I := 1 to 20 do
+  begin
+    Alt := ChangeFileExt(Pfad, '.alt' + IntToStr(I));
+    if not FileExists(Alt) then
+      if RenameFile(Pfad, Alt) then exit;
+  end;
+  BoteBeenden;
+end;
+
+function CardfoldLaeuft: Boolean;
+begin
+  Result := Gesperrt(ExpandConstant('{app}\{#Exe}')) or Gesperrt(ExpandConstant('{app}\{#ExeAlt}'));
+end;
+
 { Fragt, bis das Cardfold aus diesem Programmordner geschlossen ist; andere Fassungen dürfen weiterlaufen. }
 function CardfoldGeschlossen: Boolean;
+var
+  I: Integer;
 begin
   Result := True;
-  while Result and Gesperrt(ExpandConstant('{app}\{#Exe}')) do
+  if not IsUninstaller then
+    if WizardSilent then
+    begin
+      { Cardfold wartet auf dieses Zeichen und beendet sich dann selbst (src/update.rs). }
+      CreateMutex('CardfoldUpdateBereit');
+      for I := 1 to 360 do
+        if CardfoldLaeuft then Sleep(250) else break;
+    end;
+  while Result and CardfoldLaeuft do
     Result := SuppressibleMsgBox(CustomMessage('BitteSchliessen'), mbError, MB_RETRYCANCEL, IDCANCEL) = IDRETRY;
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
-  if CardfoldGeschlossen then BoteBeenden else Result := CustomMessage('NochOffen');
+  Beendet := CardfoldGeschlossen;
+  if Beendet then BoteBeiseite else Result := CustomMessage('NochOffen');
+end;
+
+{ Verknüpfungen des Benutzers (Taskleiste, Startmenü, Desktop) auf den früheren Programmnamen umstellen. }
+procedure VerknuepfungenUmstellen(Ordner: String);
+var
+  F: TFindRec;
+  Shell, Lnk: Variant;
+begin
+  if not FindFirst(AddBackslash(Ordner) + '*.lnk', F) then exit;
+  try
+    Shell := CreateOleObject('WScript.Shell');
+    repeat
+      Lnk := Shell.CreateShortcut(AddBackslash(Ordner) + F.Name);
+      if CompareText(Lnk.TargetPath, ExpandConstant('{app}\{#ExeAlt}')) = 0 then
+      begin
+        Lnk.TargetPath := ExpandConstant('{app}\{#Exe}');
+        Lnk.Save;
+      end;
+    until not FindNext(F);
+  except
+    Log('Verknüpfungen in ' + Ordner + ' nicht umgestellt: ' + GetExceptionMessage);
+  end;
+  FindClose(F);
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Zeile: TArrayOfString;
+  Angeheftet: String;
+begin
+  if CurStep = ssDone then Fertig := True;
+  if CurStep <> ssPostInstall then exit;
+  { Hier sucht Cardfold künftig nach neuen Setups. }
+  SetArrayLength(Zeile, 1);
+  Zeile[0] := RemoveBackslashUnlessRoot(ExpandConstant('{src}'));
+  SaveStringsToUTF8File(ExpandConstant('{app}\update-ordner.txt'), Zeile, False);
+  if not Installiert then exit;
+  Angeheftet := ExpandConstant('{userappdata}\Microsoft\Internet Explorer\Quick Launch\User Pinned\');
+  VerknuepfungenUmstellen(Angeheftet + 'TaskBar');
+  VerknuepfungenUmstellen(Angeheftet + 'StartMenu');
+  VerknuepfungenUmstellen(ExpandConstant('{userdesktop}'));
+  VerknuepfungenUmstellen(ExpandConstant('{userstartup}'));
+end;
+
+{ Scheitert ein Update, nachdem Cardfold sich beendet hat, das bisherige wieder öffnen. }
+procedure DeinitializeSetup;
+var
+  Code: Integer;
+  Datei: String;
+begin
+  if not Beendet or Fertig then exit;
+  if not NachUpdateOeffnen then exit;
+  Datei := ExpandConstant('{app}\{#Exe}');
+  if FileExists(Datei) then ExecAsOriginalUser(Datei, '', '', SW_SHOWNORMAL, ewNoWait, Code);
 end;
 
 function InitializeUninstall: Boolean;

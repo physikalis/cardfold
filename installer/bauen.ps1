@@ -18,7 +18,7 @@ if ($Version -and $OhneBau) { throw '-Version braucht einen neuen Bau, also ohne
 # Das Setup trägt die Versionsnummer der App im Namen. Sie kommt aus Cargo.toml; Android und iOS führen eigene
 # Angaben. Bleibt der PC dahinter zurück, hieße das Setup nach einer alten Fassung: dann gar nicht erst bauen.
 $pcVersion = if ($Version) { $Version }
-    elseif ($OhneBau) { (Get-Item "$wurzel\target\release\cardfold-rs.exe").VersionInfo.ProductVersion }
+    elseif ($OhneBau) { (Get-Item "$wurzel\target\release\Cardfold.exe").VersionInfo.ProductVersion }
     else { [regex]::Match([IO.File]::ReadAllText("$wurzel\Cargo.toml"), '(?m)^version = "([^"]*)"').Groups[1].Value }
 foreach ($q in @(
         @('android\app\build.gradle.kts', 'versionName\s*=\s*"(\d+\.\d+\.\d+)'),
@@ -68,7 +68,7 @@ try {
             $env:CARGO_HOME = "$rust\cargo"
             $env:PATH = "$rust\cargo\bin;$env:PATH"
         }
-        $laeuft = Get-Process cardfold-rs, cardfold-browser -ErrorAction SilentlyContinue |
+        $laeuft = Get-Process Cardfold, cardfold-browser -ErrorAction SilentlyContinue |
             Where-Object { $_.Path -and $_.Path.StartsWith("$wurzel\target\release\", [StringComparison]::OrdinalIgnoreCase) }
         if ($laeuft) { throw "Cardfold läuft aus $wurzel\target\release. Bitte erst schließen." }
         if (-not (Test-Path "$wurzel\data\logos\*")) { Write-Warning 'data\logos fehlt oder ist leer: Das Programm wird ohne diese Logos gebaut.' }
@@ -82,7 +82,7 @@ try {
             cargo update --workspace --offline --manifest-path $toml
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
         }
-        cargo build @jobs --release --locked --manifest-path "$wurzel\Cargo.toml" --bin cardfold-rs --bin cardfold-browser
+        cargo build @jobs --release --locked --manifest-path "$wurzel\Cargo.toml" --bin Cardfold --bin cardfold-browser
         if ($LASTEXITCODE) { exit $LASTEXITCODE }
     }
 

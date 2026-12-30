@@ -1224,3 +1224,59 @@ fn pakete_importieren() {
     slint::platform::set_platform(Box::new(buehne)).expect("Plattform");
     super::main();
 }
+
+/// Hinweis auf ein Update: Startseite, Leiste (breit und schmal), Einstellungen, Rückfrage bei offenem Editor.
+fn update_drehbuch(b: &Buehne) {
+    use crate::update::{Angebot, Fassung, Fehler};
+    let pfad = std::env::var_os("CARDFOLD_UPDATE_TRESOR").map(PathBuf::from).unwrap();
+    b.groesse(1100, 800);
+    assert_eq!(fenster().get_up_text(), "", "ohne Setup-Ordner kein Hinweis");
+    let da = || Ok(Some(Angebot { setup: "X:\\Setup.exe".into(), fassung: Fassung { version: [0, 9, 0], build: 999 } }));
+    app(|a| a.up_ergebnis(da()));
+    b.bild("80_update_start");
+    assert!(fenster().get_up_text().contains("0.9.0 Build 999"));
+    app(|a| { assert!(a.up_beim_beenden().is_some()); a.st.update_abgelehnt = 999; assert!(a.up_beim_beenden().is_none()); a.st.update_abgelehnt = 0; });
+    app(|a| { a.show_unlock(pfad.clone()); a.unlock("nur-zum-testen-1".into()); });
+    for _ in 0..40 { b.warten(); if app(|a| !a.vaults.is_empty()) { break; } }
+    assert!(app(|a| !a.vaults.is_empty()), "Testtresor nicht offen");
+    b.bild("81_update_leiste");
+    fenster().set_nav_collapsed(true);
+    b.bild("82_update_schmal");
+    fenster().set_nav_collapsed(false);
+    fenster().invoke_new_entry();
+    b.warten();
+    fenster().invoke_up_installieren();
+    b.bild("83_update_rueckfrage");
+    assert!(app(|a| matches!(a.confirm, Some(ConfirmAct::Update)) && !a.up.laeuft));
+    app(|a| { a.confirm_result(false); a.close_editor(); a.go(Target::Settings); });
+    fenster().set_st_page("about".into());
+    b.bild("84_update_einstellungen");
+    fenster().invoke_up_beenden_schalten(false);
+    app(|a| { assert!(!a.st.update_beim_beenden && a.up_beim_beenden().is_none()); a.up_beenden_schalten(true); });
+    app(|a| a.up_ergebnis(Err(Fehler::Signatur("Setup.exe".into()))));
+    assert_eq!(fenster().get_up_text(), "");
+    b.bild("85_update_fehler");
+}
+
+/// `CARDFOLD_PROBE=<Bilderordner>`; allein laufen lassen (eigene Plattform).
+#[test]
+#[ignore]
+fn update_hinweis_im_speicher() {
+    let ordner = PathBuf::from(std::env::var_os("CARDFOLD_PROBE").expect("CARDFOLD_PROBE: leerer Ordner"));
+    let lauf = ordner.join(format!("update-{}", std::process::id()));
+    std::fs::create_dir_all(lauf.join("Cardfold")).unwrap();
+    let tresor = lauf.join("Probe.kdbx");
+    Vault::create(&tresor, "nur-zum-testen-1", "Probe").unwrap();
+    // SAFETY: der Test läuft allein, bevor weitere Threads die Umgebung lesen.
+    unsafe {
+        for k in ["APPDATA", "LOCALAPPDATA", "TEMP", "TMP"] { std::env::set_var(k, &lauf); }
+        std::env::set_var("CARDFOLD_UPDATE_TRESOR", &tresor);
+    }
+    std::fs::write(lauf.join("Cardfold").join("einstellungen.json"), serde_json::json!({ "ui.locale": "de",
+        "lock.idleDesktopSeconds": 7200, "lock.backgroundDesktopSeconds": 7200, "update.onQuit": true }).to_string()).unwrap();
+    let fenster = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
+    fenster.set_size(slint::PhysicalSize::new(1100, 800));
+    let buehne = Buehne { fenster, post: Arc::default(), start: Instant::now(), bilder: ordner, ablauf: update_drehbuch };
+    slint::platform::set_platform(Box::new(buehne)).expect("Plattform");
+    super::main();
+}

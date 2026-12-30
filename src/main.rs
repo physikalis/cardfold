@@ -1,5 +1,6 @@
 //! Cardfold in Rust/Slint: derselbe Funktionsumfang wie die Flutter-Fassung 0.1.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+#![allow(non_snake_case)] // das Programm heißt „Cardfold“
 
 #[cfg(windows)]
 mod aufraeumen;
@@ -58,6 +59,8 @@ mod sync;
 mod sync_ui;
 mod templates;
 mod types;
+mod update;
+mod update_ui;
 mod vault;
 mod verweise;
 mod passphrase;
@@ -413,7 +416,7 @@ struct De { design: CardDesign, shape: usize, preview_w: f32, face: Face, backgr
 struct Te { vi: usize, id: Option<String>, readonly: bool, name: String, icon: String, show_card: bool, payment: bool, default_design: Option<String>, fields: Vec<FieldDef>,
            new_tag: String, warn: Option<i64>, groups: Vec<String>, from_ed: bool }
 
-enum ConfirmAct { Browser(browser_ui::BrAsk), WipeExport, DeleteFolder(usize, String, String), Discard, DeleteForever(usize, String), DeleteType(usize, String), RemoveDevice(usize, String) }
+enum ConfirmAct { Update, Browser(browser_ui::BrAsk), WipeExport, DeleteFolder(usize, String, String), Discard, DeleteForever(usize, String), DeleteType(usize, String), RemoveDevice(usize, String) }
 enum InputAct { EditorField, TypeField, RenameField(usize), RenameDevice(usize), TypeOptions(usize) }
 enum ListAct { FolderBank(Vec<Option<String>>), Move(usize, String, Vec<String>), AutoType(isize, Vec<(usize, String, Option<String>)>), Keyfile(usize, Vec<String>) }
 enum SnackAct { Undo(PathBuf, String), Expiring(PathBuf), TrashFile(Vec<PathBuf>) }
@@ -422,6 +425,7 @@ struct App {
     /// Banken und Kartenherausgeber; `daten_bisher` nur nach dem Nachladen (für den Vergleich).
     daten: bankdaten::Bankdaten,
     daten_bisher: Option<bankdaten::Bankdaten>,
+    up: update_ui::UpdateStand,
     wahl: Option<bankdaten_ui::WahlAkt>,
     w: slint::Weak<AppWindow>,
     st: Settings,
@@ -915,6 +919,7 @@ impl App {
         if self.ga.take().is_some() { self.w().set_im_open(false); self.w().set_im_cam_on(false); }
         self.cam_close();
         self.fx_wipe(false);
+        self.up_suchen();
         if self.vaults.is_empty() { return; }
         // Stand der Termine nach Änderungen merken, damit der Hinweis auf der Startseite stimmt.
         for vi in 0..self.vaults.len() { self.store_due(vi); }
@@ -1874,6 +1879,7 @@ impl App {
         match act {
             ConfirmAct::Browser(a) => self.br_confirmed(a),
             ConfirmAct::WipeExport => self.fx_wipe(true),
+            ConfirmAct::Update => self.up_starten(),
             ConfirmAct::Discard => self.close_editor(),
             ConfirmAct::DeleteFolder(vi, u, n) => self.fo_delete_confirmed(vi, u, n),
             ConfirmAct::DeleteForever(vi, uuid) => { let r = self.vaults[vi].v.delete_permanently(&uuid); self.after_change(vi, r); }
@@ -3490,6 +3496,7 @@ impl App {
         w.set_hello_available(self.hello_available);
         w.set_st_hello(model(self.vaults.iter().map(|o| hello_enabled(&o.v.path)).collect()));
         self.refresh_bankdaten_settings();
+        self.up_anzeigen();
     }
 
     fn st_changed(&mut self, what: &str, i: i32) {
@@ -3688,6 +3695,7 @@ impl App {
 
     fn tick(&mut self) {
         self.sync_tick();
+        self.up_tick();
         if let Some(issue) = vault::take_second_issue() { self.snack(issue, None); }
         if self.fx_export.as_ref().is_some_and(|(_, t)| t.elapsed() >= import_ui::FX_EXPORT_LIFETIME) { self.fx_wipe(true); }
         // Kopie „bis zum ersten Einfügen“ wurde eingefügt (oder ersetzt): Hinweis weg.
@@ -3847,6 +3855,7 @@ fn main() {
     #[cfg(windows)]
     if std::env::args_os().nth(1).is_some_and(|a| a == "--aufraeumen") { aufraeumen::run(); return; }
     absturz_protokoll(settings::config_dir());
+    update::reste_entfernen();
     let t0 = Instant::now();
     // Reste eines früheren Notfallblatts (z. B. nach Absturz) aus dem Temp-Ordner entfernen.
     if let Ok(rd) = std::fs::read_dir(std::env::temp_dir()) {
@@ -3878,7 +3887,7 @@ fn main() {
     w.set_rows(ModelRc::from(rows.clone()));
     let (daten, daten_bisher) = bankdaten_ui::starten();
     let app = App {
-        daten, daten_bisher, wahl: None,
+        daten, daten_bisher, up: Default::default(), wahl: None,
         w: w.as_weak(), st, lang, tpl: Templates::load_mit(&datenpaket::designs(&datenort::config_dir())), logo_dir: { let _ = doks::WAPPEN_DIR.set(wappen_dir()); logo_dir().inspect(|d| { let _ = doks::LOGO_DIR.set(d.clone()); }) }, vaults: vec![], target: Target::Settings, nav_acts: vec![], nav_sub_acts: vec![], query: String::new(),
         items: vec![], selected: None, back: false, detail_back: false, revealed: HashSet::new(), detail_copy: vec![], d_totp: None, tile_w: 312.0, cache: HashMap::new(),
         tiles, rows, unlock_path: None, hello_available: false, nv_folder: None, ed: None, de: None, color_target: String::new(), te: None, types_vault: 0, confirm: None,
@@ -4110,6 +4119,10 @@ fn main() {
     on!(on_pair_cancel, | | |a: &mut App| a.pair_cancel());
     on!(on_pair_start, |c, ad, i| |a: &mut App| a.pair_start(c.to_string(), ad.to_string(), i));
     on!(on_start_from_device, | | |a: &mut App| a.start_from_device());
+    on!(on_up_installieren, | | |a: &mut App| a.up_installieren());
+    on!(on_up_suchen, | | |a: &mut App| a.up_suchen());
+    on!(on_up_ordner_waehlen, | | |a: &mut App| a.up_ordner_waehlen());
+    on!(on_up_beenden_schalten, |an| |a: &mut App| a.up_beenden_schalten(an));
 
     let ticker = Timer::default();
     ticker.start(TimerMode::Repeated, Duration::from_secs(1), || with_app(|a| a.tick()));
@@ -4192,7 +4205,13 @@ fn main() {
     browser_ui::stop();
     // Eine noch liegende Firefox-Exportdatei beim Beenden nicht zurücklassen.
     if let Ok(mut a) = s.try_borrow_mut() { a.fx_wipe(false); }
+    let update = s.try_borrow().ok().and_then(|a| a.up_beim_beenden());
+    // Tresore und Schlüssel aus dem Speicher, bevor auf das Setup gewartet wird.
     drop(s);
+    if let Some(u) = update {
+        let bereit = update::starten(&u, false).map(|mut k| update::auf_setup_warten(&mut k));
+        if matches!(bereit, Ok(false)) { let mut st = Settings::load(); st.update_abgelehnt = u.fassung.build; st.save(); }
+    }
 }
 
 impl App {

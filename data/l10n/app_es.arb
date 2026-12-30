@@ -1930,5 +1930,51 @@
   "andAutofillSetup": "Configurar como servicio de autocompletar",
   "andAutofillHint": "Android pregunta una vez si confías en Cardfold. Después, Cardfold ofrece los accesos adecuados en los campos de inicio de sesión.",
   "andAutofillAskTitle": "¿Rellenar los accesos automáticamente?",
-  "andAutofillAskText": "Cardfold puede introducir usuario y contraseña en otras apps y en el navegador. Para ello, Cardfold tiene que ser el servicio de autocompletar del teléfono. También puedes hacerlo más tarde en Ajustes → Autocompletar."
+  "andAutofillAskText": "Cardfold puede introducir usuario y contraseña en otras apps y en el navegador. Para ello, Cardfold tiene que ser el servicio de autocompletar del teléfono. También puedes hacerlo más tarde en Ajustes → Autocompletar.",
+  "settingsUpdate": "Actualizaciones",
+  "updReady": "Cardfold {version} está disponible",
+  "@updReady": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updHint": "Cardfold se cierra un momento y se vuelve a abrir.",
+  "updInstall": "Instalar ahora",
+  "updStarting": "La instalación está comenzando. Si Windows pide permisos de administrador, acepte.",
+  "updCancelled": "Actualización cancelada. Cardfold sigue funcionando sin cambios.",
+  "updFailed": "No se puede actualizar: {error}",
+  "@updFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "updBadSignature": "«{file}» no tiene una firma válida y no se instalará.",
+  "@updBadSignature": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "updFolderMissing": "La carpeta de actualizaciones no está disponible en este momento.",
+  "updNoFolder": "Aún no se ha elegido una carpeta de actualizaciones.",
+  "updNotInstalled": "Este Cardfold se inició sin instalador y no se actualiza solo.",
+  "updCurrent": "Cardfold está actualizado (comprobado a las {time}).",
+  "@updCurrent": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "updUnsaved": "Hay algo abierto para editar. Los datos sin guardar se perderán al actualizar.",
+  "updCheck": "Comprobar ahora",
+  "updFolder": "Elegir carpeta de actualizaciones",
+  "updFolderHint": "Cardfold busca nuevos instaladores en esta carpeta sin conectarse a internet. Solo se aceptan instaladores con una firma válida.",
+  "updOnQuit": "Instalar al salir",
+  "updOnQuitHint": "Si hay una actualización disponible, se instala al cerrar Cardfold."
 }

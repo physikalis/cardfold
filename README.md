@@ -46,6 +46,10 @@ If a coat of arms is missing in the passport view, create it in the
   `android/build-rust-linux.sh` und `./gradlew assembleRelease` im Ordner `android`.
 - **Leser:** `python web/bauen.py`.
 
+**Updates unter Windows:** Cardfold sucht neue Setups in dem Ordner, aus dem das Setup gestartet wurde (oder in einem
+selbst gewählten), und geht dafür nicht ins Internet. Neben dem Setup muss eine gültige minisign-Unterschrift liegen;
+eigene Fassungen tragen ihren Schlüssel in `src/update.rs` ein und unterschreiben mit `examples/setup_signieren.rs`.
+
 ## Lizenz
 
 GPL-3.0-or-later, siehe [`LICENSE`](LICENSE) und [`HINWEIS-LIZENZ.md`](HINWEIS-LIZENZ.md). Logos von Banken und

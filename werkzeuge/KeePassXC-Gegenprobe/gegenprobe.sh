@@ -3,7 +3,7 @@
 #   1. Testtresor als KeePass-XML bauen, mit keepassxc-cli importieren, Ausgangsstand exportieren
 #   2. Kopie in der echten Cardfold-Oberfläche (im Speicher) öffnen, Anzeige prüfen, jeden Eintrag bearbeiten und speichern
 #   3. mit keepassxc-cli wieder lesen und vergleichen: nichts darf verloren gehen
-# Aufruf: gegenprobe.sh <leerer Arbeitsordner> <Test-exe von „cargo test --release --bin cardfold-rs --no-run“>
+# Aufruf: gegenprobe.sh <leerer Arbeitsordner> <Test-exe von „cargo test --release --bin Cardfold --no-run“>
 set -e
 ORDNER="$1"; EXE="$2"
 CLI="${KEEPASSXC_CLI:-/c/Apps/x64/KeePassXC/keepassxc-cli.exe}"

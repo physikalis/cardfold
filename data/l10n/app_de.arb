@@ -2126,5 +2126,51 @@
   "andAutofillSetup": "Als Autofill-Dienst einrichten",
   "andAutofillHint": "Android fragt einmal nach, ob du Cardfold vertraust. Danach bietet Cardfold in Anmeldefeldern passende Zugänge an.",
   "andAutofillAskTitle": "Anmeldungen automatisch ausfüllen?",
-  "andAutofillAskText": "Cardfold kann Benutzername und Passwort in anderen Apps und im Browser eintragen. Dafür muss Cardfold der Autofill-Dienst des Handys sein. Das geht jederzeit auch später in den Einstellungen unter „Automatisch ausfüllen“."
+  "andAutofillAskText": "Cardfold kann Benutzername und Passwort in anderen Apps und im Browser eintragen. Dafür muss Cardfold der Autofill-Dienst des Handys sein. Das geht jederzeit auch später in den Einstellungen unter „Automatisch ausfüllen“.",
+  "settingsUpdate": "Updates",
+  "updReady": "Cardfold {version} liegt bereit",
+  "@updReady": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updHint": "Cardfold schließt sich kurz und startet danach neu.",
+  "updInstall": "Jetzt installieren",
+  "updStarting": "Die Installation startet. Fragt Windows nach Admin-Rechten, bitte zustimmen.",
+  "updCancelled": "Update abgebrochen. Cardfold läuft unverändert weiter.",
+  "updFailed": "Update nicht möglich: {error}",
+  "@updFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "updBadSignature": "„{file}“ hat keine gültige Unterschrift und wird nicht installiert.",
+  "@updBadSignature": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "updFolderMissing": "Der Update-Ordner ist gerade nicht erreichbar.",
+  "updNoFolder": "Noch kein Update-Ordner gewählt.",
+  "updNotInstalled": "Dieses Cardfold wurde ohne Setup gestartet und aktualisiert sich nicht selbst.",
+  "updCurrent": "Cardfold ist aktuell (geprüft um {time} Uhr).",
+  "@updCurrent": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "updUnsaved": "Gerade ist etwas zum Bearbeiten offen. Nicht gespeicherte Eingaben gehen beim Update verloren.",
+  "updCheck": "Jetzt prüfen",
+  "updFolder": "Update-Ordner wählen",
+  "updFolderHint": "Cardfold sucht neue Setups in diesem Ordner, ohne selbst ins Internet zu gehen. Angenommen werden nur Setups mit gültiger Unterschrift.",
+  "updOnQuit": "Beim Beenden installieren",
+  "updOnQuitHint": "Liegt ein Update bereit, wird es installiert, wenn du Cardfold schließt."
 }

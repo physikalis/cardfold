@@ -473,7 +473,7 @@ mod tests {
 }
 
 /// Bedient Übersicht und Designgenerator unsichtbar im Speicher (kein Fenster) und legt PNG-Bilder ab.
-/// PowerShell: `$env:CARDFOLD_PROBE = "<leerer Ordner>"; cargo test -j 2 --bin cardfold-rs -- --ignored generator_im_speicher`
+/// PowerShell: `$env:CARDFOLD_PROBE = "<leerer Ordner>"; cargo test -j 2 --bin Cardfold -- --ignored generator_im_speicher`
 #[cfg(test)]
 mod im_speicher {
     use super::*;

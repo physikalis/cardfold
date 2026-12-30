@@ -1266,6 +1266,16 @@ export component AppWindow inherits Window {
     callback pair-cancel();
     callback pair-start(string, string, int);
     callback start-from-device();
+    // Update: bereitliegende Fassung (leer = keine), Stand und Ordner für die Einstellungen
+    in property <string> up-text;
+    in property <string> up-status;
+    in property <string> up-ordner;
+    in property <bool> up-beenden;
+    in property <bool> up-laeuft;
+    callback up-installieren();
+    callback up-suchen();
+    callback up-ordner-waehlen();
+    callback up-beenden-schalten(bool);
     in-out property <string> nv-adopt;
 
     // ---- Einstellungen ----
@@ -1475,6 +1485,18 @@ export component AppWindow inherits Window {
                     }
                     Text { text: L.t("offlineNotice"); wrap: word-wrap; horizontal-alignment: center; color: Th.on-surface-variant; font-size: 13px; }
                     if build-info != "": Text { text: build-info; horizontal-alignment: center; color: Th.outline; font-size: 12px; }
+                    if up-text != "": Rectangle {
+                        border-radius: 14px; background: Th.secondary-container;
+                        HorizontalLayout {
+                            padding: 12px; padding-left: 16px; spacing: 12px;
+                            Icon { icon: Ic.download; width: 24px; color: Th.on-secondary-container; }
+                            VerticalLayout { alignment: center; horizontal-stretch: 1; spacing: 2px;
+                                Text { text: up-text; font-size: 14px; font-weight: 600; color: Th.on-secondary-container; wrap: word-wrap; }
+                                Text { text: up-laeuft ? L.t("updStarting") : L.t("updHint"); font-size: 12px; color: Th.on-secondary-container; wrap: word-wrap; }
+                            }
+                            VerticalLayout { alignment: center; Btn { text: L.t("updInstall"); enabled: !up-laeuft; clicked => { root.up-installieren(); } } }
+                        }
+                    }
                     if locked-note: Text { text: L.t("startLocked"); wrap: word-wrap; horizontal-alignment: center; color: Th.primary; }
 
                     if start-mode == "list": VerticalLayout {
@@ -1667,6 +1689,11 @@ export component AppWindow inherits Window {
                             }
                         }
                     }
+                    if up-text != "" && !nav-rail: VerticalLayout {
+                        padding-left: 8px; padding-right: 8px; padding-top: 6px; padding-bottom: 4px; spacing: 4px;
+                        Text { text: up-laeuft ? L.t("updStarting") : up-text; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; horizontal-alignment: center; }
+                        Btn { text: L.t("updInstall"); icon: Ic.download; kind: "tonal"; enabled: !up-laeuft; clicked => { root.up-installieren(); } }
+                    }
                     // Fußleiste: Papierkorb, Abgleich, Kartentypen, Einstellungen, Hilfe, Menü
                     if !nav-rail: HorizontalLayout {
                         height: 44px; padding-left: 6px; padding-right: 6px; spacing: 0px;
@@ -1681,6 +1708,9 @@ export component AppWindow inherits Window {
                     // Unten: Einstellungen und „Leiste ausklappen“ (48 × 36 px, Tooltip rechts daneben)
                     if nav-rail: VerticalLayout {
                         padding: 8px; spacing: 2px; alignment: end;
+                        if up-text != "": HorizontalLayout { alignment: center; RailBtn { icon: Ic.download; tip: up-text;
+                            clicked => { root.nav-tip = ""; root.up-installieren(); }
+                            changed hovered => { if self.hovered { root.nav-tip = self.tip; root.nav-tip-y = self.absolute-position.y; } else if root.nav-tip == self.tip { root.nav-tip = ""; } } } }
                         HorizontalLayout { alignment: center; rb1 := RailBtn { icon: Ic.settings-outlined; tip: L.t("settings");
                             clicked => { root.nav-tip = ""; root.nav-foot("settings"); }
                             changed hovered => { if self.hovered { root.nav-tip = self.tip; root.nav-tip-y = self.absolute-position.y; } else if root.nav-tip == self.tip { root.nav-tip = ""; } } } }
@@ -2171,8 +2201,28 @@ export component AppWindow inherits Window {
                             }
                             if st-page == "about": VerticalLayout { spacing: 14px;
                                 SectionHeader { text: L.t("settingsAbout"); }
-                                Text { text: L.t("appTitle") + " " + version; color: Th.on-surface; }
+                                Text { text: L.t("appTitle") + " " + (build-info != "" ? build-info : version); color: Th.on-surface; }
                                 Text { text: L.t("offlineNotice"); wrap: word-wrap; color: Th.on-surface-variant; font-size: 13px; }
+                                SectionHeader { text: L.t("settingsUpdate"); }
+                                HorizontalLayout { spacing: 12px;
+                                    VerticalLayout { horizontal-stretch: 1; alignment: center; spacing: 2px;
+                                        Text { text: up-status; color: Th.on-surface; wrap: word-wrap; }
+                                        Text { text: L.t("updFolderHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                                        if up-ordner != "": Text { text: up-ordner; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                                    }
+                                    VerticalLayout { alignment: center; spacing: 6px;
+                                        if up-text != "": Btn { text: L.t("updInstall"); icon: Ic.download; enabled: !up-laeuft; clicked => { root.up-installieren(); } }
+                                        Btn { text: L.t("updCheck"); icon: Ic.refresh; kind: "outlined"; enabled: !up-laeuft; clicked => { root.up-suchen(); } }
+                                        Btn { text: L.t("chooseFolder"); icon: Ic.folder-outlined; kind: "text"; clicked => { root.up-ordner-waehlen(); } }
+                                    }
+                                }
+                                HorizontalLayout { spacing: 12px;
+                                    VerticalLayout { horizontal-stretch: 1;
+                                        Text { text: L.t("updOnQuit"); color: Th.on-surface; }
+                                        Text { text: L.t("updOnQuitHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                                    }
+                                    VerticalLayout { alignment: center; Toggle { checked: up-beenden; toggled => { root.up-beenden-schalten(self.checked); } } }
+                                }
                             }
                         }
                     }

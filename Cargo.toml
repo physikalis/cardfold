@@ -5,6 +5,11 @@ license = "GPL-3.0-or-later"
 edition = "2024"
 
 # Hilfsprogramme binden die Module der App direkt ein; deren Tests laufen im Hauptprogramm, hier nicht noch einmal
+# Das Programm heißt wie die App; der Paketname stammt aus der Zeit neben der Flutter-Fassung.
+[[bin]]
+name = "Cardfold"
+path = "src/main.rs"
+
 [[bin]]
 name = "abgleichpartner"
 path = "src/bin/abgleichpartner.rs"
