@@ -124,7 +124,7 @@ def seite() -> str:
             if s.get("braucht_logo") and n not in ebenen:
                 continue  # ohne das Logo lieber nichts: dann zeigt Cardfold den Banknamen
             ebenen.setdefault(n, {"viewBox": s["viewBox"], "teile": []})["schrift"] = {"viewBox": s["viewBox"], "svg": s["svg"]}
-    motive = {"ebenen": ebenen, "masse": rezepte.get("masse", {})}
+    motive = {"ebenen": ebenen, "grau": rezepte.get("grau", {}), "masse": rezepte.get("masse", {})}
     text = text.replace("__EBENEN__", json.dumps(motive, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
     return text.replace("__ANZAHL__", str(len(lst)))
 

@@ -41,7 +41,10 @@ progress{width:100%;height:14px;accent-color:var(--acc)}
 <div class="row"><button id="alle" class="p">Alle einsammeln</button><button id="stop" disabled>Anhalten</button></div>
 <progress id="bar" max="1" value="0" aria-label="Fortschritt"></progress><p id="stat" class="dim" role="status"></p>
 <div class="row"><button id="paket" class="p" disabled>Alle als SVG speichern</button><button id="nachweis" disabled>Nachweisliste (CSV)</button><label class="f">Eigene Dateien dazulegen …<input id="datei" type="file" accept=".svg,image/svg+xml,image/png,image/jpeg,image/webp" multiple></label></div>
-<p class="dim">Die Datei heißt <b>logos_alle.svgz</b>: eine gepackte SVG mit einer Ebene je Logo (wie bei der Wappen-Werkstatt). In Cardfold: Einstellungen → Bankdaten → <b>Datei importieren …</b>. Cardfold fragt vorher nach und ergänzt früher importierte Logos. Eigene Dateien: Der Dateiname bestimmt, wofür das Logo gilt (z. B. <b>meine-bank.svg</b>); trägt er denselben Namen wie ein gesammeltes Logo, ersetzt es dieses.</p></section>
+<p class="dim">Die Datei heißt <b>logos_alle.svgz</b>: eine gepackte SVG mit einer Ebene je Logo (wie bei der Wappen-Werkstatt). In Cardfold: Einstellungen → Bankdaten → <b>Datei importieren …</b>. Cardfold fragt vorher nach und ergänzt früher importierte Logos. Eigene Dateien: Der Dateiname bestimmt, wofür das Logo gilt (z. B. <b>meine-bank.svg</b>); trägt er denselben Namen wie ein gesammeltes Logo, ersetzt es dieses.</p>
+<div><h2>Grauzonendatei</h2><p class="dim">Einige Kartenmotive bestehen zum Teil aus dem Zeichen der Bank. Cardfold liefert sie deshalb nicht mit. Diese Datei entsteht erst hier auf deinem Rechner aus den gesammelten Logos. Nur für den eigenen Tresor, nicht weitergeben. Danach wie oben in Cardfold importieren.</p></div>
+<div class="row"><button id="grau" disabled>Grauzonendatei speichern</button></div>
+<p id="graustat" class="dim" role="status"></p></section>
 <section class="voll" id="pruefen" hidden><h2>Bitte prüfen</h2><p class="dim">Bei diesen Treffern ist nicht sicher, dass das Logo zur Bank gehört. Nur übernehmen, was stimmt.</p><div id="fraglich"></div></section>
 <section class="voll" id="fehlt" hidden><h2>Nicht gefunden</h2><p class="dim">Für diese gibt es kein freies Logo bei Wikimedia. Webseite öffnen, Logo speichern, dann „Datei wählen“.</p><ul id="fehlliste"></ul></section>
 <section class="voll" id="vorschau" hidden><h2>Gesammelt</h2><div id="proben"></div></section>
@@ -163,6 +166,9 @@ function saeubern(text){
     if(n==="style")e.textContent=e.textContent.replace(/\\/g,"").replace(/@import[^;]*;?/gi,"").replace(/url\(\s*['"]?(?!#|data:image\/(png|jpe?g|gif|webp);)[^)]*\)/gi,"none");
     for(const a of[...e.attributes]){const v=a.value;
       if(a.name==="style"&&v.includes("\\"))a.value=v.replace(/\\/g,"");
+      // Zusaetze von Browser-Erweiterungen (z. B. --darkreader-…) entfernen, sonst verwirft Cardfold die ganze Angabe
+      if(a.name==="style"&&a.value.includes("--"))a.value=a.value.replace(/(^|;)\s*--[\w-]+\s*:[^;]*(?=;|$)/g,"$1").replace(/^[;\s]+/,"");
+      if(a.name.startsWith("data-darkreader")){e.removeAttributeNode(a);continue}
       if(/^on/i.test(a.name)||a.name==="xml:base"||(/^(xlink:)?href$/i.test(a.name)&&!raster.test(v.trim())&&!v.trim().startsWith("#"))||/url\((?!\s*['"]?(#|data:image\/(png|jpe?g|gif|webp);))/i.test(v))e.removeAttributeNode(a)}}
   for(const a of[...w.attributes])if(/^on/i.test(a.name))w.removeAttributeNode(a);
   const weg=x.createTreeWalker(w,NodeFilter.SHOW_PROCESSING_INSTRUCTION),pi=[];while(weg.nextNode())pi.push(weg.currentNode);pi.forEach(k=>k.remove());
@@ -274,6 +280,8 @@ function umformen(text,r){
       for(const a of["d","points","x","y","width","height","cx","cy","r","rx","ry"])if(q.hasAttribute(a))p.setAttribute(a,q.getAttribute(a));
       p.setAttribute("transform","matrix("+m.join(" ")+")");p.setAttribute("fill",(r.farbe&&r.farbe[i])||"#000");if(r.regel&&r.regel[i])p.setAttribute("fill-rule",r.regel[i]);n.appendChild(p)});
     return new XMLSerializer().serializeToString(n)}
+  if(r.formen){ // Farbe je Form, auch für Buchstaben aus Vielecken oder Rechtecken
+    [...w.querySelectorAll("path,polygon,rect,circle,ellipse")].filter(el=>!el.closest("defs,clipPath,mask")).forEach((el,i)=>{if(r.formen[i])el.style.fill=r.formen[i]})}
   if(r.farbe)pfade.forEach((el,i)=>{const c=Array.isArray(r.farbe)?r.farbe[i]:r.farbe;if(c)el.style.fill=c});
   if(r.pfade){const bleibt=new Set(r.pfade);pfade.forEach((el,i)=>{if(!bleibt.has(i)&&!el.closest("defs,clipPath,mask"))el.remove()});
     for(const el of[...w.querySelectorAll("rect,circle,ellipse,polygon,polyline,line,text,image,use")])if(!el.closest("defs,clipPath,mask"))el.remove()}
@@ -310,7 +318,7 @@ async function rezeptHolen(e,stil){
     const z=await dateiHolen(url);
     if(z.art==="svg")text=saeubern(z.text);
     else{text=saeubern(await rasterZuSvg(z.blob,stil==="einbetten"?"einbetten":"umzeichnen"));art=stil==="einbetten"?"Rasterbild eingebettet":"umgezeichnet aus Rasterbild"}}
-  if(r.farbe||r.pfade||r.viewBox||r.lage||r.grund||r.dreh||r.weg||r.kontur)text=umformen(text,r);
+  if(r.farbe||r.formen||r.pfade||r.viewBox||r.lage||r.grund||r.dreh||r.weg||r.kontur)text=umformen(text,r);
   return{text,art,r:info}}
 
 async function finden(e,stil,nurSicher){
@@ -344,7 +352,7 @@ const proben=new Map();
 function zeigeProbe(name,text){$("vorschau").hidden=false;let f=proben.get(name);
   if(!f){f=document.createElement("figure");const c=document.createElement("figcaption");c.textContent=name;f.appendChild(document.createElement("span"));f.appendChild(c);$("proben").appendChild(f);proben.set(name,f)}
   const sp=f.querySelector("span");sp.textContent="";einblenden(sp,text)}
-function aktualisiere(){const n=sammlung.size;$("paket").disabled=!n;$("nachweis").disabled=!n;listeBeschriften()}
+function aktualisiere(){const n=sammlung.size;$("paket").disabled=!n;$("nachweis").disabled=!n;grauZeigen();listeBeschriften()}
 const regionen=(()=>{try{return new Intl.DisplayNames(["de"],{type:"region"})}catch(e){return null}})();
 const landName=c=>c==="ZZ"?"Weitere Marken und Programme":(regionen&&/^[A-Z]{2}$/.test(c)?regionen.of(c):c);
 function listeBeschriften(){for(const o of $("bank").options){const e=LISTE[+o.value];o.textContent=(sammlung.has(e.f)?"✓ ":"")+e.n}}
@@ -469,25 +477,50 @@ function motivBild(m){
       t.je.forEach((c,j)=>{if(c&&formen[j])formen[j].style.fill=c})}
     let k=q;
     if(t.width!==undefined){const a=neu("svg",{x:t.x||0,y:t.y||0,width:t.width,height:t.height,viewBox:t.viewBox,preserveAspectRatio:"none"});a.appendChild(k);k=a}
+    if(t.schnitt){const c=neu("clipPath",{id:"C"+i});c.appendChild(neu("path",{d:t.schnitt})); // Ausschnitt mit schräger Kante
+      const g=neu("g",{"clip-path":`url(#C${i})`});g.append(c,k);k=g}
     for(const lagen of[t.transform,...[...(t.gruppen||[])].reverse()])if(lagen){const g=neu("g",{transform:lagen});g.appendChild(k);k=g}
     if(t.opacity!==undefined){const g=neu("g",{opacity:t.opacity});g.appendChild(k);k=g}
     w.appendChild(k)}
   return new XMLSerializer().serializeToString(w)}
 function motivEintraege(){
   return Object.entries(MOTIVE.ebenen).map(([n,m])=>[n+".svg",motivBild(m)]).filter(([,t])=>t).map(([n,text])=>[n,{text,quelle:MOTIVE.ebenen[n.slice(0,-4)].teile.length?"aus gesammelten Logos zusammengesetzt":"mitgelieferte Schrift",datei:"",urheber:"",lizenz:""}])}
-function bogenText(){
-  let t=`<svg xmlns="${NS}" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" viewBox="0 0 1000 1000">\n<title>Cardfold-Logos ${stand()}</title>\n`,nr=0;
-  for(const[name,e]of[...sammlung,...motivEintraege()].sort((a,b)=>a[0].localeCompare(b[0]))){const g=ebene(name,e,nr);if(g){t+=g;nr++}}
+// Grauzonendatei: ganze Motive samt Markenzeichen unter dem Namen der Originale. Liegt ein Motiv als Datei vor,
+// legt Cardfold keine „… logos“-Ebene mehr darüber; deshalb kommt deren Inhalt hier mit hinein.
+function grauBild(n,m){
+  const bild=motivBild(m),mehr=MOTIVE.ebenen[n+" logos"],oben=bild&&mehr&&motivBild(mehr);
+  if(!mehr)return bild;
+  if(!oben)return null;   // ohne die Logos darüber fehlte das Zeichen
+  const lies=t=>new DOMParser().parseFromString(t,"image/svg+xml"),a=lies(bild);
+  for(const k of[...lies(oben).documentElement.childNodes])a.documentElement.appendChild(a.importNode(k,true));
+  return new XMLSerializer().serializeToString(a.documentElement)}
+function grauEintraege(){
+  return Object.entries(MOTIVE.grau||{}).map(([n,m])=>[n+".svg",grauBild(n,m)]).filter(([,t])=>t).map(([n,text])=>[n,{text,quelle:"Grauzone: aus gesammelten Logos zusammengesetzt",datei:"",urheber:"",lizenz:""}])}
+function grauStand(){
+  // nur nachsehen, ob die Logos da sind: die Anzeige läuft beim Einsammeln nach jedem Treffer
+  const alle=Object.entries(MOTIVE.grau||{}),
+    ohne=([n,m])=>[...m.teile,...((MOTIVE.ebenen[n+" logos"]||{}).teile||[])].map(t=>t.logo).filter(l=>!sammlung.has(l+".svg")),da=alle.filter(x=>!ohne(x).length).length;
+  const fehlt=[...new Set(alle.flatMap(ohne))].sort();
+  return{da,von:alle.length,fehlt}}
+function grauZeigen(){const s=grauStand();$("grau").disabled=!s.da;
+  $("graustat").textContent=s.da+" von "+s.von+" Motiven möglich."+(s.fehlt.length?" Dafür fehlen noch die Logos: "+s.fehlt.join(", ")+".":"")}
+function ebenenText(eintraege,titel){
+  let t=`<svg xmlns="${NS}" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" viewBox="0 0 1000 1000">\n<title>${titel} ${stand()}</title>\n`,nr=0;
+  for(const[name,e]of eintraege.sort((a,b)=>a[0].localeCompare(b[0]))){const g=ebene(name,e,nr);if(g){t+=g;nr++}}
   return t+"</svg>\n"}
+function bogenText(){return ebenenText([...sammlung,...motivEintraege()],"Cardfold-Logos")}
+function grauText(){return ebenenText(grauEintraege(),"Cardfold-Grauzone")}
 function nachweisText(){
   const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
   return"\ufeffCardfold-Datei;Quelle;Datei;Urheber;Lizenz;Quellseite\r\n"+[...sammlung].sort((a,b)=>a[0].localeCompare(b[0])).map(([n,e])=>[n,e.quelle,e.datei,e.urheber,e.lizenz,e.seite].map(q).join(";")).join("\r\n")+"\r\n"}
 function speichern(name,text,typ){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:typ}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 $("alle").onclick=einsammeln;$("stop").onclick=()=>{stopp=true};
 // Gepackt (gzip, „.svgz“) ist die Datei rund ein Drittel so groß; ältere Browser speichern ungepackt.
-$("paket").onclick=async()=>{const t=bogenText();
-  if(!window.CompressionStream){speichern("logos_alle.svg",t,"image/svg+xml");return}
-  speichern("logos_alle.svgz",await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream("gzip"))).blob(),"application/octet-stream")};
+async function paketSpeichern(name,t){
+  if(!window.CompressionStream){speichern(name+".svg",t,"image/svg+xml");return}
+  speichern(name+".svgz",await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream("gzip"))).blob(),"application/octet-stream")}
+$("paket").onclick=()=>paketSpeichern("logos_alle",bogenText());
+$("grau").onclick=()=>paketSpeichern("cardfold_grauzone",grauText());
 $("nachweis").onclick=()=>speichern("logos-nachweis.csv",nachweisText(),"text/csv;charset=utf-8");
 $("uebernehmen").onclick=()=>{if(aktuell){uebernehmen(aktuell);$("uebernehmen").disabled=true}};
 $("save").onclick=()=>{if(aktuell)speichern(aktuell.e.f,aktuell.text,"image/svg+xml")};
@@ -495,5 +528,5 @@ $("land").onchange=bankenFuellen;$("stil").onchange=anzeigen;$("bank").onchange=
 $("prev").onclick=()=>{const s=$("bank");if(s.selectedIndex>0){s.selectedIndex--;anzeigen()}};
 $("next").onclick=()=>{const s=$("bank");if(s.selectedIndex<s.options.length-1){s.selectedIndex++;anzeigen()}};
 landFuellen();$("land").value=LISTE.some(e=>e.l==="DE")?"DE":"*";bankenFuellen();
-window.cardfoldLogos={bogenText,nachweisText,sammlung,umzeichnen,rasterZuSvg,LISTE};
+window.cardfoldLogos={grauText,grauStand,bogenText,nachweisText,sammlung,umzeichnen,rasterZuSvg,LISTE};
 </script></body></html>
