@@ -103,7 +103,7 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg"]
 des = "0.8"
 sha1 = "0.10"
 # PACE (ECDH Generic Mapping, AES-Secure-Messaging, CMAC): AES und große Ganzzahlen für die Kurvenrechnung
-aes = "0.8"
+aes = "0.9"
 num-bigint = "0.4"
 
 [target.'cfg(windows)'.dependencies]

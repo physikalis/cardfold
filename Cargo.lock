@@ -908,7 +908,7 @@ dependencies = [
 name = "cardfold-rs"
 version = "0.2.0"
 dependencies = [
- "aes 0.8.4",
+ "aes 0.9.4",
  "arboard",
  "base64 0.22.1",
  "blake2",
