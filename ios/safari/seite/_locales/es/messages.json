@@ -1,0 +1,50 @@
+{
+ "name": {
+  "message": "Tarjetero – Rellenar"
+ },
+ "beschreibung": {
+  "message": "Rellena inicios de sesión y formularios de pago con la entrada que has compartido en Tarjetero."
+ },
+ "leer": {
+  "message": "Abre la entrada en Tarjetero y toca «Rellenar paso a paso». Después podrás rellenar la página aquí."
+ },
+ "bereit": {
+  "message": "Listo para $W1$.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "fremd": {
+  "message": "La entrada pertenece a $W1$, pero la página abierta es $W2$. Aquí no se introducirá la contraseña.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "ausfuellen": {
+  "message": "Rellenar"
+ },
+ "fertig": {
+  "message": "Campos rellenados: $W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nichts": {
+  "message": "No se ha encontrado ningún campo adecuado en esta página."
+ },
+ "nurHttps": {
+  "message": "Aquí no hay abierta ninguna página web cifrada (https)."
+ },
+ "fehler": {
+  "message": "No se ha podido rellenar. Vuelve a cargar la página e inténtalo de nuevo."
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "name": {
+  "message": "Cardfold – Ausfüllen"
+ },
+ "beschreibung": {
+  "message": "Füllt Anmeldungen und Bezahlformulare mit dem Eintrag aus, den du in Cardfold freigegeben hast."
+ },
+ "leer": {
+  "message": "Öffne in Cardfold den Eintrag und tippe auf „Schrittweise einfügen“. Danach kannst du die Seite hier ausfüllen."
+ },
+ "bereit": {
+  "message": "Bereit für $W1$.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "fremd": {
+  "message": "Der Eintrag gehört zu $W1$, geöffnet ist aber $W2$. Das Passwort wird hier nicht eingesetzt.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "ausfuellen": {
+  "message": "Ausfüllen"
+ },
+ "fertig": {
+  "message": "Ausgefüllte Felder: $W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nichts": {
+  "message": "Auf dieser Seite wurde kein passendes Feld gefunden."
+ },
+ "nurHttps": {
+  "message": "Hier ist keine verschlüsselte Webseite (https) geöffnet."
+ },
+ "fehler": {
+  "message": "Das Ausfüllen ist fehlgeschlagen. Lade die Seite neu und versuche es noch einmal."
+ }
+}

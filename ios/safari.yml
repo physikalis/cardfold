@@ -1,0 +1,44 @@
+# Safari-Erweiterung „Ausfüllen“. Von project.yml nur mit CARDFOLD_SAFARI=YES eingebunden; braucht widget.yml
+# (Swift-Einstellungen der App, Gruppe.swift). Die Webdateien müssen flach im Bündel liegen, nur _locales bleibt ein Ordner.
+targets:
+  Cardfold:
+    sources:
+      - path: safari/Ablage.swift
+      - path: safari/SafariAppSeite.swift
+    dependencies:
+      - target: CardfoldSafari
+  CardfoldSafari:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "15.4"
+    sources:
+      - path: widget/Gruppe.swift
+      - path: safari/Ablage.swift
+      - path: safari/Erweiterung.swift
+      - path: safari/seite
+        excludes: [_locales]
+        buildPhase: resources
+      - path: safari/seite/_locales
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.physikalis.cardfold.safari
+        PRODUCT_NAME: CardfoldSafari
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "0.3.0"
+        CURRENT_PROJECT_VERSION: "4"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+    info:
+      path: safari/Info.plist
+      properties:
+        CFBundleDisplayName: Cardfold
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleDevelopmentRegion: de
+        CFBundleLocalizations: [de, en, es]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.web-extension
+          NSExtensionPrincipalClass: CardfoldErweiterung

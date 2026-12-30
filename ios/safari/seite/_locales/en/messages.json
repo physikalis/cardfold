@@ -1,0 +1,50 @@
+{
+ "name": {
+  "message": "Cardfold – Fill in"
+ },
+ "beschreibung": {
+  "message": "Fills in logins and payment forms with the entry you released in Cardfold."
+ },
+ "leer": {
+  "message": "Open the entry in Cardfold and tap “Fill step by step”. Then you can fill in the page here."
+ },
+ "bereit": {
+  "message": "Ready for $W1$.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "fremd": {
+  "message": "The entry belongs to $W1$, but the open page is $W2$. The password will not be filled in here.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "ausfuellen": {
+  "message": "Fill in"
+ },
+ "fertig": {
+  "message": "Fields filled in: $W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nichts": {
+  "message": "No matching field was found on this page."
+ },
+ "nurHttps": {
+  "message": "No encrypted web page (https) is open here."
+ },
+ "fehler": {
+  "message": "Filling in failed. Reload the page and try again."
+ }
+}

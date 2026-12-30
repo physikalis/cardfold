@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "default_locale": "en",
+  "name": "__MSG_name__",
+  "description": "__MSG_beschreibung__",
+  "version": "0.3.0",
+  "icons": { "96": "symbol.png" },
+  "action": { "default_popup": "fenster.html", "default_icon": "symbol.png" },
+  "permissions": ["activeTab", "scripting", "nativeMessaging"]
+}

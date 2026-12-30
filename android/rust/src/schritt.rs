@@ -30,6 +30,12 @@ fn einsetzbar(r: &DRow) -> bool {
 
 fn passwort(rows: &[DRow]) -> Option<&str> { rows.iter().find(|r| r.key == "Password" && !r.copy.is_empty()).map(|r| r.copy.as_str()) }
 
+/// Zwei-Faktor-Codes von jetzt bis zur Ablaufzeit; das Geheimnis verlässt den Tresor nie.
+fn codes(t: &totp::Totp, jetzt: u64, bis: u64) -> Vec<Value> {
+    let p = t.period.max(1);
+    (jetzt / p..=(bis - 1) / p).map(|n| json!({"ab": n * p, "bis": (n + 1) * p, "wert": t.code_at(n * p)})).collect()
+}
+
 /// Inhalt der Datei für die Tastatur; None, wenn der Eintrag nichts zum Einsetzen hat. Vom Zwei-Faktor-Code stehen nur
 /// die Codes bis zur Ablaufzeit darin, nie das Geheimnis, vom Passwort nur, dass es in der Zwischenablage liegt.
 pub(crate) fn freigabe(titel: &str, rows: &[DRow], otp: Option<&totp::Totp>, jetzt: u64) -> Option<Value> {
@@ -38,14 +44,29 @@ pub(crate) fn freigabe(titel: &str, rows: &[DRow], otp: Option<&totp::Totp>, jet
     for r in rows {
         if einsetzbar(r) { felder.push(json!({"name": r.label, "wert": r.copy.trim()})); }
         if let (Some(t), "totp") = (otp, r.kind.as_str()) {
-            let p = t.period.max(1);
-            let codes: Vec<Value> = (jetzt / p..=(bis - 1) / p).map(|n| json!({"ab": n * p, "bis": (n + 1) * p, "wert": t.code_at(n * p)})).collect();
-            felder.push(json!({"name": r.label, "codes": codes}));
+            felder.push(json!({"name": r.label, "codes": codes(t, jetzt, bis)}));
         }
     }
     let pw = passwort(rows).is_some();
     if felder.is_empty() && !pw { return None; }
     Some(json!({"titel": titel, "bis": bis, "felder": felder, "passwort": pw}))
+}
+
+/// Inhalt der Datei für die Safari-Erweiterung: Werte nach Rolle im Formular (`ios/safari/seite/felder.js`), dazu der
+/// Rechnername des Eintrags. Das Passwort gibt die Erweiterung nur an Seiten dieser Adresse; ohne Adresse fehlt es ganz.
+pub(crate) fn safari(titel: &str, rows: &[DRow], otp: Option<&totp::Totp>, jetzt: u64) -> Option<Value> {
+    let bis = jetzt + DAUER;
+    let wert = |k: &str| rows.iter().find(|r| r.key == k && !r.copy.trim().is_empty()).map(|r| r.copy.trim());
+    let host = wert("URL").filter(|u| !u.starts_with("androidapp:")).map(import::host_of).unwrap_or_default();
+    let host = host.split(':').next().unwrap_or_default();
+    let mut werte = serde_json::Map::new();
+    for (rolle, k) in [("user", "UserName"), ("number", "Card Number"), ("cvv", "CVV"), ("exp", "Expiry"), ("holder", "Cardholder")] {
+        if let Some(w) = wert(k) { werte.insert(rolle.into(), json!(w)); }
+    }
+    let pw = passwort(rows).filter(|_| !host.is_empty());
+    let codes = otp.filter(|_| !host.is_empty()).map(|t| codes(t, jetzt, bis)).unwrap_or_default();
+    if werte.is_empty() && pw.is_none() && codes.is_empty() { return None; }
+    Some(json!({"titel": titel, "bis": bis, "host": host, "werte": werte, "codes": codes, "passwort": pw}))
 }
 
 /// Zeilen für die Kopierseite: dieselben Felder wie in der Tastatur, dazu das Passwort an seiner Stelle.
@@ -77,6 +98,8 @@ pub(crate) fn starten() {
     let Some(j) = freigabe(w.get_d_title().as_str(), &rows, otp.as_ref(), totp::now_secs()) else { return };
     if !ablegen(&j.to_string()) { flash(tr("stepFailed")); return; }
     let _ = std::fs::write(daten.join(ERKLAERT), "");
+    #[cfg(target_os = "ios")]
+    if ios::safari_da() { if let Some(j) = safari(w.get_d_title().as_str(), &rows, otp.as_ref(), totp::now_secs()) { ios::safari_ablegen(&j.to_string()); } }
     let pw = passwort(&rows);
     if let Some(p) = pw { copy_to_clipboard(&tr("field_password"), p, DAUER as u32); }
     flash(tr(if pw.is_some() { "stepReadyPassword" } else { "stepReady" }));
@@ -105,6 +128,8 @@ fn ablegen(_datei: &str) -> bool { false }
 pub fn connect(w: &AppWindow) {
     // Ruft auf iPhone und iPad zugleich das Aufräumen einer alten Freigabe auf.
     let _ = tastatur();
+    #[cfg(target_os = "ios")]
+    let _ = ios::safari_da();
     w.set_schritt_da(true);
     w.on_d_schritt(fragen);
     w.on_schritt_kopieren(|i| kopieren(i as usize));
@@ -154,6 +179,25 @@ mod tests {
         assert!(codes[0]["ab"].as_u64().unwrap() <= jetzt && codes.last().unwrap()["bis"].as_u64().unwrap() >= jetzt + DAUER);
         for p in codes.windows(2) { assert_eq!(p[0]["bis"], p[1]["ab"]); }
         assert_eq!(codes[0]["wert"].as_str().unwrap(), t.code_at(jetzt));
+    }
+
+    #[test]
+    fn safari_bekommt_das_passwort_nur_mit_adresse() {
+        let t = totp::Totp::new(b"12345678901234567890".to_vec());
+        let mut rows = vec![zeile("UserName", "Benutzername", "erika", "text", false), zeile("Password", "Passwort", "Streng-Geheim-7", "text", true),
+                            zeile("PIN", "PIN", "9876", "text", true)];
+        let j = safari("Seite", &rows, Some(&t), 1000).unwrap();
+        assert!(j["passwort"].is_null() && j["codes"].as_array().unwrap().is_empty() && !j.to_string().contains("Streng-Geheim-7"));
+        rows.push(zeile("URL", "Webseite", "https://www.Example.org:8443/anmelden", "url", false));
+        let j = safari("Seite", &rows, Some(&t), 1000).unwrap();
+        assert_eq!((j["host"].as_str(), j["passwort"].as_str(), j["werte"]["user"].as_str()), (Some("example.org"), Some("Streng-Geheim-7"), Some("erika")));
+        assert!(!j.to_string().contains("9876") && !j.to_string().contains("12345678901234567890"));
+        // Adresse einer Android-App ist keine Webseite
+        rows[3].copy = "androidapp://org.example".into();
+        assert!(safari("App", &rows, None, 1000).unwrap()["passwort"].is_null());
+        let karte = [zeile("Card Number", "Kartennummer", "4111 1111 1111 1111", "pan", true), zeile("Expiry", "Gültig bis", "08/2029", "text", false)];
+        assert_eq!(safari("Karte", &karte, None, 0).unwrap()["werte"]["exp"], "08/2029");
+        assert!(safari("Leer", &[zeile("PIN", "PIN", "1", "text", true)], None, 0).is_none());
     }
 
     #[test]

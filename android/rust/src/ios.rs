@@ -30,6 +30,8 @@ unsafe extern "C" {
     fn cf_widgets_neu();
     fn cf_schritt_da() -> bool;
     fn cf_schritt_ablegen(json: *const c_char) -> bool;
+    fn cf_safari_da() -> bool;
+    fn cf_safari_ablegen(json: *const c_char) -> bool;
     fn cf_code_offen() -> bool;
     fn cf_nfc_da() -> bool;
     fn cf_chip(pace: bool, hinweis: *const c_char, liest: *const c_char, zugang: *const c_char);
@@ -98,6 +100,12 @@ pub fn widgets_neu() { unsafe { cf_widgets_neu() } }
 pub fn schritt_da() -> bool { unsafe { cf_schritt_da() } }
 /// Freigegebene Felder für die Tastatur ablegen (`ios/tastatur/TastaturAppSeite.swift`).
 pub fn schritt_ablegen(json: &str) -> bool { unsafe { cf_schritt_ablegen(c(json).as_ptr()) } }
+
+/// Ist die Safari-Erweiterung in dieser Fassung enthalten?
+pub fn safari_da() -> bool { unsafe { cf_safari_da() } }
+
+/// Freigegebene Angaben für die Safari-Erweiterung ablegen (`ios/safari/SafariAppSeite.swift`).
+pub fn safari_ablegen(json: &str) -> bool { unsafe { cf_safari_ablegen(c(json).as_ptr()) } }
 
 /// Kann dieses Gerät Ausweis-Chips lesen? Beim iPad nie; beim iPhone nur, wenn die App mit der NFC-Berechtigung
 /// signiert ist (kostenlose Apple-Konten bekommen sie nicht).

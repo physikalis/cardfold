@@ -5,6 +5,8 @@ include:
     enable: ${CARDFOLD_WIDGET}
   - path: tastatur.yml
     enable: ${CARDFOLD_TASTATUR}
+  - path: safari.yml
+    enable: ${CARDFOLD_SAFARI}
 options:
   bundleIdPrefix: de.physikalis
   developmentLanguage: de
