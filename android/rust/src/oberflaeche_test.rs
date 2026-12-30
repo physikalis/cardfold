@@ -484,6 +484,17 @@ fn oberflaeche_handy() {
     b.bild_lang("14c_wlan_bearbeiten", 1500.0);
     w.invoke_ed_cancel();
 
+    // Schrittweise einfügen: nur Feldnamen, Tipp hakt ab, geschützte PIN fehlt, beim Schließen des Eintrags bleibt nichts stehen
+    w.invoke_d_schritt();
+    assert!(w.get_schritt_open(), "Schrittweise einfügen öffnet nicht");
+    let zeilen = w.get_schritt_zeilen();
+    assert!((0..zeilen.row_count()).any(|i| zeilen.row_data(i).unwrap().label == tr("field_password")), "Passwort fehlt beim schrittweisen Einfügen");
+    w.invoke_schritt_kopieren(0);
+    assert!(w.get_schritt_zeilen().row_data(0).unwrap().fertig, "kopiertes Feld ohne Haken");
+    b.bild("14d_schrittweise");
+    st(|s| s.close_detail());
+    assert!(!w.get_schritt_open() && w.get_schritt_zeilen().row_count() == 0, "Felder bleiben nach dem Schließen stehen");
+
     open_uuid(&u["yape"]);
     assert!(w.get_d_has_app(), "Yape ohne „App öffnen“");
     b.bild("15_yape");

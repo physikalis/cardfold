@@ -46,6 +46,9 @@ export struct CatChip { name: string, icon: string, selected: bool, warn: bool }
 // Eine Zeile der Detailansicht: Gruppenüberschrift (optional), Bezeichnung, Wert, Knöpfe.
 export struct DLine { header: string, label: string, value: string, secret: bool, revealed: bool, kind: string, warn: string, open: bool }
 
+// Seite „Schrittweise einfügen“: Feldname, Zeile der Detailansicht, schon kopiert
+export struct SchrittZeile { label: string, zeile: int, fertig: bool }
+
 export struct HelpPara { kind: string, text: string }
 
 export struct SyncDev { name: string, sub: string, this: bool, phone: bool }
@@ -387,6 +390,14 @@ export component AppWindow inherits Window {
     in property <bool> widget-schon;
     callback widget-add();
     callback widget-remove();
+    // Schrittweise einfügen: Seite mit einem Knopf je Feld; auf iPhone und iPad dazu die Freigabe für die Tastatur
+    in property <bool> schritt-da;
+    in-out property <bool> schritt-open;
+    in property <[SchrittZeile]> schritt-zeilen;
+    in property <string> schritt-hinweis;
+    callback d-schritt();
+    callback schritt-kopieren(int);
+    callback schritt-close();
     callback qr-close();
     // Code abspielen (Kunden- und Mitgliedskarten): Code maximal groß auf weißem Grund, Helligkeit auf Maximum
     in property <bool> d-code;
@@ -1154,6 +1165,9 @@ export component AppWindow inherits Window {
                         if root.d-code: Btn { text: L.t("codePlay"); icon: Ic.qr-code; kind: "tonal"; clicked => { root.code-show(); } }
                         if root.d-has-app: Btn { text: L.t("openApp"); icon: Ic.link; kind: "text"; clicked => { root.d-app(); } }
                     }
+                    if root.schritt-da && root.d-lines.length > 0: HorizontalLayout { alignment: center;
+                        Btn { text: L.t("stepTitle"); icon: Ic.copy-outlined; kind: "tonal"; clicked => { root.d-schritt(); } }
+                    }
                     // Kompakt: „Bezeichnung: Wert“; Tippen kopiert, Auge deckt auf, Pfeil öffnet.
                     if root.d-lines.length > 0 && root.st-detail-compact: Rectangle {
                         border-width: 1px;
@@ -1872,6 +1886,32 @@ export component AppWindow inherits Window {
     }
 
     // ---- Code abspielen: weißer Grund, Code so groß wie möglich, Module 1 : 1 (Antippen oder Zurück schließt) ----
+    // ---- Schrittweise einfügen: Feld antippen kopiert, dann in der anderen App einsetzen ----
+    if schritt-open: Rectangle {
+        background: Th.surface;
+        TouchArea { }
+        VerticalLayout {
+            padding-top: root.top-inset; padding-bottom: root.bottom-inset;
+            Bar { title: L.t("stepTitle"); icon: Ic.close; back => { root.schritt-close(); } }
+            Flickable {
+                content-width: self.width;
+                content-height: sl.preferred-height;
+                sl := VerticalLayout { padding: 16px; padding-top: 4px; spacing: 10px; alignment: start;
+                    Text { text: root.d-title; font-size: 17px; font-weight: 600; color: Th.on-surface; wrap: word-wrap; }
+                    Text { text: root.schritt-hinweis; font-size: 14px; color: Th.on-surface-variant; wrap: word-wrap; }
+                    for z[i] in root.schritt-zeilen: Rectangle {
+                        min-height: 56px; border-radius: 12px; background: z.fertig ? Th.container-low : Th.container-high;
+                        HorizontalLayout { padding-left: 16px; padding-right: 16px; padding-top: 8px; padding-bottom: 8px; spacing: 12px;
+                            Text { text: z.label; font-size: 17px; font-weight: 600; color: Th.on-surface; vertical-alignment: center; wrap: word-wrap; horizontal-stretch: 1; }
+                            Icon { icon: z.fertig ? Ic.check : Ic.copy-outlined; font-size: 22px; width: 24px; color: z.fertig ? Th.primary : Th.on-surface-variant; }
+                        }
+                        TouchArea { clicked => { root.schritt-kopieren(i); } }
+                    }
+                }
+            }
+        }
+    }
+
     if code-open: cov := Rectangle {
         background: #ffffff;
         property <length> cw: min(root.width - 40px, root.height * 0.55 / max(0.05, root.code-ratio));

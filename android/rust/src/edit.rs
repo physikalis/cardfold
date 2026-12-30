@@ -107,7 +107,7 @@ pub struct Ed {
     pub(crate) totp_row: bool,
 }
 
-pub enum ConfirmAct { Discard, DeleteForever(String), EmptyTrash, Dissolve(String), Autofill, Widget, Daten, EigeneBankdaten }
+pub enum ConfirmAct { Discard, DeleteForever(String), EmptyTrash, Dissolve(String), Autofill, Widget, Schritt, Daten, EigeneBankdaten }
 
 pub enum PickTarget { EdBank, EdValue(String, bool), Provider, FolderBank, Move(String) }
 
@@ -188,6 +188,7 @@ pub fn confirm_result(ok: bool) {
         ConfirmAct::Discard => close_editor(),
         ConfirmAct::Autofill => call_void("openAutofillSettings"),
         ConfirmAct::Widget => crate::widget::anlegen(),
+        ConfirmAct::Schritt => crate::schritt::starten(),
         ConfirmAct::DeleteForever(uuid) => {
             let r = with_st(|s| s.vault.as_mut().map(|v| v.delete_permanently(&uuid))).flatten().unwrap_or(Ok(()));
             after_change(r, None);

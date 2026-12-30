@@ -3,6 +3,8 @@ name: Cardfold
 include:
   - path: widget.yml
     enable: ${CARDFOLD_WIDGET}
+  - path: tastatur.yml
+    enable: ${CARDFOLD_TASTATUR}
 options:
   bundleIdPrefix: de.physikalis
   developmentLanguage: de

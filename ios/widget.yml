@@ -4,6 +4,7 @@ targets:
   Cardfold:
     sources:
       - path: widget/Gemeinsam.swift
+      - path: widget/Gruppe.swift
       - path: widget/AppSeite.swift
     dependencies:
       - target: CardfoldWidget
@@ -18,6 +19,7 @@ targets:
     deploymentTarget: "17.0"
     sources:
       - path: widget/Gemeinsam.swift
+      - path: widget/Gruppe.swift
       - path: widget/Widget.swift
       - path: widget/Texte
     settings:

@@ -1,0 +1,44 @@
+# Cardfold-Tastatur „Schrittweise einfügen“. Von project.yml nur mit CARDFOLD_TASTATUR=YES eingebunden; braucht widget.yml
+# (Swift-Einstellungen der App, Gruppe.swift), damit die App auch ohne Tastatur gebaut werden kann.
+targets:
+  Cardfold:
+    sources:
+      - path: tastatur/Freigabe.swift
+      - path: tastatur/TastaturAppSeite.swift
+    dependencies:
+      - target: CardfoldTastatur
+  CardfoldTastatur:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: widget/Gruppe.swift
+      - path: tastatur/Freigabe.swift
+      - path: tastatur/Tastatur.swift
+      - path: tastatur/Texte
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.physikalis.cardfold.tastatur
+        PRODUCT_NAME: CardfoldTastatur
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "0.3.0"
+        CURRENT_PROJECT_VERSION: "4"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+    info:
+      path: tastatur/Info.plist
+      properties:
+        CFBundleDisplayName: Cardfold
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleDevelopmentRegion: de
+        CFBundleLocalizations: [de, en, es]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).TastaturController"
+          NSExtensionAttributes:
+            IsASCIICapable: false
+            PrefersRightToLeft: false
+            PrimaryLanguage: mul
+            RequestsOpenAccess: false

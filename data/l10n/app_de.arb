@@ -1947,6 +1947,22 @@
   "widgetRemovedIos": "Bild gelöscht. Das Widget zeigt diesen Code nicht mehr.",
   "widgetEmpty": "Karte in Cardfold öffnen, Code groß zeigen und dort als Widget anlegen.",
   "widgetGone": "Die Karte ist gelöscht oder hat keinen Code mehr.",
+  "stepTitle": "Schrittweise einfügen",
+  "stepHowIos": "Wechsle danach in die andere App, tippe in ein Feld und wähle über die Weltkugel die Cardfold-Tastatur. Sie zeigt {n} Minuten lang Knöpfe mit den Feldnamen dieses Eintrags; ein Tipp setzt den Wert ein.\n\nIn Passwortfeldern lässt iOS keine fremde Tastatur zu. Das Passwort liegt deshalb so lange in der Zwischenablage: im Feld „Einsetzen“ antippen.\n\nEinmalig einrichten: Einstellungen → Allgemein → Tastatur → Tastaturen → Tastatur hinzufügen → Cardfold. „Vollen Zugriff“ braucht sie nicht.",
+  "@stepHowIos": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "stepStart": "Freigeben",
+  "stepReady": "Freigegeben. Jetzt in die andere App wechseln.",
+  "stepReadyPassword": "Freigegeben, das Passwort liegt in der Zwischenablage. Jetzt in die andere App wechseln.",
+  "stepPageHint": "Feld antippen, in die andere App wechseln und dort „Einfügen“ wählen. Dann hierher zurück und das nächste Feld antippen.",
+  "stepPageHintIos": "Am schnellsten geht es mit der Cardfold-Tastatur in der anderen App. Ist sie dort gesperrt: hier ein Feld antippen, zurück in die App wechseln und „Einsetzen“ wählen.",
+  "stepNothing": "Dieser Eintrag hat keine Angaben zum Einsetzen.",
+  "stepFailed": "Die Felder konnten nicht freigegeben werden.",
   "codeCloseClick": "Klicken oder Esc schließt",
   "codeFromImage": "Code aus Bild lesen",
   "codeCamera": "Code scannen",

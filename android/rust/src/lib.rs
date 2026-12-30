@@ -47,6 +47,7 @@ mod einlesen;
 mod chip_handy;
 mod codezeigen;
 mod widget;
+mod schritt;
 mod gauth;
 // Konto-Karte mit GiroCode, Visa-Tabelle, Foto der Datenseite, Feldnummern (auch vom Leser eingebunden)
 mod gemeinsam;
@@ -715,6 +716,7 @@ impl St {
         w.set_d_mrz(Image::default());
         w.set_d_mrz_show(false);
         w.set_d_menu(false);
+        schritt::leeren(&w);
         w.set_zoom_open(false);
         w.set_zoom_img(Image::default());
         w.set_qr_open(false);
@@ -1911,6 +1913,7 @@ fn back() -> bool {
     if w.get_pick_open() { w.set_pick_open(false); with_st(|s| s.pick = None); return true; }
     if w.get_qr_open() { qr_close(); return true; }
     if w.get_code_open() { codezeigen::code_close(); return true; }
+    if w.get_schritt_open() { schritt::leeren(&w); return true; }
     if w.get_photo_open() { photo_close(); return true; }
     if w.get_zoom_open() { zoom_close(); return true; }
     if w.get_l_menu() { w.set_l_menu(false); return true; }
@@ -2218,6 +2221,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     edit::connect(w);
     codezeigen::connect(w);
     widget::connect(w);
+    schritt::connect(w);
     gauth::connect(w);
     with_st(|s| { s.show_cfg(); s.cfg.apply_lock(); });
     w.set_bio_available(call_bool("bioAvailable"));

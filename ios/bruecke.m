@@ -49,6 +49,8 @@ UIViewController *CFOben(void) { return Oben(); }
 // Ersatz für widget/AppSeite.swift, falls die App ohne Widget gebaut ist
 __attribute__((weak)) char *cf_widget_ordner(void) { return NULL; }
 __attribute__((weak)) void cf_widgets_neu(void) {}
+__attribute__((weak)) bool cf_schritt_da(void) { return false; }
+__attribute__((weak)) bool cf_schritt_ablegen(const char *json) { return false; }
 __attribute__((weak)) bool cf_code_offen(void) { return false; }
 
 static void Haupt(dispatch_block_t b) {

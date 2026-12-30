@@ -10,14 +10,7 @@ struct CodeKarte {
 }
 
 enum Ablage {
-    /// Gemeinsamer Ordner. Signierprogramme für kostenlose Konten hängen die Teamkennung an den Namen der Gruppe;
-    /// dieselbe Kennung steht dann hinter „de.physikalis.cardfold“ in der Kennung der App bzw. des Widgets.
-    static let gruppe: URL? = {
-        let basis = "group.de.physikalis.cardfold"
-        let teile = (Bundle.main.bundleIdentifier ?? "").split(separator: ".").map(String.init)
-        let namen = [basis] + teile.dropFirst(3).map { basis + "." + $0 }
-        return namen.lazy.compactMap { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) }.first
-    }()
+    static var gruppe: URL? { Gruppe.ordner }
 
     private static var ordner: URL? { gruppe?.appendingPathComponent("widget", isDirectory: true) }
 
