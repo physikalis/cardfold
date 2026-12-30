@@ -42,7 +42,7 @@ des = "0.8"
 sha1 = "0.10"
 # PACE (ECDH Generic Mapping, AES-Secure-Messaging, CMAC)
 aes = "0.8"
-num-bigint = "0.4"
+num-bigint = "0.5"
 sha2 = "0.10"  # auch Zwei-Faktor-Codes (src/totp.rs): HMAC-SHA-256/-512
 hayro-jpeg2000 = { version = "0.6", default-features = false, features = ["std", "simd"] }
 
