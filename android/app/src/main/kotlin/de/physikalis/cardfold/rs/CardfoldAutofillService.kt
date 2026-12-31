@@ -5,6 +5,8 @@ import android.app.assist.AssistStructure
 import android.content.Intent
 import android.os.Build
 import android.os.CancellationSignal
+import android.os.Process
+import android.os.SystemClock
 import android.service.autofill.AutofillService
 import android.service.autofill.FillCallback
 import android.service.autofill.FillRequest
@@ -26,7 +28,10 @@ import java.util.regex.Pattern
  */
 class CardfoldAutofillService : AutofillService() {
 
-    private companion object { val ALLES: Pattern = Pattern.compile("(?s).*") }
+    private companion object { val ALLES: Pattern = Pattern.compile("(?s).*"); const val FREI = 3 }
+
+    /** Schon vorhandene Zeichen je Feld bei der Anfrage. */
+    private val laengen = HashMap<AutofillId, Int>()
 
     /** Ein erkanntes Kartenfeld: Rolle, Autofill-Art, Auswahlliste (bei Listen), Höchstlänge, Hinweistexte. */
     class CardField(val id: AutofillId, val role: String, val type: Int, val options: List<String>, val maxLen: Int, val text: String)
@@ -97,6 +102,7 @@ class CardfoldAutofillService : AutofillService() {
         val htmlPw = attrs["type"] == "password"
         val id = n.autofillId
         val textValue = n.autofillValue?.let { if (it.isText) it.textValue.toString() else null }
+        if (id != null && textValue != null) laengen[id] = textValue.length
         val isPw = hints.any { "password" in it } || htmlPw || htmlHints.any { "password" in it } || (cls == InputType.TYPE_CLASS_TEXT && variation in listOf(
             InputType.TYPE_TEXT_VARIATION_PASSWORD, InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD, InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)) ||
             // PIN-Feld mit Zifferntastatur (Einmalcodes sehen oft genauso aus)
@@ -157,13 +163,16 @@ class CardfoldAutofillService : AutofillService() {
     /**
      * Ein Vorschlag „Cardfold entsperren“ an allen Feldern; die Auswahl danach füllt sofort aus.
      * Als gesperrte Antwort (FillResponse.setAuthentication) blendet Android ihn aus, sobald im Feld ein Zeichen steht –
-     * bei Apps, die das Passwortfeld gleich mit Tastatur öffnen, sah man ihn deshalb nie. Der Filter „alles“ hält ihn sichtbar.
+     * bei Apps, die das Passwortfeld gleich mit Tastatur öffnen, sah man ihn deshalb nie. Der Filter hält ihn sichtbar,
+     * bis [FREI] Zeichen dazugekommen sind: Wer selbst weitertippt, soll den Knopf unter dem Feld sehen. Lief der Dienst gerade
+     * erst an, kommt der Vorschlag spät und bleibt unabhängig davon stehen.
      */
     @Suppress("DEPRECATION")
     private fun antwort(ids: Array<AutofillId>, pi: PendingIntent): FillResponse.Builder {
         val rv = RemoteViews(packageName, android.R.layout.simple_list_item_1).apply { setTextViewText(android.R.id.text1, beschriftung()) }
         val b = Dataset.Builder(rv).setAuthentication(pi.intentSender)
-        ids.forEach { b.setValue(it, null, ALLES, rv) }
+        val spaet = SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime() < 5000
+        ids.forEach { b.setValue(it, null, if (spaet) ALLES else Pattern.compile("(?s).{0,${(laengen[it] ?: 0) + FREI}}"), rv) }
         return FillResponse.Builder().addDataset(b.build())
     }
 
@@ -181,6 +190,7 @@ class CardfoldAutofillService : AutofillService() {
 
     @Suppress("DEPRECATION")
     override fun onFillRequest(request: FillRequest, cancel: CancellationSignal, callback: FillCallback) {
+        laengen.clear()
         val st = request.fillContexts.last().structure
         val pkg = st.activityComponent.packageName
         if (pkg == packageName) { callback.onSuccess(null); return }
