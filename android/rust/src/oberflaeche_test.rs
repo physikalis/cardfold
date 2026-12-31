@@ -40,7 +40,7 @@ impl Platform for Plattform {
     fn new_event_loop_proxy(&self) -> Option<Box<dyn EventLoopProxy>> { Some(Box::new(Briefkasten(self.post.clone()))) }
 }
 
-struct Buehne { fenster: Rc<MinimalSoftwareWindow>, post: Auftraege, bilder: PathBuf, hoch: std::cell::Cell<f32> }
+struct Buehne { fenster: Rc<MinimalSoftwareWindow>, post: Auftraege, bilder: PathBuf, hoch: std::cell::Cell<f32>, breit: std::cell::Cell<f32> }
 
 impl Buehne {
     /// Liegengebliebene Aufträge (Bilder aus dem Zeichen-Faden), Zeitgeber und Animationen abarbeiten.
@@ -56,12 +56,12 @@ impl Buehne {
 
     fn groesse(&self, hoch: f32) {
         self.hoch.set(hoch);
-        self.fenster.set_size(slint::PhysicalSize::new((breit() * MASS) as u32, (hoch * MASS) as u32));
+        self.fenster.set_size(slint::PhysicalSize::new((self.breit.get() * MASS) as u32, (hoch * MASS) as u32));
         self.warten();
     }
 
     fn zeichnen(&self) -> (u32, u32, Vec<slint::Rgb8Pixel>) {
-        let (b, h) = ((breit() * MASS) as u32, (self.hoch.get() * MASS) as u32);
+        let (b, h) = ((self.breit.get() * MASS) as u32, (self.hoch.get() * MASS) as u32);
         let mut p = vec![slint::Rgb8Pixel::default(); (b * h) as usize];
         self.fenster.request_redraw();
         self.fenster.draw_if_needed(|r| { r.render(&mut p, b as usize); });
@@ -73,6 +73,15 @@ impl Buehne {
         let (b, h, p) = self.zeichnen();
         let roh: Vec<u8> = p.iter().flat_map(|x| [x.r, x.g, x.b]).collect();
         image::save_buffer(self.bilder.join(format!("{name}.png")), &roh, b, h, image::ColorType::Rgb8).unwrap();
+    }
+
+    /// Tablet quer: vorübergehend breites Fenster.
+    fn bild_breit(&self, name: &str, breite: f32, hoch: f32) {
+        self.breit.set(breite);
+        self.groesse(hoch);
+        self.bild(name);
+        self.breit.set(breit());
+        self.groesse(HOCH);
     }
 
     /// Langer Bildschirm (Einstellungen, Editor): vorübergehend hohes Fenster, damit alles auf ein Bild passt.
@@ -271,7 +280,7 @@ fn oberflaeche_handy() {
     let fenster_ = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
     let post: Auftraege = Arc::default();
     slint::platform::set_platform(Box::new(Plattform { fenster: fenster_.clone(), post: post.clone(), start: Instant::now() })).expect("Plattform");
-    let b = Buehne { fenster: fenster_, post, bilder: lauf.clone(), hoch: std::cell::Cell::new(HOCH) };
+    let b = Buehne { fenster: fenster_, post, bilder: lauf.clone(), hoch: std::cell::Cell::new(HOCH), breit: std::cell::Cell::new(breit()) };
     let w = AppWindow::new().unwrap();
     b.fenster.dispatch_event(WindowEvent::ScaleFactorChanged { scale_factor: MASS });
     w.show().unwrap();
@@ -1352,6 +1361,8 @@ fn vorlagen_szenen(b: &Buehne) {
     d.invoke_prop("size".into(), "3,5".into());
     d.invoke_prop("name".into(), "Probe-Ausweis".into());
     b.bild("62b_generator_gewaehlt");
+    b.bild_breit("62d_generator_tablet", 1180.0, 820.0);
+    b.bild_breit("62e_generator_quer", 780.0, 360.0);
     // Zurück fragt nach, noch einmal Zurück bleibt im Generator
     assert!(w.invoke_back() && d.get_ask_close() && d.get_open());
     b.bild("62c_nachfrage");

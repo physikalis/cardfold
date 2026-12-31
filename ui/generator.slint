@@ -247,7 +247,7 @@ export component Eigenschaften inherits VerticalLayout {
     Kopf { text: Dg.sel-title; }
     if Dg.sel >= 0: VerticalLayout { spacing: 10px;
         Feld { title: L.t("genField");
-            ComboBox { min-height: 44px; model: Dg.fields; current-index <=> Dg.f-field; selected => { Dg.choose("field", self.current-index); } }
+            ComboBox { min-width: 0px; min-height: 44px; model: Dg.fields; current-index <=> Dg.f-field; selected => { Dg.choose("field", self.current-index); } }
         }
         Feld { title: L.t("genLabel");
             LineEdit { input-method-hints: root.ohne-hilfe; text <=> Dg.f-label; edited(t) => { Dg.prop("label", t); } }
@@ -260,17 +260,15 @@ export component Eigenschaften inherits VerticalLayout {
             Feld { title: L.t("genWidth"); LineEdit { text <=> Dg.f-w; input-type: decimal; edited(t) => { Dg.prop("w", t); } } }
             Feld { title: L.t("genHeight"); LineEdit { text <=> Dg.f-h; input-type: decimal; edited(t) => { Dg.prop("h", t); } } }
         }
-        HorizontalLayout { spacing: 8px;
-            Feld { title: L.t("genFontSize"); LineEdit { text <=> Dg.f-size; input-type: decimal; edited(t) => { Dg.prop("size", t); } } }
-            Feld { title: L.t("genFont");
-                ComboBox { min-height: 44px; model: Dg.fonts; current-index <=> Dg.f-font; selected => { Dg.choose("font", self.current-index); } }
-            }
+        Feld { title: L.t("genFont");
+            ComboBox { min-width: 0px; min-height: 44px; model: Dg.fonts; current-index <=> Dg.f-font; selected => { Dg.choose("font", self.current-index); } }
         }
+        Feld { title: L.t("genFontSize"); LineEdit { text <=> Dg.f-size; input-type: decimal; edited(t) => { Dg.prop("size", t); } } }
         Feld { title: L.t("genCaps");
-            ComboBox { min-height: 44px; model: Dg.caps; current-index <=> Dg.f-caps; selected => { Dg.choose("caps", self.current-index); } }
+            ComboBox { min-width: 0px; min-height: 44px; model: Dg.caps; current-index <=> Dg.f-caps; selected => { Dg.choose("caps", self.current-index); } }
         }
     }
-    HorizontalLayout { spacing: 8px; alignment: start;
+    FlexboxLayout { spacing: 8px;
         Btn { text: L.t("genAddBox"); icon: Ic.add; kind: "outlined"; clicked => { Dg.add-box(); } }
         if Dg.sel >= 0: Btn { text: L.t("genDeleteBox"); icon: Ic.delete-outline; kind: "text"; clicked => { Dg.delete-box(); } }
     }
@@ -278,19 +276,17 @@ export component Eigenschaften inherits VerticalLayout {
     Feld { title: L.t("genName");
         LineEdit { input-method-hints: root.ohne-hilfe; text <=> Dg.t-name; edited(t) => { Dg.prop("name", t); } }
     }
-    HorizontalLayout { spacing: 8px;
-        Feld { title: L.t("genCountry");
-            ComboBox { min-height: 44px; model: Dg.countries; current-index <=> Dg.t-country; selected => { Dg.choose("country", self.current-index); } }
-        }
-        Feld { title: L.t("genKind");
-            ComboBox { min-height: 44px; model: Dg.kinds; current-index <=> Dg.t-kind; selected => { Dg.choose("kind", self.current-index); } }
-        }
+    Feld { title: L.t("genCountry");
+        ComboBox { min-width: 0px; min-height: 44px; model: Dg.countries; current-index <=> Dg.t-country; selected => { Dg.choose("country", self.current-index); } }
+    }
+    Feld { title: L.t("genKind");
+        ComboBox { min-width: 0px; min-height: 44px; model: Dg.kinds; current-index <=> Dg.t-kind; selected => { Dg.choose("kind", self.current-index); } }
     }
     Feld { title: L.t("genMrz");
-        ComboBox { min-height: 44px; model: Dg.mrz-formats; current-index <=> Dg.t-mrz; selected => { Dg.choose("mrz", self.current-index); } }
+        ComboBox { min-width: 0px; min-height: 44px; model: Dg.mrz-formats; current-index <=> Dg.t-mrz; selected => { Dg.choose("mrz", self.current-index); } }
     }
     Feld { title: L.t("genTile");
-        ComboBox { min-height: 44px; model: Dg.tiles; current-index <=> Dg.t-tile; selected => { Dg.choose("tile", self.current-index); } }
+        ComboBox { min-width: 0px; min-height: 44px; model: Dg.tiles; current-index <=> Dg.t-tile; selected => { Dg.choose("tile", self.current-index); } }
     }
     HorizontalLayout { spacing: 10px;
         Text { text: L.t("genActive"); color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
@@ -347,7 +343,7 @@ export component GeneratorSeite inherits Rectangle {
             ScrollView {
                 width: 300px;
                 content-width: self.visible-width;
-                Eigenschaften { padding-right: 8px; }
+                VerticalLayout { alignment: start; padding-right: 8px; padding-bottom: 12px; Eigenschaften { } }
             }
         }
     }
