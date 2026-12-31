@@ -14,6 +14,8 @@
 <li>Tarjetas de cliente y de socio con código de barras para mostrar en caja.</li>
 <li>Redes wifi con código QR para compartir.</li>
 <li>Avisos de caducidad para tarjetas y documentos.</li>
+<li>Imágenes, colores y tipos de tarjeta propios, archivos adjuntos, etiquetas y categorías.</li>
+<li>Archivo de clave como segundo factor para la bóveda, hoja de emergencia para imprimir.</li>
 <li>Las referencias de campo, los marcadores de posición y las passkeys de KeePass se leen y se conservan sin cambios.</li>
 <li>Interfaz en alemán, inglés y español; se pueden cargar más idiomas.</li>
 </ul>

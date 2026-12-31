@@ -43,7 +43,7 @@ pub fn holen_art(nr: i32) {
 
 /// Die gewählten Dateien (Pfade im Cache-Ordner, `<Nummer>-<Dateiname>`) prüfen und übernehmen.
 pub fn gewaehlt(pfade: Vec<PathBuf>) {
-    if pfade.is_empty() { return; }
+    if pfade.is_empty() || crate::anhang::dateien(&pfade) { return; }
     // Eine neue Auswahl kann es nur ohne offene Rückfrage geben. Wartet hier noch ein Paket, ist sein Dialog
     // beim Sperren verworfen worden: alles Alte fallen lassen, sonst bliebe die Schlange für immer stehen.
     if WARTET.with(|w| w.borrow_mut().take()).is_some() {
@@ -55,7 +55,7 @@ pub fn gewaehlt(pfade: Vec<PathBuf>) {
 }
 
 /// Anzeigename: ohne die vorangestellte Nummer, die die Dateiauswahl vergibt.
-fn dateiname(p: &Path) -> String {
+pub(crate) fn dateiname(p: &Path) -> String {
     let n = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     match n.split_once('-') { Some((k, rest)) if !k.is_empty() && k.chars().all(|c| c.is_ascii_digit()) => rest.to_string(), _ => n }
 }

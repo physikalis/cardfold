@@ -1,0 +1,89 @@
+// Kategorien auf Handy und Tablet: Reihenfolge, ein- und ausblenden, umbenennen, eigene (Gegenstück zu „Kategorien festlegen“ am PC).
+import { LineEdit } from "std-widgets.slint";
+import { Th, Icon, IconBtn, Btn, DialogFrame } from "../../../ui/theme.slint";
+import { Ic } from "../../../ui/icons.slint";
+import { L } from "../../../ui/l10n.slint";
+import { Bar } from "bausteine.slint";
+
+export struct KatZeile { name: string, regel: string, icon: string, verborgen: bool }
+
+export global Kategorien {
+    in property <[KatZeile]> liste;
+    in property <[string]> symbole;
+    // Formular: Platz in der Liste (Länge der Liste = neu), -1 = zu
+    in-out property <int> offen: -1;
+    in-out property <string> name;
+    in-out property <string> tag;
+    in-out property <int> symbol;
+    in property <bool> vorgegeben;
+    callback zeigen();
+    callback schliessen();
+    callback schieben(int, int);
+    callback blenden(int);
+    callback bearbeiten(int);
+    callback neu();
+    callback loeschen(int);
+    callback speichern();
+}
+
+export component KategorienSeite inherits FocusScope {
+    in property <length> oben;
+    in property <length> unten;
+    init => { self.focus(); }
+    key-pressed(e) => { if e.text == Key.Back || e.text == Key.Escape { Kategorien.schliessen(); return accept; } reject }
+    Rectangle { background: Th.surface; }
+    VerticalLayout {
+        padding-top: root.oben; padding-bottom: root.unten;
+        Bar { title: L.t("categories"); back => { Kategorien.schliessen(); }
+            VerticalLayout { alignment: center; Btn { text: L.t("add"); icon: Ic.add; kind: "tonal"; clicked => { Kategorien.neu(); } } }
+        }
+        Flickable {
+            vertical-stretch: 1;
+            VerticalLayout { padding-left: 8px; padding-right: 8px; padding-bottom: 24px; alignment: start;
+                for c[i] in Kategorien.liste: Rectangle {
+                    height: 60px;
+                    TouchArea { clicked => { Kategorien.bearbeiten(i); } }
+                    HorizontalLayout { padding-left: 8px; spacing: 8px;
+                        Icon { icon: c.icon; width: 28px; font-size: 24px; color: c.verborgen ? Th.outline : Th.on-surface-variant; }
+                        VerticalLayout { alignment: center; horizontal-stretch: 1;
+                            Text { text: c.name; font-size: 16px; color: c.verborgen ? Th.outline : Th.on-surface; overflow: elide; }
+                            if c.regel != "": Text { text: c.regel; font-size: 12px; color: Th.on-surface-variant; overflow: elide; }
+                        }
+                        VerticalLayout { alignment: center; IconBtn { icon: Ic.arrow-upward; tip: L.t("moveUp"); width: 44px; height: 44px; enabled: i > 0; clicked => { Kategorien.schieben(i, -1); } } }
+                        VerticalLayout { alignment: center; IconBtn { icon: Ic.arrow-downward; tip: L.t("moveDown"); width: 44px; height: 44px; enabled: i + 1 < Kategorien.liste.length; clicked => { Kategorien.schieben(i, 1); } } }
+                        VerticalLayout { alignment: center; IconBtn { icon: c.verborgen ? Ic.visibility-off-outlined : Ic.visibility-outlined; tip: c.verborgen ? L.t("catShow") : L.t("catHide"); width: 44px; height: 44px; clicked => { Kategorien.blenden(i); } } }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component KategorieDialog inherits DialogFrame {
+    title: Kategorien.offen < Kategorien.liste.length ? L.t("edit") : L.t("catAdd");
+    dismissed => { Kategorien.offen = -1; }
+    FocusScope {
+        init => { self.focus(); }
+        key-pressed(e) => { if e.text == Key.Back || e.text == Key.Escape { Kategorien.offen = -1; return accept; } reject }
+        VerticalLayout { spacing: 8px;
+            Text { text: L.t("catName"); font-size: 12px; color: Th.on-surface-variant; }
+            LineEdit { text <=> Kategorien.name; }
+            Text { text: L.t("catTag"); font-size: 12px; color: Th.on-surface-variant; }
+            LineEdit { text <=> Kategorien.tag; placeholder-text: L.t("catTagHint"); }
+            FlexboxLayout { spacing: 4px;
+                for g[k] in Kategorien.symbole: Rectangle {
+                    width: 42px; height: 42px; border-radius: 8px;
+                    background: k == Kategorien.symbol ? Th.secondary-container : transparent;
+                    Icon { icon: g; font-size: 22px; color: k == Kategorien.symbol ? Th.on-secondary-container : Th.on-surface-variant; }
+                    TouchArea { clicked => { Kategorien.symbol = k; } }
+                }
+            }
+            if Kategorien.vorgegeben: Text { text: L.t("catBuiltinHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+            FlexboxLayout { spacing: 8px; alignment: end;
+                if !Kategorien.vorgegeben && Kategorien.offen < Kategorien.liste.length: Btn { text: L.t("delete"); kind: "danger"; clicked => { Kategorien.loeschen(Kategorien.offen); } }
+                Btn { text: L.t("cancel"); kind: "text"; clicked => { Kategorien.offen = -1; } }
+                Btn { text: L.t("apply"); icon: Ic.check; clicked => { Kategorien.speichern(); } }
+            }
+        }
+    }
+}

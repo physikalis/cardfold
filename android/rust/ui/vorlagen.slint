@@ -1,0 +1,110 @@
+// Ausweisvorlagen und Designgenerator auf Handy und Tablet. Global `Dg`, Zeichenfläche und Eigenschaften teilt sich die Seite
+// mit dem PC (ui/generator.slint); auf breiten Bildschirmen liegen Fläche und Eigenschaften nebeneinander, sonst untereinander.
+import { ListView } from "std-widgets.slint";
+import { Th, Icon, IconBtn, Btn, Seg } from "../../../ui/theme.slint";
+import { Ic } from "../../../ui/icons.slint";
+import { L } from "../../../ui/l10n.slint";
+import { Dg, Flaeche, Eigenschaften, SchliessenFrage } from "../../../ui/generator.slint";
+import { Bar } from "bausteine.slint";
+
+export global Vorlagen {
+    callback zeigen();
+    callback zurueck();
+    callback einlesen();
+    callback ausgeben();
+    callback weiter(int);
+}
+
+component Knopf inherits IconBtn { width: 44px; height: 44px; }
+
+// Unter der Fläche: Seite wechseln, Kasten wählen und in Schritten von 2 mm verschieben.
+component Werkzeuge inherits FlexboxLayout {
+    spacing: 4px;
+    function ruecken(dx: float, dy: float) { Dg.move-box(Dg.sel, Dg.boxes[Dg.sel].x + dx, Dg.boxes[Dg.sel].y + dy); }
+    Knopf { icon: Ic.arrow-upward; tip: L.t("genPrevBox"); clicked => { Vorlagen.weiter(-1); } }
+    Knopf { icon: Ic.arrow-downward; tip: L.t("genNextBox"); clicked => { Vorlagen.weiter(1); } }
+    if Dg.sel >= 0: Knopf { icon: Ic.chevron-left; tip: L.t("genLeft"); clicked => { root.ruecken(-2, 0); } }
+    if Dg.sel >= 0: Knopf { icon: Ic.expand-less; tip: L.t("genTop"); clicked => { root.ruecken(0, -2); } }
+    if Dg.sel >= 0: Knopf { icon: Ic.expand-more; tip: L.t("genTop"); clicked => { root.ruecken(0, 2); } }
+    if Dg.sel >= 0: Knopf { icon: Ic.chevron-right; tip: L.t("genLeft"); clicked => { root.ruecken(2, 0); } }
+    if Dg.has-back: Seg { items: [L.t("genFront"), L.t("genBack")]; current: Dg.side; changed(k) => { Dg.side-changed(k); } }
+}
+
+component Generator inherits Rectangle {
+    in property <length> oben;
+    in property <length> unten;
+    in property <length> kb;
+    property <bool> breit: self.width > 700px || self.width > self.height;
+    background: Th.surface;
+    TouchArea { }
+    VerticalLayout {
+        padding-top: root.oben; padding-bottom: max(root.unten, root.kb);
+        Bar { title: Dg.title; back => { Dg.close(); }
+            IconBtn { icon: Ic.upload-file; tip: L.t("tplExport"); width: 48px; height: 48px; clicked => { Vorlagen.ausgeben(); } }
+            VerticalLayout { alignment: center; Btn { text: L.t("save"); icon: Ic.check; clicked => { Dg.save(); } } }
+        }
+        if Dg.note != "": HorizontalLayout { padding-left: 16px; padding-right: 16px; padding-bottom: 6px;
+            Text { text: Dg.note; font-size: 13px; color: Dg.note-error ? Th.error : Th.primary; wrap: word-wrap; }
+        }
+        if !root.breit: VerticalLayout { padding-left: 12px; padding-right: 12px; padding-bottom: 6px; spacing: 6px;
+            Flaeche { griff: 16px; griff-rand: 14px;
+                height: min((root.width - 24px) * Dg.page-h / Dg.page-w, root.height * (root.kb > 0 ? 0.2 : 0.42)); }
+            Werkzeuge { }
+        }
+        if !root.breit: Rectangle { height: 1px; background: Th.container-high; }
+        if !root.breit: Flickable { vertical-stretch: 1;
+            VerticalLayout { padding: 12px; padding-bottom: 24px; alignment: start; Eigenschaften { handy: true; } }
+        }
+        if root.breit: HorizontalLayout { vertical-stretch: 1; padding-left: 16px; padding-right: 8px; spacing: 12px;
+            VerticalLayout { horizontal-stretch: 1; spacing: 6px; padding-bottom: 8px;
+                if root.height > 560px: Text { text: L.t("genHint"); font-size: 12.5px; color: Th.on-surface-variant; wrap: word-wrap; }
+                Flaeche { vertical-stretch: 1; griff: 16px; griff-rand: 14px; }
+                Werkzeuge { }
+            }
+            Flickable { width: min(340px, root.width * 0.42);
+                VerticalLayout { padding-right: 8px; padding-bottom: 24px; alignment: start; Eigenschaften { handy: true; } }
+            }
+        }
+    }
+    if Dg.ask-close: SchliessenFrage { width: 100%; height: 100%; }
+}
+
+export component VorlagenSeite inherits FocusScope {
+    in property <length> oben;
+    in property <length> unten;
+    in property <length> kb;
+    init => { self.focus(); }
+    key-pressed(e) => { if e.text == Key.Back || e.text == Key.Escape { Vorlagen.zurueck(); return accept; } reject }
+    Rectangle { background: Th.surface; }
+    VerticalLayout {
+        padding-top: root.oben; padding-bottom: root.unten;
+        Bar { title: L.t("tplOverview"); back => { Vorlagen.zurueck(); }
+            IconBtn { icon: Ic.download; tip: L.t("tplImport"); width: 48px; height: 48px; clicked => { Vorlagen.einlesen(); } }
+            VerticalLayout { alignment: center; Btn { text: L.t("tplNewApp"); icon: Ic.add; kind: "tonal"; clicked => { Dg.new-template(); } } }
+        }
+        HorizontalLayout { padding-left: 16px; padding-right: 16px; padding-bottom: 8px;
+            Text { text: L.t("tplHintApp"); font-size: 12.5px; color: Th.on-surface-variant; wrap: word-wrap; }
+        }
+        ListView { vertical-stretch: 1;
+            for t[i] in Dg.templates: Rectangle {
+                height: 88px;
+                TouchArea { clicked => { Dg.open-template(i); } }
+                HorizontalLayout { padding-left: 16px; padding-right: 4px; padding-top: 6px; padding-bottom: 6px; spacing: 12px;
+                    Rectangle { width: 110px; border-radius: 6px; background: t.img.width > 0 ? transparent : Th.container-high;
+                        Image { source: t.img; width: 100%; height: 100%; image-fit: contain; } }
+                    VerticalLayout { alignment: center; horizontal-stretch: 1; spacing: 2px;
+                        Text { text: t.name; font-size: 15px; color: Th.on-surface; overflow: elide; }
+                        Text { text: t.sub; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                    }
+                    VerticalLayout { alignment: center;
+                        Knopf { icon: Ic.copy-all-outlined; tip: L.t("tplCopy"); clicked => { Dg.copy-template(i); } }
+                    }
+                    if t.custom: VerticalLayout { alignment: center;
+                        Knopf { icon: Ic.delete-outline; tip: L.t("tplDelete"); ink: Th.error; clicked => { Dg.delete-template(i); } }
+                    }
+                }
+            }
+        }
+    }
+    if Dg.open: Generator { width: 100%; height: 100%; oben: root.oben; unten: root.unten; kb: root.kb; }
+}

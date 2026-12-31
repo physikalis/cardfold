@@ -8,6 +8,7 @@ import android.os.CancellationSignal
 import android.service.autofill.AutofillService
 import android.service.autofill.FillCallback
 import android.service.autofill.FillRequest
+import android.service.autofill.Dataset
 import android.service.autofill.FillResponse
 import android.service.autofill.SaveCallback
 import android.service.autofill.SaveInfo
@@ -17,12 +18,15 @@ import android.util.Log
 import android.view.View
 import android.view.autofill.AutofillId
 import android.widget.RemoteViews
+import java.util.regex.Pattern
 
 /**
  * Erkennt Anmelde- und Kartenfelder. Ausgefüllt wird erst nach Fingerabdruck bzw. Hauptpasswort in
  * AutofillAuthActivity; neue Anmeldungen speichert AutofillSaveActivity (ebenfalls erst nach Entsperren).
  */
 class CardfoldAutofillService : AutofillService() {
+
+    private companion object { val ALLES: Pattern = Pattern.compile("(?s).*") }
 
     /** Ein erkanntes Kartenfeld: Rolle, Autofill-Art, Auswahlliste (bei Listen), Höchstlänge, Hinweistexte. */
     class CardField(val id: AutofillId, val role: String, val type: Int, val options: List<String>, val maxLen: Int, val text: String)
@@ -94,7 +98,9 @@ class CardfoldAutofillService : AutofillService() {
         val id = n.autofillId
         val textValue = n.autofillValue?.let { if (it.isText) it.textValue.toString() else null }
         val isPw = hints.any { "password" in it } || htmlPw || htmlHints.any { "password" in it } || (cls == InputType.TYPE_CLASS_TEXT && variation in listOf(
-            InputType.TYPE_TEXT_VARIATION_PASSWORD, InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD, InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD))
+            InputType.TYPE_TEXT_VARIATION_PASSWORD, InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD, InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)) ||
+            // PIN-Feld mit Zifferntastatur (Einmalcodes sehen oft genauso aus)
+            (cls == InputType.TYPE_CLASS_NUMBER && variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD && !isOtp(hints + htmlHints, words))
         val isUser = !isPw && (hints.any { "user" in it || "email" in it || "login" in it } || htmlHints.any { it == "username" || it == "email" } ||
             variation == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS || variation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS ||
             listOf("user", "mail", "login", "benutzer").any { it in idEntry || it in hint })
@@ -148,15 +154,37 @@ class CardfoldAutofillService : AutofillService() {
         return b.setFlags(SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE).build()
     }
 
+    /**
+     * Ein Vorschlag „Cardfold entsperren“ an allen Feldern; die Auswahl danach füllt sofort aus.
+     * Als gesperrte Antwort (FillResponse.setAuthentication) blendet Android ihn aus, sobald im Feld ein Zeichen steht –
+     * bei Apps, die das Passwortfeld gleich mit Tastatur öffnen, sah man ihn deshalb nie. Der Filter „alles“ hält ihn sichtbar.
+     */
+    @Suppress("DEPRECATION")
+    private fun antwort(ids: Array<AutofillId>, pi: PendingIntent): FillResponse.Builder {
+        val rv = RemoteViews(packageName, android.R.layout.simple_list_item_1).apply { setTextViewText(android.R.id.text1, beschriftung()) }
+        val b = Dataset.Builder(rv).setAuthentication(pi.intentSender)
+        ids.forEach { b.setValue(it, null, ALLES, rv) }
+        return FillResponse.Builder().addDataset(b.build())
+    }
+
+    /**
+     * Text des Vorschlags. Gemerkt, denn die Übersetzung lädt beim Kaltstart erst den ganzen Rust-Kern;
+     * aufgefrischt wird er danach im Hintergrund (Sprache kann gewechselt haben).
+     */
+    private fun beschriftung(): String {
+        val p = getSharedPreferences("autofill", MODE_PRIVATE)
+        val neu = { T.t(this, "biometricReason").also { p.edit().putString("text", it).apply() } }
+        val alt = p.getString("text", null) ?: return neu()
+        Thread { neu() }.start()
+        return alt
+    }
+
     @Suppress("DEPRECATION")
     override fun onFillRequest(request: FillRequest, cancel: CancellationSignal, callback: FillCallback) {
         val st = request.fillContexts.last().structure
         val pkg = st.activityComponent.packageName
         if (pkg == packageName) { callback.onSuccess(null); return }
         val f = fields(st)
-        val rv = RemoteViews(packageName, android.R.layout.simple_list_item_1).apply {
-            setTextViewText(android.R.id.text1, T.t(this@CardfoldAutofillService, "biometricReason"))
-        }
         // Anmeldung und Karte auf einem Bildschirm: das angetippte Feld entscheidet.
         // ANDROID9: FillContext.focusedId gibt es erst ab Android 10; vorher das fokussierte Feld selbst suchen.
         val focused = if (Build.VERSION.SDK_INT >= 29) request.fillContexts.last().focusedId else focusedIn(st)
@@ -174,7 +202,7 @@ class CardfoldAutofillService : AutofillService() {
                 .putExtra("texts", f.card.map { it.text }.toTypedArray())
                 .putExtra("options", f.card.map { it.options.joinToString("\u001F") }.toTypedArray())
             val pi = PendingIntent.getActivity(this, 2, intent, PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            val r = FillResponse.Builder().setAuthentication(ids, pi.intentSender, rv)
+            val r = antwort(ids, pi)
             saveInfo(f)?.let { r.setSaveInfo(it) }
             callback.onSuccess(r.build())
             return
@@ -191,7 +219,7 @@ class CardfoldAutofillService : AutofillService() {
                 .putExtra("pkg", pkg)
                 .putExtra("domain", f.domain ?: "")
             val pi = PendingIntent.getActivity(this, 4, intent, PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            callback.onSuccess(FillResponse.Builder().setAuthentication(ids, pi.intentSender, rv).build())
+            callback.onSuccess(antwort(ids, pi).build())
             return
         }
         if (pw == null) { callback.onSuccess(null); return }
@@ -207,7 +235,7 @@ class CardfoldAutofillService : AutofillService() {
         if (otp != null) intent.putExtra("otp", otp)
         val pi = PendingIntent.getActivity(this, 1, intent,
             PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val r = FillResponse.Builder().setAuthentication(ids, pi.intentSender, rv)
+        val r = antwort(ids, pi)
         saveInfo(f)?.let { r.setSaveInfo(it) }
         callback.onSuccess(r.build())
     }

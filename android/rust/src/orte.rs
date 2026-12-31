@@ -104,6 +104,8 @@ pub fn lesen(uri: &str) -> Option<Vec<u8>> {
 
 /// Datei am Speicherort ersetzen; `true` bei Erfolg.
 pub fn schreiben_nach(uri: &str, b: &[u8]) -> bool {
+    #[cfg(test)]
+    if let Some(p) = uri.strip_prefix("datei:") { return std::fs::write(p, b).is_ok(); }
     #[cfg(target_os = "ios")]
     return super::ios::ort_schreiben(uri, b);
     #[cfg(not(target_os = "ios"))]
@@ -120,10 +122,19 @@ fn freigeben(uri: &str) { super::call_void_str("ortFreigeben", uri); }
 /// für den gewählten Tresor) oder „kopie“ (Kopie speichern unter); `name` = vorgeschlagener Dateiname,
 /// `tresor` = Arbeitskopie (iOS legt die neue Datei gleich mit ihrem Inhalt an).
 pub fn waehlen(modus: &str, name: &str, tresor: Option<&Path>) {
+    // Android schreibt erst nach der Auswahl (`schreiben_nach`) und braucht den Inhalt hier nicht.
+    let inhalt = if cfg!(target_os = "ios") { tresor.and_then(|p| std::fs::read(p).ok()).unwrap_or_default() } else { vec![] };
+    fragen(modus, name, &inhalt);
+}
+
+/// Eine Datei aus dem Tresor über „Speichern unter“ ausgeben (Anhang); weiter in `anhang::ausgegeben`.
+pub fn ausgeben(name: &str, inhalt: &[u8]) { fragen("anhang", name, inhalt); }
+
+fn fragen(modus: &str, name: &str, inhalt: &[u8]) {
     #[cfg(target_os = "ios")]
-    super::ios::ort_waehlen(modus, name, &tresor.and_then(|p| std::fs::read(p).ok()).unwrap_or_default());
+    super::ios::ort_waehlen(modus, name, inhalt);
     #[cfg(not(target_os = "ios"))]
-    let _ = tresor;
+    let _ = inhalt;
     super::with_activity(|env, act| {
         let m = env.new_string(modus)?;
         let n = env.new_string(name)?;

@@ -1,1 +1,1 @@
-New card designs for banks in many countries. Bank data, designs and logos can be imported as files. QR codes and barcodes as a widget. Read ID chips with a paired phone.
+New card designs for banks in many countries. Bank data, designs and logos can be imported as files. QR codes and barcodes as a widget. Read ID chips with a paired phone. New on the phone: attachments, your own card images and card types, categories, ID templates, key file, printable emergency sheet and guest card. Autofill now also works in apps that ask for the password right away.

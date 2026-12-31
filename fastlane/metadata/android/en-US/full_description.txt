@@ -14,6 +14,8 @@
 <li>Loyalty and membership cards with barcode to show at the checkout.</li>
 <li>Wi-Fi networks with QR code for sharing.</li>
 <li>Expiry warnings for cards and IDs.</li>
+<li>Your own card images, colours and card types, file attachments, tags and categories.</li>
+<li>Key file as a second factor for the vault, printable emergency sheet.</li>
 <li>KeePass field references, placeholders and passkeys are read and kept unchanged.</li>
 <li>Interface in German, English and Spanish; more languages can be loaded.</li>
 </ul>

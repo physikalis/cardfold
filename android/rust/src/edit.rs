@@ -68,7 +68,7 @@ fn untitled(t: &str) -> String { if t.is_empty() { tr("untitled") } else { t.to_
 
 // ---- Zustand -----------------------------------------------------------------------------------
 
-pub enum EdRow { Field(FieldDef, bool), Title, Design, Add }
+pub enum EdRow { Field(FieldDef, bool), Title, Design, Flaeche, Add }
 
 pub struct Ed {
     pub(crate) is_new: bool,
@@ -88,6 +88,8 @@ pub struct Ed {
     pub(crate) uebernahme: Option<crate::einlesen::Uebernahme>,
     /// Anhänge, die erst beim Speichern in den Tresor kommen (Lichtbild aus dem Chip)
     pub(crate) pending: Vec<(String, Vec<u8>)>,
+    /// Gespeicherte Anhänge, die beim Speichern des Eintrags entfernt werden
+    pub(crate) removed: Vec<String>,
     pub(crate) dirty: bool,
     pub(crate) back: bool,
     pub(crate) more: bool,
@@ -109,9 +111,11 @@ pub struct Ed {
 
 pub enum ConfirmAct { Discard, DeleteForever(String), EmptyTrash, Dissolve(String), Autofill, Widget, Schritt, Daten, EigeneBankdaten,
     /// vorgemerkte Anmeldung speichern (uuid leer = neuer Eintrag) bzw. verwerfen
-    Eingang(crate::eingang::Neu, String), EingangWeg(crate::eingang::Neu) }
+    Eingang(crate::eingang::Neu, String), EingangWeg(crate::eingang::Neu),
+    /// Kartentyp löschen bzw. auf die Vorgabe zurücksetzen; Schlüsseldatei abschaffen
+    TypLoeschen(String), SchluesselWeg }
 
-pub enum PickTarget { EdBank, EdValue(String, bool), Provider, FolderBank, Move(String) }
+pub enum PickTarget { EdBank, EdValue(String, bool), Provider, FolderBank, Move(String), Schluessel }
 
 /// Offene Auswahlliste: alle Zeilen mit dem Wert, den sie eintragen (`None` = Überschrift), und die gezeigten.
 pub struct PickAct { target: PickTarget, all: Vec<(PickRow, Option<String>)>, shown: Vec<usize> }
@@ -196,6 +200,8 @@ pub fn confirm_result(ok: bool) {
         ConfirmAct::Eingang(n, uuid) => crate::eingang::speichern(n, uuid),
         ConfirmAct::EingangWeg(n) => crate::eingang::verwerfen(&n),
         ConfirmAct::Discard => close_editor(),
+        ConfirmAct::TypLoeschen(id) => crate::typen::loeschen_bestaetigt(&id),
+        ConfirmAct::SchluesselWeg => crate::schluessel::entfernen_bestaetigt(),
         ConfirmAct::Autofill => call_void("openAutofillSettings"),
         ConfirmAct::Widget => crate::widget::anlegen(),
         ConfirmAct::Schritt => crate::schritt::starten(),
@@ -287,6 +293,7 @@ fn pick_chosen(i: usize) {
             ed_rebuild(true);
         }
         PickTarget::FolderBank => fe_bank_chosen(&id),
+        PickTarget::Schluessel => crate::schluessel::gewaehlt(&id),
         PickTarget::Move(uuid) => {
             let r = with_st(|s| s.vault.as_mut().map(|v| v.move_entry(&uuid, &id))).flatten().unwrap_or(Ok(()));
             let label = with_st(|s| if id.is_empty() { String::new() } else { folder_path(&s.folders, &id) }).unwrap_or_default();
@@ -488,6 +495,12 @@ fn fe_symbol(k: usize) {
     fe_show_icon();
 }
 
+/// Eigenes Bild als Ordnersymbol wählen; weiter geht es in `image_picked`.
+fn fe_bild() {
+    ORDNERBILD.set(true);
+    if !crate::bild_waehlen() { ORDNERBILD.set(false); flash(tr("andNoImagePicker")); }
+}
+
 fn fe_bank() {
     let cur = with_st(|s| s.fe.as_ref().and_then(|f| f.icon.strip_prefix("bank:").map(String::from))).flatten();
     // Banken ohne Logodatei bleiben wählbar; ihr Ordner zeigt dann das Ordnersymbol.
@@ -577,7 +590,7 @@ pub(crate) fn open_editor(work: Entry, is_new: bool) {
         let land = bank::land(s);
         let bm = t.as_ref().map(|t| bank::bm_neu(&daten, land.as_deref(), &work, t, is_new)).unwrap_or_default();
         let mut ed = Ed { is_new, title: work.title.clone(), work, custom, bank: None, bank_manual: false, bm, from_mrz: HashSet::new(), from_qr: HashSet::new(),
-                          from_chip: HashSet::new(), uebernahme: None, pending: vec![],
+                          from_chip: HashSet::new(), uebernahme: None, pending: vec![], removed: vec![],
                           dirty: false, back: false, more: false, revealed: HashSet::new(), rows: vec![], tpl: vec![], gen_target: None, folder_ids: vec![],
                           type_map: vec![], bild_fuer: None, visa_ids: vec![], totp_row: false };
         let folders = folder_choices(s, &tr("andNoFolderTop"), None);
@@ -607,7 +620,7 @@ pub fn ed_type(s: &St) -> CardType {
     s.vault.as_ref().map(|v| typ(v, &ed.work.type_id)).unwrap_or_else(|| types::builtin_type("login").cloned().unwrap())
 }
 
-fn ed_design(s: &St) -> CardDesign {
+pub fn ed_design(s: &St) -> CardDesign {
     let ed = s.ed.as_ref().unwrap();
     ed.work.design.clone().unwrap_or_else(|| design_of(s, &ed.work, &ed_type(s)))
 }
@@ -686,7 +699,7 @@ fn pv_open() {
 /// Feldliste des Editors; `full` baut das Modell neu, sonst werden nur geänderte Zeilen ersetzt
 /// (der gerade getippte Text bleibt stehen) – wie ed_rebuild am PC.
 pub fn ed_rebuild(full: bool) {
-    with_st(|s| rebuild(s, full, &HashSet::new()));
+    with_st(|s| { rebuild(s, full, &HashSet::new()); crate::gestalt::zeigen(s); if full { crate::anhang::zeigen(s); } });
     ed_preview();
 }
 
@@ -727,6 +740,9 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
     if t.show_as_card && !crate::gemeinsam::sonderkarte(&t.id) {
         let at = rows.iter().position(|r| matches!(r, EdRow::Field(f, _) if f.key == "Notes")).unwrap_or(rows.len());
         rows.insert(at, EdRow::Design);
+    } else if crate::gestalt::mit_flaeche(&t.id) {
+        let at = rows.iter().position(|r| matches!(r, EdRow::Field(f, _) if f.key == "Notes")).unwrap_or(rows.len());
+        rows.insert(at, EdRow::Flaeche);
     }
     {
         let ed = s.ed.as_ref().unwrap();
@@ -761,12 +777,16 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
         let mut header = String::new();
         let mut ef = EField { key: ss(""), label: ss(""), kind: ss(""), value: ss(""), options: smodel(vec![]), idx: 0, secret: false, revealed: false,
                               header: ss(""), error: ss(""), hint: ss(""), custom: false, generator: false,
-                              note: ss(""), warn: false, choose: ss(""), list: 0, badge: ss(""), reset: false, scan: ss("") };
+                              note: ss(""), warn: false, choose: ss(""), list: 0, badge: ss(""), reset: false, scan: ss(""), oncard: -1 };
         match r {
             EdRow::Title => { ef.kind = ss("_title"); ef.label = ss(tr(if t.is_payment_card { "cardName" } else { "field_title" })); }
             EdRow::Design => { ef.kind = ss("_design"); header = tr("design"); }
+            EdRow::Flaeche => { ef.kind = ss("_flaeche"); header = tr("design"); }
             EdRow::Add => { ef.kind = ss("_add"); if !custom_header { header = tr("customFields"); } }
             EdRow::Field(f, custom) => {
+                if t.id == "general_card" && !matches!(f.key.as_str(), "Notes" | "Barcode Value" | "Barcode Format") {
+                    ef.oncard = if crate::types::general_layout(ed.work.get(crate::types::F_LAYOUT)).0.contains(&f.key) { 0 } else { 1 };
+                }
                 if *custom { if !custom_header { header = tr("customFields"); custom_header = true; } }
                 else if f.group != last_group {
                     // Überschrift je Gruppe (nicht vor der ersten Gruppe der Zahlkarten, dort steht die Nummer oben)
@@ -1205,6 +1225,7 @@ fn kamera_text(key: &str) -> slint::SharedString { ss(tr(key)) }
 
 /// Bild für einen QR-Code bzw. die MRZ wählen (Android-Auswahl; die Antwort kommt über `image_picked`).
 fn pick_image(key: &str) {
+    ORDNERBILD.set(false);
     with_st(|s| { if let Some(ed) = s.ed.as_mut() { ed.bild_fuer = Some(key.to_string()); } });
     if !crate::bild_waehlen() {
         flash(tr("andNoImagePicker"));
@@ -1218,10 +1239,18 @@ pub(crate) fn bild_waehlen(key: &str) { pick_image(key); }
 
 /// Gewähltes Bild: QR-Code (WLAN bzw. Empfangs-QR) oder maschinenlesbare Zone auslesen.
 pub fn image_picked(bytes: Vec<u8>, name: String) {
+    if ORDNERBILD.replace(false) {
+        match card::image_png(&bytes, 128) {
+            Some(png) => { with_st(|s| { if let Some(fe) = s.fe.as_mut() { fe.icon = "img".into(); fe.icon_png = Some(png); } }); fe_show_icon(); }
+            None => if !bytes.is_empty() { flash(tr("imageUnreadable")) },
+        }
+        return;
+    }
     let Some(key) = with_st(|s| s.ed.as_mut().and_then(|e| e.bild_fuer.take())).flatten() else { return };
     let msg = if key == "MRZ" { mrz_from_image(&bytes, &name) }
         else if key == crate::codezeigen::CODE { crate::codezeigen::aus_bild(&bytes) }
         else if key == crate::codezeigen::FOTO { crate::codezeigen::foto_merken(bytes) }
+        else if key == crate::gestalt::BILD || key == crate::gestalt::LOGO { crate::gestalt::bild_gewaehlt(&key, &bytes) }
         else if key == "page" { seitenfoto_merken(bytes) }
         else if let Some(u) = key.strip_prefix("visa:") { visumseite_anhaengen(u, bytes) }
         else { qr_from_image(&key, &bytes, &name) };
@@ -1230,6 +1259,8 @@ pub fn image_picked(bytes: Vec<u8>, name: String) {
 }
 
 thread_local! {
+    /// Das nächste gewählte Bild gehört zum offenen Ordner.
+    static ORDNERBILD: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     /// Die nächste gewählte Datei ist ein ESTA-PDF (die Dateiauswahl teilt sich der Editor mit den Sprachdateien).
     static ESTA_WARTET: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
@@ -1423,7 +1454,7 @@ fn ed_folder_changed(idx: usize) {
     });
 }
 
-fn ed_set_design(d: CardDesign) {
+pub fn ed_set_design(d: CardDesign) {
     with_st(|s| { if let Some(ed) = s.ed.as_mut() { ed.work.design = Some(d); ed.dirty = true; } });
     ed_rebuild(false);
     ed_tpl_mark();
@@ -1436,9 +1467,19 @@ fn ed_style(i: i32) {
 }
 
 fn ed_template(id: &str) {
-    let Some(d) = with_st(|s| s.tpl.design_by_id(id).cloned()).flatten() else { return };
-    // Eigenes Hintergrundbild und Ausrichtung des bisherigen Designs gehen mit der Vorlage verloren – wie am PC.
+    // Wechsel auf ein allgemeines Muster: das Banklogo der bisherigen Karte mitnehmen. Eigenes Bild und Ausrichtung
+    // des bisherigen Designs gehen mit der Vorlage verloren – wie am PC.
+    let Some(d) = with_st(|s| s.ed.as_ref().and_then(|_| s.tpl.design_by_id(id).cloned().map(|d| crate::entwurf::mit_banklogo(d, &ed_design(s))))).flatten() else { return };
     ed_set_design(d);
+}
+
+/// Der Eintrag hat einen neu angelegten Kartentyp bekommen („Als eigenen Kartentyp speichern“).
+pub fn typ_uebernommen() { ed_rebuild(true); ed_templates(); }
+
+/// Auswahlmenü für die Schlüsseldatei (Beschriftung, Kennung)
+pub fn schluessel_menue(titel: String, zeilen: Vec<(String, String)>) {
+    let rows = zeilen.into_iter().map(|(t, id)| (PickRow { title: ss(t), sub: ss(""), head: ss(""), on: false }, Some(id))).collect();
+    open_pick(&titel, PickTarget::Schluessel, rows, false);
 }
 
 fn ed_flip() {
@@ -1622,6 +1663,7 @@ fn ed_save() {
         // Vorgemerkte Anhänge (Lichtbild aus dem Chip, Foto der Datenseite) verschlüsselt im Eintrag ablegen;
         // ein neues Foto der Datenseite ersetzt das bisherige.
         let pending = std::mem::take(&mut s.ed.as_mut().unwrap().pending);
+        let removed = std::mem::take(&mut s.ed.as_mut().unwrap().removed);
         let v = s.vault.as_mut().unwrap();
         // Ebenso ersetzt ein neues Foto des Mitgliedsausweises („foto…“) das bisherige.
         for prefix in ["datenseite", "foto"] {
@@ -1630,6 +1672,9 @@ fn ed_save() {
                     if let Err(e) = v.remove_attachment(&work.uuid, alt) { return Some(Out::Err(trf("saveFailed", &[("error", &e.to_string())]))); }
                 }
             }
+        }
+        for n in removed.iter().filter(|n| !pending.iter().any(|(p, _)| p == *n)) {
+            if let Err(e) = v.remove_attachment(&work.uuid, n) { return Some(Out::Err(trf("saveFailed", &[("error", &e.to_string())]))); }
         }
         for (n, b) in pending {
             if let Err(e) = v.add_attachment(&work.uuid, &n, b) { return Some(Out::Err(trf("saveFailed", &[("error", &e.to_string())]))); }
@@ -1796,6 +1841,7 @@ pub fn connect(w: &AppWindow) {
     w.on_trash_empty(trash_empty);
     w.on_fe_symbol(|k| fe_symbol(k.max(0) as usize));
     w.on_fe_bank(fe_bank);
+    w.on_fe_bild(fe_bild);
     w.on_fe_save(fe_save);
     w.on_fe_dissolve(fe_dissolve);
     w.on_st_rename(|n| st_rename(&n));

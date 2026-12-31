@@ -18,7 +18,7 @@ einem verschlüsselten Tresor auf und zeigt sie als Karten, wie sie im Portemonn
 Fehlt für ein Land das Wappen oder willst du eine andere Fassung, erzeugst du es selbst in der
 [Wappen-Werkstatt](https://physikalis.github.io/wappen-werkstatt/)
 ([Quelltext](https://github.com/physikalis/wappen-werkstatt)): Länder anhaken, einsammeln, als SVG speichern und in
-Cardfold unter Einstellungen → Wappen importieren (Windows und Android). Staatswappen sind geschützte Hoheitszeichen.
+Cardfold unter Einstellungen → Wappen importieren (Windows, Android und iOS). Staatswappen sind geschützte Hoheitszeichen.
 
 ## English
 
@@ -35,6 +35,7 @@ If a coat of arms is missing in the passport view, create it in the
 |---|---|
 | `src`, `ui` | Windows-Programm (Rust, Slint) |
 | `android` | Android-App: Rust-Kern (`android/rust`), Kotlin-Hülle (`android/app`) |
+| `ios` | iOS-App: Hülle um denselben Rust-Kern, Tastatur, Safari-Erweiterung, Widget |
 | `web` | Leser im Browser (WebAssembly) |
 | `data/l10n` | Sprachdateien (ARB) |
 | `fastlane` | Store-Texte und Bildschirmfotos für F-Droid |

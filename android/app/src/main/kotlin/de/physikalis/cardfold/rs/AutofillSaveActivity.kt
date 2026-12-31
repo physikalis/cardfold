@@ -46,10 +46,13 @@ class AutofillSaveActivity : Activity() {
 
     private fun check(pw: String) {
         Thread {
-            val json = JSONObject(Native.saveCheck(filesDir.absolutePath, pw, url, user))
+            val json = JSONObject(Native.saveCheck(filesDir.absolutePath, pw, url, user, pass))
             runOnUiThread {
                 when {
+                    Unlock.falsch(this, json.optString("error")) ->
+                        Unlock.ask(this, T.t(this, "andKtSaveLoginTitle"), { check(it) }, { done(it) }, json.optString("error"))
                     json.has("error") -> done(json.optString("error"))
+                    json.optBoolean("same") -> finish()  // steht genau so schon im Tresor
                     json.optString("status") == "exists" -> askUpdate(pw, json)
                     else -> askNew(pw)
                 }

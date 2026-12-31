@@ -257,7 +257,7 @@ class MainActivity : NativeActivity() {
         } catch (_: Exception) { scanning = false; nativeImagePicked(null, "") }
     }
 
-    /** Speicherort eines Tresors: Datei öffnen („oeffnen“), neuen Ort anlegen („ort“) oder Kopie speichern („kopie“). */
+    /** Speicherort eines Tresors: Datei öffnen („oeffnen“), neuen Ort anlegen („ort“) oder Kopie bzw. Anhang speichern („kopie“, „anhang“). */
     fun ortWaehlen(mode: String, name: String) = runOnUiThread {
         scanning = true  // nicht sperren, während die Auswahl offen ist
         ortModus = mode
@@ -268,6 +268,36 @@ class MainActivity : NativeActivity() {
             @Suppress("DEPRECATION")
             startActivityForResult(i, ORT)
         } catch (_: Exception) { scanning = false; nativeOrtGewaehlt(mode, null, "") }
+    }
+
+    /** Seite für den laufenden Druckauftrag; muss bis zum Ende des Auftrags leben. */
+    private var druckseite: android.webkit.WebView? = null
+    private var druckt = false
+
+    override fun onResume() {
+        super.onResume()
+        if (druckt) { druckt = false; scanning = false }
+    }
+
+    /** Druckt eine HTML-Seite über den Druckdialog von Android (auch „Als PDF speichern“), ohne eine Datei anzulegen. */
+    fun drucken(name: String, html: String): Boolean {
+        if (!packageManager.hasSystemFeature("android.software.print") || !packageManager.hasSystemFeature("android.software.webview")) return false
+        runOnUiThread {
+            val seite = android.webkit.WebView(this)
+            druckseite = seite
+            seite.webViewClient = object : android.webkit.WebViewClient() {
+                override fun onPageFinished(v: android.webkit.WebView, url: String?) {
+                    if (v !== druckseite || druckt) return
+                    scanning = true  // nicht sperren, während der Druckdialog offen ist
+                    druckt = true
+                    try {
+                        getSystemService(android.print.PrintManager::class.java).print(name, v.createPrintDocumentAdapter(name), null)
+                    } catch (_: Exception) { scanning = false; druckt = false }
+                }
+            }
+            seite.loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
+        }
+        return true
     }
 
     /** Sprachdatei (ARB) aus der Android-Auswahl; ARB hat keinen festen MIME-Typ, daher alle Dateien. */
@@ -385,8 +415,8 @@ class MainActivity : NativeActivity() {
             scanning = false
             val uri = data?.data
             if (resultCode != RESULT_OK || uri == null) { nativeOrtGewaehlt(ortModus, null, ""); return }
-            // Für „oeffnen“ und „ort“ dauerhaft merken (auch nach Neustart); eine Kopie braucht das nicht.
-            if (ortModus != "kopie") Ort.take(this, uri)
+            // Für „oeffnen“ und „ort“ dauerhaft merken (auch nach Neustart); eine Kopie und ein Anhang brauchen das nicht.
+            if (ortModus == "oeffnen" || ortModus == "ort") Ort.take(this, uri)
             nativeOrtGewaehlt(ortModus, uri.toString(), Ort.label(this, uri))
         }
         if (requestCode == SPRACHE) {

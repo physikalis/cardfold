@@ -40,7 +40,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         LIBRARY_SEARCH_PATHS: "$(BUILT_PRODUCTS_DIR)"
-        OTHER_LDFLAGS: "-lcardfold -lc++ -framework UIKit -framework LocalAuthentication -framework PhotosUI -framework AVFoundation -framework CoreMedia -framework CoreVideo -framework UserNotifications -weak_framework CoreNFC -framework UniformTypeIdentifiers -framework Metal -framework QuartzCore -framework CoreText -framework CoreGraphics -framework CoreFoundation -framework Foundation -framework Security -framework SystemConfiguration"
+        OTHER_LDFLAGS: "-lcardfold -lc++ -framework UIKit -framework WebKit -framework LocalAuthentication -framework PhotosUI -framework AVFoundation -framework CoreMedia -framework CoreVideo -framework UserNotifications -weak_framework CoreNFC -framework UniformTypeIdentifiers -framework Metal -framework QuartzCore -framework CoreText -framework CoreGraphics -framework CoreFoundation -framework Foundation -framework Security -framework SystemConfiguration"
         ENABLE_BITCODE: NO
         CLANG_ENABLE_OBJC_ARC: YES
         DEAD_CODE_STRIPPING: YES

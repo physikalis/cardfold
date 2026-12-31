@@ -149,7 +149,10 @@ export component VorlagenSeite inherits ScrollView {
 
 // ---- Dokumentfläche: Vorschau, Raster 2 mm, Kästen ziehen und Größe ändern ---------------------
 
-component Flaeche inherits Rectangle {
+export component Flaeche inherits Rectangle {
+    /// Anfasser unten rechts: sichtbare Größe und Rand zum Treffen mit dem Finger.
+    in property <length> griff: 11px;
+    in property <length> griff-rand: 0px;
     /// Länge eines Millimeters auf dem Bildschirm.
     property <length> mm: min(self.width / Dg.page-w, self.height / Dg.page-h);
     property <length> grid: 2 * root.mm;
@@ -180,6 +183,8 @@ component Flaeche inherits Rectangle {
             background: Th.primary.with-alpha(kasten.an ? 0.16 : (zieh.has-hover ? 0.12 : 0.05));
             Text {
                 x: 4px; y: 2px; width: parent.width - 8px;
+                // Auf kleinen Flächen würde der Name den Inhalt verdecken; dort steht er unter „Gewählt“.
+                visible: root.mm >= 6px || parent.height > 32px;
                 text: b.label; font-size: 10.5px; font-weight: 600; color: Th.primary; overflow: elide;
             }
             zieh := TouchArea {
@@ -206,9 +211,10 @@ component Flaeche inherits Rectangle {
             }
             // Anfasser unten rechts zum Ändern der Größe
             if kasten.an: Rectangle {
-                x: parent.width - 6px; y: parent.height - 6px; width: 11px; height: 11px;
+                x: parent.width - self.width / 2; y: parent.height - self.height / 2; width: root.griff; height: root.griff;
                 border-radius: 2px; background: Th.primary;
-                griff := TouchArea {
+                TouchArea {
+                    x: -root.griff-rand; y: -root.griff-rand; width: root.griff + 2 * root.griff-rand; height: root.griff + 2 * root.griff-rand;
                     mouse-cursor: nwse-resize;
                     moved => {
                         if self.pressed {
@@ -228,6 +234,81 @@ component Flaeche inherits Rectangle {
                 }
             }
         }
+    }
+}
+
+// ---- Bausteine für PC, Handy und Tablet -------------------------------------------------------
+
+/// Eigenschaften des gewählten Kastens und der Vorlage.
+export component Eigenschaften inherits VerticalLayout {
+    in property <bool> handy;
+    property <InputMethodHints> ohne-hilfe: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false };
+    spacing: 10px;
+    Kopf { text: Dg.sel-title; }
+    if Dg.sel >= 0: VerticalLayout { spacing: 10px;
+        Feld { title: L.t("genField");
+            ComboBox { min-height: 44px; model: Dg.fields; current-index <=> Dg.f-field; selected => { Dg.choose("field", self.current-index); } }
+        }
+        Feld { title: L.t("genLabel");
+            LineEdit { input-method-hints: root.ohne-hilfe; text <=> Dg.f-label; edited(t) => { Dg.prop("label", t); } }
+        }
+        HorizontalLayout { spacing: 8px;
+            Feld { title: L.t("genLeft"); LineEdit { text <=> Dg.f-x; input-type: decimal; edited(t) => { Dg.prop("x", t); } } }
+            Feld { title: L.t("genTop"); LineEdit { text <=> Dg.f-y; input-type: decimal; edited(t) => { Dg.prop("y", t); } } }
+        }
+        HorizontalLayout { spacing: 8px;
+            Feld { title: L.t("genWidth"); LineEdit { text <=> Dg.f-w; input-type: decimal; edited(t) => { Dg.prop("w", t); } } }
+            Feld { title: L.t("genHeight"); LineEdit { text <=> Dg.f-h; input-type: decimal; edited(t) => { Dg.prop("h", t); } } }
+        }
+        HorizontalLayout { spacing: 8px;
+            Feld { title: L.t("genFontSize"); LineEdit { text <=> Dg.f-size; input-type: decimal; edited(t) => { Dg.prop("size", t); } } }
+            Feld { title: L.t("genFont");
+                ComboBox { min-height: 44px; model: Dg.fonts; current-index <=> Dg.f-font; selected => { Dg.choose("font", self.current-index); } }
+            }
+        }
+        Feld { title: L.t("genCaps");
+            ComboBox { min-height: 44px; model: Dg.caps; current-index <=> Dg.f-caps; selected => { Dg.choose("caps", self.current-index); } }
+        }
+    }
+    HorizontalLayout { spacing: 8px; alignment: start;
+        Btn { text: L.t("genAddBox"); icon: Ic.add; kind: "outlined"; clicked => { Dg.add-box(); } }
+        if Dg.sel >= 0: Btn { text: L.t("genDeleteBox"); icon: Ic.delete-outline; kind: "text"; clicked => { Dg.delete-box(); } }
+    }
+    Kopf { text: L.t("genTemplate"); }
+    Feld { title: L.t("genName");
+        LineEdit { input-method-hints: root.ohne-hilfe; text <=> Dg.t-name; edited(t) => { Dg.prop("name", t); } }
+    }
+    HorizontalLayout { spacing: 8px;
+        Feld { title: L.t("genCountry");
+            ComboBox { min-height: 44px; model: Dg.countries; current-index <=> Dg.t-country; selected => { Dg.choose("country", self.current-index); } }
+        }
+        Feld { title: L.t("genKind");
+            ComboBox { min-height: 44px; model: Dg.kinds; current-index <=> Dg.t-kind; selected => { Dg.choose("kind", self.current-index); } }
+        }
+    }
+    Feld { title: L.t("genMrz");
+        ComboBox { min-height: 44px; model: Dg.mrz-formats; current-index <=> Dg.t-mrz; selected => { Dg.choose("mrz", self.current-index); } }
+    }
+    Feld { title: L.t("genTile");
+        ComboBox { min-height: 44px; model: Dg.tiles; current-index <=> Dg.t-tile; selected => { Dg.choose("tile", self.current-index); } }
+    }
+    HorizontalLayout { spacing: 10px;
+        Text { text: L.t("genActive"); color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
+        Toggle { checked <=> Dg.t-active; toggled => { Dg.choose("active", self.checked ? 1 : 0); } }
+    }
+    Text { text: L.t("genActiveHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+    if !root.handy: Text { text: L.t("genJsonHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+}
+
+/// Nachfrage beim Schließen mit ungespeicherten Änderungen.
+export component SchliessenFrage inherits DialogFrame {
+    title: L.t("genDiscardTitle");
+    dismissed => { Dg.close-answer("stay"); }
+    Text { text: L.t("genDiscardText"); wrap: word-wrap; color: Th.on-surface-variant; }
+    FlexboxLayout { spacing: 8px; alignment: end;
+        Btn { text: L.t("genKeepEditing"); kind: "text"; clicked => { Dg.close-answer("stay"); } }
+        Btn { text: L.t("genDiscard"); kind: "text"; clicked => { Dg.close-answer("discard"); } }
+        Btn { text: L.t("genSaveClose"); icon: Ic.check; clicked => { Dg.close-answer("save"); } }
     }
 }
 
@@ -266,75 +347,9 @@ export component GeneratorSeite inherits Rectangle {
             ScrollView {
                 width: 300px;
                 content-width: self.visible-width;
-                VerticalLayout {
-                    spacing: 10px; padding-right: 8px;
-                    Kopf { text: Dg.sel-title; }
-                    if Dg.sel >= 0: VerticalLayout { spacing: 10px;
-                        Feld { title: L.t("genField");
-                            ComboBox { model: Dg.fields; current-index <=> Dg.f-field; selected => { Dg.choose("field", self.current-index); } }
-                        }
-                        Feld { title: L.t("genLabel");
-                            LineEdit { text <=> Dg.f-label; edited(t) => { Dg.prop("label", t); } }
-                        }
-                        HorizontalLayout { spacing: 8px;
-                            Feld { title: L.t("genLeft"); LineEdit { text <=> Dg.f-x; input-type: decimal; edited(t) => { Dg.prop("x", t); } } }
-                            Feld { title: L.t("genTop"); LineEdit { text <=> Dg.f-y; input-type: decimal; edited(t) => { Dg.prop("y", t); } } }
-                        }
-                        HorizontalLayout { spacing: 8px;
-                            Feld { title: L.t("genWidth"); LineEdit { text <=> Dg.f-w; input-type: decimal; edited(t) => { Dg.prop("w", t); } } }
-                            Feld { title: L.t("genHeight"); LineEdit { text <=> Dg.f-h; input-type: decimal; edited(t) => { Dg.prop("h", t); } } }
-                        }
-                        HorizontalLayout { spacing: 8px;
-                            Feld { title: L.t("genFontSize"); LineEdit { text <=> Dg.f-size; input-type: decimal; edited(t) => { Dg.prop("size", t); } } }
-                            Feld { title: L.t("genFont");
-                                ComboBox { model: Dg.fonts; current-index <=> Dg.f-font; selected => { Dg.choose("font", self.current-index); } }
-                            }
-                        }
-                        Feld { title: L.t("genCaps");
-                            ComboBox { model: Dg.caps; current-index <=> Dg.f-caps; selected => { Dg.choose("caps", self.current-index); } }
-                        }
-                    }
-                    HorizontalLayout { spacing: 8px; alignment: start;
-                        Btn { text: L.t("genAddBox"); icon: Ic.add; kind: "outlined"; clicked => { Dg.add-box(); } }
-                        if Dg.sel >= 0: Btn { text: L.t("genDeleteBox"); icon: Ic.delete-outline; kind: "text"; clicked => { Dg.delete-box(); } }
-                    }
-                    Kopf { text: L.t("genTemplate"); }
-                    Feld { title: L.t("genName");
-                        LineEdit { text <=> Dg.t-name; edited(t) => { Dg.prop("name", t); } }
-                    }
-                    HorizontalLayout { spacing: 8px;
-                        Feld { title: L.t("genCountry");
-                            ComboBox { model: Dg.countries; current-index <=> Dg.t-country; selected => { Dg.choose("country", self.current-index); } }
-                        }
-                        Feld { title: L.t("genKind");
-                            ComboBox { model: Dg.kinds; current-index <=> Dg.t-kind; selected => { Dg.choose("kind", self.current-index); } }
-                        }
-                    }
-                    Feld { title: L.t("genMrz");
-                        ComboBox { model: Dg.mrz-formats; current-index <=> Dg.t-mrz; selected => { Dg.choose("mrz", self.current-index); } }
-                    }
-                    Feld { title: L.t("genTile");
-                        ComboBox { model: Dg.tiles; current-index <=> Dg.t-tile; selected => { Dg.choose("tile", self.current-index); } }
-                    }
-                    HorizontalLayout { spacing: 10px;
-                        Text { text: L.t("genActive"); color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
-                        Toggle { checked <=> Dg.t-active; toggled => { Dg.choose("active", self.checked ? 1 : 0); } }
-                    }
-                    Text { text: L.t("genActiveHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
-                    Text { text: L.t("genJsonHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
-                }
+                Eigenschaften { padding-right: 8px; }
             }
         }
     }
-    if Dg.ask-close: DialogFrame {
-        width: 100%; height: 100%;
-        title: L.t("genDiscardTitle");
-        dismissed => { Dg.close-answer("stay"); }
-        Text { text: L.t("genDiscardText"); wrap: word-wrap; color: Th.on-surface-variant; }
-        HorizontalLayout { spacing: 8px; alignment: end;
-            Btn { text: L.t("genKeepEditing"); kind: "text"; clicked => { Dg.close-answer("stay"); } }
-            Btn { text: L.t("genDiscard"); kind: "text"; clicked => { Dg.close-answer("discard"); } }
-            Btn { text: L.t("genSaveClose"); icon: Ic.check; clicked => { Dg.close-answer("save"); } }
-        }
-    }
+    if Dg.ask-close: SchliessenFrage { width: 100%; height: 100%; }
 }

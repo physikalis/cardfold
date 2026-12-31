@@ -19,7 +19,7 @@ pub const ALL: &str = "_all";
 pub const FAVS: &str = "_favorites";
 pub const CARDS: &str = "_cards";
 pub const EXPIRING: &str = "_expiring";
-const KEY_CATS: &str = "cardfold.categories";
+pub const KEY_CATS: &str = "cardfold.categories";
 const KEY_ARCHIVE: &str = "cardfold.archiveFolders";
 
 fn tr(k: &str) -> String { i18n::tr(k, crate::sprache::aktuell()) }
@@ -195,6 +195,12 @@ impl Cat {
         if id.is_empty() { return None; }
         Some(Cat { id, name: s("name"), icon: s("icon"), auto: s("auto"), tag: s("tag"), hidden: v.get("hidden").and_then(Value::as_bool).unwrap_or(false) })
     }
+}
+
+/// Kategorien im Tresor ablegen (Format wie am PC); gespeichert wird danach.
+pub fn set_categories(v: &mut Vault, l: &[Cat]) {
+    let j: Vec<Value> = l.iter().map(|c| serde_json::json!({ "id": c.id, "name": c.name, "icon": c.icon, "auto": c.auto, "tag": c.tag, "hidden": c.hidden })).collect();
+    v.set_meta_text(KEY_CATS, Some(Value::Array(j).to_string()));
 }
 
 /// Vorgegebene Kategorien in der abgesprochenen Reihenfolge.

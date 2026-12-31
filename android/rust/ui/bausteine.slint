@@ -1,0 +1,56 @@
+// Bausteine für mehrere Seiten der Handy- und Tablet-Oberfläche.
+import { CheckBox } from "std-widgets.slint";
+import { Th, Icon, IconBtn } from "../../../ui/theme.slint";
+import { Ic } from "../../../ui/icons.slint";
+import { L } from "../../../ui/l10n.slint";
+
+// Karte im Vorlagenstreifen
+export struct Tpl { id: string, name: string, img: image, selected: bool, header: string }
+
+// Vorlagenstreifen (waagerecht blätterbar), wie TplStrip am PC, für Fingerbedienung etwas kleiner.
+export component TplStrip inherits Flickable {
+    in property <[Tpl]> items;
+    callback chosen(string);
+    height: 122px;
+    content-width: items.length * 140px;
+    HorizontalLayout {
+        spacing: 10px; alignment: start;
+        for t[i] in items: VerticalLayout {
+            width: 130px; spacing: 2px;
+            // Die Überschrift darf über die folgenden Vorlagen derselben Bank reichen.
+            Rectangle { height: 14px; Text { x: 0; text: t.header; font-size: 11px; color: Th.primary; overflow: elide; height: 14px;
+                width: i + 1 >= items.length || items[i + 1].header != "" ? 130px : i + 2 >= items.length || items[i + 2].header != "" ? 270px : 410px; } }
+            Rectangle {
+                height: 86px; border-radius: 9px; border-width: t.selected ? 3px : 0; border-color: Th.primary;
+                background: t.img.width > 0 ? transparent : Th.container-high;
+                Image { x: 4px; y: 4px; width: parent.width - 8px; height: parent.height - 8px; source: t.img; image-fit: contain; }
+                TouchArea { clicked => { root.chosen(t.id); } }
+            }
+            Text { text: t.name; font-size: 11px; color: Th.on-surface-variant; overflow: elide; height: 16px; }
+        }
+    }
+}
+
+// Kontrollkästchen mit umbrechender Beschriftung; die Material-CheckBox schneidet lange Texte auf schmalen Handys ab.
+export component WrapCheck inherits Rectangle {
+    in property <string> text;
+    in-out property <bool> checked;
+    callback toggled();
+    min-height: 40px;
+    TouchArea { clicked => { root.checked = !root.checked; root.toggled(); } }
+    HorizontalLayout { spacing: 4px;
+        VerticalLayout { alignment: center; horizontal-stretch: 0; width: 40px; CheckBox { checked <=> root.checked; toggled => { root.toggled(); } } }
+        Text { text: root.text; color: Th.on-surface; wrap: word-wrap; vertical-alignment: center; horizontal-alignment: left; horizontal-stretch: 1; }
+    }
+}
+
+// Kopfzeile mit Zurück-Pfeil und Titel.
+export component Bar inherits HorizontalLayout {
+    in property <string> title;
+    in property <string> icon: Ic.arrow-back;
+    callback back;
+    padding-left: 4px; padding-right: 8px; height: 56px; spacing: 4px;
+    IconBtn { icon: root.icon; tip: L.t("back"); size: 24px; width: 48px; height: 48px; clicked => { root.back(); } }
+    Text { text: root.title; font-size: 20px; font-weight: 600; color: Th.on-surface; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+    @children
+}

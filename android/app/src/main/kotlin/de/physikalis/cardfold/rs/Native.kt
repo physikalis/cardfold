@@ -25,8 +25,8 @@ object Native {
     /** JSON-Liste [{"title","number","holder","expiry","month","year","cvv","network"}] oder {"error": …}. */
     @JvmStatic external fun findCards(dir: String, pw: String): String
 
-    /** {"status":"new"} | {"status":"exists","uuid","title","user"} | {"error": …}. */
-    @JvmStatic external fun saveCheck(dir: String, pw: String, url: String, user: String): String
+    /** {"status":"new"} | {"status":"exists","uuid","title","user","same"} | {"error": …}; same = genau so schon gespeichert. */
+    @JvmStatic external fun saveCheck(dir: String, pw: String, url: String, user: String, pass: String): String
 
     /** [json]: {"action":"new"|"update","uuid","title","user","pass","url"} → {"ok":true,"title"} | {"error": …}. */
     @JvmStatic external fun saveCommit(dir: String, pw: String, json: String): String

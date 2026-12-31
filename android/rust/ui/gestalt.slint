@@ -1,0 +1,207 @@
+// Eigenes Kartendesign auf Handy und Tablet (Gegenstück zum Design-Editor in ui/app.slint; Regeln in src/entwurf.rs).
+import { ComboBox, Slider, LineEdit } from "std-widgets.slint";
+import { Th, Icon, Btn, Seg, Chip, SectionHeader, DialogFrame } from "../../../ui/theme.slint";
+import { Ic } from "../../../ui/icons.slint";
+import { L } from "../../../ui/l10n.slint";
+import { Tpl, TplStrip, WrapCheck, Bar } from "bausteine.slint";
+
+export struct DesignUi {
+    c1: color, c2: color, gradient: bool, angle: float,
+    shape-index: int, s-kind: int, s-color: color, s-position: float, s-size: float, s-mirror: bool, s-opacity: float,
+    p-kind: int, p-color: color, p-opacity: float, p-scale: float,
+    finish: int, text-style: int, text-color: color, chip: int, contactless: bool, number: int, orientation: int, logo-pos: int,
+    logo-index: int, logo-tint: bool, logo-color: color, logo-bank: string,
+}
+
+export global Gestalt {
+    // Block im Eintrags-Editor
+    in property <bool> eigenes-bild;
+    in property <bool> allzweck;
+    in property <bool> als-typ;
+    in property <[color]> farben;
+    in property <int> farbe: -1;
+    in property <bool> verlauf;
+    in property <int> spalten;
+    in property <bool> hat-logo;
+    callback bild-waehlen();
+    callback bild-entfernen();
+    callback logo-waehlen();
+    callback flaeche(string, int);
+    callback auf-karte(int, bool);
+    callback oeffnen();
+    // Seite „Eigenes Design“
+    in property <DesignUi> d;
+    in property <image> vorschau;
+    in property <bool> hochkant;
+    in property <[string]> formen;
+    in property <[string]> muster;
+    in property <[string]> oberflaechen;
+    in property <[string]> schriften;
+    in property <[string]> chips;
+    in property <[string]> nummern;
+    in property <[string]> formate;
+    in property <[string]> lagen;
+    in property <[string]> logos;
+    in property <[Tpl]> vorlagen;
+    callback setzen(string, float);
+    callback form(int);
+    callback vorlage(string);
+    callback svg();
+    callback uebernehmen();
+    callback abbrechen();
+    // Farbwahl
+    in-out property <bool> farbe-offen;
+    in-out property <string> farbe-hex;
+    in property <string> farbe-fehler;
+    in property <[color]> palette;
+    callback farbe-waehlen(string);
+    callback palette-gewaehlt(int);
+    callback hex-gewaehlt(string);
+}
+
+component FarbFeld inherits Rectangle {
+    in property <string> label;
+    in property <color> wert;
+    in property <string> ziel;
+    height: 44px;
+    HorizontalLayout { spacing: 12px; alignment: start;
+        VerticalLayout { alignment: center;
+            Rectangle { width: 36px; height: 36px; border-radius: 8px; background: root.wert; border-width: 1px; border-color: Th.outline; }
+        }
+        Text { text: root.label; vertical-alignment: center; color: Th.on-surface; }
+    }
+    TouchArea { clicked => { Gestalt.farbe-waehlen(root.ziel); } }
+}
+
+component Regler inherits VerticalLayout {
+    in property <string> label;
+    in property <float> minimum;
+    in property <float> maximum: 1;
+    in property <float> wert;
+    in property <string> anzeige;
+    in property <string> was;
+    HorizontalLayout {
+        Text { text: root.label; font-size: 12px; color: Th.on-surface-variant; horizontal-stretch: 1; }
+        Text { text: root.anzeige; font-size: 12px; color: Th.on-surface-variant; }
+    }
+    Slider { min-height: 40px; minimum: root.minimum; maximum: root.maximum; value: root.wert; changed(v) => { Gestalt.setzen(root.was, v); } }
+}
+
+component Wahl inherits VerticalLayout {
+    in property <string> label;
+    in property <[string]> liste;
+    in property <int> wert;
+    in property <string> was;
+    spacing: 2px;
+    Text { text: root.label; font-size: 12px; color: Th.on-surface-variant; }
+    ComboBox { min-height: 44px; model: root.liste; current-index: root.wert; selected => { Gestalt.setzen(root.was, self.current-index); } }
+}
+
+export component GestaltSeite inherits FocusScope {
+    in property <length> oben;
+    in property <length> unten;
+    in property <length> kb;
+    init => { self.focus(); }
+    key-pressed(e) => { if e.text == Key.Back || e.text == Key.Escape { Gestalt.abbrechen(); return accept; } reject }
+    Rectangle { background: Th.surface; }
+    VerticalLayout {
+        padding-top: root.oben;
+        padding-bottom: max(root.unten, root.kb);
+        Bar { title: L.t("customDesign"); icon: Ic.close; back => { Gestalt.abbrechen(); }
+            VerticalLayout { alignment: center; Btn { text: L.t("apply"); icon: Ic.check; clicked => { Gestalt.uebernehmen(); } } }
+        }
+        // Die Karte bleibt beim Blättern sichtbar.
+        Rectangle {
+            property <length> breite: min(root.width - 32px, (root.height * 0.32) * 1.5858);
+            height: self.breite / 1.5858 + 12px; background: Th.surface;
+            Image { y: 4px; source: Gestalt.vorschau; image-fit: contain; height: parent.breite / 1.5858; width: Gestalt.hochkant ? self.height / 1.5858 : parent.breite; }
+        }
+        Flickable {
+            vertical-stretch: 1;
+            VerticalLayout {
+                padding-left: 16px; padding-right: 16px; padding-top: 4px; padding-bottom: 24px; spacing: 8px; alignment: start;
+                SectionHeader { text: L.t("design_sectionBase"); }
+                FarbFeld { label: L.t("design_color1"); wert: Gestalt.d.c1; ziel: "c1"; }
+                WrapCheck { text: L.t("design_gradient"); checked: Gestalt.d.gradient; toggled => { Gestalt.setzen("gradient", self.checked ? 1 : 0); } }
+                if Gestalt.d.gradient: FarbFeld { label: L.t("design_color2"); wert: Gestalt.d.c2; ziel: "c2"; }
+                if Gestalt.d.gradient: Regler { label: L.t("design_angle"); maximum: 360; wert: Gestalt.d.angle; anzeige: round(Gestalt.d.angle) + "°"; was: "angle"; }
+
+                SectionHeader { text: L.t("design_sectionShape"); }
+                HorizontalLayout { spacing: 8px; alignment: start;
+                    Chip { text: L.t("design_shape1"); selected: Gestalt.d.shape-index == 0; clicked => { Gestalt.form(0); } }
+                    Chip { text: L.t("design_shape2"); selected: Gestalt.d.shape-index == 1; clicked => { Gestalt.form(1); } }
+                }
+                Wahl { label: L.t("design_shapeKind"); liste: Gestalt.formen; wert: Gestalt.d.s-kind; was: "s-kind"; }
+                if Gestalt.d.s-kind > 0: VerticalLayout { spacing: 8px;
+                    FarbFeld { label: L.t("design_color1"); wert: Gestalt.d.s-color; ziel: "s"; }
+                    Regler { label: L.t("design_position"); wert: Gestalt.d.s-position; anzeige: round(Gestalt.d.s-position * 100) + " %"; was: "s-position"; }
+                    Regler { label: L.t("design_size"); minimum: 0.05; wert: Gestalt.d.s-size; anzeige: round(Gestalt.d.s-size * 100) + " %"; was: "s-size"; }
+                    Regler { label: L.t("design_opacity"); wert: Gestalt.d.s-opacity; anzeige: round(Gestalt.d.s-opacity * 100) + " %"; was: "s-opacity"; }
+                    WrapCheck { text: L.t("design_mirror"); checked: Gestalt.d.s-mirror; toggled => { Gestalt.setzen("s-mirror", self.checked ? 1 : 0); } }
+                }
+
+                SectionHeader { text: L.t("design_sectionPattern"); }
+                Wahl { label: L.t("design_patternKind"); liste: Gestalt.muster; wert: Gestalt.d.p-kind; was: "p-kind"; }
+                if Gestalt.d.p-kind > 0: VerticalLayout { spacing: 8px;
+                    FarbFeld { label: L.t("design_patternColor"); wert: Gestalt.d.p-color; ziel: "p"; }
+                    Regler { label: L.t("design_opacity"); maximum: 0.5; wert: Gestalt.d.p-opacity; anzeige: round(Gestalt.d.p-opacity * 100) + " %"; was: "p-opacity"; }
+                    Regler { label: L.t("design_scale"); minimum: 0.5; maximum: 3; wert: Gestalt.d.p-scale; anzeige: round(Gestalt.d.p-scale * 10) / 10 + "×"; was: "p-scale"; }
+                }
+
+                SectionHeader { text: L.t("design_sectionFinish"); }
+                Wahl { liste: Gestalt.oberflaechen; wert: Gestalt.d.finish; was: "finish"; }
+
+                SectionHeader { text: L.t("design_sectionText"); }
+                Wahl { label: L.t("design_textStyle"); liste: Gestalt.schriften; wert: Gestalt.d.text-style; was: "text-style"; }
+                FarbFeld { label: L.t("design_textColor"); wert: Gestalt.d.text-color; ziel: "t"; }
+                Wahl { label: L.t("design_chip"); liste: Gestalt.chips; wert: Gestalt.d.chip; was: "chip"; }
+                WrapCheck { text: L.t("design_contactless"); checked: Gestalt.d.contactless; toggled => { Gestalt.setzen("contactless", self.checked ? 1 : 0); } }
+                Wahl { label: L.t("design_number"); liste: Gestalt.nummern; wert: Gestalt.d.number; was: "number"; }
+                Wahl { label: L.t("design_orientation"); liste: Gestalt.formate; wert: Gestalt.d.orientation; was: "orientation"; }
+
+                SectionHeader { text: L.t("design_sectionLogo"); }
+                if Gestalt.d.logo-bank != "": HorizontalLayout { alignment: start;
+                    Btn { text: L.t("design_logoTakeBank") + " (" + Gestalt.d.logo-bank + ")"; icon: Ic.account-balance; kind: "tonal"; clicked => { Gestalt.setzen("logo-bank", 1); } }
+                }
+                Wahl { label: L.t("design_logo"); liste: Gestalt.logos; wert: Gestalt.d.logo-index; was: "logo"; }
+                if Gestalt.d.logo-index > 0: VerticalLayout { spacing: 8px;
+                    Wahl { label: L.t("design_logoPosition"); liste: Gestalt.lagen; wert: Gestalt.d.logo-pos; was: "logo-pos"; }
+                    WrapCheck { text: L.t("design_logoMono"); checked: Gestalt.d.logo-tint; toggled => { Gestalt.setzen("logo-tint", self.checked ? 1 : 0); } }
+                    if Gestalt.d.logo-tint: FarbFeld { label: L.t("design_logoColor"); wert: Gestalt.d.logo-color; ziel: "l"; }
+                }
+
+                if Gestalt.vorlagen.length > 0: SectionHeader { text: L.t("design_sectionTemplates"); }
+                if Gestalt.vorlagen.length > 0: TplStrip { items: Gestalt.vorlagen; chosen(id) => { Gestalt.vorlage(id); } }
+                HorizontalLayout { alignment: start; padding-top: 8px;
+                    Btn { text: L.t("design_exportSvg"); icon: Ic.download; kind: "text"; clicked => { Gestalt.svg(); } }
+                }
+            }
+        }
+    }
+}
+
+export component FarbDialog inherits DialogFrame {
+    title: L.t("design_pickColor");
+    dismissed => { Gestalt.farbe-offen = false; }
+    FocusScope {
+        init => { self.focus(); }
+        key-pressed(e) => { if e.text == Key.Back || e.text == Key.Escape { Gestalt.farbe-offen = false; return accept; } reject }
+        VerticalLayout { spacing: 12px;
+            VerticalLayout { spacing: 6px;
+                for r in 4: HorizontalLayout { spacing: 6px; height: 36px;
+                    for c in 8: Rectangle { horizontal-stretch: 1; border-radius: 6px; background: Gestalt.palette[r * 8 + c]; border-width: 1px; border-color: Th.outline-variant;
+                        TouchArea { clicked => { Gestalt.palette-gewaehlt(r * 8 + c); } }
+                    }
+                }
+            }
+            Text { text: L.t("design_hex"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+            LineEdit { input-method-hints: { capitalization: CapitalizationMode.none, auto-correct: false, auto-complete: false };
+                text <=> Gestalt.farbe-hex; accepted => { Gestalt.hex-gewaehlt(Gestalt.farbe-hex); } }
+            if Gestalt.farbe-fehler != "": Text { text: Gestalt.farbe-fehler; color: Th.error; }
+            FlexboxLayout { spacing: 8px; alignment: end;
+                Btn { text: L.t("cancel"); kind: "text"; clicked => { Gestalt.farbe-offen = false; } }
+                Btn { text: L.t("apply"); icon: Ic.check; clicked => { Gestalt.hex-gewaehlt(Gestalt.farbe-hex); } }
+            }
+        }
+    }
+}

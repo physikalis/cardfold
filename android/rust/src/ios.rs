@@ -21,6 +21,7 @@ unsafe extern "C" {
     fn cf_ort_lesen(uri: *const c_char, laenge: *mut usize) -> *mut u8;
     fn cf_ort_schreiben(uri: *const c_char, daten: *const u8, laenge: usize) -> bool;
     fn cf_ort_waehlen(modus: *const c_char, name: *const c_char, daten: *const u8, laenge: usize);
+    fn cf_drucken(name: *const c_char, html: *const c_char);
     fn cf_sprachdatei();
     fn cf_daten_waehlen();
     fn cf_wappen_waehlen();
@@ -213,6 +214,8 @@ pub fn ort_lesen(uri: &str) -> Option<Vec<u8>> {
 }
 
 pub fn ort_schreiben(uri: &str, b: &[u8]) -> bool { unsafe { cf_ort_schreiben(c(uri).as_ptr(), b.as_ptr(), b.len()) } }
+
+pub fn drucken(name: &str, html: &str) { unsafe { cf_drucken(c(name).as_ptr(), c(html).as_ptr()) } }
 
 pub fn ort_waehlen(modus: &str, name: &str, inhalt: &[u8]) {
     unsafe { cf_ort_waehlen(c(modus).as_ptr(), c(name).as_ptr(), inhalt.as_ptr(), inhalt.len()) }

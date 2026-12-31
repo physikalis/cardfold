@@ -18,7 +18,7 @@ fn texts(lang: usize) -> T {
 }
 
 /// HTML-Seite des Notfallblatts.
-pub fn sheet_html(v: &Vault, live: &[Entry], lang: usize, backup_dir: &str, second: Option<&str>) -> String {
+pub fn sheet_html(v: &Vault, live: &[Entry], lang: usize, datei: &str, backup_dir: &str, second: Option<&str>) -> String {
     let t = texts(lang);
     let mut h = String::new();
     let _ = write!(h, "<!DOCTYPE html><html lang=\"{}\"><head><meta charset=\"utf-8\"><title>{} – {}</title><style>
@@ -32,7 +32,7 @@ table {{ border-collapse: collapse; width: 100%; }} tr + tr td {{ border-top: 1p
 </style></head><body>", esc(&crate::i18n::code(lang)), t.title, esc(&v.name()));
     let _ = write!(h, "<h1>{} – {}</h1><p class=\"muted\">{}: {} · {}</p>", t.title, esc(&v.name()), t.made, chrono::Local::now().format("%d.%m.%Y"), t.intro);
     let _ = write!(h, "<h2>{}</h2><table><tr><td>{}</td><td><code>{}</code></td></tr><tr><td>{}</td><td><code>{}</code></td></tr>",
-        t.where_, t.file, esc(&v.path.display().to_string()), t.backups, esc(backup_dir));
+        t.where_, t.file, esc(datei), t.backups, esc(backup_dir));
     if let Some(s) = second.filter(|s| !s.trim().is_empty()) { let _ = write!(h, "<tr><td>{}</td><td><code>{}</code></td></tr>", t.second, esc(s)); }
     let mut devs: Vec<String> = v.sync_members().iter().filter(|m| m.active()).map(|m| m.name.clone()).collect();
     devs.sort(); devs.dedup();

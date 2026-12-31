@@ -12,7 +12,7 @@ fn err(msg: impl std::fmt::Display) -> String { serde_json::json!({"error": msg.
 
 fn open(dir: &str, pw: &str) -> Result<vault::Vault, String> {
     let path = vault_path(Path::new(dir)).ok_or_else(|| sprache::kt("andAfNoVault"))?;
-    vault::Vault::open(&path, pw).map_err(|e| match e { vault::VaultError::WrongPassword => sprache::kt("andWrongPassword"), e => e.to_string() })
+    schluessel::oeffnen(&path, pw).map_err(|e| match e { vault::VaultError::WrongPassword => sprache::kt("andWrongPassword"), e => e.to_string() })
 }
 
 /// Karten mit Nummer und Kunden-, Bonus- und Mitgliedskarten: [{"title","number","member","holder","expiry","month","year","cvv","network"}].
@@ -48,15 +48,16 @@ fn find_cards(dir: &str, pw: &str) -> String {
 }
 
 /// Vor dem Speichern prüfen, ob es für die App/Webseite und den Benutzer schon eine Anmeldung gibt.
-/// {"status":"new"} | {"status":"exists","uuid","title","same"} | {"error"}
+/// {"status":"new"} | {"status":"exists","uuid","title","user","same"} | {"error"}; `same` = steht mit diesem Passwort schon im Tresor.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_de_physikalis_cardfold_rs_Native_saveCheck<'l>(mut env: JNIEnv<'l>, _c: JClass<'l>, dir: JString<'l>, pw: JString<'l>, url: JString<'l>, user: JString<'l>) -> jstring {
+pub extern "system" fn Java_de_physikalis_cardfold_rs_Native_saveCheck<'l>(mut env: JNIEnv<'l>, _c: JClass<'l>, dir: JString<'l>, pw: JString<'l>, url: JString<'l>, user: JString<'l>, pass: JString<'l>) -> jstring {
     let dir = jstr(&mut env, &dir).unwrap_or_default();
     let pw = jstr(&mut env, &pw).unwrap_or_default();
     let url = jstr(&mut env, &url).unwrap_or_default();
     let user = jstr(&mut env, &user).unwrap_or_default();
+    let pass = jstr(&mut env, &pass).unwrap_or_default();
     sprache::kotlin_sprache(&mut env, Path::new(&dir));
-    let r = save_check(&dir, &pw, &url, &user);
+    let r = save_check(&dir, &pw, &url, &user, &pass);
     out(&env, r)
 }
 
@@ -81,12 +82,20 @@ pub(crate) fn treffer<'a>(live: &'a [vault::Entry], url: &str, user: &str) -> Op
     None
 }
 
-fn save_check(dir: &str, pw: &str, url: &str, user: &str) -> String {
+fn save_check(dir: &str, pw: &str, url: &str, user: &str, pass: &str) -> String {
     let mut v = match open(dir, pw) { Ok(v) => v, Err(e) => return err(e) };
     let (live, _) = v.entries();
-    match treffer(&live, url, user) {
-        Some(e) => serde_json::json!({"status": "exists", "uuid": e.uuid, "title": verweise::feld(&live, e, "Title"), "user": verweise::feld(&live, e, "UserName"), "same": false}).to_string(),
-        None => serde_json::json!({"status": "new"}).to_string(),
+    pruefen(&live, url, user, pass).to_string()
+}
+
+fn pruefen(live: &[vault::Entry], url: &str, user: &str, pass: &str) -> serde_json::Value {
+    let f = |e: &vault::Entry, k: &str| verweise::feld(live, e, k);
+    // Von Hand eingetippt, was schon im Tresor steht: nichts zu fragen.
+    let schon_da = |e: &&vault::Entry| !pass.is_empty() && same_target(live, e, url) > 0 && f(e, "Password") == pass && (user.is_empty() || f(e, "UserName").eq_ignore_ascii_case(user));
+    let same = live.iter().find(schon_da);
+    match same.or_else(|| treffer(live, url, user)) {
+        Some(e) => serde_json::json!({"status": "exists", "uuid": e.uuid, "title": f(e, "Title"), "user": f(e, "UserName"), "same": same.is_some()}),
+        None => serde_json::json!({"status": "new"}),
     }
 }
 
@@ -163,6 +172,21 @@ pub(crate) mod tests {
         let jetzt = chrono::NaiveDateTime::default();
         vault::Entry { uuid: uuid.into(), type_id: "login".into(), title: uuid.into(), values: werte.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(), design: None,
             attachments: vec![], tags: vec![], favorite: false, in_trash: false, created: jetzt, modified: jetzt, moved: None, folder: String::new(), protected: Default::default() }
+    }
+
+    #[test]
+    fn speicherfrage_nur_bei_neuem() {
+        let app = "androidapp://com.comdirect.phototan";
+        let live = [eintrag("app", &[("URL", app), ("Password", "geheim")]), eintrag("web", &[("URL", "https://www.comdirect.de"), ("UserName", "12345678"), ("Password", "pin")])];
+        let p = |url: &str, user: &str, pass: &str| { let j = pruefen(&live, url, user, pass); (j["status"].as_str().unwrap().to_string(), j["same"].as_bool().unwrap_or(false)) };
+        assert_eq!(p(app, "", "geheim"), ("exists".into(), true));
+        assert_eq!(p(app, "", "neu"), ("exists".into(), false));
+        assert_eq!(p("https://kunde.comdirect.de", "12345678", "pin"), ("exists".into(), true));
+        assert_eq!(p("https://www.comdirect.de", "12345678", "pin"), ("exists".into(), true));
+        assert_eq!(p("https://www.comdirect.de", "999", "pin"), ("new".into(), false));
+        // Ähnlicher Name: nur für die Reihenfolge
+        assert!(crate::app_aehnlich("com.comdirect.phototan", "https://www.comdirect.de") && crate::app_aehnlich("de.ing.banking", "https://www.ing.de"));
+        assert!(!crate::app_aehnlich("com.banking.app", "https://www.ing.de") && !crate::app_aehnlich("com.android.app", "") && !crate::app_aehnlich("com.comdirect.phototan", app));
     }
 
     #[test]

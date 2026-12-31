@@ -1,6 +1,7 @@
 // Brücke zwischen Rust (android/rust/src/ios.rs) und iOS: das Gegenstück zu MainActivity.kt.
 // Zwischenablage, Sperre beim Verlassen, Sichtschutz im App-Umschalter, Datei- und Bildauswahl, Links, Helligkeit.
 // Alle Texte sind UTF-8; Speicher aus cf_* gibt Rust mit cf_frei zurück.
+#import <WebKit/WebKit.h>
 #import <UIKit/UIKit.h>
 #import <LocalAuthentication/LocalAuthentication.h>
 #import <PhotosUI/PhotosUI.h>
@@ -447,6 +448,45 @@ void cf_ort_waehlen(const char *modus, const char *name, const uint8_t *daten, s
         NSURL *u = [m isEqualToString:@"oeffnen"] ? nil : Vorlaeufig(n, d);
         if (!u && ![m isEqualToString:@"oeffnen"]) { cardfold_ios_ort(m.UTF8String, NULL, ""); return; }
         Zeigen(m, u);
+    });
+}
+
+/// Druckt eine HTML-Seite über den Druckdialog; WebKit setzt sie unsichtbar und ohne JavaScript.
+@interface CFDruck : NSObject <WKNavigationDelegate>
+@property (nonatomic, strong) WKWebView *seite;
+@property (nonatomic, copy) NSString *name;
+@end
+static CFDruck *Druck;
+@implementation CFDruck
+- (void)webView:(WKWebView *)w didFinishNavigation:(WKNavigation *)n {
+    UIPrintInteractionController *p = UIPrintInteractionController.sharedPrintController;
+    UIPrintInfo *i = UIPrintInfo.printInfo;
+    i.jobName = self.name;
+    p.printInfo = i;
+    p.printFormatter = w.viewPrintFormatter;
+    void (^fertig)(UIPrintInteractionController *, BOOL, NSError *) = ^(UIPrintInteractionController *c, BOOL ok, NSError *e) { [self.seite removeFromSuperview]; c.printFormatter = nil; Druck = nil; };
+    UIView *v = Oben().view;
+    if (UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad) [p presentFromRect:CGRectMake(CGRectGetMidX(v.bounds), CGRectGetMidY(v.bounds), 1, 1) inView:v animated:YES completionHandler:fertig];
+    else [p presentAnimated:YES completionHandler:fertig];
+}
+@end
+
+void cf_drucken(const char *name, const char *html) {
+    NSString *n = Text(name), *h = Text(html);
+    Haupt(^{
+        UIView *v = Oben().view;
+        if (!v) return;
+        WKWebViewConfiguration *k = [WKWebViewConfiguration new];
+        k.websiteDataStore = WKWebsiteDataStore.nonPersistentDataStore;
+        k.defaultWebpagePreferences.allowsContentJavaScript = NO;
+        [Druck.seite removeFromSuperview];
+        Druck = [CFDruck new];
+        Druck.name = n;
+        // Außerhalb des Bildschirms: WebKit setzt die Seite nur, wenn sie in einem Fenster hängt.
+        Druck.seite = [[WKWebView alloc] initWithFrame:CGRectMake(-2000, 0, 800, 1100) configuration:k];
+        Druck.seite.navigationDelegate = Druck;
+        [v addSubview:Druck.seite];
+        [Druck.seite loadHTMLString:h baseURL:nil];
     });
 }
 

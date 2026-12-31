@@ -212,25 +212,7 @@ impl App {
         if t.id != "wifi" { return; }
         let Some((_, data)) = self.qr_of(&e, &t) else { return };
         let Some(svg) = qr_svg(&data, 300) else { return };
-        let ssid = e.get("SSID").unwrap_or("").to_string();
-        let pw = e.get("Password").unwrap_or("").to_string();
-        let valid = e.get("Valid Until").unwrap_or("").to_string();
-        let html = format!(
-            "<!DOCTYPE html><html lang=\"{lang}\"><head><meta charset=\"utf-8\"><title>{title}</title><style>\
-@page {{ size: A6 portrait; margin: 8mm; }} body {{ font-family: 'Segoe UI', Arial, sans-serif; margin: 0; color: #111; }}\
-.k {{ width: 89mm; margin: 0 auto; text-align: center; }} h1 {{ font-size: 15pt; margin: 2mm 0 4mm; }}\
-.qr svg {{ width: 62mm; height: 62mm; }} .l {{ font-size: 8pt; color: #555; margin-top: 3mm; text-transform: uppercase; letter-spacing: .08em; }}\
-.v {{ font-size: 13pt; font-weight: 600; word-break: break-all; }} .h {{ font-size: 8pt; color: #555; margin-top: 4mm; }}\
-</style></head><body onload=\"window.print()\"><div class=\"k\"><h1>{title}</h1><div class=\"qr\">{svg}</div>\
-<div class=\"l\">{l_ssid}</div><div class=\"v\">{ssid}</div>{pw_block}{valid_block}<div class=\"h\">{hint}</div></div></body></html>",
-            lang = ["de", "en", "es"].get(self.lang as usize).unwrap_or(&"de"),
-            title = esc(&self.t("guestTitle")),
-            l_ssid = esc(&self.t("field_ssid")),
-            ssid = esc(&ssid),
-            pw_block = if pw.is_empty() { String::new() } else { format!("<div class=\"l\">{}</div><div class=\"v\">{}</div>", esc(&self.t("field_password")), esc(&pw)) },
-            valid_block = if valid.is_empty() { String::new() } else { format!("<div class=\"l\">{}</div><div class=\"v\">{}</div>", esc(&self.t("field_validUntil")), esc(&valid)) },
-            hint = esc(&self.t("guestHint")),
-        );
+        let html = crate::gaestekarte::html(&e, &svg, self.lang as usize);
         let p = std::env::temp_dir().join("Cardfold Gästekarte.html");
         match std::fs::write(&p, html) {
             Ok(()) => {

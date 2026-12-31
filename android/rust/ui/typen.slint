@@ -1,0 +1,177 @@
+// Kartentypen auf Handy und Tablet: Liste und Bearbeiten (Gegenstück zu „Kartentypen“ in ui/app.slint).
+import { ComboBox, LineEdit, Switch } from "std-widgets.slint";
+import { Th, Icon, IconBtn, Btn, SectionHeader } from "../../../ui/theme.slint";
+import { Ic } from "../../../ui/icons.slint";
+import { L } from "../../../ui/l10n.slint";
+import { WrapCheck, Bar } from "bausteine.slint";
+
+export struct TypZeile { id: string, name: string, icon: string, sub: string, kopf: string }
+// Zeile der Feldliste: Gruppe oder Feld (feld = Platz im Typ)
+export struct TypFeld { gruppe: bool, feld: int, name: string, art: int, art-name: string, karte: bool, kopie: bool, liste: bool, eintraege: string, erstes: bool, letztes: bool }
+
+export global Typen {
+    in property <[TypZeile]> liste;
+    callback zeigen();
+    callback schliessen();
+    callback neu();
+    callback oeffnen(string);
+    callback kopieren(string);
+    callback aus-eintrag();
+    // Bearbeiten
+    in property <string> titel;
+    in-out property <string> name;
+    in-out property <string> tag;
+    in-out property <string> neues-feld;
+    in property <string> zeichen;
+    in property <[string]> symbole;
+    in property <int> symbol;
+    in property <[string]> warnzeiten;
+    in property <int> warnzeit;
+    in property <bool> als-karte;
+    in property <[string]> vorlagen;
+    in property <int> vorlage;
+    in property <[TypFeld]> felder;
+    in property <[string]> arten;
+    in property <int> offen: -1;
+    in property <string> info;
+    in property <string> fehler;
+    in property <string> loeschen-text;
+    callback symbol-gewaehlt(int);
+    callback warnzeit-gewaehlt(int);
+    callback karte-geschaltet(bool);
+    callback vorlage-gewaehlt(int);
+    callback zeile-oeffnen(int);
+    callback umbenennen(int, string);
+    callback getippt(int, bool, string);
+    callback art-gewaehlt(int, int);
+    callback haken(int, string, bool);
+    callback eintraege(int, string);
+    callback schieben(int, int);
+    callback entfernen(int);
+    callback feld-neu(string);
+    callback gruppe-neu();
+    callback speichern();
+    callback loeschen();
+    callback abbrechen();
+}
+
+export component TypenSeite inherits FocusScope {
+    in property <length> oben;
+    in property <length> unten;
+    init => { self.focus(); }
+    key-pressed(e) => { if e.text == Key.Back || e.text == Key.Escape { Typen.schliessen(); return accept; } reject }
+    Rectangle { background: Th.surface; }
+    VerticalLayout {
+        padding-top: root.oben; padding-bottom: root.unten;
+        Bar { title: L.t("typesTitle"); back => { Typen.schliessen(); }
+            VerticalLayout { alignment: center; Btn { text: L.t("newType"); icon: Ic.add; kind: "tonal"; clicked => { Typen.neu(); } } }
+        }
+        Flickable {
+            vertical-stretch: 1;
+            VerticalLayout { padding-left: 8px; padding-right: 8px; padding-bottom: 24px; alignment: start;
+                for t in Typen.liste: Rectangle {
+                    height: t.kopf != "" ? 40px : 60px;
+                    if t.kopf != "": Text { x: 8px; width: parent.width - 16px; height: parent.height - 4px; text: t.kopf; font-size: 14px; font-weight: 600; color: Th.primary; vertical-alignment: bottom; overflow: elide; }
+                    if t.kopf == "": TouchArea { clicked => { Typen.oeffnen(t.id); } }
+                    if t.kopf == "": HorizontalLayout { padding-left: 8px; spacing: 12px;
+                        Icon { icon: t.icon; width: 28px; font-size: 24px; color: Th.on-surface-variant; }
+                        VerticalLayout { alignment: center; horizontal-stretch: 1;
+                            Text { text: t.name; font-size: 16px; color: Th.on-surface; overflow: elide; }
+                            Text { text: t.sub; font-size: 12px; color: Th.on-surface-variant; overflow: elide; }
+                        }
+                        VerticalLayout { alignment: center; IconBtn { icon: Ic.copy-outlined; tip: L.t("duplicateType"); width: 48px; height: 48px; clicked => { Typen.kopieren(t.id); } } }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component TypSeite inherits FocusScope {
+    in property <length> oben;
+    in property <length> unten;
+    in property <length> kb;
+    init => { self.focus(); }
+    key-pressed(e) => { if e.text == Key.Back || e.text == Key.Escape { Typen.abbrechen(); return accept; } reject }
+    Rectangle { background: Th.surface; }
+    VerticalLayout {
+        padding-top: root.oben; padding-bottom: max(root.unten, root.kb);
+        Bar { title: Typen.titel; icon: Ic.close; back => { Typen.abbrechen(); }
+            VerticalLayout { alignment: center; Btn { text: L.t("save"); icon: Ic.check; clicked => { Typen.speichern(); } } }
+        }
+        if Typen.fehler != "": HorizontalLayout { padding-left: 16px; padding-right: 16px; Text { text: Typen.fehler; color: Th.error; wrap: word-wrap; } }
+        Flickable {
+            vertical-stretch: 1;
+            VerticalLayout { padding-left: 16px; padding-right: 16px; padding-top: 4px; padding-bottom: 24px; spacing: 6px; alignment: start;
+                Text { text: L.t("typeName"); font-size: 12px; color: Th.on-surface-variant; }
+                LineEdit { text <=> Typen.name; }
+                Text { text: L.t("typeIcon"); font-size: 12px; color: Th.on-surface-variant; }
+                HorizontalLayout { spacing: 8px;
+                    Icon { icon: Typen.zeichen; width: 28px; font-size: 24px; }
+                    ComboBox { min-height: 44px; horizontal-stretch: 1; model: Typen.symbole; current-index: Typen.symbol; selected => { Typen.symbol-gewaehlt(self.current-index); } }
+                }
+                Text { text: L.t("typeNewTag"); font-size: 12px; color: Th.on-surface-variant; }
+                LineEdit { text <=> Typen.tag; placeholder-text: L.t("typeNewTagHint"); }
+                Text { text: L.t("typeWarn"); font-size: 12px; color: Th.on-surface-variant; }
+                ComboBox { min-height: 44px; model: Typen.warnzeiten; current-index: Typen.warnzeit; selected => { Typen.warnzeit-gewaehlt(self.current-index); } }
+                HorizontalLayout { spacing: 12px; padding-top: 6px;
+                    VerticalLayout { horizontal-stretch: 1; alignment: center;
+                        Text { text: L.t("typeShowAsCard"); color: Th.on-surface; wrap: word-wrap; }
+                        Text { text: L.t("typeShowAsCardHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                    }
+                    VerticalLayout { alignment: center; Switch { checked: Typen.als-karte; toggled => { Typen.karte-geschaltet(self.checked); } } }
+                }
+                Text { text: L.t("typeTemplate"); font-size: 12px; color: Th.on-surface-variant; }
+                ComboBox { min-height: 44px; model: Typen.vorlagen; current-index: Typen.vorlage; selected => { Typen.vorlage-gewaehlt(self.current-index); } }
+                if Typen.info != "": Text { text: Typen.info; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+
+                SectionHeader { text: L.t("typeFields"); }
+                for f[i] in Typen.felder: Rectangle {
+                    border-radius: 8px; border-width: f.gruppe ? 0px : 1px; border-color: Th.outline-variant;
+                    background: Typen.offen == i ? Th.container-low : transparent;
+                    // Rechteck und Bedingung nur mit Layout dazwischen: sonst zählt die Höhe des Inhalts nicht mit.
+                    VerticalLayout {
+                        if f.gruppe: VerticalLayout { padding-top: 10px;
+                            LineEdit { text: f.name; edited(t) => { Typen.getippt(i, false, t); } accepted(t) => { Typen.umbenennen(i, t); } changed has-focus => { if !self.has-focus && self.text != f.name { Typen.umbenennen(i, self.text); } } }
+                        }
+                        if !f.gruppe: VerticalLayout {
+                            Rectangle { height: 52px;
+                                TouchArea { clicked => { Typen.zeile-oeffnen(i); } }
+                                HorizontalLayout { padding-left: 12px; padding-right: 8px; spacing: 8px;
+                                    VerticalLayout { alignment: center; horizontal-stretch: 1;
+                                        Text { text: f.name; color: Th.on-surface; overflow: elide; }
+                                        Text { text: f.art-name + (f.karte ? " · " + L.t("colOnCard") : ""); font-size: 12px; color: Th.on-surface-variant; overflow: elide; }
+                                    }
+                                    Icon { icon: Typen.offen == i ? Ic.expand-less : Ic.expand-more; width: 24px; }
+                                }
+                            }
+                            if Typen.offen == i: VerticalLayout { padding-left: 12px; padding-right: 12px; padding-bottom: 10px; spacing: 4px;
+                                Text { text: L.t("colFieldName"); font-size: 12px; color: Th.on-surface-variant; }
+                                LineEdit { text: f.name; edited(t) => { Typen.getippt(i, false, t); } accepted(t) => { Typen.umbenennen(i, t); } changed has-focus => { if !self.has-focus && self.text != f.name { Typen.umbenennen(i, self.text); } } }
+                                Text { text: L.t("colFieldType"); font-size: 12px; color: Th.on-surface-variant; }
+                                ComboBox { min-height: 44px; model: Typen.arten; current-index: f.art; selected => { Typen.art-gewaehlt(i, self.current-index); } }
+                                if f.liste: Text { text: L.t("optionsLabel"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                                if f.liste: LineEdit { text: f.eintraege; edited(t) => { Typen.getippt(i, true, t); } accepted(t) => { Typen.eintraege(i, t); } changed has-focus => { if !self.has-focus && self.text != f.eintraege { Typen.eintraege(i, self.text); } } }
+                                WrapCheck { text: L.t("colOnCard"); checked: f.karte; toggled => { Typen.haken(i, "card", self.checked); } }
+                                WrapCheck { text: L.t("colCopyBelow"); checked: f.kopie; toggled => { Typen.haken(i, "copy", self.checked); } }
+                                HorizontalLayout { alignment: start; spacing: 4px;
+                                    IconBtn { icon: Ic.arrow-upward; tip: L.t("moveUp"); width: 48px; height: 48px; enabled: !f.erstes; clicked => { Typen.schieben(i, -1); } }
+                                    IconBtn { icon: Ic.arrow-downward; tip: L.t("moveDown"); width: 48px; height: 48px; enabled: !f.letztes; clicked => { Typen.schieben(i, 1); } }
+                                    IconBtn { icon: Ic.delete-outline; tip: L.t("remove"); ink: Th.error; width: 48px; height: 48px; clicked => { Typen.entfernen(i); } }
+                                }
+                            }
+                        }
+                    }
+                }
+                HorizontalLayout { spacing: 8px; padding-top: 8px;
+                    LineEdit { horizontal-stretch: 1; text <=> Typen.neues-feld; placeholder-text: L.t("fieldName"); accepted(t) => { Typen.feld-neu(t); } }
+                    Btn { text: L.t("add"); icon: Ic.add; kind: "tonal"; clicked => { Typen.feld-neu(Typen.neues-feld); } }
+                }
+                FlexboxLayout { spacing: 8px;
+                    Btn { text: L.t("newGroup"); icon: Ic.add; kind: "outlined"; clicked => { Typen.gruppe-neu(); } }
+                    if Typen.loeschen-text != "": Btn { text: Typen.loeschen-text; icon: Ic.delete-outline; kind: "text"; clicked => { Typen.loeschen(); } }
+                }
+            }
+        }
+    }
+}

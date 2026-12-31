@@ -2,6 +2,10 @@
 //! Kotlin nur für Fingerabdruck/Keystore, Zwischenablage und den Autofill-Dienst (über JNI).
 #![cfg_attr(not(target_os = "android"), allow(dead_code))]
 #[path = "../../../src/design.rs"] #[allow(dead_code)] mod design;
+#[path = "../../../src/entwurf.rs"] #[allow(dead_code)] mod entwurf;
+#[path = "../../../src/keyfile.rs"] mod keyfile;
+#[path = "../../../src/notfall.rs"] mod notfall;
+#[path = "../../../src/gaestekarte.rs"] mod gaestekarte;
 #[path = "../../../src/card.rs"] #[allow(dead_code)] mod card;
 #[path = "../../../src/strichcode.rs"] #[allow(dead_code)] mod strichcode;
 // Kunden- und Mitgliedskarten mit QR- bzw. Strichcode (Zeichnen) und Code-Erkennung (rxing), wie am PC
@@ -43,6 +47,12 @@ mod sync_android;
 mod pwgen;
 mod edit;
 mod autofill;
+mod anhang;
+mod gestalt;
+mod kategorien;
+mod schluessel;
+mod typen;
+mod vorlagen_handy;
 mod eingang;
 mod einlesen;
 mod chip_handy;
@@ -240,6 +250,33 @@ fn call_void_str(name: &str, arg: &str) {
     #[cfg(target_os = "ios")]
     if name == "bioEnroll" { ios::bio_merken(arg); }
     with_activity(|env, act| { let s = env.new_string(arg)?; env.call_method(act, name, "(Ljava/lang/String;)V", &[JValue::Object(&s)])?; Ok(()) });
+}
+
+/// Druckdialog des Systems mit einer HTML-Seite öffnen; dabei entsteht keine Datei. Ohne Druckdienst: Datei sichern.
+pub(crate) fn drucken(name: &str, html: String) {
+    #[cfg(target_os = "ios")]
+    ios::drucken(name, &html);
+    #[cfg(not(target_os = "ios"))]
+    {
+        let ok = with_activity(|env, act| {
+            let (n, h) = (env.new_string(name)?, env.new_string(&html)?);
+            env.call_method(act, "drucken", "(Ljava/lang/String;Ljava/lang/String;)Z", &[JValue::Object(&n), JValue::Object(&h)])?.z()
+        });
+        if ok != Some(true) { anhang::ausgeben(&format!("{name}.html"), html.into_bytes()); }
+    }
+}
+
+/// WLAN-Eintrag als Gästekarte A6 drucken.
+fn gaestekarte_drucken() {
+    let Some(html) = with_st(|s| {
+        let uuid = s.detail.as_ref()?.uuid.clone();
+        let v = s.vault.as_mut()?;
+        let live = v.entries().0;
+        let e = verweise::aufgeloest(&live, live.iter().find(|e| e.uuid == uuid)?).0;
+        let (_, code) = sonder::qr_of(&e, &typ(v, &e.type_id))?;
+        Some(gaestekarte::html(&e, &sonder::qr_svg(&code, 300)?, sprache::aktuell()))
+    }).flatten() else { return };
+    drucken(&tr("guestTitle"), html);
 }
 
 fn insets_px() -> (i32, i32) {
@@ -610,6 +647,7 @@ fn refresh_vaults(w: &AppWindow) {
     w.set_vault_index(cur.as_ref().and_then(|c| files.iter().position(|p| p == c)).unwrap_or(0) as i32);
     w.set_vault_name(ss(cur.as_ref().map(stem).unwrap_or_else(|| tr("andNoVault"))));
     w.set_due_hint(ss(if files.is_empty() { String::new() } else { due_hint(&dir) }));
+    schluessel::zeigen(w);
 }
 
 /// Ablaufhinweis für den Sperrbildschirm aus „faellig.json“ (dieselbe Liste wie die tägliche Benachrichtigung):
@@ -790,6 +828,7 @@ impl St {
         w.set_st_autofill(autofill_state());
         w.set_vault_open(self.vault.is_some());
         w.set_st_vault_name(ss(self.vault.as_ref().map(|v| v.name()).unwrap_or_default()));
+        w.set_st_keyfile_on(self.vault.as_ref().is_some_and(|v| v.has_keyfile()));
         sprache::auswahl(&w, c.sprache.as_deref());
     }
 
@@ -970,6 +1009,10 @@ impl St {
 
     fn lock(&mut self) {
         gauth::leeren();
+        anhang::vergessen();
+        gestalt::vergessen(&self.w());
+        typen::vergessen();
+        self.w().global::<Kategorien>().set_offen(-1);
         self.vault = None;
         self.password.clear();
         self.rows.clear();
@@ -1042,7 +1085,7 @@ fn start_unlock(pw: String, typed: bool) {
         let t0 = Instant::now();
         // Gewählter Speicherort (Cloud-Ordner o. Ä.): neuere Fassung holen, sonst die Kopie auf dem Gerät.
         let g = orte::holen(&dir, &path);
-        let mut r = vault::Vault::open(&path, &pw);
+        let mut r = schluessel::oeffnen(&path, &pw);
         let mut hinweis = g.hinweis;
         if let (Ok(v), Some(fern)) = (r.as_mut(), g.zusammenfuehren.as_ref()) {
             match v.merge_transfer(fern, &pw) {
@@ -1415,6 +1458,7 @@ fn open_uuid_ex(uuid: &str, show: bool) {
         // Bankkarte ↔ Konto-Karte mit GiroCode (gleiche IBAN): Verknüpfung als Zeile direkt hinter der IBAN (13.2).
         let v = s.vault.as_ref()?;
         let links = gemeinsam::giro_links(&live, &e, &t, &|id| typ(v, id).is_payment_card);
+        let can_guest = t.id == "wifi" && sonder::qr_of(&e, &t).is_some();
         let can_giro = gemeinsam::kann_giro(&t, &e, links.len());
         let at = rows.iter().position(|r| r.key == "IBAN").map(|i| i + 1).unwrap_or(rows.len());
         for (k, (label, x)) in links.iter().enumerate() {
@@ -1439,9 +1483,11 @@ fn open_uuid_ex(uuid: &str, show: bool) {
         let visa_ids: Vec<String> = visa.iter().map(|(z, _)| z.uuid.clone()).collect();
         // Gespeichertes Foto der Datenseite (Visum: der Visumseite), 14.17; dekodiert wird im Hintergrund.
         let foto = gemeinsam::seitenfoto_label(&t).and_then(|l| gemeinsam::seitenfoto(&e).and_then(|n| v.attachment(&e.uuid, &n)).map(|b| (tr(l), b)));
+        w.set_d_attachments(Rc::new(VecModel::from(e.attachments.iter().map(ss).collect::<Vec<_>>())).into());
         w.set_d_visa_show(pass);
         w.set_d_visas(Rc::new(VecModel::from(visa_rows)).into());
         w.set_d_can_giro(can_giro);
+        w.set_d_can_guest(can_guest);
         match &foto {
             Some((l, _)) => w.set_d_page_photo_label(ss(l.to_uppercase())),
             None => { w.set_d_page_photo_label(ss("")); w.set_d_page_photo(Image::default()); }
@@ -1696,6 +1742,13 @@ fn foto_zeigen(uuid: &str) {
         let titel = if e.title.trim().is_empty() { label } else { format!("{} · {label}", e.title) };
         Some((s.w(), titel, bytes))
     }).flatten() else { return };
+    let _ = w;
+    foto_zeigen_mit(titel, bytes);
+}
+
+/// Ein Foto groß zeigen (Antippen oder Zurück schließt).
+fn foto_zeigen_mit(titel: String, bytes: Vec<u8>) {
+    let Some(w) = with_st(|s| s.w()) else { return };
     w.set_photo_title(ss(titel));
     w.set_photo_img(Image::default());
     w.set_photo_open(true);
@@ -1771,7 +1824,7 @@ fn reload_from_disk(path: PathBuf) {
     let Some((pw, same)) = with_st(|s| (s.password.clone(), s.vault.as_ref().is_some_and(|v| v.path == path))) else { return };
     if !same { return; }
     std::thread::spawn(move || {
-        let r = vault::Vault::open(&path, &pw);
+        let r = schluessel::oeffnen(&path, &pw);
         let _ = slint::invoke_from_event_loop(move || {
             let still = with_st(|s| s.vault.as_ref().is_some_and(|v| v.path == path)).unwrap_or(false);
             if !still { return; }
@@ -1866,34 +1919,42 @@ fn url_score(url: &str, pkg: &str, want_host: &str) -> u8 {
     if import::base_domain(&h) == import::base_domain(want_host) { 1 } else { 0 }
 }
 
+/// Heißt die App wie die Webseite des Eintrags (`com.comdirect.phototan` zu comdirect.de)? Nur ein Hinweis für die Reihenfolge:
+/// Einen Paketnamen kann jede App tragen, deshalb wird so ein Eintrag nie von selbst eingesetzt.
+fn app_aehnlich(pkg: &str, url: &str) -> bool {
+    let d = import::base_domain(&import::host_of(url));
+    let name = d.split('.').next().unwrap_or("").replace('-', "").to_lowercase();
+    if name.len() < 3 || url.starts_with("androidapp://") { return false; }
+    pkg.to_lowercase().split('.').any(|t| { let t = t.replace('_', ""); t == name || (name.len() >= 5 && t.contains(&name)) })
+}
+
+/// Alle Anmeldungen für das Ausfüllen: passende zuerst (`match`), dann ähnlich benannte, dann der Rest nach Titel.
 fn find_logins(dir: &Path, pw: &str, pkg: &str, domain: &str) -> String {
     let t0 = Instant::now();
     let Some(path) = vault_path(dir) else { return serde_json::json!({"error": sprache::kt("andAfNoVault")}).to_string() };
-    let mut v = match vault::Vault::open(&path, pw) { Ok(v) => v, Err(vault::VaultError::WrongPassword) => return serde_json::json!({"error": sprache::kt("andWrongPassword")}).to_string(),
+    let mut v = match schluessel::oeffnen(&path, pw) { Ok(v) => v, Err(vault::VaultError::WrongPassword) => return serde_json::json!({"error": sprache::kt("andWrongPassword")}).to_string(),
         Err(e) => return serde_json::json!({"error": e.to_string()}).to_string() };
     let (live, _) = v.entries();
     let want_host = import::host_of(domain);
-    let mut scored = vec![];
-    let mut others = vec![];
+    let clip = Cfg::load(dir).clip_secs;
+    let mut alle = vec![];
     for e in live.iter().filter(|e| e.get("Password").is_some()) {
         // KeePass-Feldverweise ({REF:…}) und Platzhalter: Autofill bekommt die aufgelösten Werte.
         let f = |k: &str| verweise::feld(&live, e, k);
         let score = url_score(&f("URL"), pkg, &want_host);
+        let rang = if score > 0 { score + 1 } else { u8::from(want_host.is_empty() && app_aehnlich(pkg, &f("URL"))) };
         // Vielflieger- und Kundenkonten: Die Nummer der Karte ist dort oft der Benutzername.
         let user = ["UserName", "Member Number", "Customer Number"].iter().map(|k| f(k)).find(|w| !w.trim().is_empty()).unwrap_or_default();
-        let mut j = serde_json::json!({"title": f("Title"), "user": user, "pass": f("Password"), "match": score > 0});
-        // Zwei-Faktor-Code: die Autofill-Activity legt ihn bei eindeutigem Treffer in die Zwischenablage.
-        if let Some(t) = totp::from_values(&e.values) { j["totp"] = serde_json::json!(t.code()); j["clipSecs"] = serde_json::json!(Cfg::load(dir).clip_secs); }
-        if score > 0 { scored.push((score, j)) } else { others.push(j) }
+        let mut j = serde_json::json!({"title": f("Title"), "user": user, "pass": f("Password"), "match": score > 0,
+            // Genau diese App: ohne Rückfrage einsetzen. Webadressen meldet die fremde App selbst, da wird immer ausgewählt.
+            "sofort": !pkg.is_empty() && f("URL") == format!("androidapp://{pkg}")});
+        // Zwei-Faktor-Code: die Autofill-Activity legt ihn nach dem Ausfüllen in die Zwischenablage.
+        if let Some(t) = totp::from_values(&e.values) { j["totp"] = serde_json::json!(t.code()); j["clipSecs"] = serde_json::json!(clip); }
+        alle.push((rang, f("Title").to_lowercase(), j));
     }
-    scored.sort_by(|a, b| b.0.cmp(&a.0));
-    let mut hits: Vec<serde_json::Value> = scored.into_iter().map(|(_, j)| j).collect();
-    log::info!("Autofill-Suche: {} Treffer, {} weitere, {} ms", hits.len(), others.len(), t0.elapsed().as_millis());
-    // Einträge mit Zwei-Faktor-Code zuerst (Seite nur mit Einmalcode: sonst fehlte der passende oft)
-    others.sort_by_key(|j| j.get("totp").is_none());
-    let extra = others.iter().filter(|j| j.get("totp").is_some()).count().max(3);
-    hits.extend(others.into_iter().take(extra));
-    serde_json::Value::Array(hits).to_string()
+    alle.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
+    log::info!("Autofill-Suche: {} Treffer, {} Einträge, {} ms", alle.iter().filter(|x| x.0 > 1).count(), alle.len(), t0.elapsed().as_millis());
+    serde_json::Value::Array(alle.into_iter().map(|x| x.2).collect()).to_string()
 }
 
 /// Die vorgefertigte Skia-Bibliothek ist mit einem neueren NDK gebaut und erwartet `std::__hash_memory`,
@@ -1928,7 +1989,7 @@ fn bild_waehlen() -> bool {
     #[cfg(target_os = "ios")]
     { ios::bild(); true }
     #[cfg(not(target_os = "ios"))]
-    with_activity(|env, act| { env.call_method(act, "pickImage", "()V", &[])?; Ok(()) }).is_some()
+    { with_activity(|env, act| { env.call_method(act, "pickImage", "()V", &[])?; Ok(()) }).is_some() || cfg!(test) }
 }
 
 // ---- Zurück-Taste ------------------------------------------------------------------------------
@@ -1940,6 +2001,7 @@ fn back() -> bool {
     if w.get_chipreq_open() { chip_handy::dialog_ergebnis(false); return true; }
     if w.get_confirm_open() { edit::confirm_result(false); return true; }
     if w.get_gen_open() { w.set_gen_open(false); return true; }
+    if w.global::<Gestalt>().get_farbe_offen() { w.global::<Gestalt>().set_farbe_offen(false); return true; }
     if w.get_af_open() { w.set_af_open(false); return true; }
     if w.get_pick_open() { w.set_pick_open(false); with_st(|s| s.pick = None); return true; }
     if w.get_qr_open() { qr_close(); return true; }
@@ -1955,6 +2017,11 @@ fn back() -> bool {
         "editor" => { edit::ed_cancel(); true }
         "einlesen" => { einlesen::ue_cancel(); true }
         "gauth" => { gauth::abbrechen(); true }
+        "gestalt" => { gestalt::abbrechen(); true }
+        "types" => { typen::schliessen(); true }
+        "kategorien" => { if w.global::<Kategorien>().get_offen() >= 0 { w.global::<Kategorien>().set_offen(-1); } else { kategorien::schliessen(); } true }
+        "type" => { typen::abbrechen(); true }
+        "vorlagen" => { vorlagen_handy::zurueck(); true }
         "list" => {
             // Geöffneter Ordner: eine Ebene höher; Kategorie oder Suche: zurück zu „Alle Einträge“.
             if folder_up() { return true; }
@@ -2051,7 +2118,7 @@ fn android_main(app: slint::android::AndroidApp) {
 
 /// iPhone/iPad (Vorstufe): dieselbe Handy-Oberfläche über das Winit-Backend von Slint. Aufgerufen aus ios/main.m;
 /// die Bibliothek wird dafür als staticlib gebaut (ios/cargo-ios.sh). Zwischenablage, Sperre, Datei- und Bildauswahl,
-/// Touch ID/Face ID, Kamera und Mitteilungen laufen über ios.rs, ios/bruecke.m und ios/kamera.m; Autofill und NFC fehlen (with_activity ergibt None).
+/// Touch ID/Face ID, Kamera und Mitteilungen laufen über ios.rs, ios/bruecke.m und ios/kamera.m, NFC über ios/chip.m, das Ausfüllen über Tastatur, Safari- und AutoFill-Erweiterung (ios/tastatur, ios/safari, ios/autofill).
 #[cfg(target_os = "ios")]
 #[unsafe(no_mangle)]
 pub extern "C" fn cardfold_ios_main() {
@@ -2133,6 +2200,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     w.on_back(back);
     w.on_open_sync(sync_android::open_sync);
     w.on_sync_now(sync_android::sync_now);
+    w.on_sync_rename(|n| sync_android::umbenennen(&n));
     w.on_sync_add(sync_android::sync_add);
     w.on_sync_join(|| sync_android::open_join(false));
     w.on_sync_remove(|i| sync_android::sync_remove(i as usize));
@@ -2162,6 +2230,8 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     w.on_zoom_close(zoom_close);
     w.on_qr_show(qr_open);
     w.on_d_visa(|k| d_visa(&k));
+    w.on_d_guest_card(gaestekarte_drucken);
+    w.on_d_open_type(|| { if let Some(id) = with_st(|s| { let u = s.detail.as_ref()?.uuid.clone(); s.vault.as_mut()?.entries().0.into_iter().find(|e| e.uuid == u).map(|e| e.type_id) }).flatten() { typen::aus_detail(&id); } });
     w.on_d_giro(d_giro);
     w.on_photo_close(photo_close);
     w.on_qr_close(qr_close);
@@ -2185,6 +2255,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     w.on_neu_zeigen(bank::neu_zeigen);
     w.on_neu_ergebnis(bank::neu_ergebnis);
     w.on_st_daten_importieren(|| {
+        anhang::auswahl_vergessen();
         #[cfg(target_os = "ios")]
         ios::daten_waehlen();
         call_void("pickDataFiles");
@@ -2254,6 +2325,12 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
         }
     });
     edit::connect(w);
+    gestalt::connect(w);
+    typen::connect(w);
+    kategorien::connect(w);
+    vorlagen_handy::connect(w);
+    schluessel::connect(w);
+    anhang::connect(w);
     codezeigen::connect(w);
     widget::connect(w);
     schritt::connect(w);

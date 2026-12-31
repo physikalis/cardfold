@@ -4,6 +4,7 @@
 
 # Android-Probe: Build-Ausgaben und lokale Pfade
 android/.gradle/
+android/.kotlin/
 android/**/build/
 android/rust/target/
 android/app/src/main/jniLibs/

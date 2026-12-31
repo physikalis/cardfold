@@ -10,7 +10,7 @@ fn main() {
     let a: Vec<String> = std::env::args().collect();
     let mut v = vault::Vault::open(std::path::Path::new(&a[1]), &a[2]).unwrap();
     let (live, _) = v.entries();
-    let html = notfall::sheet_html(&v, &live, 0, "C:\\Users\\…\\AppData\\Roaming\\Cardfold\\Sicherungen\\Testtresor", None);
+    let html = notfall::sheet_html(&v, &live, 0, &v.path.display().to_string(), "C:\\Users\\…\\AppData\\Roaming\\Cardfold\\Sicherungen\\Testtresor", None);
     std::fs::write(&a[3], html).unwrap();
     println!("ok");
 }

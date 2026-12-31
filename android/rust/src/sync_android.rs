@@ -36,7 +36,30 @@ pub fn install_id(dir: &Path) -> String {
     id
 }
 
+/// Selbst gewählter Gerätename (Datei im App-Speicher)
+const GERAETENAME: &str = "geraetename";
+
+/// Dieses Gerät umbenennen; verbundene Geräte erfahren den Namen beim nächsten Abgleich.
+pub fn umbenennen(name: &str) {
+    let name = name.trim().to_string();
+    if name.is_empty() { return; }
+    let r = with_st(|s| {
+        std::fs::write(s.data_dir.join(GERAETENAME), &name).map_err(|e| vault::VaultError::Other(e.to_string()))?;
+        let iid = s.install_id.clone();
+        let Some(v) = s.vault.as_mut() else { return Ok(()) };
+        let Some(mut me) = v.sync_identity(&iid) else { return Ok(()) };
+        me.name = name.clone();
+        v.set_meta_text(vault::KEY_SYNC_LOCAL, Some(me.to_json()));
+        let mut ms = v.sync_members();
+        for m in ms.iter_mut().filter(|m| m.id == me.device_id) { m.name = name.clone(); m.renamed = chrono::Utc::now().timestamp(); }
+        v.set_sync_members(&ms);
+        v.save()
+    }).unwrap_or(Ok(()));
+    if edit::after_change(r, Some(trf("andRenamedTo", &[("name", &name)]))) { refresh_sync(); }
+}
+
 pub fn device_name() -> String {
+    if let Some(n) = with_st(|s| std::fs::read_to_string(s.data_dir.join(GERAETENAME)).ok()).flatten().map(|n| n.trim().to_string()).filter(|n| !n.is_empty()) { return n; }
     #[cfg(target_os = "ios")]
     return super::ios::geraet();
     #[cfg(not(target_os = "ios"))]
@@ -191,11 +214,13 @@ fn on_event(ev: Event) {
 }
 
 pub fn refresh_sync() {
+    // Vorher holen: `device_name` greift selbst auf den Zustand zu.
+    let geraet = device_name();
     with_st(|s| {
         let w = s.w();
         let Some(v) = s.vault.as_ref() else { return };
         let me = v.sync_identity(&s.install_id);
-        w.set_sync_me(ss(me.as_ref().map(|m| m.name.clone()).unwrap_or_else(device_name)));
+        w.set_sync_me(ss(me.as_ref().map(|m| m.name.clone()).unwrap_or(geraet)));
         w.set_sync_status(ss(if me.is_none() { tr("andSyncNotSetUp") } else if s.sync.status.is_empty() { tr("syncNever") } else { s.sync.status.clone() }));
         let mut devs = vec![];
         if let Some(me) = &me {

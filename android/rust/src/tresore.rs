@@ -103,7 +103,7 @@ pub fn entfernen(i: i32) {
     let verknuepft = orte::von(&dir, &p).is_some();
     orte::loesen(&dir, &p);
     let ok = std::fs::remove_file(&p).is_ok();
-    if ok { super::apple_ablage_weg(&p); }
+    if ok { super::apple_ablage_weg(&p); super::schluessel::vergessen(&p); }
     if std::fs::read_to_string(dir.join("aktuell")).is_ok_and(|n| n.trim() == p.file_name().unwrap().to_string_lossy()) {
         let _ = std::fs::remove_file(dir.join("aktuell"));
     }
@@ -167,6 +167,7 @@ fn eindeutig(dir: &Path, name: &str) -> PathBuf {
 
 /// Ergebnis der Android-Dateiauswahl (auf dem UI-Faden).
 pub(crate) fn gewaehlt(modus: String, uri: Option<String>, anzeige: String) {
+    if modus == "anhang" { super::anhang::ausgegeben(uri, anzeige); return; }
     let ziel = ZIEL.lock().unwrap().take();
     let Some(uri) = uri else { return };
     let (dir, _) = dateien();

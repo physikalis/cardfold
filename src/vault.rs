@@ -879,7 +879,12 @@ impl Vault {
     /// neuere Fassung gewinnt, ältere wandert in den Verlauf). Geräteliste wird vereinigt.
     /// Rückgabe: Anzahl der Änderungen.
     pub fn merge_transfer(&mut self, bytes: &[u8], pw: &str) -> Result<usize, VaultError> {
-        let mut other = Database::open(&mut &bytes[..], DatabaseKey::new().with_password(pw)).map_err(|e| VaultError::Other(e.to_string()))?;
+        // Abgleich über einen Speicherort: Die andere Fassung kann dieselbe Schlüsseldatei verlangen wie dieser Tresor.
+        let offen = match (Database::open(&mut &bytes[..], DatabaseKey::new().with_password(pw)), self.keyfile.as_deref()) {
+            (Err(_), Some(k)) => Database::open(&mut &bytes[..], make_key(pw, Some(k))?),
+            (r, _) => r,
+        };
+        let mut other = offen.map_err(|e| VaultError::Other(e.to_string()))?;
         tidy_db(&mut other);
         let mut tidied = tidy_db(&mut self.db);
         let before = self.fingerprint();

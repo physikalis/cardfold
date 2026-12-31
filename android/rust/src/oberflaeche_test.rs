@@ -579,8 +579,8 @@ fn oberflaeche_handy() {
     let code = totp::parse_input("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ").unwrap();
     let soll = [code.code_at(totp::now_secs()), code.code_at(totp::now_secs().saturating_sub(5))];
     assert!(soll.contains(&zeilen[i].value.replace(' ', "")), "falscher Code {}", zeilen[i].value);
-    assert!(!zeilen.iter().any(|l| l.label == i18n::tr("field_otpSecret", 0) || l.label == "otp"), "Geheimnis als eigene Zeile sichtbar");
-    assert_eq!(zeilen[i - 1].label, i18n::tr("field_password", 0), "Zwei-Faktor-Code nicht hinter dem Passwort");
+    assert!(!zeilen.iter().any(|l| l.label == tr("field_otpSecret") || l.label == "otp"), "Geheimnis als eigene Zeile sichtbar");
+    assert_eq!(zeilen[i - 1].label, tr("field_password"), "Zwei-Faktor-Code nicht hinter dem Passwort");
     assert!(w.global::<Otp>().get_left() > 0, "Restzeit fehlt");
     b.bild("18_zugang");
     w.invoke_d_close();
@@ -1047,9 +1047,495 @@ fn angleich_szenen(b: &Buehne, u: &HashMap<&'static str, String>) {
     assert_eq!(w.get_screen(), "sync");
     b.bild("53_synchronisation");
     assert!(w.invoke_back());
+    anhang_szenen(b);
+    gestalt_szenen(b);
+    typen_szenen(b);
+    kategorien_szenen(b);
+    vorlagen_szenen(b);
+    druck_szenen(b);
+    schluessel_szenen(b);
     keepass_szenen(b);
     w.set_screen("list".into());
     sicherheit(&b, &w);
+}
+
+/// Anhänge und Schlagwörter: anhängen, entfernen, speichern, ansehen, ausgeben.
+fn anhang_szenen(b: &Buehne) {
+    let w = fenster();
+    let uuid = st(|s| { let v = s.vault.as_mut().unwrap(); let u = eintrag(v, "login", "Anhang-Probe", "", &[("UserName", "erika")]); v.save().unwrap(); u });
+    reload_list();
+    b.warten();
+    let ablage = std::env::temp_dir().join(format!("cardfold-anhang-{}", std::process::id()));
+    std::fs::create_dir_all(&ablage).unwrap();
+    let datei = |name: &str, inhalt: &[u8]| { let p = ablage.join(format!("0-{name}")); std::fs::write(&p, inhalt).unwrap(); p };
+    let namen = |m: slint::ModelRc<SharedString>| m.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+    let auf = |u: &str| { open_uuid(u); fenster().invoke_d_edit(); };
+    let probe = || st(|s| s.vault.as_mut().unwrap().entries().0.into_iter().find(|e| e.uuid == uuid).unwrap());
+
+    auf(&uuid);
+    let (vertrag, foto) = (datei("Vertrag 2026.pdf", b"%PDF-Probe"), datei("Beleg.jpg", &muster_foto()));
+    w.invoke_ed_attach();
+    crate::daten::gewaehlt(vec![vertrag.clone(), foto]);
+    assert!(!vertrag.exists(), "Kopie im Cache-Ordner nicht gelöscht");
+    assert_eq!(namen(w.get_ed_attachments()), ["Vertrag 2026.pdf", "Beleg.jpg"]);
+    w.invoke_ed_tag_add("#Arbeit".into());
+    w.invoke_ed_tag_add("arbeit".into());
+    w.invoke_ed_tag_add("Reise".into());
+    assert_eq!(namen(w.get_ed_tags()), ["Arbeit", "Reise"], "doppeltes Schlagwort angenommen");
+    b.bild_lang("55_anhaenge_editor", 1500.0);
+    w.invoke_ed_save();
+    b.warten();
+    let e = probe();
+    assert_eq!((e.attachments.len(), e.tags.clone()), (2, vec!["Arbeit".to_string(), "Reise".into()]));
+    let nr = |n: &str| namen(fenster().get_d_attachments()).iter().position(|x| x == n).unwrap() as i32;
+    b.bild_lang("55a_anhaenge_details", 1100.0);
+    // Foto öffnet sich in Cardfold, das PDF wird ausgegeben; Abbrechen lässt nichts Entschlüsseltes liegen
+    w.invoke_d_attachment(nr("Beleg.jpg"));
+    assert!(w.get_photo_open() && crate::anhang::ausgabe().is_none());
+    w.invoke_photo_close();
+    w.invoke_d_attachment(nr("Vertrag 2026.pdf"));
+    assert_eq!(crate::anhang::ausgabe().as_deref(), Some(&b"%PDF-Probe"[..]));
+    crate::tresore::gewaehlt("anhang".into(), None, String::new());
+    assert!(crate::anhang::ausgabe().is_none());
+    // Entfernt wird erst mit dem Speichern
+    auf(&uuid);
+    w.invoke_ed_tag_remove(0);
+    let weg = namen(w.get_ed_attachments()).iter().position(|n| n == "Beleg.jpg").unwrap() as i32;
+    w.invoke_ed_attach_remove(weg);
+    assert_eq!(namen(w.get_ed_attachments()), ["Vertrag 2026.pdf"]);
+    assert_eq!(probe().attachments.len(), 2, "vor dem Speichern entfernt");
+    w.invoke_ed_save();
+    b.warten();
+    let e = probe();
+    assert_eq!((e.attachments, e.tags), (vec!["Vertrag 2026.pdf".to_string()], vec!["Reise".to_string()]));
+    w.invoke_d_close();
+    // Abgebrochene Auswahl: Das nächste Datenpaket darf nicht als Anhang enden
+    w.invoke_ed_attach();
+    w.invoke_st_daten_importieren();
+    assert!(!crate::anhang::dateien(&[]), "Auswahl galt weiter als Anhang");
+    st(|s| { let v = s.vault.as_mut().unwrap(); v.delete_permanently(&uuid).unwrap(); v.save().unwrap(); });
+    let _ = std::fs::remove_dir_all(&ablage);
+    reload_list();
+    b.warten();
+}
+
+/// Aktueller Stand eines Eintrags im Tresor
+fn im_tresor(uuid: &str) -> vault::Entry { st(|s| s.vault.as_mut().unwrap().entries().0.into_iter().find(|e| e.uuid == uuid).expect("Eintrag fehlt")) }
+
+/// Foto größer als erlaubt (3000 × 2000), damit das Verkleinern geprüft wird
+fn grosses_foto() -> Vec<u8> {
+    let bild = image::RgbImage::from_fn(3000, 2000, |x, y| image::Rgb([(x / 12) as u8, (y / 8) as u8, 140]));
+    let mut v = std::io::Cursor::new(vec![]);
+    image::DynamicImage::ImageRgb8(bild).write_to(&mut v, image::ImageFormat::Jpeg).unwrap();
+    v.into_inner()
+}
+
+/// Eigenes Kartenbild und Logo, Fläche der Allzweckkarte, Design-Editor.
+fn gestalt_szenen(b: &Buehne) {
+    let w = fenster();
+    let g = w.global::<Gestalt>();
+    let (uuid, bank) = st(|s| {
+        let v = s.vault.as_mut().unwrap();
+        let u = eintrag(v, "general_card", "Gestalt-Probe", "", &[("Barcode Value", "GESTALT-1"), ("Barcode Format", "code128")]);
+        let k = eintrag(v, "credit_card", "Design-Probe", "", &[("Card Number", "4111111111111111"), ("Cardholder", "ERIKA MUSTERFRAU")]);
+        v.save().unwrap();
+        (u, k)
+    });
+    reload_list();
+    b.warten();
+    let auf = |u: &str| { open_uuid(u); fenster().invoke_d_edit(); b.warten(); };
+    auf(&uuid);
+    assert!(g.get_allzweck() && !g.get_eigenes_bild());
+    g.invoke_flaeche("color".into(), 3);
+    b.warten();
+    assert_eq!(g.get_farbe(), 3, "Farbe der Allzweckkarte nicht übernommen");
+    g.invoke_flaeche("cols".into(), 2);
+    assert_eq!(g.get_spalten(), 2);
+    // Eigenes Bild: verkleinert, als Anhang vorgemerkt, nach dem Speichern im Tresor
+    g.invoke_bild_waehlen();
+    edit::image_picked(grosses_foto(), "Urlaub.jpg".into());
+    b.warten();
+    assert!(g.get_eigenes_bild(), "eigenes Bild nicht gesetzt");
+    g.invoke_logo_waehlen();
+    edit::image_picked(muster_foto(), "Logo.png".into());
+    b.warten();
+    assert!(g.get_hat_logo());
+    b.bild_lang("56_eigenes_bild_editor", 2200.0);
+    w.invoke_ed_save();
+    b.warten();
+    let e = im_tresor(&uuid);
+    assert_eq!(e.attachments.len(), 2, "{:?}", e.attachments);
+    let name = e.design.as_ref().unwrap().background_image_ref.clone().unwrap();
+    let bytes = st(|s| s.vault.as_ref().unwrap().attachment(&uuid, name.strip_prefix("attachment:").unwrap())).expect("Kartenbild fehlt im Tresor");
+    let gross = image::load_from_memory(&bytes).unwrap();
+    assert_eq!((gross.width(), gross.height()), (1600, 1067), "Bild nicht verkleinert");
+    b.bild("56a_eigenes_bild_details");
+    // Entfernen löscht auch den Anhang, aber erst mit dem Speichern
+    auf(&uuid);
+    g.invoke_bild_entfernen();
+    g.invoke_flaeche("logo-clear".into(), 0);
+    b.warten();
+    assert!(!g.get_eigenes_bild() && !g.get_hat_logo());
+    assert_eq!(w.get_ed_attachments().row_count(), 0, "entfernte Bilder stehen noch in der Liste");
+    assert_eq!(im_tresor(&uuid).attachments.len(), 2);
+    // Unlesbares Bild ändert nichts
+    g.invoke_bild_waehlen();
+    edit::image_picked(b"kein Bild".to_vec(), "kaputt.jpg".into());
+    assert!(!g.get_eigenes_bild());
+    w.invoke_ed_save();
+    b.warten();
+    let e = im_tresor(&uuid);
+    assert!(e.attachments.is_empty() && e.design.as_ref().is_none_or(|d| d.background_image_ref.is_none()));
+    w.invoke_d_close();
+
+    // Design-Editor: Form, Muster, Farbe; Abbrechen verwirft, Übernehmen speichert mit der Karte
+    auf(&bank);
+    g.invoke_oeffnen();
+    b.warten();
+    assert_eq!(w.get_screen(), "gestalt");
+    assert!(g.get_vorschau().size().width > 0, "keine Vorschau");
+    g.invoke_form(0);
+    g.invoke_setzen("s-kind".into(), 3.0);
+    b.warten();
+    assert_eq!(g.get_d().s_kind, 3);
+    b.bild_lang("57_design_editor", 2600.0);
+    assert!(w.invoke_back());
+    assert_eq!(w.get_screen(), "editor");
+    g.invoke_oeffnen();
+    assert_ne!(g.get_d().s_kind, 3, "Abbrechen hat das Design geändert");
+    g.invoke_setzen("p-kind".into(), 2.0);
+    g.invoke_farbe_waehlen("c1".into());
+    assert!(g.get_farbe_offen());
+    b.bild("57a_farbe_waehlen");
+    g.invoke_hex_gewaehlt("keine Farbe".into());
+    assert!(g.get_farbe_offen() && !g.get_farbe_fehler().is_empty(), "falscher Farbwert angenommen");
+    g.invoke_hex_gewaehlt("#336699".into());
+    assert!(!g.get_farbe_offen());
+    g.invoke_uebernehmen();
+    b.warten();
+    assert_eq!(w.get_screen(), "editor");
+    w.invoke_ed_save();
+    b.warten();
+    let d = im_tresor(&bank).design.expect("Design nicht gespeichert");
+    assert_eq!((d.base.colors[0] & 0xFFFFFF, d.pattern.as_ref().map(|p| p.kind.index())), (0x336699, Some(2)));
+    b.bild("57b_design_details");
+    w.invoke_d_close();
+    st(|s| { let v = s.vault.as_mut().unwrap(); v.delete_permanently(&uuid).unwrap(); v.delete_permanently(&bank).unwrap(); v.save().unwrap(); });
+    reload_list();
+}
+
+/// Eigene Kartentypen: anlegen, ändern, aus einem Eintrag, Löschen erst ohne Einträge, eingebauten Typ zurücksetzen.
+fn typen_szenen(b: &Buehne) {
+    let w = fenster();
+    let t = w.global::<Typen>();
+    let typen = || st(|s| s.vault.as_ref().unwrap().types());
+    let eigene = || typen().into_iter().filter(|t| !t.built_in).collect::<Vec<_>>();
+    let vorher = eigene().len();
+    let zeile = |n: &str| t.get_felder().iter().position(|f| f.name == n).unwrap_or_else(|| panic!("Feld {n} fehlt")) as i32;
+    t.invoke_zeigen();
+    assert_eq!(w.get_screen(), "types");
+    b.bild("58_kartentypen");
+    t.invoke_neu();
+    t.invoke_speichern();
+    assert!(!t.get_fehler().is_empty(), "Typ ohne Namen gespeichert");
+    t.set_name("Probetyp".into());
+    t.invoke_feld_neu("Stufe".into());
+    t.invoke_feld_neu("stufe".into());
+    assert!(!t.get_fehler().is_empty(), "doppelter Feldname angenommen");
+    let wahl = crate::types::KIND_MENU.iter().position(|(_, k)| *k == "select").unwrap() as i32;
+    t.invoke_art_gewaehlt(zeile("Stufe"), wahl);
+    t.invoke_speichern();
+    assert_eq!(eigene().len(), vorher, "Auswahlliste ohne Einträge gespeichert");
+    t.invoke_eintraege(zeile("Stufe"), "Silber, Gold".into());
+    t.invoke_haken(zeile("Stufe"), "card".into(), true);
+    t.invoke_feld_neu("Filiale".into());
+    let platz = zeile("Filiale");
+    t.invoke_schieben(platz, -1);
+    assert_eq!(zeile("Filiale"), platz - 1, "Feld nicht verschoben");
+    b.bild_lang("58a_kartentyp_editor", 1700.0);
+    // Getippt, aber nicht bestätigt: Speichern übernimmt es trotzdem
+    t.invoke_getippt(zeile("Filiale"), false, "Zweigstelle".into());
+    t.set_neues_feld("Bemerkung".into());
+    t.invoke_speichern();
+    assert_eq!(w.get_screen(), "types");
+    let neu = eigene().into_iter().find(|t| crate::type_name(t) == "Probetyp").expect("Typ nicht gespeichert");
+    assert!(neu.fields.iter().any(|f| crate::field_label(f) == "Zweigstelle") && neu.fields.iter().any(|f| f.key == "Bemerkung"), "Getipptes verloren");
+    let stufe = neu.fields.iter().find(|f| f.key == "Stufe").unwrap();
+    assert_eq!((stufe.kind.as_str(), stufe.options.clone(), stufe.show_on_card), ("select", vec!["Silber".to_string(), "Gold".into()], true));
+
+    // Mit Eintrag nicht löschbar, danach schon
+    let uuid = st(|s| { let v = s.vault.as_mut().unwrap(); let u = eintrag(v, &neu.id, "Typ-Probe", "", &[("Stufe", "Gold")]); v.save().unwrap(); u });
+    t.invoke_oeffnen(neu.id.clone().into());
+    t.invoke_loeschen();
+    assert!(!w.get_confirm_open() && !t.get_fehler().is_empty(), "benutzter Typ löschbar");
+    st(|s| { let v = s.vault.as_mut().unwrap(); v.delete_permanently(&uuid).unwrap(); v.save().unwrap(); });
+    t.invoke_loeschen();
+    assert!(w.get_confirm_open());
+    w.invoke_confirm_result(true);
+    assert_eq!(eigene().len(), vorher, "Typ nicht gelöscht");
+
+    // Eingebauten Typ umbenennen und zurücksetzen
+    let name = |id: &str| crate::type_name(&typen().into_iter().find(|t| t.id == id).unwrap());
+    let alt = name("wifi");
+    t.invoke_oeffnen("wifi".into());
+    assert!(t.get_loeschen_text().is_empty());
+    t.set_name("Funknetz".into());
+    t.invoke_speichern();
+    assert_eq!(name("wifi"), "Funknetz");
+    t.invoke_oeffnen("wifi".into());
+    t.invoke_loeschen();
+    w.invoke_confirm_result(true);
+    assert_eq!(name("wifi"), alt, "eingebauter Typ nicht zurückgesetzt");
+    assert!(w.invoke_back());
+    assert_eq!(w.get_screen(), "settings");
+    w.set_screen("list".into());
+
+    // Aus einem Eintrag: Zusatzfeld wird Typfeld, der Eintrag bekommt den neuen Typ
+    let uuid = st(|s| {
+        let v = s.vault.as_mut().unwrap();
+        let u = eintrag(v, "general_card", "Fahrradkarte", "", &[("Rahmennummer", "RN-4711")]);
+        v.save().unwrap();
+        u
+    });
+    reload_list();
+    open_uuid(&uuid);
+    w.invoke_d_edit();
+    b.warten();
+    assert!(w.global::<Gestalt>().get_als_typ());
+    t.invoke_aus_eintrag();
+    assert_eq!((w.get_screen().as_str(), t.get_name().as_str()), ("type", "Fahrradkarte"));
+    t.invoke_speichern();
+    b.warten();
+    assert_eq!(w.get_screen(), "editor");
+    w.invoke_ed_save();
+    b.warten();
+    let e = im_tresor(&uuid);
+    assert!(e.type_id.starts_with("custom."), "Eintrag behält alten Typ {}", e.type_id);
+    assert_eq!(e.get("Rahmennummer"), Some("RN-4711"));
+    b.bild("58b_typ_aus_eintrag");
+    w.invoke_d_close();
+    st(|s| { let v = s.vault.as_mut().unwrap(); v.delete_permanently(&uuid).unwrap(); v.delete_type(&e.type_id).unwrap(); });
+    reload_list();
+    b.warten();
+}
+
+/// Kategorien festlegen, Bild für einen Ordner, Gerät umbenennen.
+/// Ausweisvorlagen: Übersicht, Designgenerator, speichern, ausgeben, einlesen, löschen.
+fn vorlagen_szenen(b: &Buehne) {
+    use slint::Model;
+    let ordner = std::env::temp_dir().join(format!("cardfold-vorlagen-{}", std::process::id()));
+    // SAFETY: nur dieser Test liest die Variable, er läuft allein.
+    unsafe { std::env::set_var("CARDFOLD_VORLAGEN", &ordner); }
+    crate::vorlagen::neu_laden();
+    let w = fenster();
+    let (v, d) = (w.global::<Vorlagen>(), w.global::<Dg>());
+    v.invoke_zeigen();
+    assert_eq!(w.get_screen(), "vorlagen");
+    let n = d.get_templates().row_count();
+    assert!(n > 100, "{n} Vorlagen");
+    for _ in 0..400 { if d.get_templates().row_data(n - 1).unwrap().img.size().width > 0 { break; } b.warten(); }
+    assert!(d.get_templates().iter().all(|t| t.img.size().width > 0), "Kacheln fehlen");
+    b.bild("62_vorlagen");
+    // Kopie der allgemeinen Ausweisvorlage bearbeiten
+    d.invoke_new_template();
+    b.warten();
+    assert!(d.get_open() && !d.get_t_active());
+    b.bild("62a_generator");
+    v.invoke_weiter(1);
+    v.invoke_weiter(1);
+    let i = d.get_sel();
+    assert_eq!(i, 1);
+    let k = d.get_boxes().row_data(1).unwrap();
+    d.invoke_move_box(i, k.x + 2.0, k.y + 2.0);
+    let k2 = d.get_boxes().row_data(1).unwrap();
+    assert!(k2.x > k.x && k2.y > k.y, "Kasten nicht verschoben");
+    d.invoke_prop("size".into(), "3,5".into());
+    d.invoke_prop("name".into(), "Probe-Ausweis".into());
+    b.bild("62b_generator_gewaehlt");
+    // Zurück fragt nach, noch einmal Zurück bleibt im Generator
+    assert!(w.invoke_back() && d.get_ask_close() && d.get_open());
+    b.bild("62c_nachfrage");
+    assert!(w.invoke_back() && !d.get_ask_close() && d.get_open());
+    d.invoke_save();
+    b.warten();
+    assert!(!d.get_note_error(), "{}", d.get_note());
+    v.invoke_ausgeben();
+    let datei = crate::anhang::ausgabe().expect("nichts ausgegeben");
+    crate::tresore::gewaehlt("anhang".into(), None, String::new());
+    assert!(w.invoke_back() && !d.get_open());
+    let nr = |d: &Dg| d.get_templates().iter().position(|t| t.name == "Probe-Ausweis");
+    let i = nr(&d).expect("eigene Vorlage fehlt");
+    d.invoke_delete_template(i as i32);
+    assert!(nr(&d).is_none(), "nicht gelöscht");
+    // Dieselbe Datei wieder einlesen, dazu eine unbrauchbare
+    let (gut, schlecht) = (std::env::temp_dir().join(format!("0-{}-v.json", std::process::id())), std::env::temp_dir().join(format!("1-{}-x.json", std::process::id())));
+    std::fs::write(&gut, &datei).unwrap();
+    std::fs::write(&schlecht, b"kein JSON").unwrap();
+    v.invoke_einlesen();
+    crate::daten::gewaehlt(vec![gut, schlecht]);
+    assert!(nr(&d).is_some(), "nicht eingelesen");
+    assert_eq!(crate::vorlagen::alle().iter().filter(|t| t.eigene).count(), 1);
+    assert!(w.invoke_back());
+    assert_eq!((w.get_screen().as_str(), d.get_templates().row_count()), ("settings", 0));
+    let _ = std::fs::remove_dir_all(&ordner);
+    crate::vorlagen::neu_laden();
+    w.set_screen("list".into());
+}
+
+fn kategorien_szenen(b: &Buehne) {
+    let w = fenster();
+    let k = w.global::<Kategorien>();
+    let vorher = st(|s| s.vault.as_ref().unwrap().meta_text(ablauf::KEY_CATS));
+    let ids = || st(|s| ablauf::categories(s.vault.as_ref().unwrap())).into_iter().map(|c| c.id).collect::<Vec<_>>();
+    k.invoke_zeigen();
+    assert_eq!(w.get_screen(), "kategorien");
+    b.bild("59_kategorien");
+    let alt = ids();
+    k.invoke_schieben(1, 1);
+    assert_eq!((ids()[1].clone(), ids()[2].clone()), (alt[2].clone(), alt[1].clone()));
+    k.invoke_schieben(0, -1);
+    assert_eq!(ids()[0], alt[0]);
+    k.invoke_blenden(3);
+    assert!(k.get_liste().row_data(3).unwrap().verborgen);
+    k.invoke_neu();
+    k.set_name("Reise".into());
+    b.bild("59a_kategorie_neu");
+    k.invoke_speichern();
+    let i = k.get_liste().iter().position(|c| c.name == "Reise").expect("Kategorie fehlt") as i32;
+    assert_eq!(st(|s| ablauf::categories(s.vault.as_ref().unwrap()))[i as usize].tag, "Reise", "ohne Tag gilt der Name");
+    // Vorgegebener Name bleibt ohne Änderung übersetzbar
+    k.invoke_bearbeiten(0);
+    assert!(k.get_vorgegeben());
+    k.invoke_speichern();
+    assert!(st(|s| ablauf::categories(s.vault.as_ref().unwrap()))[0].name.is_empty());
+    k.invoke_loeschen(i);
+    assert_eq!(ids().len(), alt.len());
+    k.invoke_bearbeiten(0);
+    assert!(w.invoke_back() && w.get_screen() == "kategorien" && k.get_offen() == -1, "Zurück schließt zuerst das Formular");
+    assert!(w.invoke_back());
+    assert_eq!(w.get_screen(), "settings");
+    st(|s| { let v = s.vault.as_mut().unwrap(); v.set_meta_text(ablauf::KEY_CATS, vorher); v.save().unwrap(); });
+
+    // Ordnerbild
+    let ordner = st(|s| { let v = s.vault.as_mut().unwrap(); let u = v.create_folder("Bildordner", "", "", None).unwrap(); v.save().unwrap(); u });
+    w.set_screen("list".into());
+    reload_list();
+    st(|s| s.cur_folder = ordner.clone());
+    w.invoke_folder_edit(-1);
+    assert_eq!(w.get_screen(), "folder");
+    w.invoke_fe_bild();
+    edit::image_picked(muster_foto(), "Ordner.png".into());
+    b.bild("59b_ordnerbild");
+    w.invoke_fe_save();
+    b.warten();
+    let f = st(|s| s.vault.as_ref().unwrap().folders()).into_iter().find(|f| f.uuid == ordner).unwrap();
+    assert!(f.icon_png.is_some(), "Ordnerbild nicht gespeichert");
+    st(|s| { let v = s.vault.as_mut().unwrap(); v.delete_folder(&ordner).unwrap(); v.save().unwrap(); s.cur_folder = String::new(); });
+    w.set_screen("list".into());
+    reload_list();
+
+    // Gerätename
+    w.invoke_open_sync();
+    w.invoke_sync_rename("  Erikas Handy ".into());
+    assert_eq!((sync_android::device_name().as_str(), w.get_sync_me().as_str()), ("Erikas Handy", "Erikas Handy"));
+    b.bild("59c_geraetename");
+    assert!(w.invoke_back());
+}
+
+/// Gästekarte drucken und Kartentyp aus der Detailansicht öffnen (am PC ohne Druckdienst: Datei).
+fn druck_szenen(b: &Buehne) {
+    let w = fenster();
+    let uuid = st(|s| { let v = s.vault.as_mut().unwrap(); let u = eintrag(v, "wifi", "Gast-Probe", "", &[("SSID", "Gastnetz <1>"), ("Password", "Gast & Kennwort"), ("WiFi Security", "wpa2")]); v.save().unwrap(); u });
+    reload_list();
+    open_uuid(&uuid);
+    assert!(w.get_d_can_guest());
+    b.bild_lang("61_gaestekarte_detail", 1500.0);
+    w.invoke_d_guest_card();
+    let html = String::from_utf8(crate::anhang::ausgabe().expect("keine Gästekarte")).unwrap();
+    assert!(html.contains("Gastnetz &lt;1&gt;") && html.contains("Gast &amp; Kennwort") && html.contains("<path") && html.contains("</html>"));
+    std::fs::write(b.bilder.join("61a_gaestekarte.html"), &html).unwrap();
+    crate::tresore::gewaehlt("anhang".into(), None, String::new());
+    w.invoke_d_open_type();
+    assert_eq!(w.get_screen(), "type");
+    assert!(w.invoke_back());
+    assert_eq!(w.get_screen(), "detail", "Zurück führt nicht zum Eintrag");
+    w.invoke_d_open_type();
+    w.global::<Typen>().invoke_speichern();
+    assert_eq!(w.get_screen(), "detail");
+    w.invoke_d_close();
+    st(|s| { let v = s.vault.as_mut().unwrap(); v.delete_permanently(&uuid).unwrap(); v.delete_type("wifi").unwrap(); });
+    reload_list();
+    b.warten();
+}
+
+/// Schlüsseldatei anlegen, verwenden, entfernen; Notfallblatt.
+fn schluessel_szenen(b: &Buehne) {
+    let w = fenster();
+    let pfad = st(|s| s.vault.as_ref().unwrap().path.clone());
+    let ablage = std::env::temp_dir().join(format!("cardfold-schluessel-{}", std::process::id()));
+    std::fs::create_dir_all(&ablage).unwrap();
+    let verlangt = || st(|s| s.vault.as_ref().unwrap().has_keyfile());
+    let ziel = |n: &str| format!("datei:{}", ablage.join(n).display());
+    // Abgebrochen oder nicht gespeichert: Tresor bleibt ohne Schlüsseldatei
+    w.invoke_st_keyfile();
+    b.bild("60_schluesseldatei_menue");
+    w.invoke_pick_chosen(0);
+    crate::tresore::gewaehlt("anhang".into(), None, String::new());
+    b.warten();
+    assert!(!verlangt());
+    w.invoke_st_keyfile();
+    w.invoke_pick_chosen(0);
+    crate::tresore::gewaehlt("anhang".into(), Some(format!("datei:{}", ablage.join("gibt es nicht").join("x.keyx").display())), "x.keyx".into());
+    b.warten();
+    assert!(!verlangt() && !crate::schluessel::hinterlegt(&pfad), "Schlüsseldatei verlangt, obwohl sie nicht gesichert ist");
+    // Gesichert
+    w.invoke_st_keyfile();
+    w.invoke_pick_chosen(0);
+    crate::tresore::gewaehlt("anhang".into(), Some(ziel("Probe.keyx")), "Probe.keyx".into());
+    b.warten();
+    assert!(verlangt() && w.get_st_keyfile_on() && w.get_unlock_keyfile());
+    let datei = std::fs::read(ablage.join("Probe.keyx")).unwrap();
+    assert!(crate::schluessel::oeffnen(&pfad, PW).is_ok(), "Tresor öffnet nicht mit hinterlegter Datei");
+    assert!(vault::Vault::open_with(&pfad, PW, None).is_err(), "Passwort allein genügt noch");
+    assert!(vault::Vault::open_with(&pfad, PW, Some(datei.clone())).is_ok(), "gesicherte Datei passt nicht");
+    // Sperrbildschirm: Datei abwählen und wieder wählen
+    w.invoke_unlock_keyfile_remove();
+    assert!(!w.get_unlock_keyfile() && crate::schluessel::oeffnen(&pfad, PW).is_err());
+    w.invoke_unlock_keyfile_choose();
+    let kopie = ablage.join("0-Probe.keyx");
+    std::fs::write(&kopie, &datei).unwrap();
+    crate::daten::gewaehlt(vec![kopie]);
+    assert!(w.get_unlock_keyfile() && crate::schluessel::oeffnen(&pfad, PW).is_ok());
+    w.set_screen("unlock".into());
+    b.bild("60a_entsperren_schluesseldatei");
+    w.set_screen("settings".into());
+    b.bild_lang("60b_einstellungen", 5200.0);
+    // Entfernen nach Rückfrage
+    w.invoke_st_keyfile();
+    w.invoke_pick_chosen(2);
+    assert!(w.get_confirm_open() && verlangt());
+    w.invoke_confirm_result(true);
+    b.warten();
+    assert!(!verlangt() && !w.get_st_keyfile_on() && !crate::schluessel::hinterlegt(&pfad));
+    assert!(vault::Vault::open_with(&pfad, PW, None).is_ok());
+
+    // Auf einem anderen Gerät abgeschafft: Die hier noch hinterlegte Datei stört nicht und verschwindet
+    w.invoke_unlock_keyfile_choose();
+    let kopie = ablage.join("1-Probe.keyx");
+    std::fs::write(&kopie, &datei).unwrap();
+    crate::daten::gewaehlt(vec![kopie]);
+    assert!(crate::schluessel::hinterlegt(&pfad) && crate::schluessel::oeffnen(&pfad, "falsch").is_err() && crate::schluessel::hinterlegt(&pfad));
+    assert!(crate::schluessel::oeffnen(&pfad, PW).is_ok() && !crate::schluessel::hinterlegt(&pfad));
+
+    // Notfallblatt: vollständig, ohne Hauptpasswort
+    w.invoke_st_emergency();
+    let html = String::from_utf8(crate::anhang::ausgabe().expect("kein Notfallblatt")).unwrap();
+    assert!(html.contains("Probe") && html.contains("</html>") && !html.contains(PW), "Notfallblatt unvollständig");
+    crate::tresore::gewaehlt("anhang".into(), Some(ziel("Notfallblatt.html")), "Notfallblatt.html".into());
+    b.warten();
+    std::fs::copy(ablage.join("Notfallblatt.html"), b.bilder.join("60c_notfallblatt.html")).unwrap();
+    let _ = std::fs::remove_dir_all(&ablage);
+    w.set_screen("list".into());
 }
 
 /// KeePass-Umsteiger: Feldverweise und Platzhalter aufgelöst (Anzeige, Kopieren, Autofill), Passkey als Zeile,

@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.text.InputType
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.FrameLayout
 
@@ -26,20 +27,27 @@ object Unlock {
         }
     }
 
-    /** Ohne passenden Fingerabdruck: Hauptpasswort eintippen. */
-    fun ask(a: Activity, title: String, ok: (String) -> Unit, cancel: (String) -> Unit) {
+    /** Antwort des Rust-Teils: falsches Hauptpasswort? Dann noch einmal fragen statt aufzugeben. */
+    fun falsch(a: Activity, fehler: String) = fehler == T.t(a, "andWrongPassword")
+
+    /** Ohne passenden Fingerabdruck: Hauptpasswort eintippen; [hinweis] steht über dem Feld. */
+    fun ask(a: Activity, title: String, ok: (String) -> Unit, cancel: (String) -> Unit, hinweis: String? = null) {
         val field = EditText(a).apply {
             hint = T.t(a, "masterPassword")
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            imeOptions = EditorInfo.IME_ACTION_DONE
             importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
         }
-        AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        val d = AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setTitle(title)
+            .setMessage(hinweis)
             .setView(box(a, field))
             .setPositiveButton(T.t(a, "unlockButton")) { _, _ -> ok(field.text.toString()) }
             .setNegativeButton(T.t(a, "cancel")) { _, _ -> cancel(T.t(a, "andKtCancelled")) }
             .setOnCancelListener { cancel(T.t(a, "andKtCancelled")) }
             .show()
+        // „Fertig“ auf der Tastatur entsperrt wie der Knopf.
+        field.setOnEditorActionListener { _, _, _ -> d.getButton(AlertDialog.BUTTON_POSITIVE).performClick(); true }
         field.requestFocus()
     }
 

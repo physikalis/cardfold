@@ -17,6 +17,8 @@ mod card;
 mod datenort;
 mod datenpaket;
 mod design;
+mod entwurf;
+mod gaestekarte;
 mod mrz_lesen;
 // Pass-Chip (BAC, Secure Messaging, DG1/DG2): am PC nur getestet, gelesen wird auf dem Handy per NFC
 #[allow(dead_code)]
@@ -81,10 +83,13 @@ mod code_lesen;
 mod qr_ui;
 mod vorlagen;
 mod generator_ui;
+#[cfg(test)]
+mod generator_test;
 mod visa_ui;
 
 use card::{Face, Logos};
 use design::*;
+use entwurf::{De, GEN_COLORS, SWATCHES, bank_logo_name, bank_logo_of_design_id, design_logo_name, parse_hex};
 use settings::Settings;
 use slint::{Color, ComponentHandle, Image, Model, ModelRc, SharedString, Timer, TimerMode, VecModel};
 use std::cell::RefCell;
@@ -114,19 +119,6 @@ const BG_SECS: [u64; 8] = [0, 30, 60, 120, 300, 900, 3600, NEVER];
 const CLIP_SECS: [u64; 8] = [10, 20, 30, 45, 60, 120, 600, NEVER];
 const TYPE_ICONS: [&str; 16] = ["credit_card", "account_balance", "badge", "card_membership", "health_and_safety", "key", "wifi", "sticky_note_2",
     "shopping_bag", "directions_car", "flight", "home", "school", "work", "local_library", "redeem"];
-/// Farben im Block GESTALTUNG der Allzweckkarte.
-const GEN_COLORS: [u32; 12] = [0xFF37474F, 0xFF0F5E63, 0xFF1565C0, 0xFF283593, 0xFF6A1B9A, 0xFFAD1457, 0xFFC62828, 0xFFEF6C00, 0xFFFFD200, 0xFF2E7D32, 0xFF795548, 0xFFECEFF1];
-
-fn shade(c: u32, f: f64) -> u32 {
-    let ch = |s: u32| ((((c >> s) & 0xff) as f64) * f).round().clamp(0.0, 255.0) as u32;
-    0xFF000000 | (ch(16) << 16) | (ch(8) << 8) | ch(0)
-}
-
-fn luminance(c: u32) -> f64 {
-    let ch = |s: u32| ((c >> s) & 0xff) as f64 / 255.0;
-    0.299 * ch(16) + 0.587 * ch(8) + 0.114 * ch(0)
-}
-
 /// Kennzeichen eines Kopierwerts, der stattdessen zu einem Eintrag springt („vi::uuid“ folgt).
 const ENTRY_LINK: &str = "\u{1}entry:";
 
@@ -164,9 +156,6 @@ const WARN_KIND_KEYS: [&str; 7] = ["warnBank", "warnPassport", "warnId", "warnOt
 const CUSTOM_KINDS: [&str; 18] = ["text", "multiline", "number", "secret", "password", "phone", "email", "url", "link", "iban", "bic", "expiry", "date", "boolean", "pan", "username",
     "select", "select_free"];
 const CUSTOM_SELECT_FROM: usize = 16;
-const SWATCHES: [u32; 32] = [0xFF0D0D0F, 0xFF1B1B1D, 0xFF2C2C2A, 0xFF444441, 0xFF6B6E73, 0xFF9EA4AC, 0xFFC9CED4, 0xFFF1EFE8, 0xFFFFFFFF, 0xFFB8913F,
-    0xFFE2C47F, 0xFFF3DE9A, 0xFF8C6B3E, 0xFFB76E79, 0xFFE8C5B5, 0xFF3A2A10, 0xFF002A8D, 0xFF0B2A6B, 0xFF12408F, 0xFF2F6FEB, 0xFF00A3E0, 0xFF0E4D3A,
-    0xFF1E6E55, 0xFF00B140, 0xFF7A0C1E, 0xFFD7261E, 0xFFF07A1A, 0xFFFFC72C, 0xFF5B1F7A, 0xFF8A2F9E, 0xFFC2185B, 0xFF00897B];
 
 // ---- kleine Helfer --------------------------------------------------------------------
 
@@ -231,19 +220,6 @@ fn is_cloud_path(p: &str) -> bool {
     ["onedrive", "dropbox", "google drive", "googledrive", "my drive", "icloud", "pcloud", "nextcloud", "schul-cloud"].iter().any(|m| p.contains(m))
 }
 
-fn shift(c: u32) -> u32 {
-    let (r, g, b) = ((c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF);
-    let light = (r + g + b) as f64 / 3.0 > 128.0;
-    let ch = |v: u32| -> u32 { (if light { v as f64 * 0.8 } else { v as f64 + (255 - v) as f64 * 0.25 }).round().clamp(0.0, 255.0) as u32 };
-    (c & 0xFF000000) | (ch(r) << 16) | (ch(g) << 8) | ch(b)
-}
-
-fn parse_hex(s: &str) -> Option<u32> {
-    let h = s.trim().trim_start_matches('#');
-    let v = u32::from_str_radix(h, 16).ok()?;
-    match h.len() { 6 => Some(0xFF000000 | v), 8 => Some(v), _ => None }
-}
-
 fn mime_of(name: &str) -> &'static str {
     let n = name.to_lowercase();
     if n.ends_with(".png") { "image/png" } else if n.ends_with(".jpg") || n.ends_with(".jpeg") { "image/jpeg" }
@@ -256,25 +232,6 @@ fn data_uri(name: &str, bytes: &[u8]) -> String {
 }
 
 fn now_ms() -> i64 { chrono::Utc::now().timestamp_millis() }
-
-/// Banklogo, das zu einem Bank-Design gehört (Kennung `bank.<bank>.<produkt>`), als Logoname.
-fn bank_logo_of_design_id(id: &str) -> Option<String> {
-    let p: Vec<&str> = id.split('.').collect();
-    if p.len() >= 3 && p[0] == "bank" { Some(bank_logo_name(p[1])) } else { None }
-}
-
-/// Logoname (Dateiname ohne .svg) zu einer Bankkennung.
-fn bank_logo_name(bank_id: &str) -> String {
-    match bank_id { "easybank-de" => "easybank", "amex-de" => "amex", "diners-pe" => "diners", x => x }.to_string()
-}
-
-/// Name des Banklogos, das ein Design tatsächlich zeigt (None = keins).
-fn design_logo_name(d: &CardDesign) -> Option<String> {
-    match d.bank_logo_ref.as_deref() {
-        Some(r) => r.strip_prefix("asset:logos/").map(|n| n.trim_end_matches(".svg").to_string()),
-        None => bank_logo_of_design_id(&d.id),
-    }
-}
 
 /// „0.2.0 Build 172 · 28.12.2026 07:10“ – Version, fortlaufende Build-Nummer und Bauzeit in Ortszeit.
 fn build_info() -> String {
@@ -408,10 +365,6 @@ struct Ed {
     /// „Zwei-Faktor-Code einrichten“ gedrückt: Zeile für das Feld `otp` bleibt auch leer stehen.
     totp_row: bool,
 }
-
-struct De { design: CardDesign, shape: usize, preview_w: f32, face: Face, background: Option<String>, logos: Logos,
-            /// Verfügbare Logos (Dateinamen ohne .svg), Logo der erkannten Bank
-            logo_names: Vec<String>, bank_logo: Option<String> }
 
 struct Te { vi: usize, id: Option<String>, readonly: bool, name: String, icon: String, show_card: bool, payment: bool, default_design: Option<String>, fields: Vec<FieldDef>,
            new_tag: String, warn: Option<i64>, groups: Vec<String>, from_ed: bool }
@@ -1848,7 +1801,7 @@ impl App {
         let Some(o) = self.vaults.get(vi) else { return };
         let bdir = vault::backup_dir_for(&o.v.path, None).display().to_string();
         let second = self.st.second_backup.clone();
-        let html = notfall::sheet_html(&o.v, &o.live, self.lang, &bdir, second.as_deref());
+        let html = notfall::sheet_html(&o.v, &o.live, self.lang, &o.v.path.display().to_string(), &bdir, second.as_deref());
         let name: String = o.v.name().chars().map(|c| if c.is_alphanumeric() || c == ' ' || c == '-' { c } else { '_' }).collect();
         let p = std::env::temp_dir().join(format!("Cardfold Notfallblatt {name}.html"));
         match std::fs::write(&p, html) {
@@ -2369,10 +2322,7 @@ impl App {
             }
             "color" | "gradient" => {
                 let mut d = self.ed_design();
-                let c = if act == "color" { GEN_COLORS.get(val as usize).copied().unwrap_or(GEN_COLORS[0]) } else { d.base.colors.first().copied().unwrap_or(GEN_COLORS[0]) };
-                let verlauf = if act == "gradient" { val != 0 } else { d.base.colors.len() > 1 };
-                d.base = design::Gradient { colors: if verlauf { vec![c, shade(c, 0.72)] } else { vec![c] }, angle: 135.0 };
-                d.text_color = if luminance(c) > 0.55 { 0xFF1A1C1C } else { 0xFFFFFFFF };
+                entwurf::flaeche(&mut d, act, val);
                 self.ed_set_design(d);
                 self.ed_gen_state();
                 self.ed_preview();
@@ -2604,13 +2554,9 @@ impl App {
     }
 
     fn ed_template(&mut self, id: &str) {
-        let Some(mut d) = self.tpl.design_by_id(id).cloned() else { return };
+        let Some(d) = self.tpl.design_by_id(id).cloned() else { return };
         // Wechsel auf ein allgemeines Muster: das Banklogo der bisherigen Karte mitnehmen.
-        if d.bank_logo_ref.is_none() && bank_logo_of_design_id(&d.id).is_none() {
-            let old = self.ed_design();
-            d.bank_logo_ref = old.bank_logo_ref.clone().or_else(|| bank_logo_of_design_id(&old.id).map(|n| format!("asset:logos/{n}.svg")));
-            if d.bank_logo_ref.is_some() { d.bank_logo_position = old.bank_logo_position; d.logo_tint = old.logo_tint; }
-        }
+        let d = entwurf::mit_banklogo(d, &self.ed_design());
         self.ed_set_design(d);
     }
 
@@ -2992,69 +2938,16 @@ impl App {
         w.set_de_preview(img);
     }
 
-    fn de_layer(de: &mut De) -> &mut ShapeLayer {
-        while de.design.shapes.len() <= de.shape {
-            let base = de.design.base.colors[0];
-            de.design.shapes.push(ShapeLayer { kind: ShapeKind::None, fill: Gradient::solid(shift(base)), position: 0.6, size: 0.5, mirror: false, opacity: 0.9 });
-        }
-        &mut de.design.shapes[de.shape]
-    }
-
     fn de_set(&mut self, what: &str, v: f32) {
-        let Some(de) = self.de.as_mut() else { return };
-        let d = &mut de.design;
-        let i = v.round() as i32;
-        match what {
-            "gradient" => {
-                if v > 0.5 { let c = d.base.colors[0]; d.base.colors = vec![c, shift(c)]; if d.base.angle == 0.0 { d.base.angle = 135.0; } }
-                else { d.base.colors.truncate(1); }
-            }
-            "angle" => d.base.angle = v.round() as f64,
-            "s-kind" => {
-                let k = ShapeKind::from_index(i);
-                if k == ShapeKind::None { if de.shape < de.design.shapes.len() { de.design.shapes.remove(de.shape); } }
-                else { let base = de.design.base.colors[0]; let l = Self::de_layer(de); if l.kind == ShapeKind::None { l.fill = Gradient::solid(shift(base)); } l.kind = k; }
-            }
-            "s-position" => Self::de_layer(de).position = v as f64,
-            "s-size" => Self::de_layer(de).size = v as f64,
-            "s-opacity" => Self::de_layer(de).opacity = v as f64,
-            "s-mirror" => Self::de_layer(de).mirror = v > 0.5,
-            "p-kind" => {
-                let k = PatternKind::from_index(i);
-                if k == PatternKind::None { d.pattern = None; }
-                else { let p = d.pattern.get_or_insert(PatternLayer { kind: k, color: 0xFFFFFFFF, opacity: 0.08, scale: 1.0 }); p.kind = k; }
-            }
-            "p-opacity" => if let Some(p) = d.pattern.as_mut() { p.opacity = v as f64 },
-            "p-scale" => if let Some(p) = d.pattern.as_mut() { p.scale = v as f64 },
-            "finish" => d.finish = FinishKind::from_index(i),
-            "text-style" => d.text_style = TextStyleKind::from_index(i),
-            "chip" => d.chip = ChipKind::from_index(i),
-            "contactless" => d.contactless = v > 0.5,
-            "number" => d.number_placement = NumberPlacement::from_index(i),
-            "orientation" => d.orientation = Orientation::from_index(i),
-            "logo-pos" => d.bank_logo_position = LogoPosition::from_index(i),
-            "logo" => d.bank_logo_ref = Some(match i { 0 => "none".into(), _ => de.logo_names.get(i as usize - 1).map(|n| format!("asset:logos/{n}.svg")).unwrap_or_else(|| "none".into()) }),
-            "logo-bank" => if let Some(n) = &de.bank_logo { d.bank_logo_ref = Some(format!("asset:logos/{n}.svg")); },
-            "logo-tint" => d.logo_tint = if v > 0.5 { Some(d.logo_tint.unwrap_or(0xFFFFFFFF)) } else { None },
-            _ => {}
-        }
-        if what.starts_with("logo") && what != "logo-pos" {
-            let network = de.face.network.clone();
-            let d = de.design.clone();
-            let logos = self.logos_for(&d, network.as_deref());
-            if let Some(de) = self.de.as_mut() { de.logos = logos; }
-        }
+        let Some(mut de) = self.de.take() else { return };
+        de.set(what, v, |d, n| self.logos_for(d, n));
+        self.de = Some(de);
         self.de_refresh();
     }
 
     fn de_pick(&mut self, target: &str) {
         let Some(de) = self.de.as_ref() else { return };
-        let d = &de.design;
-        let c = match target {
-            "c1" => d.base.colors[0], "c2" => *d.base.colors.last().unwrap(),
-            "s" => d.shapes.get(de.shape).map(|l| l.fill.colors[0]).unwrap_or(0xFF808080),
-            "p" => d.pattern.as_ref().map(|p| p.color).unwrap_or(0xFFFFFFFF), "l" => d.logo_tint.unwrap_or(0xFFFFFFFF), _ => d.text_color,
-        };
+        let c = de.farbe(target);
         self.color_target = target.into();
         let w = self.w();
         w.set_color_hex(ss(format!("#{:06X}", c & 0xFFFFFF)));
@@ -3065,14 +2958,7 @@ impl App {
     fn color_chosen(&mut self, c: u32) {
         self.w().set_color_open(false);
         let Some(de) = self.de.as_mut() else { return };
-        match self.color_target.as_str() {
-            "c1" => de.design.base.colors[0] = c,
-            "c2" => { if de.design.base.colors.len() < 2 { de.design.base.colors.push(c) } else { *de.design.base.colors.last_mut().unwrap() = c } }
-            "s" => Self::de_layer(de).fill = Gradient::solid(c),
-            "p" => if let Some(p) = de.design.pattern.as_mut() { p.color = c },
-            "l" => de.design.logo_tint = Some(c),
-            _ => de.design.text_color = c,
-        }
+        de.farbe_setzen(&self.color_target, c);
         self.de_refresh();
     }
 
@@ -3085,15 +2971,9 @@ impl App {
     }
 
     fn de_apply(&mut self) {
-        let Some(mut de) = self.de.take() else { return };
-        de.design.shapes.retain(|l| l.kind != ShapeKind::None);
+        let Some(de) = self.de.take() else { return };
         self.w().set_de_open(false);
-        if de.design.id.is_empty() || !de.design.id.starts_with("custom") {
-            // Wird aus einem Bank-Design ein eigenes, bleibt das Banklogo fest eingetragen (sonst stünde nur der Bankname als Text da).
-            if de.design.bank_logo_ref.is_none() { de.design.bank_logo_ref = bank_logo_of_design_id(&de.design.id).map(|n| format!("asset:logos/{n}.svg")); }
-            de.design.id = "custom".into();
-        }
-        self.ed_set_design(de.design);
+        self.ed_set_design(de.fertig());
     }
 
     // ---- Kartentypen -------------------------------------------------------------------------

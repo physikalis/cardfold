@@ -83,7 +83,7 @@ fn attachment(v: Option<&Vault>, e: &Entry, name: &str, pending: &[(String, Vec<
     v?.attachment(&e.uuid, name).map(|b| data_uri(name, &b))
 }
 
-fn background(v: Option<&Vault>, e: &Entry, d: &CardDesign, pending: &[(String, Vec<u8>)]) -> Option<String> {
+pub fn background(v: Option<&Vault>, e: &Entry, d: &CardDesign, pending: &[(String, Vec<u8>)]) -> Option<String> {
     let name = d.background_image_ref.as_deref()?.strip_prefix("attachment:")?;
     attachment(v, e, name, pending)
 }
