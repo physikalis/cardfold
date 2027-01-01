@@ -83,3 +83,5 @@ opt-level = 3
 # Lokaler Patch: Tastaturverbindung nach Feldwechsel neu starten (siehe vendor/…/java, „Cardfold-Patch“)
 [patch.crates-io]
 i-slint-backend-android-activity = { path = "vendor/i-slint-backend-android-activity" }
+# iOS: kein Stillstand nach langer Zeit im Hintergrund (siehe vendor/winit/…/ios/app_state.rs, „Cardfold-Patch“)
+winit = { path = "vendor/winit" }

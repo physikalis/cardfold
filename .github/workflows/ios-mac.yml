@@ -46,6 +46,14 @@ jobs:
           if pruefen 2>&1 | tee swift.log; then E=bestanden; else E=gescheitert; fi
           { echo "## Swift-Teile $E"; echo '```'; grep -vE "^ +[|0-9]" swift.log | head -80; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           [ $E = bestanden ]
+      - name: Zeitgeber nach langer Pause
+        run: |
+          T=$(sed -nE 's/^const TAKT: f64 = ([0-9.]+);$/\1/p' android/rust/vendor/winit/src/platform_impl/ios/app_state.rs)
+          clang -O1 -framework CoreFoundation -o "$RUNNER_TEMP/zeitgeber" ios/probe/zeitgeber.c
+          E=0; "$RUNNER_TEMP/zeitgeber" "$T" | tee zeitgeber.log || E=1
+          [ "${PIPESTATUS[0]}" = 0 ] || E=1
+          { echo "## Zeitgeber"; echo '```'; cat zeitgeber.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $E
       - name: XcodeGen
         run: brew install xcodegen
       - name: Xcode-Projekt erzeugen
