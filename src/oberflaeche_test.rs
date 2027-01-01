@@ -1007,6 +1007,9 @@ fn sicherheit_und_import(b: &Buehne) {
     // Die Eingabetaste schickt danach nichts mehr ab (ein leeres Passwort startet kein Entsperren).
     let versuch = |b: &Buehne| { b.taste(slint::platform::Key::Return.into()); let v = fenster().get_busy(); b.warten(); v };
     b.tippen("falsch");
+    // Echtes Tippen setzt die Ruhezeit des PCs zurück, nachgeahmtes nicht: Steht der PC schon länger still, gälte das Feld
+    // als längst geleert. Diesen Takt nach dem Tippen hier nachholen.
+    app(|a| a.pw_geleert = false);
     let frist = app(|a| std::mem::replace(&mut a.st.idle_secs, 0));
     app(|a| a.tick());
     b.warten();

@@ -593,6 +593,17 @@ pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeDataFil
 }
 
 /// Dateien, die das System an Cardfold übergibt (Teilen, „Öffnen mit“). Beim Kaltstart steht die App noch nicht.
+/// Aus jedem Faden aufrufbar.
+#[cfg(any(target_os = "android", target_os = "ios"))]
+fn geoeffnet_melden(pfade: Vec<PathBuf>) {
+    // Vor dem Start der Oberfläche nimmt Slint noch nichts an.
+    std::thread::spawn(move || for _ in 0..40 {
+        let q = pfade.clone();
+        if slint::invoke_from_event_loop(move || geoeffnet(q, 40)).is_ok() { return; }
+        std::thread::sleep(std::time::Duration::from_millis(250));
+    });
+}
+
 #[cfg(any(target_os = "android", target_os = "ios"))]
 fn geoeffnet(pfade: Vec<PathBuf>, versuche: u32) {
     if with_st(|_| ()).is_some() { daten::gewaehlt(pfade); }
@@ -604,13 +615,7 @@ fn geoeffnet(pfade: Vec<PathBuf>, versuche: u32) {
 #[cfg(target_os = "android")]
 pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeOpenedFiles<'l>(mut env: JNIEnv<'l>, _this: JObject<'l>, paths: JString<'l>) {
     let Some(p) = (!paths.is_null()).then(|| jstr(&mut env, &paths)).flatten() else { return };
-    let pfade: Vec<PathBuf> = p.lines().filter(|z| !z.is_empty()).map(PathBuf::from).collect();
-    // Vor dem Start der Oberfläche nimmt Slint noch nichts an.
-    std::thread::spawn(move || for _ in 0..40 {
-        let q = pfade.clone();
-        if slint::invoke_from_event_loop(move || geoeffnet(q, 40)).is_ok() { return; }
-        std::thread::sleep(std::time::Duration::from_millis(250));
-    });
+    geoeffnet_melden(p.lines().filter(|z| !z.is_empty()).map(PathBuf::from).collect());
 }
 
 fn wappen_einlesen(pfade: Vec<PathBuf>) {

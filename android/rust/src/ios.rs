@@ -350,7 +350,7 @@ pub extern "C" fn cardfold_ios_daten(pfade: *const c_char) {
 #[unsafe(no_mangle)]
 pub extern "C" fn cardfold_ios_geoeffnet(pfade: *const c_char) {
     let p: Vec<std::path::PathBuf> = aus(pfade).unwrap_or_default().lines().filter(|z| !z.is_empty()).map(Into::into).collect();
-    let _ = slint::invoke_from_event_loop(move || crate::geoeffnet(p, 40));
+    crate::geoeffnet_melden(p);
 }
 
 /// Gewählte Wappendateien (Kopien im Cache-Ordner, ein Pfad je Zeile).

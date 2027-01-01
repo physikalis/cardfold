@@ -148,9 +148,13 @@ jobs:
           DATEN=$(xcrun simctl get_app_container "$UDID" de.physikalis.cardfold data)
           oeffnen() {   # $1 = Länderkode
             printf '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><title>Probe</title><rect width="10" height="10"/></svg>' > "$RUNNER_TEMP/$1_fertig.svg"
-            grenze 60 xcrun simctl openurl "$UDID" "file://$RUNNER_TEMP/$1_fertig.svg"
-            for _ in $(seq 1 20); do [ -f "$DATEN/Library/Application Support/Cardfold/wappen/wappen $1.svg" ] && { echo "$2: Wappen $1 angekommen"; return 0; }; sleep 2; done
-            echo "$2: Wappen $1 FEHLT"; return 1
+            # Ein Kaltstart dauert im Simulator auf einem vollen Mac Minuten.
+            echo "$2: öffnen $(date +%T)"; grenze 240 xcrun simctl openurl "$UDID" "file://$RUNNER_TEMP/$1_fertig.svg"; echo "$2: übergeben $(date +%T)"
+            for _ in $(seq 1 60); do [ -f "$DATEN/Library/Application Support/Cardfold/wappen/wappen $1.svg" ] && { echo "$2: Wappen $1 angekommen $(date +%T)"; return 0; }; sleep 2; done
+            echo "$2: Wappen $1 FEHLT $(date +%T)"
+            xcrun simctl spawn "$UDID" launchctl list | grep -i cardfold || echo "Cardfold läuft nicht"
+            grenze 60 xcrun simctl spawn "$UDID" log show --last 7m --style compact --predicate 'process == "Cardfold" AND eventMessage CONTAINS "Cardfold"' | tail -20
+            return 1
           }
           F=0
           oeffnen XXA "laufende App" > ../oeffnen.log 2>&1 || F=1

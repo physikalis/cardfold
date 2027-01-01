@@ -81,6 +81,7 @@ void cf_wappen_waehlen(void) { Waehlen(YES); }
 // Methoden dazu, über die iOS geöffnete Dateien übergibt.
 
 static void Geoeffnet(NSSet<UIOpenURLContext *> *k) {
+    NSLog(@"Cardfold: %lu Dateien übergeben", (unsigned long)k.count);
     NSMutableArray<NSURL *> *urls = [NSMutableArray new];
     for (UIOpenURLContext *c in k) if (c.URL.isFileURL) [urls addObject:c.URL];
     if (!urls.count) return;
@@ -95,6 +96,7 @@ static void SzeneOeffnet(id selbst, SEL _cmd, UIScene *szene, NSSet<UIOpenURLCon
 /// Kaltstart: Die Dateien stehen in den Verbindungsdaten. Die Ereignisschleife läuft erst danach.
 static void SzeneVerbindet(id selbst, SEL _cmd, UIScene *szene, UISceneSession *s, UISceneConnectionOptions *o) {
     NSSet<UIOpenURLContext *> *k = o.URLContexts;
+    NSLog(@"Cardfold: Szene verbunden, %lu Dateien", (unsigned long)k.count);
     if (k.count) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 2), dispatch_get_main_queue(), ^{ Geoeffnet(k); });
 }
 
