@@ -810,7 +810,7 @@ fn oberflaeche_handy() {
     b.bild("25_ordner_archiv");
     w.set_screen("list".into());
     w.invoke_open_settings();
-    b.bild_lang("26_einstellungen", 2600.0);
+    b.bild_lang("26_einstellungen", 3600.0);
     // Daten importieren: Stand in den Einstellungen, Rückfrage bei Dateien ohne Unterschrift, Ja und Abbrechen
     nur_de!(assert!(w.get_st_bankdaten().starts_with("Stand: "), "Stand der Bankdaten: {}", w.get_st_bankdaten()));
     {

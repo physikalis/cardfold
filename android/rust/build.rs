@@ -1,6 +1,17 @@
 include!("../../src/bauhilfe.rs");
 
 fn main() {
+    // Version für die Einstellungen: Nummer aus der Cargo.toml des Hauptprogramms, Build = Anzahl der Commits (leer ohne Git oder bei gekürztem Verlauf).
+    let git = |a: &[&str]| std::process::Command::new("git").args(a).output().ok().filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string());
+    println!("cargo:rerun-if-changed=../../Cargo.toml");
+    for p in ["HEAD", "logs/HEAD"] {
+        if let Some(p) = git(&["rev-parse", "--git-path", p]).filter(|p| std::path::Path::new(p).exists()) { println!("cargo:rerun-if-changed={p}"); }
+    }
+    let haupt = std::fs::read_to_string("../../Cargo.toml").unwrap_or_default();
+    let version = haupt.lines().find_map(|z| z.strip_prefix("version = \"")).map(|v| v.trim_end_matches('"')).unwrap_or(env!("CARGO_PKG_VERSION"));
+    let build = git(&["rev-parse", "--is-shallow-repository"]).filter(|s| s == "false").and_then(|_| git(&["rev-list", "--count", "HEAD"])).unwrap_or_default();
+    println!("cargo:rustc-env=CARDFOLD_STAND={version}{}", if build.is_empty() { String::new() } else { format!(" · Build {build}") });
     slint_build::compile_with_config("ui/android.slint", slint_build::CompilerConfiguration::new().with_style("material".into())).unwrap();
     // Skia ist C++: libc++_shared.so als Abhängigkeit eintragen (wird in jniLibs mitgeliefert).
     if std::env::var("TARGET").is_ok_and(|t| t.contains("android")) {
@@ -23,5 +34,6 @@ fn main() {
         out.push_str(&format!("    ({:?}, include_bytes!({:?})),\n", p.file_name().unwrap().to_string_lossy(), p.canonicalize().unwrap().display().to_string()));
     }
     out.push_str("];\n");
+    out.push_str(&designs_zeile(&data.join("designs")));
     std::fs::write(std::path::Path::new(&std::env::var("OUT_DIR").unwrap()).join("logos.rs"), out).unwrap();
 }

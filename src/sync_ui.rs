@@ -27,7 +27,7 @@ pub struct SyncState {
 
 fn hhmm() -> String { chrono::Local::now().format("%H:%M").to_string() }
 
-fn qr_image(data: &str) -> Image {
+pub(crate) fn qr_image(data: &str) -> Image {
     let Ok(code) = qrcode::QrCode::with_error_correction_level(data.as_bytes(), qrcode::EcLevel::M) else { return Image::default() };
     let (w, q) = (code.width(), 2usize);
     let n = w + 2 * q;
@@ -47,9 +47,10 @@ fn qr_image(data: &str) -> Image {
 impl App {
     pub(crate) fn sync_engine(&mut self) -> Option<Engine> {
         if self.sync.engine.is_none() {
+            crate::wege::einrichten();
             let cb = |e: Event| { let _ = slint::invoke_from_event_loop(move || with_app(move |a| a.sync_event(e))); };
             match Engine::start(IpAddr::V4(Ipv4Addr::UNSPECIFIED), sync::TCP_PORT, sync::UDP_PORT, cb) {
-                Ok(e) => { eprintln!("Abgleich: TCP {}", e.port()); self.sync.engine = Some(e); }
+                Ok(e) => { eprintln!("Abgleich: TCP {}", e.port()); e.set_merker(crate::settings::config_dir().join("abgleich-adressen.json")); self.sync.engine = Some(e); }
                 Err(e) => { self.snack(self.tf("syncFailed", &[("error", &e.to_string())]), None); return None; }
             }
         }
@@ -76,7 +77,8 @@ impl App {
 
     pub fn sync_lock(&mut self) {
         self.chip_handy_abbrechen();
-        if let Some(e) = &self.sync.engine { e.clear(); }
+        if let Some(e) = &self.sync.engine { e.clear(); e.set_suche(false); }
+        if crate::eigenes_netz::offen() { self.netz_schalten(); }
         self.sync.pushed.clear();
         self.sync.join_target = None;
         self.sync.host = None;
@@ -179,11 +181,12 @@ impl App {
             Event::Found { label, addr } => {
                 if !self.sync.found.iter().any(|(_, a)| *a == addr) {
                     self.sync.found.push((label, addr));
-                    w.set_pair_found(smodel(self.sync.found.iter().map(|(l, a)| format!("{l}  ({})", a.ip())).collect()));
+                    w.set_pair_found(smodel(self.sync.found.iter().map(|(l, a)| if a.ip() == IpAddr::V4(sync::USB_IP) { l.clone() } else { format!("{l}  ({})", a.ip()) }).collect()));
                     if self.sync.found.len() == 1 { w.set_pair_found_index(0); }
                 }
             }
             Event::Error(msg) => eprintln!("Abgleich: {msg}"),
+            Event::NichtErreicht { sync_id, getrennt } => { let t = self.t(if getrennt { "syncIsolated" } else { "syncUnreachable" }); self.sync.status.insert(sync_id, t); }
             Event::ChipAngenommen { id, handy } => self.chip_angenommen(&id, &handy),
             Event::ChipErgebnis { id, handy, ergebnis } => self.chip_ergebnis(&id, &handy, ergebnis),
             // Der PC liest keine Chips (kein Chipleser gemeldet): Anfragen kommen hier nicht an.
@@ -216,6 +219,7 @@ impl App {
                 let this = m.id == me.device_id;
                 let sub = if this { self.t("syncThisDevice") } else {
                     let seen = match self.sync.engine.as_ref().and_then(|e| e.peer_addr(&m.id)) {
+                        Some(a) if a.ip() == IpAddr::V4(sync::USB_IP) => self.t("syncViaUsb"),
                         Some(a) => self.tf("syncSeen", &[("addr", &a.ip().to_string())]),
                         None => self.t("syncNotSeen"),
                     };
@@ -270,10 +274,36 @@ impl App {
         self.sync.host = Some(self.vaults[vi].v.path.clone());
     }
 
+    /// Eigenes WLAN des PCs öffnen oder schließen; läuft nebenher, weil Windows dafür einige Sekunden braucht.
+    pub fn netz_schalten(&mut self) {
+        let w = self.w();
+        if w.get_netz_busy() { return; }
+        w.set_netz_busy(true);
+        w.set_netz_fehler(ss(""));
+        let zu = crate::eigenes_netz::offen() || w.get_netz_name() != "";
+        std::thread::spawn(move || {
+            let r = if zu { crate::eigenes_netz::schliessen(); Ok(None) } else { crate::eigenes_netz::oeffnen().map(Some) };
+            let _ = slint::invoke_from_event_loop(move || with_app(move |a| a.netz_geschaltet(r)));
+        });
+    }
+
+    fn netz_geschaltet(&mut self, r: Result<Option<crate::eigenes_netz::Netz>, String>) {
+        let w = self.w();
+        w.set_netz_busy(false);
+        match r {
+            Ok(Some(n)) => { w.set_netz_qr(qr_image(&crate::eigenes_netz::qr_text(&n))); w.set_netz_name(ss(&n.name)); w.set_netz_passwort(ss(&n.passwort)); }
+            Ok(None) => { w.set_netz_name(ss("")); w.set_netz_passwort(ss("")); }
+            Err(e) => w.set_netz_fehler(ss(self.tf("netFailed", &[("error", &e)]))),
+        }
+        // Die Adressen im Kopplungscode gelten für das neue Netz mit.
+        if w.get_pair_mode() == "host" { self.sync_add(); }
+    }
+
     fn open_join(&mut self, target: Option<PathBuf>) {
         if self.sync_engine().is_none() { return; }
         self.sync.join_target = Some(target);
         self.sync.found.clear();
+        if let Some(e) = &self.sync.engine { e.set_suche(true); }
         let w = self.w();
         w.set_pair_found(smodel(vec![]));
         w.set_pair_found_index(-1);
@@ -314,7 +344,7 @@ impl App {
     }
 
     pub fn pair_cancel(&mut self) {
-        if let Some(e) = &self.sync.engine { e.cancel_pairing(); }
+        if let Some(e) = &self.sync.engine { e.cancel_pairing(); e.set_suche(false); }
         self.sync.join_target = None;
         self.sync.host = None;
         let w = self.w();

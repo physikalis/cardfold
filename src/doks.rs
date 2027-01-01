@@ -853,42 +853,106 @@ pub const PAYMENT_PROVIDERS: &[(&str, &str, u32, u32)] = &[
     ("paypal", "PayPal", 0x003087, 0xffffff), ("wero", "Wero", 0x1c1c2b, 0xffe14d), ("revolut", "Revolut", 0x191c1f, 0xffffff), ("wise", "Wise", 0x9fe870, 0x163300),
     ("bizum", "Bizum", 0x05c3dd, 0x0a2540), ("mbway", "MB WAY", 0xd4002a, 0xffffff), ("twint", "TWINT", 0x111111, 0xffffff), ("swish", "Swish", 0xf6f6f6, 0x1f1f1f),
     ("vipps", "Vipps MobilePay", 0xff5b24, 0xffffff), ("pix", "Pix", 0x32bcad, 0xffffff), ("mercadopago", "Mercado Pago", 0x00b1ea, 0xffffff),
-    ("nequi", "Nequi", 0x210049, 0xff2d9b), ("daviplata", "DaviPlata", 0xe1251b, 0xffffff), ("codi", "CoDi / DiMo", 0x13322b, 0xffffff),
+    ("nequi", "Nequi", 0x210049, 0xffffff), ("daviplata", "DaviPlata", 0xe1251b, 0xffffff), ("codi", "CoDi / DiMo", 0x13322b, 0xffffff),
     ("zelle", "Zelle", 0x6d1ed4, 0xffffff), ("venmo", "Venmo", 0x008cff, 0xffffff), ("cashapp", "Cash App", 0x00d632, 0x111111),
     ("upi", "UPI", 0x097939, 0xffffff), ("alipay", "Alipay", 0x1677ff, 0xffffff), ("wechatpay", "WeChat Pay", 0x07c160, 0xffffff),
 ];
 
+/// Dienste, deren Logo ein einfarbig wirkender Schriftzug ist (ohne eigene Hintergrundfläche).
+const SCHRIFTZUG: &[&str] = &["paypal", "wise", "revolut", "venmo", "wero", "bizum", "zelle", "mbway", "nequi", "alipay", "wechatpay", "upi", "vipps", "pix", "codi", "zelle"];
+
+/// Dienste, deren Logo nur ein Zeichen ist: der Name steht daneben.
+const NUR_ZEICHEN: &[&str] = &["cashapp", "mercadopago", "bim", "daviplata", "yape"];
+
 pub fn provider(id: &str) -> Option<&'static (&'static str, &'static str, u32, u32)> { PAYMENT_PROVIDERS.iter().find(|p| p.0 == id) }
 
-/// Bezahldienst: Anbieter groß, darunter Inhaber und Kennung (Handy, E-Mail, Pix-Schlüssel …); Empfangs-QR rechts.
-fn payment(v: &Values, labels: &dyn Fn(&str) -> String, look: &Look, masked: bool, back: bool) -> String {
+/// Logo eines Bezahldienstes aus dem Logoordner (`f` liefert zu einem Namen ohne „.svg“ die Quelle).
+/// Beim eigenen Anbieter wird nach dessen Namen gesucht („Klarna“ → „klarna“).
+pub fn payment_logo(karte: bool, get: &dyn Fn(&str) -> Option<String>, f: &dyn Fn(&str) -> Option<String>) -> Option<String> {
+    let mut id = get("Provider").unwrap_or_default();
+    if provider(&id).is_none() { id = get("Provider Name")?.to_lowercase().split(|c: char| !c.is_alphanumeric()).filter(|t| !t.is_empty()).collect::<Vec<_>>().join("-"); }
+    if id.is_empty() { return None; }
+    // „<Dienst> karte“ ist die Fassung für den dunklen Kartengrund, die einfache die für helle Listen.
+    let k = format!("{id} karte");
+    if karte { f(&k).or_else(|| f(&id)) } else { f(&id).or_else(|| f(&k)) }
+}
+
+/// Kräftigere, hellere Fassung einer Farbe: erst satter, was darüber hinausgeht, Richtung Weiß.
+fn kraeftiger(c: u32, f: f64) -> u32 {
+    let c = c & 0xFFFFFF;
+    let max = [16, 8, 0].iter().map(|s| (c >> s) & 0xff).max().unwrap_or(0).max(1) as f64;
+    if max < 72.0 { return lighter(c, (f - 1.0) * 0.3); }
+    let k = f.min(255.0 / max);
+    lighter(darker(c, k), (f / k - 1.0) * 0.6)
+}
+
+use crate::card::kontrast;
+
+/// Farbe so weit abdunkeln (helle Schrift) oder aufhellen (dunkle Schrift), bis die Schrift darauf gut lesbar ist.
+fn lesbar(mut c: u32, ink: u32, ziel: f64) -> u32 {
+    for _ in 0..24 { if kontrast(c, ink) >= ziel { break; } c = if lum(ink) > 0.5 { darker(c, 0.95) } else { lighter(c, 0.06) }; }
+    c
+}
+
+/// Hintergrund der Bezahldienst-Karte: Verlauf in der Farbe des Anbieters, Lichtschein oben rechts, zwei Wellen.
+fn payment_grund(d: &mut Doc, farben: &[u32], ink: u32) {
+    let c = farben.first().copied().unwrap_or(0x37474f) & 0xFFFFFF;
+    let verlauf: Vec<u32> = if farben.len() > 1 { farben.iter().map(|c| c & 0xFFFFFF).collect() } else { vec![darker(c, if lum(c) > 0.6 { 0.88 } else { 0.68 }), c, kraeftiger(c, 1.35)] };
+    // Die Wellen hellen noch einmal auf, deshalb etwas mehr als die 3 : 1 für große Schrift
+    let verlauf: Vec<u32> = verlauf.into_iter().map(|c| lesbar(c, ink, 3.8)).collect();
+    let schein = lesbar(kraeftiger(*verlauf.last().unwrap_or(&c), 1.3), ink, 2.8);
+    let g = d.gradient(&verlauf, 45.0);
+    d.rect(0.0, 0.0, CARD_W, CARD_H, &g, "");
+    let (r, w) = (d.id(), d.id());
+    let (s, i) = (hex(schein), hex(ink));
+    let _ = write!(d.defs, "<radialGradient id=\"{r}\" gradientUnits=\"userSpaceOnUse\" cx=\"74\" cy=\"4\" r=\"52\"><stop offset=\"0\" stop-color=\"{s}\" stop-opacity=\"0.75\"/><stop offset=\"1\" stop-color=\"{s}\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"{w}\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"{i}\" stop-opacity=\"0.16\"/><stop offset=\"1\" stop-color=\"{i}\" stop-opacity=\"0.02\"/></linearGradient>");
+    d.rect(0.0, 0.0, CARD_W, CARD_H, &format!("url(#{r})"), "");
+    let _ = write!(d.body, "<path d=\"M0 41C18 31 34 50 54 38S78 20 85.6 24V54H0Z\" fill=\"url(#{w})\"/><path d=\"M0 47C22 38 36 54 58 44S80 30 85.6 33V54H0Z\" fill=\"url(#{w})\"/>");
+}
+
+/// Bezahldienst: Logo oder Name des Anbieters groß, darunter Kennung (Handy, E-Mail, Pix-Schlüssel …) und Inhaber;
+/// Empfangs-QR rechts. `anbieterlogo` kommt aus `payment_logo`, ein eigenes Logo des Eintrags (`look.logo`) geht vor.
+fn payment(v: &Values, labels: &dyn Fn(&str) -> String, look: &Look, anbieterlogo: Option<&str>, masked: bool, back: bool) -> String {
     let mut d = Doc::new(CARD_W, CARD_H);
     let pid = v.s("Provider");
     let p = provider(&pid);
-    let look2 = match p { Some(p) if look.base.is_empty() => Look { base: vec![p.2], text: p.3, logo: look.logo.clone() }, _ => Look { base: look.base.clone(), text: look.text, logo: look.logo.clone() } };
-    base(&mut d, &look2);
-    let ink = hex(look2.text);
-    let name = p.map(|p| p.1.to_string()).unwrap_or_else(|| { let n = v.s("Provider Name"); if n.is_empty() { pid.clone() } else { n } });
+    let (farben, text) = match p { Some(p) if look.base.is_empty() => (vec![p.2], p.3), _ => (look.base.clone(), look.text) };
+    payment_grund(&mut d, &farben, text);
+    let ink = hex(text);
     if back {
         d.text(5.0, 10.0, 2.4, 700, &ink, &labels("Notes"), "opacity=\"0.8\"");
         for (i, l) in v.s("Notes").lines().take(9).enumerate() { d.text(5.0, 15.0 + i as f64 * 4.0, 2.4, 500, &ink, l, ""); }
         return d.finish();
     }
-    header(&mut d, &look2, &name, &ink);
+    let name = p.map(|p| p.1.to_string()).unwrap_or_else(|| { let n = v.s("Provider Name"); if n.is_empty() { pid.clone() } else { n } });
+    // Reine Schriftzüge werden in der Schriftfarbe gezeichnet, Zeichen mit eigener Fläche bleiben bunt.
+    match look.logo.as_deref().map(|l| (l, false)).or(anbieterlogo.map(|l| (l, SCHRIFTZUG.contains(&pid.as_str())))) {
+        Some((src, faerben)) => {
+            let filter = if faerben { format!(" filter=\"url(#{})\"", einfarbig(&mut d, text)) } else { String::new() };
+            let _ = write!(d.body, "<image x=\"5\" y=\"5\" width=\"34\" height=\"8.6\" preserveAspectRatio=\"xMinYMid meet\"{filter} xlink:href=\"{}\"/>", esc(src));
+            if look.logo.is_none() && NUR_ZEICHEN.contains(&pid.as_str()) { d.text(15.4, 11.2, 5.0, 800, &ink, &name, ""); }
+        }
+        None => {
+            let n = name.chars().count() as f64;
+            d.text(5.0, 12.2, (52.0 / (n * 0.6).max(1.0)).min(6.6), 800, &ink, &name, "");
+        }
+    }
+    d.text(CARD_W - 5.0, 9.4, 2.1, 600, &ink, &labels("type_payment_service"), "text-anchor=\"end\" opacity=\"0.75\"");
     let qr_data = v.s("Receive QR");
     let has_qr = !masked && !qr_data.is_empty();
-    let mut y = 24.0;
-    for k in ["Phone", "Email", "Pix Key", "UserName", "Linked Account"] {
+    let breite = if has_qr { CARD_W - 40.0 } else { CARD_W - 10.0 };
+    let mut y = 22.5;
+    for (i, k) in ["Phone", "Email", "Pix Key", "UserName", "Linked Account"].into_iter().filter(|k| !v.s(k).is_empty()).take(3).enumerate() {
         let val = v.s(k);
-        if val.is_empty() { continue; }
-        d.text(5.0, y, 1.6, 500, &ink, &labels(k), "opacity=\"0.75\"");
-        d.text(5.0, y + 3.6, 2.9, 700, &ink, &if masked && k != "Linked Account" { mask_tail(&val) } else { val }, "");
-        y += 8.0;
-        if y > 44.0 { break; }
+        let val = if masked && k != "Linked Account" { mask_tail(&val) } else { val };
+        // Die wichtigste Kennung groß, lange Adressen so klein, dass sie neben den QR-Code passen
+        let size = (breite / (val.chars().count() as f64 * 0.58).max(1.0)).min(if i == 0 { 4.1 } else { 2.8 });
+        d.text(5.0, y, 1.7, 600, &ink, &labels(k), "opacity=\"0.72\"");
+        d.text(5.0, y + if i == 0 { 4.9 } else { 3.5 }, size, 700, &ink, &val, "");
+        y += if i == 0 { 9.3 } else { 7.2 };
     }
-    let holder = v.s("Account Holder");
-    d.text(5.0, CARD_H - 4.5, 2.6, 700, &ink, &holder.to_uppercase(), "letter-spacing=\"0.2\"");
-    if has_qr { qr(&mut d, CARD_W - 31.0, 15.0, 27.0, &qr_data); }
+    d.text(5.0, CARD_H - 4.6, 2.7, 700, &ink, &v.s("Account Holder").to_uppercase(), "letter-spacing=\"0.25\"");
+    if has_qr { qr(&mut d, CARD_W - 32.0, 15.5, 27.0, &qr_data); }
     d.finish()
 }
 
@@ -917,6 +981,8 @@ pub struct Flyer {
     /// Programmlogo (Datei oder data:-URI); wird einfarbig gezeichnet.
     pub logo: Option<String>,
     pub airlines: Vec<String>,
+    /// `logo` ist das Zeichen der Airline, weil das Programm kein eigenes hat: Der Programmname steht darunter.
+    pub logo_airline: bool,
     pub vorteile: Vec<String>,
     pub waehrung: String,
     pub stand: String,
@@ -952,6 +1018,7 @@ fn flyer_logo(d: &mut Doc, f: &Flyer, x: f64, y: f64, w: f64, h: f64, farbe: u32
         Some(src) => {
             let id = einfarbig(d, farbe);
             let _ = write!(d.body, "<image x=\"{x:.2}\" y=\"{y:.2}\" width=\"{w:.2}\" height=\"{h:.2}\" preserveAspectRatio=\"xMinYMid meet\" filter=\"url(#{id})\" xlink:href=\"{}\"/>", esc(src));
+            if f.logo_airline { d.text(x, y + h + 3.3, 2.5, 700, ink, &kurz(&f.programm, 42), "opacity=\"0.9\""); }
         }
         None => {
             let size = if f.programm.chars().count() > 16 { h * 0.55 } else { h * 0.72 };
@@ -1230,8 +1297,11 @@ fn flyer(v: &Values, f: &Flyer, labels: &dyn Fn(&str) -> String, masked: bool, b
         }
         // A: ganze Karte in Stufenfarbe
         _ => {
-            flyer_logo(&mut d, f, 4.8, 3.8, 40.0, 6.4, ink_c, &ink);
-            let size = if stufe.chars().count() > 12 { 3.0 } else { 5.0 };
+            // Lange Stufennamen kleiner; das Logo bekommt den Platz, der links davon bleibt.
+            let zeichen = stufe.chars().count();
+            let size = match zeichen { 0..=9 => 5.0, 10..=13 => 3.8, _ => 3.0 };
+            let frei = w - 9.6 - zeichen as f64 * (size * 0.68 + 0.6) - 3.0;
+            flyer_logo(&mut d, f, 4.8, 3.8, frei.clamp(18.0, 40.0), 6.4, ink_c, &ink);
             d.text(w - 4.8, 9.2, size, 800, &ink, &stufe, "text-anchor=\"end\" letter-spacing=\"0.6\"");
             if let Some((a, s)) = &allianz {
                 d.text(w - 4.8, 13.0, 1.8, 600, &ink, a, "text-anchor=\"end\" opacity=\"0.85\"");
@@ -1255,7 +1325,8 @@ pub enum Special<'a> {
     Doc { kind: DocKind, photo: Option<&'a str> },
     Wifi { look: Look },
     General { title: String, rows: Vec<(String, String)>, code: Option<(String, String)>, look: Look, cols: u8 },
-    Payment { look: Look },
+    /// `logo`: Logo des Anbieters aus `payment_logo`
+    Payment { look: Look, logo: Option<String> },
     Flyer { flyer: Flyer },
     /// Kunden- und Mitgliedskarte mit QR- oder Strichcode (codekarte.rs)
     Code { daten: crate::codekarte::Daten },
@@ -1274,7 +1345,7 @@ pub fn special_svg(s: &Special, v: &Values, labels: &dyn Fn(&str) -> String, bac
             let rows: Vec<(String, String)> = if masked { rows.iter().map(|(l, v)| (l.clone(), if v.is_empty() { String::new() } else { "••••••".into() })).collect() } else { rows.clone() };
             general(title, &rows, if masked { None } else { code.as_ref() }, look, back, *cols)
         }
-        Special::Payment { look } => payment(v, labels, look, masked, back),
+        Special::Payment { look, logo } => payment(v, labels, look, logo.as_deref(), masked, back),
         Special::Flyer { flyer: f } => flyer(v, f, labels, masked, back),
         Special::Code { daten } => crate::codekarte::svg(daten, back, masked),
     }
@@ -1286,6 +1357,60 @@ pub fn svg_size(type_doc_passport: bool) -> (f64, f64) { if type_doc_passport { 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Bezahldienste: Logo des Anbieters in der Schriftfarbe, ohne Logo der Name; ein eigenes Logo geht vor.
+    /// Mit CARDFOLD_KARTENBILDER=<Ordner> werden die Karten dort als SVG abgelegt (mit CARDFOLD_LOGOORDNER samt echten Logos).
+    #[test]
+    fn bezahldienst_mit_logo() {
+        let karte = |werte: &[(&str, &str)], eigen: Option<&str>, da: &dyn Fn(&str) -> Option<String>, back: bool| {
+            let get = |k: &str| werte.iter().find(|(n, _)| *n == k).map(|(_, w)| w.to_string());
+            let look = Look { base: vec![], text: 0xffffff, logo: eigen.map(String::from) };
+            let s = special_svg(&Special::Payment { look, logo: payment_logo(true, &get, da) }, &Values { get: &get }, &|k| k.to_string(), back, false);
+            resvg::usvg::roxmltree::Document::parse(&s).expect("gültiges SVG");
+            s
+        };
+        let da = |n: &str| ["paypal", "venmo karte", "klarna"].contains(&n).then(|| format!("{n}.svg"));
+        let pp = [("Provider", "paypal"), ("Email", "erika@example.org"), ("Linked Account", "Girokonto"), ("Account Holder", "Erika Musterfrau")];
+        let s = karte(&pp, None, &da, false);
+        assert!(s.contains("href=\"paypal.svg\"") && s.contains("feColorMatrix") && !s.contains(">PayPal<"));
+        assert!(s.contains("erika@example.org") && s.contains("ERIKA MUSTERFRAU"));
+        assert!(karte(&[("Provider", "venmo")], None, &da, false).contains("venmo karte.svg"));
+        let s = karte(&[("Provider", "other"), ("Provider Name", "Klarna")], None, &da, false);
+        assert!(s.contains("href=\"klarna.svg\"") && !s.contains("feColorMatrix"), "fremde Logos bleiben bunt");
+        let s = karte(&pp, Some("eigen.png"), &da, false);
+        assert!(s.contains("eigen.png") && !s.contains("paypal.svg"));
+        assert!(karte(&[("Provider", "yape")], None, &da, false).contains(">Yape<"));
+        assert!(!karte(&[("Provider", "other")], None, &da, false).contains("<image"));
+        assert!(!karte(&pp, None, &da, true).contains("<image"), "Rückseite: nur Notizen");
+        if let (Ok(ziel), logos) = (std::env::var("CARDFOLD_KARTENBILDER"), std::env::var("CARDFOLD_LOGOORDNER").unwrap_or_default()) {
+            let echt = |n: &str| { let p = format!("{logos}/{n}.svg"); std::path::Path::new(&p).exists().then_some(p) };
+            for (id, ..) in PAYMENT_PROVIDERS {
+                let mut w = vec![("Provider", *id), ("Phone", "987 654 321"), ("Email", "erika.musterfrau@example.org"), ("Linked Account", "Girokonto"), ("Account Holder", "Erika Musterfrau")];
+                if *id == "yape" || *id == "wero" { w.push(("Receive QR", "https://example.org/zahlung/123456")); }
+                if *id == "paypal" { w.remove(1); }
+                std::fs::write(format!("{ziel}/{id}.svg"), karte(&w, None, &echt, false)).unwrap();
+            }
+        }
+    }
+
+    /// Blaues Visa-Logo nur, wo es sich abhebt: auf dunklen und blauen Karten weiß, auf hellen blau; eine festgelegte Farbe bleibt.
+    #[test]
+    fn visa_auf_dunklem_grund() {
+        use crate::{card, design::CardDesign};
+        let bild = |farbe: u32, ton: Option<u32>, netz: &str| {
+            let mut d = CardDesign::fallback();
+            d.base.colors = vec![farbe];
+            d.network_tint = ton;
+            let f = card::Face { network: Some(netz.into()), ..Default::default() };
+            let s = card::design_to_svg(&d, &f, false, None, &card::Logos { network: Some("netz.svg".into()), ..Default::default() }, None);
+            let i = s.find("netz.svg").expect("Netzlogo fehlt");
+            s[i..].split("/>").next().unwrap().contains("filter=")
+        };
+        assert!(bild(0xFF2A2A2C, None, "visa") && bild(0xFF0A3A8C, None, "visa_debit") && bild(0xFFC00000, None, "Visa"));
+        assert!(!bild(0xFFF2F2F2, None, "visa") && !bild(0xFFFFD200, None, "visa"));
+        assert!(!bild(0xFF2A2A2C, None, "mastercard"));
+        assert!(bild(0xFFF2F2F2, Some(0xFF111111), "visa"));
+    }
 
     #[test]
     fn wlan_qr_inhalt() {
@@ -1379,11 +1504,27 @@ mod vorschau {
             ("wlan", special_svg(&Special::Wifi { look: Look { base: vec![0xFF0F5E63, 0xFF0A3F43], text: 0xFFFFFFFF, logo: None } }, &v, &lab, false, false)),
             ("wlan diskret", special_svg(&Special::Wifi { look: Look { base: vec![0xFF0F5E63, 0xFF0A3F43], text: 0xFFFFFFFF, logo: None } }, &v, &lab, false, true)),
             ("allzweck", special_svg(&Special::General { title: "Packstation".into(), rows: rows.clone(), code: Some(("code128".into(), "123456789".into())), look: Look { base: vec![0xFFFFD200, 0xFFF5B800], text: 0xFF3A2A00, logo: None }, cols: 0 }, &v, &lab, false, false)),
-            ("yape", special_svg(&Special::Payment { look: look() }, &v, &lab, false, false)),
+            ("yape", special_svg(&Special::Payment { look: look(), logo: None }, &v, &lab, false, false)),
         ];
         for (n, svg) in cases {
             let png = crate::card::svg_png(&svg, 900).expect(n);
             std::fs::write(format!("{dir}/{n}.png"), png).unwrap();
+        }
+    }
+
+    /// Jedes Vielfliegerprogramm als Karte, zum Ansehen: CARDFOLD_FLIEGER_PNG=<Ordner>, Logos aus CARDFOLD_LOGOORDNER
+    #[test]
+    #[ignore]
+    fn vielflieger_uebersicht() {
+        let (Ok(dir), Ok(logos)) = (std::env::var("CARDFOLD_FLIEGER_PNG"), std::env::var("CARDFOLD_LOGOORDNER")) else { return };
+        let da = |n: &[String]| n.iter().map(|n| format!("{logos}/{n}.svg")).find(|p| std::path::Path::new(p).exists());
+        let art = std::env::var("CARDFOLD_FLIEGER_ART").unwrap_or("brand".into());
+        for (id, name) in crate::vielflieger::auswahl() {
+            let get = |k: &str| Some(match k { "Program" => id, "Card Number" | "Member Number" => "123456789012", "Cardholder" => "Erika Musterfrau", "Card Design" => art.as_str(),
+                "Barcode Value" => "123456789012", "Barcode Format" => "code128", _ => return None }.to_string());
+            let f = crate::vielflieger::karte(&get, name, &da);
+            let svg = special_svg(&Special::Flyer { flyer: f }, &Values { get: &get }, &|k| k.to_string(), false, false);
+            std::fs::write(format!("{dir}/{id}.png"), crate::card::svg_png(&svg, 420).expect(id)).unwrap();
         }
     }
 

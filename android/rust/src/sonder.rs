@@ -119,7 +119,7 @@ pub fn special_svg(v: Option<&Vault>, logo_dir: &Path, e: &Entry, t: &CardType, 
     let photo_s;
     let special = match t.id.as_str() {
         "wifi" => doks::Special::Wifi { look: look() },
-        "payment_service" => doks::Special::Payment { look: look() },
+        "payment_service" => doks::Special::Payment { look: look(), logo: doks::payment_logo(true, &get, &|n| crate::logolager::logo_datei(logo_dir, n).map(|p| p.to_string_lossy().into_owned())) },
         "frequent_flyer" => {
             let name = if e.title.trim().is_empty() { crate::tr("type_frequentFlyer") } else { e.title.clone() };
             let logo = |n: &[String]| n.iter().find_map(|x| crate::logolager::logo_datei(logo_dir, x)).map(|p| p.to_string_lossy().into_owned());

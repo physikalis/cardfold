@@ -58,8 +58,10 @@ mod autotype_win;
 mod autotype_ui;
 mod icons;
 mod settings;
+mod eigenes_netz;
 mod sync;
 mod sync_ui;
+mod wege;
 mod templates;
 mod types;
 mod update;
@@ -630,7 +632,7 @@ impl App {
         }
         let special = match t.id.as_str() {
             "wifi" => doks::Special::Wifi { look: look() },
-            "payment_service" => doks::Special::Payment { look: look() },
+            "payment_service" => doks::Special::Payment { look: look(), logo: doks::payment_logo(true, &get, &|n| self.logo_file(&[n.to_string()])) },
             "frequent_flyer" => doks::Special::Flyer { flyer: self.flyer_of(e) },
             "general_card" => {
                 let (off, cols) = types::general_layout(e.get(types::F_LAYOUT));
@@ -660,7 +662,8 @@ impl App {
         let d = self.design_for(e, t);
         let network = e.get("Network").map(str::trim).filter(|v| !v.is_empty()).map(String::from);
         let logos = self.logos_for(&d, network.as_deref());
-        let Some(src) = logos.short.or(logos.bank).or(logos.network) else { return Image::default() };
+        let dienst = || (t.id == "payment_service").then(|| doks::payment_logo(false, &|k| e.get(k).map(String::from), &|n| self.logo_file(&[n.to_string()]))).flatten();
+        let Some(src) = logos.short.or(logos.bank).or_else(dienst).or(logos.network) else { return Image::default() };
         let k = if self.st.icons_large { 1.6 } else { 1.0 };
         let (bw, bh) = ((LOGO_W * k * self.scale()).round() as u32, (LOGO_H * k * self.scale()).round() as u32);
         let key = format!("logo|{src}|{bw}");
@@ -3777,7 +3780,7 @@ fn main() {
     let (daten, daten_bisher) = bankdaten_ui::starten();
     let app = App {
         daten, daten_bisher, up: Default::default(), wahl: None,
-        w: w.as_weak(), st, lang, tpl: Templates::load_mit(&datenpaket::designs(&datenort::config_dir())), logo_dir: { let _ = doks::WAPPEN_DIR.set(wappen_dir()); logo_dir().inspect(|d| { let _ = doks::LOGO_DIR.set(d.clone()); }) }, vaults: vec![], target: Target::Settings, nav_acts: vec![], nav_sub_acts: vec![], query: String::new(),
+        w: w.as_weak(), st, lang, tpl: Templates::load_mit(&datenpaket::designs(embedded_logos::DESIGNS, &datenort::config_dir())), logo_dir: { let _ = doks::WAPPEN_DIR.set(wappen_dir()); logo_dir().inspect(|d| { let _ = doks::LOGO_DIR.set(d.clone()); }) }, vaults: vec![], target: Target::Settings, nav_acts: vec![], nav_sub_acts: vec![], query: String::new(),
         items: vec![], selected: None, back: false, detail_back: false, revealed: HashSet::new(), detail_copy: vec![], d_totp: None, tile_w: 312.0, cache: HashMap::new(),
         tiles, rows, unlock_path: None, hello_available: false, nv_folder: None, ed: None, de: None, color_target: String::new(), te: None, types_vault: 0, confirm: None,
         input: None, list: None, fo: None, ed_folder_ids: vec![], gen_target: None, pw_vault: 0, snack_act: None, snack_timer: Timer::default(), clip_timer: Timer::default(), clip_value: None, clip_once: false, hidden_since: None, pw_geleert: false, opened_at: Instant::now(),
@@ -4002,6 +4005,7 @@ fn main() {
     on!(on_pw_cancel, | | |a: &mut App| a.pw_cancel());
     on!(on_sync_now, | | |a: &mut App| a.sync_now());
     on!(on_sync_add, | | |a: &mut App| a.sync_add());
+    on!(on_netz_schalten, | | |a: &mut App| a.netz_schalten());
     on!(on_sync_join, | | |a: &mut App| a.sync_join());
     on!(on_sync_remove, |i| |a: &mut App| a.sync_remove(i as usize));
     on!(on_sync_rename, | | |a: &mut App| a.sync_rename());
@@ -4089,6 +4093,7 @@ fn main() {
         });
     }
     w.run().expect("Ereignisschleife");
+    eigenes_netz::schliessen();
     drop(geo_timer);
     if let (Some(g), Ok(mut a)) = (geo.get(), s.try_borrow_mut()) { if a.st.window != Some(g) { a.st.window = Some(g); a.st.save(); } }
     browser_ui::stop();

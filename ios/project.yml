@@ -73,4 +73,4 @@ targets:
         NFCReaderUsageDescription: Cardfold liest den Chip in deinem Pass oder Ausweis und trägt die Daten in deinen Tresor ein.
         com.apple.developer.nfc.readersession.iso7816.select-identifiers: [A0000002471001]
         NSFaceIDUsageDescription: Cardfold entsperrt deinen Tresor mit Face ID.
-        NSBonjourServices: []
+        NSBonjourServices: [_cardfold._tcp]

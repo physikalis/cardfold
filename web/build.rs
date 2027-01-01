@@ -12,6 +12,8 @@ use std::path::PathBuf;
 include!("../src/bauhilfe.rs");
 
 fn main() {
+    println!("cargo:rustc-check-cfg=cfg(ohne_pdf)");
+    println!("cargo:rustc-cfg=ohne_pdf");
     let manifest = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
     let dir = std::env::var_os("CARDFOLD_LOGOS").map(PathBuf::from).unwrap_or_else(|| manifest.join("../data/logos"));
     let liste = manifest.join("../data/logo-lizenzen.json");

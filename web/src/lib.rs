@@ -15,8 +15,12 @@
 #[path = "../../src/icons.rs"] #[allow(dead_code)] mod icons;
 #[path = "../../src/doks.rs"] #[allow(dead_code)] mod doks;
 #[path = "../../src/vorlagen.rs"] #[allow(dead_code)] mod vorlagen;
+// Vielfliegerkonten: Kartenbild, Stufen und Vorteile (wie am PC und auf dem Handy)
+#[path = "../../src/vielflieger.rs"] #[allow(dead_code)] mod vielflieger;
 // Zwei-Faktor-Codes (RFC 6238) aus KeePassXC- und KeePass-2-Feldern, wie am PC und auf dem Handy
 #[path = "../../src/totp.rs"] #[allow(dead_code)] mod totp;
+// ESTA-Regeln zum Eintrag (ohne die Übernahme aus dem PDF)
+#[path = "../../src/esta.rs"] #[allow(dead_code)] mod esta;
 // KeePass-Feldverweise, Platzhalter und Passkeys lesen (wie am PC)
 #[path = "../../src/verweise.rs"] #[allow(dead_code)] mod verweise;
 #[path = "sync_stub.rs"] mod sync;
@@ -106,6 +110,7 @@ fn option_label(f: &FieldDef, v: &str, lang: usize) -> String {
 
 /// Anzeige wie am PC: Auswahlwerte übersetzt, Nummer gruppiert, Ja/Nein, Datum TT.MM.JJJJ.
 fn display(f: &FieldDef, v: &str, lang: usize) -> String {
+    if f.key == "Program" { return vielflieger::programm(v).map(|p| p.name.clone()).unwrap_or_else(|| if v == "other" { t("program_other", lang) } else { v.to_string() }); }
     match f.kind.as_str() {
         "pan" => card::format_pan(v),
         "boolean" => t(if v == "true" { "yes" } else { "no" }, lang),
@@ -223,7 +228,11 @@ fn special_svg(o: &Open, e: &Entry, ty: &CardType, back: bool, masked: bool) -> 
     let photo_s;
     let special = match ty.id.as_str() {
         "wifi" => doks::Special::Wifi { look: look() },
-        "payment_service" => doks::Special::Payment { look: look() },
+        "payment_service" => doks::Special::Payment { look: look(), logo: doks::payment_logo(true, &get, &logo_uri) },
+        "frequent_flyer" => {
+            let name = if e.title.trim().is_empty() { type_name(ty, lang) } else { e.title.clone() };
+            doks::Special::Flyer { flyer: vielflieger::karte(&get, &name, &|n: &[String]| n.iter().find_map(|x| logo_uri(x))) }
+        }
         "general_card" => {
             let (off, cols) = types::general_layout(e.get(types::F_LAYOUT));
             let rows = all_fields(e, ty).into_iter()
@@ -249,7 +258,7 @@ fn qr_of(e: &Entry, ty: &CardType, lang: usize) -> Option<(String, String)> {
     match ty.id.as_str() {
         "wifi" if !g("SSID").is_empty() => Some((t("qrWifi", lang), doks::wifi_qr(&g("SSID"), &g("Password"), &g("WiFi Security"), g("Hidden Network") == "true"))),
         "payment_service" if !g("Receive QR").is_empty() => Some((t("qrReceive", lang), g("Receive QR"))),
-        "general_card" | "membership" | "customer_card" if !g("Barcode Value").is_empty() && matches!(g("Barcode Format").as_str(), "" | "qr") => Some((t("qrCode", lang), g("Barcode Value"))),
+        "general_card" | "membership" | "customer_card" | "frequent_flyer" if !g("Barcode Value").is_empty() && matches!(g("Barcode Format").as_str(), "" | "qr") => Some((t("qrCode", lang), g("Barcode Value"))),
         _ => None,
     }
 }
@@ -436,6 +445,21 @@ fn entry_json(o: &Open, e: &Entry, ty: &CardType, st: Option<(bool, i64)>, cats:
         let v = if user.is_empty() { tf("passkeyFor", lang, &[("site", &site)]) } else { tf("passkeyForUser", lang, &[("site", &site), ("user", &user)]) };
         rows.push(json!({"key": "Passkey", "label": t("passkey", lang), "value": v, "shown": v, "secret": false, "kind": "text", "mono": false,
                          "group": "passkey", "groupLabel": t("passkey", lang), "warn": "", "target": ""}));
+    }
+    // Vielfliegerkonto: Vorteile der Stufe, Allianz und nächste Stufe aus den eingebauten Programmdaten
+    if ty.id == "frequent_flyer" {
+        let get = |k: &str| e.get(k).map(String::from);
+        for (n, (label, v)) in vielflieger::vorteil_zeilen(&get, &|k: &str, a: &[(&str, &str)]| tf(k, lang, a)).into_iter().enumerate() {
+            rows.push(json!({"key": format!("ff:{n}"), "label": label, "value": v, "shown": v, "secret": false, "kind": "multiline", "mono": false,
+                             "group": "ff", "groupLabel": t("ffBenefitsHead", lang), "warn": "", "target": ""}));
+        }
+    }
+    // ESTA: was heute gilt und die Regeln dazu, wie am PC
+    if esta::ist_esta(e) {
+        for (n, z) in esta::zeilen(e, &o.live, ablauf::today(), &|k: &str, a: &[(&str, &str)]| tf(k, lang, a)).into_iter().enumerate() {
+            rows.push(json!({"key": format!("esta:{n}"), "label": z.label, "value": z.wert, "shown": z.wert, "secret": false, "kind": if z.url { "url" } else { "multiline" }, "mono": false,
+                             "group": "esta", "groupLabel": tf("estaHead", lang, &[("date", esta::STAND)]), "warn": z.warn, "target": ""}));
+        }
     }
     // Bankkarte ↔ Konto-Karte mit GiroCode (gleiche IBAN): Verknüpfung direkt hinter der IBAN (13.2)
     let links = gemeinsam::giro_links(&o.live, e, ty, &|id| type_of(o, id).is_payment_card);

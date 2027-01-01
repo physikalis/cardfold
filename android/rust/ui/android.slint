@@ -1,7 +1,7 @@
 // Alle Eingabefelder ohne Vorschläge und Autokorrektur: die Tastatur soll sich nichts aus dem Tresor merken.
 // Android-Fassung: Entsperren (Passwort / Fingerabdruck), Startseite mit Kategorien und Ordnern, Detailansicht mit
 // Vollbild, Bearbeiten (Logik wie am PC), Papierkorb, Ordner, Einstellungen mit Ablaufhinweisen.
-import { LineEdit, TextEdit, ListView, Palette, ComboBox, CheckBox, Switch, Slider } from "std-widgets.slint";
+import { LineEdit, TextEdit, ListView, Palette, ComboBox, CheckBox, Switch, Slider, AboutSlint } from "std-widgets.slint";
 import { Th, Icon, IconBtn, Btn, Seg, Chip, SectionHeader, DialogFrame } from "../../../ui/theme.slint";
 import { Ic } from "../../../ui/icons.slint";
 // Übersetzungen wie am PC (L.t(schlüssel), Sprache L.lang); LF für Texte mit Platzhalter.
@@ -243,6 +243,8 @@ export component AppWindow inherits Window {
     // iPhone/iPad: Die Bildschirmtastatur liegt über dem Fenster (Android verkleinert das Fenster selbst).
     // Alle Seiten enden deshalb an der Oberkante der Tastatur, wie auf Android.
     in property <bool> ios;
+    /// Version und Build-Nummer für die Einstellungen
+    in property <string> stand;
     out property <length> kb-h: root.ios && root.virtual-keyboard-size.height > 0 ? max(0px, root.height - root.virtual-keyboard-position.y) : 0px;
     // Eingabefeld für Ziffern bekommt/verliert den Fokus (iOS: Ziffernblock statt Buchstabentastatur).
     callback kb-number(bool);
@@ -1901,6 +1903,11 @@ export component AppWindow inherits Window {
                     Text { text: L.t("andBlockScreenshotsHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                     Rectangle { height: 8px; }
                     HorizontalLayout { alignment: start; Btn { text: L.t("helpProsCons"); icon: Ic.help-outline; kind: "tonal"; clicked => { root.open-help(); } } }
+                    Rectangle { height: 8px; }
+                    SectionHeader { text: L.t("settingsAbout"); }
+                    Text { text: L.t("appTitle") + " " + root.stand; color: Th.on-surface; wrap: word-wrap; }
+                    Text { text: L.t("offlineNotice"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                    HorizontalLayout { alignment: start; AboutSlint { width: 160px; height: 100px; } }
                 }
             }
         }

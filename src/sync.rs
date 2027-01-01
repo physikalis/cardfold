@@ -9,7 +9,12 @@
 //!   Ein falscher Code kostet den Angreifer einen Verbindungsversuch; nach 5 Fehlversuchen endet das Angebot.
 //! - Inhalt: der ganze Tresor als KDBX (Einmalpasswort), Zusammenführen mit der KeePass-Logik
 //!   (`Database::merge`) auf dem Hauptthread.
-//! - Finden: UDP-Rundruf mit Prüfsumme über das gemeinsame Gruppengeheimnis.
+//! - Finden: UDP-Rundruf, verschlüsselt mit dem gemeinsamen Gruppengeheimnis (ChaCha20-Poly1305); iPhone und iPad,
+//!   die ohne Sonderrecht keine Rundrufe senden dürfen, über Bonjour (`_cardfold._tcp`).
+//! - Im offenen WLAN bleibt auch die Kennung des Tresors verborgen (siehe `kopf_kennung`), und der eigene
+//!   Geräteschlüssel geht erst hinaus, wenn die Gegenstelle als gekoppeltes Gerät erkannt ist.
+//! - Trennt das Netz die Geräte voneinander (Hotel, Schule) oder sperrt die Firewall, gibt es weitere Wege: USB-Kabel
+//!   und eigenes WLAN des PCs (`ZUSATZWEGE`), gemerkte Adressen und den Rückruf („R“) beim Koppeln.
 //! - Ausweis-Chip über das Handy: der PC bittet ein gekoppeltes Handy, einen Pass- bzw. Ausweis-Chip per NFC zu
 //!   lesen (eigene Verbindungsart „C“, siehe Abschnitt „Ausweis-Chip“ unten).
 
@@ -29,6 +34,66 @@ const NOISE_SYNC: &str = "Noise_XX_25519_ChaChaPoly_BLAKE2s";
 const NOISE_PAIR: &str = "Noise_XXpsk3_25519_ChaChaPoly_BLAKE2s";
 const PROLOGUE_SYNC: &[u8] = b"cardfold-sync-1";
 const PROLOGUE_PAIR: &[u8] = b"cardfold-pair-1";
+/// Dienstname für Bonjour (iPhone/iPad melden sich so im Netz).
+const BONJOUR: &[u8] = b"\x09_cardfold\x04_tcp\x05local\0";
+/// Platzhalteradresse für Wege ohne Netzadresse (USB-Kabel); der Port ist nur eine laufende Nummer.
+pub const USB_IP: Ipv4Addr = Ipv4Addr::new(127, 0, 0, 77);
+
+/// Zusätzliche Wege zu Geräten, die das Programm selbst kennt (USB-Kabel, Geräte im eigenen WLAN): Name und Adresse.
+pub static ZUSATZWEGE: std::sync::OnceLock<fn() -> Vec<(String, SocketAddr)>> = std::sync::OnceLock::new();
+/// Verbindet zu einer Platzhalteradresse aus `ZUSATZWEGE`; `None` = gewöhnliche Netzadresse.
+pub static WAEHLER: std::sync::OnceLock<fn(SocketAddr) -> Option<std::io::Result<TcpStream>>> = std::sync::OnceLock::new();
+
+fn verbinden(addr: SocketAddr, zeit: Duration) -> std::io::Result<TcpStream> {
+    if let Some(r) = WAEHLER.get().and_then(|f| f(addr)) { return r; }
+    TcpStream::connect_timeout(&addr, zeit)
+}
+
+/// Anzeige des Ortes: Netzadresse oder „USB“.
+pub fn ort_text(a: &SocketAddr) -> String { if a.ip() == IpAddr::V4(USB_IP) { "USB".into() } else { a.ip().to_string() } }
+
+/// Liegt die Adresse in einem Netz, in dem dieses Gerät gerade ist? Gemerkte Adressen aus anderen Netzen werden
+/// nicht angerufen. Tunnel (WireGuard) haben auf Handys die Maske /32, dann ist jede gemerkte Adresse möglich.
+fn im_eigenen_netz(ip: IpAddr) -> bool {
+    let IpAddr::V4(z) = ip else { return false };
+    if_addrs::get_if_addrs().unwrap_or_default().iter().any(|i| match &i.addr {
+        if_addrs::IfAddr::V4(v) => { let m = u32::from(v.netmask); (m == u32::MAX && !v.ip.is_loopback()) || (u32::from(v.ip) & m) == (u32::from(z) & m) }
+        _ => false,
+    })
+}
+
+/// Tresorkennung im Kopf einer Verbindung, für Mitleser jedes Mal anders: Zufall und Prüfsumme mit dem Gruppengeheimnis.
+fn kopf_kennung(g: &Group) -> String {
+    let n = random::<8>();
+    format!("~{}{}", hex(&n), hex(&kopf_summe(&g.secret, &n)))
+}
+fn kopf_summe(secret: &[u8], n: &[u8]) -> Vec<u8> { let mut d = b"cardfold-kopf-1".to_vec(); d.extend_from_slice(n); mac(secret, &d)[..16].to_vec() }
+/// Gehört die Kennung aus einem Kopf zu dieser Gruppe? Ältere Fassungen senden sie im Klartext.
+fn kopf_passt(kennung: &str, sync_id: &str, secret: &[u8]) -> bool {
+    if !kennung.starts_with('~') { return kennung == sync_id; }
+    let b: Vec<u8> = (1..kennung.len().saturating_sub(1)).step_by(2).filter_map(|i| kennung.get(i..i + 2).and_then(|x| u8::from_str_radix(x, 16).ok())).collect();
+    b.len() == 24 && kopf_summe(secret, &b[..8]) == b[8..]
+}
+
+/// Rundruf verschlüsseln bzw. öffnen: „CFS2“, 12 Byte Zufall, ChaCha20-Poly1305.
+fn ruf_schluessel(secret: &[u8]) -> chacha20poly1305::ChaCha20Poly1305 {
+    use chacha20poly1305::KeyInit as _;
+    chacha20poly1305::ChaCha20Poly1305::new(chacha20poly1305::Key::from_slice(&mac(secret, b"cardfold-ruf-2")))
+}
+fn ruf_zu(secret: &[u8], body: &[u8]) -> Vec<u8> {
+    use chacha20poly1305::aead::Aead as _;
+    let n = random::<12>();
+    let mut p = b"CFS2".to_vec();
+    p.extend_from_slice(&n);
+    p.extend(ruf_schluessel(secret).encrypt(chacha20poly1305::Nonce::from_slice(&n), body).expect("Rundruf"));
+    p
+}
+fn ruf_auf(secret: &[u8], p: &[u8]) -> Option<Vec<u8>> {
+    use chacha20poly1305::aead::Aead as _;
+    if p.len() < 32 || !p.starts_with(b"CFS2") { return None; }
+    ruf_schluessel(secret).decrypt(chacha20poly1305::Nonce::from_slice(&p[4..16]), &p[16..]).ok()
+}
+
 const PROLOGUE_CHIP: &[u8] = b"cardfold-chip-1";
 const MAX_MSG: usize = 64 * 1024 * 1024;
 const AUTO_GAP: Duration = Duration::from_secs(20);
@@ -47,7 +112,8 @@ pub fn digest_hex(b: &[u8]) -> String { hex(&Blake2s256::digest(b)) }
 /// Nur Adressen im eigenen Netz (und Loopback für Tests).
 pub fn is_private(ip: IpAddr) -> bool {
     match ip {
-        IpAddr::V4(a) => a.is_private() || a.is_link_local() || a.is_loopback(),
+        // 100.64/10: manche Hotels, Mobilfunkrouter und Tunnel vergeben diesen Bereich statt 10/8 oder 192.168/16
+        IpAddr::V4(a) => a.is_private() || a.is_link_local() || a.is_loopback() || (a.octets()[0] == 100 && a.octets()[1] & 0xc0 == 64),
         IpAddr::V6(a) => {
             if let Some(v4) = a.to_ipv4_mapped() { return is_private(IpAddr::V4(v4)); }
             let s = a.segments()[0];
@@ -299,6 +365,8 @@ pub enum Event {
     /// Kopplungsangebot im Netz gefunden.
     Found { label: String, addr: SocketAddr },
     Error(String),
+    /// Kein Gerät erreicht. `getrennt`: Rufe anderer Geräte kommen an, Verbindungen aber nicht (WLAN trennt die Geräte).
+    NichtErreicht { sync_id: String, getrennt: bool },
     /// Handy: ein gekoppelter PC möchte einen Ausweis-Chip lesen lassen; Antwort mit [`Engine::chip_antworten`].
     ChipGefragt { sync_id: String, von: String, anfrage: ChipAnfrage },
     /// Handy: die offene Chip-Anfrage endete ohne Schlussantwort von hier (PC hat abgebrochen, Zeitlimit).
@@ -308,6 +376,13 @@ pub enum Event {
     /// PC: Ergebnis der eigenen Anfrage (JSON des Chips wie `pass_chip::ergebnis_json`) oder Absage.
     ChipErgebnis { id: String, handy: String, ergebnis: Result<String, ChipAbsage> },
 }
+
+/// Eigener Beitritt, der auf den Rückruf des Gastgebers wartet.
+#[derive(Clone)]
+struct Beitritt { code: String, me: Identity, bis: Instant }
+
+/// Letzter Versuch über einen Zusatzweg: Zeit, eigener Stand, Erfolg.
+type Versuch = (Instant, String, bool);
 
 struct PairOffer { sync_id: String, code: String, until: Instant, failures: u32 }
 
@@ -325,7 +400,20 @@ struct Inner {
     /// Dieses Gerät nimmt Chip-Anfragen an (Handy mit NFC).
     chip_leser: AtomicBool,
     /// Gruppen, deren Tresor hier geöffnet war und jetzt gesperrt ist (Absagegrund „gesperrt“).
-    gesperrt: Mutex<HashSet<String>>,
+    gesperrt: Mutex<HashMap<String, Vec<u8>>>,
+    /// Weitere bekannte Adressen je Gerät (neueste zuerst) und die Datei, in der sie stehen
+    orte: Mutex<HashMap<String, Vec<SocketAddr>>>,
+    merker: Mutex<Option<std::path::PathBuf>>,
+    /// Zuletzt gehörte Rufe je Adresse
+    gehoert: Mutex<HashMap<IpAddr, Instant>>,
+    geantwortet: Mutex<HashMap<String, Instant>>,
+    erfolg: Mutex<HashMap<String, Instant>>,
+    /// Fassung der Gegenstellen: `true` = älter (Tresorkennung nur im Klartext), `false` = kennt die verborgene Kennung
+    alt: Mutex<HashMap<SocketAddr, bool>>,
+    beitritt: Mutex<Option<Beitritt>>,
+    versuche: Mutex<HashMap<String, Versuch>>,
+    /// Kopplungsansicht offen: Zusatzwege als gefundene Geräte melden
+    suche: AtomicBool,
     /// Handy: offene Chip-Anfrage (Kennung, Kanal zum wartenden Verbindungsfaden); höchstens eine zugleich.
     chip_offen: Mutex<Option<(String, mpsc::Sender<ChipAntwort>)>>,
     /// PC: laufende eigene Chip-Anfragen mit der Verbindung zum Abbrechen.
@@ -344,7 +432,9 @@ impl Engine {
         let inner = Arc::new(Inner {
             vaults: Mutex::new(HashMap::new()), peers: Mutex::new(HashMap::new()), busy: Mutex::new(HashSet::new()), last_auto: Mutex::new(HashMap::new()),
             offer: Mutex::new(None), announce_now: Mutex::new(false), tcp_port, udp_port, udp, cb: Box::new(cb),
-            chip_leser: AtomicBool::new(false), gesperrt: Mutex::new(HashSet::new()), chip_offen: Mutex::new(None), chip_laeufe: Mutex::new(HashMap::new()),
+            chip_leser: AtomicBool::new(false), gesperrt: Mutex::new(HashMap::new()),
+            orte: Mutex::new(HashMap::new()), merker: Mutex::new(None), gehoert: Mutex::new(HashMap::new()), geantwortet: Mutex::new(HashMap::new()), erfolg: Mutex::new(HashMap::new()),
+            alt: Mutex::new(HashMap::new()), beitritt: Mutex::new(None), versuche: Mutex::new(HashMap::new()), suche: AtomicBool::new(false), chip_offen: Mutex::new(None), chip_laeufe: Mutex::new(HashMap::new()),
         });
         let e = Engine { inner };
         let a = e.clone();
@@ -360,6 +450,10 @@ impl Engine {
             let a = e.clone();
             std::thread::Builder::new().name("abgleich-ruf".into()).spawn(move || a.announce_loop())?;
         }
+        if ZUSATZWEGE.get().is_some() {
+            let a = e.clone();
+            std::thread::Builder::new().name("abgleich-wege".into()).spawn(move || a.wege_loop())?;
+        }
         Ok(e)
     }
 
@@ -373,22 +467,131 @@ impl Engine {
     pub fn remove_vault(&self, sync_id: &str) { self.inner.vaults.lock().unwrap().remove(sync_id); }
     /// Sperren: alle Tresore aus dem Netzdienst nehmen; eine offene Chip-Anfrage wird mit „gesperrt“ beantwortet.
     pub fn clear(&self) {
-        let ids: Vec<String> = self.inner.vaults.lock().unwrap().drain().map(|(k, _)| k).collect();
+        let ids: Vec<(String, Vec<u8>)> = self.inner.vaults.lock().unwrap().drain().map(|(k, s)| (k, s.group.secret)).collect();
         self.inner.gesperrt.lock().unwrap().extend(ids);
         *self.inner.offer.lock().unwrap() = None;
+        *self.inner.beitritt.lock().unwrap() = None;
         if let Some((_, tx)) = self.inner.chip_offen.lock().unwrap().as_ref() { let _ = tx.send(ChipAntwort::Absage(ChipAbsage::neu(grund::GESPERRT, ""))); }
     }
 
     pub fn peer_addr(&self, device_id: &str) -> Option<SocketAddr> { self.inner.peers.lock().unwrap().get(device_id).copied() }
-    pub fn remember_peer(&self, device_id: &str, addr: SocketAddr) { if is_private(addr.ip()) { self.inner.peers.lock().unwrap().insert(device_id.into(), addr); } }
+    pub fn remember_peer(&self, device_id: &str, addr: SocketAddr) {
+        // Über USB kommt der Anruf von 127.0.0.1; das ist nie die Adresse des anderen Geräts.
+        if !is_private(addr.ip()) || (addr.ip().is_loopback() && addr.port() == self.inner.tcp_port) { return; }
+        self.inner.peers.lock().unwrap().insert(device_id.into(), addr);
+        self.ort_merken(device_id, &[addr]);
+    }
 
-    /// Sofort mit allen bekannten Geräten abgleichen und im Netz rufen.
+    /// Datei für gemerkte Adressen (nur Gerätekennung und Netzadressen); vorhandene werden gelesen.
+    pub fn set_merker(&self, datei: std::path::PathBuf) {
+        if let Some(serde_json::Value::Object(o)) = std::fs::read_to_string(&datei).ok().and_then(|t| serde_json::from_str(&t).ok()) {
+            let mut orte = self.inner.orte.lock().unwrap();
+            for (k, v) in o { orte.insert(k, v.as_array().into_iter().flatten().filter_map(|a| a.as_str()?.parse().ok()).filter(|a: &SocketAddr| is_private(a.ip())).collect()); }
+        }
+        *self.inner.merker.lock().unwrap() = Some(datei);
+    }
+
+    fn ort_merken(&self, device_id: &str, neu: &[SocketAddr]) {
+        let text = {
+            let mut orte = self.inner.orte.lock().unwrap();
+            let l = orte.entry(device_id.into()).or_default();
+            let vorher = l.clone();
+            for a in neu.iter().rev().filter(|a| is_private(a.ip()) && !a.ip().is_loopback()) { l.retain(|x| x != a); l.insert(0, *a); }
+            l.truncate(6);
+            if *l == vorher { return; }
+            serde_json::to_string(&orte.iter().map(|(k, v)| (k.clone(), v.iter().map(|a| a.to_string()).collect::<Vec<_>>())).collect::<HashMap<_, _>>())
+        };
+        if let (Some(d), Ok(t)) = (self.inner.merker.lock().unwrap().as_ref(), text) { let _ = std::fs::write(d, t); }
+    }
+
+    /// Sofort mit allen bekannten Geräten abgleichen und im Netz rufen. Meldet nach einigen Sekunden, wenn keins erreichbar war.
     pub fn sync_now(&self, sync_id: &str) {
         let Some(s) = self.inner.vaults.lock().unwrap().get(sync_id).cloned() else { return };
-        for m in s.members.iter().filter(|m| m.id != s.me.device_id && m.active()) {
-            if let Some(a) = self.peer_addr(&m.id) { self.spawn_sync(sync_id, a); }
+        let andere: Vec<String> = s.members.iter().filter(|m| m.id != s.me.device_id && m.active()).map(|m| m.id.clone()).collect();
+        if andere.is_empty() { self.announce(true, None); return; }
+        let t0 = Instant::now();
+        for id in andere {
+            let mut ziele: Vec<SocketAddr> = self.peer_addr(&id).into_iter().collect();
+            for o in self.inner.orte.lock().unwrap().get(&id).into_iter().flatten() { if !ziele.contains(o) && im_eigenen_netz(o.ip()) { ziele.push(*o); } }
+            let (a, sid) = (self.clone(), sync_id.to_string());
+            std::thread::spawn(move || { for z in ziele { if a.sync_client(&sid, z).is_ok() { return; } } });
         }
-        self.announce(true);
+        for (_, addr) in ZUSATZWEGE.get().map(|f| f()).unwrap_or_default() {
+            let (a, sid) = (self.clone(), sync_id.to_string());
+            std::thread::spawn(move || { let _ = a.sync_client(&sid, addr); });
+        }
+        self.announce(true, None);
+        #[cfg(not(target_os = "ios"))]
+        { let a = self.clone(); std::thread::spawn(move || a.bonjour_suchen()); }
+        let (a, sid) = (self.clone(), sync_id.to_string());
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_secs(9));
+            if a.inner.erfolg.lock().unwrap().get(&sid).is_none_or(|t| *t < t0) {
+                // Ruf gehört, aber niemand erreicht: das Netz lässt zwischen den Geräten nichts durch.
+                let getrennt = a.inner.gehoert.lock().unwrap().values().any(|t| t.elapsed() < Duration::from_secs(60));
+                (a.inner.cb)(Event::NichtErreicht { sync_id: sid, getrennt });
+            }
+        });
+    }
+
+    /// Ein Gerät wurde auf anderem Weg gefunden (Bonjour): still mit allen offenen Tresoren versuchen.
+    pub fn nachbar(&self, addr: SocketAddr) {
+        if !is_private(addr.ip()) || local_addrs().iter().any(|(ip, _)| IpAddr::V4(*ip) == addr.ip()) { return; }
+        self.still_versuchen(addr);
+    }
+
+    fn still_versuchen(&self, addr: SocketAddr) {
+        let snaps: Vec<Snapshot> = self.inner.vaults.lock().unwrap().values().cloned().collect();
+        for s in snaps.iter().filter(|s| s.members.iter().any(|m| m.id != s.me.device_id && m.active())) {
+            let key = format!("{addr} {}", s.group.sync_id);
+            {
+                let mut v = self.inner.versuche.lock().unwrap();
+                let warten = |ok: bool| Duration::from_secs(if ok { 60 } else { 12 });
+                if v.get(&key).is_some_and(|(t, fp, ok)| *fp == s.fingerprint && t.elapsed() < warten(*ok)) { continue; }
+                v.insert(key.clone(), (Instant::now(), s.fingerprint.clone(), false));
+            }
+            let (a, sid) = (self.clone(), s.group.sync_id.clone());
+            std::thread::spawn(move || { if a.sync_client(&sid, addr).is_ok() { if let Some(v) = a.inner.versuche.lock().unwrap().get_mut(&key) { v.2 = true; } } });
+        }
+    }
+
+    /// Kopplungsansicht offen (eigener Beitritt): Geräte am USB-Kabel und im eigenen WLAN mit auflisten.
+    pub fn set_suche(&self, an: bool) { self.inner.suche.store(an, Ordering::SeqCst); }
+
+    /// USB-Kabel und eigenes WLAN: alle drei Sekunden nachsehen.
+    fn wege_loop(&self) {
+        loop {
+            std::thread::sleep(Duration::from_secs(3));
+            let (koppeln, suche) = (self.pairing_open(), self.inner.suche.load(Ordering::SeqCst));
+            if !koppeln && !suche && self.inner.vaults.lock().unwrap().is_empty() { continue; }
+            for (label, addr) in ZUSATZWEGE.get().map(|f| f()).unwrap_or_default() {
+                if suche { (self.inner.cb)(Event::Found { label, addr }); }
+                if koppeln { let a = self.clone(); std::thread::spawn(move || a.rueckruf(addr)); } else { self.still_versuchen(addr); }
+            }
+        }
+    }
+
+    /// Nach iPhones und iPads fragen (Bonjour, Antwort direkt an diesen Anschluss) und die Antwortenden anrufen.
+    #[cfg(not(target_os = "ios"))]
+    fn bonjour_suchen(&self) {
+        let mut q = vec![0u8, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0];
+        q.extend_from_slice(BONJOUR);
+        q.extend_from_slice(&[0, 12, 0x80, 1]); // PTR, Antwort bitte direkt
+        let socks: Vec<UdpSocket> = local_addrs().iter().filter_map(|(ip, _)| {
+            let s = socket2::SockRef::from(&UdpSocket::bind((*ip, 0)).ok()?).try_clone().ok()?;
+            s.set_multicast_if_v4(ip).ok()?;
+            let u: UdpSocket = s.into();
+            u.send_to(&q, (Ipv4Addr::new(224, 0, 0, 251), 5353)).ok()?;
+            u.set_read_timeout(Some(Duration::from_millis(300))).ok();
+            Some(u)
+        }).collect();
+        let (ende, mut buf) = (Instant::now() + Duration::from_secs(2), [0u8; 1500]);
+        while Instant::now() < ende && !socks.is_empty() {
+            for u in &socks {
+                let Ok((n, von)) = u.recv_from(&mut buf) else { continue };
+                if n > 12 && buf[2] & 0x80 != 0 && buf[..n].windows(10).any(|w| w == &BONJOUR[..10]) { self.nachbar(SocketAddr::new(von.ip(), TCP_PORT)); }
+            }
+        }
     }
 
     pub fn sync_with(&self, sync_id: &str, addr: SocketAddr) { self.spawn_sync(sync_id, addr); }
@@ -399,7 +602,7 @@ impl Engine {
         *self.inner.offer.lock().unwrap() = Some(PairOffer { sync_id: sync_id.into(), code: norm_code(code), until: Instant::now() + PAIR_TIME, failures: 0 });
         *self.inner.announce_now.lock().unwrap() = true;
     }
-    pub fn cancel_pairing(&self) { *self.inner.offer.lock().unwrap() = None; }
+    pub fn cancel_pairing(&self) { *self.inner.offer.lock().unwrap() = None; *self.inner.beitritt.lock().unwrap() = None; self.set_suche(false); }
     pub fn pairing_open(&self) -> bool { self.inner.offer.lock().unwrap().as_ref().is_some_and(|o| o.until > Instant::now()) }
 
     /// Neues Gerät koppelt sich mit einem Gastgeber (Adressen aus QR-Code oder Rundruf).
@@ -411,25 +614,76 @@ impl Engine {
     pub fn join_as(&self, addrs: Vec<SocketAddr>, code: &str, me: Identity) {
         let a = self.clone();
         let code = norm_code(code);
+        let b = Beitritt { code: code.clone(), me: me.clone(), bis: Instant::now() + Duration::from_secs(60) };
+        *self.inner.beitritt.lock().unwrap() = Some(b);
         std::thread::spawn(move || {
             let mut last = crate::i18n::t("errSyncNoDevice");
             for addr in addrs {
                 if !is_private(addr.ip()) { last = crate::i18n::tf("errSyncNotLocal", &[("addr", &addr.to_string())]); continue; }
+                let falsch = crate::i18n::t("errSyncCodeWrong");
                 match a.join_one(addr, &code, me.clone()) {
-                    Ok(ev) => { (a.inner.cb)(ev); return; }
+                    Ok(ev) => { a.beigetreten(ev); return; }
+                    // Falscher Code: nicht auf einen Rückruf warten
+                    Err(e) if e == falsch => { *a.inner.beitritt.lock().unwrap() = None; (a.inner.cb)(Event::PairFailed(e)); return; }
                     Err(e) => last = e,
+                }
+            }
+            // Der Gastgeber kann uns oft erreichen, obwohl wir ihn nicht erreichen (Firewall, USB-Kabel, eigenes WLAN).
+            loop {
+                std::thread::sleep(Duration::from_millis(200));
+                let mut b = a.inner.beitritt.lock().unwrap();
+                match b.as_ref() {
+                    Some(x) if x.me.device_id == me.device_id => if Instant::now() >= x.bis { *b = None; break; },
+                    _ => return, // per Rückruf erledigt, abgebrochen oder ersetzt
                 }
             }
             (a.inner.cb)(Event::PairFailed(last));
         });
     }
 
+    /// Beitritt melden, aber nur einmal (direkter Weg und Rückruf können sich überschneiden).
+    fn beigetreten(&self, ev: Event) { if self.inner.beitritt.lock().unwrap().take().is_some() { (self.inner.cb)(ev); } }
+
+    /// Gastgeber ruft das neue Gerät an; danach läuft die Kopplung wie sonst, mit demselben Code.
+    fn rueckruf(&self, addr: SocketAddr) {
+        if !is_private(addr.ip()) || !self.pairing_open() { return; }
+        let key = format!("R{addr}");
+        if !self.inner.busy.lock().unwrap().insert(key.clone()) { return; }
+        let r = (|| {
+            let mut s = verbinden(addr, Duration::from_secs(3)).ok()?;
+            s.set_read_timeout(Some(Duration::from_secs(3))).ok();
+            s.write_all(b"R").ok()?;
+            let mut b = [0u8; 1];
+            s.read_exact(&mut b).ok()?;
+            if &b != b"J" { return None; }
+            s.set_read_timeout(Some(Duration::from_secs(30))).ok();
+            self.serve_pair(&mut s).err()
+        })();
+        self.inner.busy.lock().unwrap().remove(&key);
+        if let Some(e) = r { (self.inner.cb)(Event::Error(e)); }
+    }
+
+    /// Neues Gerät: Anruf des Gastgebers annehmen, solange hier ein Beitritt läuft.
+    fn serve_rueckruf(&self, s: &mut TcpStream, von: SocketAddr) -> Result<(), String> {
+        let b = self.inner.beitritt.lock().unwrap().clone().filter(|b| b.bis > Instant::now());
+        s.write_all(if b.is_some() { b"J" } else { b"N" }).map_err(|e| e.to_string())?;
+        let Some(b) = b else { return Ok(()) };
+        s.set_read_timeout(Some(Duration::from_secs(30))).ok();
+        let ev = self.join_strom(s, SocketAddr::new(von.ip(), TCP_PORT), &b.code, b.me)?;
+        self.beigetreten(ev);
+        Ok(())
+    }
+
     fn join_one(&self, addr: SocketAddr, code: &str, me: Identity) -> Result<Event, String> {
-        let mut s = TcpStream::connect_timeout(&addr, Duration::from_secs(4)).map_err(|e| format!("{addr}: {e}"))?;
+        let mut s = verbinden(addr, Duration::from_secs(4)).map_err(|e| format!("{}: {e}", ort_text(&addr)))?;
         s.set_read_timeout(Some(Duration::from_secs(30))).ok();
         s.write_all(b"P").map_err(|e| e.to_string())?;
+        self.join_strom(&mut s, addr, code, me)
+    }
+
+    fn join_strom(&self, mut s: &mut TcpStream, addr: SocketAddr, code: &str, me: Identity) -> Result<Event, String> {
         let psk = spake(&mut s, code)?;
-        let mut t = handshake(&mut s, NOISE_PAIR, PROLOGUE_PAIR, &me.private, Some(&psk), true).map_err(|_| crate::i18n::t("errSyncCodeWrong"))?.0;
+        let mut t = handshake(&mut s, NOISE_PAIR, PROLOGUE_PAIR, &me.private, Some(&psk), true, None).map_err(|_| crate::i18n::t("errSyncCodeWrong"))?.0;
         send(&mut s, &mut t, serde_json::json!({"id": me.device_id, "name": me.name, "kind": this_kind()}).to_string().as_bytes())?;
         let head: serde_json::Value = serde_json::from_slice(&recv(&mut s, &mut t)?).map_err(|e| e.to_string())?;
         let body = recv(&mut s, &mut t)?;
@@ -455,21 +709,45 @@ impl Engine {
         let snap = self.inner.vaults.lock().unwrap().get(sync_id).cloned().ok_or_else(|| crate::i18n::t("errSyncVaultNotOpen"))?;
         let key = addr.to_string();
         if !self.inner.busy.lock().unwrap().insert(key.clone()) { return Ok(()); }
-        let r = (|| {
-            let mut s = TcpStream::connect_timeout(&addr, Duration::from_secs(4)).map_err(|e| e.to_string())?;
-            s.set_read_timeout(Some(Duration::from_secs(60))).ok();
-            let mut head = vec![b'S', sync_id.len() as u8];
-            head.extend_from_slice(sync_id.as_bytes());
-            s.write_all(&head).map_err(|e| e.to_string())?;
-            let (mut t, remote) = handshake(&mut s, NOISE_SYNC, PROLOGUE_SYNC, &snap.me.private, None, true)?;
-            send(&mut s, &mut t, hello(&snap, self.inner.tcp_port).as_bytes())?;
-            let h: serde_json::Value = serde_json::from_slice(&recv(&mut s, &mut t)?).map_err(|e| e.to_string())?;
-            let peer = check_member(&snap, &h, &remote)?;
-            self.remember_peer(&peer.id, addr);
-            self.exchange(&mut s, &mut t, &snap, &peer, h["fp"].as_str().unwrap_or(""), true)
-        })();
+        let fassung = self.inner.alt.lock().unwrap().get(&addr).copied();
+        let klar = fassung == Some(true);
+        let mut r = self.sync_strom(&snap, addr, klar);
+        // Eine ältere Fassung kennt die verborgene Kennung nicht und legt auf: einmal mit der einfachen versuchen.
+        if fassung.is_none() && r.as_ref().is_err_and(|(aufgelegt, _)| *aufgelegt) {
+            r = self.sync_strom(&snap, addr, true);
+            if r.is_ok() { self.inner.alt.lock().unwrap().insert(addr, true); }
+        }
         self.inner.busy.lock().unwrap().remove(&key);
-        r
+        r.map_err(|(_, e)| e)
+    }
+
+    /// Ein Anruf. Fehler: (die Gegenstelle hat im Handschlag aufgelegt, Text).
+    fn sync_strom(&self, snap: &Snapshot, addr: SocketAddr, klar: bool) -> Result<(), (bool, String)> {
+        let mut s = verbinden(addr, Duration::from_secs(4)).map_err(|e| (false, e.to_string()))?;
+        s.set_read_timeout(Some(Duration::from_secs(60))).ok();
+        let kennung = if klar { snap.group.sync_id.clone() } else { kopf_kennung(&snap.group) };
+        let mut head = vec![b'S', kennung.len() as u8];
+        head.extend_from_slice(kennung.as_bytes());
+        s.write_all(&head).map_err(|e| (true, e.to_string()))?;
+        let (mut t, remote) = handshake(&mut s, NOISE_SYNC, PROLOGUE_SYNC, &snap.me.private, None, true, Some(&snap.members)).map_err(|e| (e != crate::i18n::t("errSyncNotPaired"), e))?;
+        self.gruss_und_tausch(&mut s, &mut t, snap, addr, &remote).map_err(|e| (false, e))
+    }
+
+    fn gruss_und_tausch(&self, s: &mut TcpStream, t: &mut snow::TransportState, snap: &Snapshot, addr: SocketAddr, remote: &[u8]) -> Result<(), String> {
+        send(s, t, hello(snap, self.inner.tcp_port).as_bytes())?;
+        let h: serde_json::Value = serde_json::from_slice(&recv(s, t)?).map_err(|e| e.to_string())?;
+        let peer = check_member(snap, &h, remote)?;
+        if h["v"].as_u64().is_some_and(|v| v >= 2) { self.inner.alt.lock().unwrap().insert(addr, false); }
+        self.orte_lernen(&peer.id, &h);
+        self.remember_peer(&peer.id, addr);
+        self.exchange(s, t, snap, &peer, h["fp"].as_str().unwrap_or(""), true)
+    }
+
+    /// Eigene Adressen der Gegenstelle (verschlüsselt im Gruß) für spätere Anrufe merken.
+    fn orte_lernen(&self, id: &str, h: &serde_json::Value) {
+        let port = h["port"].as_u64().unwrap_or(TCP_PORT as u64) as u16;
+        let l: Vec<SocketAddr> = h["addrs"].as_array().into_iter().flatten().take(6).filter_map(|a| Some(SocketAddr::new(a.as_str()?.parse().ok()?, port))).collect();
+        if !l.is_empty() { self.ort_merken(id, &l); }
     }
 
     fn serve(&self, mut s: TcpStream) {
@@ -482,6 +760,7 @@ impl Engine {
             b"S" => self.serve_sync(&mut s, peer_addr),
             b"P" => self.serve_pair(&mut s),
             b"C" => self.serve_chip(&mut s),
+            b"R" => self.serve_rueckruf(&mut s, peer_addr),
             _ => Err(crate::i18n::t("errSyncUnknownRequest")),
         };
         if let Err(e) = r { (self.inner.cb)(Event::Error(crate::i18n::tf("errSyncRequestFrom", &[("addr", &peer_addr.ip().to_string()), ("error", &e.to_string())]))); }
@@ -491,23 +770,27 @@ impl Engine {
         // Für den Handschlag braucht es den eigenen Schlüssel; er hängt am Tresor. Da der Tresor erst mit der
         // ersten Nachricht feststeht, wird der Handschlag mit jedem geöffneten Tresor versucht, der passt:
         // Noise XX überträgt die Schlüssel verschlüsselt, der Responder muss seinen eigenen vorher wählen.
-        // Lösung: die Kennung des Tresors kommt unverschlüsselt als Kopf (sie verrät nur „Cardfold-Tresor X“).
+        // Lösung: die Kennung des Tresors kommt als Kopf, für Mitleser verborgen (`kopf_kennung`).
         let mut len = [0u8; 1];
         s.read_exact(&mut len).map_err(|e| e.to_string())?;
         let mut sid = vec![0u8; len[0] as usize];
         s.read_exact(&mut sid).map_err(|e| e.to_string())?;
         let sync_id = String::from_utf8_lossy(&sid).to_string();
-        let snap = self.inner.vaults.lock().unwrap().get(&sync_id).cloned().ok_or_else(|| crate::i18n::t("errSyncVaultNotOpenHere"))?;
-        let (mut t, remote) = handshake(s, NOISE_SYNC, PROLOGUE_SYNC, &snap.me.private, None, false)?;
+        let snap = self.tresor_zum_kopf(&sync_id).ok_or_else(|| crate::i18n::t("errSyncVaultNotOpenHere"))?;
+        let (mut t, remote) = handshake(s, NOISE_SYNC, PROLOGUE_SYNC, &snap.me.private, None, false, None)?;
         let h: serde_json::Value = serde_json::from_slice(&recv(s, &mut t)?).map_err(|e| e.to_string())?;
         let peer = check_member(&snap, &h, &remote)?;
+        self.orte_lernen(&peer.id, &h);
         if let Some(p) = h["port"].as_u64() { self.remember_peer(&peer.id, SocketAddr::new(from.ip(), p as u16)); }
         send(s, &mut t, hello(&snap, self.inner.tcp_port).as_bytes())?;
         self.exchange(s, &mut t, &snap, &peer, h["fp"].as_str().unwrap_or(""), false)
     }
 
+    fn tresor_zum_kopf(&self, kennung: &str) -> Option<Snapshot> { self.inner.vaults.lock().unwrap().values().find(|s| kopf_passt(kennung, &s.group.sync_id, &s.group.secret)).cloned() }
+
     fn exchange(&self, s: &mut TcpStream, t: &mut snow::TransportState, snap: &Snapshot, peer: &Member, their_fp: &str, first: bool) -> Result<(), String> {
         let sync_id = snap.group.sync_id.clone();
+        self.inner.erfolg.lock().unwrap().insert(sync_id.clone(), Instant::now());
         if their_fp == snap.fingerprint {
             (self.inner.cb)(Event::Done { sync_id, from_name: peer.name.clone(), exchanged: false });
             return Ok(());
@@ -528,7 +811,7 @@ impl Engine {
         };
         let snap = self.inner.vaults.lock().unwrap().get(&sync_id).cloned().ok_or_else(|| crate::i18n::t("errSyncVaultNotOpen"))?;
         let psk = spake(s, &code)?;
-        let (mut t, remote) = match handshake(s, NOISE_PAIR, PROLOGUE_PAIR, &snap.me.private, Some(&psk), false) {
+        let (mut t, remote) = match handshake(s, NOISE_PAIR, PROLOGUE_PAIR, &snap.me.private, Some(&psk), false, None) {
             Ok(x) => x,
             Err(e) => {
                 let mut o = self.inner.offer.lock().unwrap();
@@ -614,7 +897,7 @@ impl Engine {
                 }
             }
             if versucht.len() == handys.len() || Instant::now() >= ende { break; }
-            if !gerufen { self.announce(true); gerufen = true; }
+            if !gerufen { self.announce(true, None); gerufen = true; }
             std::thread::sleep(Duration::from_millis(300));
         }
         (letzter.0, Err(letzter.1))
@@ -622,9 +905,19 @@ impl Engine {
 
     /// Eine Anfrage an ein Handy. Fehler: (endgültig?, Absage); endgültig = das Handy hatte die Anfrage schon.
     fn chip_bei(&self, snap: &Snapshot, m: &Member, addr: SocketAddr, anfrage: &ChipAnfrage) -> Result<String, (bool, ChipAbsage)> {
+        let fassung = self.inner.alt.lock().unwrap().get(&addr).copied();
+        let klar = fassung == Some(true);
+        match self.chip_strom(snap, m, addr, anfrage, klar) {
+            // Eine ältere Fassung erkennt den Tresor nur an der einfachen Kennung.
+            Err((false, a)) if fassung.is_none() && a.grund == grund::TRESOR_ZU => self.chip_strom(snap, m, addr, anfrage, true),
+            r => r,
+        }
+    }
+
+    fn chip_strom(&self, snap: &Snapshot, m: &Member, addr: SocketAddr, anfrage: &ChipAnfrage, klar: bool) -> Result<String, (bool, ChipAbsage)> {
         let vorher = |g: &str, t: String| (false, ChipAbsage::neu(g, &t));
         if !is_private(addr.ip()) { return Err(vorher(grund::NICHT_ERREICHBAR, format!("{addr}"))); }
-        let strom = Arc::new(TcpStream::connect_timeout(&addr, Duration::from_secs(4)).map_err(|e| vorher(grund::NICHT_ERREICHBAR, e.to_string()))?);
+        let strom = Arc::new(verbinden(addr, Duration::from_secs(4)).map_err(|e| vorher(grund::NICHT_ERREICHBAR, e.to_string()))?);
         {
             let mut l = self.inner.chip_laeufe.lock().unwrap();
             match l.get_mut(&anfrage.id) {
@@ -635,9 +928,9 @@ impl Engine {
         // `&TcpStream` liest und schreibt; so kann `chip_abbrechen` dieselbe Verbindung schließen.
         let mut s: &TcpStream = &strom;
         s.set_read_timeout(Some(Duration::from_secs(15))).ok();
-        let sid = snap.group.sync_id.as_bytes();
+        let sid = if klar { snap.group.sync_id.clone() } else { kopf_kennung(&snap.group) };
         let mut head = vec![b'C', CHIP_VERSION, sid.len() as u8];
-        head.extend_from_slice(sid);
+        head.extend_from_slice(sid.as_bytes());
         s.write_all(&head).map_err(|e| vorher(grund::NICHT_ERREICHBAR, e.to_string()))?;
         // Statusbyte vor dem Handschlag; ein altes Cardfold kennt „C“ nicht und schließt die Verbindung.
         let mut st = [0u8; 1];
@@ -651,7 +944,7 @@ impl Engine {
             b"V" => return Err(vorher(grund::VERSION, String::new())),
             _ => return Err(vorher(grund::VERALTET, String::new())),
         }
-        let (mut t, remote) = handshake(&mut s, NOISE_SYNC, PROLOGUE_CHIP, &snap.me.private, None, true).map_err(|e| vorher(grund::FEHLER, e))?;
+        let (mut t, remote) = handshake(&mut s, NOISE_SYNC, PROLOGUE_CHIP, &snap.me.private, None, true, Some(&snap.members)).map_err(|e| vorher(grund::FEHLER, e))?;
         send(&mut s, &mut t, hello(snap, self.inner.tcp_port).as_bytes()).map_err(|e| vorher(grund::FEHLER, e))?;
         let h: serde_json::Value = recv(&mut s, &mut t).and_then(|b| serde_json::from_slice(&b).map_err(|e| e.to_string())).map_err(|e| vorher(grund::FEHLER, e))?;
         let peer = check_member(snap, &h, &remote).map_err(|e| vorher(grund::FEHLER, e))?;
@@ -680,11 +973,11 @@ impl Engine {
         let mut sid = vec![0u8; v[1] as usize];
         s.read_exact(&mut sid).map_err(io_text)?;
         let sync_id = String::from_utf8_lossy(&sid).to_string();
-        let snap = self.inner.vaults.lock().unwrap().get(&sync_id).cloned();
+        let snap = self.tresor_zum_kopf(&sync_id);
         let (tx, rx) = mpsc::channel();
         let status = if v[0] == 0 || v[0] > CHIP_VERSION { b'V' }
             else if !self.inner.chip_leser.load(Ordering::SeqCst) { b'K' }
-            else if snap.is_none() { if self.inner.gesperrt.lock().unwrap().contains(&sync_id) { b'G' } else { b'T' } }
+            else if snap.is_none() { if self.inner.gesperrt.lock().unwrap().iter().any(|(id, k)| kopf_passt(&sync_id, id, k)) { b'G' } else { b'T' } }
             else {
                 let mut o = self.inner.chip_offen.lock().unwrap();
                 if o.is_some() { b'B' } else { *o = Some((String::new(), tx)); b'O' }
@@ -697,7 +990,7 @@ impl Engine {
     }
 
     fn chip_dienst(&self, s: &mut TcpStream, snap: &Snapshot, rx: mpsc::Receiver<ChipAntwort>) -> Result<(), String> {
-        let (mut t, remote) = handshake(s, NOISE_SYNC, PROLOGUE_CHIP, &snap.me.private, None, false)?;
+        let (mut t, remote) = handshake(s, NOISE_SYNC, PROLOGUE_CHIP, &snap.me.private, None, false, None)?;
         let h: serde_json::Value = serde_json::from_slice(&recv(s, &mut t)?).map_err(|e| e.to_string())?;
         // Nur gekoppelte, aktive Geräte mit passendem Schlüssel; sonst endet die Verbindung hier.
         let peer = check_member(snap, &h, &remote)?;
@@ -729,22 +1022,23 @@ impl Engine {
 
     // ---- Rundruf ----
 
-    fn announce(&self, please: bool) {
+    /// Ruf an alle im Netz, oder mit `antwort` nur für einen Tresor an ein Gerät. Die direkte Antwort lässt auch eine
+    /// Firewall durch, die fremde Anfragen sperrt; der Anrufer baut daraufhin selbst die Verbindung auf.
+    fn announce(&self, please: bool, antwort: Option<(&str, SocketAddr)>) {
         let Some(u) = &self.inner.udp else { return };
         let mut packets: Vec<Vec<u8>> = vec![];
-        for s in self.inner.vaults.lock().unwrap().values() {
-            let mut p = b"CFS1".to_vec();
-            p.push(please as u8);
+        for s in self.inner.vaults.lock().unwrap().values().filter(|s| antwort.is_none_or(|(id, _)| id == s.group.sync_id)) {
+            let mut p = vec![please as u8 | (antwort.is_some() as u8) << 1];
             p.extend_from_slice(&self.inner.tcp_port.to_be_bytes());
-            p.extend_from_slice(&random::<8>());
             p.extend_from_slice(s.me.device_id.as_bytes());
             p.extend_from_slice(&s.fingerprint.as_bytes()[..16.min(s.fingerprint.len())]);
-            let tag = mac(&s.group.secret, &p);
-            p.extend_from_slice(&tag[..16]);
-            packets.push(p);
+            packets.push(ruf_zu(&s.group.secret, &p));
         }
+        if let Some((_, an)) = antwort { for p in &packets { let _ = u.send_to(p, an); } return; }
         if let Some(o) = self.inner.offer.lock().unwrap().as_ref().filter(|o| o.until > Instant::now()) {
-            let name = self.inner.vaults.lock().unwrap().get(&o.sync_id).map(|s| format!("{} · {}", s.me.name, s.vault_name)).unwrap_or_default();
+            let _ = o;
+            // Nur die Geräteart: Namen von Gerät und Tresor gehen niemanden im offenen WLAN etwas an.
+            let name = if cfg!(target_os = "ios") { "iPhone/iPad" } else if cfg!(target_os = "android") { "Android" } else { "PC" };
             let mut p = b"CFP1".to_vec();
             p.extend_from_slice(&self.inner.tcp_port.to_be_bytes());
             p.extend_from_slice(name.as_bytes());
@@ -758,7 +1052,9 @@ impl Engine {
     }
 
     fn announce_loop(&self) {
-        let mut last = Instant::now() - Duration::from_secs(60);
+        let mut last = Instant::now().checked_sub(Duration::from_secs(60)).unwrap_or_else(Instant::now);
+        #[cfg(not(target_os = "ios"))]
+        let mut runde = 0u32;
         loop {
             std::thread::sleep(Duration::from_millis(500));
             let now = std::mem::take(&mut *self.inner.announce_now.lock().unwrap());
@@ -766,7 +1062,10 @@ impl Engine {
             let every = if pairing { Duration::from_secs(2) } else { Duration::from_secs(15) };
             if now || last.elapsed() >= every {
                 if self.inner.vaults.lock().unwrap().is_empty() && !pairing { continue; }
-                self.announce(false);
+                self.announce(false, None);
+                // Alle 30 s auch nach iPhones und iPads fragen
+                #[cfg(not(target_os = "ios"))]
+                { runde += 1; if runde % 2 == 1 && !pairing { let a = self.clone(); std::thread::spawn(move || a.bonjour_suchen()); } }
                 last = Instant::now();
             }
         }
@@ -783,29 +1082,58 @@ impl Engine {
                 if local_addrs().iter().any(|(ip, _)| IpAddr::V4(*ip) == from.ip()) && self.pairing_open() { continue; }
                 let port = u16::from_be_bytes([p[4], p[5]]);
                 (self.inner.cb)(Event::Found { label: String::from_utf8_lossy(&p[6..]).into(), addr: SocketAddr::new(from.ip(), port) });
+                // Selbst beim Beitreten: kurz melden, damit der Gastgeber zurückrufen kann.
+                if self.inner.beitritt.lock().unwrap().is_some() { let mut r = b"CFJ1".to_vec(); r.extend_from_slice(&self.inner.tcp_port.to_be_bytes()); let _ = u.send_to(&r, from); }
+            } else if p.starts_with(b"CFJ1") && n == 6 && self.pairing_open() {
+                let (a, addr) = (self.clone(), SocketAddr::new(from.ip(), u16::from_be_bytes([p[4], p[5]])));
+                std::thread::spawn(move || a.rueckruf(addr));
+            } else if p.starts_with(b"CFS2") {
+                let snaps: Vec<Snapshot> = self.inner.vaults.lock().unwrap().values().cloned().collect();
+                for s in snaps { if let Some(b) = ruf_auf(&s.group.secret, p) { self.ruf_gehoert(&s, &b, from); } }
             } else if p.starts_with(b"CFS1") && n == 4 + 1 + 2 + 8 + 16 + 16 + 16 {
+                // Ältere Fassung: Kennungen im Klartext, mit Prüfsumme
                 let (body, tag) = p.split_at(n - 16);
-                let please = body[4] == 1;
-                let port = u16::from_be_bytes([body[5], body[6]]);
-                let dev = String::from_utf8_lossy(&body[15..31]).to_string();
-                let fp = String::from_utf8_lossy(&body[31..47]).to_string();
                 let snaps: Vec<Snapshot> = self.inner.vaults.lock().unwrap().values().cloned().collect();
                 for s in snaps {
-                    if mac(&s.group.secret, body)[..16] != *tag || dev == s.me.device_id { continue; }
-                    if !s.members.iter().any(|m| m.id == dev && m.active()) { continue; }
-                    let addr = SocketAddr::new(from.ip(), port);
-                    self.remember_peer(&dev, addr);
-                    let differs = !s.fingerprint.starts_with(&fp);
-                    let due = {
-                        let mut la = self.inner.last_auto.lock().unwrap();
-                        let ok = la.get(&dev).is_none_or(|t| t.elapsed() >= AUTO_GAP);
-                        if ok && (differs || please) { la.insert(dev.clone(), Instant::now()); }
-                        ok
-                    };
-                    if (differs && due) || (please && differs) { self.spawn_sync(&s.group.sync_id, addr); }
+                    if mac(&s.group.secret, body)[..16] != *tag { continue; }
+                    let b = [&body[4..7], &body[15..47]].concat();
+                    self.ruf_gehoert(&s, &b, from);
                 }
             }
         }
+    }
+
+    /// Geprüfter Ruf eines Geräts: Schalter (1 = bitte, 2 = Antwort), Port, Gerätekennung, Anfang des Stands.
+    fn ruf_gehoert(&self, s: &Snapshot, b: &[u8], from: SocketAddr) {
+        if b.len() < 19 { return; }
+        let port = u16::from_be_bytes([b[1], b[2]]);
+        let dev = String::from_utf8_lossy(&b[3..19]).to_string();
+        let fp = String::from_utf8_lossy(&b[19..]).to_string();
+        if dev == s.me.device_id || !s.members.iter().any(|m| m.id == dev && m.active()) { return; }
+        let addr = SocketAddr::new(from.ip(), port);
+        self.remember_peer(&dev, addr);
+        self.inner.gehoert.lock().unwrap().insert(from.ip(), Instant::now());
+        if b[0] & 2 == 0 {
+            let mut g = self.inner.geantwortet.lock().unwrap();
+            if g.get(&dev).is_none_or(|t| t.elapsed() > Duration::from_secs(5)) { g.insert(dev.clone(), Instant::now()); drop(g); self.announce(false, Some((&s.group.sync_id, from))); }
+        }
+        if s.fingerprint.starts_with(&fp) { return; }
+        let due = {
+            let mut la = self.inner.last_auto.lock().unwrap();
+            let ok = b[0] & 1 == 1 || la.get(&dev).is_none_or(|t| t.elapsed() >= AUTO_GAP);
+            if ok { la.insert(dev.clone(), Instant::now()); }
+            ok
+        };
+        if !due { return; }
+        let (a, sid, t0) = (self.clone(), s.group.sync_id.clone(), Instant::now());
+        std::thread::spawn(move || {
+            let Err(e) = a.sync_client(&sid, addr) else { return };
+            // Vielleicht erreicht das andere Gerät uns: erst melden, wenn auch das ausbleibt.
+            std::thread::sleep(Duration::from_secs(6));
+            if a.inner.erfolg.lock().unwrap().get(&sid).is_some_and(|t| *t >= t0) { return; }
+            (a.inner.cb)(Event::Error(crate::i18n::tf("errSyncWith", &[("addr", &addr.to_string()), ("error", &e)])));
+            (a.inner.cb)(Event::NichtErreicht { sync_id: sid, getrennt: true });
+        });
     }
 }
 
@@ -834,7 +1162,8 @@ fn mac(key: &[u8], data: &[u8]) -> Vec<u8> {
 }
 
 fn hello(s: &Snapshot, port: u16) -> String {
-    serde_json::json!({"sync": s.group.sync_id, "id": s.me.device_id, "name": s.me.name, "fp": s.fingerprint, "port": port}).to_string()
+    serde_json::json!({"sync": s.group.sync_id, "id": s.me.device_id, "name": s.me.name, "fp": s.fingerprint, "port": port, "v": 2,
+                       "addrs": local_addrs().iter().map(|(ip, _)| ip.to_string()).collect::<Vec<_>>()}).to_string()
 }
 
 fn check_member(snap: &Snapshot, h: &serde_json::Value, remote: &[u8]) -> Result<Member, String> {
@@ -888,7 +1217,7 @@ fn spake<S: Read + Write>(s: &mut S, code: &str) -> Result<[u8; 32], String> {
     Ok(k)
 }
 
-fn handshake<S: Read + Write>(s: &mut S, pattern: &str, prologue: &[u8], private: &[u8], psk: Option<&[u8; 32]>, initiator: bool) -> Result<(snow::TransportState, Vec<u8>), String> {
+fn handshake<S: Read + Write>(s: &mut S, pattern: &str, prologue: &[u8], private: &[u8], psk: Option<&[u8; 32]>, initiator: bool, erwartet: Option<&[Member]>) -> Result<(snow::TransportState, Vec<u8>), String> {
     let mut b = snow::Builder::new(pattern.parse().map_err(|e| format!("{e:?}"))?).local_private_key(private).prologue(prologue);
     if let Some(k) = psk { b = b.psk(3, k); }
     let mut hs = if initiator { b.build_initiator() } else { b.build_responder() }.map_err(|e| e.to_string())?;
@@ -901,6 +1230,8 @@ fn handshake<S: Read + Write>(s: &mut S, pattern: &str, prologue: &[u8], private
         } else {
             let m = read_frame(s, 65535)?;
             hs.read_message(&m, &mut buf).map_err(|e| e.to_string())?;
+            // Fremde Gegenstelle (z. B. gleiche Adresse in einem anderen Netz): aufhören, bevor der eigene Schlüssel hinausgeht.
+            if let (Some(ms), Some(r)) = (erwartet, hs.get_remote_static()) { if !ms.iter().any(|m| m.public == r && m.active()) { return Err(crate::i18n::t("errSyncNotPaired")); } }
         }
         mine = !mine;
     }
@@ -941,6 +1272,126 @@ mod netz_tests {
         let a = local_addrs();
         if a.iter().any(|(ip, _)| !ip.is_link_local()) { assert!(a.iter().all(|(ip, _)| !ip.is_link_local()), "{a:?}"); }
         println!("Adressen: {a:?}");
+    }
+
+    #[test]
+    fn nur_eigene_netze() {
+        for (a, ja) in [("10.13.41.62", true), ("192.168.1.2", true), ("100.64.3.4", true), ("100.128.0.1", false), ("8.8.8.8", false), ("172.32.0.1", false)] { assert_eq!(is_private(a.parse().unwrap()), ja, "{a}"); }
+    }
+
+    /// Mitleser im offenen WLAN: weder Kennung noch Geräte noch Stand stehen im Klartext, und zwei Rufe sind nicht vergleichbar.
+    #[test]
+    fn rufe_und_koepfe_verborgen() {
+        let (g, fremd) = (Group::generate(), Group::generate());
+        let inhalt = b"\x01\xba\xcd0123456789abcdefFINGERABDRUCK123";
+        let (a, b) = (ruf_zu(&g.secret, inhalt), ruf_zu(&g.secret, inhalt));
+        assert_ne!(a, b);
+        assert!(!a.windows(8).any(|w| inhalt.windows(8).any(|x| x == w)));
+        assert_eq!(ruf_auf(&g.secret, &a).as_deref(), Some(&inhalt[..]));
+        assert!(ruf_auf(&fremd.secret, &a).is_none());
+        let mut kaputt = a.clone();
+        *kaputt.last_mut().unwrap() ^= 1;
+        assert!(ruf_auf(&g.secret, &kaputt).is_none() && ruf_auf(&g.secret, &a[..20]).is_none());
+        let (k, l) = (kopf_kennung(&g), kopf_kennung(&g));
+        assert!(k != l && !k.contains(&g.sync_id) && k.len() < 256);
+        assert!(kopf_passt(&k, &g.sync_id, &g.secret) && kopf_passt(&g.sync_id, &g.sync_id, &g.secret));
+        assert!(!kopf_passt(&k, &fremd.sync_id, &fremd.secret) && !kopf_passt("~", &g.sync_id, &g.secret) && !kopf_passt("~zzüü", &g.sync_id, &g.secret));
+    }
+
+    fn geraet(tx: mpsc::Sender<Event>) -> Engine { Engine::start(IpAddr::V4(Ipv4Addr::LOCALHOST), 0, 0, move |e| { let _ = tx.send(e); }).unwrap() }
+    fn stand(g: &Group, me: &Identity, ms: &[Member], fp: &str) -> Snapshot {
+        Snapshot { group: g.clone(), me: me.clone(), members: ms.to_vec(), vault_name: "Muster".into(), fingerprint: fp.into(), transfer: Arc::new((format!("Tresor {fp}").into_bytes(), "pw".into())) }
+    }
+
+    /// Abgleich in beide Richtungen mit verborgener Kennung, auch mit einer älteren Gegenstelle (legt zuerst auf).
+    #[test]
+    fn abgleich_neu_und_alt() {
+        let g = Group::generate();
+        let (a, b) = (Identity::generate("Laptop", "a"), Identity::generate("Handy", "b"));
+        let ms = [a.as_member(), b.as_member()];
+        let ((ta, ra), (tb, rb)) = (mpsc::channel(), mpsc::channel());
+        let (ea, eb) = (geraet(ta), geraet(tb));
+        ea.set_vault(stand(&g, &a, &ms, "1111111111111111"));
+        eb.set_vault(stand(&g, &b, &ms, "2222222222222222"));
+        let lo = |p| SocketAddr::from((Ipv4Addr::LOCALHOST, p));
+        ea.sync_client(&g.sync_id, lo(eb.port())).unwrap();
+        let da = |rx: &mpsc::Receiver<Event>| super::chip_tests::warte(rx, 5, |e| if let Event::Received { bytes, .. } = e { Some(String::from_utf8(bytes).unwrap()) } else { None });
+        assert_eq!((da(&ra).as_deref(), da(&rb).as_deref()), (Some("Tresor 2222222222222222"), Some("Tresor 1111111111111111")));
+        assert_eq!(ea.inner.alt.lock().unwrap().get(&lo(eb.port())), Some(&false));
+        // Vorgeschaltete „ältere Fassung“: legt bei verborgener Kennung auf, reicht einfache Kennungen durch
+        let alt = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let (an, ziel) = (alt.local_addr().unwrap(), lo(eb.port()));
+        std::thread::spawn(move || for s in alt.incoming().flatten() {
+            let mut s = s;
+            let mut k = [0u8; 3];
+            s.read_exact(&mut k).unwrap();
+            if k[2] == b'~' { continue; }
+            let mut z = TcpStream::connect(ziel).unwrap();
+            z.write_all(&k).unwrap();
+            let (mut s2, mut z2) = (s.try_clone().unwrap(), z.try_clone().unwrap());
+            std::thread::spawn(move || { let _ = std::io::copy(&mut z2, &mut s2); let _ = s2.shutdown(std::net::Shutdown::Both); });
+            std::thread::spawn(move || { let _ = std::io::copy(&mut s, &mut z); });
+        });
+        ea.sync_client(&g.sync_id, an).unwrap();
+    }
+
+    /// Anruf an eine Adresse, die inzwischen einem fremden Gerät gehört: der eigene Schlüssel geht nicht hinaus.
+    #[test]
+    fn fremder_bekommt_keinen_schluessel() {
+        let g = Group::generate();
+        let (a, b, x) = (Identity::generate("Laptop", "a"), Identity::generate("Handy", "b"), Identity::generate("Fremd", "x"));
+        let l = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let an = l.local_addr().unwrap();
+        let f = std::thread::spawn(move || {
+            let (mut s, _) = l.accept().unwrap();
+            let mut n = [0u8; 2];
+            s.read_exact(&mut n).unwrap();
+            s.read_exact(&mut vec![0u8; n[1] as usize]).unwrap();
+            handshake(&mut s, NOISE_SYNC, PROLOGUE_SYNC, &x.private, None, false, None).map(|(_, r)| r)
+        });
+        let e = geraet(mpsc::channel().0);
+        e.set_vault(stand(&g, &a, &[a.as_member(), b.as_member()], "1111111111111111"));
+        assert!(e.sync_client(&g.sync_id, an).is_err());
+        assert!(f.join().unwrap().is_err(), "Fremdes Gerät hat den Geräteschlüssel bekommen");
+    }
+
+    /// Koppeln, obwohl das neue Gerät den Gastgeber nicht erreicht: der Gastgeber ruft zurück. Falscher Code scheitert.
+    #[test]
+    fn koppeln_per_rueckruf() {
+        for richtig in [true, false] {
+            let g = Group::generate();
+            let a = Identity::generate("Laptop", "a");
+            let ((ta, ra), (tb, rb)) = (mpsc::channel(), mpsc::channel());
+            let (ea, eb) = (geraet(ta), geraet(tb));
+            ea.set_vault(stand(&g, &a, &[a.as_member()], "1111111111111111"));
+            ea.offer_pairing(&g.sync_id, "1234 5678");
+            let ziel = SocketAddr::from((Ipv4Addr::LOCALHOST, eb.port()));
+            ea.rueckruf(ziel); // noch kein Beitritt: nichts geschieht
+            assert!(ea.pairing_open() && ra.try_recv().is_err());
+            eb.join(vec![], if richtig { "12345678" } else { "87654321" }, "Handy", "b");
+            ea.rueckruf(ziel);
+            let neu = super::chip_tests::warte(&rb, if richtig { 5 } else { 1 }, |e| if let Event::Joined { group, bytes, .. } = e { Some((group.sync_id, bytes)) } else { None });
+            if richtig {
+                assert_eq!(neu, Some((g.sync_id.clone(), b"Tresor 1111111111111111".to_vec())));
+                assert!(super::chip_tests::warte(&ra, 5, |e| matches!(e, Event::PairedHost { .. }).then_some(())).is_some());
+            } else { assert!(neu.is_none() && ea.pairing_open()); }
+            eb.cancel_pairing();
+        }
+    }
+
+    /// Gemerkte Adressen überstehen einen Neustart und bleiben auf das eigene Netz und sechs Stück begrenzt.
+    #[test]
+    fn adressen_merken() {
+        let d = std::env::temp_dir().join(format!("cardfold-orte-{}.json", hex(&random::<6>())));
+        let e = geraet(mpsc::channel().0);
+        e.set_merker(d.clone());
+        for i in 1..10u8 { e.remember_peer("geraet", SocketAddr::from(([192, 168, 7, i], TCP_PORT))); }
+        e.remember_peer("geraet", SocketAddr::from(([8, 8, 8, 8], TCP_PORT)));
+        let n = geraet(mpsc::channel().0);
+        n.set_merker(d.clone());
+        let l = n.inner.orte.lock().unwrap()["geraet"].clone();
+        assert_eq!((l.len(), l[0]), (6, SocketAddr::from(([192, 168, 7, 9], TCP_PORT))));
+        let _ = std::fs::remove_file(d);
     }
 }
 

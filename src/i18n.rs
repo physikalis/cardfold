@@ -419,4 +419,18 @@ mod tests {
         assert_eq!(d.unbekannt, 0);
         assert_eq!(d.code, "pt-BR");
     }
+
+    /// Kein Text enthält einen ausgeschriebenen Rückstrich-n statt eines Zeilenumbruchs; alle drei Sprachen haben dieselben Schlüssel.
+    #[test]
+    fn texte_sauber() {
+        for (n, t) in [("de", DE), ("en", EN), ("es", ES)] {
+            let j: Value = serde_json::from_str(t).unwrap();
+            for (k, v) in j.as_object().unwrap().iter().filter(|(k, _)| !k.starts_with('@')) {
+                let v = v.as_str().unwrap();
+                assert!(!v.contains("\\n") && !v.contains("\\t"), "{n}: {k}");
+                assert!(!v.trim().is_empty(), "{n}: {k} leer");
+            }
+            assert_eq!(texte_aus(t).len(), texte_aus(DE).len(), "{n}");
+        }
+    }
 }

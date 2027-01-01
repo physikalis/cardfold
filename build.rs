@@ -38,5 +38,6 @@ fn main() {
         out.push_str(&format!("    ({:?}, include_bytes!({:?})),\n", p.file_name().unwrap().to_string_lossy(), p.display().to_string()));
     }
     out.push_str("];\n");
+    out.push_str(&designs_zeile(&dir.with_file_name("designs")));
     std::fs::write(std::path::Path::new(&std::env::var("OUT_DIR").unwrap()).join("logos.rs"), out).unwrap();
 }

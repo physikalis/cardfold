@@ -12,6 +12,7 @@ unsafe extern "C" {
     fn cf_kopieren(text: *const c_char, sekunden: i32);
     fn cf_url(adresse: *const c_char) -> bool;
     fn cf_geraet() -> *mut c_char;
+    fn cf_nachbarn(port: i32);
     fn cf_land() -> *mut c_char;
     fn cf_sprache() -> *mut c_char;
     fn cf_raender(oben: *mut f32, unten: *mut f32);
@@ -76,6 +77,16 @@ fn bytes(p: *const u8, n: usize) -> Option<Vec<u8>> {
 
 pub fn kopieren(text: &str, sekunden: u32) { unsafe { cf_kopieren(c(text).as_ptr(), sekunden as i32) } }
 pub fn url(adresse: &str) -> bool { unsafe { cf_url(c(adresse).as_ptr()) } }
+/// Im Netz melden und nach anderen Geräten suchen (Bonjour); Rundrufe sind Apps auf iOS nur mit Sonderrecht erlaubt.
+pub fn nachbarn(port: u16) { unsafe { cf_nachbarn(port as i32) } }
+/// Anderes Gerät im Netz gefunden.
+#[unsafe(no_mangle)]
+pub extern "C" fn cardfold_ios_nachbar(ip: *const c_char, port: i32) {
+    if ip.is_null() { return; }
+    let t = unsafe { CStr::from_ptr(ip) }.to_string_lossy();
+    let (Ok(ip), Ok(port)) = (t.parse::<std::net::IpAddr>(), u16::try_from(port)) else { return };
+    if let Some(e) = with_st(|s| s.sync.engine.clone()).flatten() { e.nachbar(std::net::SocketAddr::new(ip, port)); }
+}
 pub fn geraet() -> String { uebernehmen(unsafe { cf_geraet() }) }
 pub fn sprache() -> String { uebernehmen(unsafe { cf_sprache() }) }
 pub fn land() -> String { uebernehmen(unsafe { cf_land() }) }

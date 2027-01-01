@@ -145,7 +145,7 @@ fn angewendet(p: &Paket, ordner: &Path) -> String {
                 if p.art == Art::Bankdaten { s.daten_bisher = Some(alt); }
                 s.daten = Some(neu);
             }
-            Art::Designs => s.tpl = Rc::new(templates::Templates::load_mit(&datenpaket::designs(ordner))),
+            Art::Designs => s.tpl = Rc::new(templates::Templates::load_mit(&datenpaket::designs(crate::embedded_logos::DESIGNS, ordner))),
             Art::Vorlagen => crate::vorlagen::neu_laden(),
             Art::Logos => crate::logos_anmelden(&s.data_dir),
         }

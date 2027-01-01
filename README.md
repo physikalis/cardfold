@@ -7,7 +7,7 @@ Cardfold bewahrt Zugangsdaten, Bank- und Kundenkarten, Ausweise, WLAN-Zugänge, 
 einem verschlüsselten Tresor auf und zeigt sie als Karten, wie sie im Portemonnaie stecken.
 
 - **Offline:** kein Konto, keine Cloud, keine Werbung, keine Tracker. Abgleich zwischen PC und Handy nur direkt im
-  eigenen WLAN, Ende-zu-Ende-verschlüsselt.
+  WLAN oder über das USB-Kabel, Ende-zu-Ende-verschlüsselt. Trennt ein WLAN die Geräte (Hotel, Schule), öffnet der PC ein eigenes.
 - **Offenes Format:** Der Tresor ist eine KeePass-Datei (KDBX 4) und lässt sich mit KeePassXC, KeePass oder KeePassDX
   öffnen. Verweise, Platzhalter und Passkeys aus KeePass bleiben erhalten.
 - **Plattformen:** Windows, Android (ab 9) und ein Leser im Browser (nur lesen, läuft vollständig lokal).
@@ -24,7 +24,7 @@ Cardfold unter Einstellungen → Wappen importieren (Windows, Android und iOS). 
 
 **Cardfold** is a wallet and password manager that shows logins, bank and loyalty cards, IDs, Wi-Fi networks and
 two-factor codes as cards. It works offline, stores everything in a KeePass vault (KDBX 4) and syncs PC and phone only
-directly over your own Wi-Fi. In Spanish the app is called **Tarjetero**.
+directly over Wi-Fi or a USB cable, end-to-end encrypted. In Spanish the app is called **Tarjetero**.
 
 If a coat of arms is missing in the passport view, create it in the
 [coat of arms workshop](https://physikalis.github.io/wappen-werkstatt/) and import the file in the settings.

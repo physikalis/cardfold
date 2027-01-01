@@ -96,6 +96,9 @@ pub fn engine() -> Option<Engine> {
         Ok(e) => {
             log::info!("Abgleich: TCP {}", e.port());
             multicast(true);
+            if let Some(d) = with_st(|s| s.data_dir.join("abgleich-adressen.json")) { e.set_merker(d); }
+            #[cfg(target_os = "ios")]
+            super::ios::nachbarn(e.port());
             // Chip-Anfragen gekoppelter PCs nur mit NFC annehmen (sonst sagt der Dienst „kein Chipleser“)
             e.set_chip_reader(crate::einlesen::nfc_zustand() > 0);
             with_st(|s| s.sync.engine = Some(e.clone()));
@@ -205,6 +208,7 @@ fn on_event(ev: Event) {
             });
         }
         Event::Error(msg) => log::warn!("Abgleich: {msg}"),
+        Event::NichtErreicht { getrennt, .. } => { with_st(|s| s.sync.status = tr(if getrennt { "syncIsolated" } else { "syncUnreachable" })); }
         Event::ChipGefragt { von, anfrage, .. } => crate::chip_handy::gefragt(von, anfrage),
         Event::ChipEnde { id, .. } => crate::chip_handy::ende(&id),
         Event::ChipAngenommen { id, handy } => crate::chip_handy::angenommen(&id, &handy),

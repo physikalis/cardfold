@@ -7,6 +7,7 @@
 #import <PhotosUI/PhotosUI.h>
 #import <Security/Security.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
+#import <arpa/inet.h>
 #import <stdatomic.h>
 #import <stdbool.h>
 #import <stdlib.h>
@@ -21,6 +22,7 @@ extern void cardfold_ios_sprache(const uint8_t *daten, size_t laenge);
 extern void cardfold_ios_vorlage(bool ok, const char *anzeige);
 extern void cardfold_ios_bio(int32_t ergebnis, const char *passwort);
 extern void cardfold_ios_zurueck(void);
+extern void cardfold_ios_nachbar(const char *ip, int32_t port);
 
 static NSString *Text(const char *s) { return s ? ([NSString stringWithUTF8String:s] ?: @"") : @""; }
 static char *Kopie(NSString *s) { return strdup(s.UTF8String ?: ""); }
@@ -88,6 +90,38 @@ bool cf_url(const char *adresse) {
 
 char *cf_geraet(void) { return Kopie(UIDevice.currentDevice.name); }
 /// Bevorzugte Sprache des Geräts, z. B. „en-PE“.
+// Abgleich: das Gerät meldet sich als _cardfold._tcp und sucht andere (Bonjour braucht kein Sonderrecht).
+// Der Dienstname ist zufällig und verrät nichts über Gerät oder Tresor; wer antwortet, prüft erst der Abgleich selbst.
+@interface Nachbarn : NSObject <NSNetServiceBrowserDelegate, NSNetServiceDelegate>
+@property NSNetService *dienst; @property NSNetServiceBrowser *suche; @property NSMutableSet<NSNetService *> *offen;
+@end
+@implementation Nachbarn
+- (void)netServiceBrowser:(NSNetServiceBrowser *)b didFindService:(NSNetService *)s moreComing:(BOOL)m {
+    if ([s.name isEqualToString:self.dienst.name]) return;
+    [self.offen addObject:s]; s.delegate = self; [s resolveWithTimeout:5];
+}
+- (void)netServiceDidResolveAddress:(NSNetService *)s {
+    for (NSData *d in s.addresses) {
+        const struct sockaddr_in *a = d.bytes; char t[INET_ADDRSTRLEN];
+        if (d.length >= sizeof *a && a->sin_family == AF_INET && inet_ntop(AF_INET, &a->sin_addr, t, sizeof t)) cardfold_ios_nachbar(t, (int32_t)s.port);
+    }
+    [s stop]; [self.offen removeObject:s];
+}
+- (void)netService:(NSNetService *)s didNotResolve:(NSDictionary *)f { [self.offen removeObject:s]; }
+@end
+static Nachbarn *Nachbar;
+void cf_nachbarn(int32_t port) {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [Nachbar.dienst stop]; [Nachbar.suche stop];
+        Nachbar = [Nachbarn new]; Nachbar.offen = [NSMutableSet set];
+        NSString *name = [NSUUID.UUID.UUIDString substringToIndex:8];
+        Nachbar.dienst = [[NSNetService alloc] initWithDomain:@"local." type:@"_cardfold._tcp." name:name port:port];
+        Nachbar.dienst.delegate = Nachbar; [Nachbar.dienst publish];
+        Nachbar.suche = [NSNetServiceBrowser new]; Nachbar.suche.delegate = Nachbar;
+        [Nachbar.suche searchForServicesOfType:@"_cardfold._tcp." inDomain:@"local."];
+    });
+}
+
 char *cf_sprache(void) { return Kopie(NSLocale.preferredLanguages.firstObject); }
 char *cf_land(void) { return Kopie([NSLocale.currentLocale objectForKey:NSLocaleCountryCode]); }
 

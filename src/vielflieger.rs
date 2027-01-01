@@ -52,6 +52,8 @@ pub struct Programm {
     pub hinweis: String,
     pub service: Vec<Service>,
     pub geprueft: String,
+    /// Hausfarbe der Airline „#RRGGBB“ (aus ihrem Logo), leer = unbekannt
+    pub markenfarbe: String,
 }
 
 #[derive(Clone, Default, Debug)]
@@ -98,7 +100,7 @@ fn lies_programm(v: &Value) -> Programm {
         waehrung: t(v, "waehrung"), statuswaehrung: t(v, "statuswaehrung"), airlines: liste(v, "airlines", lies_airline),
         stufen: liste(v, "stufen", lies_stufe), gueltigkeit: t(v, "gueltigkeit"), verfall: t(v, "verfall"), barcode: t(v, "barcode"),
         website: t(v, "website"), login: t(v, "login"), app_play: t(v, "app_play"), app_appstore: t(v, "app_appstore"),
-        hinweis: t(v, "hinweis"), service: liste(v, "service", lies_service), geprueft: t(v, "geprueft") }
+        hinweis: t(v, "hinweis"), service: liste(v, "service", lies_service), geprueft: t(v, "geprueft"), markenfarbe: t(v, "markenfarbe") }
 }
 fn lies_allianzstufe(v: &Value) -> AllianzStufe { AllianzStufe { id: t(v, "id"), name: t(v, "name"), vorteile: ts(v, "vorteile") } }
 fn lies_allianz(v: &Value) -> Allianz { Allianz { id: t(v, "id"), name: t(v, "name"), stufen: liste(v, "stufen", lies_allianzstufe) } }
@@ -110,7 +112,9 @@ pub fn daten() -> &'static Daten {
     D.get_or_init(|| {
         let mut d = serde_json::from_str::<Value>(include_str!("../data/vielflieger/vielflieger.json")).map(|v| lies_daten(&v)).unwrap_or_default();
         d.programme.sort_by_key(|p| p.name.to_lowercase());
-        for p in &mut d.programme { p.stufen.sort_by_key(|s| s.rang); }
+        // Fremde Schriftzeichen kann die mitgelieferte Schrift (Karte, Handy) nicht zeichnen: überall der lateinische Name.
+        let latein = |n: &mut String| { let k = druckbar(n); if !k.is_empty() { *n = k; } };
+        for p in &mut d.programme { latein(&mut p.name); latein(&mut p.waehrung); latein(&mut p.statuswaehrung); p.stufen.sort_by_key(|s| s.rang); p.stufen.iter_mut().for_each(|s| latein(&mut s.name)); }
         d
     })
 }
@@ -125,7 +129,8 @@ pub fn programm(id: &str) -> Option<&'static Programm> {
 impl Programm {
     /// Stufe nach Name (ohne Groß-/Kleinschreibung; „Gold“ findet auch „LATAM Pass Gold“).
     pub fn stufe(&self, name: &str) -> Option<&Stufe> {
-        let n = name.trim().to_lowercase();
+        // Einträge von früher tragen noch den Namen mit fremden Schriftzeichen („Silver (银卡)“).
+        let n = Some(druckbar(name)).filter(|k| !k.is_empty()).unwrap_or_else(|| name.to_string()).trim().to_lowercase();
         if n.is_empty() { return None; }
         self.stufen.iter().find(|s| s.name.to_lowercase() == n)
             .or_else(|| self.stufen.iter().find(|s| n.ends_with(&s.name.to_lowercase()) || s.name.to_lowercase().ends_with(&n)))
@@ -133,9 +138,10 @@ impl Programm {
     /// Die nächsthöhere Stufe.
     pub fn naechste(&self, s: &Stufe) -> Option<&Stufe> { self.stufen.iter().find(|x| x.rang > s.rang) }
     pub fn allianz(&self) -> Option<&'static Allianz> { daten().allianzen.iter().find(|a| a.id == self.allianz) }
-    /// Markenfarbe des Programms: Farbe der Einstiegsstufe, sonst Nachtblau.
+    /// Markenfarbe des Programms: Farbe der Einstiegsstufe, sonst Hausfarbe der Airline, sonst Nachtblau.
     pub fn markenfarbe(&self) -> u32 {
-        self.stufen.first().and_then(|s| farbe(&s.farbe)).filter(|c| crate_luminance(*c) < 0.45).unwrap_or(0x0A1D3D)
+        self.stufen.first().and_then(|s| farbe(&s.farbe)).filter(|c| crate_luminance(*c) < 0.45)
+            .or_else(|| farbe(&self.markenfarbe)).unwrap_or(0x0A1D3D)
     }
 }
 
@@ -156,6 +162,14 @@ pub fn farbe(hex: &str) -> Option<u32> {
     (h.len() == 6).then(|| u32::from_str_radix(h, 16).ok()).flatten()
 }
 
+/// Nur der Teil eines Namens, den die Kartenschrift zeichnen kann: „Silver (银卡)“ → „Silver“,
+/// „ソラシド … (Solaseed Smile Club)“ → „Solaseed Smile Club“, rein chinesische Namen → leer.
+pub fn druckbar(name: &str) -> String {
+    let fremd = |s: &str| s.chars().any(|c| ('\u{2E80}'..='\u{9FFF}').contains(&c) || ('\u{AC00}'..='\u{D7AF}').contains(&c) || ('\u{F900}'..='\u{FAFF}').contains(&c));
+    if !fremd(name) { return name.to_string(); }
+    name.split(['(', ')', '（', '）']).map(str::trim).find(|t| !t.is_empty() && !fremd(t)).unwrap_or_default().to_string()
+}
+
 fn crate_luminance(c: u32) -> f64 {
     let (r, g, b) = (((c >> 16) & 0xff) as f64, ((c >> 8) & 0xff) as f64, (c & 0xff) as f64);
     (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255.0
@@ -172,8 +186,10 @@ pub fn stufenfarbe(s: &Stufe) -> u32 {
     else if n.contains("emerald") { 0x1F6F4A }
     else if n.contains("sapphire") { 0x1F3F8F }
     else if n.contains("ruby") { 0x8E1B2E }
-    else { 0x3C4A5E }
+    else { UNBEKANNTE_STUFE }
 }
+
+const UNBEKANNTE_STUFE: u32 = 0x3C4A5E;
 
 /// Programme für die Auswahl: Kennung und Anzeigename.
 pub fn auswahl() -> Vec<(&'static str, &'static str)> {
@@ -191,12 +207,18 @@ pub fn karte(get: &dyn Fn(&str) -> Option<String>, ersatzname: &str, logo: &dyn 
     };
     let stufe = p.stufe(&level).or(if level.is_empty() { p.stufen.first() } else { None });
     let stufen_name = stufe.map(|s| s.name.clone()).unwrap_or(level.clone());
+    // Kennt die Stufe keine eigene Farbe, trägt die Karte die Hausfarbe (nicht beim Design mit Band: dort muss sich das Band abheben).
     let farbe = stufe.map(stufenfarbe).unwrap_or_else(|| stufenfarbe(&Stufe { name: level.clone(), ..Default::default() }));
+    let farbe = if farbe == UNBEKANNTE_STUFE && matches!(design, 0 | 2) { p.markenfarbe() } else { farbe };
     let (allianz, allianz_stufe) = stufe.and_then(|s| allianzstufe(&s.allianzstufe)).map(|(a, s)| (a.name.clone(), allianzstufe_kurz(a, s))).unwrap_or_default();
     let lname = p.name.to_lowercase();
     let logo_p = logo(&[format!("{} weiss", p.id), format!("{lname} weiss"), p.id.clone(), lname.clone()]);
-    let airlines = p.airlines.iter().filter(|a| a.rolle == "eigen").filter_map(|a| logo(&[format!("airline-{}", a.iata.to_lowercase())])).take(3).collect();
-    crate::doks::Flyer { design, programm_id: p.id.clone(), programm: p.name.clone(), stufe: stufen_name, stufenfarbe: farbe, markenfarbe: p.markenfarbe(), allianz, allianzstufe: allianz_stufe,
+    let eigene = p.airlines.iter().filter(|a| a.rolle == "eigen").count();
+    let mut airlines: Vec<String> = p.airlines.iter().filter(|a| a.rolle == "eigen" || eigene == 0).filter_map(|a| { let n = format!("airline-{}", a.iata.to_lowercase()); logo(&[format!("{n} weiss"), n]) }).take(3).collect();
+    // Design „wie die echte Karte“ bleibt genau so, wie es nachgebildet wurde: kein Ersatzlogo, keine Ersatzfarbe.
+    let logo_airline = design != 3 && logo_p.is_none() && !airlines.is_empty();
+    let logo_p = logo_p.or_else(|| logo_airline.then(|| airlines.remove(0)));
+    crate::doks::Flyer { logo_airline, design, programm_id: p.id.clone(), programm: druckbar(&p.name), stufe: druckbar(&stufen_name), stufenfarbe: farbe, markenfarbe: p.markenfarbe(), allianz, allianzstufe: allianz_stufe,
         logo: logo_p, airlines, vorteile: stufe.map(|s| s.vorteile.clone()).unwrap_or_default(), waehrung: p.waehrung.clone(), stand: p.geprueft.clone(),
         // Nur die erste Nummer, ohne Zusätze („+51 1 213 8200, LATAM Contact Center …“ → „+51 1 213 8200“).
         service: p.service.first().map(|s| s.nummer.split([',', '(', ';']).next().unwrap_or("").trim().to_string()).unwrap_or_default(),
@@ -312,6 +334,35 @@ mod tests {
         assert_eq!(e.get("Card Design"), Some("original"));
         assert_eq!(e.title, "Flying Blue");
         assert!(!qr_fuellen(&mut leer(), "WIFI:S:x;;"));
+    }
+
+    /// Ohne eigenes Programmlogo steht das Airline-Zeichen groß auf der Karte, der Programmname darunter; nur druckbare Namen.
+    #[test]
+    fn airline_logo_und_druckbare_namen() {
+        assert_eq!(druckbar("Silver (银卡)"), "Silver");
+        assert_eq!(druckbar("ソラシド スマイルクラブ (Solaseed Smile Club)"), "Solaseed Smile Club");
+        assert_eq!((druckbar("金鵬卡"), druckbar("Aerolíneas (Plus)")), (String::new(), "Aerolíneas (Plus)".to_string()));
+        let get = |k: &str| match k { "Program" => Some("juneyao".to_string()), "Status Level" => Some("Silver (银卡)".into()), _ => None };
+        let k = karte(&get, "x", &|n: &[String]| n.contains(&"airline-ho".to_string()).then(|| "ho.svg".to_string()));
+        assert!(k.logo_airline && k.airlines.is_empty());
+        assert_eq!((k.logo.as_deref(), k.stufe.as_str(), k.programm.as_str()), (Some("ho.svg"), "Silver", "Juneyao Air Club"));
+        // Echte Karten (Flying Blue, LATAM Pass) bleiben unangetastet
+        for id in ORIGINAL {
+            for s in &programm(id).unwrap().stufen {
+                let get = |k: &str| match k { "Program" => Some(id.to_string()), "Status Level" => Some(s.name.clone()), "Card Design" => Some("original".into()), _ => None };
+                let k = karte(&get, "x", &|n: &[String]| n[0].starts_with("airline-").then(|| "a.svg".to_string()));
+                assert!(k.design == 3 && k.logo.is_none() && !k.logo_airline && !k.airlines.is_empty());
+                assert_eq!((k.stufenfarbe, k.stufe.as_str()), (stufenfarbe(s), s.name.as_str()));
+            }
+        }
+        let k = karte(&get, "x", &|n: &[String]| (n[0] == "juneyao weiss").then(|| "eigen.svg".to_string()));
+        assert!(!k.logo_airline && k.logo.as_deref() == Some("eigen.svg"));
+        let fremd = |s: &str| druckbar(s) != s;
+        for p in &daten().programme {
+            assert!(!fremd(&p.name) && !fremd(&p.waehrung) && !fremd(&p.statuswaehrung), "{}", p.id);
+            for s in &p.stufen { assert!(!fremd(&s.name) && !s.vorteile.iter().chain(&s.vorteile_partner).chain(&s.qualifikation).any(|x| fremd(x)), "{} {}", p.id, s.name); }
+        }
+        for p in &daten().programme { assert!(p.markenfarbe.is_empty() || farbe(&p.markenfarbe).is_some(), "{}", p.id); }
     }
 
     #[test]

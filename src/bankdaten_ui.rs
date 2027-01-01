@@ -521,7 +521,7 @@ impl App {
                 self.refresh_detail();
             }
             Art::Designs => {
-                self.tpl = Templates::load_mit(&datenpaket::designs(ordner));
+                self.tpl = Templates::load_mit(&datenpaket::designs(crate::embedded_logos::DESIGNS, ordner));
                 self.refresh_all();
             }
             Art::Vorlagen => {

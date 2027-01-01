@@ -293,6 +293,25 @@ fn drehbuch(b: &Buehne) {
         b.bild(&format!("13{}_einstellungen_{seite}", (b'a' + i as u8) as char));
     }
 
+    // 7b. Abgleich: eigenes WLAN des PCs zu und offen, dazu der Kopplungsdialog (ohne echtes Netz)
+    w.set_sync_vault("Muster".into());
+    let vorher = w.get_content();
+    w.set_content("sync".into());
+    b.bild("13k_abgleich");
+    w.set_netz_name("Cardfold 1234".into());
+    w.set_netz_passwort("Abcd2345Efgh6789".into());
+    w.set_netz_qr(crate::sync_ui::qr_image("WIFI:T:WPA;S:Cardfold 1234;P:Abcd2345Efgh6789;;"));
+    b.bild("13l_abgleich_eigenes_netz");
+    w.set_pair_qr(crate::sync_ui::qr_image("cardfold-probe"));
+    w.set_pair_code("123 456".into());
+    w.set_pair_mode("host".into());
+    b.bild("13m_koppeln_eigenes_netz");
+    w.set_netz_name("".into());
+    b.bild("13n_koppeln");
+    w.set_pair_mode("".into());
+    w.set_netz_passwort("".into());
+    w.set_content(vorher);
+
     // 8. Weitere Eintragsarten anlegen (nur Musterdaten)
     let anlegen = |typ: &str, titel: &str, werte: &[(&str, &str)]| -> String {
         app(|a| {
@@ -1157,7 +1176,7 @@ fn pakete_drehbuch(b: &Buehne) {
     assert_eq!(fragen.get(), dateien.len(), "nicht jedes Paket wurde angenommen: {}", fenster().get_snack());
     // Neustart: aus dem Datenordner lesen
     let dir = datenort::config_dir();
-    let neu = Templates::load_mit(&datenpaket::designs(&dir));
+    let neu = Templates::load_mit(&datenpaket::designs("", &dir));
     assert_eq!(zahl(&neu), app(|a| zahl(&a.tpl)), "nach einem Neustart fehlen Designs");
     assert!(datenpaket::gespeichert(datenpaket::Art::Logos, &dir).is_some(), "Logos nach einem Neustart nicht lesbar");
     // Dauer der Einzelschritte: Umwandeln, Prüfen und Ablegen, Lesen beim Start, Auspacken beim ersten und bei jedem weiteren Mal

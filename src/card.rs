@@ -1317,6 +1317,26 @@ impl Svg<'_> {
     }
 }
 
+/// Kontrastverhältnis zweier Farben (WCAG 2, 1 bis 21).
+pub fn kontrast(a: u32, b: u32) -> f64 {
+    let y = |c: u32| {
+        let k = |s: u32| { let v = ((c >> s) & 0xff) as f64 / 255.0; if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) } };
+        0.2126 * k(16) + 0.7152 * k(8) + 0.0722 * k(0)
+    };
+    let (a, b) = (y(a), y(b));
+    (a.max(b) + 0.05) / (a.min(b) + 0.05)
+}
+
+const VISA_BLAU: u32 = 0xFF1434CB;
+
+/// Das Visa-Logo ist von Haus aus blau. Legt das Design keine Farbe fest und hebt sich Blau vom Kartengrund nicht ab
+/// (dunkle und blaue Karten), wird es weiß wie auf echten Karten. Bei Fotos und Hausmotiven ist der Grund unbekannt: dort bleibt es.
+fn visa_lesbar(d: &CardDesign, face: &Face, logos: &Logos, background: Option<&str>) -> bool {
+    d.network_tint.is_some() || d.network_logo_ref.is_some() || background.is_some() || logos.motif.is_some() || logos.network.is_none()
+        || !face.network.as_deref().is_some_and(|n| n.trim().to_lowercase().starts_with("visa"))
+        || { let g = average_color(&d.base); kontrast(g, VISA_BLAU) >= 2.2 || kontrast(g, 0xFFFFFF) < 2.2 }
+}
+
 /// SVG einer Kartenseite (viewBox in mm). [style] überschreibt den Schriftstil (globaler Schalter).
 /// Welches Feld liegt an der angetippten Stelle? fx, fy: Anteil der Kartenbreite/-höhe (0…1).
 /// Liefert den Eintragsschlüssel („Card Number“, „Cardholder“, „Expiry“, „Valid From“, „CVV“) oder None (= umdrehen).
@@ -1346,6 +1366,8 @@ pub fn field_at(d: &CardDesign, face: &Face, back: bool, style: Option<TextStyle
 }
 
 pub fn design_to_svg(d: &CardDesign, face: &Face, back: bool, style: Option<TextStyleKind>, logos: &Logos, background: Option<&str>) -> String {
+    let weiss;
+    let d = if visa_lesbar(d, face, logos, background) { d } else { weiss = CardDesign { network_tint: Some(0xFFFFFFFF), ..d.clone() }; &weiss };
     let l = Layout::side(d, back);
     let embossed = style.unwrap_or(d.text_style) == TextStyleKind::Embossed;
     let mut s = Svg { d, face, back, embossed, l, defs: String::new(), body: String::new(), n: 0, emboss_defs: false };

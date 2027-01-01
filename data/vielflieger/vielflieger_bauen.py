@@ -249,6 +249,11 @@ def main():
     paket = {"format": 1, "stand": stand.strftime("%d.%m.%Y") if stand else "",
              "allianzen": sorted(allianzen, key=lambda a: a["id"]),
              "programme": sorted(programme, key=lambda p: p["name"].casefold())}
+    # Hausfarben (aus den Airline-Logos bestimmt) stehen nur in der JSON-Datei und bleiben beim Neubau erhalten
+    farben = {p["id"]: p["markenfarbe"] for p in json.loads(ZIEL.read_text(encoding="utf-8"))["programme"] if p.get("markenfarbe")} if ZIEL.exists() else {}
+    for p in paket["programme"]:
+        if p["id"] in farben:
+            p["markenfarbe"] = farben[p["id"]]
     ZIEL.write_text(json.dumps(paket, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"{ZIEL.name}: {len(programme)} Programme, {sum(len(p['stufen']) for p in programme)} Stufen, "
           f"{len(allianzen)} Allianzen, {len({a['iata'] for p in programme for a in p['airlines']})} Fluggesellschaften")

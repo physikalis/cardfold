@@ -413,7 +413,13 @@ pub fn designs_mit(schluessel: &[&str], ordner: &Path) -> Vec<String> {
     p.dateien.into_iter().map(|(_, t)| t).collect()
 }
 
-pub fn designs(ordner: &Path) -> Vec<String> { designs_mit(VERTRAUTE_SCHLUESSEL, ordner) }
+/// Zusätzliche Bankdateien: zuerst die fest eingebauten privaten (`eingebaut` aus der erzeugten logos.rs, im
+/// öffentlichen Bau leer), dann die importierten, die bei gleicher Bank vorgehen.
+pub fn designs(eingebaut: &str, ordner: &Path) -> Vec<String> {
+    let mut v: Vec<String> = eingebaut.replace("\r\n", "\n").split("\n=== ").skip(1).filter_map(|t| t.split_once('\n')).map(|(_, j)| j.to_string()).collect();
+    v.extend(designs_mit(VERTRAUTE_SCHLUESSEL, ordner));
+    v
+}
 
 /// Ein Logo-Paket früherer Fassungen (unkomprimierte Textdatei) ins neue Format bringen.
 fn logos_umstellen(schluessel: &[&str], ordner: &Path) {
@@ -465,6 +471,8 @@ mod tests {
             out.push_str(&format!("=== {n}\n{}\n", text.trim_end_matches('\n')));
             drin.push(n);
         }
+        // Ein abgelehntes Logo fehlte sonst still auf iPad und iPhone (meist eine DTD: aus der Datei nehmen)
+        assert!(weg.is_empty(), "abgelehnt: {weg:?}");
         let dir = ordner("logoordner");
         let p = importieren(out.as_bytes(), &dir, "", |_| true).unwrap();
         assert_eq!(p.dateien.len(), drin.len());
@@ -716,7 +724,7 @@ y/rUw2y8/hOUYjZU71eHp/Wo1KZ40fGy2VJEDl34XMJM+TX48Ss/17u3IvIfbVR1FkZZSNCisQbuQY+b
         let daten = crate::bankdaten::laden(Some(&dir));
         assert!(daten.banken.len() >= eingebaut.banken.len() && daten.stand >= eingebaut.stand, "{} {}", daten.banken.len(), daten.stand);
         // Designs: gleiche Zahl Banken und Produkte wie eingebaut
-        let tpl = crate::templates::Templates::load_mit(&designs(&dir));
+        let tpl = crate::templates::Templates::load_mit(&designs("", &dir));
         let alt = crate::templates::Templates::load();
         assert_eq!(tpl.banks.len(), alt.banks.len());
         // Vorlagen: jede Datei muss sich als Ausweisvorlage lesen lassen

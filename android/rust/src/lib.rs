@@ -2210,7 +2210,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     w.set_items(model.clone().into());
     let tpl_model = Rc::new(VecModel::<Tpl>::default());
     w.set_ed_templates(tpl_model.clone().into());
-    let tpl = Rc::new(templates::Templates::load_mit(&datenpaket::designs(&datenort::config_dir())));
+    let tpl = Rc::new(templates::Templates::load_mit(&datenpaket::designs(embedded_logos::DESIGNS, &datenort::config_dir())));
     let name = vault_path(&data_dir).and_then(|p| p.file_stem().map(|s| s.to_string_lossy().into_owned())).unwrap_or_else(|| tr("andNoVault"));
     w.set_vault_name(ss(&name));
     let install_id = sync_android::install_id(&data_dir);

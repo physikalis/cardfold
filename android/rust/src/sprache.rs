@@ -84,6 +84,7 @@ pub fn auswahl(w: &AppWindow, gewaehlt: Option<&str>) {
     let mut v = vec![ss(crate::tr("languageSystem"))];
     v.extend(i18n::namen().into_iter().map(ss));
     w.set_st_lang_items(Rc::new(VecModel::from(v)).into());
+    w.set_stand(env!("CARDFOLD_STAND").into());
     w.set_st_lang(gewaehlt.and_then(i18n::index).map_or(0, |i| i as i32 + 1));
 }
 

@@ -104,6 +104,8 @@ impl Angaben {
 }
 
 /// Text aller Seiten (höchstens zehn; ein ESTA-Ausdruck hat wenige).
+#[allow(unexpected_cfgs)]
+#[cfg(not(ohne_pdf))] // der Leser im Browser zeigt nur an und bringt keinen PDF-Leser mit
 pub fn pdf_text(b: &[u8]) -> Result<String, Fehler> {
     let doc = lopdf::Document::load_mem(b).map_err(|_| Fehler::Unlesbar)?;
     let mut t = String::new();
@@ -113,6 +115,8 @@ pub fn pdf_text(b: &[u8]) -> Result<String, Fehler> {
     if t.chars().filter(|c| c.is_alphanumeric()).count() < 20 { Err(Fehler::KeinText) } else { Ok(t) }
 }
 
+#[allow(unexpected_cfgs)]
+#[cfg(not(ohne_pdf))]
 pub fn aus_pdf(b: &[u8], passnummer: &str, heute: NaiveDate) -> Result<Angaben, Fehler> { aus_text(&pdf_text(b)?, passnummer, heute) }
 
 const MONATE: [&str; 12] = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];

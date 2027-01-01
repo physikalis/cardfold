@@ -1,5 +1,5 @@
 // Cardfold in Rust/Slint – Oberfläche mit demselben Aufbau wie die Flutter-Fassung 0.1.
-import { LineEdit, TextEdit, ComboBox, Slider, ScrollView, ListView, CheckBox, Spinner, Palette } from "std-widgets.slint";
+import { LineEdit, TextEdit, ComboBox, Slider, ScrollView, ListView, CheckBox, Spinner, Palette, AboutSlint } from "std-widgets.slint";
 import { Th, Icon, IconBtn, Btn, Toggle, SectionHeader, NavRow, Seg, Chip, DialogFrame, Divider, VDivider } from "theme.slint";
 import { Ic } from "icons.slint";
 import "fonts/MaterialIcons-Cardfold.otf";
@@ -820,6 +820,37 @@ component EdCell inherits VerticalLayout {
     }
 }
 
+// Eigenes WLAN des PCs: Knopf, im offenen Zustand QR-Code, Name und Passwort zum Beitreten
+component EigenesNetz inherits Rectangle {
+    in property <string> name;
+    in property <string> passwort;
+    in property <string> fehler;
+    in property <image> qr;
+    in property <bool> busy;
+    callback schalten();
+    background: Th.on-surface.with-alpha(0.05);
+    border-radius: 10px;
+    VerticalLayout { padding: 12px; spacing: 8px;
+        HorizontalLayout { spacing: 14px;
+            if name != "": VerticalLayout { alignment: center;
+                Rectangle { width: 132px; height: 132px; background: #ffffff; border-radius: 6px;
+                    Image { source: qr; width: 124px; height: 124px; image-rendering: pixelated; }
+                }
+            }
+            VerticalLayout { spacing: 6px; alignment: center; horizontal-stretch: 1;
+                Text { text: name == "" ? L.t("netHint") : L.t("netOpenHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                if name != "": Text { text: L.t("netName") + ": " + name; color: Th.on-surface; font-weight: 600; }
+                if name != "": Text { text: L.t("netPassword") + ": " + passwort; color: Th.on-surface; font-weight: 600; wrap: word-wrap; }
+                if fehler != "": Text { text: fehler; color: Th.error; wrap: word-wrap; }
+                HorizontalLayout { alignment: start; spacing: 8px;
+                    Btn { text: name == "" ? L.t("netOpen") : L.t("netClose"); icon: Ic.sync; kind: "outlined"; enabled: !busy; clicked => { schalten(); } }
+                    if busy: Spinner { indeterminate: true; width: 24px; height: 24px; }
+                }
+            }
+        }
+    }
+}
+
 export component AppWindow inherits Window {
     /// Kennung des laufenden Builds (Commit, Bauzeit), damit man Fenster auseinanderhält.
     in property <string> build-info;
@@ -1248,6 +1279,13 @@ export component AppWindow inherits Window {
     in property <string> sync-me;
     in property <[SyncDev]> sync-devices;
     in property <bool> sync-firewall-note;
+    // Eigenes WLAN des PCs für den Abgleich (eigenes_netz.rs)
+    in property <string> netz-name;
+    in property <string> netz-passwort;
+    in property <string> netz-fehler;
+    in property <image> netz-qr;
+    in property <bool> netz-busy;
+    callback netz-schalten();
     callback sync-add();
     callback sync-join();
     callback sync-now();
@@ -1952,7 +1990,7 @@ export component AppWindow inherits Window {
                 if content == "sync": ScrollView {
                     content-width: self.visible-width;
                     VerticalLayout {
-                        padding: 24px; spacing: 14px;
+                        alignment: start; padding: 24px; spacing: 14px;
                         HorizontalLayout { spacing: 12px;
                             Icon { icon: Ic.sync; font-size: 26px; color: Th.primary; width: 30px; }
                             Text { text: L.t("sync") + " · " + sync-vault; font-size: 22px; color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
@@ -1974,6 +2012,7 @@ export component AppWindow inherits Window {
                             Btn { text: L.t("syncAddDevice"); icon: Ic.qr-code; kind: "tonal"; clicked => { root.sync-add(); } }
                             Btn { text: L.t("syncJoin"); icon: Ic.devices; kind: "outlined"; clicked => { root.sync-join(); } }
                         }
+                        EigenesNetz { name: root.netz-name; passwort: root.netz-passwort; fehler: root.netz-fehler; qr: root.netz-qr; busy: root.netz-busy; schalten => { root.netz-schalten(); } }
                         if sync-firewall-note: Text { text: L.t("syncFirewall"); wrap: word-wrap; font-size: 12px; color: Th.tertiary; }
                         SectionHeader { text: L.t("syncDevices"); }
                         if sync-devices.length <= 1: Text { text: L.t("syncNoDevices"); color: Th.on-surface-variant; }
@@ -2225,6 +2264,7 @@ export component AppWindow inherits Window {
                                     }
                                     VerticalLayout { alignment: center; Toggle { checked: up-beenden; toggled => { root.up-beenden-schalten(self.checked); } } }
                                 }
+                                HorizontalLayout { alignment: start; AboutSlint { width: 180px; height: 110px; } }
                             }
                         }
                     }
@@ -3436,6 +3476,7 @@ export component AppWindow inherits Window {
                 Text { text: L.t("syncCode") + ":"; vertical-alignment: center; color: Th.on-surface-variant; }
                 Text { text: pair-code; font-size: 30px; font-weight: 700; letter-spacing: 3px; color: Th.on-surface; }
             }
+            EigenesNetz { name: root.netz-name; passwort: root.netz-passwort; fehler: root.netz-fehler; qr: root.netz-qr; busy: root.netz-busy; schalten => { root.netz-schalten(); } }
             Text { text: L.t("syncAddress") + ": " + pair-addrs; horizontal-alignment: center; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
             HorizontalLayout { spacing: 8px;
                 if pair-busy: Spinner { indeterminate: true; width: 24px; height: 24px; }
