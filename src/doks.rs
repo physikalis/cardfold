@@ -470,6 +470,9 @@ const PASS_PAD: f64 = (PASS_H * 1.5858 - PASS_W) / 2.0;
 /// Ordner mit Logos und Wappen („wappen <MRZ-Kode>.svg“, lokal, nicht im Repository); setzt jede App beim Start.
 pub static LOGO_DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
 
+/// Holt ein noch gepacktes Logo in den Logoordner (setzt logolager.rs; der Leser im Browser braucht das nicht).
+pub static LOGO_HOLEN: std::sync::OnceLock<fn(&std::path::Path, &str) -> Option<std::path::PathBuf>> = std::sync::OnceLock::new();
+
 /// Selbst importierte Wappen (siehe wappen.rs); sie gehen denen im Logo-Ordner vor.
 pub static WAPPEN_DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
 
@@ -479,8 +482,9 @@ pub static WAPPEN_MEM: std::sync::Mutex<std::collections::BTreeMap<String, Strin
 /// Wappen eines Landes für den Passumschlag und das Wasserzeichen, falls vorhanden.
 pub(crate) fn wappen(code: &str) -> Option<String> {
     if let Some(u) = WAPPEN_MEM.lock().unwrap_or_else(|e| e.into_inner()).get(code) { return Some(u.clone()); }
-    let name = format!("wappen {code}.svg");
-    let p = [WAPPEN_DIR.get(), LOGO_DIR.get()].into_iter().flatten().map(|d| d.join(&name)).find(|p| p.exists())?;
+    let name = format!("wappen {code}");
+    let p = [WAPPEN_DIR.get(), LOGO_DIR.get()].into_iter().flatten().map(|d| d.join(format!("{name}.svg"))).find(|p| p.exists())
+        .or_else(|| LOGO_HOLEN.get()?(LOGO_DIR.get()?, &name))?;
     Some(p.to_string_lossy().into_owned())
 }
 

@@ -1174,10 +1174,10 @@ fn pakete_drehbuch(b: &Buehne) {
     }
     let ziel = probe.join("logos");
     std::fs::create_dir_all(&ziel).unwrap();
-    for lauf in ["erstes", "weiteres"] {
+    for lauf in ["erstes", "zweites"] {
         let t0 = Instant::now();
-        let n = datenpaket::logos_auspacken(&probe, &ziel);
-        println!("{lauf} Auspacken: {n} Dateien, {} ms", t0.elapsed().as_millis());
+        datenpaket::logos_bereitstellen(&[], &probe, &ziel).unwrap();
+        println!("{lauf} Anmelden: {} Logos, {} ms", crate::logolager::logo_namen(&ziel).len(), t0.elapsed().as_millis());
     }
     // Je Bank die Vorlagenleiste im Editor, die erste Vorlage wählen und speichern
     for (n, bank) in ["bcp", "deutsche-bank", "barclays", "banco-nacion"].iter().enumerate() {

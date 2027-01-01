@@ -25,6 +25,8 @@
 
 use std::path::Path;
 
+use crate::logolager::Lager;
+
 /// Öffentliche minisign-Schlüssel der Betreuer (Zeile 2 der jeweiligen `.pub`-Datei). Jeder passende
 /// genügt; so kann die Betreuung wechseln, ohne dass etwas an einer Person hängt. Leer erlaubt.
 pub const VERTRAUTE_SCHLUESSEL: &[&str] = &[
@@ -227,7 +229,11 @@ fn schreiben(ziel: &Path, inhalt: &[u8]) -> Result<(), Fehler> {
 pub fn gespeichert_mit(schluessel: &[&str], art: Art, ordner: &Path) -> Option<Paket> {
     let datei = ordner.join(art.datei());
     if std::fs::metadata(&datei).ok()?.len() as usize > art.hoechstens() + 4096 { return None; }
-    let p = pruefen(&std::fs::read(datei).ok()?, schluessel).ok()?;
+    if art == Art::Logos && let Some(l) = Lager::oeffnen(&datei) {
+        return Some(Paket { art, stand: l.stand.clone(), quelle: l.quelle.clone(), vertrauen: Vertrauen::Unsigniert, dateien: l.alle().ok()? });
+    }
+    let roh = std::fs::read(datei).ok()?;
+    let p = pruefen(&crate::wappen::entpackt(&roh, art.hoechstens() + 4096).ok()?, schluessel).ok()?;
     (p.art == art).then_some(p)
 }
 
@@ -248,10 +254,15 @@ pub fn eigene_loeschen(ordner: &Path) -> Result<(), Fehler> {
 pub fn stand_der_datei(art: Art, ordner: &Path) -> Option<String> {
     use std::io::Read;
     let mut kopf = [0u8; 256];
-    let n = std::fs::File::open(ordner.join(art.datei())).ok()?.read(&mut kopf).ok()?;
+    let mut n = std::fs::File::open(ordner.join(art.datei())).ok()?.read(&mut kopf).ok()?;
+    if kopf.starts_with(&[0x1f, 0x8b]) {
+        let datei = std::fs::File::open(ordner.join(art.datei())).ok()?;
+        n = flate2::read::GzDecoder::new(datei).read(&mut kopf).ok()?;
+    }
     let text = String::from_utf8_lossy(&kopf[..n]);
     let mut z = text.lines();
-    (z.next()? == art.kopf()).then_some(())?;
+    let erste = z.next()?;
+    (erste == art.kopf() || (art == Art::Logos && erste == crate::logolager::KOPF)).then_some(())?;
     z.next()?.strip_prefix("stand: ").map(|s| s.trim().to_string())
 }
 
@@ -262,21 +273,35 @@ pub fn stand_der_datei(art: Art, ordner: &Path) -> Option<String> {
 pub fn importieren_mit(schluessel: &[&str], inhalt: &[u8], ordner: &Path, eingebaut: &str, bestaetigen: impl FnOnce(&Paket) -> bool) -> Result<Paket, Fehler> {
     let paket = pruefen(inhalt, schluessel)?;
     if paket.art == Art::Logos && !paket.dateien.iter().all(|(_, t)| bild_sicher(t)) { return Err(Fehler::Format); }
-    let bisher = gespeichert_mit(schluessel, paket.art, ordner);
+    if paket.art == Art::Logos { logos_umstellen(schluessel, ordner); }
+    let lager = (paket.art == Art::Logos).then(|| Lager::oeffnen(&ordner.join(Art::Logos.datei()))).flatten();
+    let bisher = if paket.art == Art::Logos { None } else { gespeichert_mit(schluessel, paket.art, ordner) };
     if paket.art != Art::Eigene {
-        let mut grenze = bisher.as_ref().map(|p| p.stand.clone()).unwrap_or_default();
+        let mut grenze = bisher.as_ref().map(|p| p.stand.clone()).or_else(|| lager.as_ref().map(|l| l.stand.clone())).unwrap_or_default();
         if paket.art == Art::Bankdaten && eingebaut > grenze.as_str() { grenze = eingebaut.to_string(); }
         if paket.stand < grenze { return Err(Fehler::Veraltet); }
     }
     if paket.vertrauen == Vertrauen::Unsigniert && !bestaetigen(&paket) { return Err(Fehler::Abgelehnt); }
     std::fs::create_dir_all(ordner).map_err(|e| Fehler::Speichern(e.to_string()))?;
-    // Eigene Bankdateien und selbst gesammelte Logos ergänzen den Bestand (z. B. Land für Land).
-    let ergaenzen = paket.art == Art::Eigene || (paket.art == Art::Logos && paket.vertrauen == Vertrauen::Unsigniert);
-    let ablage = if ergaenzen { zusammenfuehren(bisher, &paket) } else { inhalt.to_vec() };
+    // Eigene Bankdateien und Logos ergänzen den Bestand (z. B. Land für Land). Große Pakete liegen komprimiert.
+    let ablage = match paket.art {
+        Art::Eigene => zusammenfuehren(bisher, &paket),
+        Art::Logos => crate::logolager::packen(lager.as_ref(), &paket.stand, &paket.quelle, &paket.dateien, Art::Logos.hoechstens())
+            .map_err(|e| Fehler::Speichern(e.to_string()))?.ok_or(Fehler::ZuGross)?,
+        Art::Designs | Art::Vorlagen => komprimiert(inhalt).map_err(|e| Fehler::Speichern(e.to_string()))?,
+        Art::Bankdaten => inhalt.to_vec(),
+    };
     // Größer würde die Datei beim nächsten Start nicht mehr gelesen.
     if ablage.len() > paket.art.hoechstens() + 4096 { return Err(Fehler::ZuGross); }
     schreiben(&ordner.join(paket.art.datei()), &ablage)?;
     Ok(paket)
+}
+
+fn komprimiert(inhalt: &[u8]) -> std::io::Result<Vec<u8>> {
+    use std::io::Write;
+    let mut z = flate2::write::GzEncoder::new(vec![], flate2::Compression::default());
+    z.write_all(inhalt)?;
+    z.finish()
 }
 
 /// Neue Dateien über die schon gespeicherten legen; gleicher Name ersetzt.
@@ -390,60 +415,22 @@ pub fn designs_mit(schluessel: &[&str], ordner: &Path) -> Vec<String> {
 
 pub fn designs(ordner: &Path) -> Vec<String> { designs_mit(VERTRAUTE_SCHLUESSEL, ordner) }
 
-/// Nachgeladene Logos in den Logoordner legen (überschreibt abweichende gleichnamige). Gibt die
-/// Zahl der geschriebenen Dateien zurück.
-pub fn logos_auspacken_mit(schluessel: &[&str], ordner: &Path, ziel: &Path) -> usize {
-    let Some(p) = gespeichert_mit(schluessel, Art::Logos, ordner) else { return 0 };
-    let mut n = 0;
-    for (name, text) in &p.dateien {
-        let datei = ziel.join(name);
-        if std::fs::read(&datei).ok().as_deref() != Some(text.as_bytes()) && std::fs::write(&datei, text).is_ok() { n += 1; }
-    }
-    n
+/// Ein Logo-Paket früherer Fassungen (unkomprimierte Textdatei) ins neue Format bringen.
+fn logos_umstellen(schluessel: &[&str], ordner: &Path) {
+    let datei = ordner.join(Art::Logos.datei());
+    if Lager::oeffnen(&datei).is_some() { return; }
+    let Some(p) = gespeichert_mit(schluessel, Art::Logos, ordner) else { return };
+    if let Ok(Some(b)) = crate::logolager::packen(None, &p.stand, &p.quelle, &p.dateien, Art::Logos.hoechstens()) { let _ = schreiben(&datei, &b); }
 }
 
-pub fn logos_auspacken(ordner: &Path, ziel: &Path) -> usize { logos_auspacken_mit(VERTRAUTE_SCHLUESSEL, ordner, ziel) }
-
-/// Woran sich beim Start erkennen lässt, dass Logoordner, App und Logo-Paket noch zusammenpassen.
-fn logo_stand(eingebaut: &[(&str, &[u8])], ordner: &Path, ziel: &Path) -> Option<String> {
-    use std::hash::{DefaultHasher, Hash, Hasher};
-    let mut h = DefaultHasher::new();
-    for (name, bytes) in eingebaut { (name, bytes.len()).hash(&mut h); }
-    let paket = std::fs::metadata(ordner.join(Art::Logos.datei())).ok()
-        .map(|m| (m.len(), m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_nanos())));
-    Some(format!("{:x} {paket:?} {}", h.finish(), std::fs::read_dir(ziel).ok()?.count()))
+/// Logoordner anmelden, beim Start und nach einem Import: Die Logos bleiben gepackt, `logolager::logo_datei` holt
+/// sie bei Bedarf. Gibt die Zahl der aufgeräumten Dateien zurück.
+pub fn logos_bereitstellen_mit(schluessel: &[&str], eingebaut: crate::logolager::Eingebaut, ordner: &Path, ziel: &Path) -> std::io::Result<usize> {
+    logos_umstellen(schluessel, ordner);
+    crate::logolager::anmelden(eingebaut, &ordner.join(Art::Logos.datei()), ziel)
 }
 
-/// Logoordner beim Start bereitstellen: eingebaute Logos, darüber die importierten. Passt alles noch
-/// zusammen, wird nichts gelesen oder geschrieben; mit zweitausend importierten Logos dauerte das sonst
-/// bei jedem Start. Gibt die Zahl der geschriebenen Dateien zurück.
-pub fn logos_bereitstellen_mit(schluessel: &[&str], eingebaut: &[(&str, &[u8])], ordner: &Path, ziel: &Path) -> std::io::Result<usize> {
-    std::fs::create_dir_all(ziel)?;
-    // Neben dem Ordner, damit der Merker nicht als Logo zählt.
-    let merker = ziel.with_file_name(format!("{}.stand", ziel.file_name().unwrap_or_default().to_string_lossy()));
-    let stand = logo_stand(eingebaut, ordner, ziel);
-    if stand.is_some() && std::fs::read_to_string(&merker).ok() == stand { return Ok(0); }
-    let paket = gespeichert_mit(schluessel, Art::Logos, ordner);
-    let importiert: std::collections::HashSet<&str> = paket.iter().flat_map(|p| &p.dateien).map(|(n, _)| n.as_str()).collect();
-    let (mut n, mut fehler) = (0, 0);
-    let mut lege = |datei: &Path, inhalt: &[u8]| if std::fs::write(datei, inhalt).is_ok() { n += 1 } else { fehler += 1 };
-    for (name, bytes) in eingebaut.iter().filter(|(name, _)| !importiert.contains(name)) {
-        let datei = ziel.join(name);
-        if std::fs::metadata(&datei).map(|m| m.len() as usize).ok() != Some(bytes.len()) { lege(&datei, bytes); }
-    }
-    for (name, text) in paket.iter().flat_map(|p| &p.dateien) {
-        let datei = ziel.join(name);
-        if std::fs::read(&datei).ok().as_deref() != Some(text.as_bytes()) { lege(&datei, text.as_bytes()); }
-    }
-    // Ließ sich etwas nicht schreiben, versucht es der nächste Start noch einmal.
-    match logo_stand(eingebaut, ordner, ziel) {
-        Some(s) if fehler == 0 => { let _ = std::fs::write(&merker, s); }
-        _ => { let _ = std::fs::remove_file(&merker); }
-    }
-    Ok(n)
-}
-
-pub fn logos_bereitstellen(eingebaut: &[(&str, &[u8])], ordner: &Path, ziel: &Path) -> std::io::Result<usize> {
+pub fn logos_bereitstellen(eingebaut: crate::logolager::Eingebaut, ordner: &Path, ziel: &Path) -> std::io::Result<usize> {
     logos_bereitstellen_mit(VERTRAUTE_SCHLUESSEL, eingebaut, ordner, ziel)
 }
 
@@ -482,9 +469,10 @@ mod tests {
         let p = importieren(out.as_bytes(), &dir, "", |_| true).unwrap();
         assert_eq!(p.dateien.len(), drin.len());
         let ziel = dir.join("logos");
-        assert_eq!(logos_bereitstellen(&[], &dir, &ziel).unwrap(), drin.len());
+        logos_bereitstellen(&[], &dir, &ziel).unwrap();
+        println!("gepackt {} Bytes", std::fs::metadata(dir.join("logos.paket")).unwrap().len());
         for n in &drin {
-            let t = std::fs::read_to_string(ziel.join(n)).unwrap();
+            let t = std::fs::read_to_string(crate::logolager::logo_datei(&ziel, n.trim_end_matches(".svg")).unwrap()).unwrap();
             assert!(resvg::usvg::Tree::from_str(&t, &Default::default()).is_ok(), "{n}");
         }
         std::fs::write(&nach, &out).unwrap();
@@ -630,11 +618,14 @@ y/rUw2y8/hOUYjZU71eHp/Wo1KZ40fGy2VJEDl34XMJM+TX48Ss/17u3IvIfbVR1FkZZSNCisQbuQY+b
         importieren_mit(&keys, &signiert(&kp, LOGOS), &dir, "", |_| false).unwrap();
 
         assert_eq!(designs_mit(&keys, &dir), vec!["{\"country\":\"DE\",\"banks\":[]}\n".to_string()]);
+        assert!(std::fs::read(dir.join("designs.paket")).unwrap().starts_with(&[0x1f, 0x8b]), "Designs liegen komprimiert");
+        assert_eq!([Art::Designs, Art::Logos].map(|a| stand_der_datei(a, &dir)), [Some("2026-12-20T10:00".to_string()), Some("2026-12-20T10:00".to_string())]);
         let ziel = ordner("logos");
         std::fs::write(ziel.join("muster.svg"), "alt").unwrap();
-        assert_eq!(logos_auspacken_mit(&keys, &dir, &ziel), 1);
-        assert_eq!(std::fs::read_to_string(ziel.join("muster.svg")).unwrap(), "<svg xmlns=\"http://www.w3.org/2000/svg\"/>\n");
-        assert_eq!(logos_auspacken_mit(&keys, &dir, &ziel), 0, "nichts Neues");
+        assert_eq!(logos_bereitstellen_mit(&keys, &[], &dir, &ziel).unwrap(), 1, "das veraltete weicht");
+        let bild = crate::logolager::logo_datei(&ziel, "muster").unwrap();
+        assert_eq!(std::fs::read_to_string(bild).unwrap(), "<svg xmlns=\"http://www.w3.org/2000/svg\"/>\n");
+        assert_eq!(logos_bereitstellen_mit(&keys, &[], &dir, &ziel).unwrap(), 0, "nichts Neues");
         // eine Datei der falschen Art unter dem Namen einer anderen wird nicht angenommen
         std::fs::copy(dir.join("logos.paket"), dir.join("designs.paket")).unwrap();
         assert!(designs_mit(&keys, &dir).is_empty());
@@ -642,29 +633,21 @@ y/rUw2y8/hOUYjZU71eHp/Wo1KZ40fGy2VJEDl34XMJM+TX48Ss/17u3IvIfbVR1FkZZSNCisQbuQY+b
         let _ = std::fs::remove_dir_all(&ziel);
     }
 
+    /// Das Textpaket früherer Fassungen wird beim Start umgestellt; kein Logo geht verloren.
     #[test]
-    fn logoordner_wird_nur_bei_aenderungen_angefasst() {
-        let kp = schluessel();
-        let pk = kp.pk.to_base64();
-        let keys = [pk.as_str()];
-        let dir = ordner("bereit");
+    fn altes_logopaket_wird_umgestellt() {
+        let dir = ordner("umstellen");
         let ziel = dir.join("logos");
-        let lies = |n: &str| std::fs::read_to_string(ziel.join(n)).unwrap();
-        let eingebaut: &[(&str, &[u8])] = &[("muster.svg", b"eingebaut"), ("zweites.svg", b"zwei")];
-        assert_eq!(logos_bereitstellen_mit(&keys, eingebaut, &dir, &ziel).unwrap(), 2);
-        assert_eq!(logos_bereitstellen_mit(&keys, eingebaut, &dir, &ziel).unwrap(), 0);
-        // Import: das gleichnamige Logo gewinnt und bleibt es bei jedem weiteren Start
-        importieren_mit(&keys, &signiert(&kp, LOGOS), &dir, "", |_| false).unwrap();
-        assert_eq!(logos_bereitstellen_mit(&keys, eingebaut, &dir, &ziel).unwrap(), 1);
-        assert_eq!((lies("muster.svg").starts_with("<svg"), lies("zweites.svg").as_str()), (true, "zwei"));
-        assert_eq!(logos_bereitstellen_mit(&keys, eingebaut, &dir, &ziel).unwrap(), 0);
-        // neue App mit geändertem Logo, danach eine fehlende Datei
-        let neu: &[(&str, &[u8])] = &[("muster.svg", b"eingebaut"), ("zweites.svg", b"zwei neu")];
-        assert_eq!(logos_bereitstellen_mit(&keys, neu, &dir, &ziel).unwrap(), 1);
-        assert_eq!((lies("muster.svg").starts_with("<svg"), lies("zweites.svg").as_str()), (true, "zwei neu"));
-        std::fs::remove_file(ziel.join("muster.svg")).unwrap();
-        assert_eq!(logos_bereitstellen_mit(&keys, neu, &dir, &ziel).unwrap(), 1);
-        assert!(lies("muster.svg").starts_with("<svg"));
+        std::fs::write(dir.join("logos.paket"), LOGOS).unwrap();
+        logos_bereitstellen_mit(&[], &[("zweites.svg", b"zwei")], &dir, &ziel).unwrap();
+        assert!(std::fs::read(dir.join("logos.paket")).unwrap().starts_with(crate::logolager::KOPF.as_bytes()));
+        assert_eq!(crate::logolager::logo_namen(&ziel), ["muster", "zweites"]);
+        let bild = crate::logolager::logo_datei(&ziel, "muster").unwrap();
+        assert!(std::fs::read_to_string(bild).unwrap().starts_with("<svg"));
+        assert_eq!(stand_der_datei(Art::Logos, &dir).as_deref(), Some("2026-12-20T10:00"));
+        // ein späterer Import ergänzt das umgestellte Paket
+        importieren_mit(&[], LOGOS.replace("muster", "neu").as_bytes(), &dir, "", |_| true).unwrap();
+        assert_eq!(gespeichert_mit(&[], Art::Logos, &dir).unwrap().dateien.len(), 2);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -759,8 +742,10 @@ y/rUw2y8/hOUYjZU71eHp/Wo1KZ40fGy2VJEDl34XMJM+TX48Ss/17u3IvIfbVR1FkZZSNCisQbuQY+b
         assert!(resvg::usvg::Tree::from_str(&p.dateien[0].1, &resvg::usvg::Options::default()).unwrap().root().has_children(), "eigenständig darstellbar");
         let dann = datei_zu_paket("logos_alle.svg", bogen(&ebene("zweite", "#00f")).as_bytes(), "2026-12-28T11:00").unwrap();
         importieren_mit(&[], &dann, &dir, "", |_| true).unwrap();
-        assert_eq!(logos_auspacken_mit(&[], &dir, &aus), 2, "früher importierte bleiben");
-        assert!(aus.join("muster bank.svg").is_file() && aus.join("zweite.svg").is_file());
+        logos_bereitstellen_mit(&[], &[], &dir, &aus).unwrap();
+        assert_eq!(crate::logolager::logo_namen(&aus), ["muster bank", "zweite"], "früher importierte bleiben");
+        assert!(!aus.join("zweite.svg").exists(), "gepackt, bis es gebraucht wird");
+        assert!(crate::logolager::logo_datei(&aus, "muster bank").is_some() && crate::logolager::logo_datei(&aus, "zweite").is_some());
         assert_eq!(datei_zu_paket("x.svg", bogen("").as_bytes(), "2026-12-28T10:00").err(), Some(Fehler::Format), "ohne Logo-Ebenen");
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -839,7 +824,8 @@ y/rUw2y8/hOUYjZU71eHp/Wo1KZ40fGy2VJEDl34XMJM+TX48Ss/17u3IvIfbVR1FkZZSNCisQbuQY+b
         assert_eq!((p.art, p.vertrauen, gefragt), (Art::Logos, Vertrauen::Unsigniert, 1));
         let aus = dir.join("logos-aus");
         std::fs::create_dir_all(&aus).unwrap();
-        let n = logos_auspacken(&dir, &aus);
+        logos_bereitstellen(&[], &dir, &aus).unwrap();
+        let n = p.dateien.iter().filter(|(n, _)| crate::logolager::logo_datei(&aus, n.trim_end_matches(".svg")).is_some()).count();
         println!("{} Dateien im Paket, {n} ausgepackt", p.dateien.len());
         let opt = resvg::usvg::Options::default();
         let leer: Vec<&str> = p.dateien.iter().filter(|(_, t)| !resvg::usvg::Tree::from_str(t, &opt).is_ok_and(|b| b.root().has_children())).map(|(n, _)| n.as_str()).collect();

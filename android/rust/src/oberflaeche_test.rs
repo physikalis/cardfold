@@ -273,8 +273,8 @@ fn oberflaeche_handy() {
     let lauf = ordner.join(format!("lauf-{}", std::process::id()));
     let daten = lauf.join("daten");
     std::fs::create_dir_all(&daten).unwrap();
-    // Banklogos wie auf dem Handy (ausgepackt aus der Bibliothek)
-    unpack_logos(&daten);
+    // Banklogos wie auf dem Handy (bei Bedarf aus der Bibliothek)
+    logos_anmelden(&daten);
     let u = musterdaten(&daten.join("Probe.kdbx"));
 
     let fenster_ = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
@@ -1704,6 +1704,11 @@ fn sicherheit(b: &Buehne, w: &AppWindow) {
     // Zurück-Taste: zur Liste
     w.invoke_back();
     assert_eq!(w.get_screen(), "list");
+    // Nach dem ganzen Durchgang liegen nur die gezeigten Logos ausgepackt da
+    let logos = with_st(|s| s.data_dir.join("logos")).unwrap();
+    let (da, alle) = (std::fs::read_dir(&logos).unwrap().count(), logolager::logo_namen(&logos).len());
+    println!("Logos ausgepackt: {da} von {alle}");
+    assert!(da > 0 && da < alle / 2, "{da} von {alle} Logos ausgepackt");
 }
 
 /// Erster Eintrag einer Auswahl („keine Angabe“) wie im Editor.

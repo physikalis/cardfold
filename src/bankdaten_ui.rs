@@ -531,7 +531,7 @@ impl App {
             Art::Logos => {
                 // Nur im selbst ausgepackten Ordner; ein Entwicklerordner mit eigenen Logos bleibt unberührt.
                 if let Some(dir) = self.logo_dir.as_ref().filter(|d| d.starts_with(datenort::cache_dir())) {
-                    datenpaket::logos_auspacken(ordner, dir);
+                    let _ = datenpaket::logos_bereitstellen(crate::embedded_logos::LOGOS, ordner, dir);
                 }
                 self.refresh_all();
             }

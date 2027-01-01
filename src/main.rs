@@ -16,6 +16,7 @@ mod i18n_pruefung;
 mod card;
 mod datenort;
 mod datenpaket;
+mod logolager;
 mod design;
 mod entwurf;
 mod gaestekarte;
@@ -539,7 +540,7 @@ impl App {
 
     fn logos_for(&self, d: &CardDesign, network: Option<&str>) -> Logos {
         let Some(dir) = &self.logo_dir else { return card::logos_with(d, network, |_| None) };
-        card::logos_with(d, network, |n: &str| { let p = dir.join(format!("{n}.svg")); p.exists().then(|| p.to_string_lossy().replace('\\', "/")) })
+        card::logos_with(d, network, |n: &str| logolager::logo_datei(dir, n).map(|p| p.to_string_lossy().replace('\\', "/")))
     }
 
     fn design_for(&self, e: &Entry, t: &CardType) -> CardDesign {
@@ -1189,7 +1190,7 @@ impl App {
     /// Logo-Datei unter einem der Namen (erste vorhandene).
     fn logo_file(&self, names: &[String]) -> Option<String> {
         let dir = self.logo_dir.as_ref()?;
-        names.iter().map(|n| dir.join(format!("{n}.svg"))).find(|p| p.exists()).map(|p| p.to_string_lossy().replace('\\', "/"))
+        names.iter().find_map(|n| logolager::logo_datei(dir, n)).map(|p| p.to_string_lossy().replace('\\', "/"))
     }
 
     /// Daten für die Vielfliegerkarte (gemeinsam mit Android in vielflieger.rs).
@@ -2884,11 +2885,7 @@ impl App {
         let face = self.ed_face(false);
         let logos = self.logos_for(&d, face.network.as_deref());
         let bg = self.background_of(ed.vi, &ed.work.uuid, &d, &ed.pending);
-        let logo_names: Vec<String> = self.logo_dir.as_ref().and_then(|dir| std::fs::read_dir(dir).ok()).map(|rd| {
-            let mut v: Vec<String> = rd.flatten().filter_map(|e| e.file_name().to_string_lossy().strip_suffix(".svg").map(String::from)).collect();
-            v.sort_by_key(|n| n.to_lowercase());
-            v
-        }).unwrap_or_default();
+        let logo_names: Vec<String> = self.logo_dir.as_deref().map(logolager::logo_namen).unwrap_or_default();
         // Logo der Bank: aus der Kartennummer/Bankwahl im Editor, sonst aus dem bisherigen Bank-Design.
         let bank_logo = ed.bank.as_deref().map(bank_logo_name).or_else(|| bank_logo_of_design_id(&d.id)).filter(|n| logo_names.contains(n));
         let names: Vec<String> = std::iter::once(self.t("design_logoNone")).chain(logo_names.iter().map(|n| self.logo_label(n))).collect();
@@ -3704,14 +3701,14 @@ fn logo_dir() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
     let dir = exe.parent()?;
     if let Some(p) = [dir.join("logos"), dir.join("../../../cardfold/assets/brand/logos")].into_iter().find(|p| p.is_dir()) { return Some(p); }
-    // Sonst die eingebauten Logos einmalig in den lokalen Programmordner auspacken.
+    // Sonst die eingebauten Logos; ausgepackt wird nur, was eine Karte zeigt.
     let out = datenort::cache_dir().join(format!("logos-{}", env!("CARGO_PKG_VERSION")));
     // Importierte Logos (Einstellungen → Daten) gehen den eingebauten vor.
     datenpaket::logos_bereitstellen(embedded_logos::LOGOS, &datenort::config_dir(), &out).ok()?;
     Some(out)
 }
 
-mod embedded_logos { include!(concat!(env!("OUT_DIR"), "/logos.rs")); }
+pub(crate) mod embedded_logos { include!(concat!(env!("OUT_DIR"), "/logos.rs")); }
 
 /// Liegt das Fensterrechteck zu einem nennenswerten Teil auf dem sichtbaren Desktop (alle Bildschirme)?
 fn window_visible(x: i64, y: i64, w: i64, h: i64) -> bool {

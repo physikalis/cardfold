@@ -147,8 +147,7 @@ fn angewendet(p: &Paket, ordner: &Path) -> String {
             }
             Art::Designs => s.tpl = Rc::new(templates::Templates::load_mit(&datenpaket::designs(ordner))),
             Art::Vorlagen => crate::vorlagen::neu_laden(),
-            // Logos kommen in den App-eigenen Ordner, den die eingebauten Logos mit anlegen
-            Art::Logos => { datenpaket::logos_auspacken(ordner, &s.data_dir.join("logos")); }
+            Art::Logos => crate::logos_anmelden(&s.data_dir),
         }
         s.img_cache.clear();
     });

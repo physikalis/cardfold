@@ -28,6 +28,7 @@
 #[path = "../../../src/vielflieger.rs"] #[allow(dead_code)] mod vielflieger;
 #[path = "../../../src/vorlagen.rs"] #[allow(dead_code)] mod vorlagen;
 #[path = "../../../src/datenpaket.rs"] #[allow(dead_code)] mod datenpaket;
+#[path = "../../../src/logolager.rs"] mod logolager;
 #[path = "../../../src/bankdaten.rs"] #[allow(dead_code)] mod bankdaten;
 #[path = "../../../src/vorbelegung.rs"] #[allow(dead_code)] mod vorbelegung;
 #[path = "../../../src/mrz_lesen.rs"] #[allow(dead_code)] mod mrz_lesen;
@@ -448,8 +449,7 @@ fn folder_glyph(icon: &str) -> &'static str {
 /// Logo-Datei einer Bank im App-Speicher (logos/<Kennung>.svg; einige Kennungen haben ein gemeinsames Logo).
 fn bank_logo(dir: &Path, bank_id: &str) -> Option<String> {
     let n = match bank_id { "easybank-de" => "easybank", "amex-de" => "amex", "diners-pe" => "diners", x => x };
-    let p = dir.join(format!("{n}.svg"));
-    p.exists().then(|| p.to_string_lossy().into_owned())
+    logolager::logo_datei(dir, n).map(|p| p.to_string_lossy().into_owned())
 }
 
 /// Pfad eines Ordners („Bank › Visa“).
@@ -1089,7 +1089,7 @@ impl St {
 }
 
 fn logos_for(dir: &Path, d: &design::CardDesign, network: Option<&str>) -> card::Logos {
-    card::logos_with(d, network, |n: &str| { let p = dir.join(format!("{n}.svg")); p.exists().then(|| p.to_string_lossy().into_owned()) })
+    card::logos_with(d, network, |n: &str| logolager::logo_datei(dir, n).map(|p| p.to_string_lossy().into_owned()))
 }
 
 fn face_of(e: &vault::Entry, t: &types::CardType, masked: bool) -> card::Face {
@@ -2096,12 +2096,12 @@ fn back() -> bool {
 
 mod embedded_logos { include!(concat!(env!("OUT_DIR"), "/logos.rs")); }
 
-/// Eingebaute Banklogos nach files/logos legen, darüber die importierten; ohne Änderung bleibt der Ordner unberührt.
-fn unpack_logos(data_dir: &Path) {
+/// Logoordner anmelden; eingebaute und importierte Logos bleiben gepackt, bis eine Karte sie zeigt.
+fn logos_anmelden(data_dir: &Path) {
     match datenpaket::logos_bereitstellen(embedded_logos::LOGOS, data_dir, &data_dir.join("logos")) {
         Ok(0) => {}
-        Ok(n) => log::info!("cardfold: {n} Logos ausgepackt"),
-        Err(e) => log::warn!("cardfold: Logos nicht ausgepackt: {e}"),
+        Ok(n) => log::info!("cardfold: {n} nicht mehr nötige Logos entfernt"),
+        Err(e) => log::warn!("cardfold: Logoordner: {e}"),
     }
 }
 
@@ -2150,7 +2150,7 @@ fn android_main(app: slint::android::AndroidApp) {
     let t0 = Instant::now();
     let data_dir = app.internal_data_path().unwrap_or_else(|| PathBuf::from("/data/data/de.physikalis.cardfold/files"));
     absturz_protokoll(data_dir.clone());
-    unpack_logos(&data_dir);
+    logos_anmelden(&data_dir);
     let _ = doks::LOGO_DIR.set(data_dir.join("logos"));
     let _ = vault::NACH_SPEICHERN.set(orte::nach_speichern);
     let _ = APP.set(app.clone());
@@ -2174,7 +2174,7 @@ pub extern "C" fn cardfold_ios_main() {
     let data_dir = home.join("Library").join("Application Support").join("Cardfold");
     let _ = std::fs::create_dir_all(&data_dir);
     absturz_protokoll(data_dir.clone());
-    unpack_logos(&data_dir);
+    logos_anmelden(&data_dir);
     let _ = doks::LOGO_DIR.set(data_dir.join("logos"));
     let _ = vault::NACH_SPEICHERN.set(orte::nach_speichern);
     let w = AppWindow::new().expect("Fenster");

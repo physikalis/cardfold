@@ -150,8 +150,7 @@ fn oeffnen() {
         let face = crate::face_of(&ed.work, &ed_type(s), false);
         let logos = logos_for(&dir, &d, face.network.as_deref());
         let background = sonder::background(s.vault.as_ref(), &ed.work, &d, &ed.pending);
-        let mut logo_names: Vec<String> = std::fs::read_dir(&dir).map(|rd| rd.flatten().filter_map(|e| e.file_name().to_string_lossy().strip_suffix(".svg").map(String::from)).collect()).unwrap_or_default();
-        logo_names.sort_by_key(|n| n.to_lowercase());
+        let logo_names = crate::logolager::logo_namen(&dir);
         let bank_logo = ed.bank.as_deref().map(entwurf::bank_logo_name).or_else(|| entwurf::bank_logo_of_design_id(&d.id)).filter(|n| logo_names.contains(n));
         let namen: Vec<SharedString> = std::iter::once(ss(tr("design_logoNone"))).chain(logo_names.iter().map(|n| ss(logo_label(s, n)))).collect();
         DE.with(|x| *x.borrow_mut() = Some(De { design: d, shape: 0, preview_w: 0.0, face, background, logos, logo_names, bank_logo }));
