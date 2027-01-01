@@ -53,6 +53,12 @@ targets:
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, es]
         LSRequiresIPhoneOS: true
+        LSSupportsOpeningDocumentsInPlace: false
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: SVG
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.svg-image]
         UILaunchScreen: {}
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false

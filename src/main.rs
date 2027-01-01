@@ -3348,6 +3348,7 @@ impl App {
         w.set_st_lang_items(smodel(items));
         w.set_st_lang(lang as i32);
         w.set_st_wappen(wappen::anzahl(&wappen_dir()) as i32);
+        w.set_st_wappen_stand(ss(wappen::kodes(&wappen_dir()).join(" · ")));
         w.set_st_text(match self.st.global_embossed { None => 0, Some(true) => 1, Some(false) => 2 });
         w.set_st_idle(IDLE_SECS.iter().position(|s| *s == self.st.idle_secs).unwrap_or(2) as i32);
         w.set_st_bg(BG_SECS.iter().position(|s| *s == self.st.background_secs).unwrap_or(4) as i32);
@@ -3444,18 +3445,29 @@ impl App {
 
     /// Sammel-SVG mit einer Ebene je Land in den Datenordner übernehmen (im Hintergrund).
     fn st_wappen_import(&mut self) {
-        let Some(p) = rfd::FileDialog::new().set_title(self.t("wappenImport")).add_filter("SVG", &["svg", "svgz"]).pick_file() else { return };
+        let Some(p) = rfd::FileDialog::new().set_title(self.t("wappenImport")).add_filter("SVG", &["svg", "svgz"]).pick_files() else { return };
+        self.wappen_uebernehmen(p);
+    }
+
+    /// Wappendateien im Hintergrund übernehmen (Sammeldatei oder einzelne Wappen aus der Werkstatt).
+    pub(crate) fn wappen_uebernehmen(&mut self, dateien: Vec<PathBuf>) {
         self.w().set_st_wappen_laeuft(true);
         self.snack(self.t("wappenRunning"), None);
         std::thread::spawn(move || {
-            let r = match std::fs::metadata(&p) {
-                Ok(m) if m.len() > wappen::MAX_BYTES => Err(i18n::Fehler::neu("wappenErrTooLarge", "")),
-                _ => std::fs::read(&p).map_err(|e| i18n::Fehler::neu("wappenErrRead", e.to_string())).and_then(|b| wappen::importieren(&b, &wappen_dir())),
-            };
+            let (mut n, mut fehler) = (0, vec![]);
+            for p in dateien {
+                let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+                let r = match std::fs::metadata(&p) {
+                    Ok(m) if m.len() > wappen::MAX_BYTES => Err(i18n::Fehler::neu("wappenErrTooLarge", "")),
+                    _ => std::fs::read(&p).map_err(|e| i18n::Fehler::neu("wappenErrRead", e.to_string())).and_then(|b| wappen::importieren(&name, &b, &wappen_dir())),
+                };
+                match r { Ok(k) => n += k, Err(e) => fehler.push((name, e)) }
+            }
             let _ = slint::invoke_from_event_loop(move || with_app(move |a| {
                 a.w().set_st_wappen_laeuft(false);
-                let text = match r { Ok(n) => a.tf("wappenCount", &[("count", &n.to_string())]), Err(e) => e.text(a.lang) };
-                a.wappen_neu(text);
+                let mut text: Vec<String> = fehler.into_iter().map(|(name, e)| format!("{name}: {}", e.text(a.lang))).collect();
+                if n > 0 { text.insert(0, a.tf("wappenCount", &[("count", &n.to_string())])); }
+                a.wappen_neu(text.join("\n"));
             }));
         });
     }

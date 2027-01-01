@@ -35,16 +35,44 @@ pub(crate) fn entpackt(datei: &[u8], hoechstens: usize) -> Result<Cow<'_, [u8]>,
     if aus.len() <= hoechstens { Ok(Cow::Owned(aus)) } else { Err(true) }
 }
 
-/// Liest die Sammeldatei und legt ein Wappen je Ebene in `ziel` ab; frühere Importe werden ersetzt.
-/// Liefert die Anzahl.
-pub fn importieren(datei: &[u8], ziel: &Path) -> Result<usize, Fehler> {
+/// Länderkode eines einzelnen Wappens am Dateinamen: „USA_fertig.svg“ (Knopf „Speichern“ der Wappen-Werkstatt)
+/// oder „wappen USA.svg“.
+fn kode_aus_namen(name: &str) -> Option<&str> {
+    let (stamm, endung) = name.rsplit_once('.')?;
+    if !endung.eq_ignore_ascii_case("svg") && !endung.eq_ignore_ascii_case("svgz") { return None; }
+    if let Some(k) = stamm.strip_prefix("wappen ") { return mrz_kode(k.trim()); }
+    let (k, fassung) = stamm.split_once('_')?;
+    // Hinter der Fassung darf noch stehen, was beim zweiten Speichern dazukommt („USA_fertig 2“, „USA_fertig (1)“).
+    let fassung = fassung.split([' ', '(', '-']).next()?;
+    if k.len() == 3 && ["auto", "pass", "fertig", "praegung", "schraffur", "kontur", "flaeche", "eigen", "farbig"].contains(&fassung) { mrz_kode(k) } else { None }
+}
+
+/// Gehört die Datei in den Wappen-Import? Für die Auswahl „Datei importieren …“, die auch Logos annimmt.
+pub fn erkannt(name: &str, datei: &[u8]) -> bool {
+    let n = name.to_lowercase();
+    if !n.ends_with(".svg") && !n.ends_with(".svgz") { return false; }
+    if kode_aus_namen(name).is_some() { return true; }
+    // Die erste Länderebene steht gleich am Anfang; große Dateien nicht ganz entpacken.
+    let mut anfang = Vec::new();
+    let _ = if datei.starts_with(&[0x1f, 0x8b]) { flate2::read::GzDecoder::new(datei).take(65536).read_to_end(&mut anfang) } else { datei.take(65536).read_to_end(&mut anfang) };
+    String::from_utf8_lossy(&anfang).contains("class=\"land\"")
+}
+
+/// Liest eine Datei und legt ihre Wappen in `ziel` ab. Eine Sammeldatei (eine Ebene je Land) ersetzt frühere
+/// Importe, ein einzelnes Wappen kommt dazu. Liefert die Anzahl.
+pub fn importieren(name: &str, datei: &[u8], ziel: &Path) -> Result<usize, Fehler> {
     if datei.len() as u64 > MAX_BYTES { return Err(Fehler::neu("wappenErrTooLarge", "")); }
     let unlesbar = |e: String| Fehler::neu("wappenErrRead", e);
     let datei = entpackt(datei, MAX_BYTES as usize).map_err(|zu_gross| if zu_gross { Fehler::neu("wappenErrTooLarge", "") } else { unlesbar("gzip".into()) })?;
     let text = std::str::from_utf8(&datei).map_err(|e| unlesbar(e.to_string()))?;
     let doc = roxmltree::Document::parse(text).map_err(|e| unlesbar(e.to_string()))?;
     let ebenen: Vec<_> = doc.root_element().descendants().filter(ist_ebene).filter_map(|n| Some((kode(&n)?, n))).collect();
-    if ebenen.is_empty() { return Err(Fehler::neu("wappenErrNoLayers", "")); }
+    if ebenen.is_empty() {
+        let einzeln = kode_aus_namen(name).and_then(|k| { let (q, vw, vh) = eigenstaendig(text, doc.root_element())?; Some((k, als_bild(&lesen(&q)?, 0.0, 0.0, vw, vh)?)) });
+        let Some((code, bild)) = einzeln else { return Err(Fehler::neu("wappenErrNoLayers", "")) };
+        std::fs::create_dir_all(ziel).and_then(|_| std::fs::write(ziel.join(format!("wappen {code}.svg")), bild)).map_err(|e| unlesbar(e.to_string()))?;
+        return Ok(1);
+    }
     // Erst zeichnen, dann ersetzen: eine unpassende Datei lässt den bisherigen Import stehen.
     // Eine fehlerhafte Ebene hält die übrigen nicht auf.
     let bilder: Vec<_> = ebenen.into_iter().filter_map(|(code, g)| Some((code, zeichnen(text, &doc, g)?))).collect();
@@ -78,6 +106,14 @@ pub fn entfernen(ziel: &Path) -> usize {
 pub fn anzahl(ziel: &Path) -> usize {
     let Ok(rd) = std::fs::read_dir(ziel) else { return 0 };
     rd.flatten().filter(|e| ist_wappen(&e.file_name().to_string_lossy())).count()
+}
+
+/// Länderkodes der übernommenen Wappen, nach dem Alphabet.
+pub fn kodes(ziel: &Path) -> Vec<String> {
+    let Ok(rd) = std::fs::read_dir(ziel) else { return vec![] };
+    let mut v: Vec<String> = rd.flatten().filter_map(|e| Some(e.file_name().to_string_lossy().strip_prefix("wappen ")?.strip_suffix(".svg")?.to_string())).collect();
+    v.sort();
+    v
 }
 
 fn ist_wappen(name: &str) -> bool { name.starts_with("wappen ") && name.ends_with(".svg") }
@@ -148,11 +184,16 @@ fn zeichnen(text: &str, doc: &roxmltree::Document, ebene: roxmltree::Node) -> Op
             (baum, r.x(), r.y(), r.width(), r.height())
         }
     };
+    als_bild(&baum, x, y, vw, vh)
+}
+
+/// Ausschnitt als einfarbiges Bild: Schwarz deckt, Weiß ist frei.
+fn als_bild(baum: &usvg::Tree, x: f32, y: f32, vw: f32, vh: f32) -> Option<String> {
     if !(vw > 0.0 && vh > 0.0) { return None; }
     let f = (HOEHE as f32 / vh).min(BREITE_MAX as f32 / vw);
     let (b, h) = (((vw * f).round() as u32).max(1), ((vh * f).round() as u32).max(1));
     let mut pm = resvg::tiny_skia::Pixmap::new(b, h)?;
-    resvg::render(&baum, resvg::tiny_skia::Transform::from_row(f, 0.0, 0.0, f, -x * f, -y * f), &mut pm.as_mut());
+    resvg::render(baum, resvg::tiny_skia::Transform::from_row(f, 0.0, 0.0, f, -x * f, -y * f), &mut pm.as_mut());
 
     // Deckung = Alpha mal Dunkelheit (die Pixel liegen mit Alpha vormultipliziert vor).
     let mut aus = image::GrayAlphaImage::new(b, h);
@@ -174,7 +215,7 @@ mod tests {
     fn ebenen_werden_einzelne_wappen() {
         let ziel = std::env::temp_dir().join(format!("cardfold-wappen-{}", std::process::id()));
         let q = r##"<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"><g inkscape:groupmode="layer" id="layer7" inkscape:label="PER" style="display:none"><g transform="translate(100,100)"><rect width="10" height="20" fill="#000"/></g></g><g id="DEU" class="land" style="display:none"><desc>x</desc><svg viewBox="10 10 20 40" width="1000" height="1000" y="85"><rect x="10" y="10" width="20" height="40" fill="#000"/><rect x="10" y="10" width="20" height="20" fill="#fff"/></svg></g><g id="../X" class="land"><svg viewBox="0 0 1 1"><rect width="1" height="1"/></svg></g></svg>"##;
-        assert_eq!(importieren(q.as_bytes(), &ziel).ok(), Some(2));
+        assert_eq!(importieren("wappen_alle.svg", q.as_bytes(), &ziel).ok(), Some(2));
         assert!(std::fs::read_to_string(ziel.join("wappen PER.svg")).unwrap().contains("width=\"1000\" height=\"2000\""), "Inkscape-Ebene");
         let aus = std::fs::read_to_string(ziel.join("wappen D.svg")).unwrap();
         assert!(aus.contains("width=\"1000\" height=\"2000\""));
@@ -182,9 +223,17 @@ mod tests {
         let bild = image::load_from_memory(&base64::engine::general_purpose::STANDARD.decode(b64).unwrap()).unwrap().to_luma_alpha8();
         assert_eq!(bild.get_pixel(500, 300).0[1], 0, "Weiß bleibt frei");
         assert_eq!(bild.get_pixel(500, 1500).0[1], 255, "Schwarz deckt");
-        assert_eq!(anzahl(&ziel), 2);
-        assert_eq!(entfernen(&ziel), 2);
-        assert!(importieren(b"<svg xmlns=\"http://www.w3.org/2000/svg\"/>", &ziel).is_err());
+        assert_eq!(kodes(&ziel), ["D", "PER"]);
+        // Ein einzelnes Wappen kommt dazu, die übrigen bleiben.
+        let einzeln = br##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><title>USA</title><rect width="10" height="10"/></svg>"##;
+        assert_eq!(importieren("USA_fertig.svg", einzeln, &ziel).ok(), Some(1));
+        assert!(importieren("zeichnung.svg", einzeln, &ziel).is_err());
+        assert_eq!(kodes(&ziel), ["D", "PER", "USA"]);
+        for (n, ja) in [("USA_fertig.svg", true), ("DEU_praegung 2.svg", true), ("wappen D.svg", true), ("IMG_0042.svg", false), ("bank_logo.svg", false), ("USA_fertig.png", false)] { assert_eq!(erkannt(n, b"<svg/>"), ja, "{n}"); }
+        assert!(erkannt("beliebig.svg", q.as_bytes()));
+        assert_eq!(anzahl(&ziel), 3);
+        assert_eq!(entfernen(&ziel), 3);
+        assert!(importieren("leer.svg", b"<svg xmlns=\"http://www.w3.org/2000/svg\"/>", &ziel).is_err());
         let _ = std::fs::remove_dir_all(&ziel);
     }
 }

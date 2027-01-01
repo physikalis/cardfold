@@ -625,6 +625,7 @@ export component AppWindow inherits Window {
     callback st-lang-template();
     in property <int> st-wappen;
     in property <bool> st-wappen-laeuft;
+    in property <string> st-wappen-stand;  // Ergebnis des letzten Imports bzw. Länderkodes
     callback st-wappen-import();
     callback st-wappen-remove();
     callback st-wappen-web();
@@ -1810,6 +1811,7 @@ export component AppWindow inherits Window {
                         SectionHeader { text: L.t("wappenTitle"); }
                         Text { text: L.t("wappenHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                         HorizontalLayout { alignment: start; Btn { text: L.t("wappenImport"); icon: Ic.upload-file; kind: "outlined"; height: 44px; enabled: !root.st-wappen-laeuft; clicked => { root.st-wappen-import(); } } }
+                        if root.st-wappen-stand != "": Text { text: root.st-wappen-stand; color: Th.primary; wrap: word-wrap; }
                         HorizontalLayout { alignment: start; Btn { text: L.t("wappenWeb"); kind: "text"; clicked => { root.st-wappen-web(); } } }
                         if root.st-wappen > 0: HorizontalLayout { alignment: start; Btn { text: L.t("wappenRemove"); kind: "text"; enabled: !root.st-wappen-laeuft; clicked => { root.st-wappen-remove(); } } }
                     }

@@ -1314,6 +1314,7 @@ export component AppWindow inherits Window {
     callback st-lang-template();
     in property <int> st-wappen;
     in property <bool> st-wappen-laeuft;
+    in property <string> st-wappen-stand;  // Länderkodes der importierten Wappen
     callback st-wappen-import();
     callback st-wappen-remove();
     callback st-wappen-web();
@@ -2066,6 +2067,7 @@ export component AppWindow inherits Window {
                                         Btn { text: L.t("wappenWeb"); kind: "text"; clicked => { root.st-wappen-web(); } }
                                         if root.st-wappen > 0: Btn { text: L.t("wappenRemove"); kind: "text"; enabled: !root.st-wappen-laeuft; clicked => { root.st-wappen-remove(); } }
                                     }
+                                    if root.st-wappen-stand != "": Text { text: root.st-wappen-stand; color: Th.primary; wrap: word-wrap; }
                                 }
                                 SectionHeader { text: L.t("settingsBankData"); }
                                 Labeled { label: L.t("bankCountry"); ComboBox { model: st-land-items; current-index: st-land; selected => { root.st-changed("land", self.current-index); } } }

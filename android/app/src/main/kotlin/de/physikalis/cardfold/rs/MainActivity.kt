@@ -48,6 +48,7 @@ class MainActivity : NativeActivity() {
     /** Inhalt der gewählten Sprachdatei (höchstens 2 MB); null = abgebrochen oder nicht lesbar. */
     external fun nativeLanguageFile(bytes: ByteArray?)
     external fun nativeEmblemFile(path: String?)
+    external fun nativeOpenedFiles(paths: String?)
     /** Gewählte Datenpakete und Bankdateien (Kopien im Cache-Ordner, ein Pfad je Zeile); null = abgebrochen oder nicht lesbar. */
     external fun nativeDataFiles(paths: String?)
     /** Vorlage zum Übersetzen gespeichert: ok, Anzeigename des Ziels (leer und false = abgebrochen). */
@@ -84,6 +85,7 @@ class MainActivity : NativeActivity() {
         registerReceiver(screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF))
         // Tägliche Ablaufprüfung auch ohne Entsperren planen (z. B. nach „Stopp erzwingen“).
         Faellig.plan(applicationContext)
+        if (savedInstanceState == null) angekommen(intent)
     }
 
     override fun onDestroy() {
@@ -310,10 +312,10 @@ class MainActivity : NativeActivity() {
         } catch (_: Exception) { scanning = false; nativeLanguageFile(null) }
     }
 
-    /** Sammel-SVG mit Wappen wählen; SVG hat nicht bei jedem Anbieter den richtigen MIME-Typ, daher alle Dateien. */
+    /** Wappendateien wählen, auch mehrere; SVG hat nicht bei jedem Anbieter den richtigen MIME-Typ, daher alle Dateien. */
     fun pickEmblemFile() = runOnUiThread {
         scanning = true  // nicht sperren, während die Auswahl offen ist
-        val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
         try {
             @Suppress("DEPRECATION")
             startActivityForResult(i, WAPPEN)
@@ -332,8 +334,8 @@ class MainActivity : NativeActivity() {
 
     /** Gewählte Dateien samt Namen in den Cache-Ordner kopieren (höchstens gut 200 MB; darüber wird
      *  abgeschnitten, Rust meldet die Datei dann als zu groß); Rust liest und löscht sie. */
-    private fun copyDataFiles(uris: List<Uri>) = Thread {
-        val dir = java.io.File(cacheDir, "daten-import")
+    private fun copyFiles(uris: List<Uri>, ordner: String, fertig: (String?) -> Unit) = Thread {
+        val dir = java.io.File(cacheDir, ordner)
         dir.deleteRecursively()
         dir.mkdirs()
         val paths = ArrayList<String>()
@@ -361,30 +363,24 @@ class MainActivity : NativeActivity() {
             } catch (_: Exception) { f.delete(); false }
             if (ok) paths.add(f.absolutePath)
         }
-        nativeDataFiles(if (paths.isEmpty()) null else paths.joinToString("\n"))
+        fertig(if (paths.isEmpty()) null else paths.joinToString("\n"))
     }.start()
 
-    /** Große Datei in den Cache-Ordner kopieren (höchstens 200 MB); Rust liest und löscht sie. */
-    private fun copyEmblemFile(uri: Uri) = Thread {
-        val f = java.io.File(cacheDir, "wappen-import.svg")
-        val ok = try {
-            contentResolver.openInputStream(uri)?.use { s ->
-                f.outputStream().use { o ->
-                    val buf = ByteArray(1 shl 16)
-                    var n = 0L
-                    while (true) {
-                        val r = s.read(buf)
-                        if (r < 0) break
-                        n += r
-                        if (n > 200L * 1024 * 1024) throw java.io.IOException("zu groß")
-                        o.write(buf, 0, r)
-                    }
-                }
-                true
-            } ?: false
-        } catch (_: Exception) { f.delete(); false }
-        nativeEmblemFile(if (ok) f.absolutePath else null)
-    }.start()
+    /** Über „Teilen“ oder „Öffnen mit“ angekommene Dateien an Rust geben, jede nur einmal. */
+    private fun angekommen(i: Intent?) {
+        if (i == null || (i.action != Intent.ACTION_VIEW && i.action != Intent.ACTION_SEND)) return
+        @Suppress("DEPRECATION")
+        val uri = i.data ?: i.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+        // Nur fremde Inhalte: Ein „file:“ könnte auf eigene Dateien der App zeigen.
+        if (uri == null || uri.scheme != "content" || uri.authority?.startsWith(packageName) == true) return
+        i.action = null
+        copyFiles(listOf(uri), "geoeffnet") { nativeOpenedFiles(it) }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        angekommen(intent)
+    }
 
     /** Vorlage zum Übersetzen über „Speichern unter“ ablegen; [name] = vorgeschlagener Dateiname. */
     fun saveTemplate(name: String, text: String) = runOnUiThread {
@@ -429,15 +425,17 @@ class MainActivity : NativeActivity() {
         }
         if (requestCode == WAPPEN) {
             scanning = false
-            val uri = data?.data
-            if (resultCode == RESULT_OK && uri != null) copyEmblemFile(uri)
+            val uris = ArrayList<Uri>()
+            data?.clipData?.let { c -> for (k in 0 until c.itemCount) uris.add(c.getItemAt(k).uri) }
+            data?.data?.let { if (uris.isEmpty()) uris.add(it) }
+            if (resultCode == RESULT_OK && uris.isNotEmpty()) copyFiles(uris, "wappen-import") { nativeEmblemFile(it) }
         }
         if (requestCode == DATEN) {
             scanning = false
             val uris = ArrayList<Uri>()
             data?.clipData?.let { c -> for (k in 0 until c.itemCount) uris.add(c.getItemAt(k).uri) }
             data?.data?.let { if (uris.isEmpty()) uris.add(it) }
-            if (resultCode == RESULT_OK && uris.isNotEmpty()) copyDataFiles(uris) else nativeDataFiles(null)
+            if (resultCode == RESULT_OK && uris.isNotEmpty()) copyFiles(uris, "daten-import") { nativeDataFiles(it) } else nativeDataFiles(null)
         }
         if (requestCode == VORLAGE) {
             scanning = false

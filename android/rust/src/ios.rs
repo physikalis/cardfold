@@ -25,6 +25,7 @@ unsafe extern "C" {
     fn cf_sprachdatei();
     fn cf_daten_waehlen();
     fn cf_wappen_waehlen();
+    fn cf_oeffnen_einrichten();
     fn cf_vorlage(name: *const c_char, text: *const c_char);
     fn cf_bild();
     fn cf_kamera(modus: *const c_char, hinweis: *const c_char, abbrechen: *const c_char, verboten: *const c_char, fehlt: *const c_char);
@@ -202,6 +203,8 @@ pub fn bio_anbieten() {
 }
 pub fn sprachdatei() { unsafe { cf_sprachdatei() } }
 pub fn daten_waehlen() { unsafe { cf_daten_waehlen() } }
+/// „Teilen“ und „Öffnen mit“ annehmen; nach dem Anlegen des Fensters aufrufen.
+pub fn oeffnen_einrichten() { unsafe { cf_oeffnen_einrichten() } }
 pub fn wappen_waehlen() { unsafe { cf_wappen_waehlen() } }
 pub fn vorlage(name: &str, text: &str) { unsafe { cf_vorlage(c(name).as_ptr(), c(text).as_ptr()) } }
 
@@ -343,11 +346,18 @@ pub extern "C" fn cardfold_ios_daten(pfade: *const c_char) {
     let _ = slint::invoke_from_event_loop(move || crate::daten::gewaehlt(p));
 }
 
-/// Gewählte Sammeldatei mit eigenen Wappen (Kopie im Cache-Ordner).
+/// Aus der Dateien-App oder über „Teilen“ geöffnete Dateien (Kopien im Cache-Ordner, ein Pfad je Zeile).
+#[unsafe(no_mangle)]
+pub extern "C" fn cardfold_ios_geoeffnet(pfade: *const c_char) {
+    let p: Vec<std::path::PathBuf> = aus(pfade).unwrap_or_default().lines().filter(|z| !z.is_empty()).map(Into::into).collect();
+    let _ = slint::invoke_from_event_loop(move || crate::geoeffnet(p, 40));
+}
+
+/// Gewählte Wappendateien (Kopien im Cache-Ordner, ein Pfad je Zeile).
 #[unsafe(no_mangle)]
 pub extern "C" fn cardfold_ios_wappen(pfad: *const c_char) {
-    let Some(p) = aus(pfad).filter(|p| !p.is_empty()) else { return };
-    let _ = slint::invoke_from_event_loop(move || crate::wappen_einlesen(p.into()));
+    let p: Vec<std::path::PathBuf> = aus(pfad).unwrap_or_default().lines().filter(|z| !z.is_empty()).map(Into::into).collect();
+    let _ = slint::invoke_from_event_loop(move || crate::wappen_einlesen(p));
 }
 
 #[unsafe(no_mangle)]

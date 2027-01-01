@@ -455,6 +455,13 @@ impl App {
     pub(crate) fn daten_uebernehmen(&mut self, dateien: Vec<PathBuf>, frage: impl Fn(&Self, &datenpaket::Paket) -> bool) {
         let ordner = datenort::config_dir();
         let mut meldungen = vec![];
+        // Wappen gehören in den Wappen-Import, auch wenn sie hier gewählt wurden.
+        let (wappen, dateien): (Vec<_>, Vec<_>) = dateien.into_iter().partition(|p| {
+            use std::io::Read;
+            let mut anfang = vec![];
+            let _ = std::fs::File::open(p).map(|f| f.take(65536).read_to_end(&mut anfang));
+            crate::wappen::erkannt(&p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(), &anfang)
+        });
         for p in dateien {
             let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
             let eingebaut = Bankdaten::eingebaut().stand;
@@ -474,7 +481,8 @@ impl App {
             }
         }
         self.refresh_bankdaten_settings();
-        self.snack(meldungen.join("\n"), None);
+        if !meldungen.is_empty() || wappen.is_empty() { self.snack(meldungen.join("\n"), None); }
+        if !wappen.is_empty() { self.wappen_uebernehmen(wappen); }
     }
 
     /// „Eigene Bankdaten löschen“: nach Rückfrage alle selbst importierten Bankdateien entfernen.

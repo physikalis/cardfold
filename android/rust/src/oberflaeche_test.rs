@@ -846,6 +846,43 @@ fn oberflaeche_handy() {
         let _ = std::fs::remove_file(daten.join("eigene.paket"));
         w.invoke_open_settings();
     }
+    // Wappen: über beide Knöpfe, als Sammeldatei und einzeln; das Ergebnis bleibt in den Einstellungen stehen
+    {
+        let eingang = daten.join("wappen-test");
+        let lege = |name: &str, text: &str| { std::fs::create_dir_all(&eingang).unwrap(); let p = eingang.join(name); std::fs::write(&p, text).unwrap(); p };
+        let fertig = || { for _ in 0..40 { b.warten(); if !w.get_st_wappen_laeuft() { return; } } panic!("Wappen-Import endet nicht") };
+        let bild = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><title>X</title><rect width="10" height="10"/></svg>"##;
+        let bogen = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><g id="DEU" class="land"><desc>x</desc><svg viewBox="0 0 10 10"><rect width="10" height="10"/></svg></g><g id="PER" class="land"><svg viewBox="0 0 10 10"><rect width="10" height="10"/></svg></g></svg>"##;
+        assert!(doks::wappen("D").is_none() && w.get_st_wappen() == 0);
+        crate::wappen_einlesen(vec![lege("0-wappen_alle.svg", bogen)]);
+        assert!(w.get_st_wappen_laeuft() && !w.get_status().is_empty(), "keine Meldung beim Start des Imports");
+        fertig();
+        assert_eq!(w.get_st_wappen(), 2);
+        assert!(w.get_st_wappen_stand().contains("2 ") && w.get_st_wappen_stand().ends_with("D · PER"), "Stand: {}", w.get_st_wappen_stand());
+        assert_eq!(w.get_status().lines().count(), 1, "Meldung: {}", w.get_status());
+        assert!(doks::wappen("D").is_some(), "der Umschlag findet das Wappen nicht");
+        crate::daten::gewaehlt(vec![lege("0-USA_fertig.svg", bild)]);
+        fertig();
+        assert_eq!(w.get_st_wappen(), 3, "einzelnes Wappen über „Datei importieren“");
+        b.bild_lang("26d_einstellungen_wappen", 2600.0);
+        crate::wappen_einlesen(vec![lege("0-zeichnung.svg", bild)]);
+        fertig();
+        assert!(w.get_st_wappen_stand().starts_with("zeichnung.svg: "), "Fehler ohne Meldung: {}", w.get_st_wappen_stand());
+        assert_eq!(w.get_st_wappen(), 3, "eine unpassende Datei darf nichts löschen");
+        crate::wappen_einlesen(vec![]);
+        assert!(!w.get_status().is_empty(), "nicht lesbare Datei ohne Meldung");
+        w.invoke_st_wappen_remove();
+        assert_eq!(w.get_st_wappen(), 0);
+        // Echte Dateien der Wappen-Werkstatt, falls vorhanden (nicht im Repository)
+        if let Some(q) = std::env::var_os("CARDFOLD_WAPPEN") {
+            crate::daten::gewaehlt(std::fs::read_dir(q).unwrap().flatten().map(|f| { let z = lege(&format!("0-{}", f.file_name().to_string_lossy()), ""); std::fs::copy(f.path(), &z).unwrap(); z }).collect());
+            fertig();
+            println!("Echte Wappen: {}", w.get_st_wappen_stand());
+            w.invoke_st_wappen_remove();
+        }
+        let _ = std::fs::remove_dir_all(&eingang);
+        w.invoke_open_settings();
+    }
     // iPhone/iPad: der Abschnitt zum Importieren mit je einem Knopf zum Holen
     w.set_ios(true);
     b.bild_lang("26c_einstellungen_ios", 2600.0);

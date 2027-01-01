@@ -576,11 +576,12 @@ thread_local! { static ST: RefCell<Option<St>> = const { RefCell::new(None) }; }
 
 // ---- Eigene Wappen (Sammel-SVG, siehe wappen.rs) --------------------------------------------
 
-/// Gewählte Datei (Kopie im Cache-Ordner); `None` = abgebrochen oder nicht lesbar.
+/// Gewählte Wappendateien (Kopien im Cache-Ordner, ein Pfad je Zeile); `None` = nicht lesbar.
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeEmblemFile<'l>(mut env: JNIEnv<'l>, _this: JObject<'l>, path: JString<'l>) {
-    let Some(p) = (!path.is_null()).then(|| jstr(&mut env, &path)).flatten() else { return };
-    let _ = slint::invoke_from_event_loop(move || wappen_einlesen(PathBuf::from(p)));
+    let p = (!path.is_null()).then(|| jstr(&mut env, &path)).flatten().unwrap_or_default();
+    let pfade: Vec<PathBuf> = p.lines().filter(|z| !z.is_empty()).map(PathBuf::from).collect();
+    let _ = slint::invoke_from_event_loop(move || wappen_einlesen(pfade));
 }
 
 /// Gewählte Datenpakete und Bankdateien (Kopien im Cache-Ordner, ein Pfad je Zeile); `None` = abgebrochen.
@@ -591,19 +592,58 @@ pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeDataFil
     let _ = slint::invoke_from_event_loop(move || daten::gewaehlt(pfade));
 }
 
-fn wappen_einlesen(datei: PathBuf) {
-    let (Some(w), Some(ziel)) = (with_st(|s| s.w()), doks::WAPPEN_DIR.get()) else { return };
-    w.set_st_wappen_laeuft(true);
-    flash(tr("wappenRunning"));
-    std::thread::spawn(move || {
-        let r = std::fs::read(&datei).map_err(|e| i18n::Fehler::neu("wappenErrRead", e.to_string())).and_then(|b| wappen::importieren(&b, ziel));
-        let _ = std::fs::remove_file(&datei);
-        let _ = slint::invoke_from_event_loop(move || wappen_neu(match r {
-            Ok(n) => trf("wappenCount", &[("count", &n.to_string())]),
-            Err(e) => e.text(sprache::aktuell()),
-        }));
+/// Dateien, die das System an Cardfold übergibt (Teilen, „Öffnen mit“). Beim Kaltstart steht die App noch nicht.
+#[cfg(any(target_os = "android", target_os = "ios"))]
+fn geoeffnet(pfade: Vec<PathBuf>, versuche: u32) {
+    if with_st(|_| ()).is_some() { daten::gewaehlt(pfade); }
+    else if versuche > 0 { slint::Timer::single_shot(std::time::Duration::from_millis(250), move || geoeffnet(pfade, versuche - 1)); }
+}
+
+/// Über Android geteilte oder geöffnete Dateien (Kopien im Cache-Ordner, ein Pfad je Zeile).
+#[unsafe(no_mangle)]
+#[cfg(target_os = "android")]
+pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeOpenedFiles<'l>(mut env: JNIEnv<'l>, _this: JObject<'l>, paths: JString<'l>) {
+    let Some(p) = (!paths.is_null()).then(|| jstr(&mut env, &paths)).flatten() else { return };
+    let pfade: Vec<PathBuf> = p.lines().filter(|z| !z.is_empty()).map(PathBuf::from).collect();
+    // Vor dem Start der Oberfläche nimmt Slint noch nichts an.
+    std::thread::spawn(move || for _ in 0..40 {
+        let q = pfade.clone();
+        if slint::invoke_from_event_loop(move || geoeffnet(q, 40)).is_ok() { return; }
+        std::thread::sleep(std::time::Duration::from_millis(250));
     });
 }
+
+fn wappen_einlesen(pfade: Vec<PathBuf>) {
+    let dateien = pfade.into_iter().map(|p| {
+        let r = std::fs::read(&p).map_err(|e| i18n::Fehler::neu("wappenErrRead", e.to_string()));
+        let _ = std::fs::remove_file(&p);
+        (daten::dateiname(&p), r)
+    }).collect();
+    wappen_uebernehmen(dateien);
+}
+
+/// Wappendateien (Name, Inhalt) im Hintergrund übernehmen. Das Ergebnis steht kurz unten und bleibt in den Einstellungen stehen.
+fn wappen_uebernehmen(dateien: Vec<(String, Result<Vec<u8>, i18n::Fehler>)>) {
+    let Some(w) = with_st(|s| s.w()) else { return };
+    let Some(ziel) = doks::WAPPEN_DIR.get().filter(|_| !dateien.is_empty()) else { wappen_neu(trf("wappenErrRead", &[("detail", "")])); return };
+    w.set_st_wappen_laeuft(true);
+    w.set_st_wappen_stand(ss(tr("wappenRunning")));
+    flash(tr("wappenRunning"));
+    std::thread::spawn(move || {
+        let (mut n, mut fehler) = (0, vec![]);
+        for (name, inhalt) in dateien {
+            match inhalt.and_then(|b| wappen::importieren(&name, &b, ziel)) { Ok(k) => n += k, Err(e) => fehler.push((name, e)) }
+        }
+        let _ = slint::invoke_from_event_loop(move || {
+            let mut text: Vec<String> = fehler.into_iter().map(|(name, e)| format!("{name}: {}", e.text(sprache::aktuell()))).collect();
+            if n > 0 { text.insert(0, trf("wappenCount", &[("count", &n.to_string())])); }
+            wappen_neu(text.join("\n"));
+        });
+    });
+}
+
+/// Länderkodes der importierten Wappen, z. B. „D · USA“.
+fn wappen_liste() -> String { doks::WAPPEN_DIR.get().map_or(String::new(), |d| wappen::kodes(d).join(" · ")) }
 
 fn wappen_entfernen() {
     if let Some(d) = doks::WAPPEN_DIR.get() { wappen::entfernen(d); }
@@ -615,6 +655,8 @@ fn wappen_neu(meldung: String) {
     w.set_st_wappen_laeuft(false);
     w.set_st_wappen(doks::WAPPEN_DIR.get().map_or(0, |d| wappen::anzahl(d)) as i32);
     texte_neu(&w);
+    let liste = wappen_liste();
+    w.set_st_wappen_stand(ss(if liste.is_empty() { meldung.clone() } else { format!("{meldung}\n{liste}") }));
     flash(meldung);
 }
 
@@ -2105,7 +2147,6 @@ fn android_main(app: slint::android::AndroidApp) {
     absturz_protokoll(data_dir.clone());
     unpack_logos(&data_dir);
     let _ = doks::LOGO_DIR.set(data_dir.join("logos"));
-    let _ = doks::WAPPEN_DIR.set(data_dir.join("wappen"));
     let _ = vault::NACH_SPEICHERN.set(orte::nach_speichern);
     let _ = APP.set(app.clone());
     slint::android::init(app).expect("Slint-Android");
@@ -2136,6 +2177,7 @@ pub extern "C" fn cardfold_ios_main() {
     start(&w, data_dir);
     tastatur_ios::start(&w);
     ios::start(&w);
+    ios::oeffnen_einrichten();
     log::info!("Oberfläche bereit: {} ms", t0.elapsed().as_millis());
     w.run().expect("Ereignisschleife");
 }
@@ -2143,6 +2185,8 @@ pub extern "C" fn cardfold_ios_main() {
 /// Zustand anlegen und alle Rückrufe verbinden (auf dem Handy aus `android_main`, am PC aus dem Oberflächentest).
 fn start(w: &AppWindow, data_dir: PathBuf) {
     datenort::setzen(data_dir.clone());
+    // Hier für alle Geräte: Fehlte der Ordner, bliebe ein Wappen-Import ohne jede Wirkung.
+    let _ = doks::WAPPEN_DIR.set(data_dir.join("wappen"));
     let cfg = Cfg::load(&data_dir);
     // Sprache vor allen übersetzten Texten bestimmen: nachgeladene Dateien, dann Wahl bzw. Systemsprache.
     let lang = sprache::start(&data_dir, cfg.sprache.as_deref());
@@ -2249,6 +2293,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
         ios::wappen_waehlen();
         call_void("pickEmblemFile");
     });
+    w.set_st_wappen_stand(ss(wappen_liste()));
     w.on_st_daten_holen(daten::holen);
     w.on_st_eigene_loeschen(daten::eigene_loeschen_fragen);
     w.on_st_daten_holen_art(daten::holen_art);

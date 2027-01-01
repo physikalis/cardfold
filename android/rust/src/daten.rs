@@ -20,6 +20,8 @@ thread_local! {
     static SCHLANGE: RefCell<VecDeque<PathBuf>> = const { RefCell::new(VecDeque::new()) };
     /// Paket, das auf die Antwort der Rückfrage wartet (Dateiname, Inhalt).
     static WARTET: RefCell<Option<(String, Vec<u8>)>> = const { RefCell::new(None) };
+    /// Darunter gefundene Wappen; sie gehen am Ende gesammelt in den Wappen-Import.
+    static WAPPEN: RefCell<Vec<(String, Result<Vec<u8>, crate::i18n::Fehler>)>> = const { RefCell::new(Vec::new()) };
     /// Meldungen des laufenden Imports.
     static MELDUNGEN: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
 }
@@ -72,6 +74,10 @@ fn weiter() {
         let name = dateiname(&pfad);
         let gelesen = std::fs::read(&pfad);
         let _ = std::fs::remove_file(&pfad);
+        if gelesen.as_ref().is_ok_and(|b| crate::wappen::erkannt(&name, b)) {
+            WAPPEN.with(|w| w.borrow_mut().push((name, gelesen.map_err(|e| crate::i18n::Fehler::neu("wappenErrRead", e.to_string())))));
+            continue;
+        }
         match gelesen.map_err(|e| Fehler::Speichern(e.to_string())).and_then(|b| datenpaket::datei_zu_paket(&name, &b, &jetzt())) {
             Ok(inhalt) => if !versuchen(&name, inhalt, false) { return },
             Err(e) => meldung(format!("{name}: {e}")),
@@ -161,6 +167,8 @@ fn fertig() {
     });
     if let Some(w) = fenster { crate::texte_neu(&w); }
     if !text.is_empty() { flash(text); }
+    let wappen = WAPPEN.with(|w| std::mem::take(&mut *w.borrow_mut()));
+    if !wappen.is_empty() { crate::wappen_uebernehmen(wappen); }
 }
 
 pub fn eigene_da() -> bool { datenpaket::eigene_da(&datenort::config_dir()) }
