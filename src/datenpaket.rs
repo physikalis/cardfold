@@ -459,6 +459,39 @@ mod tests {
         p
     }
 
+    /// Werkzeug: aus einem eigenen Logoordner ein Logo-Paket für die anderen Geräte machen und zur Probe importieren.
+    /// `CARDFOLD_LOGOORDNER=… CARDFOLD_PAKET=….paket cargo test logopaket_aus_ordner -- --ignored --nocapture`
+    #[test]
+    #[ignore = "braucht einen Logoordner"]
+    fn logopaket_aus_ordner() {
+        let von = std::path::PathBuf::from(std::env::var_os("CARDFOLD_LOGOORDNER").expect("CARDFOLD_LOGOORDNER"));
+        let nach = std::path::PathBuf::from(std::env::var_os("CARDFOLD_PAKET").expect("CARDFOLD_PAKET"));
+        let mut namen: Vec<String> = std::fs::read_dir(&von).unwrap().filter_map(|e| e.ok()?.file_name().into_string().ok())
+            .filter(|n| n.ends_with(".svg") && !n.starts_with("wappen ") && !n.contains(" alt vom ")).collect();
+        namen.sort();
+        let stand = chrono::Local::now().format("%Y-%m-%dT%H:%M");
+        let mut out = format!("{}\nstand: {stand}\nquelle: eigener Logoordner\n", Art::Logos.kopf());
+        let (mut drin, mut weg) = (vec![], vec![]);
+        for n in namen {
+            let text = std::fs::read_to_string(von.join(&n)).unwrap_or_default().trim_start_matches('\u{feff}').replace("\r\n", "\n");
+            if !Art::Logos.name_ok(&n) || !bild_sicher(&text) || text.contains("\n=== ") { weg.push(n); continue; }
+            out.push_str(&format!("=== {n}\n{}\n", text.trim_end_matches('\n')));
+            drin.push(n);
+        }
+        let dir = ordner("logoordner");
+        let p = importieren(out.as_bytes(), &dir, "", |_| true).unwrap();
+        assert_eq!(p.dateien.len(), drin.len());
+        let ziel = dir.join("logos");
+        assert_eq!(logos_bereitstellen(&[], &dir, &ziel).unwrap(), drin.len());
+        for n in &drin {
+            let t = std::fs::read_to_string(ziel.join(n)).unwrap();
+            assert!(resvg::usvg::Tree::from_str(&t, &Default::default()).is_ok(), "{n}");
+        }
+        std::fs::write(&nach, &out).unwrap();
+        println!("{} Logos, {} Bytes; abgelehnt {}: {weg:?}", drin.len(), out.len(), weg.len());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     /// Schlüsselpaar nur für die Tests, nirgends sonst gültig.
     fn schluessel() -> minisign::KeyPair { minisign::KeyPair::generate_unencrypted_keypair().unwrap() }
 
