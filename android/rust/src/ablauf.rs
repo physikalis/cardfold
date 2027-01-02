@@ -77,7 +77,7 @@ pub fn warn_kind(t: &CardType, doc: Option<&str>) -> usize {
 pub fn archive_folders(v: &Vault, folders: &[Folder]) -> HashSet<String> {
     let marked: HashSet<String> = v.meta_text(KEY_ARCHIVE)
         .and_then(|s| serde_json::from_str::<Vec<String>>(&s).ok()).unwrap_or_default().into_iter().collect();
-    let is_arch = |n: &str| matches!(n.trim().to_lowercase().as_str(), "archiv" | "archive" | "archivo" | "alte karten" | "old cards");
+    let is_arch = |n: &str| matches!(n.trim().to_lowercase().as_str(), "archiv" | "archive" | "archivo" | "archivio" | "arquivados" | "arquivo" | "archief" | "archiwum" | "アーカイブ" | "아카이브" | "alte karten" | "old cards");
     let mut out: HashSet<String> = folders.iter().filter(|f| is_arch(&f.name) || marked.contains(&f.uuid)).map(|f| f.uuid.clone()).collect();
     loop {
         let before = out.len();
@@ -87,12 +87,31 @@ pub fn archive_folders(v: &Vault, folders: &[Folder]) -> HashSet<String> {
     out
 }
 
+/// Archivierte nur, wenn es sonst nichts gibt (Regel wie am PC): Ein archivierter Eintrag fällt weg, sobald ein aktueller
+/// ihn nach `ersetzt(aktuell, archiviert)` ersetzt.
+pub fn archivierte_weg<T>(liste: &mut Vec<T>, archiviert: impl Fn(&T) -> bool, ersetzt: impl Fn(&T, &T) -> bool) {
+    let bleibt: Vec<bool> = liste.iter().map(|x| !archiviert(x) || !liste.iter().any(|a| !archiviert(a) && ersetzt(a, x))).collect();
+    let mut i = bleibt.into_iter();
+    liste.retain(|_| i.next().unwrap_or(true));
+}
+
 /// Ordner als Archiv markieren (Schalter „Archivordner“) – gespeichert in den Meta-Daten des Tresors wie am PC.
 pub fn set_folder_archive(v: &mut Vault, uuid: &str, on: bool) {
     let mut list: Vec<String> = v.meta_text(KEY_ARCHIVE).and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
     list.retain(|u| u != uuid);
     if on { list.push(uuid.to_string()); }
     v.set_meta_text(KEY_ARCHIVE, if list.is_empty() { None } else { Some(serde_json::json!(list).to_string()) });
+}
+
+/// Zielordner für „Ins Archiv verschieben“ (Kennung, Name): oberster Archivordner, sonst ein neuer. Der neue wird
+/// markiert, denn am Namen erkennt [`archive_folders`] nur wenige Sprachen.
+pub fn archive_target(v: &mut Vault, name: &str) -> Result<(String, String), crate::vault::VaultError> {
+    let folders = v.folders();
+    let arch = archive_folders(v, &folders);
+    if let Some(f) = folders.iter().find(|f| arch.contains(&f.uuid) && !arch.contains(&f.parent)) { return Ok((f.uuid.clone(), f.name.clone())); }
+    let u = v.create_folder(name, "", "sym:inventory_2_outlined", None)?;
+    set_folder_archive(v, &u, true);
+    Ok((u, name.to_string()))
 }
 
 pub fn folder_marked_archive(v: &Vault, uuid: &str) -> bool {
@@ -254,7 +273,7 @@ pub fn cat_matches(c: &Cat, e: &Entry, t: &CardType, s: Option<(bool, i64)>) -> 
 /// Unverschlüsselte Liste für die tägliche Prüfung (Kotlin, `Faellig.kt`), auch bei gesperrtem Tresor.
 /// Je Eintrag nur: ab wann gewarnt wird, wann er abläuft, und – nur mit „Namen zeigen“ – der Titel.
 /// Archiv und Einträge ohne Termin fehlen. Ohne den Schalter „Benachrichtigung“ wird die Liste geleert.
-pub fn faellig_json(cfg: &Cfg, entries: &[Entry], type_of: &dyn Fn(&str) -> CardType, archive: &HashSet<String>) -> String {
+pub fn faellig_json(cfg: &Cfg, entries: &[Entry], type_of: &dyn Fn(&str) -> CardType, archive: &HashSet<String>) -> Value {
     let mut out = vec![];
     if cfg.notify_locked {
         for e in entries {
@@ -268,7 +287,30 @@ pub fn faellig_json(cfg: &Cfg, entries: &[Entry], type_of: &dyn Fn(&str) -> Card
             out.push(j);
         }
     }
-    serde_json::json!({ "eintraege": out }).to_string()
+    serde_json::json!({ "eintraege": out })
+}
+
+/// `faellig.json` nach Tresoren getrennt: {"tresore": {"<Datei>": {"eintraege": [...]}}}. Ältere Fassungen schrieben nur
+/// die Einträge des zuletzt geöffneten Tresors; `merker::start` ordnet sie zu.
+fn faellig_je_tresor(json: &str) -> serde_json::Map<String, Value> {
+    let mut j: Value = serde_json::from_str(json).unwrap_or_default();
+    if j["eintraege"].is_array() { return [(String::new(), j)].into_iter().collect(); }
+    j["tresore"].as_object_mut().map(std::mem::take).unwrap_or_default()
+}
+
+/// Einträge eines Tresors bzw. aller (`None`).
+pub fn faellig_liste(json: &str, tresor: Option<&str>) -> Vec<Value> {
+    faellig_je_tresor(json).into_iter().filter(|(n, _)| tresor.is_none_or(|t| t == n))
+        .flat_map(|(_, t)| t["eintraege"].as_array().cloned().unwrap_or_default()).collect()
+}
+
+/// Liste eines Tresors ersetzen (`None` = entfernen), die der anderen behalten.
+pub fn faellig_mit(json: &str, tresor: &str, liste: Option<Value>) -> String {
+    let mut m = faellig_je_tresor(json);
+    m.remove("");
+    match liste { Some(l) => { m.insert(tresor.to_string(), l); } None => { m.remove(tresor); } }
+    if m.is_empty() && json.is_empty() { return String::new(); }
+    serde_json::json!({ "tresore": m }).to_string()
 }
 
 /// Eine geplante Mitteilung (iPhone und iPad): Tag, Schlüssel der Lage, Titel und Text.
@@ -280,8 +322,7 @@ pub struct Meldung { pub tag: chrono::NaiveDate, pub lage: String, pub titel: St
 /// letzte gleiche Meldung mindestens sieben Tage zurückliegt. `zuletzt` = letzte schon gezeigte Meldung.
 #[cfg_attr(not(any(target_os = "ios", test)), allow(dead_code))]
 pub fn meldeplan(json: &str, ab: chrono::NaiveDate, zuletzt: Option<(chrono::NaiveDate, String)>) -> Vec<Meldung> {
-    let j: Value = serde_json::from_str(json).unwrap_or_default();
-    let liste: Vec<(chrono::NaiveDate, bool, String)> = j["eintraege"].as_array().into_iter().flatten().filter_map(|e| {
+    let liste: Vec<(chrono::NaiveDate, bool, String)> = faellig_liste(json, None).iter().filter_map(|e| {
         let tag = chrono::NaiveDate::parse_from_str(e["ab"].as_str()?, "%Y-%m-%d").ok()?;
         Some((tag, e["abo"].as_bool().unwrap_or(false), e["name"].as_str().unwrap_or("").trim().to_string()))
     }).collect();
@@ -323,6 +364,39 @@ mod tests {
         assert_eq!(meldeplan(j, t("2027-01-13"), Some((t("2027-01-12"), p[0].lage.clone())))[0].tag, t("2027-01-13"));
         assert!(meldeplan(r#"{"eintraege":[]}"#, t("2027-01-01"), None).is_empty());
         assert!(meldeplan("kaputt", t("2027-01-01"), None).is_empty());
+    }
+
+    #[test]
+    fn faellige_je_tresor() {
+        let alt = r#"{"eintraege":[{"ab":"2027-01-10"}]}"#;
+        assert_eq!(faellig_liste(alt, None).len(), 1);
+        let l = |n: usize| serde_json::json!({ "eintraege": vec![serde_json::json!({"ab": "2027-01-10"}); n] });
+        let t = faellig_mit(&faellig_mit("", "A.kdbx", Some(l(2))), "B.kdbx", Some(l(1)));
+        assert_eq!([Some("A.kdbx"), Some("B.kdbx"), Some("C.kdbx"), None].map(|n| faellig_liste(&t, n).len()), [2, 1, 0, 3]);
+        let t = faellig_mit(&t, "B.kdbx", None);
+        assert_eq!(faellig_liste(&t, None).len(), 2);
+        assert_eq!(faellig_mit("", "A.kdbx", None), "");
+    }
+
+    /// Der Archivordner gilt auch mit einem Namen außerhalb der festen Liste als Archiv (nachgeladene Sprache) und wird nur einmal angelegt.
+    #[test]
+    fn archiv_in_jeder_sprache() {
+        let d = std::env::temp_dir().join(format!("cardfold-archiv-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let p = d.join("A.kdbx");
+        let mut v = Vault::create(&p, "Testpasswort 1", "A").unwrap();
+        let mut e = v.new_entry("login");
+        e.title = "Probe".into();
+        v.upsert(&e).unwrap();
+        let (u, name) = archive_target(&mut v, "Архив").unwrap();
+        v.move_entry(&e.uuid, &u).unwrap();
+        assert_eq!(name, "Архив");
+        let mut v = Vault::open(&p, "Testpasswort 1").unwrap();
+        assert!(archive_folders(&v, &v.folders()).contains(&u), "Archivordner nicht erkannt");
+        // Auch nach einem Sprachwechsel kein zweiter Ordner, sondern der vorhandene unter seinem Namen.
+        assert_eq!(archive_target(&mut v, "보관").unwrap(), (u, "Архив".to_string()));
+        assert_eq!(v.folders().len(), 1);
+        let _ = std::fs::remove_dir_all(&d);
     }
 
     #[test]

@@ -1,0 +1,1 @@
+Autouzupełnianie rozpoznaje też pola kodów jednorazowych, których strony nie oznaczają. Nowości: klawiatura dla aplikacji bez autouzupełniania, siedem nowych języków, przeglądanie i otwieranie kopii zapasowych na urządzeniu. Blokada nie powoduje już utraty niedokończonych wpisów. Synchronizacja scala równoczesne zmiany i działa też przez kabel USB lub Wi-Fi komputera.

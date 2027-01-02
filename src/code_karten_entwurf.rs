@@ -7,7 +7,6 @@
 //! Von Hand: CARDFOLD_CODE_PNG=<Ordner> cargo test code_karten_vorschau -- --ignored --nocapture
 
 use super::*;
-use std::fmt::Write as _;
 
 const DUNKEL: &str = "#1b1f23";
 const GRAU: &str = "#5f6b76";

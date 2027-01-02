@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cardfold-Tastatur: nur Knöpfe mit Feldnamen, keine Buchstaben; der Rückweg zur vorherigen Tastatur ist eine eigene Taste. -->
+<input-method xmlns:android="http://schemas.android.com/apk/res/android" android:supportsSwitchingToNextInputMethod="true">
+    <subtype android:label="@string/app_name" android:imeSubtypeMode="keyboard" android:isAsciiCapable="false" />
+</input-method>

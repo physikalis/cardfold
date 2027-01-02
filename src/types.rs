@@ -232,6 +232,9 @@ pub fn orphan_field(key: &str) -> FieldDef {
         OTP_FIELDS.iter().find(|r| r.0 == key).map(|&(k, kind, label, protected)| FieldDef {
             key: k.into(), kind: kind.into(), group: "other".into(), label_key: Some(label.into()), custom_label: None,
             protected, show_on_card: false, options: vec![], default_value: None, copy: None })
+    }).or_else(|| {
+        // Weitere Adressen (src/adressen.rs)
+        (key == "KP2A_URL" || key.starts_with("KP2A_URL_")).then(|| FieldDef { label_key: Some("fieldUrlMore".into()), custom_label: None, ..FieldDef::custom(key, "url") })
     });
     match known {
         Some(mut f) => { f.group = "other".into(); f.show_on_card = false; f.default_value = None; f.copy = None; f }

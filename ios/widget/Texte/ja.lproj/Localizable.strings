@@ -1,0 +1,5 @@
+"Karte" = "カード";
+"Code einer Karte" = "カードのコード";
+"Zeigt den QR- oder Strichcode einer Karte." = "カードの QR コードまたはバーコードを表示します。";
+"Code groß zeigen" = "コードを大きく表示";
+"Karte in Cardfold öffnen, Code groß zeigen und dort als Widget freigeben. Danach hier lange drücken und die Karte wählen." = "Cardfold でカードを開き、コードを大きく表示して、ウィジェットとして追加してください。その後、ここを長押ししてカードを選択します。";

@@ -1,0 +1,23 @@
+<p><b>Cardfold</b> guarda logins, cartões bancários e de fidelidade, documentos, redes Wi-Fi e notas em um cofre criptografado – exibidos como cartões, como os que você leva na carteira.</p>
+<p><b>Offline e aberto</b></p>
+<ul>
+<li>Sem conexão com a internet, sem conta, sem anúncios, sem rastreadores.</li>
+<li>Cofre no formato aberto do KeePass (KDBX 4): pode ser lido com KeePassXC, KeePass e outros programas.</li>
+<li>Sincronização com o PC somente direta, pelo Wi-Fi ou por cabo USB, com criptografia de ponta a ponta.</li>
+</ul>
+<p><b>Recursos</b></p>
+<ul>
+<li>Desbloqueio por impressão digital, bloqueio automático, capturas de tela bloqueadas (pode ser desativado).</li>
+<li>Preenchimento em apps e sites, também para códigos de uso único e cartões; um teclado próprio para apps que não oferecem suporte ao preenchimento.</li>
+<li>Códigos de dois fatores (TOTP) com importação do Google Authenticator.</li>
+<li>Gerador de senhas e frases-senha, visão geral de segurança (senhas fracas, reutilizadas, antigas e vencidas) – tudo no dispositivo.</li>
+<li>Cartões fidelidade e de associado com código de barras para apresentar no caixa.</li>
+<li>Redes Wi-Fi com QR code para compartilhar.</li>
+<li>Avisos de vencimento para cartões e documentos.</li>
+<li>Imagens de cartão, cores e tipos de cartão próprios, arquivos como anexo, tags e categorias.</li>
+<li>Arquivo-chave como segundo fator para o cofre, folha de emergência para imprimir.</li>
+<li>Referências de campo, marcadores e chaves de acesso do KeePass são lidos e mantidos sem alterações.</li>
+<li>Interface em alemão, inglês, espanhol, francês, italiano, português, holandês, polonês, japonês e coreano; outros idiomas podem ser carregados.</li>
+</ul>
+<p><b>Brasões para passaporte e documento</b></p>
+<p>Se faltar um brasão, crie-o você mesmo na <a href="https://physikalis.github.io/wappen-werkstatt/">oficina de brasões</a> no GitHub e importe o arquivo nas configurações.</p>

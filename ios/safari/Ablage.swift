@@ -6,9 +6,15 @@ struct SafariFreigabe: Decodable {
     struct Code: Decodable { let ab: Double; let bis: Double; let wert: String }
 
     let titel: String
+    /// Kennung des Eintrags; nur bei Anmeldungen, fehlt in Dateien älterer Fassungen.
+    let id: String?
     let bis: Double
-    /// Rechnername des Eintrags ohne „www.“; leer, wenn er keine Adresse hat.
+    /// Erster Rechnername des Eintrags ohne „www.“; leer, wenn er keine Adresse hat.
     let host: String
+    /// Alle Rechnernamen; fehlt in Dateien älterer Fassungen.
+    let hosts: [String]?
+    /// Registrierbare Domains dazu (ebenso)
+    let domains: [String]?
     let werte: [String: String]
     let codes: [Code]
     let passwort: String?
@@ -32,10 +38,10 @@ struct SafariFreigabe: Decodable {
 
     static func loeschen() { if let d = datei { try? FileManager.default.removeItem(at: d) } }
 
-    /// Gehört die Seite zur Adresse des Eintrags (derselbe Rechner oder eine Unteradresse davon)?
+    /// Gehört die Seite zu einer Adresse des Eintrags (derselbe Rechner, eine Unterseite oder dieselbe Domain)?
     func passt(_ seite: String) -> Bool {
         let s = seite.lowercased()
-        return !host.isEmpty && host.contains(".") && (s == host || s.hasSuffix("." + host))
+        return Adressen.guete(hosts ?? [host], domains, s.hasPrefix("www.") ? String(s.dropFirst(4)) : s) > 0
     }
 
     /// Alles für die Seite; das Passwort und der Zwei-Faktor-Code nur bei passender Adresse.

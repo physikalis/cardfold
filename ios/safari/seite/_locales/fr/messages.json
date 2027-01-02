@@ -1,0 +1,73 @@
+{
+ "name": {
+  "message": "Cardfold – Remplir"
+ },
+ "beschreibung": {
+  "message": "Remplit les identifiants et les formulaires avec l’entrée que tu as partagée dans Cardfold et note les nouveaux identifiants pour Cardfold."
+ },
+ "leer": {
+  "message": "Ouvre l’entrée dans Cardfold et touche « Remplir étape par étape ». Tu pourras ensuite remplir la page ici."
+ },
+ "bereit": {
+  "message": "Prêt pour $W1$.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "fremd": {
+  "message": "L’entrée appartient à $W1$, mais la page ouverte est $W2$. Le mot de passe ne sera pas inséré ici.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "ausfuellen": {
+  "message": "Remplir"
+ },
+ "fertig": {
+  "message": "Champs remplis : $W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nichts": {
+  "message": "Aucun champ correspondant n’a été trouvé sur cette page."
+ },
+ "nurHttps": {
+  "message": "Aucune page web chiffrée (https) n’est ouverte ici."
+ },
+ "fehler": {
+  "message": "Le remplissage a échoué. Recharge la page et réessaie."
+ },
+ "speichern": {
+  "message": "Enregistrer dans Cardfold"
+ },
+ "ohnePasswort": {
+  "message": "Saisis d’abord le nom d’utilisateur et le mot de passe sur la page. Touche ensuite ici « Enregistrer dans Cardfold » avant d’envoyer."
+ },
+ "vorgemerkt": {
+  "message": "Noté sous forme chiffrée. À la prochaine ouverture du coffre, Cardfold demandera s’il faut enregistrer les identifiants."
+ },
+ "nichtVorgemerkt": {
+  "message": "Impossible de noter les identifiants. Ouvre Cardfold une fois, puis réessaie."
+ },
+ "adresseErgaenzen": {
+  "message": "Ajouter le site à « $W1$ »",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "adresseVorgemerkt": {
+  "message": "Noté. À la prochaine ouverture du coffre, Cardfold demandera s’il faut ajouter l’adresse."
+ }
+}

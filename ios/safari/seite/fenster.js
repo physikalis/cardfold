@@ -16,9 +16,9 @@ async function start() {
     await browser.scripting.executeScript({ target: ziel, files: ["felder.js", "ausfuellen.js"] });
     return (await browser.scripting.executeScript({ target: ziel, func, args })).map(x => x?.result);
   };
-  const knopf = (id, tun) => {
+  const knopf = (id, tun, ...a) => {
     const k = $(id);
-    k.textContent = t(id);
+    k.textContent = t(id, ...a);
     k.hidden = false;
     k.onclick = async () => {
       k.disabled = true;
@@ -30,13 +30,19 @@ async function start() {
   const s = await app({ was: "stand", seite });
   if (s?.titel) {
     $("titel").textContent = s.titel;
-    melde(s.passwort && !s.passt ? t("fremd", s.adresse || "–", seite) : t("bereit", seite));
+    melde((s.passwort || s.ergaenzbar) && !s.passt ? t("fremd", s.adresse || "–", seite) : t("bereit", seite));
     knopf("ausfuellen", async () => {
       const { werte } = await app({ was: "werte", seite });
       const n = (await inSeite((w, s) => globalThis.CardfoldAusfuellen(w, s), werte || {}, seite)).reduce((a, x) => a + (x || 0), 0);
       melde(n ? t("fertig", String(n)) : t("nichts"));
       return n > 0;
     });
+    // Wie die Erweiterung am PC: Adresse zum Eintrag vormerken; hinzugefügt wird sie nach Rückfrage in Cardfold.
+    if (s.ergaenzbar) knopf("adresseErgaenzen", async () => {
+      const { ok } = await app({ was: "adresse", seite });
+      melde(t(ok ? "adresseVorgemerkt" : "nichtVorgemerkt"));
+      return ok;
+    }, s.titel);
   } else melde(t("leer"));
   if (s?.speichern) knopf("speichern", async () => {
     const a = (await inSeite(s => globalThis.CardfoldAuslesen(s), seite)).find(x => x?.pass);

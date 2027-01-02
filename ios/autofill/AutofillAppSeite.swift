@@ -33,18 +33,19 @@ public func cfAutofillStand() -> Int32 {
 }
 
 @_cdecl("cf_autofill_ablegen")
-public func cfAutofillAblegen(_ json: UnsafePointer<CChar>?, _ passwort: UnsafePointer<CChar>?, _ bio: Bool) {
+public func cfAutofillAblegen(_ json: UnsafePointer<CChar>?, _ passwort: UnsafePointer<CChar>?, _ bio: Bool, _ tresor: UnsafePointer<CChar>?) {
     guard #available(iOS 17.0, *), let json = json, let passwort = passwort else { return }
-    let liste = Data(String(cString: json).utf8), pw = String(cString: passwort)
+    let liste = Data(String(cString: json).utf8), pw = String(cString: passwort), name = tresor.map { String(cString: $0) } ?? ""
     standHolen { an in
         schlange.async {
             guard an else { leeren(); return }
             var h = SHA256()
-            for d in [liste, Data([0]), Data(pw.utf8), Data([bio ? 1 : 0])] { h.update(data: d) }
+            for d in [liste, Data([0]), Data(pw.utf8), Data([bio ? 1 : 0]), Data(name.utf8)] { h.update(data: d) }
             let summe = h.finalize()
             guard summe != zuletzt || !AutofillAblage.vorhanden else { return }
             guard let eintraege = try? JSONDecoder().decode([AutofillKern.Anmeldung].self, from: liste),
                   AutofillAblage.schreiben(liste, passwort: pw, bio: bio) else { leeren(); return }
+            AutofillAblage.tresor = name
             zuletzt = summe
             vorschlagen(eintraege)
         }
@@ -55,8 +56,8 @@ public func cfAutofillAblegen(_ json: UnsafePointer<CChar>?, _ passwort: UnsafeP
 @available(iOS 17.0, *)
 private func vorschlagen(_ liste: [AutofillKern.Anmeldung]) {
     var v: [any ASCredentialIdentity] = []
-    for a in liste where a.host.contains(".") {
-        let dienst = ASCredentialServiceIdentifier(identifier: a.host, type: .domain)
+    for (a, host) in liste.flatMap({ a in a.rechner.map { (a, $0) } }) where host.contains(".") {
+        let dienst = ASCredentialServiceIdentifier(identifier: host, type: .domain)
         if !a.pass.isEmpty { v.append(ASPasswordCredentialIdentity(serviceIdentifier: dienst, user: a.user.isEmpty ? a.titel : a.user, recordIdentifier: a.id)) }
         if #available(iOS 18.0, *), a.otp != nil {
             v.append(ASOneTimeCodeCredentialIdentity(serviceIdentifier: dienst, label: a.user.isEmpty ? a.titel : a.user, recordIdentifier: a.id))

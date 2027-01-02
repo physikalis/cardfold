@@ -5,6 +5,7 @@ use crate::*;
 use slint::{Rgba8Pixel, SharedPixelBuffer};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
+#[derive(Clone)]
 pub struct Adopt { pub group: Group, pub members: Vec<Member>, pub me: Identity, pub bytes: Vec<u8>, pub pw: String }
 
 #[derive(Default)]
@@ -14,6 +15,8 @@ pub struct SyncState {
     pub pushed: HashMap<PathBuf, u64>,
     /// Statuszeile je Abgleichsgruppe
     pub status: HashMap<String, String>,
+    /// Letzter Fehler eines von selbst gestarteten oder ankommenden Abgleichs (mit Uhrzeit), bis wieder einer gelingt
+    pub fehler: Option<String>,
     /// letzter Abgleich je Gerät
     pub last: HashMap<String, chrono::DateTime<chrono::Local>>,
     /// Kopplung als neues Gerät: Some(None) = neuer Tresor (Startseite), Some(Some(p)) = in geöffneten Tresor
@@ -21,6 +24,8 @@ pub struct SyncState {
     pub host: Option<PathBuf>,
     pub found: Vec<(String, SocketAddr)>,
     pub adopt: Option<Adopt>,
+    /// Eigenes WLAN nach getaner Arbeit schließen
+    pub netz_ende: Option<Instant>,
     /// Laufende Chip-Anfrage an ein Handy (chip_handy_ui.rs)
     pub chip: Option<crate::chip_handy_ui::ChipLauf>,
 }
@@ -78,7 +83,6 @@ impl App {
     pub fn sync_lock(&mut self) {
         self.chip_handy_abbrechen();
         if let Some(e) = &self.sync.engine { e.clear(); e.set_suche(false); }
-        if crate::eigenes_netz::offen() { self.netz_schalten(); }
         self.sync.pushed.clear();
         self.sync.join_target = None;
         self.sync.host = None;
@@ -107,26 +111,41 @@ impl App {
         if self.sync.engine.is_none() { return; }
         self.sync_push(false);
         let w = self.w();
+        let koppelt = w.get_pair_mode() != "";
+        // Das eigene WLAN bleibt nur so lange offen, wie es gebraucht wird.
+        let fertig = self.vaults.is_empty() && self.sync.adopt.is_none() || self.sync.netz_ende.is_some_and(|t| Instant::now() >= t);
+        if fertig && !koppelt && !w.get_netz_busy() && crate::eigenes_netz::offen() { self.netz_schalten(); }
+        // Abgelaufenen Kopplungscode erneuern, solange er angezeigt wird.
+        if w.get_pair_mode() == "host" && self.sync.engine.as_ref().is_some_and(|e| e.pairing_abgelaufen()) { self.sync_add(); }
         if w.get_page() == "home" && w.get_content() == "sync" { self.refresh_sync(); }
     }
+
+    fn netz_bald_zu(&mut self) { self.sync.netz_ende = Some(Instant::now() + Duration::from_secs(120)); }
 
     // ---- Ereignisse aus dem Netz ----
 
     pub fn sync_event(&mut self, ev: Event) {
         let w = self.w();
+        if matches!(ev, Event::Received { .. } | Event::Done { .. } | Event::PairedHost { .. } | Event::Joined { .. }) { self.sync.fehler = None; }
         match ev {
             Event::Received { sync_id, from, from_name, bytes, pw } => {
                 let Some(vi) = self.vault_by_sync(&sync_id) else { return };
-                match self.vaults[vi].v.merge_transfer(&bytes, &pw) {
+                self.netz_bald_zu();
+                let r = self.vaults[vi].v.merge_transfer(&bytes, &pw);
+                self.vaults[vi].refresh();
+                match r {
                     Ok(_) => {
-                        self.vaults[vi].refresh();
                         self.sync.last.insert(from, chrono::Local::now());
                         self.sync.status.insert(sync_id, self.tf("syncLast", &[("time", &hhmm()), ("name", &from_name)]));
                         self.sync_push(false);
                         self.rebuild_nav();
                         self.refresh_content();
                     }
-                    Err(e) => { self.sync.status.insert(sync_id, self.tf("syncFailed", &[("error", &e.to_string())])); }
+                    Err(e) => {
+                        let text = self.tf("syncFailed", &[("error", &e.to_string())]);
+                        self.sync.status.insert(sync_id, text.clone());
+                        self.snack(text, None);
+                    }
                 }
             }
             Event::Done { sync_id, from_name, exchanged } => {
@@ -134,6 +153,7 @@ impl App {
             }
             Event::PairedHost { sync_id, member } => {
                 let Some(vi) = self.vault_by_sync(&sync_id) else { return };
+                self.netz_bald_zu();
                 let v = &mut self.vaults[vi].v;
                 let mut m = v.sync_members();
                 m.retain(|x| x.id != member.id);
@@ -150,6 +170,7 @@ impl App {
             }
             Event::Joined { group, members, vault_name, host_name, me, bytes, pw } => {
                 w.set_pair_busy(false);
+                self.netz_bald_zu();
                 let host_id = members.iter().find(|m| m.name == host_name).map(|m| m.id.clone());
                 match self.sync.join_target.take() {
                     Some(Some(path)) => {
@@ -185,8 +206,18 @@ impl App {
                     if self.sync.found.len() == 1 { w.set_pair_found_index(0); }
                 }
             }
-            Event::Error(msg) => eprintln!("Abgleich: {msg}"),
-            Event::NichtErreicht { sync_id, getrennt } => { let t = self.t(if getrennt { "syncIsolated" } else { "syncUnreachable" }); self.sync.status.insert(sync_id, t); }
+            Event::Error(msg) => {
+                eprintln!("Abgleich: {msg}");
+                // Fremde Programme, die den Anschluss nur abtasten, sind kein Fehler des Abgleichs.
+                if !msg.contains(&self.t("errSyncUnknownRequest")) { self.sync.fehler = Some(format!("{} · {msg}", hhmm())); }
+            }
+            Event::NichtErreicht { sync_id, getrennt, grund } => {
+                let t = match grund {
+                    Some(g) => self.tf("syncFailed", &[("error", &g)]),
+                    None => self.t(if getrennt { "syncIsolated" } else { "syncUnreachable" }),
+                };
+                self.sync.status.insert(sync_id, t);
+            }
             Event::ChipAngenommen { id, handy } => self.chip_angenommen(&id, &handy),
             Event::ChipErgebnis { id, handy, ergebnis } => self.chip_ergebnis(&id, &handy, ergebnis),
             // Der PC liest keine Chips (kein Chipleser gemeldet): Anfragen kommen hier nicht an.
@@ -205,10 +236,11 @@ impl App {
         let me = v.sync_identity(&iid);
         w.set_sync_vault(ss(v.name()));
         w.set_sync_me(ss(me.as_ref().map(|m| m.name.clone()).unwrap_or_else(|| self.st.device_name())));
-        let status = match (&me, v.sync_group()) {
+        let mut status = match (&me, v.sync_group()) {
             (Some(_), Some(g)) => self.sync.status.get(&g.sync_id).cloned().unwrap_or_else(|| self.t("syncNever")),
             _ => self.t("syncNotSetUp"),
         };
+        if let Some(f) = self.sync.fehler.as_ref().filter(|f| me.is_some() && !status.contains(f.split_once(" · ").map_or("", |(_, m)| m))) { status = format!("{status}\n{f}"); }
         w.set_sync_status(ss(status));
         let mut devs: Vec<SyncDev> = vec![];
         if let Some(me) = &me {
@@ -279,6 +311,7 @@ impl App {
         let w = self.w();
         if w.get_netz_busy() { return; }
         w.set_netz_busy(true);
+        self.sync.netz_ende = None;
         w.set_netz_fehler(ss(""));
         let zu = crate::eigenes_netz::offen() || w.get_netz_name() != "";
         std::thread::spawn(move || {
@@ -333,14 +366,15 @@ impl App {
             match parsed { Some(x) => addrs.push(x), None => { w.set_pair_status(ss(self.t("syncChooseDevice"))); return; } }
         }
         if let Some((_, x)) = usize::try_from(idx).ok().and_then(|i| self.sync.found.get(i)) { addrs.push(*x); }
-        if addrs.is_empty() { w.set_pair_status(ss(self.t("syncChooseDevice"))); return; }
+        // Ohne Adresse ruft das andere Gerät an (USB-Kabel).
+        let wartet = addrs.is_empty();
         let Some(e) = self.sync_engine() else { return };
         let iid = self.st.install_id();
         // Schon eingerichteter Tresor behält seinen Geräteschlüssel, sonst stünde das Gerät doppelt in der Liste.
         let existing = match &self.sync.join_target { Some(Some(p)) => self.vaults.iter().find(|x| &x.v.path == p).and_then(|x| x.v.sync_identity(&iid)), _ => None };
         match existing { Some(me) => e.join_as(addrs, &digits, me), None => e.join(addrs, &digits, &self.st.device_name(), &iid) }
         w.set_pair_busy(true);
-        w.set_pair_status(ss(self.t("syncPairing")));
+        w.set_pair_status(ss(self.t(if wartet { "syncWaiting" } else { "syncPairing" })));
     }
 
     pub fn pair_cancel(&mut self) {
@@ -354,15 +388,23 @@ impl App {
 
     /// Neuer Tresor aus einer Kopplung (Startseite → „Von anderem Gerät übernehmen“).
     pub fn adopt_vault(&mut self, path: PathBuf, pw: String) -> bool {
-        let Some(a) = self.sync.adopt.take() else { return false };
+        // Erst nach Erfolg verwerfen: Ein zweiter Versuch (anderer Ordner, Platz geschaffen) soll dieselben Daten übernehmen.
+        let Some(a) = self.sync.adopt.clone() else { return false };
         let w = self.w();
         w.set_busy(true);
         w.set_nv_error(ss(""));
         std::thread::spawn(move || {
             let t0 = Instant::now();
-            let r = Vault::adopt(&path, &a.bytes, &a.pw, &pw).and_then(|mut v| { v.sync_store_joined(&a.me, &a.group, &a.members)?; Ok(v) });
+            let r = Vault::adopt(&path, &a.bytes, &a.pw, &pw).and_then(|mut v| {
+                let r = v.sync_store_joined(&a.me, &a.group, &a.members);
+                if r.is_err() { let _ = std::fs::remove_file(&path); }
+                r.map(|_| v)
+            });
             let ms = t0.elapsed().as_millis();
-            let _ = slint::invoke_from_event_loop(move || with_app(move |app| { app.w().set_nv_adopt(ss("")); app.opened(path, r, ms, true, true); }));
+            let _ = slint::invoke_from_event_loop(move || with_app(move |app| {
+                if r.is_ok() { app.sync.adopt = None; app.w().set_nv_adopt(ss("")); }
+                app.opened(path, r, ms, true, true);
+            }));
         });
         true
     }
