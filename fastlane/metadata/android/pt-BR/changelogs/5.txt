@@ -1,0 +1,1 @@
+O preenchimento agora também reconhece campos de código de uso único que os sites não identificam. Novo: teclado próprio para apps sem preenchimento, mais sete idiomas, ver e abrir backups no dispositivo. Ao bloquear, os dados já digitados não se perdem mais. A sincronização combina alterações simultâneas e também funciona pelo cabo USB ou por um Wi-Fi do PC.

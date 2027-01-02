@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "Cardfold";
+"NSLocalNetworkUsageDescription" = "Wi-Fi 上のご自身のデバイスと保管庫を直接同期するために使用します。";
+"NSFaceIDUsageDescription" = "Face ID で保管庫のロックを解除するために使用します。";
+"NSCameraUsageDescription" = "QR コード、バーコード、身分証の文字列をカメラで読み取るために使用します。画像は保存されません。";
+"NFCReaderUsageDescription" = "パスポートや身分証の IC チップを読み取り、データを保管庫に入力するために使用します。";

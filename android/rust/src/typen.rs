@@ -4,6 +4,7 @@
 use crate::edit::{self, ConfirmAct};
 use crate::types::{self, CardType, FieldDef};
 use crate::{ablauf, field_label, group_label, option_label, ss, sym, t_or, tr, trf, type_name, with_st, AppWindow, TypFeld, TypZeile, Typen};
+use serde_json::{Value, json};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use std::cell::RefCell;
 
@@ -12,6 +13,7 @@ const SYMBOLE: [&str; 16] = ["credit_card", "account_balance", "badge", "card_me
     "shopping_bag", "directions_car", "flight", "home", "school", "work", "local_library", "redeem"];
 
 /// Offener Kartentyp
+#[derive(Clone)]
 struct Te { id: Option<String>, name: String, icon: String, karte: bool, zahlkarte: bool, design: Option<String>, felder: Vec<FieldDef>,
             tag: String, warn: Option<i64>, gruppen: Vec<String>, aus_eintrag: bool, offen: Option<usize> }
 
@@ -25,6 +27,8 @@ thread_local! {
     static TIPP: RefCell<Option<(usize, bool, String)>> = const { RefCell::new(None) };
     /// Der offene Typ kam aus der Detailansicht eines Eintrags.
     static DETAIL: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// Stand beim Öffnen; `None` nach einem wieder aufgenommenen Entwurf (gilt immer als geändert)
+    static AUSGANG: RefCell<Option<Value>> = const { RefCell::new(None) };
 }
 
 fn model<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> { ModelRc::new(VecModel::from(v)) }
@@ -93,6 +97,42 @@ fn zeigen() {
     });
 }
 
+// ---- Entwurf beim Sperren (entwurf_handy.rs) -----------------------------------------------------
+
+/// Offener Kartentyp mit allem Getippten; `offen` (aufgeklapptes Feld) ist keine Eingabe.
+fn stand(w: &AppWindow) -> Option<Value> {
+    let mut te = TE.with(|t| t.borrow().clone())?;
+    let tipp = TIPP.with(|x| x.borrow().clone());
+    tipp_uebernehmen(&mut te, tipp);
+    let g = w.global::<Typen>();
+    Some(json!({"id": te.id, "name": g.get_name().as_str(), "symbol": te.icon, "karte": te.karte, "zahlkarte": te.zahlkarte, "design": te.design,
+        "felder": te.felder.iter().map(FieldDef::to_json).collect::<Vec<_>>(), "tag": crate::i18n::tag_speichern(g.get_tag().trim(), crate::sprache::aktuell()),
+        "warn": te.warn, "gruppen": te.gruppen, "ausEintrag": te.aus_eintrag, "neuesFeld": g.get_neues_feld().as_str()}))
+}
+
+/// Nicht gespeicherte Änderungen am offenen Kartentyp und sein Name; `None` = geschlossen oder unverändert.
+pub fn entwurf(w: &AppWindow) -> Option<(Value, String)> {
+    let j = stand(w)?;
+    if AUSGANG.with(|a| a.borrow().as_ref() == Some(&j)) { return None; }
+    let name = j["name"].as_str().unwrap_or("").to_string();
+    Some((j, name))
+}
+
+/// Kartentyp mit dem Stand vor dem Sperren wieder öffnen.
+pub fn fortsetzen(j: &Value) {
+    let text = |k: &str| j[k].as_str().map(String::from);
+    let an = |k: &str| j[k].as_bool().unwrap_or(false);
+    let te = Te { id: text("id"), name: text("name").unwrap_or_default(), icon: text("symbol").unwrap_or_else(|| "credit_card".into()), karte: an("karte"), zahlkarte: an("zahlkarte"),
+                  design: text("design"), felder: j["felder"].as_array().into_iter().flatten().filter_map(FieldDef::from_json).collect(), tag: text("tag").unwrap_or_default(),
+                  warn: j["warn"].as_i64(), gruppen: j["gruppen"].as_array().into_iter().flatten().filter_map(|g| g.as_str().map(String::from)).collect(),
+                  aus_eintrag: an("ausEintrag"), offen: None };
+    let titel = if te.id.is_some() { "editType" } else { "newType" };
+    DETAIL.set(false);
+    oeffnen(te, titel, 0);
+    with_st(|s| s.w().global::<Typen>().set_neues_feld(ss(text("neuesFeld").unwrap_or_default())));
+    AUSGANG.with(|a| *a.borrow_mut() = None);
+}
+
 pub fn schliessen() { with_st(|s| s.w().set_screen(ss(if s.vault.is_some() { "settings" } else { "unlock" }))); }
 
 // ---- Bearbeiten ----------------------------------------------------------------------------------
@@ -113,10 +153,12 @@ fn oeffnen(te: Te, titel: &str, vorlage: i32) {
         g.set_vorlage(vorlage);
         g.set_symbole(smodel(SYMBOLE.iter().map(|n| t_or(&format!("icon_{n}"), n)).collect()));
         g.set_arten(smodel(types::KIND_MENU.iter().map(|(_, k)| tr(&format!("fieldKind_{k}"))).collect()));
-        TE.with(|t| { let t = t.borrow(); let te = t.as_ref().unwrap(); g.set_name(ss(&te.name)); g.set_tag(ss(&te.tag)); });
+        TE.with(|t| { let t = t.borrow(); let te = t.as_ref().unwrap(); g.set_name(ss(&te.name)); g.set_tag(ss(crate::i18n::tag_zeigen(&te.tag, crate::sprache::aktuell()))); });
         w.set_screen(ss("type"));
     });
     auffrischen();
+    let jetzt = with_st(|s| stand(&s.w())).flatten();
+    AUSGANG.with(|a| *a.borrow_mut() = jetzt);
 }
 
 /// Bezeichnung einer Feldart; KeePass-Standardfelder heißen nach ihrer Rolle.
@@ -148,7 +190,7 @@ fn auffrischen() {
         g.set_als_karte(te.karte);
         // Vorwarnzeit: „wie Einstellung (…)“ oder eigene
         let art = te.id.as_deref().map_or(3, |id| ablauf::warn_kind(&v.type_by_id(id), None));
-        let mut zeiten = vec![trf("warnAsSetting", &[("kind", &tr(ablauf::WARN_KIND_KEYS[art])), ("time", &ablauf::warn_label(s.cfg.warn_days[art]))])];
+        let mut zeiten = vec![trf("warnAsSetting", &[("time", &ablauf::warn_label(s.cfg.warn_days[art]))])];
         zeiten.extend(ablauf::WARN_DAYS.iter().map(|d| ablauf::warn_label(*d)));
         g.set_warnzeiten(smodel(zeiten));
         g.set_warnzeit(te.warn.and_then(|d| ablauf::WARN_DAYS.iter().position(|x| *x == d)).map_or(0, |p| p as i32 + 1));
@@ -210,7 +252,12 @@ fn eintraege_setzen(te: &mut Te, zeile: usize, text: &str) {
 fn tippen(zeile: usize, liste: bool, text: &str) { TIPP.with(|x| *x.borrow_mut() = Some((zeile, liste, text.to_string()))); }
 
 fn getipptes(te: &mut Te) {
-    match TIPP.with(|x| x.borrow_mut().take()) {
+    let tipp = TIPP.with(|x| x.borrow_mut().take());
+    tipp_uebernehmen(te, tipp);
+}
+
+fn tipp_uebernehmen(te: &mut Te, tipp: Option<(usize, bool, String)>) {
+    match tipp {
         Some((z, false, t)) => name_setzen(te, z, &t),
         Some((z, true, t)) => eintraege_setzen(te, z, &t),
         None => {}
@@ -263,10 +310,10 @@ fn speichern() {
     let neu = with_st(|s| s.w().global::<Typen>().get_neues_feld().trim().to_string()).unwrap_or_default();
     if !neu.is_empty() && !feld_neu(&neu) { return; }
     aendern(|_| {});
-    let Some((name, tag)) = with_st(|s| { let w = s.w(); let g = w.global::<Typen>(); (g.get_name().trim().to_string(), g.get_tag().trim().to_string()) }) else { return };
+    let Some((name, tag)) = with_st(|s| { let w = s.w(); let g = w.global::<Typen>(); (g.get_name().trim().to_string(), crate::i18n::tag_speichern(g.get_tag().trim(), crate::sprache::aktuell())) }) else { return };
     if name.is_empty() { fehler("fieldRequired"); return; }
     if TE.with(|t| t.borrow().as_ref().is_some_and(|te| te.felder.iter().any(|f| f.kind == "select" && f.options.is_empty()))) { fehler("optionsRequired"); return; }
-    let Some(te) = TE.with(|t| t.borrow_mut().take()) else { return };
+    let Some(te) = TE.with(|t| t.borrow().clone()) else { return };
     let id = te.id.clone().unwrap_or_else(|| { let mut b = [0u8; 16]; let _ = getrandom::fill(&mut b); format!("custom.{}", b.iter().map(|x| format!("{x:02x}")).collect::<String>()) });
     // Eingebauter Typ: Kennung bleibt, unveränderter Name bleibt übersetzbar.
     let orig = types::builtin_type(&id);
@@ -274,15 +321,18 @@ fn speichern() {
     let t = CardType { id: id.clone(), name_key, custom_name, icon: te.icon, built_in: orig.is_some(), is_payment_card: te.zahlkarte, show_as_card: te.karte,
                        default_design_id: te.design, fields: te.felder, new_tag: Some(tag).filter(|t| !t.is_empty()), warn_days: te.warn };
     let r = with_st(|s| s.vault.as_mut().map(|v| v.save_type(t))).flatten().unwrap_or(Ok(()));
-    let ok = edit::after_change(r, None);
+    // Nicht gespeichert: Der Typ-Editor bleibt mit allen Eingaben offen (wie am PC).
+    if let Err(e) = &r { with_st(|s| s.w().global::<Typen>().set_fehler(ss(trf("saveFailed", &[("error", &e.to_string())])))); return; }
+    TE.with(|t| *t.borrow_mut() = None);
+    edit::after_change(r, None);
     if te.aus_eintrag {
         // Der Eintrag im Editor bekommt den neuen Typ, seine Zusatzfelder sind jetzt Typfelder.
         with_st(|s| {
-            if ok { if let Some(ed) = s.ed.as_mut() { ed.work.type_id = id; ed.custom.clear(); ed.dirty = true; } }
+            if let Some(ed) = s.ed.as_mut() { ed.work.type_id = id; ed.custom.clear(); ed.dirty = true; }
             s.w().set_screen(ss("editor"));
         });
-        if ok { edit::typ_uebernommen(); }
-    } else { fertig(); }
+        edit::typ_uebernommen();
+    } else { crate::entwurf_handy::erledigt(); fertig(); }
 }
 
 /// Typ des gezeigten Eintrags bearbeiten; danach geht es zurück zum Eintrag.
@@ -299,7 +349,7 @@ fn fertig() {
 
 pub fn abbrechen() {
     let Some(te) = TE.with(|t| t.borrow_mut().take()) else { schliessen(); return };
-    if te.aus_eintrag { with_st(|s| s.w().set_screen(ss("editor"))); } else { fertig(); }
+    if te.aus_eintrag { with_st(|s| s.w().set_screen(ss("editor"))); } else { crate::entwurf_handy::erledigt(); fertig(); }
 }
 
 fn loeschen() {
@@ -317,7 +367,7 @@ fn loeschen() {
 /// Nach der Rückfrage: eigenen Typ löschen bzw. eingebauten auf die Vorgabe zurücksetzen.
 pub fn loeschen_bestaetigt(id: &str) {
     let r = with_st(|s| s.vault.as_mut().map(|v| v.delete_type(id))).flatten().unwrap_or(Ok(()));
-    if edit::after_change(r, None) { TE.with(|t| *t.borrow_mut() = None); fertig(); }
+    if edit::after_change(r, None) { TE.with(|t| *t.borrow_mut() = None); crate::entwurf_handy::erledigt(); fertig(); }
 }
 
 /// „Als eigenen Kartentyp speichern“: Felder und Gestaltung des Eintrags übernehmen.

@@ -24,30 +24,78 @@
     return null;
   }
 
-  const istOtp = (ac, w) => ac.includes("one-time-code")
-    || hat(w, "totp", "one-time", "onetime", "one_time", "otp_code", "otpcode", "otp-code", "2fa", "twofactor", "two-factor", "two_factor", "mfa_code", "mfacode",
-      "authenticator", "verification code", "verificationcode", "einmalcode", "einmal-code", "zwei-faktor", "authentifizierungscode", "bestätigungscode")
-    || /(^|[^a-z])otp([^a-z]|$)/.test(w);
+  /// Zwei Felder nebeneinander, die nur „MM“ und „JJ“ heißen
+  const nurMonat = f => [f.hinweis, f.label].some(x => /^\s*mm\s*$/i.test(x || ""));
+  const nurJahr = f => [f.hinweis, f.label].some(x => /^\s*(jj|yy|aa){1,2}\s*$/i.test(x || ""));
+  /// Wiederholung eines neuen Passworts, auch ohne Kennzeichnung (Apple: confirmPassword)
+  const WIEDERHOLT = /confirm|repeat|retype|re-?enter|wiederhol|best(ä|ae)tig|repet|repit/;
+  /// Kennung im Namen des Feldes: „username“, „login[email]“, „j_username“
+  const KENNUNG = /(^|[\[._-])(user(_?name|_?id)?|login(_?name|_?id)?|e-?mail|benutzer(name|kennung)?|usuario)\]?$/;
+
+  // Codefelder. Die vier Muster stehen wortgleich in CardfoldAutofillService.kt (felder.test.mjs vergleicht sie).
+  const CODE_STARK = /totp|2fa|2fpin|2sv|two[-_ ]?f(a|act|ak)|two[-_ ]?step|zwei[-_ ]?faktor|doble[-_ ]?factor|dos[-_ ]?factores|authenticator|one[-_ ]?time[-_ ]?(code|pass|pin|pw|token)|ein(mal|weg)[-_ ]?(code|kode|kennwort|passwort|pin)|(^|[^a-zäöüß])(otp|tan|mfa|otc)([^a-zäöüß]|$)|(^|[^a-zäöüß]|sms|txt|user|input|mail|login)(otp|mfa)[-_ ]?(code|input|pin|pass|field|feld|value|token|digit)|(^|[^a-zäöüß])(sms|m|push|photo|foto|chip|i|e|mail|app|qr)[-_ ]?tan([^a-zäöüß]|$)|(^|[^a-zäöüß]|sms|push|photo|foto|txt)tan[-_ ]?(code|nummer|nr|eingabe|eingeben|feld|input|field|wert|value)|(auth|authentication|authentifizierungs?|autorisierungs|authorization|verify|verification|verifizierungs|verif|bestätigungs|bestaetigungs|login|anmelde|sms|email|e-mail|access|zugangs|freigabe)[-_ ]?(code|kode|token)|c[oó]digo de (verificaci[oó]n|autenticaci[oó]n|acceso|un solo uso|uso [uú]nico)|code de (v[eé]rification|validation)|clave (din[aá]mica|temporal)/;
+  const CODE_SCHWACH = /(^|[^a-zäöüß])(code|kode|c[oó]digo|token|challenge|verification|verificaci[oó]n|passcode|digits?|factor)([^a-zäöüß]|$)/;
+  const CODE_PRUEF = /security[-_ ]?code|sicherheitscode|c[oó]digo de seguridad/;
+  const CODE_NICHT = /post|plz|zip|promo|coupon|cup[oó]n|gutschein|voucher|rabatt|discount|descuento|(^|[^a-zäöüß])aktions|campaign|country|l[äa]nder|pa[ií]s|area|dial|vorwahl|captcha|refer|invit|einlad|empfehl|gift|geschenk|regalo|bar[-_ ]?code|qr[-_ ]?code|sort[-_ ]?code|swift|bic|iban|bank|produ|artikel|article|item|sku|color|colour|farb|source|lang|class|klasse|kurs|course|join|game|spiel|tax|steuer|station|airport|flug|flight|tracking|sendung|paket|reserv|buchung|booking|confirmation number|store|filial|branch|agent|partner|member|mitglied|kunden|customer|search|such|cvv|cvc|csc/;
+
+  /// 2 = sicher ein Einmalcode, 1 = nur mit Zahlenfeld oder als einziges Feld der Seite, 0 = nein
+  const codeArt = (ac, w) => ac.includes("one-time-code") ? 2 : w.includes("captcha") ? 0 : CODE_STARK.test(w) ? 2
+    : (CODE_SCHWACH.test(w) || CODE_PRUEF.test(w)) && !CODE_NICHT.test(w) ? 1 : 0;
+  /// „txtTanInput“ → „txt tan input“, damit Wortgrenzen auch in Kennungen gelten
+  const worte = t => (t || "").replace(/([a-zäöü])([A-Z])/g, "$1 $2").toLowerCase();
+  const TEXT = ["text", "tel", "number", "password", ""];
 
   /// Felder in Seitenreihenfolge: { typ, ac, name, id, hinweis, label } → Rolle je Feld (oder null).
   /// Unsichtbare und gesperrte Felder gibt der Aufrufer gar nicht erst herein.
   function zuordnen(felder) {
     const rollen = felder.map(() => null), da = new Set();
+    // Ein Kästchen je Ziffer: vier bis acht Felder der Länge 1 hintereinander
+    const einer = f => f.laenge === 1 && TEXT.includes(f.typ);
+    for (let i = 0; i < felder.length; i++) {
+      let n = 0;
+      while (i + n < felder.length && einer(felder[i + n])) n++;
+      if (n >= 4 && n <= 8 && !da.has("otp")) { for (let k = 0; k < n; k++) { rollen[i + k] = "otp"; felder[i + k].stelle = k; felder[i + k].stellen = n; } da.add("otp"); }
+      i += n;
+    }
+    // Kartennummer in Gruppen: 4-4-4-4, 4-6-5 (American Express) oder 4-4-4-4-3
+    for (let i = 0; i < felder.length; i++) {
+      const art = f => kartenrolle((f.ac || "").toLowerCase().split(/\s+/), [f.id, f.hinweis, f.name, f.label].map(x => (x || "").toLowerCase()).join(" "));
+      if (rollen[i] || art(felder[i]) !== "number") continue;
+      let n = 0, summe = 0;
+      const teil = f => f && TEXT.includes(f.typ) && f.laenge >= 3 && f.laenge <= 6 && [null, "number"].includes(art(f));
+      while (summe < 15 && teil(felder[i + n])) summe += felder[i + n++].laenge;
+      if (summe === 16 && felder[i + n]?.laenge === 3 && teil(felder[i + n]) && art(felder[i + n]) === "number") summe += felder[i + n++].laenge;
+      if (n < 3 || ![15, 16, 19].includes(summe)) break;
+      for (let k = 0, ab = 0; k < n; ab += felder[i + k++].laenge) { rollen[i + k] = "number"; Object.assign(felder[i + k], { stelle: k, stellen: n, ab, summe }); }
+      da.add("number");
+      break;
+    }
+    const allein = felder.filter(f => f.typ !== "search" && f.typ !== "select").length === 1;
+    const neu = f => /(^|\s)new-password(\s|$)/i.test(f?.ac || "");
     let letztes = -1;
     const setze = (i, r) => { rollen[i] = r; da.add(r); };
     felder.forEach((f, i) => {
+      if (rollen[i]) return;
       const ac = (f.ac || "").toLowerCase().split(/\s+/).filter(Boolean);
       const w = [f.id, f.hinweis, f.name, f.label].map(x => (x || "").toLowerCase()).join(" ");
+      const wc = [f.id, f.hinweis, f.name, f.label].map(worte).join(" "), code = codeArt(ac, wc);
+      // „Sicherheitscode“ ist nur neben anderen Kartenfeldern die Prüfnummer der Karte.
       let karte = kartenrolle(ac, w);
+      if (karte === "cvv" && !ac.includes("cc-csc") && code && !["number", "exp", "month", "year", "holder"].some(r => da.has(r)) && (f.laenge < 1 || f.laenge > 4 || !f.laenge)) karte = null;
       if (karte === "member") {
         // Steht dahinter ein Passwortfeld, ist die Kundennummer die Anmeldekennung (siehe unten).
         if (["email", "password", "select"].includes(f.typ) || ac.includes("username") || ac.includes("email")) karte = null;
         else { if (!da.has("password")) letztes = i; if (!da.has("member")) setze(i, "member"); return; }
       }
+      if (!karte && nurMonat(f) && felder[i + 1] && nurJahr(felder[i + 1])) karte = "month";
+      if (!karte && nurJahr(f) && i > 0 && nurMonat(felder[i - 1])) karte = "year";
       if (karte) { if (!da.has(karte)) setze(i, karte); return; }
       if (f.typ === "select") return;
       // Neues Passwort: dort gehört nie das alte hinein.
       if (ac.includes("new-password")) return;
+      if (f.typ === "password" && !ac.includes("current-password") && !code && (neu(felder[i - 1]) || (WIEDERHOLT.test(w) && felder.slice(0, i).some(neu)))) return;
+      const istCode = code === 2 || (code === 1 && (["tel", "number"].includes(f.typ) || f.ziffern || (f.laenge >= 4 && f.laenge <= 10) || allein));
+      if (istCode && !ac.includes("current-password") && (f.typ !== "password" || code === 2)) { if (!da.has("otp")) setze(i, "otp"); return; }
       if (f.typ === "password" || ac.includes("current-password")) {
         if (da.has("password")) return;
         setze(i, "password");
@@ -57,10 +105,9 @@
         }
         return;
       }
-      if (istOtp(ac, w)) { if (!da.has("otp")) setze(i, "otp"); return; }
       if (f.typ === "search") return;
       const kennung = `${(f.id || "").toLowerCase()} ${(f.hinweis || "").toLowerCase()}`;
-      if (ac.includes("username") || ac.includes("email") || f.typ === "email" || hat(kennung, "user", "mail", "login", "benutzer")) { if (!da.has("user")) setze(i, "user"); return; }
+      if (ac.includes("username") || KENNUNG.test((f.name || "").toLowerCase()) || ac.includes("email") || f.typ === "email" || hat(kennung, "user", "mail", "login", "benutzer")) { if (!da.has("user")) setze(i, "user"); return; }
       if (!da.has("password")) letztes = i;
     });
     return rollen;
@@ -96,6 +143,8 @@
     if (rolle === "member") { const n = v.replace(/\s/g, ""); return laenge && n.length > laenge ? null : n; }
     if (rolle === "number" || rolle === "cvv" || rolle === "otp") {
       const ziffern = v.replace(/\D/g, "");
+      if (rolle === "otp" && f.stellen) return ziffern.length === f.stellen ? ziffern[f.stelle] : null;
+      if (rolle === "number" && f.stellen) return ziffern.length <= f.summe ? ziffern.slice(f.ab, f.ab + laenge) || null : null;
       return laenge && ziffern.length > laenge ? null : ziffern;
     }
     return v;

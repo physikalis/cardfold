@@ -1,0 +1,1 @@
+Ausfüllen erkennt jetzt auch Felder für Einmalcodes, die Websites nicht kennzeichnen. Neu: eigene Tastatur für Apps ohne Ausfüllen, sieben weitere Sprachen, Sicherungen auf dem Gerät ansehen und öffnen. Beim Sperren gehen angefangene Eingaben nicht mehr verloren. Der Abgleich führt gleichzeitige Änderungen zusammen und läuft auch über das USB-Kabel oder ein WLAN des PCs.
