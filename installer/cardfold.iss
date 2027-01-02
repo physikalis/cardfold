@@ -59,11 +59,25 @@ Uninstallable=Installiert
 Name: "de"; MessagesFile: "compiler:Languages\German.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
+Name: "it"; MessagesFile: "compiler:Languages\Italian.isl"
+Name: "pt"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
+Name: "nl"; MessagesFile: "compiler:Languages\Dutch.isl"
+Name: "pl"; MessagesFile: "compiler:Languages\Polish.isl"
+Name: "ja"; MessagesFile: "compiler:Languages\Japanese.isl"
+Name: "ko"; MessagesFile: "compiler:Languages\Korean.isl"
 
 [Messages]
 de.ConfirmUninstall=%1 samt Einstellungen entfernen?%n%nTresore (.kdbx) und Ordner „Cardfold-Sicherungen“ bleiben erhalten.
 en.ConfirmUninstall=Remove %1 including its settings?%n%nVaults (.kdbx) and “Cardfold-Sicherungen” folders are kept.
-es.ConfirmUninstall=¿Desea eliminar %1 junto con sus ajustes?%n%nLas bóvedas (.kdbx) y las carpetas «Cardfold-Sicherungen» se conservan.
+es.ConfirmUninstall=¿Quieres eliminar %1 junto con sus ajustes?%n%nLas bóvedas (.kdbx) y las carpetas «Cardfold-Sicherungen» se conservan.
+fr.ConfirmUninstall=Supprimer %1 et ses paramètres ?%n%nLes coffres (.kdbx) et les dossiers « Cardfold-Sicherungen » sont conservés.
+it.ConfirmUninstall=Rimuovere %1 e le sue impostazioni?%n%nLe casseforti (.kdbx) e le cartelle «Cardfold-Sicherungen» vengono mantenute.
+pt.ConfirmUninstall=Remover o %1 junto com as configurações?%n%nOs cofres (.kdbx) e as pastas “Cardfold-Sicherungen” são mantidos.
+nl.ConfirmUninstall=%1 met alle instellingen verwijderen?%n%nKluizen (.kdbx) en mappen “Cardfold-Sicherungen” blijven behouden.
+pl.ConfirmUninstall=Usunąć %1 wraz z ustawieniami?%n%nSejfy (.kdbx) i foldery „Cardfold-Sicherungen” zostaną zachowane.
+ja.ConfirmUninstall=%1 と設定を削除しますか？%n%n保管庫（.kdbx）と「Cardfold-Sicherungen」フォルダーは残ります。
+ko.ConfirmUninstall=%1 및 설정을 제거하시겠습니까?%n%n보관함(.kdbx)과 “Cardfold-Sicherungen” 폴더는 유지됩니다.
 
 [CustomMessages]
 de.DatenTitel=Ablage der Daten
@@ -80,7 +94,7 @@ de.AndererOrdner=Anderen Ordner wählen
 de.NurAdminPortabel=In diesem Ordner darf nur mit Admin-Rechten geschrieben werden. Eine portable Version könnte dort nichts speichern – bitte wähle einen anderen Ordner.
 de.OrdnerHatDaten=In diesem Ordner liegt Cardfold mit eigenem Datenordner (cardfold.ini). Er wird weiter verwendet.
 de.OrdnerHatInstallation=In diesem Ordner ist ein Programm installiert (mit Deinstallation). Für die portable Version wähle bitte einen anderen Ordner.
-de.BitteSchliessen=Cardfold läuft noch. Bitte schließe es und klicke dann auf „Wiederholen“.
+de.BitteSchliessen=Cardfold läuft noch, vielleicht nur als Symbol neben der Uhr. Bitte beende es und klicke dann auf „Wiederholen“.
 de.NochOffen=Cardfold läuft noch. Bitte schließe es und starte das Setup dann erneut.
 de.FirewallMitAdmin=Firewall: Freigabe für Cardfold.exe und die Abgleich-Ports 47820/47821, nur für private Netzwerke und nur für Geräte im eigenen Netz (Abgleich mit dem Handy).
 de.FirewallOhneAdmin=Firewall: Es wird keine Regel angelegt. Windows fragt beim ersten Abgleich mit dem Handy selbst (bitte nur private Netzwerke zulassen). Diese Regel kann ohne Admin-Rechte nicht wieder entfernt werden.
@@ -101,7 +115,7 @@ en.AndererOrdner=Choose another folder
 en.NurAdminPortabel=Writing to this folder requires administrator rights. A portable version could not save anything there – please choose another folder.
 en.OrdnerHatDaten=This folder contains Cardfold with its own data folder (cardfold.ini). It will continue to be used.
 en.OrdnerHatInstallation=A program is installed in this folder (with uninstaller). Please choose another folder for the portable version.
-en.BitteSchliessen=Cardfold is still running. Please close it and click “Retry”.
+en.BitteSchliessen=Cardfold is still running, perhaps only as an icon next to the clock. Please quit it and click “Retry”.
 en.NochOffen=Cardfold is still running. Please close it and then run Setup again.
 en.FirewallMitAdmin=Firewall: rule for Cardfold.exe and the sync ports 47820/47821, private networks only and devices on your own network only (sync with your phone).
 en.FirewallOhneAdmin=Firewall: no rule is added. Windows will ask at the first sync with your phone (please allow private networks only). That rule cannot be removed without administrator rights.
@@ -110,7 +124,7 @@ en.TresorTyp=KeePass vault
 
 es.DatenTitel=Ubicación de los datos
 es.DatenUntertitel=¿Dónde debe guardar Cardfold los ajustes y la caché?
-es.DatenHinweis=Sus bóvedas permanecen siempre donde las guarde. En el perfil de usuario, cada usuario de Windows tiene sus propios ajustes. La carpeta «Daten» junto al programa lo mantiene todo reunido. Portátil significa: solo extraer, sin menú Inicio, registro ni desinstalación.
+es.DatenHinweis=Tus bóvedas permanecen siempre donde las guardes. En el perfil de usuario, cada usuario de Windows tiene sus propios ajustes. La carpeta «Daten» junto al programa lo mantiene todo reunido. Portátil significa: solo extraer, sin menú Inicio, registro ni desinstalación.
 es.DatenProfil=En el perfil de usuario (%APPDATA%\Cardfold), recomendado
 es.DatenOrdner=No usar AppData: carpeta «Daten» junto al programa
 es.DatenPortabel=Portátil (por ejemplo, en una memoria USB)
@@ -119,15 +133,183 @@ es.NurAdminTitel=Esta carpeta requiere permisos de administrador
 es.NurAdminText=Para escribir en «%1» se necesitan permisos de administrador.%n%nCon permisos de administrador, el instalador se reinicia e instala para todos los usuarios.
 es.MitAdmin=Instalar como administrador
 es.AndererOrdner=Elegir otra carpeta
-es.NurAdminPortabel=Para escribir en esta carpeta se necesitan permisos de administrador. Una versión portátil no podría guardar nada allí; elija otra carpeta.
+es.NurAdminPortabel=Para escribir en esta carpeta se necesitan permisos de administrador. Una versión portátil no podría guardar nada allí; elige otra carpeta.
 es.OrdnerHatDaten=Esta carpeta contiene Cardfold con su propia carpeta de datos (cardfold.ini). Se seguirá utilizando.
-es.OrdnerHatInstallation=En esta carpeta hay un programa instalado (con desinstalación). Elija otra carpeta para la versión portátil.
-es.BitteSchliessen=Cardfold sigue en ejecución. Ciérrelo y pulse «Reintentar».
-es.NochOffen=Cardfold sigue en ejecución. Ciérrelo y vuelva a ejecutar el instalador.
+es.OrdnerHatInstallation=En esta carpeta hay un programa instalado (con desinstalación). Elige otra carpeta para la versión portátil.
+es.BitteSchliessen=Cardfold sigue en ejecución, quizá solo como icono junto al reloj. Ciérralo por completo y pulsa «Reintentar».
+es.NochOffen=Cardfold sigue en ejecución. Ciérralo y vuelve a ejecutar el instalador.
 es.FirewallMitAdmin=Cortafuegos: regla para Cardfold.exe y los puertos de sincronización 47820/47821, solo redes privadas y solo dispositivos de la propia red (sincronización con el móvil).
-es.FirewallOhneAdmin=Cortafuegos: no se crea ninguna regla. Windows preguntará en la primera sincronización con el móvil (permita solo redes privadas). Esa regla no puede eliminarse sin permisos de administrador.
+es.FirewallOhneAdmin=Cortafuegos: no se crea ninguna regla. Windows preguntará en la primera sincronización con el móvil (permite solo redes privadas). Esa regla no puede eliminarse sin permisos de administrador.
 es.GemeinsamHinweis=Nota: la carpeta «Daten» es común a todos los usuarios de este PC.
 es.TresorTyp=Bóveda KeePass
+
+fr.DatenTitel=Emplacement des données
+fr.DatenUntertitel=Où Cardfold doit-il enregistrer ses paramètres et son cache ?
+fr.DatenHinweis=Vos coffres restent toujours là où vous les enregistrez. Dans le profil utilisateur, chaque utilisateur Windows a ses propres paramètres. Le dossier « Daten », à côté du programme, regroupe tout au même endroit. Portable signifie : simple extraction, sans menu Démarrer, registre ni désinstallation.
+fr.DatenProfil=Dans le profil utilisateur (%APPDATA%\Cardfold) – recommandé
+fr.DatenOrdner=Ne pas utiliser AppData : dossier « Daten » à côté du programme
+fr.DatenPortabel=Portable (p. ex. pour une clé USB)
+fr.PortabelOrdner=Cardfold portable
+fr.NurAdminTitel=Ce dossier nécessite des droits d’administrateur
+fr.NurAdminText=L’écriture dans « %1 » nécessite des droits d’administrateur.%n%nAvec ces droits, le programme d’installation redémarre et installe Cardfold pour tous les utilisateurs.
+fr.MitAdmin=Installer en tant qu’administrateur
+fr.AndererOrdner=Choisir un autre dossier
+fr.NurAdminPortabel=L’écriture dans ce dossier nécessite des droits d’administrateur. Une version portable ne pourrait rien y enregistrer – veuillez choisir un autre dossier.
+fr.OrdnerHatDaten=Ce dossier contient Cardfold avec son propre dossier de données (cardfold.ini). Celui-ci continuera d’être utilisé.
+fr.OrdnerHatInstallation=Un programme est installé dans ce dossier (avec désinstallation). Pour la version portable, veuillez choisir un autre dossier.
+fr.BitteSchliessen=Cardfold est encore ouvert, peut-être seulement sous forme d’icône près de l’horloge. Veuillez le quitter, puis réessayer.
+fr.NochOffen=Cardfold est encore ouvert. Veuillez le fermer, puis relancer le programme d’installation.
+fr.FirewallMitAdmin=Pare-feu : autorisation pour Cardfold.exe et les ports de synchronisation 47820/47821, uniquement pour les réseaux privés et pour les appareils de votre propre réseau (synchronisation avec le téléphone).
+fr.FirewallOhneAdmin=Pare-feu : aucune règle n’est créée. Windows posera lui-même la question lors de la première synchronisation avec le téléphone (n’autorisez que les réseaux privés). Cette règle ne pourra pas être supprimée sans droits d’administrateur.
+fr.GemeinsamHinweis=Remarque : le dossier « Daten » est commun à tous les utilisateurs de ce PC.
+fr.TresorTyp=Coffre KeePass
+
+it.DatenTitel=Posizione dei dati
+it.DatenUntertitel=Dove deve salvare Cardfold le impostazioni e la cache?
+it.DatenHinweis=Le tue casseforti restano sempre dove le salvi. Nel profilo utente ogni utente di Windows ha le proprie impostazioni. La cartella «Daten» accanto al programma tiene tutto insieme. Portatile significa: solo estrazione, senza menu Start, registro e disinstallazione.
+it.DatenProfil=Nel profilo utente (%APPDATA%\Cardfold) – consigliato
+it.DatenOrdner=Non usare AppData: cartella «Daten» accanto al programma
+it.DatenPortabel=Portatile (ad es. per una chiavetta USB)
+it.PortabelOrdner=Cardfold portatile
+it.NurAdminTitel=Questa cartella richiede diritti di amministratore
+it.NurAdminText=Per scrivere in «%1» servono i diritti di amministratore.%n%nCon questi diritti il programma di installazione si riavvia e installa Cardfold per tutti gli utenti.
+it.MitAdmin=Installa come amministratore
+it.AndererOrdner=Scegli un’altra cartella
+it.NurAdminPortabel=Per scrivere in questa cartella servono i diritti di amministratore. Una versione portatile non potrebbe salvarvi nulla – scegli un’altra cartella.
+it.OrdnerHatDaten=In questa cartella si trova Cardfold con una propria cartella dei dati (cardfold.ini), che continuerà a essere usata.
+it.OrdnerHatInstallation=In questa cartella è installato un programma (con disinstallazione). Per la versione portatile scegli un’altra cartella.
+it.BitteSchliessen=Cardfold è ancora in esecuzione, forse solo come icona accanto all’orologio. Chiudilo del tutto e poi riprova.
+it.NochOffen=Cardfold è ancora in esecuzione. Chiudilo e poi avvia di nuovo il programma di installazione.
+it.FirewallMitAdmin=Firewall: autorizzazione per Cardfold.exe e le porte di sincronizzazione 47820/47821, solo per reti private e solo per i dispositivi della tua rete (sincronizzazione con il telefono).
+it.FirewallOhneAdmin=Firewall: non viene creata alcuna regola. Sarà Windows a chiederlo alla prima sincronizzazione con il telefono (consenti solo le reti private). Questa regola non potrà essere rimossa senza diritti di amministratore.
+it.GemeinsamHinweis=Nota: la cartella «Daten» è condivisa da tutti gli utenti di questo PC.
+it.TresorTyp=Cassaforte KeePass
+
+pt.DatenTitel=Local dos dados
+pt.DatenUntertitel=Onde o Cardfold deve guardar as configurações e o cache?
+pt.DatenHinweis=Seus cofres ficam sempre onde você os salva. No perfil do usuário, cada usuário do Windows tem suas próprias configurações. A pasta “Daten”, ao lado do programa, mantém tudo junto. Portátil significa: apenas extrair, sem menu Iniciar, registro do Windows nem desinstalador.
+pt.DatenProfil=No perfil do usuário (%APPDATA%\Cardfold) – recomendado
+pt.DatenOrdner=Não usar AppData: pasta “Daten” ao lado do programa
+pt.DatenPortabel=Portátil (p. ex., para um pen drive)
+pt.PortabelOrdner=Cardfold portátil
+pt.NurAdminTitel=Esta pasta exige direitos de administrador
+pt.NurAdminText=Só é possível gravar em “%1” com direitos de administrador.%n%nCom direitos de administrador, o instalador reinicia e instala para todos os usuários.
+pt.MitAdmin=Instalar com direitos de administrador
+pt.AndererOrdner=Escolher outra pasta
+pt.NurAdminPortabel=Só é possível gravar nesta pasta com direitos de administrador. Uma versão portátil não conseguiria salvar nada nela – escolha outra pasta.
+pt.OrdnerHatDaten=Nesta pasta há um Cardfold com pasta de dados própria (cardfold.ini). Ela continuará sendo usada.
+pt.OrdnerHatInstallation=Há um programa instalado nesta pasta (com desinstalador). Para a versão portátil, escolha outra pasta.
+pt.BitteSchliessen=O Cardfold ainda está aberto, talvez só como ícone ao lado do relógio. Encerre-o e tente novamente.
+pt.NochOffen=O Cardfold ainda está aberto. Feche-o e inicie o instalador novamente.
+pt.FirewallMitAdmin=Firewall: liberação para Cardfold.exe e as portas de sincronização 47820/47821, só em redes privadas e só para dispositivos da própria rede (sincronização com o celular).
+pt.FirewallOhneAdmin=Firewall: nenhuma regra será criada. O próprio Windows pergunta na primeira sincronização com o celular (permita somente redes privadas). Essa regra não pode ser removida depois sem direitos de administrador.
+pt.GemeinsamHinweis=Observação: a pasta “Daten” é compartilhada por todos os usuários deste PC.
+pt.TresorTyp=Cofre do KeePass
+
+nl.DatenTitel=Locatie van de gegevens
+nl.DatenUntertitel=Waar moet Cardfold instellingen en cache bewaren?
+nl.DatenHinweis=Je kluizen blijven altijd op de plek waar je ze opslaat. In het gebruikersprofiel heeft elke Windows-gebruiker eigen instellingen. De map “Daten” naast het programma houdt alles bij elkaar. Draagbaar betekent: alleen uitpakken, zonder startmenu, register en verwijderprogramma.
+nl.DatenProfil=In het gebruikersprofiel (%APPDATA%\Cardfold) – aanbevolen
+nl.DatenOrdner=AppData niet gebruiken: map “Daten” naast het programma
+nl.DatenPortabel=Draagbaar (bijv. voor een usb-stick)
+nl.PortabelOrdner=Cardfold draagbaar
+nl.NurAdminTitel=Voor deze map zijn beheerdersrechten nodig
+nl.NurAdminText=Schrijven naar “%1” kan alleen met beheerdersrechten.%n%nMet beheerdersrechten start het installatieprogramma opnieuw en installeert het voor alle gebruikers.
+nl.MitAdmin=Met beheerdersrechten installeren
+nl.AndererOrdner=Andere map kiezen
+nl.NurAdminPortabel=Schrijven naar deze map kan alleen met beheerdersrechten. Een draagbare versie zou daar niets kunnen opslaan – kies een andere map.
+nl.OrdnerHatDaten=In deze map staat Cardfold met een eigen gegevensmap (cardfold.ini). Die blijft in gebruik.
+nl.OrdnerHatInstallation=In deze map is een programma geïnstalleerd (met verwijderprogramma). Kies voor de draagbare versie een andere map.
+nl.BitteSchliessen=Cardfold is nog geopend, misschien alleen als pictogram naast de klok. Sluit het helemaal af en probeer het opnieuw.
+nl.NochOffen=Cardfold is nog geopend. Sluit het en start het installatieprogramma daarna opnieuw.
+nl.FirewallMitAdmin=Firewall: toegang voor Cardfold.exe en de synchronisatiepoorten 47820/47821, alleen voor privénetwerken en alleen voor apparaten in je eigen netwerk (synchronisatie met de telefoon).
+nl.FirewallOhneAdmin=Firewall: er wordt geen regel aangemaakt. Windows vraagt er zelf om bij de eerste synchronisatie met de telefoon (sta alleen privénetwerken toe). Die regel kan zonder beheerdersrechten niet meer worden verwijderd.
+nl.GemeinsamHinweis=Let op: de map “Daten” wordt gedeeld door alle gebruikers van deze pc.
+nl.TresorTyp=KeePass-kluis
+
+pl.DatenTitel=Miejsce przechowywania danych
+pl.DatenUntertitel=Gdzie Cardfold ma przechowywać ustawienia i pamięć podręczną?
+pl.DatenHinweis=Twoje sejfy zawsze pozostają tam, gdzie je zapiszesz. W profilu użytkownika każdy użytkownik Windows ma własne ustawienia. Folder „Daten” obok programu trzyma wszystko razem. Wersja przenośna oznacza: tylko rozpakowanie, bez menu Start, rejestru i dezinstalatora.
+pl.DatenProfil=W profilu użytkownika (%APPDATA%\Cardfold) – zalecane
+pl.DatenOrdner=Nie używaj AppData: folder „Daten” obok programu
+pl.DatenPortabel=Wersja przenośna (np. na pendrive)
+pl.PortabelOrdner=Cardfold przenośny
+pl.NurAdminTitel=Ten folder wymaga uprawnień administratora
+pl.NurAdminText=Zapis w „%1” jest możliwy tylko z uprawnieniami administratora.%n%nZ uprawnieniami administratora instalator uruchomi się ponownie i zainstaluje program dla wszystkich użytkowników.
+pl.MitAdmin=Zainstaluj jako administrator
+pl.AndererOrdner=Wybierz inny folder
+pl.NurAdminPortabel=Zapis w tym folderze jest możliwy tylko z uprawnieniami administratora. Wersja przenośna nie mogłaby tam niczego zapisać – wybierz inny folder.
+pl.OrdnerHatDaten=W tym folderze znajduje się Cardfold z własnym folderem danych (cardfold.ini). Będzie on nadal używany.
+pl.OrdnerHatInstallation=W tym folderze jest zainstalowany program (z dezinstalatorem). Dla wersji przenośnej wybierz inny folder.
+pl.BitteSchliessen=Cardfold jest jeszcze uruchomiony, być może tylko jako ikona obok zegara. Zakończ go i spróbuj ponownie.
+pl.NochOffen=Cardfold jest jeszcze uruchomiony. Zamknij go, a potem uruchom instalator ponownie.
+pl.FirewallMitAdmin=Zapora: reguła dla Cardfold.exe i portów synchronizacji 47820/47821, tylko dla sieci prywatnych i tylko dla urządzeń we własnej sieci (synchronizacja z telefonem).
+pl.FirewallOhneAdmin=Zapora: żadna reguła nie zostanie utworzona. Przy pierwszej synchronizacji z telefonem Windows sam zapyta o zgodę (zezwól tylko na sieci prywatne). Tej reguły nie można potem usunąć bez uprawnień administratora.
+pl.GemeinsamHinweis=Uwaga: folder „Daten” jest wspólny dla wszystkich użytkowników tego komputera.
+pl.TresorTyp=Sejf KeePass
+
+ja.DatenTitel=データの保存場所
+ja.DatenUntertitel=Cardfold の設定とキャッシュをどこに保存しますか？
+ja.DatenHinweis=保管庫は、常にご自身で保存した場所に残ります。ユーザープロファイルに保存すると、Windows のユーザーごとに個別の設定になります。プログラムと同じ場所の「Daten」フォルダーを使うと、すべてを 1 か所にまとめられます。ポータブルの場合は展開するだけで、スタートメニュー、レジストリ、アンインストーラーには登録しません。
+ja.DatenProfil=ユーザープロファイル内（%APPDATA%\Cardfold）– 推奨
+ja.DatenOrdner=AppData を使用しない：プログラムと同じ場所の「Daten」フォルダー
+ja.DatenPortabel=ポータブル（USB メモリなど）
+ja.PortabelOrdner=Cardfold ポータブル
+ja.NurAdminTitel=このフォルダーには管理者権限が必要です
+ja.NurAdminText=「%1」に書き込むには管理者権限が必要です。%n%n管理者権限を使用する場合、セットアップを再起動し、すべてのユーザー用にインストールします。
+ja.MitAdmin=管理者権限でインストール
+ja.AndererOrdner=別のフォルダーを選択
+ja.NurAdminPortabel=このフォルダーに書き込むには管理者権限が必要です。ポータブル版はここに何も保存できないため、別のフォルダーを選択してください。
+ja.OrdnerHatDaten=このフォルダーには、専用のデータフォルダーを使う Cardfold があります（cardfold.ini）。このデータフォルダーを引き続き使用します。
+ja.OrdnerHatInstallation=このフォルダーにはプログラムがインストールされています（アンインストーラーあり）。ポータブル版には別のフォルダーを選択してください。
+ja.BitteSchliessen=Cardfold がまだ実行中です（時計の横のアイコンだけの場合もあります）。終了してから、もう一度お試しください。
+ja.NochOffen=Cardfold がまだ実行中です。終了してから、セットアップをもう一度起動してください。
+ja.FirewallMitAdmin=ファイアウォール：Cardfold.exe と同期用ポート 47820/47821 を許可します。プライベートネットワークと、自分のネットワーク内のデバイスのみが対象です（スマートフォンとの同期用）。
+ja.FirewallOhneAdmin=ファイアウォール：規則は作成しません。スマートフォンと初めて同期するときに、Windows が確認します（プライベートネットワークだけを許可してください）。この規則は、管理者権限がないと削除できません。
+ja.GemeinsamHinweis=注意：「Daten」フォルダーは、この PC のすべてのユーザーで共有されます。
+ja.TresorTyp=KeePass 保管庫
+
+ko.DatenTitel=데이터 저장 위치
+ko.DatenUntertitel=Cardfold의 설정과 캐시를 저장할 위치를 선택하세요.
+ko.DatenHinweis=보관함은 항상 직접 저장한 위치에 그대로 있습니다. 사용자 프로필을 선택하면 Windows 사용자마다 별도의 설정을 사용합니다. 프로그램 옆의 “Daten” 폴더를 선택하면 모든 데이터가 한곳에 모입니다. 휴대용은 시작 메뉴, 레지스트리, 제거 프로그램 없이 압축만 푸는 방식입니다.
+ko.DatenProfil=사용자 프로필(%APPDATA%\Cardfold) – 권장
+ko.DatenOrdner=AppData 사용 안 함: 프로그램 옆의 “Daten” 폴더
+ko.DatenPortabel=휴대용(예: USB 메모리)
+ko.PortabelOrdner=Cardfold 휴대용
+ko.NurAdminTitel=이 폴더에는 관리자 권한이 필요합니다
+ko.NurAdminText=“%1” 폴더에는 관리자 권한이 있어야만 쓸 수 있습니다.%n%n관리자 권한을 사용하면 설치 프로그램이 다시 시작되어 모든 사용자용으로 설치합니다.
+ko.MitAdmin=관리자 권한으로 설치
+ko.AndererOrdner=다른 폴더 선택
+ko.NurAdminPortabel=이 폴더에는 관리자 권한이 있어야만 쓸 수 있습니다. 휴대용 버전은 여기에 아무것도 저장할 수 없으므로 다른 폴더를 선택하세요.
+ko.OrdnerHatDaten=이 폴더에는 자체 데이터 폴더를 사용하는 Cardfold(cardfold.ini)가 있습니다. 이 데이터 폴더를 계속 사용합니다.
+ko.OrdnerHatInstallation=이 폴더에는 프로그램이 설치되어 있습니다(제거 프로그램 포함). 휴대용 버전은 다른 폴더를 선택하세요.
+ko.BitteSchliessen=Cardfold 프로그램이 아직 실행 중입니다. 시계 옆의 아이콘으로만 표시될 수도 있습니다. 종료한 다음 다시 시도하세요.
+ko.NochOffen=Cardfold가 아직 실행 중입니다. 종료한 다음 설치 프로그램을 다시 시작하세요.
+ko.FirewallMitAdmin=방화벽: Cardfold.exe와 동기화 포트 47820/47821을 허용합니다. 개인 네트워크와 내 네트워크에 있는 기기에만 적용됩니다(휴대전화와 동기화).
+ko.FirewallOhneAdmin=방화벽: 규칙을 만들지 않습니다. 휴대전화와 처음 동기화할 때 Windows가 직접 묻습니다(개인 네트워크만 허용하세요). 이 규칙은 관리자 권한 없이는 다시 제거할 수 없습니다.
+ko.GemeinsamHinweis=참고: “Daten” 폴더는 이 PC의 모든 사용자가 함께 사용합니다.
+ko.TresorTyp=KeePass 보관함
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked; Check: Installiert
@@ -201,7 +383,7 @@ const
 var
   DatenSeite: TInputOptionWizardPage;
   Frueher, Vorschlag: String;
-  NeuStart, Beendet, Fertig: Boolean;
+  NeuStart, Beendet, Fertig, Gefragt: Boolean;
 
 function Modus: Integer;
 begin
@@ -439,16 +621,23 @@ end;
 function CardfoldGeschlossen: Boolean;
 var
   I: Integer;
+  Still: Boolean;
 begin
   Result := True;
-  if not IsUninstaller then
-    if WizardSilent then
+  { Cardfold ohne Fenster (Symbol im Infobereich, nur noch für den Browser da) beendet sich auf dieses Zeichen selbst. }
+  CreateMutex('CardfoldBitteBeenden');
+  Still := False;
+  if not IsUninstaller then Still := WizardSilent;
+  if Still then
     begin
       { Cardfold wartet auf dieses Zeichen und beendet sich dann selbst (src/update.rs). }
       CreateMutex('CardfoldUpdateBereit');
       for I := 1 to 360 do
         if CardfoldLaeuft then Sleep(250) else break;
-    end;
+    end
+  else
+    for I := 1 to 24 do
+      if CardfoldLaeuft then Sleep(250) else break;
   while Result and CardfoldLaeuft do
     Result := SuppressibleMsgBox(CustomMessage('BitteSchliessen'), mbError, MB_RETRYCANCEL, IDCANCEL) = IDRETRY;
 end;
@@ -456,6 +645,7 @@ end;
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
+  Gefragt := True;
   Beendet := CardfoldGeschlossen;
   if Beendet then BoteBeiseite else Result := CustomMessage('NochOffen');
 end;
@@ -508,7 +698,7 @@ var
   Code: Integer;
   Datei: String;
 begin
-  if not Beendet or Fertig then exit;
+  if not Gefragt or Fertig or CardfoldLaeuft then exit;
   if not NachUpdateOeffnen then exit;
   Datei := ExpandConstant('{app}\{#Exe}');
   if FileExists(Datei) then ExecAsOriginalUser(Datei, '', '', SW_SHOWNORMAL, ewNoWait, Code);

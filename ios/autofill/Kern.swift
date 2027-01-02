@@ -15,11 +15,18 @@ enum AutofillKern {
     struct Anmeldung: Codable, Equatable {
         let id: String
         let titel: String
-        /// Rechnername ohne „www.“; leer, wenn der Eintrag keine Webadresse hat.
+        /// Erster Rechnername ohne „www.“; leer, wenn der Eintrag keine Webadresse hat.
         let host: String
+        /// Alle Rechnernamen; fehlt in Ablagen älterer Fassungen.
+        let hosts: [String]?
+        /// Registrierbare Domains dazu (ebenso)
+        let domains: [String]?
         let user: String
         let pass: String
         let otp: Otp?
+
+        var rechner: [String] { hosts ?? (host.isEmpty ? [] : [host]) }
+        func guete(_ seite: String) -> Int { Adressen.guete(rechner, domains, seite) }
     }
 
     struct Datei: Codable { let fassung: Int; let salz: Data; let runden: UInt32; let schluessel: Data; let daten: Data }
@@ -75,13 +82,6 @@ enum AutofillKern {
         let t = s.trimmingCharacters(in: .whitespaces).lowercased()
         let h = URLComponents(string: t.contains("://") ? t : "https://" + t)?.host ?? ""
         return h.hasPrefix("www.") ? String(h.dropFirst(4)) : h
-    }
-
-    /// 2 = derselbe Rechner oder eine Unteradresse des Eintrags, 1 = der Eintrag gehört zu einer Unteradresse der Seite, 0 = fremd.
-    static func guete(_ host: String, _ seite: String) -> Int {
-        guard host.contains("."), seite.contains(".") else { return host == seite && !host.isEmpty ? 2 : 0 }
-        if seite == host || seite.hasSuffix("." + host) { return 2 }
-        return host.hasSuffix("." + seite) ? 1 : 0
     }
 
     // MARK: Zwei-Faktor-Code (RFC 6238, dazu Steam Guard)

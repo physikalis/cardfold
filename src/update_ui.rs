@@ -101,7 +101,7 @@ impl App {
                 // Erst die Sicherung am zweiten Ort fertig schreiben; das Setup wartet so lange.
                 let t0 = Instant::now();
                 while vault::second_pending() > 0 && t0.elapsed() < Duration::from_secs(60) { std::thread::sleep(Duration::from_millis(100)); }
-                let _ = slint::invoke_from_event_loop(|| { let _ = slint::quit_event_loop(); });
+                let _ = slint::invoke_from_event_loop(|| with_app(|a| a.up_uebergeben(0)));
                 return;
             }
             let _ = slint::invoke_from_event_loop(move || with_app(move |a| {
@@ -111,6 +111,21 @@ impl App {
                 a.snack(t, None);
             }));
         });
+    }
+
+    /// Das Setup wartet auf das Ende von Cardfold (höchstens 90 s). Inzwischen Begonnenes erst speichern lassen.
+    fn up_uebergeben(&mut self, sekunde: u32) {
+        if self.ungespeichert() {
+            if sekunde == 0 { self.snack(self.t("updSaveFirst"), None); }
+            if sekunde < 80 { Timer::single_shot(Duration::from_secs(1), move || with_app(move |a| a.up_uebergeben(sekunde + 1))); return; }
+            self.up.laeuft = false;
+            self.up_anzeigen();
+            self.snack(self.t("updCancelled"), None);
+            return;
+        }
+        if let Some(m) = self.rest_speichern() { eprintln!("{m}"); }
+        instanz::ende();
+        let _ = slint::quit_event_loop();
     }
 
     /// Beim Beenden zu installieren, falls gewünscht. Eine schon einmal abgelehnte Fassung drängt sich nicht wieder auf.

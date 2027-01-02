@@ -114,3 +114,36 @@ fn erweiterung_bleibt_ueber_neustarts_verbunden() {
     drop(ein);
     let _ = std::fs::remove_dir_all(&basis);
 }
+
+/// „Entsperren“ im Browser startet das Cardfold neben dem Vermittler. Hier steht dort nur eine Kopie des Vermittlers selbst
+/// (endet ohne Eingabe sofort), nie die echte Oberfläche.
+#[test]
+fn entsperren_startet_cardfold() {
+    let basis = std::env::temp_dir().join(format!("cardfold-starttest-{}", std::process::id()));
+    std::fs::create_dir_all(basis.join("Cardfold")).unwrap();
+    // Veraltete Portdatei eines abgestürzten Cardfold: darf die Antwort nicht über die 500 ms der Erweiterung hinaus verzögern.
+    let tot = TcpListener::bind(("127.0.0.1", 0)).unwrap().local_addr().unwrap().port();
+    std::fs::write(basis.join("Cardfold/browser.json"), json!({"port": tot, "token": "alt"}).to_string()).unwrap();
+    // Programme in einem eigenen Ordner: Ohne Endung .exe hieße das Programm unter Linux wie der Datenordner.
+    std::fs::create_dir_all(basis.join("programm")).unwrap();
+    let name = |n: &str| basis.join("programm").join(format!("{n}{}", std::env::consts::EXE_SUFFIX));
+    std::fs::copy(env!("CARGO_BIN_EXE_cardfold-browser"), name("cardfold-browser")).unwrap();
+    let antwort = |entsperren: &str| {
+        let mut kind = Command::new(name("cardfold-browser")).arg("C:\\x\\cardfold-eigen-firefox.json").arg("cardfold@physikalis.de")
+            .env("APPDATA", &basis).env("XDG_CONFIG_HOME", &basis).env("HOME", &basis).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+        let (mut ein, mut aus) = (kind.stdin.take().unwrap(), kind.stdout.take().unwrap());
+        let _ende = Ende(kind);
+        let t = Instant::now();
+        schreiben(&mut ein, &json!({"action": "get-databasehash", "triggerUnlock": entsperren}));
+        let a = lesen(&mut aus).unwrap();
+        assert!(t.elapsed() < Duration::from_millis(2000), "Antwort nach {:?}", t.elapsed());
+        assert_eq!(a["errorCode"], "1");
+        a["error"].as_str().unwrap().to_string()
+    };
+    assert!(antwort("true").contains("läuft nicht"), "ohne Cardfold.exe daneben");
+    std::fs::copy(env!("CARGO_BIN_EXE_cardfold-browser"), name("Cardfold")).unwrap();
+    assert!(antwort("false").contains("läuft nicht"));
+    assert!(antwort("true").contains("wird gestartet"));
+    std::thread::sleep(Duration::from_millis(500));
+    let _ = std::fs::remove_dir_all(&basis);
+}

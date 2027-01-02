@@ -19,7 +19,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Macs anfragen und auf einen Bau warten
         run: python3 -u .github/ios_verteiler.py
       - name: Offene Anfragen zurückziehen

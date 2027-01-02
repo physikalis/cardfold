@@ -18,6 +18,10 @@ scheitert("falsches Passwort öffnet") { _ = try AutofillKern.datenschluessel(da
 scheitert("anderes Gerät öffnet") { _ = try AutofillKern.datenschluessel(datei, passwort: "Prüf-Wort", geraet: Data(repeating: 8, count: 32)) }
 scheitert("leeres Passwort erlaubt") { _ = try AutofillKern.versiegeln(json, passwort: "", geraet: geraet, datenschluessel: daten, runden: 1000) }
 scheitert("falscher Schlüssel öffnet") { _ = try AutofillKern.oeffnen(datei, datenschluessel: geraet) }
+// Ablage einer älteren Fassung ohne „hosts“ (oben) und mit mehreren Adressen
+pruefe(liste[0].rechner == ["example.org"] && liste[1].rechner.isEmpty && liste[0].guete("login.example.org") == 2, "alte Ablage")
+let mehrere = try JSONDecoder().decode([AutofillKern.Anmeldung].self, from: Data(#"[{"id":"a","titel":"Seite","host":"example.org","hosts":["example.org","konto.example.net"],"domains":["example.org","example.net"],"user":"erika","pass":"p","otp":null}]"#.utf8))
+pruefe(mehrere[0].guete("konto.example.net") == 3 && mehrere[0].guete("shop.example.net") == 1 && mehrere[0].guete("example.com") == 0, "mehrere Adressen")
 let text = String(decoding: datei, as: UTF8.self)
 pruefe(!text.contains("Streng") && !text.contains("example.org"), "Klartext in der Datei")
 let vorher = Date()
@@ -25,8 +29,13 @@ _ = try AutofillKern.versiegeln(json, passwort: "x", geraet: geraet, datenschlue
 print(String(format: "Ableitung mit %d Runden: %.0f ms", AutofillKern.runden, Date().timeIntervalSince(vorher) * 1000))
 
 // Adressen
-for (h, s, g) in [("example.org", "example.org", 2), ("example.org", "login.example.org", 2), ("login.example.org", "example.org", 1), ("example.org", "badexample.org", 0),
-                  ("", "example.org", 0), ("org", "example.org", 0), ("", "", 0)] { pruefe(AutofillKern.guete(h, s) == g, "Güte \(h) / \(s)") }
+for (h, d, s, g) in [(["example.org"], ["example.org"], "example.org", 3), (["example.org"], ["example.org"], "login.example.org", 2), (["login.example.org"], ["example.org"], "example.org", 1),
+                     (["login.example.org"], ["example.org"], "shop.example.org", 1), (["login.example.org", "shop.example.org"], ["example.org"], "shop.example.org", 3), (["example.org"], ["example.org"], "badexample.org", 0),
+                     (["github.io"], [], "andere.github.io", 0), (["eine.github.io"], ["eine.github.io"], "andere.github.io", 0), (["nas"], [], "nas", 3), ([], [], "example.org", 0), ([], [], "", 0)] as [([String], [String], String, Int)] {
+    pruefe(Adressen.guete(h, d, s) == g, "Güte \(h) / \(s)")
+}
+// ohne Domains (ältere Ablage): gleicher Rechner und Unterseiten
+for (h, s, g) in [("example.org", "example.org", 3), ("example.org", "login.example.org", 2), ("login.example.org", "shop.example.org", 0), ("org", "example.org", 0)] { pruefe(Adressen.guete([h], nil, s) == g, "alt \(h) / \(s)") }
 for (a, b) in [("https://www.Example.org:8443/x?y=1", "example.org"), ("example.org", "example.org"), ("www.example.org", "example.org"), ("", "")] { pruefe(AutofillKern.rechner(a) == b, "Rechner \(a)") }
 
 // Zwei-Faktor-Codes: Prüfwerte aus RFC 6238, Anhang B
@@ -45,6 +54,9 @@ pruefe(AutofillKern.code(otp("!!", 1), zeit: 59) == nil, "ungültiges Geheimnis"
 // Eingang: nur der Empfänger liest
 let k = Curve25519.KeyAgreement.PrivateKey(), fremd = Curve25519.KeyAgreement.PrivateKey()
 let neu = Data("Anmeldung mit Streng-Geheim-7".utf8)
+let ohne = try JSONDecoder().decode(Eingang.Anmeldung.self, from: Data(#"{"id":"1","seite":"example.org","user":"erika","pass":"p","zeit":1}"#.utf8))
+let mit = Eingang.Anmeldung(seite: "example.org", user: "erika", pass: "", zeit: 1, eintrag: "u1")
+pruefe(try ohne.eintrag == nil && JSONDecoder().decode(Eingang.Anmeldung.self, from: JSONEncoder().encode(mit)) == mit, "Eingang mit Kennung")
 let v = try Eingang.versiegeln(neu, fuer: k.publicKey.rawRepresentation)
 pruefe(try Eingang.oeffnen(v, mit: k) == neu, "Eingang")
 pruefe(try Eingang.versiegeln(neu, fuer: k.publicKey.rawRepresentation) != v, "Eingang ohne Zufall")

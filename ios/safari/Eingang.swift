@@ -11,6 +11,8 @@ enum Eingang {
         let user: String
         let pass: String
         let zeit: Double
+        /// Kennung des Eintrags, der nur die Adresse `seite` bekommen soll; dann ohne Passwort
+        var eintrag: String? = nil
     }
 
     private static let zweck = Data("cardfold-eingang-1".utf8)
@@ -50,10 +52,10 @@ enum Eingang {
         return ((try? FileManager.default.contentsOfDirectory(at: o, includingPropertiesForKeys: nil)) ?? []).filter { $0.pathExtension == "neu" }
     }
 
-    static func ablegen(seite: String, user: String, pass: String) -> Bool {
-        guard !seite.isEmpty, !pass.isEmpty, seite.count < 300, user.count < 1000, pass.count < 4000, dateien().count < hoechstens,
+    static func ablegen(seite: String, user: String, pass: String, eintrag: String? = nil) -> Bool {
+        guard !seite.isEmpty, !pass.isEmpty || eintrag != nil, seite.count < 300, user.count < 1000, pass.count < 4000, dateien().count < hoechstens,
               let o = ordner, let s = schluesseldatei, let pub = try? Data(contentsOf: s) else { return false }
-        let a = Anmeldung(seite: seite.lowercased(), user: user, pass: pass, zeit: Date().timeIntervalSince1970)
+        let a = Anmeldung(seite: seite.lowercased(), user: user, pass: pass, zeit: Date().timeIntervalSince1970, eintrag: eintrag)
         guard let klar = try? JSONEncoder().encode(a), let d = try? versiegeln(klar, fuer: pub) else { return false }
         return (try? d.write(to: o.appendingPathComponent(UUID().uuidString + ".neu"), options: [.atomic, .completeFileProtection])) != nil
     }

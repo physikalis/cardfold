@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvIVQh7KYDqqZg2kFweSJkpN2/ueCGcVQuySvk1lHU8cFfYsmM08i4UGJTsCkmVYuAEiRrX+/qkVJaVfO9A3Rq2xGCe3L3/T3pMszii/hwghfCidUp2+dNVMZMdPzK3B4T+57GX3Y5P+l9I/b9XyKNqkP5pUAe06bESmth7P8Vj9rjYsapqI05SVTlGUXuGW5/8FBokahY+WgY+hw0SpTV8RA5hMSlZX4EM5zVkqKKKsFxV6uDtA84Wy455kxl2aCPs2FbJpxq7JPW/viRnRaQS4BWdKXRP3hjokfu7gTAfbT1uEPWVq6L1r/g5aeTzayjC+eKB9cAPTioC/U+S+/YQIDAQAB",
+  "minimum_chrome_version": "116",
+  "background": {
+    "service_worker": "dienst.js"
+  },
+  "action": {
+    "default_popup": "fenster.html",
+    "default_icon": "symbol48.png",
+    "default_title": "__MSG_name__"
+  },
+  "commands": {
+    "ausfuellen": {
+      "suggested_key": {
+        "default": "Alt+Shift+F"
+      },
+      "description": "__MSG_kuerzelAusfuellen__"
+    },
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+C"
+      }
+    }
+  }
+}

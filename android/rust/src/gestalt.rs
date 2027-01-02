@@ -33,6 +33,16 @@ pub fn vergessen(w: &AppWindow) {
     g.set_vorschau(Image::default());
 }
 
+/// Nicht übernommene Änderungen im Design-Editor, so wie „Übernehmen“ sie eintrüge; `None` = geschlossen oder unverändert.
+pub fn entwurf(s: &St) -> Option<crate::design::CardDesign> {
+    s.ed.as_ref()?;
+    DE.with(|d| {
+        let d = d.borrow();
+        let de = d.as_ref().filter(|de| de.design != ed_design(s))?;
+        Some(De { design: de.design.clone(), shape: 0, preview_w: 0.0, face: de.face.clone(), background: None, logos: Default::default(), logo_names: vec![], bank_logo: None }.fertig())
+    })
+}
+
 // ---- Block im Editor -----------------------------------------------------------------------------
 
 /// Karten mit eigenem Block „Gestaltung“ (Allzweckkarte; Kunden- und Mitgliedskarten nur mit Logo)

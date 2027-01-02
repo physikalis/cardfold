@@ -167,14 +167,31 @@ pub fn host_of(url: &str) -> String {
     s.strip_prefix("www.").map(String::from).unwrap_or(s)
 }
 
-/// Registrierbare Domain, grob: bcp.com.pe, example.co.uk, example.com.
+/// Endungen, unter denen sich jeder einen eigenen Namen holen kann, außer den allgemeinen in `base_domain`. Auszug aus der
+/// Public-Suffix-Liste (die ganze hat rund 10 000 Zeilen): Zwischenstufen der Länder und Anbieter, bei denen fremde Leute
+/// Seiten mit eigener Anmeldung betreiben. Fehlt eine, gelten dort zwei Seiten als verwandt, die es nicht sind.
+const ENDUNGEN: &str = " \
+    mil.pe gouv.fr asso.fr gv.at priv.at ltd.uk plc.uk me.uk nhs.uk police.uk id.au asn.au govt.nz geek.nz gen.nz school.nz \
+    ad.jp ed.jp go.jp gr.jp lg.jp ne.jp go.kr ne.kr pe.kr re.kr go.th in.th go.id web.id sch.id my.id biz.id art.br blog.br eco.br ind.br jus.br leg.br \
+    gen.in firm.in ind.in nic.in res.in web.za law.za school.za mil.ar int.ar tur.ar mil.br mil.co gov.it k12.il muni.il go.ke ne.ke go.tz go.ug gc.ca on.ca qc.ca bc.ca ab.ca \
+    biz.tr info.tr bel.tr k12.tr gen.tr web.tr name.tr gob.cl mil.cl mil.ec fin.ec info.ec mil.ve web.ve info.ve biz.pl info.pl waw.pl idv.tw idv.hk \
+    github.io gitlab.io pages.dev workers.dev vercel.app netlify.app web.app firebaseapp.com appspot.com herokuapp.com onrender.com fly.dev \
+    azurewebsites.net cloudapp.net blogspot.com wordpress.com weebly.com wixsite.com webflow.io myshopify.com neocities.org glitch.me repl.co surge.sh \
+    duckdns.org no-ip.org ddns.net hopto.org zapto.org sytes.net dynu.net freeddns.org dyndns.org homeip.net myfritz.net synology.me diskstation.me myds.me \
+    myqnapcloud.com spdns.de dnshome.de ngrok.io ngrok.app ngrok-free.app trycloudflare.com ts.net cloudfront.net ";
+
+/// Registrierbare Domain: bcp.com.pe, example.co.uk, example.com, name.github.io.
 pub fn base_domain(host: &str) -> String {
     let h = host.split(':').next().unwrap_or(host);
     if h.parse::<std::net::IpAddr>().is_ok() || !h.contains('.') { return h.to_string(); }
     let l: Vec<&str> = h.split('.').collect();
     let n = l.len();
     const SLD: [&str; 10] = ["com", "co", "org", "net", "gob", "gov", "edu", "ac", "nom", "or"];
-    if n >= 3 && l[n - 1].len() == 2 && SLD.contains(&l[n - 2]) { l[n - 3..].join(".") } else { l[n - 2..].join(".") }
+    let zwei = l[n - 2..].join(".");
+    let endung = (l[n - 1].len() == 2 && SLD.contains(&l[n - 2])) || ENDUNGEN.contains(&format!(" {zwei} "));
+    // Dort steht noch eine Zwischenstufe vor dem Namen: dienst.a.run.app, schule.grafschaft.sch.uk
+    let stufen = if ["run.app", "sch.uk"].contains(&zwei.as_str()) { 4 } else if endung { 3 } else { 2 };
+    l[n - n.min(stufen)..].join(".")
 }
 
 fn norm_user(u: &str) -> String { u.trim().to_lowercase() }
@@ -414,6 +431,9 @@ mod tests {
         assert_eq!(base_domain("zonasegura.viabcp.com"), "viabcp.com");
         assert_eq!(base_domain("www.bcp.com.pe"), "bcp.com.pe");
         assert_eq!(base_domain("192.168.0.1"), "192.168.0.1");
+        assert_eq!(base_domain("a.erika.github.io"), "erika.github.io");
+        assert_eq!(base_domain("dienst.a.run.app"), "dienst.a.run.app");
+        assert_eq!(base_domain("www.schule.kent.sch.uk"), "schule.kent.sch.uk");
     }
 
     #[test]

@@ -121,10 +121,7 @@ pub fn abgelehnt() {
     weiter();
 }
 
-fn tag(stand: &str) -> String {
-    let t: Vec<&str> = stand.get(..10).unwrap_or(stand).split('-').collect();
-    if t.len() == 3 { format!("{}.{}.{}", t[2], t[1], t[0]) } else { stand.to_string() }
-}
+fn tag(stand: &str) -> String { crate::i18n::datum_aus_iso(stand, crate::sprache::aktuell()) }
 
 /// Rückfrage vor einem Paket ohne Unterschrift.
 fn rueckfrage_text(p: &Paket) -> String {
@@ -162,6 +159,7 @@ fn fertig() {
         let w = s.w();
         w.set_st_bankdaten(ss(stand_text(Some(&*d))));
         w.set_st_eigene(eigene_da());
+        w.set_st_logos(logos_da());
         w
     });
     if let Some(w) = fenster { crate::texte_neu(&w); }
@@ -169,6 +167,53 @@ fn fertig() {
     let wappen = WAPPEN.with(|w| std::mem::take(&mut *w.borrow_mut()));
     if !wappen.is_empty() { crate::wappen_uebernehmen(wappen); }
 }
+
+/// Welche Designs und Logos die Karten und Ordner des offenen Tresors brauchen (wie `bedarfsliste` am PC).
+pub fn bedarfsliste() -> Option<String> {
+    with_st(|s| {
+        let karten = s.vault.as_mut()?.entries().0;
+        let v = s.vault.as_ref()?;
+        let logo_dir = s.data_dir.join("logos");
+        let mut designs = std::collections::BTreeSet::new();
+        let logos = crate::logolager::mitschreiben(|| {
+            for e in karten.iter().filter(|e| !e.in_trash) {
+                let t = crate::typ(v, &e.type_id);
+                if !t.show_as_card && e.design.is_none() { continue; }
+                let d = crate::design_of(s, e, &t);
+                for back in [false, true] { crate::sonder::bild(Some(v), &logo_dir, &d, e, &t, back, true, false, s.cfg.style(), &[]); }
+                designs.insert(d.id);
+            }
+            for f in v.folders() { if let Some(b) = f.icon.strip_prefix("bank:") { crate::bank_logo(&logo_dir, b); } }
+        });
+        crate::logolager::bedarfsliste(&designs, &logos)
+    }).flatten()
+}
+
+/// „Bedarfsliste speichern …“
+pub fn bedarfsliste_speichern() {
+    match bedarfsliste() {
+        Some(text) => crate::sprache::text_speichern(crate::logolager::BEDARF_DATEI, &text, false),
+        None => flash(tr("logoListEmpty")),
+    }
+}
+
+/// Knopf „Importierte Logos löschen“: erst nachfragen.
+pub fn logos_loeschen_fragen() {
+    edit::ask(tr("logosDelete"), tr("logosDeleteAsk"), tr("delete"), true, edit::ConfirmAct::Logos);
+}
+
+/// Rückfrage bejaht: importierte Logos entfernen, eingebaute bleiben.
+pub fn logos_loeschen() {
+    with_st(|s| {
+        match datenpaket::logos_loeschen(&datenort::config_dir(), &s.data_dir.join("logos")) {
+            Ok(()) => { crate::logos_anmelden(&s.data_dir); s.img_cache.clear(); meldung(tr("logosDeleted")); }
+            Err(e) => meldung(e.to_string()),
+        }
+    });
+    fertig();
+}
+
+pub fn logos_da() -> bool { datenpaket::logos_da(&datenort::config_dir()) }
 
 pub fn eigene_da() -> bool { datenpaket::eigene_da(&datenort::config_dir()) }
 
@@ -195,7 +240,7 @@ pub fn stand_text(daten: Option<&Bankdaten>) -> String {
     let mut text = trf("bankDataState", &[("date", &tag(&stand))]);
     for art in [Art::Designs, Art::Logos, Art::Eigene, Art::Vorlagen] {
         if let Some(s) = datenpaket::stand_der_datei(art, &dir) {
-            text = format!("{text}\n{}: {}", tr(art.name_schluessel()), trf("bankDataState", &[("date", &tag(&s))]));
+            text = format!("{text}\n{}{}{}", tr(art.name_schluessel()), tr("colon"), trf("bankDataState", &[("date", &tag(&s))]));
         }
     }
     text

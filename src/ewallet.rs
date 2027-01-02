@@ -274,7 +274,7 @@ pub fn map(c: &EwCard) -> Mapped {
         let compact: String = acc.chars().filter(|c| !c.is_whitespace()).collect();
         let is_iban = compact.len() >= 15 && compact[..2].chars().all(|c| c.is_ascii_alphabetic()) && compact[2..4].chars().all(|c| c.is_ascii_digit());
         if is_iban { put(&mut m, "IBAN", &compact.to_uppercase()); } else { put(&mut m, "Account Number", &acc); }
-        put(&mut m, "IBAN", &take("IBAN", &mut used).replace(' ', ""));
+        put(&mut m, "IBAN", &crate::klickfeld::reiner_wert("iban", "", &take("IBAN", &mut used)));
         put(&mut m, "BIC", &take("SWIFT Code", &mut used));
         put(&mut m, "BIC", &take("BIC", &mut used));
         put(&mut m, "Bank Code", &take("Sort Code", &mut used));

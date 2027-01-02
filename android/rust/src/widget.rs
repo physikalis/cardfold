@@ -135,8 +135,9 @@ pub(crate) fn abgleich(dir: &Path, tresor: &str, live: &[Entry], typ: &dyn Fn(&s
         let Some(alt) = std::fs::read_to_string(&p).ok().and_then(|s| serde_json::from_str::<Value>(&s).ok()) else { continue };
         let feld = |k: &str| alt[k].as_str().unwrap_or("").to_string();
         let eintrag = live.iter().find(|e| e.uuid == feld("uuid"));
-        // Karte nicht in diesem Tresor: Nur ihr eigener Tresor darf das Bild entfernen.
-        if eintrag.is_none() && feld("tresor") != tresor { continue; }
+        // Nur der eigene Tresor ändert das Bild. Ein anderer mit derselben Karte (Sicherung, zweite Kopie) darf es erst
+        // übernehmen, wenn es den eigenen nicht mehr gibt.
+        if feld("tresor") != tresor && (eintrag.is_none() || datenort::config_dir().join(feld("tresor")).is_file()) { continue; }
         let inhalt = eintrag.and_then(|e| { let t = typ(&e.type_id); code(e, &t).map(|(f, w)| (name(e, &t), f, w)) });
         let png = p.with_extension("png");
         let soll = match &inhalt {
@@ -151,6 +152,19 @@ pub(crate) fn abgleich(dir: &Path, tresor: &str, live: &[Entry], typ: &dyn Fn(&s
             }
         };
         if soll != alt { let _ = schreiben(&p, soll.to_string().as_bytes()); }
+    }
+    da
+}
+
+/// Tresor vom Gerät entfernt: Bilder seiner Karten löschen; `true`, wenn es welche gab.
+pub(crate) fn tresor_entfernt(dir: &Path, tresor: &str) -> bool {
+    let mut da = false;
+    for p in std::fs::read_dir(dir.join(ORDNER)).into_iter().flatten().flatten().map(|d| d.path()).filter(|p| p.extension().is_some_and(|x| x == "json")) {
+        let Some(alt) = std::fs::read_to_string(&p).ok().and_then(|s| serde_json::from_str::<Value>(&s).ok()) else { continue };
+        if alt["tresor"] != tresor { continue; }
+        da = true;
+        let _ = std::fs::remove_file(p.with_extension("png"));
+        let _ = schreiben(&p, json!({"uuid": alt["uuid"], "tresor": tresor, "name": "", "marke": "", "weg": true}).to_string().as_bytes());
     }
     da
 }

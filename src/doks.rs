@@ -483,8 +483,8 @@ pub static WAPPEN_MEM: std::sync::Mutex<std::collections::BTreeMap<String, Strin
 pub(crate) fn wappen(code: &str) -> Option<String> {
     if let Some(u) = WAPPEN_MEM.lock().unwrap_or_else(|e| e.into_inner()).get(code) { return Some(u.clone()); }
     let name = format!("wappen {code}");
-    let p = [WAPPEN_DIR.get(), LOGO_DIR.get()].into_iter().flatten().map(|d| d.join(format!("{name}.svg"))).find(|p| p.exists())
-        .or_else(|| LOGO_HOLEN.get()?(LOGO_DIR.get()?, &name))?;
+    let in_ordner = |d: Option<&std::path::PathBuf>| d.map(|d| d.join(format!("{name}.svg"))).filter(|p| p.exists());
+    let p = in_ordner(WAPPEN_DIR.get()).or_else(|| LOGO_HOLEN.get()?(LOGO_DIR.get()?, &name)).or_else(|| in_ordner(LOGO_DIR.get()))?;
     Some(p.to_string_lossy().into_owned())
 }
 

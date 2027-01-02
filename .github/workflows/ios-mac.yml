@@ -18,7 +18,7 @@ jobs:
     runs-on: ${{ inputs.os }}
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.sha }}
           fetch-depth: 0   # ganzer Verlauf: Die Build-Nummer ist die Anzahl der Commits
@@ -31,19 +31,7 @@ jobs:
         run: |
           # In einer Minute statt nach dem ganzen Bau: Kern des AutoFill rechnen lassen, dann App-Seite und Erweiterung übersetzen.
           set -o pipefail
-          pruefen() {
-            xcodebuild -version
-            swiftc -o "$RUNNER_TEMP/kern" ios/widget/Gruppe.swift ios/safari/Eingang.swift ios/autofill/Kern.swift ios/autofill/probe/main.swift && "$RUNNER_TEMP/kern" || return 1
-            local SDK F=0; SDK=$(xcrun --sdk iphoneos --show-sdk-path)
-            local T=(xcrun --sdk iphoneos swiftc -typecheck -swift-version 5 -sdk "$SDK")
-            "${T[@]}" -target arm64-apple-ios17.0 -application-extension -module-name CardfoldAutofill \
-              ios/widget/Gruppe.swift ios/safari/Eingang.swift ios/autofill/{Kern,AutofillAblage,Autofill}.swift || F=1
-            "${T[@]}" -target arm64-apple-ios15.4 -application-extension -module-name CardfoldSafari ios/widget/Gruppe.swift ios/safari/{Ablage,Eingang,Erweiterung}.swift || F=1
-            "${T[@]}" -target arm64-apple-ios15.0 -module-name Cardfold -D CARDFOLD_APP -import-objc-header ios/widget/Cardfold-Bridging.h ios/widget/{Gemeinsam,Gruppe,AppSeite}.swift \
-              ios/tastatur/{Freigabe,TastaturAppSeite}.swift ios/safari/{Ablage,Eingang,SafariAppSeite}.swift ios/autofill/{Kern,AutofillAblage,AutofillAppSeite}.swift || F=1
-            return $F
-          }
-          if pruefen 2>&1 | tee swift.log; then E=bestanden; else E=gescheitert; fi
+          if bash ios/swift-pruefen.sh 2>&1 | tee swift.log; then E=bestanden; else E=gescheitert; fi
           { echo "## Swift-Teile $E"; echo '```'; grep -vE "^ +[|0-9]" swift.log | head -80; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           [ $E = bestanden ]
       - name: Zeitgeber nach langer Pause
@@ -96,7 +84,8 @@ jobs:
           ditto -c -k --keepParent Release-iphonesimulator/Cardfold.app ../../../../Cardfold-iOS-Simulator.zip
           # Berechtigung für den gemeinsamen Ordner von App und Widget; beim Signieren fürs Gerät liest das Programm sie hier ab.
           APP=Release-iphoneos/Cardfold.app
-          # Apple-AutoFill gibt es nur mit bezahltem Entwicklerkonto: Die Erweiterung liegt samt Berechtigung einzeln daneben.
+          # Apple-AutoFill gibt es nur mit bezahltem Entwicklerkonto: eine eigene Fassung mit der Erweiterung,
+          # die allgemeine ohne; die Erweiterung liegt samt Berechtigung auch einzeln daneben.
           if [ -d "$APP/PlugIns/CardfoldAutofill.appex" ]; then
             mkdir -p AutoFill && mv "$APP/PlugIns/CardfoldAutofill.appex" AutoFill/ && cp "$GITHUB_WORKSPACE/ios/Autofill.entitlements" AutoFill/
             ditto -c -k --keepParent AutoFill ../../../../Cardfold-iOS-AutoFill.zip
@@ -106,12 +95,20 @@ jobs:
           done
           mkdir -p Payload && cp -R "$APP" Payload/
           ditto -c -k --keepParent Payload ../../../../Cardfold-iOS-unsigniert.ipa
-      - uses: actions/upload-artifact@v4
+          if [ -d AutoFill/CardfoldAutofill.appex ]; then
+            cp -R AutoFill/CardfoldAutofill.appex Payload/Cardfold.app/PlugIns/
+            for T in Payload/Cardfold.app/PlugIns/CardfoldAutofill.appex Payload/Cardfold.app; do
+              codesign --force --sign - --entitlements "$GITHUB_WORKSPACE/ios/Autofill.entitlements" --generate-entitlement-der "$T"
+            done
+            ditto -c -k --keepParent Payload ../../../../Cardfold-iOS-unsigniert-mit-AutoFill.ipa
+          fi
+      - uses: actions/upload-artifact@v7
         with:
           name: cardfold-ios-${{ inputs.os }}
           path: |
             Cardfold-iOS-Simulator.zip
             Cardfold-iOS-unsigniert.ipa
+            Cardfold-iOS-unsigniert-mit-AutoFill.ipa
             Cardfold-iOS-AutoFill.zip
       - name: Im iPhone-Simulator starten und fotografieren
         timeout-minutes: 30
@@ -163,7 +160,7 @@ jobs:
           oeffnen XXB "Kaltstart" >> ../oeffnen.log 2>&1 || F=1
           { echo "## Datei öffnen"; echo '```'; cat ../oeffnen.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           exit $F
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: cardfold-ios-bild-${{ inputs.os }}

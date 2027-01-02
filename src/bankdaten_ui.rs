@@ -226,12 +226,13 @@ impl App {
         for (_, land, banken) in self.daten.banken_nach_laendern(&vorne) {
             let passend: Vec<_> = banken.into_iter().filter(|b| gesucht.is_empty()
                 || [b.name(), b.kurz(), b.id.as_str()].into_iter().chain(b.gueltig("alias").map(|a| a.wert.as_str())).chain(b.gueltig("frueher").map(|a| a.wert.as_str()))
-                    .any(|x| bankdaten::vereinfacht(x).contains(&gesucht))).collect();
+                    .any(|x| bankdaten::vereinfacht(x).contains(&gesucht))
+                || bankdaten::vereinfacht(&i18n::name(b.name(), self.lang)).contains(&gesucht)).collect();
             if passend.is_empty() { continue; }
             zeilen.push(Wahl { titel: ss(""), unter: ss(""), kopf: ss(land), an: false });
             ids.push(None);
             for b in passend {
-                zeilen.push(Wahl { titel: ss(b.name()), unter: ss(""), kopf: ss(""), an: Some(&b.id) == aktuell.as_ref() });
+                zeilen.push(Wahl { titel: ss(i18n::name(b.name(), self.lang)), unter: ss(""), kopf: ss(""), an: Some(&b.id) == aktuell.as_ref() });
                 ids.push(Some(Some(b.id.clone())));
             }
         }
@@ -418,18 +419,18 @@ impl App {
         items.extend(laender.iter().map(|l| l.1.clone()));
         w.set_st_land_items(smodel(items));
         w.set_st_land(self.st.land.as_ref().and_then(|c| laender.iter().position(|l| &l.0 == c)).map_or(0, |i| i as i32 + 1));
-        let t: Vec<&str> = self.daten.stand.get(..10).unwrap_or("").split('-').collect();
-        let stand = if t.len() == 3 { format!("{}.{}.{}", t[2], t[1], t[0]) } else { self.daten.stand.clone() };
+        let stand = i18n::datum_aus_iso(&self.daten.stand, self.lang);
         let mut text = self.tf("bankDataState", &[("date", &stand)]);
         // Designs und Logos stehen nur da, wenn sie importiert wurden.
         for art in [Art::Designs, Art::Logos, Art::Eigene, Art::Vorlagen] {
             if let Some(s) = datenpaket::stand_der_datei(art, &datenort::config_dir()) {
-                let tag = s.get(..10).unwrap_or(&s).split('-').rev().collect::<Vec<_>>().join(".");
-                text = format!("{text}\n{}: {}", self.t(art.name_schluessel()), self.tf("bankDataState", &[("date", &tag)]));
+                let tag = i18n::datum_aus_iso(&s, self.lang);
+                text = format!("{text}\n{}{}{}", self.t(art.name_schluessel()), self.t("colon"), self.tf("bankDataState", &[("date", &tag)]));
             }
         }
         w.set_st_bankdaten(ss(text));
         w.set_st_eigene(datenpaket::eigene_da(&datenort::config_dir()));
+        w.set_st_logos(datenpaket::logos_da(&datenort::config_dir()));
         w.set_st_bankdaten_bereit(true);
     }
 
@@ -499,9 +500,66 @@ impl App {
         self.snack(text, None);
     }
 
+    /// Welche Designs und Logos die Karten und Ordner der offenen Tresore brauchen (None = keine).
+    pub(crate) fn bedarfsliste(&mut self) -> Option<String> {
+        let mut designs = std::collections::BTreeSet::new();
+        let logos = crate::logolager::mitschreiben(|| for vi in 0..self.vaults.len() {
+            let karten: Vec<Entry> = self.vaults[vi].live.iter().filter(|e| !e.in_trash).cloned().collect();
+            for e in &karten {
+                let t = self.vaults[vi].type_of(&e.type_id);
+                if !t.show_as_card && e.design.is_none() { continue; }
+                let d = self.design_for(e, &t);
+                for back in [false, true] { self.special_svg(vi, e, &t, back, true, &[]); }
+                self.logo_image(e, &t);
+                designs.insert(d.id);
+            }
+            for f in self.vaults[vi].v.folders() {
+                if let Some(b) = f.icon.strip_prefix("bank:") { self.logo_file(&[crate::entwurf::bank_logo_name(b)]); }
+            }
+        });
+        crate::logolager::bedarfsliste(&designs, &logos)
+    }
+
+    /// „Bedarfsliste speichern …“
+    pub(crate) fn bedarfsliste_speichern(&mut self) {
+        let Some(text) = self.bedarfsliste() else { self.snack(self.t("logoListEmpty"), None); return };
+        let Some(p) = rfd::FileDialog::new().set_title(self.t("logoListSave")).set_file_name(crate::logolager::BEDARF_DATEI).add_filter("TXT", &["txt"]).save_file() else { return };
+        let meldung = match std::fs::write(&p, text) {
+            Ok(()) => self.tf("tplSaved", &[("path", &p.display().to_string())]),
+            Err(e) => self.tf("saveFailed", &[("error", &e.to_string())]),
+        };
+        self.snack(meldung, None);
+    }
+
+    /// „Importierte Logos löschen“: nach Rückfrage.
+    pub(crate) fn logos_loeschen_fragen(&mut self) {
+        let ja = rfd::MessageDialog::new().set_title(self.t("logosDelete")).set_description(self.t("logosDeleteAsk"))
+            .set_level(rfd::MessageLevel::Warning).set_buttons(rfd::MessageButtons::YesNo).show() == rfd::MessageDialogResult::Yes;
+        if ja { self.logos_loeschen(); }
+    }
+
+    pub(crate) fn logos_loeschen(&mut self) {
+        let (ordner, ziel) = (datenort::config_dir(), self.eigener_logoordner());
+        let text = match datenpaket::logos_loeschen(&ordner, ziel.as_deref().unwrap_or(&ordner)) {
+            Ok(()) => { self.logos_anmelden(); self.t("logosDeleted") }
+            Err(e) => e.to_string(),
+        };
+        self.refresh_bankdaten_settings();
+        self.snack(text, None);
+    }
+
+    /// Nur der selbst ausgepackte Ordner; ein Entwicklerordner mit eigenen Logos bleibt unberührt.
+    fn eigener_logoordner(&self) -> Option<PathBuf> { self.logo_dir.clone().filter(|d| d.starts_with(datenort::cache_dir())) }
+
+    fn logos_anmelden(&mut self) {
+        if let Some(dir) = self.eigener_logoordner() { let _ = datenpaket::logos_bereitstellen(crate::embedded_logos::LOGOS, &datenort::config_dir(), &dir); }
+        self.cache.clear();
+        self.refresh_all();
+    }
+
     /// Rückfrage vor einem Paket ohne Unterschrift.
     fn rueckfrage(&self, p: &datenpaket::Paket) -> bool {
-        let tag = p.stand.get(..10).unwrap_or(&p.stand).split('-').rev().collect::<Vec<_>>().join(".");
+        let tag = i18n::datum_aus_iso(&p.stand, self.lang);
         let quelle = if p.quelle.is_empty() { self.t("dataSourceUnknown") } else { p.quelle.clone() };
         let text = self.tf("dataConfirmText", &[("what", &self.t(p.art.name_schluessel())), ("date", &tag),
             ("count", &p.dateien.len().to_string()), ("source", &quelle)]);
@@ -512,7 +570,7 @@ impl App {
     /// Ein geprüftes, abgelegtes Paket in Betrieb nehmen; gibt die Meldung dazu zurück.
     fn paket_angewendet(&mut self, paket: &datenpaket::Paket, ordner: &Path) -> String {
         let art = self.t(paket.art.name_schluessel());
-        let tag = paket.stand.get(..10).unwrap_or(&paket.stand).split('-').rev().collect::<Vec<_>>().join(".");
+        let tag = i18n::datum_aus_iso(&paket.stand, self.lang);
         match paket.art {
             Art::Bankdaten | Art::Eigene => {
                 // Liste samt eigenen Ergänzungen neu aufbauen; bei neuer Liste dient die alte zum Vergleich.
@@ -528,13 +586,7 @@ impl App {
                 crate::vorlagen::neu_laden();
                 self.refresh_all();
             }
-            Art::Logos => {
-                // Nur im selbst ausgepackten Ordner; ein Entwicklerordner mit eigenen Logos bleibt unberührt.
-                if let Some(dir) = self.logo_dir.as_ref().filter(|d| d.starts_with(datenort::cache_dir())) {
-                    let _ = datenpaket::logos_bereitstellen(crate::embedded_logos::LOGOS, ordner, dir);
-                }
-                self.refresh_all();
-            }
+            Art::Logos => self.logos_anmelden(),
         }
         self.tf("dataImported", &[("what", &art), ("date", &tag)])
     }

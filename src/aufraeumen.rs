@@ -10,7 +10,7 @@ use crate::datenort;
 use std::fs;
 use std::path::Path;
 
-const DATEIEN: [&str; 9] = ["einstellungen.json", "hello.json", "browser.json", "cardfold-browser-chrome.json", "cardfold-browser-firefox.json",
+const DATEIEN: [&str; 11] = ["einstellungen.json", "hello.json", "browser.json", "cardfold-browser-chrome.json", "cardfold-browser-firefox.json", "cardfold-eigen-chrome.json", "cardfold-eigen-firefox.json",
     // nachgeladene Bankdaten samt Zwischendateien
     "bankdaten.paket", "bankdaten.paket.minisig", "bankdaten.neu", "bankdaten.paket.neu"];
 
@@ -36,7 +36,7 @@ fn remove_data(data: &Path, cache: &Path) {
     }
     for name in DATEIEN { let _ = fs::remove_file(data.join(name)); }
     let backups = data.join("browser-vorher");
-    for f in entries(&backups).filter(|p| p.extension().is_some_and(|x| x == "reg" || x == "fehlte")) { let _ = fs::remove_file(f); }
+    for f in entries(&backups).filter(|p| p.extension().is_some_and(|x| x == "reg" || x == "fehlte" || x == "json")) { let _ = fs::remove_file(f); }
     for dir in [backups.as_path(), data, cache] { let _ = fs::remove_dir(dir); }
 }
 

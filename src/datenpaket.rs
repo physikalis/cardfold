@@ -250,6 +250,22 @@ pub fn eigene_loeschen(ordner: &Path) -> Result<(), Fehler> {
     }
 }
 
+/// Gibt es importierte Logos?
+pub fn logos_da(ordner: &Path) -> bool { ordner.join(Art::Logos.datei()).exists() }
+
+/// Importierte Logos löschen, auch die daraus schon ausgepackten in `ziel`; eingebaute Logos bleiben.
+/// Danach gehört der Ordner neu angemeldet (`logos_bereitstellen`).
+pub fn logos_loeschen(ordner: &Path, ziel: &Path) -> Result<(), Fehler> {
+    let paket = ordner.join(Art::Logos.datei());
+    let namen: Vec<String> = Lager::oeffnen(&paket).map(|l| l.namen().map(String::from).collect()).unwrap_or_default();
+    match std::fs::remove_file(&paket) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(Fehler::Speichern(e.to_string())),
+        _ => {}
+    }
+    for n in namen { let _ = std::fs::remove_file(ziel.join(n)); }
+    Ok(())
+}
+
 /// Stand aus dem Kopf der gespeicherten Datei, nur zur Anzeige (ungeprüft).
 pub fn stand_der_datei(art: Art, ordner: &Path) -> Option<String> {
     use std::io::Read;
@@ -754,6 +770,14 @@ y/rUw2y8/hOUYjZU71eHp/Wo1KZ40fGy2VJEDl34XMJM+TX48Ss/17u3IvIfbVR1FkZZSNCisQbuQY+b
         assert_eq!(crate::logolager::logo_namen(&aus), ["muster bank", "zweite"], "früher importierte bleiben");
         assert!(!aus.join("zweite.svg").exists(), "gepackt, bis es gebraucht wird");
         assert!(crate::logolager::logo_datei(&aus, "muster bank").is_some() && crate::logolager::logo_datei(&aus, "zweite").is_some());
+        // Löschen: Paket und ausgepackte Logos weg, Fremdes bleibt; ein kleineres Paket lässt sich danach importieren
+        std::fs::write(aus.join("fremd.svg"), "x").unwrap();
+        let daten = dir.as_path();
+        assert!(logos_da(daten));
+        logos_loeschen(daten, &aus).unwrap();
+        logos_bereitstellen(&[], daten, &aus).unwrap();
+        assert!(!logos_da(daten) && crate::logolager::logo_namen(&aus) == ["fremd"]);
+        logos_loeschen(daten, &aus).unwrap();
         assert_eq!(datei_zu_paket("x.svg", bogen("").as_bytes(), "2026-12-28T10:00").err(), Some(Fehler::Format), "ohne Logo-Ebenen");
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -840,6 +864,31 @@ y/rUw2y8/hOUYjZU71eHp/Wo1KZ40fGy2VJEDl34XMJM+TX48Ss/17u3IvIfbVR1FkZZSNCisQbuQY+b
         assert!(leer.is_empty(), "nicht darstellbar: {leer:?}");
         assert!(p.dateien.len() > 90 && n == p.dateien.len() && n == ebenen, "{n} von {} ({ebenen} Ebenen)", p.dateien.len());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Werkzeug: Dateien nacheinander so importieren, wie es die Einstellungen tun, und jedes Logo und Design danach prüfen.
+    /// `CARDFOLD_DATEIEN=<Datei|Datei|…> CARDFOLD_ABLAGE=<leerer Ordner>`; das Ergebnis gehört in den Datenordner eines anderen Cardfold.
+    #[test]
+    #[ignore = "braucht eigene Pakete"]
+    fn pakete_ablegen() {
+        let ziel = std::path::PathBuf::from(std::env::var_os("CARDFOLD_ABLAGE").expect("CARDFOLD_ABLAGE"));
+        assert!(std::fs::read_dir(&ziel).unwrap().next().is_none(), "der Ordner muss leer sein");
+        let jetzt = chrono::Local::now().format("%Y-%m-%dT%H:%M").to_string();
+        for datei in std::env::var("CARDFOLD_DATEIEN").expect("CARDFOLD_DATEIEN").split('|').map(Path::new) {
+            let name = datei.file_name().unwrap().to_str().unwrap();
+            let p = importieren(&datei_zu_paket(name, &std::fs::read(datei).unwrap(), &jetzt).unwrap(), &ziel, "", |_| true).unwrap();
+            println!("{name}: {:?}, Stand {}, {} Dateien", p.art, p.stand, p.dateien.len());
+        }
+        let (aus, opt) = (ordner("ablegen"), resvg::usvg::Options::default());
+        let logos = logos_bereitstellen(&[], &ziel, &aus).unwrap();
+        let namen = crate::logolager::logo_namen(&aus);
+        let leer: Vec<&String> = namen.iter().filter(|n| !crate::logolager::logo_datei(&aus, n).and_then(|d| std::fs::read_to_string(d).ok())
+            .is_some_and(|t| resvg::usvg::Tree::from_str(&t, &opt).is_ok_and(|b| b.root().has_children()))).collect();
+        println!("{} Logos ({logos} bereitgestellt), nicht darstellbar: {leer:?}", namen.len());
+        let vorher = crate::templates::Templates::load().banks.len();
+        println!("Banken mit Design: {vorher} eingebaut, {} mit den Paketen", crate::templates::Templates::load_mit(&designs("", &ziel)).banks.len());
+        let _ = std::fs::remove_dir_all(&aus);
+        assert!(leer.is_empty());
     }
 
     #[test]

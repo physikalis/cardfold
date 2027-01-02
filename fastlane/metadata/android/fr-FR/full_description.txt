@@ -1,0 +1,23 @@
+<p><b>Cardfold</b> conserve identifiants, cartes bancaires et de fidélité, pièces d’identité, réseaux Wi-Fi et notes dans un coffre chiffré – présentés sous forme de cartes, comme dans votre portefeuille.</p>
+<p><b>Hors ligne et ouvert</b></p>
+<ul>
+<li>Aucune connexion Internet, aucun compte, aucune publicité, aucun traqueur.</li>
+<li>Coffre au format ouvert KeePass (KDBX 4) : lisible avec KeePassXC, KeePass et d’autres programmes.</li>
+<li>Synchronisation avec le PC uniquement en direct, par Wi-Fi ou par câble USB, chiffrée de bout en bout.</li>
+</ul>
+<p><b>Fonctions</b></p>
+<ul>
+<li>Déverrouillage par empreinte digitale, verrouillage automatique, captures d’écran bloquées (désactivable).</li>
+<li>Remplissage dans les applications et sur les sites web, y compris pour les codes à usage unique et les cartes ; un clavier dédié pour les applications qui ne prennent pas en charge le remplissage.</li>
+<li>Codes à deux facteurs (TOTP) avec importation depuis Google Authenticator.</li>
+<li>Générateur de mots de passe et de phrases secrètes, aperçu de la sécurité (mots de passe faibles, réutilisés, anciens et expirés) – tout se passe sur l’appareil.</li>
+<li>Cartes de fidélité et de membre avec code-barres à présenter en caisse.</li>
+<li>Réseaux Wi-Fi avec code QR à partager.</li>
+<li>Alertes d’expiration pour les cartes et pièces d’identité.</li>
+<li>Images de cartes, couleurs et types de cartes personnalisés, fichiers en pièces jointes, étiquettes et catégories.</li>
+<li>Fichier clé comme second facteur pour le coffre, fiche d’urgence à imprimer.</li>
+<li>Les références de champs, variables et clés d’accès KeePass sont lues et conservées telles quelles.</li>
+<li>Interface en allemand, anglais, espagnol, français, italien, portugais, néerlandais, polonais, japonais et coréen ; d’autres langues peuvent être chargées.</li>
+</ul>
+<p><b>Armoiries pour passeport et carte d’identité</b></p>
+<p>S’il manque des armoiries, créez-les vous-même dans l’<a href="https://physikalis.github.io/wappen-werkstatt/">atelier d’armoiries</a> sur GitHub, puis importez le fichier dans les paramètres.</p>

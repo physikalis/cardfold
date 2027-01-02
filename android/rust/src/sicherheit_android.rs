@@ -30,7 +30,7 @@ fn alt_tage(dir: &Path) -> i64 {
 
 fn datum(t: chrono::NaiveDateTime) -> String {
     let l = chrono::Local.from_utc_datetime(&t);
-    match sprache::aktuell() { 1 => l.format("%-m/%-d/%Y").to_string(), 2 => l.format("%-d/%-m/%Y").to_string(), _ => l.format("%-d.%-m.%Y").to_string() }
+    l.format(crate::i18n::datumsformat(sprache::aktuell())).to_string()
 }
 
 fn art_key(a: Art) -> &'static str {

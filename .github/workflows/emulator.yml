@@ -1,0 +1,121 @@
+# Prüfliste der Android-App im Emulator (android/probe/emulator.py): Schriften, Update, Fingerabdruck, Tastatur, Sperre.
+# API 34 prüft die App in arm64 wie im Handel, das Abbild übersetzt sie selbst. Der Übersetzer von API 30 kennt nicht jeden
+# arm64-Befehl (FCVTZS, Absturz beim ersten Bild), dort läuft deshalb eine x86_64-Fassung desselben Quelltextes.
+name: Emulator
+on:
+  workflow_dispatch:
+    inputs:
+      abschnitte: { description: "Nur diese Abschnitte aus emulator.py (leer = alle)", default: "" }
+  push:
+    branches: ["claude/emu-*"]
+concurrency: { group: "emulator-${{ startsWith(github.ref_name, 'claude/emu-') && github.sha || github.ref_name }}", cancel-in-progress: true }
+permissions: { contents: read }
+env: { CARGO_TERM_COLOR: never, CARDFOLD_NUR_FREIE_LOGOS: "1" }
+jobs:
+  bauen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { abi: arm64-v8a, ziel: aarch64-linux-android, cache: handy-android }
+          - { abi: x86_64, ziel: x86_64-linux-android, cache: emu-x86 }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "17" }
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.gradle/caches
+            android/rust/target
+          key: ${{ matrix.cache }}-${{ hashFiles('android/rust/Cargo.lock') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ matrix.cache }}-
+            handy-android-
+      - name: Rust-Teil
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" > /dev/null
+          rustup target add ${{ matrix.ziel }}
+          ABI=${{ matrix.abi }} ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358" bash android/build-rust-linux.sh
+      - name: Schlüssel dieses Laufs   # beide Fassungen brauchen denselben
+        run: |
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"; mkdir -p ~/.android
+          [ -f ~/.android/debug.keystore ] || keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+      - name: App und Testformular
+        working-directory: android
+        run: |
+          bash gradlew --no-daemon :app:assembleDebug :testform:assembleDebug
+          mkdir -p ../apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../apk/neu.apk
+          cp testform/build/outputs/apk/debug/testform-debug.apk ../apk/testform.apk
+          jq -r '.elements[0].versionName' app/build/outputs/apk/debug/output-metadata.json | tee ../apk/version.txt
+      # v0.1.1 ist die einzige veröffentlichte Fassung, also das Update, das Nutzer erleben; sie kennt nur einen Platz für den
+      # Fingerabdruck. Mit dem Schlüssel dieses Laufs neu unterschrieben, sonst nähme Android die neue nicht als Update an.
+      - name: Veröffentlichte Fassung
+        working-directory: apk
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download v0.1.1 --repo "$GITHUB_REPOSITORY" --pattern Cardfold-0.1.1.apk --output alt.apk
+          echo "3d3df029be66fc09a88cceb689ec8b9dfff2537f7cd464f5fa27608b04442079  alt.apk" | sha256sum -c
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" sign --ks ~/.android/debug.keystore --ks-pass pass:android --ks-key-alias androiddebugkey alt.apk
+          rm -f alt.apk.idsig
+      - uses: actions/upload-artifact@v7
+        with: { name: "emulator-apk-${{ matrix.abi }}", path: apk }
+      - uses: actions/cache/save@v6
+        if: ${{ !cancelled() }}
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.gradle/caches
+            android/rust/target
+          key: ${{ matrix.cache }}-${{ hashFiles('android/rust/Cargo.lock') }}-${{ github.sha }}
+  pruefen:
+    needs: bauen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    continue-on-error: ${{ startsWith(github.ref_name, 'claude/emu-') }}   # Zwischenstände: keine Fehlermail
+    strategy:
+      fail-fast: false
+      matrix:
+        geraet: [{ api: 34, abi: arm64-v8a }, { api: 30, abi: x86_64 }]
+        # Jeder Teil hat seinen eigenen Emulator. Das Update prüft nur API 34: die veröffentlichte Fassung gibt es nur in arm64.
+        teil:
+          - { name: schriften, abschnitte: schriften }
+          - { name: tresore, abschnitte: "geraetesperre update zwei_tresore" }
+          - { name: tastatur, abschnitte: "geraetesperre tastatur_finger tastatur_passwort tastatur_gesperrt tastatur_quer" }
+          - { name: ausfuellen, abschnitte: "geraetesperre ausfuelldialog karte_in_gruppen sperre_nach_auswahl" }
+    env: { ANDROID_AVD_HOME: "${{ github.workspace }}/avd" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: "emulator-apk-${{ matrix.geraet.abi }}", path: apk }
+      - name: KVM freigeben
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulator starten
+        env: { ABBILD: "system-images;android-${{ matrix.geraet.api }};google_apis;x86_64" }
+        run: |
+          mkdir -p ergebnis "$ANDROID_AVD_HOME"
+          werkzeug="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$werkzeug/sdkmanager" platform-tools emulator "$ABBILD" > /dev/null
+          echo no | "$werkzeug/avdmanager" create avd -n probe -k "$ABBILD" -d pixel_5
+          df -h / | tail -1
+          nohup "$ANDROID_HOME/emulator/emulator" -avd probe -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect \
+            -camera-back none -camera-front none -memory 4096 > ergebnis/emulator.txt 2>&1 &
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          timeout 600 bash -c 'adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done' \
+            || { tail -40 ergebnis/emulator.txt; exit 1; }
+      - name: Prüfliste
+        env: { ABSCHNITTE: "${{ inputs.abschnitte || matrix.teil.abschnitte }}", PYTHONUNBUFFERED: "1" }
+        run: python3 android/probe/emulator.py apk ergebnis $ABSCHNITTE
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "emulator-api${{ matrix.geraet.api }}-${{ matrix.teil.name }}", path: ergebnis }

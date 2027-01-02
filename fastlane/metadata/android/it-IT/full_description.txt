@@ -1,0 +1,23 @@
+<p><b>Cardfold</b> conserva login, carte bancarie e fedeltà, documenti d’identità, reti Wi-Fi e note in una cassaforte cifrata – mostrati come carte, proprio come nel portafoglio.</p>
+<p><b>Offline e aperto</b></p>
+<ul>
+<li>Nessuna connessione a Internet, nessun account, nessuna pubblicità, nessun tracker.</li>
+<li>Cassaforte nel formato aperto KeePass (KDBX 4): leggibile con KeePassXC, KeePass e altri programmi.</li>
+<li>Sincronizzazione con il PC solo diretta, tramite Wi-Fi o cavo USB, con crittografia end-to-end.</li>
+</ul>
+<p><b>Funzioni</b></p>
+<ul>
+<li>Sblocco con impronta digitale, blocco automatico, screenshot bloccati (disattivabile).</li>
+<li>Compilazione nelle app e nei siti web, anche per codici monouso e carte; una tastiera dedicata per le app che non supportano la compilazione.</li>
+<li>Codici a due fattori (TOTP) con importazione da Google Authenticator.</li>
+<li>Generatore di password e passphrase, panoramica della sicurezza (password deboli, riutilizzate, vecchie e scadute) – tutto sul dispositivo.</li>
+<li>Carte fedeltà e tessere associative con codice a barre da mostrare alla cassa.</li>
+<li>Reti Wi-Fi con codice QR da condividere.</li>
+<li>Avvisi di scadenza per carte e documenti.</li>
+<li>Immagini delle carte, colori e tipi di carta personalizzati, file come allegati, tag e categorie.</li>
+<li>File chiave come secondo fattore per la cassaforte, foglio di emergenza da stampare.</li>
+<li>I riferimenti ai campi, i segnaposto e le passkey di KeePass vengono letti e conservati invariati.</li>
+<li>Interfaccia in tedesco, inglese, spagnolo, francese, italiano, portoghese, olandese, polacco, giapponese e coreano; si possono caricare altre lingue.</li>
+</ul>
+<p><b>Stemmi per passaporto e carta d’identità</b></p>
+<p>Se manca uno stemma, crealo tu nel <a href="https://physikalis.github.io/wappen-werkstatt/">laboratorio degli stemmi</a> su GitHub e importa il file nelle impostazioni.</p>
