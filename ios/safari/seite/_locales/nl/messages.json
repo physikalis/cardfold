@@ -1,0 +1,73 @@
+{
+ "name": {
+  "message": "Cardfold – Invullen"
+ },
+ "beschreibung": {
+  "message": "Vult inloggegevens en formulieren in met het item dat je in Cardfold hebt gedeeld en noteert nieuwe inloggegevens voor Cardfold."
+ },
+ "leer": {
+  "message": "Open het item in Cardfold en tik op ‘Stap voor stap invullen’. Daarna kun je de pagina hier invullen."
+ },
+ "bereit": {
+  "message": "Klaar voor $W1$.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "fremd": {
+  "message": "Het item hoort bij $W1$, maar de geopende pagina is $W2$. Het wachtwoord wordt hier niet ingevuld.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "ausfuellen": {
+  "message": "Invullen"
+ },
+ "fertig": {
+  "message": "Ingevulde velden: $W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nichts": {
+  "message": "Op deze pagina is geen passend veld gevonden."
+ },
+ "nurHttps": {
+  "message": "Hier is geen versleutelde webpagina (https) geopend."
+ },
+ "fehler": {
+  "message": "Het invullen is mislukt. Laad de pagina opnieuw en probeer het nog eens."
+ },
+ "speichern": {
+  "message": "Bewaren in Cardfold"
+ },
+ "ohnePasswort": {
+  "message": "Vul op de pagina eerst gebruikersnaam en wachtwoord in. Tik daarna hier op ‘Bewaren in Cardfold’ voordat je verzendt."
+ },
+ "vorgemerkt": {
+  "message": "Versleuteld genoteerd. De volgende keer dat je de kluis opent, vraagt Cardfold of de inloggegevens bewaard moeten worden."
+ },
+ "nichtVorgemerkt": {
+  "message": "De inloggegevens konden niet worden genoteerd. Open Cardfold één keer en probeer het opnieuw."
+ },
+ "adresseErgaenzen": {
+  "message": "Site aan “$W1$” toevoegen",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "adresseVorgemerkt": {
+  "message": "Genoteerd. De volgende keer dat je de kluis opent, vraagt Cardfold of het adres toegevoegd moet worden."
+ }
+}

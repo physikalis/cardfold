@@ -3,16 +3,19 @@
 #   powershell -NoProfile -ExecutionPolicy Bypass -File installer\bauen.ps1
 #     -Version 0.2.0   neue Versionsnummer in Cargo.toml und Cargo.lock eintragen, dann bauen
 #     -OhneBau         vorhandene exe-Dateien aus target\release nur neu verpacken
+#     -Oeffentlich     Fassung zum Veröffentlichen: nur die frei lizenzierten Logos, abgelegt in Ausgabe\oeffentlich
 #     -Leise           nebenher bauen: niedrigste CPU- und Speicherpriorität, nur 2 Übersetzungen gleichzeitig
 # Braucht Rust und Inno Setup 6. ISCC.exe wird gesucht; sonst Pfad in $env:ISCC angeben.
 # Rückgabewert 0 = Setup liegt bereit, alles andere = Fehler.
 param(
     [ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version,
     [switch]$OhneBau,
+    [switch]$Oeffentlich,
     [switch]$Leise
 )
 $ErrorActionPreference = 'Stop'
 $wurzel = Split-Path $PSScriptRoot
+if ($Oeffentlich -and $OhneBau) { throw '-Oeffentlich braucht einen neuen Bau, also ohne -OhneBau.' }
 if ($Version -and $OhneBau) { throw '-Version braucht einen neuen Bau, also ohne -OhneBau.' }
 
 # Das Setup trägt die Versionsnummer der App im Namen. Sie kommt aus Cargo.toml; Android und iOS führen eigene
@@ -37,11 +40,13 @@ $iscc = @($env:ISCC
     "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
     "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
     "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
-    'C:\Apps\x64\Inno Setup 6\ISCC.exe'
 ) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
 if (-not $iscc) { throw 'Inno Setup 6 (ISCC.exe) nicht gefunden: https://jrsoftware.org/isdl.php' }
 
 $jobs = @()
+$logosVorher = $env:CARDFOLD_NUR_FREIE_LOGOS
+$env:CARDFOLD_NUR_FREIE_LOGOS = if ($Oeffentlich) { '1' } else { $null }
+$ausgabe = if ($Oeffentlich) { "$PSScriptRoot\Ausgabe\oeffentlich" } else { "$PSScriptRoot\Ausgabe" }
 if ($Leise) {
     # cargo, rustc und ISCC erben beide Prioritäten von diesem Prozess.
     Add-Type -Namespace Cardfold -Name Speicher -MemberDefinition @'
@@ -62,16 +67,12 @@ if ($Leise) {
 try {
     if (-not $OhneBau) {
         if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
-            $rust = 'C:\Apps\x64\Rust'
-            if (-not (Test-Path "$rust\cargo\bin\cargo.exe")) { throw 'Rust (cargo) nicht gefunden: https://rustup.rs' }
-            $env:RUSTUP_HOME = "$rust\rustup"
-            $env:CARGO_HOME = "$rust\cargo"
-            $env:PATH = "$rust\cargo\bin;$env:PATH"
+            throw 'Rust (cargo) nicht gefunden: https://rustup.rs'
         }
         $laeuft = Get-Process Cardfold, cardfold-browser -ErrorAction SilentlyContinue |
             Where-Object { $_.Path -and $_.Path.StartsWith("$wurzel\target\release\", [StringComparison]::OrdinalIgnoreCase) }
         if ($laeuft) { throw "Cardfold läuft aus $wurzel\target\release. Bitte erst schließen." }
-        if (-not (Test-Path "$wurzel\data\logos\*")) { Write-Warning 'data\logos fehlt oder ist leer: Das Programm wird ohne diese Logos gebaut.' }
+        if (-not $Oeffentlich -and -not (Test-Path "$wurzel\data\logos\*")) { Write-Warning 'data\logos fehlt oder ist leer: Das Programm wird ohne diese Logos gebaut.' }
 
         $ErrorActionPreference = 'Continue'   # cargo meldet seinen Fortschritt auf stderr
         if ($Version) {
@@ -86,11 +87,12 @@ try {
         if ($LASTEXITCODE) { exit $LASTEXITCODE }
     }
 
-    & $iscc /Qp "$PSScriptRoot\cardfold.iss"
+    & $iscc /Qp "/O$ausgabe" "$PSScriptRoot\cardfold.iss"
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
-    $setup = Get-ChildItem "$PSScriptRoot\Ausgabe\*.exe" | Sort-Object LastWriteTime | Select-Object -Last 1
+    $setup = Get-ChildItem "$ausgabe\*.exe" | Sort-Object LastWriteTime | Select-Object -Last 1
     "Fertig: $($setup.FullName)"
 } finally {
+    $env:CARDFOLD_NUR_FREIE_LOGOS = $logosVorher
     if ($Leise) {
         # Wer das Skript in der eigenen Konsole aufruft, bekommt sie so zurück, wie sie war.
         $ich.PriorityClass = $cpuVorher

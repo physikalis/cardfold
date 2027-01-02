@@ -195,7 +195,7 @@ pub fn stand_text(daten: Option<&Bankdaten>) -> String {
     let mut text = trf("bankDataState", &[("date", &tag(&stand))]);
     for art in [Art::Designs, Art::Logos, Art::Eigene, Art::Vorlagen] {
         if let Some(s) = datenpaket::stand_der_datei(art, &dir) {
-            text = format!("{text}\n{}: {}", tr(art.name_schluessel()), trf("bankDataState", &[("date", &tag(&s))]));
+            text = format!("{text}\n{}{}{}", tr(art.name_schluessel()), tr("colon"), trf("bankDataState", &[("date", &tag(&s))]));
         }
     }
     text

@@ -1,0 +1,203 @@
+{
+ "name": {
+  "message": "Tarjetero – Autorrelleno"
+ },
+ "beschreibung": {
+  "message": "Rellena inicios de sesión, códigos de dos factores y tarjetas de Tarjetero en páginas web, solo cuando haces clic. No recopila datos."
+ },
+ "kuerzelAusfuellen": {
+  "message": "Rellenar el inicio de sesión o código correspondiente"
+ },
+ "symbol": {
+  "message": "Rellenar con Tarjetero"
+ },
+ "ohneTitel": {
+  "message": "Sin título"
+ },
+ "mitCode": {
+  "message": "con código"
+ },
+ "entsperren": {
+  "message": "Desbloquear Tarjetero"
+ },
+ "entsperrenText": {
+  "message": "Abre el programa para que puedas desbloquear la bóveda"
+ },
+ "verbinden": {
+  "message": "Conectar con Tarjetero"
+ },
+ "verbindenText": {
+  "message": "Tarjetero te pide permiso una vez"
+ },
+ "keinEintrag": {
+  "message": "Ninguna entrada para $W1$.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "keineKarte": {
+  "message": "No hay ninguna tarjeta en la bóveda."
+ },
+ "nichtsGefuellt": {
+  "message": "Tarjetero no pudo rellenar nada aquí."
+ },
+ "speichernFrage": {
+  "message": "¿Guardar en Tarjetero el inicio de sesión «$W2$» para $W1$?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "speichernFrageOhne": {
+  "message": "¿Guardar en Tarjetero la contraseña de $W1$?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "aendernFrage": {
+  "message": "¿Actualizar en Tarjetero la contraseña de «$W1$» ($W2$)?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "speichern": {
+  "message": "Guardar"
+ },
+ "nichtJetzt": {
+  "message": "Ahora no"
+ },
+ "nie": {
+  "message": "Nunca en esta página"
+ },
+ "inCardfold": {
+  "message": "Confirma el cambio en Tarjetero."
+ },
+ "gespeichert": {
+  "message": "Guardado en Tarjetero."
+ },
+ "nichtGespeichert": {
+  "message": "No se ha guardado. ¿Sigue desbloqueado Tarjetero?"
+ },
+ "aus": {
+  "message": "Tarjetero no responde. Inicia el programa y activa en sus ajustes la conexión con el navegador."
+ },
+ "zu": {
+  "message": "La bóveda está bloqueada."
+ },
+ "fremd": {
+  "message": "Este navegador aún no está conectado con la bóveda abierta."
+ },
+ "fuerSeite": {
+  "message": "Para $W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "karten": {
+  "message": "Tarjetas"
+ },
+ "nichtsHier": {
+  "message": "En esta página no hay ningún campo que Tarjetero pueda rellenar."
+ },
+ "gefuellt": {
+  "message": "Campos rellenados: $W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "imFeld": {
+  "message": "No se ha rellenado nada. Haz clic en el icono de Tarjetero dentro del campo."
+ },
+ "suchen": {
+  "message": "Buscar entrada"
+ },
+ "adresseWarte": {
+  "message": "Confirma en Tarjetero."
+ },
+ "adresseFertig": {
+  "message": "La dirección se ha añadido."
+ },
+ "nichtGeklappt": {
+  "message": "No se ha realizado."
+ },
+ "sperren": {
+  "message": "Bloquear bóveda"
+ },
+ "symboleZeigen": {
+  "message": "Mostrar el icono en los campos"
+ },
+ "speichernAnbieten": {
+  "message": "Ofrecer guardar nuevos inicios de sesión"
+ },
+ "abbrechen": {
+  "message": "Cancelar"
+ },
+ "andererEintrag": {
+  "message": "Buscar otra entrada"
+ },
+ "erzeugen": {
+  "message": "Generar contraseña"
+ },
+ "erzeugenText": {
+  "message": "Después, Tarjetero ofrece guardarla"
+ },
+ "adresseFrage": {
+  "message": "Este inicio de sesión pertenece a «$W2$». ¿Añadirle la dirección $W1$?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "hinzufuegen": {
+  "message": "Añadir"
+ },
+ "adresseErgaenzen": {
+  "message": "Añadir esta página a «$W1$»",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unverschluesselt": {
+  "message": "Atención: $W1$ no está cifrada.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "kpxcHinweis": {
+  "message": "KeePassXC-Browser también está activo en este navegador; por eso ves dos iconos. La extensión de Tarjetero funciona sola: desactiva KeePassXC-Browser en el administrador de complementos. Hasta entonces solo KeePassXC-Browser pregunta si quieres guardar."
+ },
+ "verstanden": {
+  "message": "Entendido"
+ },
+ "getrennt": {
+  "message": "Se ha perdido la conexión con Tarjetero. Inténtalo de nuevo."
+ },
+ "speichernWartet": {
+  "message": "Esperando a Tarjetero. Desbloquea la bóveda si hace falta y se guardará."
+ }
+}

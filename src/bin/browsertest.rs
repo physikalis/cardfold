@@ -1,5 +1,6 @@
 //! Testclient für den Browser-Anschluss: spielt die Erweiterung KeePassXC-Browser über `cardfold-browser.exe`.
 //! Aufruf: browsertest <Pfad zu cardfold-browser.exe> <Verknüpfungsdatei> <Schritt…>
+//! Nachrichten wie in background/keepass.js; „save“, „update“, „groups“ und „group“ brauchen vorher „test“ oder „assoc“.
 //! Schritte: keys, hash, assoc, test, logins=<url>, save=<url>,<user>,<pass>, update=<uuid>,<pass>, gen, groups, group=<Pfad>, lock, wait=<Sekunden>
 
 use base64::{engine::general_purpose::STANDARD as B64, Engine};
@@ -72,7 +73,7 @@ fn main() {
                 }
                 r
             }
-            "hash" => call(&mut stdin, &server, json!({"action": "get-databasehash"}), 10),
+            "hash" => call(&mut stdin, &server, json!({"action": "get-databasehash", "connectedKeys": []}), 10),
             "assoc" => {
                 let id_key = B64.encode(SecretKey::from(rnd::<32>()).public_key().as_bytes());
                 let r = call(&mut stdin, &server, json!({"action": "associate", "key": my_pk, "idKey": id_key}), 300);
@@ -83,20 +84,20 @@ fn main() {
                 r
             }
             "test" => { let (i, k) = assoc.clone().unwrap_or_default(); call(&mut stdin, &server, json!({"action": "test-associate", "id": i, "key": k}), 10) }
-            "logins" => call(&mut stdin, &server, json!({"action": "get-logins", "url": arg, "submitUrl": arg, "keys": keys()}), 10),
+            "logins" => call(&mut stdin, &server, json!({"action": "get-logins", "id": assoc.clone().unwrap_or_default().0, "url": arg, "keys": keys(), "submitUrl": arg}), 10),
             "save" => {
                 let p: Vec<&str> = arg.splitn(3, ',').collect();
-                let (i, k) = assoc.clone().unwrap_or_default();
-                call(&mut stdin, &server, json!({"action": "set-login", "url": p[0], "submitUrl": p[0], "login": p[1], "password": p[2], "id": i, "key": k, "keys": keys()}), 300)
+                let i = assoc.clone().unwrap_or_default().0;
+                call(&mut stdin, &server, json!({"action": "set-login", "url": p[0], "submitUrl": p[0], "login": p[1], "password": p[2], "id": i}), 300)
             }
             "update" => {
                 let p: Vec<&str> = arg.splitn(2, ',').collect();
-                let (i, k) = assoc.clone().unwrap_or_default();
-                call(&mut stdin, &server, json!({"action": "set-login", "url": "https://x", "uuid": p[0], "login": "", "password": p[1], "id": i, "key": k, "keys": keys()}), 300)
+                let i = assoc.clone().unwrap_or_default().0;
+                call(&mut stdin, &server, json!({"action": "set-login", "url": "https://x", "uuid": p[0], "submitUrl": "https://x", "login": "", "password": p[1], "id": i}), 300)
             }
             "gen" => call(&mut stdin, &server, json!({"action": "generate-password", "requestID": "1a2b3c4d"}), 10),
-            "groups" => call(&mut stdin, &server, json!({"action": "get-database-groups", "keys": keys()}), 10),
-            "group" => call(&mut stdin, &server, json!({"action": "create-new-group", "groupName": arg, "keys": keys()}), 10),
+            "groups" => call(&mut stdin, &server, json!({"action": "get-database-groups"}), 10),
+            "group" => call(&mut stdin, &server, json!({"action": "create-new-group", "groupName": arg}), 10),
             "lock" => call(&mut stdin, &server, json!({"action": "lock-database"}), 10),
             "wait" => { std::thread::sleep(std::time::Duration::from_secs(arg.parse().unwrap_or(1))); json!({"ok": "gewartet"}) }
             _ => json!({"unbekannt": step}),

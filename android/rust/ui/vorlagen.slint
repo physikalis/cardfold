@@ -39,7 +39,8 @@ component Generator inherits Rectangle {
     TouchArea { }
     VerticalLayout {
         padding-top: root.oben; padding-bottom: max(root.unten, root.kb);
-        Bar { title: Dg.title; back => { Dg.close(); }
+        // Neben „Speichern“ bleibt hochkant nur Platz für den Namen der Vorlage.
+        Bar { title: root.breit || Dg.t-name == "" ? Dg.title : Dg.t-name; back => { Dg.close(); }
             IconBtn { icon: Ic.upload-file; tip: L.t("tplExport"); width: 48px; height: 48px; clicked => { Vorlagen.ausgeben(); } }
             VerticalLayout { alignment: center; Btn { text: L.t("save"); icon: Ic.check; clicked => { Dg.save(); } } }
         }
@@ -87,13 +88,13 @@ export component VorlagenSeite inherits FocusScope {
         }
         ListView { vertical-stretch: 1;
             for t[i] in Dg.templates: Rectangle {
-                height: 88px;
+                height: 104px;
                 TouchArea { clicked => { Dg.open-template(i); } }
                 HorizontalLayout { padding-left: 16px; padding-right: 4px; padding-top: 6px; padding-bottom: 6px; spacing: 12px;
                     Rectangle { width: 110px; border-radius: 6px; background: t.img.width > 0 ? transparent : Th.container-high;
                         Image { source: t.img; width: 100%; height: 100%; image-fit: contain; } }
                     VerticalLayout { alignment: center; horizontal-stretch: 1; spacing: 2px;
-                        Text { text: t.name; font-size: 15px; color: Th.on-surface; overflow: elide; }
+                        Text { text: t.name; font-size: 15px; color: Th.on-surface; wrap: word-wrap; }
                         Text { text: t.sub; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                     }
                     VerticalLayout { alignment: center;

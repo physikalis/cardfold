@@ -1,6 +1,7 @@
 //! Cardfold-Android-Probe: derselbe Rust-Kern wie am PC (KDBX, Kartengrafik), Slint-Oberfläche,
 //! Kotlin nur für Fingerabdruck/Keystore, Zwischenablage und den Autofill-Dienst (über JNI).
 #[path = "../../../src/design.rs"] #[allow(dead_code)] mod design;
+#[path = "../../../src/klickfeld.rs"] mod klickfeld;
 #[path = "../../../src/card.rs"] #[allow(dead_code)] mod card;
 #[path = "../../../src/templates.rs"] #[allow(dead_code)] mod templates;
 #[path = "../../../src/types.rs"] #[allow(dead_code)] mod types;

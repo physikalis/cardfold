@@ -3,11 +3,11 @@
 //! (ERIKA MUSTERFRAU, offizielle Testkartennummern), Testpasswort „Test-Passwort 123!“.
 //!
 //! Bash: `CARDFOLD_PROBE=<leerer Ordner> cargo test --lib -j 2 -- --ignored oberflaeche`
-//! Andere Sprache (Systemsprache am PC): zusätzlich `CARDFOLD_LANG=en` bzw. `CARDFOLD_LANG=es`.
+//! Andere Sprache (Systemsprache am PC): zusätzlich `CARDFOLD_LANG=en` bzw. `CARDFOLD_LANG=ja` usw.
 
 use super::*;
 use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
-use slint::platform::{EventLoopProxy, Platform, WindowAdapter, WindowEvent};
+use slint::platform::{EventLoopProxy, Platform, PointerEventButton, WindowAdapter, WindowEvent};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -106,6 +106,61 @@ fn eintrag(v: &mut vault::Vault, typ: &str, titel: &str, ordner: &str, werte: &[
     for (k, w) in werte { e.set(k, w); }
     v.upsert(&e).unwrap();
     e.uuid
+}
+
+/// Echtes Antippen jedes Datenfelds der offenen Karte (beide Seiten, im Detail oder im Vollbild, hoch und quer): kopiert wird
+/// der Wert ohne Anzeigelücken, die Karte bleibt liegen; daneben getippt dreht sie sich. Liefert die geprüften Felder.
+fn kartentipps(b: &Buehne, name: &str, zoom: bool) -> Vec<String> {
+    let w = fenster();
+    let marke = |w: u32, h: u32| {
+        let mut b = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::new(w, h);
+        b.make_mut_slice().fill(slint::Rgba8Pixel { r: 255, g: 0, b: 255, a: 255 });
+        Image::from_rgba8(b)
+    };
+    let seite = || st(|s| if zoom { s.zoom_back } else { s.detail.as_ref().unwrap().back_shown });
+    let mut geprueft = vec![];
+    for _ in 0..2 {
+        b.warten();
+        let back = seite();
+        // Kartenfläche im gezeichneten Bild suchen
+        let (alt_v, alt_h) = if zoom { (w.get_zoom_img(), w.get_zoom_img_back()) } else { (w.get_d_card(), w.get_d_card_back()) };
+        let wie = |i: &Image| { let g = i.size(); marke(g.width.max(1), g.height.max(1)) };
+        if zoom { w.set_zoom_img(wie(&alt_v)); w.set_zoom_img_back(wie(&alt_h)); } else { w.set_d_card(wie(&alt_v)); w.set_d_card_back(wie(&alt_h)); }
+        let (breit, _, p) = b.zeichnen();
+        let (mut x0, mut y0, mut x1, mut y1) = (usize::MAX, usize::MAX, 0, 0);
+        for (i, c) in p.iter().enumerate() { if c.r > 250 && c.g < 5 && c.b > 250 { let (x, y) = (i % breit as usize, i / breit as usize); x0 = x0.min(x); y0 = y0.min(y); x1 = x1.max(x + 1); y1 = y1.max(y + 1); } }
+        if zoom { w.set_zoom_img(alt_v); w.set_zoom_img_back(alt_h); } else { w.set_d_card(alt_v); w.set_d_card_back(alt_h); }
+        assert!(x1 > x0 + 100 && y1 > y0 + 100, "{name}: Karte nicht gefunden ({x0},{y0})–({x1},{y1})");
+        let (kx, ky, kb, kh) = (x0 as f64, y0 as f64, (x1 - x0) as f64, (y1 - y0) as f64);
+        let quer = zoom && if back { w.get_zoom_quer_back() } else { w.get_zoom_quer() };
+        let (svg, felder, gekennzeichnet) = gezeigte_seite(zoom).expect("offene Karte");
+        let treffer = |fx: f64, fy: f64| klickfeld::finden(card::texte_bei(&svg, fx, fy), &felder, gekennzeichnet).cloned();
+        let tipp = |fx: f64, fy: f64| {
+            KOPIERT.with(|k| *k.borrow_mut() = None);
+            let (dx, dy) = if quer { (1.0 - fy, fx) } else { (fx, fy) };
+            let position = slint::LogicalPosition::new((kx + dx * kb) as f32 / MASS, (ky + dy * kh) as f32 / MASS);
+            b.fenster.dispatch_event(WindowEvent::PointerMoved { position });
+            b.fenster.dispatch_event(WindowEvent::PointerPressed { position, button: PointerEventButton::Left });
+            b.fenster.dispatch_event(WindowEvent::PointerReleased { position, button: PointerEventButton::Left });
+            b.fenster.dispatch_event(WindowEvent::PointerExited);
+            b.warten();
+            KOPIERT.with(|k| k.borrow_mut().take())
+        };
+        let mut schon = std::collections::HashSet::new();
+        for (_, text, [l, o, r, u], k) in card::alle_texte(&svg) {
+            let (fx, fy) = ((l + r) / 2.0 / k.0, (o + u) / 2.0 / k.1);
+            let Some(f) = treffer(fx, fy).filter(|f| schon.insert(f.key.clone())) else { continue };
+            let ist = tipp(fx, fy);
+            assert_eq!(ist.as_deref(), Some(f.wert.as_str()), "{name}: Tippen auf „{text}“ ({}) kopiert nicht", f.key);
+            assert_eq!(seite(), back, "{name}: Tippen auf „{text}“ dreht die Karte");
+            if matches!(f.key.as_str(), "Card Number" | "IBAN") { assert!(!ist.unwrap().contains(char::is_whitespace), "{name}: {} mit Leerzeichen kopiert", f.key); }
+            geprueft.push(f.key);
+        }
+        let (fx, fy) = (1..40).flat_map(|i| (1..25).map(move |j| (i as f64 / 40.0, j as f64 / 25.0))).find(|(x, y)| treffer(*x, *y).is_none()).expect("keine freie Fläche");
+        assert_eq!(tipp(fx, fy), None, "{name}: Tippen auf freie Fläche kopiert");
+        assert_eq!(seite(), !back, "{name}: Tippen auf freie Fläche dreht nicht");
+    }
+    geprueft
 }
 
 /// Widget: folgt Änderungen der Karte, verliert sein Bild nach dem Löschen und bleibt beim Öffnen eines anderen Tresors unberührt.
@@ -294,11 +349,23 @@ fn oberflaeche_handy() {
     use slint::Model;
     // Tresore verwalten: einer verknüpft (ausgedachter Speicherort), einer nur auf dem Gerät
     std::fs::copy(daten.join("Probe.kdbx"), daten.join("Zweiter Tresor.kdbx")).unwrap();
-    // Zuletzt gewählter Tresor bleibt vorausgewählt (Datei „aktuell“)
+    // Auswählen allein ändert nichts Dauerhaftes: Gemerkt wird ein Tresor erst, wenn er sich öffnen lässt.
     crate::refresh_vaults(&w);
     w.invoke_pick_vault(1);
     assert_eq!(w.get_vault_index(), 1);
-    assert_eq!(std::fs::read_to_string(daten.join("aktuell")).unwrap().trim(), "Zweiter Tresor.kdbx");
+    assert!(!std::fs::read_to_string(daten.join("aktuell")).unwrap_or_default().contains("Zweiter"), "nur ausgewählter Tresor als geöffnet gemerkt");
+    // Fingerabdruck des ersten Tresors: Einrichten, Abbrechen und Entfernen beim zweiten lassen ihn unberührt.
+    let (erster, zweiter) = (daten.join("Probe.kdbx"), daten.join("Zweiter Tresor.kdbx"));
+    let bestaetigen = |ja: bool| crate::bio::BESTAETIGT.store(ja, std::sync::atomic::Ordering::Relaxed);
+    crate::bio::merken(&erster, PW);
+    assert!(crate::bio::da(&erster) && !crate::bio::da(&zweiter) && !w.get_bio_enrolled(), "Fingerabdruck gilt für den falschen Tresor");
+    bestaetigen(false);
+    crate::bio::merken(&zweiter, "anderes");
+    bestaetigen(true);
+    assert!(crate::bio::da(&erster) && !crate::bio::da(&zweiter));
+    crate::bio::merken(&zweiter, "anderes");
+    assert!(w.get_bio_enrolled());
+    w.set_status("".into());
     b.bild("01a_zwei_tresore");
     w.invoke_pick_vault(0);
     assert_eq!(w.get_vault_index(), 0);
@@ -312,6 +379,15 @@ fn oberflaeche_handy() {
     w.invoke_vlt_remove(1);
     assert_eq!(w.get_vlt_rows().row_count(), 1, "„Zweiter Tresor“ nicht entfernt");
     assert!(!daten.join("Zweiter Tresor.kdbx").exists());
+    assert!(crate::bio::da(&erster) && !crate::bio::da(&zweiter), "Entfernen trifft den Fingerabdruck des anderen Tresors");
+    assert_eq!(w.get_sich_entfernte().row_count(), 0, "zweiter Tresor hatte keine Sicherungen");
+    // Automatische Sicherungen des verbliebenen Tresors: Liste mit Datum, neueste zuerst
+    w.invoke_sich_tresor(0);
+    assert_eq!(w.get_screen(), "sicherungen");
+    assert!(w.get_sich_zeilen().row_count() > 0 && !w.get_sich_entfernt());
+    b.bild("01f_sicherungen");
+    w.invoke_sich_close();
+    assert_eq!(w.get_screen(), "vaults");
     w.invoke_vlt_close();
     assert_eq!(w.get_screen(), "unlock");
     crate::orte::loesen(&daten, &daten.join("Probe.kdbx"));
@@ -339,7 +415,6 @@ fn oberflaeche_handy() {
     w.invoke_unlock(PW.into());
     for _ in 0..200 { if w.get_screen() == "list" { break; } b.warten(); }
     assert_eq!(w.get_screen(), "list", "nicht entsperrt: {}", w.get_status());
-    w.set_info("".into());
     b.bild("02_startseite");
     // Ohne Android gibt es keinen Autofill-Dienst: also keine Frage nach dem Entsperren; die Frage selbst als Bild.
     assert!(!w.get_confirm_open(), "Rückfrage nach dem Entsperren offen: {}", w.get_confirm_title());
@@ -351,7 +426,7 @@ fn oberflaeche_handy() {
     // Vorgemerkte Anmeldungen (auf iPhone und iPad aus Safari): neu speichern, zurückstellen, verwerfen, aktualisieren
     {
         use crate::eingang::{self, Neu, PROBE};
-        let merke = |id: &str, pass: &str| PROBE.lock().unwrap().push(Neu { id: id.into(), seite: "vormerkung.example".into(), user: "erika".into(), pass: pass.into() });
+        let merke = |id: &str, pass: &str| PROBE.lock().unwrap().push(Neu { id: id.into(), seite: "vormerkung.example".into(), user: "erika".into(), pass: pass.into(), ..Default::default() });
         let offen = || PROBE.lock().unwrap().len();
         let im_tresor = || crate::with_st(|s| s.vault.as_mut().unwrap().entries().0.into_iter().filter(|e| e.get("URL") == Some("https://vormerkung.example"))
             .map(|e| (e.uuid.clone(), e.get("Password").unwrap_or("").to_string())).collect::<Vec<_>>()).unwrap();
@@ -375,6 +450,29 @@ fn oberflaeche_handy() {
         b.bild("02g_vorgemerkt_aktualisieren");
         w.invoke_confirm_result(true);
         assert_eq!((offen(), im_tresor()), (0, vec![(uuid.clone(), "zweites".to_string())]));
+        // Dieselbe Anmeldung auf einer anderen Seite: die Adresse kommt zum vorhandenen Eintrag.
+        PROBE.lock().unwrap().push(Neu { id: "5".into(), seite: "zweite.example".into(), user: "erika".into(), pass: "zweites".into(), ..Default::default() });
+        eingang::pruefen();
+        assert!(w.get_confirm_open() && w.get_confirm_text().contains("zweite.example") && !w.get_confirm_text().contains("zweites"));
+        b.bild("02h_vorgemerkt_adresse");
+        w.invoke_confirm_result(true);
+        let e = crate::with_st(|s| s.vault.as_mut().unwrap().entries().0.into_iter().find(|e| e.uuid == uuid)).flatten().unwrap();
+        assert_eq!((offen(), im_tresor().len(), e.get("KP2A_URL")), (0, 1, Some("https://zweite.example")));
+        // Beim Ausfüllen gewählter Eintrag: ablehnen erledigt auch doppelt Vorgemerktes, ein unbekannter Eintrag fragt nicht.
+        let waehle = |id: &str, eintrag: &str| PROBE.lock().unwrap().push(Neu { id: id.into(), seite: "dritte.example".into(), user: "erika".into(), eintrag: eintrag.into(), zeit: crate::totp::now_secs() as f64, ..Default::default() });
+        waehle("6", &uuid); waehle("7", &uuid);
+        eingang::pruefen();
+        w.invoke_confirm_result(false);
+        assert_eq!((offen(), w.get_confirm_open()), (0, false));
+        waehle("8", &uuid);
+        eingang::pruefen();
+        w.invoke_confirm_result(true);
+        let e = crate::with_st(|s| s.vault.as_mut().unwrap().entries().0.into_iter().find(|e| e.uuid == uuid)).flatten().unwrap();
+        assert_eq!((offen(), e.get("KP2A_URL_1"), e.get("Password")), (0, Some("https://dritte.example"), Some("zweites")));
+        waehle("9", "unbekannt");
+        eingang::pruefen();
+        assert_eq!((offen(), w.get_confirm_open()), (1, false));
+        PROBE.lock().unwrap().clear();
         merke("4", "drittes");
         eingang::pruefen();
         w.invoke_confirm_result(false);
@@ -386,12 +484,14 @@ fn oberflaeche_handy() {
     }
     // Passwort-Erinnerung (Signal-Prinzip): nach eingetipptem Passwort nie, nach Fingerabdruck, wenn fällig.
     assert_eq!(w.get_screen(), "list", "nach dem ersten Entsperren keine Erinnerung");
-    let spaeter = || crate::with_st(|s| s.cfg.reminder_next_ms).flatten().unwrap_or(0) > crate::now_ms();
+    let probe = daten.join("Probe.kdbx");
+    let spaeter = || crate::merker::von(&daten, &probe).naechste.unwrap_or(0) > crate::now_ms();
+    let faellig = |getippt: bool| { crate::with_st(|s| s.unlock_typed = Some(getippt)); crate::merker::aendern(&daten, &probe, |m| m.naechste = Some(0)); };
     assert!(spaeter(), "erstes Entsperren plant die Erinnerung");
-    crate::with_st(|s| { s.unlock_typed = Some(true); s.cfg.reminder_next_ms = Some(0); });
+    faellig(true);
     assert!(!crate::reminder_after_unlock(), "Passwort eingetippt = bestanden, keine Abfrage");
     assert!(spaeter());
-    crate::with_st(|s| { s.unlock_typed = Some(false); s.cfg.reminder_next_ms = Some(0); });
+    faellig(false);
     assert!(crate::reminder_after_unlock(), "nach Fingerabdruck fällig → Abfrage");
     assert_eq!(w.get_screen(), "remind");
     b.bild("02b_passwort_erinnerung");
@@ -401,7 +501,7 @@ fn oberflaeche_handy() {
     w.invoke_rm_submit(PW.into());
     assert_eq!(w.get_screen(), "list");
     assert!(spaeter());
-    crate::with_st(|s| { s.unlock_typed = Some(false); s.cfg.reminder_next_ms = Some(0); });
+    faellig(false);
     assert!(crate::reminder_after_unlock());
     w.invoke_rm_forgot();
     assert_eq!(w.get_screen(), "pwchange");
@@ -409,6 +509,46 @@ fn oberflaeche_handy() {
     b.bild("02d_neues_passwort_festlegen");
     w.set_pc_reset(false);
     w.set_screen("list".into());
+    // Gesperrt während der Bearbeitung: Die Eingabe liegt verschlüsselt auf dem Gerät und wird nach dem Entsperren angeboten.
+    {
+        let entsperren = || { w.invoke_unlock(PW.into()); for _ in 0..200 { if w.get_screen() == "list" { break; } b.warten(); } };
+        let entwuerfe = || std::fs::read_dir(daten.join("entwuerfe/Probe.kdbx")).map(|r| r.flatten().map(|d| d.path()).collect::<Vec<_>>()).unwrap_or_default();
+        crate::with_st(|s| s.vault.as_mut().unwrap().new_entry("login")).map(|e| crate::edit::open_editor(e, true));
+        w.set_ed_entry_title("Halb fertig".into());
+        crate::with_st(|s| s.sperren());
+        assert_eq!((w.get_screen().as_str(), entwuerfe().len()), ("unlock", 1), "Entwurf beim Sperren verloren");
+        assert!(!String::from_utf8_lossy(&std::fs::read(&entwuerfe()[0]).unwrap()).contains("Halb fertig"), "Entwurf im Klartext");
+        entsperren();
+        assert!(w.get_confirm_open() && w.get_confirm_text().contains("Halb fertig"), "Entwurf nicht angeboten");
+        b.bild("02h_entwurf_anbieten");
+        w.invoke_confirm_result(true);
+        assert_eq!((w.get_screen().as_str(), w.get_ed_entry_title().as_str()), ("editor", "Halb fertig"));
+        // Erneut gesperrt, dann verworfen
+        crate::with_st(|s| s.sperren());
+        entsperren();
+        w.invoke_confirm_result(false);
+        w.invoke_confirm_result(true);
+        assert_eq!((w.get_confirm_open(), entwuerfe().len()), (false, 0), "verworfener Entwurf noch da");
+        w.set_status("".into());
+    }
+    // Während der Bearbeitung ändert ein anderes Gerät denselben Eintrag: beide Änderungen bleiben.
+    {
+        let uuid = st(|s| eintrag(s.vault.as_mut().unwrap(), "login", "Gemeinsam", "", &[("UserName", "alt"), ("Password", "alt")]));
+        let lesen = || st(|s| s.vault.as_mut().unwrap().entries().0.into_iter().find(|e| e.uuid == uuid).unwrap());
+        crate::edit::open_editor(lesen(), false);
+        std::thread::sleep(Duration::from_millis(1100)); // KDBX speichert Zeiten auf die Sekunde
+        st(|s| { let v = s.vault.as_mut().unwrap(); let mut e = v.entries().0.into_iter().find(|e| e.uuid == uuid).unwrap(); e.set("Password", "vom PC"); v.upsert(&e).unwrap(); });
+        st(|s| s.ed.as_mut().unwrap().work.set("UserName", "vom Handy"));
+        w.invoke_ed_save();
+        let e = lesen();
+        assert_eq!((e.get("UserName"), e.get("Password")), (Some("vom Handy"), Some("vom PC")), "Abgleich während der Bearbeitung überschrieben");
+        let r = st(|s| s.vault.as_mut().unwrap().delete_permanently(&uuid));
+        crate::edit::after_change(r, None);
+        w.set_screen("list".into());
+        w.set_status("".into());
+    }
+    sperr_szenen(&b, &daten);
+    tresor_szenen(&b, &daten);
     let chips: Vec<String> = w.get_cats().iter().map(|c| c.name.to_string()).collect();
     nur_de!(assert!(chips.iter().any(|c| c.starts_with("Läuft ab")), "Kategorie „Läuft ab“ fehlt: {chips:?}"));
     // Ordner „Reisen“ trägt die rote Marke (abgelaufenes Hotel-WLAN), „Archiv“ keine
@@ -445,6 +585,40 @@ fn oberflaeche_handy() {
     w.invoke_zoom_close();
     w.invoke_d_flip();
     b.bild("08_rueckseite");
+    w.invoke_d_flip();
+    // Nummer und IBAN mit Lücken gespeichert, wie aus anderen Programmen übernommen (auch geschützte Leerzeichen)
+    for hoch in [false, true] {
+        let uuid = st(|s| {
+            let v = s.vault.as_mut().unwrap();
+            let u = eintrag(v, "credit_card", "Klickprobe", "", &[("Issuer", "Musterbank"), ("Card Number", "4111 1111\u{a0}1111\u{202f}1111"), ("Cardholder", "ERIKA MUSTERFRAU"),
+                ("Expiry", "08/29"), ("CVV", "123"), ("PIN", "1111"), ("IBAN", "DE89 3704 0044 0532 0130 00"), ("Network", "visa")]);
+            if hoch {
+                let t = templates::Templates::load();
+                let d = t.base.iter().chain(t.banks.iter().flat_map(|b| b.products.iter().map(|p| &p.design))).find(|d| d.side_orientation(false) == design::Orientation::Portrait).expect("kein Hochformat").clone();
+                let mut e = v.entries().0.into_iter().find(|e| e.uuid == u).unwrap();
+                e.design = Some(d);
+                v.upsert(&e).unwrap();
+            }
+            u
+        });
+        crate::reload_list();
+        open_uuid(&uuid);
+        let g = kartentipps(&b, "Bankkarte", false);
+        for k in ["Card Number", "Cardholder", "Expiry", "CVV"] { assert!(g.iter().any(|x| x == k), "{k} nicht antippbar (hoch: {hoch}): {g:?}"); }
+        w.invoke_d_card_tap();
+        b.warten();
+        let g = kartentipps(&b, "Bankkarte im Vollbild", true);
+        for k in ["Card Number", "Cardholder", "Expiry", "CVV"] { assert!(g.iter().any(|x| x == k), "{k} im Vollbild nicht antippbar (hoch: {hoch}): {g:?}"); }
+        w.invoke_zoom_close();
+        st(|s| { s.vault.as_mut().unwrap().delete_permanently(&uuid).unwrap(); });
+        crate::reload_list();
+    }
+    for (k, soll) in [("pass", &["Document Number", "Surname", "MRZ"][..]), ("wlan", &["SSID", "Password"][..]), ("kunde", &["Customer Number"][..]), ("yape", &["Phone"][..]), ("ausweis", &["Document Number", "Surname"][..])] {
+        open_uuid(&u[k]);
+        let g = kartentipps(&b, k, false);
+        for s in soll { assert!(g.iter().any(|x| x == s), "{k}: {s} nicht antippbar: {g:?}"); }
+    }
+    open_uuid(&u["visa"]);
     assert!(w.invoke_back());
     assert!(w.invoke_back(), "Zurück aus dem Ordner");
     assert_eq!(w.get_l_folder(), "");
@@ -858,7 +1032,7 @@ fn oberflaeche_handy() {
         assert!(w.get_st_wappen_laeuft() && !w.get_status().is_empty(), "keine Meldung beim Start des Imports");
         fertig();
         assert_eq!(w.get_st_wappen(), 2);
-        assert!(w.get_st_wappen_stand().contains("2 ") && w.get_st_wappen_stand().ends_with("D · PER"), "Stand: {}", w.get_st_wappen_stand());
+        assert!(w.get_st_wappen_stand().contains('2') && w.get_st_wappen_stand().ends_with("D · PER"), "Stand: {}", w.get_st_wappen_stand());
         assert_eq!(w.get_status().lines().count(), 1, "Meldung: {}", w.get_status());
         assert!(doks::wappen("D").is_some(), "der Umschlag findet das Wappen nicht");
         crate::daten::gewaehlt(vec![lege("0-USA_fertig.svg", bild)]);
@@ -1103,6 +1277,321 @@ fn angleich_szenen(b: &Buehne, u: &HashMap<&'static str, String>) {
     keepass_szenen(b);
     w.set_screen("list".into());
     sicherheit(&b, &w);
+}
+
+/// Solange `f` läuft, lässt sich die Tresordatei weder lesen noch schreiben: An ihrer Stelle liegt ein Ordner.
+fn ohne_datei(tresor: &Path, f: impl FnOnce()) {
+    let weg = tresor.with_extension("weg");
+    std::fs::rename(tresor, &weg).unwrap();
+    std::fs::create_dir(tresor).unwrap();
+    f();
+    std::fs::remove_dir(tresor).unwrap();
+    std::fs::rename(&weg, tresor).unwrap();
+}
+
+fn sperren() { st(|s| s.sperren()); assert_eq!(fenster().get_screen(), "unlock"); }
+
+/// Mit dem Hauptpasswort entsperren; danach kann auch gleich ein Entwurf offen sein.
+fn entsperren(b: &Buehne) {
+    let w = fenster();
+    w.invoke_unlock(PW.into());
+    for _ in 0..200 { if w.get_screen() != "unlock" { break; } b.warten(); }
+    assert_ne!(w.get_screen(), "unlock", "nicht entsperrt: {}", w.get_status());
+}
+
+/// Nichts geht verloren: nicht gespeicherter Tresor beim Sperren, vorgemerkte Anmeldungen, offener Editor, Kartentyp und
+/// Gestaltung, auch wenn das System die App im Hintergrund beendet.
+fn sperr_szenen(b: &Buehne, daten: &Path) {
+    let w = fenster();
+    let probe = daten.join("Probe.kdbx");
+    let (t, g) = (w.global::<Typen>(), w.global::<Gestalt>());
+    let marke = |x: Option<&str>| st(|s| s.vault.as_mut().unwrap().set_meta_text("cardfold.probe", x.map(String::from)));
+    let gelesen = |p: &Path| vault::Vault::open(p, PW).expect("Tresor nicht lesbar").meta_text("cardfold.probe").unwrap_or_default();
+    let entwuerfe = || std::fs::read_dir(daten.join("entwuerfe/Probe.kdbx")).map(|r| r.flatten().map(|d| d.path()).collect::<Vec<_>>()).unwrap_or_default();
+
+    // Noch nicht Geschriebenes: Sperren speichert es; geht das nicht, liegt es in den Sicherungen, und das nächste Entsperren sagt es.
+    marke(Some("eins"));
+    sperren();
+    assert_eq!(gelesen(&probe), "eins", "Sperren verwirft nicht Gespeichertes");
+    entsperren(b);
+    assert!(!w.get_confirm_open(), "Meldung ohne Anlass: {}", w.get_confirm_text());
+    marke(Some("zwei"));
+    ohne_datei(&probe, sperren);
+    assert_eq!(gelesen(&probe), "eins");
+    let kopie = std::fs::read_dir(vault::backup_dir_for(&probe, None)).unwrap().flatten().map(|d| d.path()).filter(|p| p.extension().is_some_and(|x| x == "kdbx")).max().expect("keine Rettungskopie");
+    assert_eq!(gelesen(&kopie), "zwei", "Rettungskopie ohne den letzten Stand");
+    entsperren(b);
+    assert!(w.get_confirm_open() && w.get_confirm_title() == tr("unsavedTitle") && w.get_confirm_text().contains(".kdbx"), "gescheitertes Speichern nicht gemeldet");
+    b.bild("02i_nicht_gespeichert");
+    w.invoke_confirm_result(false);
+    assert!(!w.get_confirm_open(), "Meldung erscheint mehrfach");
+    std::fs::remove_file(&kopie).unwrap();
+
+    // Vorgemerkte Anmeldung: erst weg, wenn sie in der Datei steht
+    {
+        use crate::eingang::{self, Neu, PROBE};
+        let merke = |id: &str, seite: &str, pass: &str| PROBE.lock().unwrap().push(Neu { id: id.into(), seite: seite.into(), user: "erika".into(), pass: pass.into(), ..Default::default() });
+        let offen = || PROBE.lock().unwrap().len();
+        let zahl = |url: &str| st(|s| s.vault.as_mut().unwrap().entries().0.iter().filter(|e| e.get("URL") == Some(url)).count());
+        let uuid = st(|s| eintrag(s.vault.as_mut().unwrap(), "login", "Gleich", "", &[("URL", "https://gleich.example"), ("UserName", "erika"), ("Password", "gleich")]));
+        merke("g", "gleich.example", "gleich");
+        marke(Some("drei"));
+        ohne_datei(&probe, eingang::nach_entsperren);
+        assert_eq!((offen(), w.get_confirm_open()), (1, false), "vorgemerkte Anmeldung ohne gespeicherten Tresor gelöscht");
+        eingang::nach_entsperren();
+        assert_eq!((offen(), gelesen(&probe).as_str()), (0, "drei"));
+        merke("n", "neu.example", "anders");
+        eingang::nach_entsperren();
+        ohne_datei(&probe, || w.invoke_confirm_result(true));
+        assert_eq!((offen(), zahl("https://neu.example")), (1, 0), "nach gescheitertem Speichern gilt die Anmeldung als erledigt");
+        eingang::nach_entsperren();
+        assert!(w.get_confirm_open(), "Anmeldung wird nicht noch einmal vorgelegt");
+        w.invoke_confirm_result(true);
+        assert_eq!((offen(), zahl("https://neu.example")), (0, 1));
+        let neu = st(|s| s.vault.as_mut().unwrap().entries().0.into_iter().find(|e| e.get("URL") == Some("https://neu.example")).unwrap().uuid);
+        st(|s| { let v = s.vault.as_mut().unwrap(); for u in [&uuid, &neu] { v.delete_permanently(u).unwrap(); } });
+    }
+
+    // Der Ausfülldienst hat in die Datei geschrieben, während hier noch etwas nicht gespeichert ist: Beides bleibt.
+    {
+        let hat = |titel: &str| st(|s| s.vault.as_mut().unwrap().entries().0.into_iter().find(|e| e.title == titel).map(|e| e.uuid));
+        let mut dienst = vault::Vault::open(&probe, PW).unwrap();
+        let mut neu = dienst.new_entry("login");
+        neu.title = "Vom Dienst".into();
+        dienst.upsert(&neu).unwrap();
+        dienst.save().unwrap();
+        st(|s| { let v = s.vault.as_mut().unwrap(); let mut e = v.new_entry("login"); e.title = "Noch offen".into(); v.upsert(&e).unwrap(); v.dirty = true; });
+        crate::reload_from_disk(probe.clone());
+        for _ in 0..60 { b.warten(); if hat("Vom Dienst").is_some() && !st(|s| s.vault.as_ref().unwrap().dirty) { break; } }
+        let (d, o) = (hat("Vom Dienst").expect("Eintrag des Ausfülldienstes fehlt"), hat("Noch offen").expect("nicht gespeicherter Eintrag verloren"));
+        let platte = vault::Vault::open(&probe, PW).unwrap().entries().0;
+        assert!([&d, &o].iter().all(|u| platte.iter().any(|e| e.uuid == **u)), "nicht beides in der Datei");
+        st(|s| { let v = s.vault.as_mut().unwrap(); for u in [&d, &o] { v.delete_permanently(u).unwrap(); } });
+        reload_list();
+    }
+
+    // Gescheitertes Speichern im Editor: Er bleibt offen, ein zweiter Versuch legt genau einen Eintrag an.
+    let halbe = |titel: &str| {
+        let e = st(|s| s.vault.as_mut().unwrap().new_entry("login"));
+        edit::open_editor(e, true);
+        fenster().set_ed_entry_title(titel.into());
+    };
+    let mit_titel = |titel: &str| st(|s| s.vault.as_mut().unwrap().entries().0.into_iter().filter(|e| e.title == titel).map(|e| e.uuid).collect::<Vec<_>>());
+    halbe("Zweiter Versuch");
+    ohne_datei(&probe, || w.invoke_ed_save());
+    assert_eq!((w.get_screen().as_str(), w.get_ed_error().is_empty(), mit_titel("Zweiter Versuch").len()), ("editor", false, 0));
+    w.invoke_ed_save();
+    b.warten();
+    let da = mit_titel("Zweiter Versuch");
+    assert_eq!((w.get_screen().as_str(), da.len()), ("detail", 1));
+    w.invoke_d_close();
+    st(|s| s.vault.as_mut().unwrap().delete_permanently(&da[0]).unwrap());
+    reload_list();
+
+    // App verlassen, Tresor offen: Der Entwurf liegt bereit, der Editor bleibt offen; Verwerfen löscht beides.
+    let hintergrund = || { st(crate::entwurf_handy::im_hintergrund); std::thread::sleep(Duration::from_millis(5)); };
+    halbe("Im Hintergrund");
+    hintergrund();
+    hintergrund();
+    assert_eq!((entwuerfe().len(), w.get_screen().as_str(), w.get_ed_entry_title().as_str()), (1, "editor", "Im Hintergrund"));
+    let (pfad, inhalt) = (entwuerfe()[0].clone(), std::fs::read(&entwuerfe()[0]).unwrap());
+    verwerfen(b);
+    assert!(entwuerfe().is_empty(), "verworfene Eingaben noch als Entwurf da");
+    // Vom System beendet: Der Entwurf ist noch da und wird nach dem Entsperren angeboten.
+    sperren();
+    std::fs::create_dir_all(pfad.parent().unwrap()).unwrap();
+    std::fs::write(&pfad, inhalt).unwrap();
+    entsperren(b);
+    assert!(w.get_confirm_open() && w.get_confirm_text().contains("Im Hintergrund"), "Entwurf nach dem Beenden nicht angeboten");
+    w.invoke_confirm_result(true);
+    assert_eq!(w.get_ed_entry_title(), "Im Hintergrund");
+    verwerfen(b);
+    assert!(entwuerfe().is_empty());
+
+    // Kartentyp: unverändert kein Entwurf; geändert nach dem Entsperren gleich wieder offen, auch Getipptes
+    let wlan = || crate::type_name(&st(|s| s.vault.as_ref().unwrap().type_by_id("wifi")));
+    let alt = wlan();
+    t.invoke_oeffnen("wifi".into());
+    sperren();
+    assert!(entwuerfe().is_empty(), "Entwurf ohne Änderung");
+    entsperren(b);
+    assert_eq!(w.get_screen(), "list");
+    t.invoke_oeffnen("wifi".into());
+    t.set_name("Halber Typ".into());
+    t.set_neues_feld("Halbes Feld".into());
+    let feld = t.get_felder().iter().position(|f| !f.gruppe).unwrap() as i32;
+    t.invoke_getippt(feld, false, "Getippt".into());
+    ohne_datei(&probe, || t.invoke_speichern());
+    assert_eq!((w.get_screen().as_str(), t.get_fehler().is_empty(), wlan() == alt), ("type", false, true), "Kartentyp nach gescheitertem Speichern geschlossen");
+    t.set_neues_feld("Noch eins".into());
+    sperren();
+    assert_eq!(entwuerfe().len(), 1, "Kartentyp beim Sperren verloren");
+    entsperren(b);
+    assert_eq!((w.get_screen().as_str(), t.get_name().as_str(), t.get_neues_feld().as_str()), ("type", "Halber Typ", "Noch eins"));
+    b.bild_lang("02j_kartentyp_wieder_offen", 1700.0);
+    t.invoke_speichern();
+    let typ = st(|s| s.vault.as_ref().unwrap().type_by_id("wifi"));
+    assert!(wlan() == "Halber Typ" && entwuerfe().is_empty());
+    for f in ["Getippt", "Halbes Feld", "Noch eins"] { assert!(typ.fields.iter().any(|x| crate::field_label(x) == f), "{f} fehlt"); }
+    t.invoke_oeffnen("wifi".into());
+    t.invoke_loeschen();
+    w.invoke_confirm_result(true);
+    assert_eq!(wlan(), alt);
+    w.set_screen("list".into());
+
+    // Gestaltung: Nicht Übernommenes steht danach im Editor der Karte; ein Kartentyp über dem Editor öffnet sich mit ihm.
+    let (bank, allzweck) = st(|s| {
+        let v = s.vault.as_mut().unwrap();
+        (eintrag(v, "credit_card", "Gestaltung offen", "", &[("Card Number", "4111111111111111")]), eintrag(v, "general_card", "Typ offen", "", &[("Rahmennummer", "RN-1")]))
+    });
+    reload_list();
+    open_uuid(&bank);
+    w.invoke_d_edit();
+    g.invoke_oeffnen();
+    b.warten();
+    g.invoke_setzen("s-kind".into(), 3.0);
+    sperren();
+    assert_eq!(entwuerfe().len(), 1, "Gestaltung beim Sperren verloren");
+    entsperren(b);
+    w.invoke_confirm_result(true);
+    assert_eq!(w.get_screen(), "editor");
+    assert_eq!(st(|s| edit::ed_design(s).shapes.first().map(|l| l.kind.index())), Some(3), "Gestaltung fehlt im Entwurf");
+    verwerfen(b);
+    open_uuid(&allzweck);
+    w.invoke_d_edit();
+    t.invoke_aus_eintrag();
+    t.set_name("Fahrradtyp".into());
+    sperren();
+    entsperren(b);
+    w.invoke_confirm_result(true);
+    assert_eq!((w.get_screen().as_str(), t.get_name().as_str()), ("type", "Fahrradtyp"));
+    assert!(w.invoke_back());
+    assert_eq!((w.get_screen().as_str(), w.get_ed_entry_title().as_str()), ("editor", "Typ offen"));
+    verwerfen(b);
+    assert!(entwuerfe().is_empty());
+
+    // Archivierte Anmeldung: nur, solange es für die Seite keine aktuelle gibt (wie am PC)
+    let archiv = st(|s| s.folders.iter().find(|f| f.name == "Archiv").unwrap().uuid.clone());
+    let konto = |titel: &str, ordner: &str| st(|s| eintrag(s.vault.as_mut().unwrap(), "login", titel, ordner, &[("URL", "https://archiv.example"), ("UserName", "erika"), ("Password", "p")]));
+    let suche = || serde_json::from_str::<Vec<serde_json::Value>>(&find_logins(daten, PW, "", "archiv.example")).unwrap().into_iter()
+        .filter(|j| j["match"] == true).map(|j| j["title"].as_str().unwrap().to_string()).collect::<Vec<_>>();
+    let frueher = konto("Früheres Konto", &archiv);
+    assert_eq!(suche(), ["Früheres Konto"]);
+    let heute = konto("Heutiges Konto", "");
+    assert_eq!(suche(), ["Heutiges Konto"]);
+    st(|s| { let v = s.vault.as_mut().unwrap(); for u in [&bank, &allzweck, &frueher, &heute] { v.delete_permanently(u).unwrap(); } });
+    marke(None);
+    st(|s| s.vault.as_mut().unwrap().save().unwrap());
+    reload_list();
+    w.set_screen("list".into());
+    w.set_status("".into());
+}
+
+/// Fingerabdruck (veraltet, Fehler, ausschalten), „Später“, weitere Tresordatei bei offenem Tresor samt Widget-Code,
+/// unlesbare Datei, Gerät entkoppeln, Fehler auf der Abgleichseite.
+fn tresor_szenen(b: &Buehne, daten: &Path) {
+    use crate::{bio, merker, sync, sync_android, tresore, widget};
+    let w = fenster();
+    let probe = daten.join("Probe.kdbx");
+    let name = || "Probe.kdbx".to_string();
+    // Hauptpasswort auf einem anderen Gerät geändert: Der Platz verschwindet, und der Grund steht da.
+    sperren();
+    let platz = |pw: &str| bio::PROBE.lock().unwrap().insert("Probe.kdbx".into(), pw.to_string());
+    platz("früheres Passwort");
+    bio::ergebnis(name(), true, String::new(), Some("früheres Passwort".into()));
+    for _ in 0..200 { if !w.get_busy() { break; } b.warten(); }
+    assert_eq!((w.get_screen().as_str(), w.get_status().as_str(), bio::da(&probe), w.get_bio_enrolled()), ("unlock", tr("andBioStale").as_str(), false, false));
+    // Fehler des Sensors: Meldung nur für den gewählten Tresor
+    bio::ergebnis(name(), false, "Sensor gesperrt".into(), None);
+    assert_eq!(w.get_status(), "Sensor gesperrt");
+    w.set_status("".into());
+    bio::ergebnis("Fremd.kdbx".into(), false, "Sensor gesperrt".into(), None);
+    assert_eq!(w.get_status(), "");
+    // Mit dem Finger entsperrt und Erinnerung fällig: „Später“ fragt morgen wieder, von der ersten Stufe an.
+    platz(PW);
+    merker::aendern(daten, &probe, |m| { m.naechste = Some(0); m.stufe = 2; });
+    bio::ergebnis(name(), true, String::new(), Some(PW.into()));
+    for _ in 0..200 { if w.get_screen() != "unlock" { break; } b.warten(); }
+    assert_eq!(w.get_screen(), "remind");
+    w.invoke_rm_later();
+    let m = merker::von(daten, &probe);
+    let in_tagen = (m.naechste.unwrap_or(0) - crate::now_ms()) as f64 / 86_400_000.0;
+    assert!(w.get_screen() == "list" && m.stufe == 0 && (0.9..1.1).contains(&in_tagen), "„Später“: Stufe {}, in {in_tagen} Tagen", m.stufe);
+    assert!(w.get_bio_enrolled());
+    w.invoke_bio_off();
+    assert_eq!((bio::da(&probe), w.get_bio_enrolled(), w.get_status().as_str()), (false, false, tr("andBioOff").as_str()));
+    platz(PW);
+
+    // Tresordatei mit „Öffnen mit“ bei offenem Tresor: kommt dazu, der offene bleibt offen; dieselbe Datei nicht doppelt
+    let ablage = std::env::temp_dir().join(format!("cardfold-uebergabe-{}", std::process::id()));
+    std::fs::create_dir_all(&ablage).unwrap();
+    let quelle = ablage.join("0-Weiterer.kdbx");
+    let mut v = vault::Vault::create(&quelle, PW, "Weiterer").unwrap();
+    let uuid = eintrag(&mut v, "wifi", "Gastnetz", "", &[("SSID", "Gastnetz"), ("Password", "Test-Kennwort"), ("WiFi Security", "wpa2")]);
+    let gast = v.entries().0.into_iter().find(|e| e.uuid == uuid).unwrap();
+    let doppelt = ablage.join("1-Weiterer.kdbx");
+    std::fs::copy(&quelle, &doppelt).unwrap();
+    let offener = || st(|s| s.vault.as_ref().map(|v| v.path.clone()));
+    tresore::uebergeben(quelle.clone());
+    let ziel = daten.join("Weiterer.kdbx");
+    assert!(ziel.exists() && !quelle.exists(), "übergebene Tresordatei nicht übernommen");
+    assert_eq!((w.get_screen().as_str(), w.get_vlt_rows().row_count(), offener().as_ref()), ("vaults", 2, Some(&probe)));
+    tresore::uebergeben(doppelt);
+    assert_eq!(w.get_vlt_rows().row_count(), 2, "dieselbe Datei doppelt aufgenommen");
+    // Entfernen nimmt auch das Codebild seines Widgets mit, der offene Tresor bleibt unberührt.
+    let dir = widget::ablage(daten);
+    let token = widget::vorbereiten(&dir, &widget::tresor(&ziel), &gast, &types::builtin_type("wifi").cloned().unwrap()).expect("kein Code");
+    let png = dir.join(format!("widget/{token}.png"));
+    assert!(png.exists());
+    let i = w.get_vlt_rows().iter().position(|r| r.name == "Weiterer").unwrap() as i32;
+    w.invoke_vlt_remove(i);
+    assert!(!ziel.exists() && !png.exists() && probe.exists(), "Code des entfernten Tresors noch da");
+    assert_eq!(offener().as_ref(), Some(&probe));
+    widget::verwerfen(&dir, &token);
+    // Der offene Tresor lässt sich nicht entfernen.
+    w.invoke_vlt_remove(0);
+    assert!(probe.exists() && w.get_status() == tr("andLockFirst"));
+
+    // Gewählte Datei nicht lesbar: sagen statt schweigen
+    w.set_status("".into());
+    crate::anhang::waehlen(crate::anhang::Wofuer::Anhang);
+    assert!(crate::anhang::dateien(&[ablage.join("fehlt.pdf")]));
+    assert_eq!(w.get_status(), tr("andFileUnreadable"));
+    let _ = std::fs::remove_dir_all(&ablage);
+
+    // Gerät entkoppeln: erst nach der Rückfrage. Mit fremder Kennung, damit der Test keinen Netzdienst startet.
+    let kennung = st(|s| std::mem::replace(&mut s.install_id, "probe-anderes-geraet".into()));
+    let tablet = sync::Identity::generate("Probe-Tablet", "probe-tablet").as_member();
+    st(|s| { let v = s.vault.as_mut().unwrap(); v.set_sync_members(std::slice::from_ref(&tablet)); v.save().unwrap(); });
+    let gekoppelt = || st(|s| s.vault.as_ref().unwrap().sync_members().iter().any(|m| m.id == tablet.id && m.active()));
+    sync_android::sync_remove(&tablet.id);
+    assert!(w.get_confirm_open() && w.get_confirm_danger() && w.get_confirm_text().contains("Probe-Tablet") && gekoppelt(), "ohne Rückfrage entkoppelt");
+    w.invoke_confirm_result(false);
+    assert!(gekoppelt());
+    sync_android::sync_remove(&tablet.id);
+    w.invoke_confirm_result(true);
+    assert!(!gekoppelt(), "Gerät nach der Rückfrage noch gekoppelt");
+    st(|s| { s.vault.as_mut().unwrap().set_sync_members(&[]); s.install_id = kennung; });
+
+    // Fehler eines selbsttätigen Abgleichs: steht auf der Seite, bis wieder einer gelingt
+    st(|s| { let iid = s.install_id.clone(); s.vault.as_mut().unwrap().sync_setup("Probe-Handy", &iid).unwrap(); });
+    sync_android::on_event(sync::Event::Error("Probefehler".into()));
+    assert!(w.get_sync_error().contains("Probefehler"), "Fehler des Abgleichs nicht angezeigt");
+    sync_android::on_event(sync::Event::Error(i18n::t("errSyncVaultNotOpenHere")));
+    assert!(w.get_sync_error().contains("Probefehler"), "Anfrage nach einem anderen Tresor gilt als Fehler");
+    w.set_screen("sync".into());
+    b.bild("53a_abgleich_fehler");
+    sync_android::on_event(sync::Event::Done { sync_id: String::new(), from_name: "Probe-Tablet".into(), exchanged: false });
+    assert_eq!(w.get_sync_error(), "");
+    st(|s| {
+        let v = s.vault.as_mut().unwrap();
+        for k in [vault::KEY_SYNC_LOCAL, vault::KEY_SYNC_GROUP, vault::KEY_SYNC_DEVICES] { v.set_meta_text(k, None); }
+        v.save().unwrap();
+        s.sync.status.clear();
+    });
+    reload_list();
+    w.set_screen("list".into());
+    w.set_status("".into());
 }
 
 /// Anhänge und Schlagwörter: anhängen, entfernen, speichern, ansehen, ausgeben.
@@ -1601,7 +2090,6 @@ fn keepass_szenen(b: &Buehne) {
         v.save().unwrap();
         (haupt, zweit, shop)
     });
-    let _ = haupt;
     reload_list();
     b.warten();
     // Liste: Untertitel aus dem Verweis
@@ -1631,6 +2119,28 @@ fn keepass_szenen(b: &Buehne) {
     let dir = st(|s| s.vault.as_ref().unwrap().path.parent().unwrap().to_path_buf());
     let j = find_logins(&dir, PW, "", "bank.example");
     assert!(j.contains("Muster-Kennwort-1") && !j.contains("{REF:"), "Autofill bekommt Rohtext: {j}");
+
+    // Weitere Adressen: leere Zeile bleibt beim Leeren stehen, leere werden nicht gespeichert; Details und Autofill kennen sie.
+    open_uuid(&haupt);
+    w.invoke_d_edit();
+    assert!(w.get_ed_can_address());
+    w.invoke_ed_address_add();
+    assert!(!w.get_ed_can_address(), "zweite leere Adresszeile möglich");
+    w.invoke_ed_field_edited(ed_zeile("KP2A_URL"), "https://konto.example.net".into());
+    w.invoke_ed_field_edited(ed_zeile("KP2A_URL"), "".into());
+    w.invoke_ed_field_edited(ed_zeile("KP2A_URL"), "https://konto.example.net/start".into());
+    w.invoke_ed_address_add();
+    assert_eq!(w.get_ed_fields().row_data(ed_zeile("KP2A_URL_1") as usize).unwrap().label, tr("fieldUrlMore"));
+    b.bild_lang("55a_weitere_adresse", 1800.0);
+    w.invoke_ed_save();
+    b.warten();
+    let e = st(|s| s.vault.as_mut().unwrap().entries().0.into_iter().find(|e| e.uuid == haupt).unwrap());
+    assert_eq!((e.get("KP2A_URL"), e.values.contains_key("KP2A_URL_1")), (Some("https://konto.example.net/start"), false));
+    assert!(w.get_d_lines().iter().any(|l| l.label == tr("fieldUrlMore") && l.value == "https://konto.example.net/start" && l.open), "weitere Adresse fehlt in den Details");
+    w.invoke_d_close();
+    let j: Vec<serde_json::Value> = serde_json::from_str(&find_logins(&dir, PW, "", "konto.example.net")).unwrap();
+    assert_eq!(j[0]["uuid"].as_str(), Some(haupt.as_str()));
+    assert_eq!((j[0]["title"].as_str(), j[0]["match"].as_bool(), j[1]["match"].as_bool()), (Some("Sparkasse Online"), Some(true), Some(false)));
 
     // Passkey: lesbare Zeile, keine Rohfelder, kein Schlüssel
     open_uuid(&shop);

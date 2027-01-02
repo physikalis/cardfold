@@ -70,14 +70,14 @@ export component TypenSeite inherits FocusScope {
             vertical-stretch: 1;
             VerticalLayout { padding-left: 8px; padding-right: 8px; padding-bottom: 24px; alignment: start;
                 for t in Typen.liste: Rectangle {
-                    height: t.kopf != "" ? 40px : 60px;
+                    height: t.kopf != "" ? 40px : 64px;
                     if t.kopf != "": Text { x: 8px; width: parent.width - 16px; height: parent.height - 4px; text: t.kopf; font-size: 14px; font-weight: 600; color: Th.primary; vertical-alignment: bottom; overflow: elide; }
                     if t.kopf == "": TouchArea { clicked => { Typen.oeffnen(t.id); } }
                     if t.kopf == "": HorizontalLayout { padding-left: 8px; spacing: 12px;
                         Icon { icon: t.icon; width: 28px; font-size: 24px; color: Th.on-surface-variant; }
                         VerticalLayout { alignment: center; horizontal-stretch: 1;
                             Text { text: t.name; font-size: 16px; color: Th.on-surface; overflow: elide; }
-                            Text { text: t.sub; font-size: 12px; color: Th.on-surface-variant; overflow: elide; }
+                            Text { text: t.sub; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; overflow: elide; max-height: 34px; }
                         }
                         VerticalLayout { alignment: center; IconBtn { icon: Ic.copy-outlined; tip: L.t("duplicateType"); width: 48px; height: 48px; clicked => { Typen.kopieren(t.id); } } }
                     }

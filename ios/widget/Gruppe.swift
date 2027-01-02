@@ -14,3 +14,16 @@ enum Gruppe {
 
     static let ordner: URL? = name.flatMap { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) }
 }
+
+/// Gehört eine Seite zu den Adressen eines Eintrags? Gemeinsam für AutoFill und Safari, dieselbe Zuordnung wie am PC
+/// (src/adressen.rs). Die registrierbaren Domains berechnet Rust; in Ablagen älterer Fassungen fehlen sie.
+enum Adressen {
+    /// 3 = genau dieser Rechner, 2 = Unterseite davon, 1 = gleiche registrierbare Domain, 0 = fremd
+    static func guete(_ rechner: [String], _ domains: [String]?, _ seite: String) -> Int {
+        if seite.isEmpty { return 0 }
+        if rechner.contains(seite) { return 3 }
+        let darunter = { (d: String) in seite == d || seite.hasSuffix("." + d) }
+        guard (domains ?? rechner.filter { $0.contains(".") }).contains(where: darunter) else { return 0 }
+        return rechner.contains(where: darunter) ? 2 : 1
+    }
+}

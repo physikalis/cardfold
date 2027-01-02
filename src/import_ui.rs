@@ -229,7 +229,7 @@ impl App {
                     Some(ImRow {
                         site: ss(if r.login.host.is_empty() { r.login.title.clone() } else { r.login.host.clone() }),
                         user: ss(r.login.user.clone()),
-                        when: ss(format!("{} {fx}\nCardfold {}", quelle.name(), self.fmt_date(*modified))),
+                        when: ss(format!("{} {fx}\n{} {}", quelle.name(), self.t("appTitle"), self.fmt_date(*modified))),
                         card: ss(if *card { title.clone() } else { String::new() }),
                         choice: if r.take_browser { 0 } else { 1 },
                         open: r.undecided,

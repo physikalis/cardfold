@@ -41,13 +41,13 @@ export component KategorienSeite inherits FocusScope {
             vertical-stretch: 1;
             VerticalLayout { padding-left: 8px; padding-right: 8px; padding-bottom: 24px; alignment: start;
                 for c[i] in Kategorien.liste: Rectangle {
-                    height: 60px;
+                    height: 64px;
                     TouchArea { clicked => { Kategorien.bearbeiten(i); } }
                     HorizontalLayout { padding-left: 8px; spacing: 8px;
                         Icon { icon: c.icon; width: 28px; font-size: 24px; color: c.verborgen ? Th.outline : Th.on-surface-variant; }
                         VerticalLayout { alignment: center; horizontal-stretch: 1;
                             Text { text: c.name; font-size: 16px; color: c.verborgen ? Th.outline : Th.on-surface; overflow: elide; }
-                            if c.regel != "": Text { text: c.regel; font-size: 12px; color: Th.on-surface-variant; overflow: elide; }
+                            if c.regel != "": Text { text: c.regel; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; overflow: elide; max-height: 34px; }
                         }
                         VerticalLayout { alignment: center; IconBtn { icon: Ic.arrow-upward; tip: L.t("moveUp"); width: 44px; height: 44px; enabled: i > 0; clicked => { Kategorien.schieben(i, -1); } } }
                         VerticalLayout { alignment: center; IconBtn { icon: Ic.arrow-downward; tip: L.t("moveDown"); width: 44px; height: 44px; enabled: i + 1 < Kategorien.liste.length; clicked => { Kategorien.schieben(i, 1); } } }

@@ -56,23 +56,24 @@ fn sprachen_schnittstelle() {
     let l: Vec<Value> = serde_json::from_str(&sprachen::liste()).unwrap();
     assert_eq!(l[0]["code"], "de");
     assert_eq!(l[2]["name"], "Español");
+    assert!(l.len() >= i18n::LANGS.len());
     assert_eq!(i18n::index("es-PE"), Some(2));
     assert_eq!(i18n::index("xx"), None);
     // Gleiches Kürzel wie im Test in i18n.rs, ohne dessen Schlüssel (cancel, save) zu berühren
-    let r: Value = serde_json::from_str(&sprachen::laden(r#"{"@@locale": "fr", "languageName": "Français", "readerSearch": "Rechercher", "readerOpenFailed": "Échec de l’ouverture : {error}"}"#, 0)).unwrap();
+    let r: Value = serde_json::from_str(&sprachen::laden(r#"{"@@locale": "sv", "languageName": "Svenska", "readerSearch": "Sök", "readerOpenFailed": "Kunde inte öppna: {error}"}"#, 0)).unwrap();
     assert_eq!(r["ok"], true, "{r}");
     let i = r["index"].as_u64().unwrap() as usize;
-    assert!(i >= 3);
-    assert_eq!((r["code"].as_str(), r["name"].as_str()), (Some("fr"), Some("Français")));
-    assert_eq!(i18n::index("fr-CA"), Some(i));
-    assert_eq!(i18n::tr("readerSearch", i), "Rechercher");
+    assert_eq!(i, i18n::LANGS.len());
+    assert_eq!((r["code"].as_str(), r["name"].as_str()), (Some("sv"), Some("Svenska")));
+    assert_eq!(i18n::index("sv-SE"), Some(i));
+    assert_eq!(i18n::tr("readerSearch", i), "Sök");
     assert_eq!(i18n::tr("readerTitle", i), i18n::tr("readerTitle", 1));
-    assert_eq!(sprachen::trf("readerOpenFailed", i, r#"{"error": "x"}"#), "Échec de l’ouverture : x");
+    assert_eq!(sprachen::trf("readerOpenFailed", i, r#"{"error": "x"}"#), "Kunde inte öppna: x");
     assert_eq!(sprachen::trf("langLoaded", 0, r#"{"name": "Français", "count": 3}"#), "Sprache „Français“ geladen (3 Texte).");
     assert_eq!(sprachen::trf("readerOpenFailed", 0, "kein json"), "Öffnen fehlgeschlagen: ");
     assert_eq!(sprachen::sprache(999), 1);
     assert_eq!(sprachen::trf("readerSearch", 999, "{}"), "Search");
-    let f: Value = serde_json::from_str(&sprachen::laden(r#"{"@@locale": "fr", "readerOpenFailed": "Échec"}"#, 0)).unwrap();
+    let f: Value = serde_json::from_str(&sprachen::laden(r#"{"@@locale": "sv", "readerOpenFailed": "Fel"}"#, 0)).unwrap();
     assert_eq!(f["key"], "langErrPlaceholder");
     let meldung = f["error"].as_str().unwrap();
     assert!(meldung.contains("readerOpenFailed") && meldung.starts_with("Im Text"), "{f}");
@@ -83,12 +84,17 @@ fn sprachen_schnittstelle() {
     assert_eq!(v["readerTitle"], "Cardfold Reader");
 }
 
-/// Neue Leser-Texte: in de, en und es vorhanden und – wo es Anführungszeichen gibt – im Stil der Sprache.
+/// Leser-Texte: in allen eingebauten Sprachen vorhanden und – wo es Anführungszeichen gibt – im Stil der Sprache.
 #[test]
-fn leser_texte_dreisprachig() {
+fn leser_texte_in_allen_sprachen() {
     for k in i18n::schluessel().into_iter().filter(|k| k.starts_with("reader")) {
         let (de, en, es) = (i18n::tr(&k, 0), i18n::tr(&k, 1), i18n::tr(&k, 2));
-        assert!(!de.is_empty() && !en.is_empty() && !es.is_empty(), "{k}");
+        for (i, l) in i18n::LANGS.iter().enumerate() {
+            let text = i18n::tr(&k, i);
+            assert!(!text.is_empty(), "{k}: {l}");
+            // Mehrere Wörter wie im Englischen heißt: nicht übersetzt
+            assert!(i == 1 || en.split(' ').count() < 3 || text != en, "{k}: {l} unübersetzt");
+        }
         assert!(!de.contains('“') || de.contains('„'), "{k}: de {de}");
         assert!(!es.contains('“') && !es.contains('„'), "{k}: es {es}");
     }

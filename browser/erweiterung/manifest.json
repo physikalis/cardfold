@@ -1,0 +1,16 @@
+{
+  "default_locale": "en",
+  "name": "__MSG_name__",
+  "description": "__MSG_beschreibung__",
+  "homepage_url": "https://cardfold.physikalis.de",
+  "icons": { "48": "symbol48.png", "128": "symbol128.png" },
+  "permissions": ["nativeMessaging", "storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://*/*", "http://*/*"],
+      "js": ["inhalt.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}

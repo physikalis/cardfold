@@ -23,10 +23,13 @@ impl EventLoopProxy for Briefkasten {
     }
 }
 
-struct Buehne { fenster: Rc<MinimalSoftwareWindow>, post: Auftraege, start: Instant, bilder: PathBuf, ablauf: fn(&Buehne) }
+struct Buehne { fenster: Rc<MinimalSoftwareWindow>, vergeben: std::cell::Cell<bool>, post: Auftraege, start: Instant, bilder: PathBuf, ablauf: fn(&Buehne) }
 
 impl Platform for Buehne {
-    fn create_window_adapter(&self) -> Result<Rc<dyn WindowAdapter>, slint::PlatformError> { Ok(self.fenster.clone()) }
+    fn create_window_adapter(&self) -> Result<Rc<dyn WindowAdapter>, slint::PlatformError> {
+        // Nur das Hauptfenster wird gezeichnet. Das Symbol im Infobereich verlangt ein eigenes, sonst verdrängt es dessen Inhalt.
+        Ok(if self.vergeben.replace(true) { MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer) } else { self.fenster.clone() })
+    }
     fn duration_since_start(&self) -> Duration { self.start.elapsed() }
     fn new_event_loop_proxy(&self) -> Option<Box<dyn EventLoopProxy>> { Some(Box::new(Briefkasten(self.post.clone()))) }
     fn run_event_loop(&self) -> Result<(), slint::PlatformError> {
@@ -90,6 +93,61 @@ impl Buehne {
         self.fenster.dispatch_event(WindowEvent::PointerReleased { position, button: PointerEventButton::Left });
         self.warten();
     }
+}
+
+/// Kräftige Farbe, die sonst nirgends vorkommt: So findet der Test die Kartenfläche im gezeichneten Fenster.
+fn marke(w: u32, h: u32) -> Image {
+    let mut b = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::new(w, h);
+    b.make_mut_slice().fill(slint::Rgba8Pixel { r: 255, g: 0, b: 255, a: 255 });
+    Image::from_rgba8(b)
+}
+
+/// Echte Mausklicks auf jedes Datenfeld der offenen Karte (beide Seiten, groß oder in der Vergrößerung): kopiert wird der
+/// Wert ohne Anzeigelücken, die Karte bleibt liegen. Ein Klick auf freie Fläche dreht sie um. Liefert die geprüften Felder.
+fn kartenklicks(b: &Buehne, name: &str, zoom: bool) -> Vec<String> {
+    let w = fenster();
+    let mut geprueft = vec![];
+    for _ in 0..2 {
+        b.warten();
+        let back = app(|a| a.detail_back);
+        let hoch = if back { w.get_d_portrait_back() } else { w.get_d_portrait() };
+        let m = if hoch { marke(200, 317) } else { marke(317, 200) };
+        if zoom { w.set_zoom_front(m.clone()); w.set_zoom_back(m); }
+        else if w.get_d_frames().row_count() > 0 { w.set_d_frames(model(card::flip_frames(&m, &m, 317, 19).into_iter().map(|i| if i.size().width > 0 { i } else { m.clone() }).collect())); if back { w.set_d_card_back(m); } else { w.set_d_card(m); } }
+        else { w.set_d_card(m.clone()); w.set_d_card_back(m); }
+        b.warten();
+        let p = b.zeichnen();
+        let breit = b.fenster.size().width as usize;
+        let (mut x0, mut y0, mut x1, mut y1) = (usize::MAX, usize::MAX, 0, 0);
+        for (i, c) in p.iter().enumerate() { if c.r > 250 && c.g < 5 && c.b > 250 { let (x, y) = (i % breit, i / breit); x0 = x0.min(x); y0 = y0.min(y); x1 = x1.max(x + 1); y1 = y1.max(y + 1); } }
+        assert!(x1 > x0 + 100 && y1 > y0 + 60, "{name}: Karte im Fenster nicht gefunden ({x0},{y0})–({x1},{y1})");
+        let (kx, ky, kb, kh) = (x0 as f64, y0 as f64, (x1 - x0) as f64, (y1 - y0) as f64);
+        app(|a| a.refresh_detail());
+        if zoom { app(|a| a.zoom_open()); }
+        b.warten();
+        let (svg, felder, gekennzeichnet) = app(|a| a.offene_seite()).expect("offene Karte");
+        let treffer = |fx: f64, fy: f64| crate::klickfeld::finden(card::texte_bei(&svg, fx, fy), &felder, gekennzeichnet).cloned();
+        let klick = |fx: f64, fy: f64| b.klick((kx + fx * kb) as f32, (ky + fy * kh) as f32);
+        let mut schon = HashSet::new();
+        for (_, text, [l, o, r, u], k) in card::alle_texte(&svg) {
+            let (fx, fy) = ((l + r) / 2.0 / k.0, (o + u) / 2.0 / k.1);
+            let Some(f) = treffer(fx, fy).filter(|f| schon.insert(f.key.clone())) else { continue };
+            app(|a| a.clip_value = None);
+            klick(fx, fy);
+            let ist = app(|a| a.clip_value.clone());
+            assert_eq!(ist.as_deref(), Some(f.wert.as_str()), "{name}: Klick auf „{text}“ ({}) kopiert nicht", f.key);
+            assert_eq!(app(|a| a.detail_back), back, "{name}: Klick auf „{text}“ dreht die Karte");
+            if matches!(f.key.as_str(), "Card Number" | "IBAN") { assert!(!ist.unwrap().contains(char::is_whitespace), "{name}: {} mit Leerzeichen kopiert", f.key); }
+            geprueft.push(f.key);
+        }
+        let (fx, fy) = (1..40).flat_map(|i| (1..25).map(move |j| (i as f64 / 40.0, j as f64 / 25.0))).find(|(x, y)| treffer(*x, *y).is_none()).expect("keine freie Fläche");
+        app(|a| a.clip_value = None);
+        klick(fx, fy);
+        b.warten();
+        assert_eq!(app(|a| a.detail_back), !back, "{name}: Klick auf freie Fläche dreht nicht");
+        assert!(app(|a| a.clip_value.is_none()), "{name}: Klick auf freie Fläche kopiert");
+    }
+    geprueft
 }
 
 /// Wie `with_app`, aber sofort und mit Rückgabewert.
@@ -292,6 +350,10 @@ fn drehbuch(b: &Buehne) {
         w.set_st_page((*seite).into());
         b.bild(&format!("13{}_einstellungen_{seite}", (b'a' + i as u8) as char));
     }
+    for seite in ["browser", "backup"] {
+        w.set_st_page(seite.into());
+        b.bild(&format!("13e_einstellungen_{seite}"));
+    }
 
     // 7b. Abgleich: eigenes WLAN des PCs zu und offen, dazu der Kopplungsdialog (ohne echtes Netz)
     w.set_sync_vault("Muster".into());
@@ -334,7 +396,8 @@ fn drehbuch(b: &Buehne) {
     // WLAN-Kategorie: Knopf „WLAN aus Windows übernehmen“ im Kopf, in anderen Kategorien nicht
     app(|a| { let p = a.vaults[0].v.path.clone(); a.go(Target::Section(p, "_wifi".into())); });
     b.bild("13f_wlan_kategorie");
-    assert_eq!(fenster().get_fh_wlan(), 0, "WLAN-Kategorie ohne Knopf „Aus Windows übernehmen“");
+    // Nur Windows gibt gespeicherte WLANs her, unter Linux fehlt der Knopf absichtlich
+    assert_eq!(fenster().get_fh_wlan(), if cfg!(windows) { 0 } else { -1 }, "WLAN-Kategorie: Knopf „Aus Windows übernehmen“");
     // WLAN-Übernahme mit Musternetzen (nicht die echten Profile des Rechners): Auswahl zum An- und Abhaken
     app(|a| {
         let w = a.w(); w.set_im_kind(2); w.set_im_open(true); a.im_vi = 0;
@@ -366,7 +429,46 @@ fn drehbuch(b: &Buehne) {
     app(|a| { let p = a.vaults[0].v.path.clone(); a.go(Target::Section(p, CARDS.into())); });
     assert_eq!(fenster().get_fh_wlan(), -1, "Knopf „Aus Windows übernehmen“ außerhalb von WLAN");
     b.bild("14_kacheln");
-    app(|a| a.tile_clicked(&pass));
+    // Bankkarten mit Lücken in gespeicherter Nummer und IBAN (wie aus anderen Programmen übernommen, auch geschützte Leerzeichen)
+    for (titel, design) in [("Klickprobe", None), ("Klickprobe hochkant", Some("hoch")), ("Klickprobe gemischt", Some("gemischt"))] {
+        let id = anlegen("credit_card", titel, &[("Issuer", "Musterbank"), ("Card Number", "4111 1111\u{a0}1111\u{202f}1111"), ("Cardholder", "ERIKA MUSTERFRAU"),
+            ("Expiry", "08/29"), ("CVV", "123"), ("PIN", "1111"), ("IBAN", "DE89 3704 0044 0532 0130 00"), ("Network", "visa")]);
+        if let Some(art) = design {
+            let d = app(|a| a.tpl.base.iter().chain(a.tpl.banks.iter().flat_map(|b| b.products.iter().map(|p| &p.design))).find(|d| {
+                let (v, h) = (d.side_orientation(false), d.side_orientation(true));
+                v == Orientation::Portrait && (h == Orientation::Portrait) == (art == "hoch")
+            }).cloned());
+            let Some(d) = d else { continue };
+            app(|a| { let u = id[3..].to_string(); let mut e = a.entry_at(0, &u).unwrap().clone(); e.design = Some(d); a.vaults[0].v.upsert(&e).unwrap(); a.after_change(0, Ok(())); });
+        }
+        app(|a| { a.detail_back = false; a.tile_clicked(&id); });
+        let g = kartenklicks(b, titel, false);
+        for k in ["Card Number", "Cardholder", "Expiry", "CVV"] { assert!(g.iter().any(|x| x == k), "{titel}: {k} nicht anklickbar: {g:?}"); }
+        assert!(!g.iter().any(|k| k == "PIN"), "{titel}: PIN steht nicht auf der Karte");
+        app(|a| a.zoom_open());
+        let z = kartenklicks(b, &format!("{titel} (Vergrößerung)"), true);
+        assert!(z.iter().any(|k| k == "Card Number") && z.iter().any(|k| k == "CVV"), "{titel} vergrößert: {z:?}");
+        fenster().set_zoom_open(false);
+        // Knöpfe unter der Karte: dieselbe Regel
+        for (i, f) in fenster().get_d_card_fields().iter().enumerate() {
+            app(|a| a.clip_value = None);
+            fenster().invoke_d_copy(i as i32);
+            b.warten();
+            let v = app(|a| a.clip_value.clone()).unwrap_or_default();
+            if f.key == "Card Number" { assert_eq!(v, "4111111111111111"); }
+            if f.key == "IBAN" { assert_eq!(v, "DE89370400440532013000"); }
+        }
+    }
+    app(|a| { a.detail_back = false; a.tile_clicked(&pass); });
+    let g = kartenklicks(b, "Reisepass", false);
+    for k in ["Document Number", "Surname", "Given Names", "Date of Birth", "Expiry Date", "MRZ"] { assert!(g.iter().any(|x| x == k), "Pass: {k} nicht anklickbar: {g:?}"); }
+    app(|a| { a.detail_back = false; a.tile_clicked(&wlan); });
+    let g = kartenklicks(b, "WLAN", false);
+    for k in ["SSID", "Password"] { assert!(g.iter().any(|x| x == k), "WLAN: {k} nicht anklickbar: {g:?}"); }
+    app(|a| { a.detail_back = false; a.tile_clicked(&yape); });
+    let g = kartenklicks(b, "Bezahldienst", false);
+    assert!(g.iter().any(|x| x == "Phone"), "Yape: Telefon nicht anklickbar: {g:?}");
+    app(|a| { a.detail_back = false; a.tile_clicked(&pass); });
     b.bild("15_pass_gross");
     assert!(fenster().get_d_has_mrz(), "MRZ fehlt in der großen Ansicht");
     app(|a| a.zoom_open());
@@ -380,7 +482,10 @@ fn drehbuch(b: &Buehne) {
     // Kundenkarte mit Strichcode (EAN-13-Beispielnummer) auf der Rückseite
     let kunde = anlegen("customer_card", "Bonuskarte", &[("Issuer", "Mustermarkt"), ("Product", "Bonuskarte"), ("Cardholder", "ERIKA MUSTERFRAU"),
         ("Customer Number", "2401778831052"), ("Barcode Value", "2401778831052"), ("Barcode Format", "ean13")]);
-    app(|a| a.tile_clicked(&kunde));
+    app(|a| { a.detail_back = false; a.tile_clicked(&kunde); });
+    let g = kartenklicks(b, "Kundenkarte", false);
+    assert!(g.iter().any(|x| x == "Customer Number"), "Kundenkarte: Nummer nicht anklickbar: {g:?}");
+    app(|a| { a.detail_back = false; a.tile_clicked(&kunde); });
     assert!(fenster().get_d_is_code(), "Kundenkarte ohne „Code abspielen“");
     b.bild("17a_kundenkarte");
     fenster().invoke_d_flip();
@@ -433,6 +538,8 @@ fn drehbuch(b: &Buehne) {
         let id = anlegen("frequent_flyer", titel, &f);
         app(|a| { a.detail_back = false; a.tile_clicked(&id); });
         b.bild(&format!("17c_vielflieger_{n}_vorn"));
+        let g = kartenklicks(b, titel, false);
+        assert!(g.iter().any(|x| x == "Member Number"), "{titel}: Nummer nicht anklickbar: {g:?}");
         let felder_d: Vec<String> = fenster().get_d_fields().iter().map(|f| f.label.to_string()).collect();
         assert!(!nur_de() || felder_d.iter().any(|l| l.starts_with("Vorteile ")), "{n}: keine Vorteile in den Details: {felder_d:?}");
         assert!(!nur_de() || felder_d.iter().any(|l| l.starts_with("Nächste Stufe")), "{n}: keine nächste Stufe: {felder_d:?}");
@@ -1041,9 +1148,438 @@ fn sicherheit_und_import(b: &Buehne) {
 /// Prüfungen auf deutsche Texte nur im deutschen Lauf (CARDFOLD_LANG=en/es für Stichproben).
 fn nur_de() -> bool { i18n::SPRACHE.load(std::sync::atomic::Ordering::Relaxed) == 0 }
 
+/// Anfrage wie aus dem Browser: in einem eigenen Faden, während die Oberfläche weiterläuft.
+fn browser_fragt<T: Send + 'static>(b: &Buehne, f: impl FnOnce(&mut browser_ui::UiBackend) -> T + Send + 'static) -> T {
+    let t = std::thread::spawn(move || f(&mut browser_ui::UiBackend));
+    for _ in 0..240 { if t.is_finished() { break; } b.warten(); }
+    assert!(t.is_finished(), "Cardfold antwortet dem Browser nicht");
+    t.join().unwrap()
+}
+
+/// Was bei gesperrter Anzeige schiefgehen kann. Beginnt und endet gesperrt, mit Browser-Zugang zu `pfad`.
+fn ruhe_stoerungen(b: &Buehne, keys: &[(String, String)], pfad: &std::path::Path, karte: &str) {
+    use browser::{Backend, SetLogin};
+    const PW: &str = "nur-zum-testen-1";
+    let w = fenster();
+    let login = |url: &str, name: &str| SetLogin { url: url.into(), submit_url: String::new(), login: name.into(), password: "geheim4".into(), uuid: String::new(), group: String::new(), group_uuid: String::new() };
+    let speichern = |name: &'static str| { let (k, l) = (keys.to_vec(), login("https://stoerung.example", name)); browser_fragt(b, move |u| u.set_login(&k, l)) };
+    let holen = |url: &'static str| { let k = keys.to_vec(); browser_fragt(b, move |u| u.logins(&k, url, "")).map(|l| l.into_iter().map(|l| l.login).collect::<Vec<_>>()) };
+    let in_datei = |name: &str| Vault::open(pfad, PW).unwrap().entries().0.iter().any(|e| e.get("UserName") == Some(name));
+    let oeffnen = |p: &std::path::Path, pw: &str| {
+        let n = app(|a| a.vaults.len());
+        if w.get_start_mode() != "unlock" || w.get_page() != "start" { app(|a| a.show_unlock(p.to_path_buf())); }
+        w.invoke_unlock(pw.into());
+        for _ in 0..100 { if app(|a| a.vaults.len()) > n { break; } b.warten(); }
+        assert_eq!(app(|a| a.vaults.len()), n + 1, "{p:?} geht nicht auf");
+    };
+
+    // Speichern misslingt (die Zwischendatei lässt sich nicht anlegen): Der Browser erfährt es jedes Mal, nichts gilt als erledigt.
+    let sperre = pfad.with_extension("kdbx.cardfold-tmp");
+    std::fs::create_dir(&sperre).unwrap();
+    assert!(speichern("trotz").is_err() && speichern("trotz").is_err(), "misslungenes Speichern gilt als gelungen");
+    assert!(holen("https://stoerung.example").is_ok_and(|l| l.is_empty()) || holen("https://stoerung.example").is_err(), "nicht Gespeichertes wird angeboten");
+    std::fs::remove_dir(&sperre).unwrap();
+    speichern("trotz").unwrap();
+    assert!(in_datei("trotz"));
+
+    // Sonst noch Ungespeichertes (hier von Hand nachgestellt) steht nach dem Entladen in der Datei, nicht im Nichts.
+    app(|a| { a.ruhend[0].offen.as_mut().unwrap().v.set_meta_text("PROBE_REST", Some("da".into())); a.ruhend[0].altern(); a.ruhe_tick(false); });
+    assert!(!app(|a| a.ruhend[0].geladen()));
+    assert_eq!(Vault::open(pfad, PW).unwrap().meta_text("PROBE_REST").as_deref(), Some("da"), "beim Entladen verloren");
+
+    // Ein anderes Gerät ändert die Datei, während der Tresor im Hintergrund geladen ist.
+    assert_eq!(holen("https://example.com").unwrap(), ["erika"]);
+    {
+        let mut v = Vault::open(pfad, PW).unwrap();
+        let mut e = v.new_entry("login");
+        e.title = "Vom Handy".into();
+        for (k, x) in [("URL", "https://handy.example"), ("UserName", "mobil"), ("Password", "geheim5")] { e.set(k, x); }
+        v.upsert(&e).unwrap();
+    }
+    assert_eq!(holen("https://handy.example").unwrap(), ["mobil"], "fremde Änderung bleibt unbemerkt");
+
+    // Eine andere Rückfrage ist offen: Die Browser-Frage wartet und folgt danach, statt zu scheitern.
+    let (k, l) = (keys.to_vec(), browser_fragt(b, { let k = keys.to_vec(); move |u| u.logins(&k, "https://handy.example", "") }).unwrap().remove(0));
+    let mut aendern = login("https://handy.example", "mobil");
+    (aendern.uuid, aendern.password) = (l.uuid, "geheim6".into());
+    app(|a| a.ask("Andere Frage".into(), String::new(), "Ja".into(), false, ConfirmAct::WipeExport));
+    let t = std::thread::spawn(move || browser_ui::UiBackend.set_login(&k, aendern));
+    for _ in 0..40 { if app(|a| a.br_wartend.is_some()) { break; } b.warten(); }
+    app(|a| a.br_tick());
+    assert!(!t.is_finished() && w.get_confirm_title() == "Andere Frage", "Browser-Frage verdrängt die andere oder scheitert");
+    w.invoke_confirm_result(false);
+    app(|a| a.br_tick());
+    b.warten();
+    assert!(w.get_confirm_open() && w.get_confirm_title() != "Andere Frage", "Browser-Frage kommt nicht nach");
+    w.invoke_confirm_result(true);
+    for _ in 0..40 { if t.is_finished() { break; } b.warten(); }
+    assert_eq!(t.join().unwrap(), Ok(()));
+    assert!(Vault::open(pfad, PW).unwrap().entries().0.iter().any(|e| e.get("Password") == Some("geheim6")));
+
+    // Fenster zu, während der Browser etwas fragt: Die Frage ist beantwortet, das Fenster verschwindet, nichts bleibt hängen.
+    let (k, l) = (keys.to_vec(), browser_fragt(b, { let k = keys.to_vec(); move |u| u.logins(&k, "https://handy.example", "") }).unwrap().remove(0));
+    let mut aendern = login("https://handy.example", "mobil");
+    aendern.uuid = l.uuid;
+    let t = std::thread::spawn(move || browser_ui::UiBackend.set_login(&k, aendern));
+    for _ in 0..40 { if w.get_confirm_open() { break; } b.warten(); }
+    assert!(w.get_confirm_open());
+    app(|a| { a.st.ruhe_erklaert = true; assert!(a.darf_schliessen() && a.in_den_hintergrund()); });
+    for _ in 0..40 { if t.is_finished() { break; } b.warten(); }
+    assert_eq!(t.join().unwrap(), Err(browser::E_CANCELLED));
+    assert!(!w.get_confirm_open() && app(|a| a.versteckt && a.confirm.is_none()));
+    // Meldungen aus dieser Zeit erscheinen beim nächsten Öffnen.
+    app(|a| { a.snack("Probemeldung".into(), None); a.w().set_snack("".into()); a.nach_vorn(); });
+    assert_eq!(w.get_snack(), "Probemeldung");
+
+    // Zweiter Tresor offen, Karte aus dem gesperrten: dessen Entsperrseite erscheint trotzdem.
+    let zwei = pfad.with_file_name("Zweiter.kdbx");
+    Vault::create(&zwei, "Zweites-Passwort-2", "Zweiter").unwrap();
+    oeffnen(&zwei, "Zweites-Passwort-2");
+    assert!(w.get_page() == "home" && w.get_ruhe_aktiv());
+    let m = serde_json::json!({ "uuid": karte, "url": "https://shop.example.net/kasse", "seite": "https://shop.example.net", "rollen": ["number"] });
+    let k = keys.to_vec();
+    let t = std::thread::spawn(move || browser_ui::UiBackend.eigen("cardfold-werte", &k, &m));
+    for _ in 0..40 { if w.get_page() == "start" && w.get_start_mode() == "unlock" { break; } b.warten(); }
+    assert!(w.get_page() == "start" && w.get_start_mode() == "unlock", "Entsperrseite fehlt, solange ein anderer Tresor offen ist");
+    b.bild("85_karte_entsperren_zweiter_offen");
+    oeffnen(pfad, PW);
+    for _ in 0..100 { if t.is_finished() { break; } b.warten(); }
+    assert!(t.join().unwrap().unwrap().to_string().contains("4111111111111111"));
+
+    // Nur diesen Tresor schließen: Der Browser behält auch dann seinen Zugang.
+    let i = w.get_nav().iter().position(|n| n.closable && n.vault == 1).expect("kein Schließen-Knopf am zweiten Tresor");
+    app(|a| a.nav_close(i));
+    assert!(app(|a| a.vaults.len() == 1 && a.vaults[0].v.path == zwei) && w.get_ruhe_aktiv());
+    assert_eq!(holen("https://example.com").unwrap(), ["erika"]);
+
+    // Typ-Editor offen beim Sperren: nach dem Entsperren geht es mit den Eingaben weiter.
+    app(|a| { let id = a.vaults[0].types[0].id.clone(); a.type_open(&id, true); });
+    w.invoke_te_name_edited("Mein Probetyp".into());
+    app(|a| a.lock());
+    assert!(!w.get_te_open());
+    oeffnen(&zwei, "Zweites-Passwort-2");
+    assert!(w.get_te_open() && w.get_te_name() == "Mein Probetyp", "Eingaben im Typ-Editor verloren: {}", w.get_te_name());
+    b.bild("86_typ_editor_geht_weiter");
+    // … und bleibt offen, wenn das Speichern misslingt
+    let sperre = zwei.with_extension("kdbx.cardfold-tmp");
+    std::fs::create_dir(&sperre).unwrap();
+    app(|a| a.te_save());
+    assert!(w.get_te_open() && !w.get_te_error().is_empty() && !app(|a| a.vaults[0].v.ungespeichert()));
+    std::fs::remove_dir(&sperre).unwrap();
+    // Gespeichert wird das zuletzt Getippte, nicht der Stand beim Öffnen.
+    w.invoke_te_name_edited("Mein zweiter Probetyp".into());
+    app(|a| a.te_save());
+    assert!(!w.get_te_open());
+    app(|a| a.lock());
+    assert!(OV::new(Vault::open(&zwei, "Zweites-Passwort-2").unwrap()).types.iter().any(|t| t.custom_name.as_deref() == Some("Mein zweiter Probetyp")));
+
+    // Hauptpasswort auf einem anderen Gerät geändert: Der alte Zugang endet, statt mit altem Stand weiterzulaufen.
+    Vault::open(pfad, PW).unwrap().change_password("Ganz-Anders-456!").unwrap();
+    assert!(holen("https://example.com").is_err());
+    assert!(!w.get_ruhe_aktiv(), "Zugang trotz geändertem Hauptpasswort");
+    Vault::open(pfad, "Ganz-Anders-456!").unwrap().change_password(PW).unwrap();
+    app(|a| a.w().set_start_mode("list".into()));
+    oeffnen(pfad, PW);
+    app(|a| a.lock());
+    assert_eq!(holen("https://example.com").unwrap(), ["erika"]);
+    app(|a| a.st.ruhe_erklaert = false);
+}
+
+/// Cardfold sperrt sich, der verbundene Browser liest und speichert weiter.
+fn ruhe_drehbuch(b: &Buehne) {
+    use browser::{Backend, SetLogin};
+    for _ in 0..100 { if app(|a| !a.vaults.is_empty()) { break; } b.warten(); }
+    browser_ui::start().unwrap();
+    let keys = vec![("Testbrowser".to_string(), "c2NobHVlc3NlbA==".to_string())];
+    let (karte, pfad) = app(|a| {
+        a.st.browser = true;
+        let v = &mut a.vaults[0].v;
+        v.set_meta_text(&format!("{}Testbrowser", browser::ASSOC_PREFIX), Some("c2NobHVlc3NlbA==".into()));
+        let mut e = v.new_entry("login");
+        e.title = "Beispiel".into();
+        for (k, w) in [("URL", "https://example.com"), ("UserName", "erika"), ("Password", "geheim1")] { e.set(k, w); }
+        v.upsert(&e).unwrap();
+        let mut k = v.new_entry("credit_card");
+        k.title = "Testkarte".into();
+        for (f, w) in [("Card Number", "4111111111111111"), ("Expiry", "08/29"), ("CVV", "123")] { k.set(f, w); }
+        v.upsert(&k).unwrap();
+        let p = v.path.clone();
+        a.after_change(0, Ok(()));
+        a.vaults[0].v.save_if_dirty().unwrap();
+        (browser::b64_to_hex(&k.uuid), p)
+    });
+    let hash = browser_fragt(b, |u| u.db_hash(false, &[])).expect("offen ohne Kennung");
+    let verknuepft = |b: &Buehne| browser_fragt(b, |u| u.test_associate("Testbrowser", "c2NobHVlc3NlbA=="));
+    assert_eq!(verknuepft(b), Ok(true));
+
+    // Sperren: Die Anzeige ist leer, für den Browser ändert sich nichts.
+    app(|a| a.lock());
+    b.warten();
+    let w = fenster();
+    assert!(app(|a| a.vaults.is_empty()) && w.get_ruhe_aktiv());
+    b.bild("80_gesperrt_browser_bleibt");
+    assert_eq!(browser_fragt(b, |u| u.db_hash(false, &[])), Some(hash.clone()));
+    assert_eq!(verknuepft(b), Ok(true));
+    let k = keys.clone();
+    let l = browser_fragt(b, move |u| u.logins(&k, "https://example.com/login", "")).unwrap();
+    assert_eq!(l.iter().map(|l| (l.login.as_str(), l.password.as_str())).collect::<Vec<_>>(), [("erika", "geheim1")]);
+    assert_eq!(browser_fragt(b, |u| u.logins(&[("Testbrowser".into(), "falsch".into())], "https://example.com", "").err()), Some(browser::E_ASSOCIATION), "fremder Browser bekommt Anmeldungen");
+
+    // Neue Anmeldung aus dem Browser: steht sofort in der Datei, auf dem Bildschirm erscheint nichts davon.
+    let k = keys.clone();
+    browser_fragt(b, move |u| u.set_login(&k, SetLogin { url: "https://shop.example.net".into(), submit_url: String::new(), login: "max".into(), password: "geheim2".into(), uuid: String::new(), group: String::new(), group_uuid: String::new() })).unwrap();
+    let mut v = Vault::open(&pfad, "nur-zum-testen-1").unwrap();
+    assert!(v.entries().0.iter().any(|e| e.get("UserName") == Some("max") && e.get("Password") == Some("geheim2")), "neue Anmeldung nicht gespeichert");
+    assert!(app(|a| a.vaults.is_empty()) && w.get_page() == "start" && w.get_tiles().row_count() == 0, "Inhalte trotz Sperre sichtbar");
+
+    // Ohne Anfrage verlässt der Tresor den Speicher wieder, die nächste Anfrage holt ihn zurück.
+    assert!(app(|a| a.ruhend[0].geladen()));
+    app(|a| { a.ruhend[0].altern(); a.ruhe_tick(false); });
+    assert!(!app(|a| a.ruhend[0].geladen()), "Tresor bleibt geladen");
+
+    // Passwort ändern: Rückfrage auch bei gesperrter Anzeige
+    let (k, u1) = (keys.clone(), l[0].uuid.clone());
+    let t = std::thread::spawn(move || browser_ui::UiBackend.set_login(&k, SetLogin { url: "https://example.com".into(), submit_url: String::new(), login: "erika".into(), password: "geheim3".into(), uuid: u1, group: String::new(), group_uuid: String::new() }));
+    for _ in 0..40 { if w.get_confirm_open() { break; } b.warten(); }
+    assert!(w.get_confirm_open(), "keine Rückfrage zum neuen Passwort");
+    b.bild("81_gesperrt_rueckfrage");
+    w.invoke_confirm_result(true);
+    while !t.is_finished() { b.warten(); }
+    t.join().unwrap().unwrap();
+    assert!(Vault::open(&pfad, "nur-zum-testen-1").unwrap().entries().0.iter().any(|e| e.get("Password") == Some("geheim3")));
+
+    ruhe_stoerungen(b, &keys, &pfad, &karte);
+
+    // Karte: erst das Hauptpasswort, danach kommt sie von selbst an.
+    let m = serde_json::json!({ "uuid": karte, "url": "https://shop.example.net/kasse", "seite": "https://shop.example.net", "rollen": ["number", "cvv"] });
+    let k = keys.clone();
+    let t = std::thread::spawn(move || browser_ui::UiBackend.eigen("cardfold-werte", &k, &m));
+    for _ in 0..40 { if w.get_start_mode() == "unlock" { break; } b.warten(); }
+    assert_eq!(w.get_start_mode(), "unlock", "Karte ohne Entsperren");
+    assert!(!t.is_finished());
+    b.bild("82_karte_entsperren");
+    w.invoke_unlock("nur-zum-testen-1".into());
+    for _ in 0..100 { if t.is_finished() { break; } b.warten(); }
+    let r = t.join().unwrap().unwrap();
+    assert!(r.to_string().contains("4111111111111111") && r.to_string().contains("123"), "Kartenwerte: {r}");
+    assert!(app(|a| a.vaults.len() == 1 && a.ruhend.is_empty()) && !w.get_ruhe_aktiv());
+    assert!(app(|a| a.vaults[0].live.iter().any(|e| e.get("UserName") == Some("max"))), "gespeicherte Anmeldung fehlt nach dem Entsperren");
+
+    // Einstellungen und Fenster schließen
+    app(|a| a.go(Target::Settings));
+    w.set_st_page("browser".into());
+    b.bild("83_einstellung_browser");
+    w.set_page("start".into());
+    assert!(app(|a| a.in_den_hintergrund()) && w.get_confirm_open() && !app(|a| a.versteckt));
+    b.bild("84_hinweis_hintergrund");
+    w.invoke_confirm_result(true);
+    b.warten();
+    assert!(app(|a| a.versteckt && a.vaults.is_empty() && !a.ruhend.is_empty()));
+    let k = keys.clone();
+    assert_eq!(browser_fragt(b, move |u| u.logins(&k, "https://example.com", "")).unwrap()[0].password, "geheim3");
+    app(|a| a.gerufen(None));
+    assert!(!app(|a| a.versteckt), "zweiter Start zeigt das Fenster nicht");
+
+    // Minimieren: aus der Taskleiste in den Infobereich, Tresor bleibt bis zur Frist offen, Lage und Größe bleiben
+    let oeffnen = |b: &Buehne| { app(|a| a.show_unlock(pfad.clone())); w.invoke_unlock("nur-zum-testen-1".into()); for _ in 0..100 { if app(|a| !a.vaults.is_empty()) { break; } b.warten(); } };
+    oeffnen(b);
+    app(|a| { a.infobereich = Some(Infobereich::new().unwrap()); a.st.tray = false; let g = a.w().window().size(); a.lage.set(Some([120, 80, g.width as i64, g.height as i64, 0])); });
+    let mini = || { w.window().set_minimized(true); app(|a| a.minimiert_pruefen()); app(|a| a.versteckt) };
+    assert!(!mini(), "ausgeschaltet und trotzdem im Infobereich");
+    app(|a| a.st.tray = true);
+    assert!(app(|a| a.symbol_geht()));
+    {
+        assert!(mini() && app(|a| a.vaults.len() == 1 && a.infobereich.as_ref().unwrap().get_offen()));
+        app(|a| a.tick());
+        assert!(app(|a| a.vaults.len() == 1), "sperrt vor der Frist");
+        app(|a| { a.kurz_zeigen(); a.nach_rueckfrage(); });
+        assert!(app(|a| a.versteckt), "nach der Rückfrage bleibt das Fenster stehen");
+        app(|a| a.gerufen(None));
+        assert!(app(|a| !a.versteckt && !a.nur_frage && a.vaults.len() == 1) && !w.window().is_minimized());
+        assert!(mini());
+        app(|a| { a.hidden_since = Instant::now().checked_sub(Duration::from_secs(a.st.background_secs + 1)); a.tick(); });
+        assert!(app(|a| a.vaults.is_empty() && a.versteckt && !a.infobereich.as_ref().unwrap().get_offen()), "im Infobereich läuft die Frist nicht");
+        app(|a| a.gerufen(None));
+    }
+    w.window().set_minimized(false);
+    app(|a| a.lock());
+    app(|a| a.lage.set(None));
+
+    // Enden: bei gesperrtem Bildschirm (nur mit dieser Einstellung), auf Wunsch, mit „gleich mitsperren“
+    app(|a| a.ruhe_tick(true));
+    assert!(!app(|a| a.ruhend.is_empty()));
+    app(|a| { a.st.browser_ruhe = ruhe::BILDSCHIRM; a.ruhe_tick(true); });
+    assert_eq!(browser_fragt(b, |u| u.db_hash(false, &[])), None);
+    let wieder = |b: &Buehne| { app(|a| a.show_unlock(pfad.clone())); w.invoke_unlock("nur-zum-testen-1".into()); for _ in 0..100 { if app(|a| !a.vaults.is_empty()) { break; } b.warten(); } };
+    wieder(b);
+    app(|a| a.lock());
+    assert!(w.get_ruhe_aktiv());
+    w.invoke_ruhe_ende();
+    b.warten();
+    assert!(!w.get_ruhe_aktiv() && app(|a| a.ruhend.is_empty()));
+    assert_eq!(browser_fragt(b, move |u| u.logins(&keys, "https://example.com", "").err()), Some(browser::E_NOT_OPENED));
+    wieder(b);
+    app(|a| { a.st.browser_ruhe = ruhe::GLEICH; a.lock(); });
+    assert_eq!(browser_fragt(b, |u| u.db_hash(false, &[])), None);
+    browser_ui::stop();
+}
+
+/// Was beim Speichern, Sperren und Übernehmen schiefgehen kann: Es wird gemeldet, und nichts geht verloren.
+fn stoerungen_drehbuch(b: &Buehne) {
+    use browser::Backend;
+    const PW: &str = "nur-zum-testen-1";
+    for _ in 0..100 { if app(|a| !a.vaults.is_empty()) { break; } b.warten(); }
+    let w = fenster();
+    let pfad = app(|a| a.vaults[0].v.path.clone());
+    let sperre = pfad.with_extension("kdbx.cardfold-tmp");
+    let klemmt = |an: bool| if an { std::fs::create_dir(&sperre).unwrap() } else { std::fs::remove_dir(&sperre).unwrap() };
+    let entsperren = || {
+        app(|a| a.show_unlock(pfad.clone()));
+        w.invoke_unlock(PW.into());
+        for _ in 0..100 { if app(|a| !a.vaults.is_empty()) { break; } b.warten(); }
+        assert!(app(|a| a.vaults.len() == 1));
+    };
+    let datei = || Vault::open(&pfad, PW).unwrap();
+
+    // Portdatei für den Browser: Fehlt sie oder zeigt sie auf ein beendetes Cardfold, legt sich die eigene wieder hin;
+    // die eines anderen laufenden Cardfold bleibt.
+    browser_ui::start().unwrap();
+    let port = browser_ui::port_pruefen();
+    let eigene = std::fs::read(&port).unwrap();
+    std::fs::remove_file(&port).unwrap();
+    browser_ui::port_pruefen();
+    assert_eq!(std::fs::read(&port).unwrap(), eigene, "gelöschte Portdatei nicht ersetzt");
+    let fremd = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let fremde = format!("{{\"port\":{},\"token\":\"fremd\"}}", fremd.local_addr().unwrap().port());
+    std::fs::write(&port, &fremde).unwrap();
+    browser_ui::port_pruefen();
+    assert_eq!(std::fs::read_to_string(&port).unwrap(), fremde, "Portdatei eines laufenden Cardfold überschrieben");
+    drop(fremd);
+    browser_ui::port_pruefen();
+    assert_eq!(std::fs::read(&port).unwrap(), eigene, "Portdatei eines beendeten Cardfold nicht ersetzt");
+    browser_ui::stop();
+    assert!(!port.exists(), "Portdatei bleibt nach dem Ausschalten liegen");
+
+    // Neuer Eintrag mit Anhang, die Datei lässt sich nicht schreiben: Alles bleibt im Editor, der zweite Versuch gelingt ganz.
+    app(|a| {
+        let mut e = a.vaults[0].v.new_entry("login");
+        e.set("UserName", "erika");
+        a.open_editor(0, e, true);
+        a.w().set_ed_entry_title("Mit Anhang".into());
+        a.ed_attach_datei("Vertrag.txt".into(), b"Inhalt".to_vec());
+    });
+    let vorher = std::fs::read(&pfad).unwrap();
+    klemmt(true);
+    app(|a| a.ed_save());
+    assert!(w.get_ed_open() && !w.get_snack().is_empty(), "misslungenes Speichern nicht gemeldet");
+    b.bild("90_speichern_misslungen");
+    assert!(app(|a| a.ed_anhaenge() == ["Vertrag.txt"] && a.ungespeichert() && a.vaults[0].v.entries().0.is_empty()));
+    assert_eq!(std::fs::read(&pfad).unwrap(), vorher, "Tresordatei trotz Fehler verändert");
+    klemmt(false);
+    app(|a| a.ed_save());
+    assert!(!w.get_ed_open());
+    let mut v = datei();
+    let e = v.entries().0.remove(0);
+    assert_eq!((e.title.as_str(), v.attachment(&e.uuid, "Vertrag.txt")), ("Mit Anhang", Some(b"Inhalt".to_vec())));
+
+    // Fenster schließen mitten in der Eingabe: erst fragen. Sperren mitten in der Eingabe: danach geht es weiter.
+    app(|a| { let e = a.vaults[0].live[0].clone(); a.open_editor(0, e, false); a.w().set_ed_entry_title("Halb fertig".into()); });
+    assert!(!app(|a| a.darf_schliessen()) && w.get_confirm_open());
+    w.invoke_confirm_result(false);
+    assert!(w.get_ed_open());
+    app(|a| a.lock());
+    assert!(!w.get_ed_open());
+    entsperren();
+    assert!(w.get_confirm_open(), "Entwurf wird nicht angeboten");
+    b.bild("91_entwurf_anbieten");
+    w.invoke_confirm_result(true);
+    assert!(w.get_ed_open() && w.get_ed_entry_title() == "Halb fertig");
+    app(|a| a.ed_save());
+    assert_eq!(datei().entries().0[0].title, "Halb fertig");
+
+    // Sperren, obwohl sich die Datei nicht schreiben lässt: gemeldet, der Stand liegt bei den Sicherungen.
+    klemmt(true);
+    app(|a| { a.vaults[0].v.set_meta_text("PROBE_REST", Some("da".into())); a.lock(); });
+    assert!(!w.get_snack().is_empty(), "verlorener Stand nicht gemeldet");
+    b.bild("92_gesperrt_mit_rettungskopie");
+    klemmt(false);
+    let ordner = vault::backup_dir_for(&pfad, None);
+    let neueste = std::fs::read_dir(&ordner).unwrap().map(|f| f.unwrap().path()).filter(|p| p.extension().is_some_and(|e| e == "kdbx")).max().unwrap();
+    assert_eq!(Vault::open(&neueste, PW).unwrap().meta_text("PROBE_REST").as_deref(), Some("da"));
+    entsperren();
+
+    // Sicherung nicht möglich (statt des Ordners liegt dort eine Datei): gespeichert wird trotzdem, der Fehler erscheint.
+    let weg = ordner.with_extension("beiseite");
+    std::fs::rename(&ordner, &weg).unwrap();
+    std::fs::write(&ordner, b"").unwrap();
+    app(|a| { a.w().set_snack("".into()); let mut e = a.vaults[0].live[0].clone(); e.set("UserName", "max"); let r = a.vaults[0].v.upsert(&e); assert!(a.after_change(0, r)); });
+    assert!(!w.get_snack().is_empty(), "misslungene Sicherung nicht gemeldet");
+    b.bild("93_sicherung_misslungen");
+    std::fs::remove_file(&ordner).unwrap();
+    std::fs::rename(&weg, &ordner).unwrap();
+
+    // Passwort-Erinnerung verschieben: kommt später wieder, nicht beim nächsten Entsperren.
+    let ort = pfad.to_string_lossy().to_string();
+    app(|a| a.open_pw(0, "remind"));
+    w.invoke_pw_submit("falsch".into(), "".into(), "".into());
+    assert!(w.get_pw_mode() == "remind" && !w.get_pw_error().is_empty());
+    app(|a| a.pw_cancel());
+    assert!(w.get_pw_mode() == "" && app(|a| a.st.reminder_next(&ort)).unwrap() > now_ms());
+
+    // Eine andere Rückfrage ist offen: Die des Browsers wartet und kommt danach; „Nein“ meldet ihm „abgebrochen“.
+    browser_ui::start().unwrap();
+    app(|a| { a.st.browser = true; a.br_stand(); a.ask("Probe".into(), "Probe".into(), "Ja".into(), false, ConfirmAct::Discard); });
+    let hash = browser_fragt(b, |u| u.db_hash(false, &[])).unwrap();
+    let t = std::thread::spawn(move || browser_ui::UiBackend.associate("Firefox", "c2NobHVlc3NlbA==", &hash, false));
+    for _ in 0..40 { if app(|a| a.br_wartend.is_some()) { break; } b.warten(); }
+    app(|a| a.br_tick());
+    assert!(!t.is_finished() && w.get_confirm_open() && w.get_confirm_title() == "Probe");
+    w.invoke_confirm_result(false);
+    app(|a| a.br_tick());
+    assert!(w.get_confirm_open() && w.get_confirm_title() != "Probe", "Browser-Frage kommt nicht nach");
+    w.invoke_confirm_result(false);
+    for _ in 0..40 { if t.is_finished() { break; } b.warten(); }
+    assert_eq!(t.join().unwrap(), Err(browser::E_CANCELLED));
+    browser_ui::stop();
+
+    // Tresor von einem anderen Gerät übernehmen, der Ordner ist nicht beschreibbar: Die Daten bleiben für den nächsten Versuch.
+    let vorlage = pfad.with_file_name("Vorlage.kdbx");
+    let adopt = {
+        let mut v = Vault::create(&vorlage, PW, "Vorlage").unwrap();
+        let mut e = v.new_entry("login");
+        e.title = "Vom anderen Gerät".into();
+        v.upsert(&e).unwrap();
+        v.sync_setup("Probegerät", "probe-kennung").unwrap();
+        let (bytes, pw) = v.transfer().unwrap();
+        sync_ui::Adopt { group: v.sync_group().unwrap(), members: v.sync_members(), me: v.sync_identity("probe-kennung").unwrap(), bytes, pw }
+    };
+    let fertig = || { for _ in 0..100 { if !w.get_busy() { return; } b.warten(); } panic!("Übernahme endet nicht") };
+    app(|a| { a.lock(); a.sync.adopt = Some(adopt); a.adopt_vault(pfad.join("gibt es nicht").join("Neu.kdbx"), PW.into()); });
+    fertig();
+    assert!(app(|a| a.sync.adopt.is_some() && a.vaults.is_empty()) && !w.get_nv_error().is_empty(), "gescheiterte Übernahme nicht gemeldet");
+    let neu = pfad.with_file_name("Übernommen.kdbx");
+    app(|a| { a.adopt_vault(neu.clone(), PW.into()); });
+    fertig();
+    assert!(app(|a| a.sync.adopt.is_none() && a.vaults.len() == 1));
+    assert_eq!(Vault::open(&neu, PW).unwrap().entries().0[0].title, "Vom anderen Gerät");
+}
+
+#[test]
+#[ignore]
+fn stoerungen_im_speicher() { probelauf(stoerungen_drehbuch); }
+
+#[test]
+#[ignore]
+fn browser_nach_sperren_im_speicher() { probelauf(ruhe_drehbuch); }
+
 #[test]
 #[ignore]
 fn oberflaeche_im_speicher() {
+    probelauf(drehbuch);
+}
+
+/// Ganze Oberfläche im Speicher mit leerem Probetresor starten und [ablauf] spielen.
+fn probelauf(ablauf: fn(&Buehne)) {
     let ordner = PathBuf::from(std::env::var_os("CARDFOLD_PROBE").expect("CARDFOLD_PROBE: leerer Ordner"));
     // Frischer Unterordner je Lauf: keine gemerkte Fensterlage, nichts wird gelöscht.
     let lauf = ordner.join(format!("lauf-{}", std::process::id()));
@@ -1053,7 +1589,7 @@ fn oberflaeche_im_speicher() {
     // Einstellungen, Zwischenspeicher und Temp-Dateien nur in den Probeordner.
     // SAFETY: der Test läuft allein, bevor weitere Threads die Umgebung lesen.
     unsafe {
-        for k in ["APPDATA", "LOCALAPPDATA", "TEMP", "TMP"] { std::env::set_var(k, &lauf); }
+        for k in ["APPDATA", "LOCALAPPDATA", "TEMP", "TMP", "TMPDIR"] { std::env::set_var(k, &lauf); }
         std::env::set_var("CARDFOLD_OPEN", &tresor);
         std::env::set_var("CARDFOLD_PW", "nur-zum-testen-1");
     }
@@ -1065,7 +1601,7 @@ fn oberflaeche_im_speicher() {
         "lock.idleDesktopSeconds": 7200, "lock.backgroundDesktopSeconds": 7200 }).to_string()).unwrap();
     let fenster = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
     fenster.set_size(slint::PhysicalSize::new(BREIT, HOCH));
-    let buehne = Buehne { fenster, post: Arc::default(), start: Instant::now(), bilder: ordner, ablauf: drehbuch };
+    let buehne = Buehne { fenster, vergeben: Default::default(), post: Arc::default(), start: Instant::now(), bilder: ordner, ablauf };
     slint::platform::set_platform(Box::new(buehne)).expect("Plattform");
     super::main();
 }
@@ -1141,14 +1677,14 @@ fn kpxc_gegenprobe() {
     std::fs::create_dir_all(lauf.join("Cardfold")).unwrap();
     // SAFETY: der Test läuft allein, bevor weitere Threads die Umgebung lesen.
     unsafe {
-        for k in ["APPDATA", "LOCALAPPDATA", "TEMP", "TMP"] { std::env::set_var(k, &lauf); }
+        for k in ["APPDATA", "LOCALAPPDATA", "TEMP", "TMP", "TMPDIR"] { std::env::set_var(k, &lauf); }
         std::env::set_var("CARDFOLD_OPEN", &tresor);
         std::env::set_var("CARDFOLD_PW", "Test-Passwort 123!");
     }
     std::fs::write(lauf.join("Cardfold").join("einstellungen.json"), serde_json::json!({ "ui.locale": "de" }).to_string()).unwrap();
     let fenster = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
     fenster.set_size(slint::PhysicalSize::new(BREIT, 1400));
-    let buehne = Buehne { fenster, post: Arc::default(), start: Instant::now(), bilder: ordner, ablauf: kpxc_drehbuch };
+    let buehne = Buehne { fenster, vergeben: Default::default(), post: Arc::default(), start: Instant::now(), bilder: ordner, ablauf: kpxc_drehbuch };
     slint::platform::set_platform(Box::new(buehne)).expect("Plattform");
     super::main();
 }
@@ -1234,7 +1770,7 @@ fn pakete_importieren() {
     Vault::create(&tresor, "nur-zum-testen-1", "Probe").unwrap();
     // SAFETY: der Test läuft allein, bevor weitere Threads die Umgebung lesen.
     unsafe {
-        for k in ["APPDATA", "LOCALAPPDATA", "TEMP", "TMP"] { std::env::set_var(k, &lauf); }
+        for k in ["APPDATA", "LOCALAPPDATA", "TEMP", "TMP", "TMPDIR"] { std::env::set_var(k, &lauf); }
         std::env::set_var("CARDFOLD_OPEN", &tresor);
         std::env::set_var("CARDFOLD_PW", "nur-zum-testen-1");
     }
@@ -1242,7 +1778,7 @@ fn pakete_importieren() {
         "lock.idleDesktopSeconds": 7200, "lock.backgroundDesktopSeconds": 7200 }).to_string()).unwrap();
     let fenster = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
     fenster.set_size(slint::PhysicalSize::new(BREIT, HOCH));
-    let buehne = Buehne { fenster, post: Arc::default(), start: Instant::now(), bilder: ordner, ablauf: pakete_drehbuch };
+    let buehne = Buehne { fenster, vergeben: Default::default(), post: Arc::default(), start: Instant::now(), bilder: ordner, ablauf: pakete_drehbuch };
     slint::platform::set_platform(Box::new(buehne)).expect("Plattform");
     super::main();
 }
@@ -1291,14 +1827,14 @@ fn update_hinweis_im_speicher() {
     Vault::create(&tresor, "nur-zum-testen-1", "Probe").unwrap();
     // SAFETY: der Test läuft allein, bevor weitere Threads die Umgebung lesen.
     unsafe {
-        for k in ["APPDATA", "LOCALAPPDATA", "TEMP", "TMP"] { std::env::set_var(k, &lauf); }
+        for k in ["APPDATA", "LOCALAPPDATA", "TEMP", "TMP", "TMPDIR"] { std::env::set_var(k, &lauf); }
         std::env::set_var("CARDFOLD_UPDATE_TRESOR", &tresor);
     }
     std::fs::write(lauf.join("Cardfold").join("einstellungen.json"), serde_json::json!({ "ui.locale": "de",
         "lock.idleDesktopSeconds": 7200, "lock.backgroundDesktopSeconds": 7200, "update.onQuit": true }).to_string()).unwrap();
     let fenster = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
     fenster.set_size(slint::PhysicalSize::new(1100, 800));
-    let buehne = Buehne { fenster, post: Arc::default(), start: Instant::now(), bilder: ordner, ablauf: update_drehbuch };
+    let buehne = Buehne { fenster, vergeben: Default::default(), post: Arc::default(), start: Instant::now(), bilder: ordner, ablauf: update_drehbuch };
     slint::platform::set_platform(Box::new(buehne)).expect("Plattform");
     super::main();
 }
