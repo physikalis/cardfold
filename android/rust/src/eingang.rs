@@ -12,7 +12,7 @@ pub struct Neu { pub id: String, pub seite: String, pub user: String, pub pass: 
 
 /// Was wäre mit einer vorgemerkten Anmeldung zu tun?
 #[derive(Debug, PartialEq)]
-enum Stand { Neu, /** steht genauso im Tresor */ Gleich, Aendern { uuid: String, titel: String } }
+pub enum Stand { Neu, /** steht genauso im Tresor */ Gleich, Aendern { uuid: String, titel: String }, /** steht dort ohne diese Adresse */ Adresse { uuid: String, titel: String } }
 
 /// Bis zum nächsten Entsperren zurückgestellt
 static SPAETER: Mutex<Vec<String>> = Mutex::new(Vec::new());
@@ -43,7 +43,10 @@ fn adresse(n: &Neu) -> String { format!("https://{}", n.seite) }
 
 fn einordnen(live: &[vault::Entry], n: &Neu) -> Stand {
     match autofill::treffer(live, &adresse(n), &n.user) {
-        None => Stand::Neu,
+        None => match autofill::ohne_adresse(live, &n.user, &n.pass) {
+            Some(e) => Stand::Adresse { uuid: e.uuid.clone(), titel: verweise::feld(live, e, "Title") },
+            None => Stand::Neu,
+        },
         Some(e) if verweise::feld(live, e, "Password") == n.pass => Stand::Gleich,
         Some(e) => Stand::Aendern { uuid: e.uuid.clone(), titel: verweise::feld(live, e, "Title") },
     }
@@ -66,29 +69,34 @@ pub fn pruefen() {
     for n in liste {
         if spaeter.contains(&n.id) { continue; }
         let wer = if n.user.is_empty() { tr("andKtNoUser") } else { trf("andKtUserLabel", &[("user", &n.user)]) };
-        match einordnen(&live, &n) {
+        let stand = einordnen(&live, &n);
+        match &stand {
             Stand::Gleich => weg(&n.id),
             Stand::Neu => {
                 let text = trf("inboxNewText", &[("host", &n.seite), ("who", &wer), ("vault", &tresor)]);
-                return edit::ask(tr("andKtSaveLoginQuestion"), text, tr("save"), false, edit::ConfirmAct::Eingang(n, String::new()));
+                return edit::ask(tr("andKtSaveLoginQuestion"), text, tr("save"), false, edit::ConfirmAct::Eingang(n, stand));
             }
-            Stand::Aendern { uuid, titel } => {
-                let text = trf("andKtUpdateQuestion", &[("title", &titel), ("who", &wer)]);
-                return edit::ask(tr("browserUpdateTitle"), text, tr("browserUpdateOk"), false, edit::ConfirmAct::Eingang(n, uuid));
+            Stand::Aendern { titel, .. } => {
+                let text = trf("andKtUpdateQuestion", &[("title", titel), ("who", &wer)]);
+                return edit::ask(tr("browserUpdateTitle"), text, tr("browserUpdateOk"), false, edit::ConfirmAct::Eingang(n, stand));
+            }
+            Stand::Adresse { titel, .. } => {
+                let text = trf("andKtAddressQuestion", &[("title", titel), ("who", &wer), ("url", &n.seite)]);
+                return edit::ask(tr("browserAddressTitle"), text, tr("browserAddressOk"), false, edit::ConfirmAct::Eingang(n, stand));
             }
         }
     }
 }
 
-/// „Speichern“ bzw. „Aktualisieren“ (`uuid` nicht leer).
-pub fn speichern(n: Neu, uuid: String) {
-    let neu = uuid.is_empty();
-    let j = serde_json::json!({"action": if neu { "new" } else { "update" }, "uuid": uuid, "title": "", "user": n.user, "pass": n.pass, "url": adresse(&n)});
+/// „Speichern“, „Aktualisieren“ bzw. „Hinzufügen“
+pub fn speichern(n: Neu, stand: Stand) {
+    let (action, uuid) = match stand { Stand::Aendern { uuid, .. } => ("update", uuid), Stand::Adresse { uuid, .. } => ("address", uuid), _ => ("new", String::new()) };
+    let j = serde_json::json!({"action": action, "uuid": uuid, "title": "", "user": n.user, "pass": n.pass, "url": adresse(&n)});
     let r = with_st(|s| s.vault.as_mut().map(|v| autofill::anwenden(v, &j))).flatten();
     match r {
         Some(Ok(titel)) => {
             weg(&n.id);
-            edit::after_change(Ok(()), Some(trf(if neu { "andKtSaved" } else { "andKtUpdated" }, &[("title", &titel)])));
+            edit::after_change(Ok(()), Some(trf(if action == "new" { "andKtSaved" } else { "andKtUpdated" }, &[("title", &titel)])));
         }
         Some(Err(e)) => {
             if let Ok(mut s) = SPAETER.lock() { s.push(n.id); }
@@ -139,6 +147,8 @@ mod tests {
         assert_eq!(einordnen(&live, &n("login.example.org", "erika", "neu")), aendern(0));
         assert_eq!(einordnen(&live, &n("badexample.org", "erika", "neu")), Stand::Neu);
         assert_eq!(einordnen(&live, &n("example.org", "max", "neu")), Stand::Neu);
+        // Gleicher Benutzer und gleiches Passwort an einer unbekannten Adresse: dort ergänzen
+        assert_eq!(einordnen(&live, &n("laden.example.net", "erika", "laden")), Stand::Adresse { uuid: live[1].uuid.clone(), titel: live[1].title.clone() });
         // Ohne Benutzername nur bei genau einem Treffer ändern
         assert_eq!(einordnen(&live, &n("shop.example.org", "", "neu")), aendern(1));
         assert_eq!(einordnen(&live, &n("bank.example", "", "neu")), Stand::Neu);

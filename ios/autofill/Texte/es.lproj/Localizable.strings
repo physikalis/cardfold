@@ -3,6 +3,7 @@
 "biometrie" = "Con Touch ID o Face ID";
 "suchen" = "Buscar";
 "entsperren" = "Desbloquea tus inicios de sesión con la contraseña maestra de la última bóveda abierta.";
+"entsperrenTresor" = "Desbloquea tus accesos con la contraseña maestra de la bóveda «%@».";
 "leer" = "Aún no hay nada aquí. Abre Tarjetero y desbloquea tu bóveda una vez; después tus inicios de sesión estarán disponibles.";
 "eingerichtet" = "Casi listo: abre ahora Tarjetero y desbloquea tu bóveda una vez. Después tus inicios de sesión estarán listos para rellenar.";
 "falsch" = "La contraseña maestra no es correcta.";

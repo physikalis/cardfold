@@ -3,11 +3,11 @@
 //! (ERIKA MUSTERFRAU, offizielle Testkartennummern), Testpasswort „Test-Passwort 123!“.
 //!
 //! Bash: `CARDFOLD_PROBE=<leerer Ordner> cargo test --lib -j 2 -- --ignored oberflaeche`
-//! Andere Sprache (Systemsprache am PC): zusätzlich `CARDFOLD_LANG=en` bzw. `CARDFOLD_LANG=es`.
+//! Andere Sprache (Systemsprache am PC): zusätzlich `CARDFOLD_LANG=en` bzw. `CARDFOLD_LANG=ja` usw.
 
 use super::*;
 use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
-use slint::platform::{EventLoopProxy, Platform, WindowAdapter, WindowEvent};
+use slint::platform::{EventLoopProxy, Platform, PointerEventButton, WindowAdapter, WindowEvent};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -106,6 +106,61 @@ fn eintrag(v: &mut vault::Vault, typ: &str, titel: &str, ordner: &str, werte: &[
     for (k, w) in werte { e.set(k, w); }
     v.upsert(&e).unwrap();
     e.uuid
+}
+
+/// Echtes Antippen jedes Datenfelds der offenen Karte (beide Seiten, im Detail oder im Vollbild, hoch und quer): kopiert wird
+/// der Wert ohne Anzeigelücken, die Karte bleibt liegen; daneben getippt dreht sie sich. Liefert die geprüften Felder.
+fn kartentipps(b: &Buehne, name: &str, zoom: bool) -> Vec<String> {
+    let w = fenster();
+    let marke = |w: u32, h: u32| {
+        let mut b = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::new(w, h);
+        b.make_mut_slice().fill(slint::Rgba8Pixel { r: 255, g: 0, b: 255, a: 255 });
+        Image::from_rgba8(b)
+    };
+    let seite = || st(|s| if zoom { s.zoom_back } else { s.detail.as_ref().unwrap().back_shown });
+    let mut geprueft = vec![];
+    for _ in 0..2 {
+        b.warten();
+        let back = seite();
+        // Kartenfläche im gezeichneten Bild suchen
+        let (alt_v, alt_h) = if zoom { (w.get_zoom_img(), w.get_zoom_img_back()) } else { (w.get_d_card(), w.get_d_card_back()) };
+        let wie = |i: &Image| { let g = i.size(); marke(g.width.max(1), g.height.max(1)) };
+        if zoom { w.set_zoom_img(wie(&alt_v)); w.set_zoom_img_back(wie(&alt_h)); } else { w.set_d_card(wie(&alt_v)); w.set_d_card_back(wie(&alt_h)); }
+        let (breit, _, p) = b.zeichnen();
+        let (mut x0, mut y0, mut x1, mut y1) = (usize::MAX, usize::MAX, 0, 0);
+        for (i, c) in p.iter().enumerate() { if c.r > 250 && c.g < 5 && c.b > 250 { let (x, y) = (i % breit as usize, i / breit as usize); x0 = x0.min(x); y0 = y0.min(y); x1 = x1.max(x + 1); y1 = y1.max(y + 1); } }
+        if zoom { w.set_zoom_img(alt_v); w.set_zoom_img_back(alt_h); } else { w.set_d_card(alt_v); w.set_d_card_back(alt_h); }
+        assert!(x1 > x0 + 100 && y1 > y0 + 100, "{name}: Karte nicht gefunden ({x0},{y0})–({x1},{y1})");
+        let (kx, ky, kb, kh) = (x0 as f64, y0 as f64, (x1 - x0) as f64, (y1 - y0) as f64);
+        let quer = zoom && if back { w.get_zoom_quer_back() } else { w.get_zoom_quer() };
+        let (svg, felder, gekennzeichnet) = gezeigte_seite(zoom).expect("offene Karte");
+        let treffer = |fx: f64, fy: f64| klickfeld::finden(card::texte_bei(&svg, fx, fy), &felder, gekennzeichnet).cloned();
+        let tipp = |fx: f64, fy: f64| {
+            KOPIERT.with(|k| *k.borrow_mut() = None);
+            let (dx, dy) = if quer { (1.0 - fy, fx) } else { (fx, fy) };
+            let position = slint::LogicalPosition::new((kx + dx * kb) as f32 / MASS, (ky + dy * kh) as f32 / MASS);
+            b.fenster.dispatch_event(WindowEvent::PointerMoved { position });
+            b.fenster.dispatch_event(WindowEvent::PointerPressed { position, button: PointerEventButton::Left });
+            b.fenster.dispatch_event(WindowEvent::PointerReleased { position, button: PointerEventButton::Left });
+            b.fenster.dispatch_event(WindowEvent::PointerExited);
+            b.warten();
+            KOPIERT.with(|k| k.borrow_mut().take())
+        };
+        let mut schon = std::collections::HashSet::new();
+        for (_, text, [l, o, r, u], k) in card::alle_texte(&svg) {
+            let (fx, fy) = ((l + r) / 2.0 / k.0, (o + u) / 2.0 / k.1);
+            let Some(f) = treffer(fx, fy).filter(|f| schon.insert(f.key.clone())) else { continue };
+            let ist = tipp(fx, fy);
+            assert_eq!(ist.as_deref(), Some(f.wert.as_str()), "{name}: Tippen auf „{text}“ ({}) kopiert nicht", f.key);
+            assert_eq!(seite(), back, "{name}: Tippen auf „{text}“ dreht die Karte");
+            if matches!(f.key.as_str(), "Card Number" | "IBAN") { assert!(!ist.unwrap().contains(char::is_whitespace), "{name}: {} mit Leerzeichen kopiert", f.key); }
+            geprueft.push(f.key);
+        }
+        let (fx, fy) = (1..40).flat_map(|i| (1..25).map(move |j| (i as f64 / 40.0, j as f64 / 25.0))).find(|(x, y)| treffer(*x, *y).is_none()).expect("keine freie Fläche");
+        assert_eq!(tipp(fx, fy), None, "{name}: Tippen auf freie Fläche kopiert");
+        assert_eq!(seite(), !back, "{name}: Tippen auf freie Fläche dreht nicht");
+    }
+    geprueft
 }
 
 /// Widget: folgt Änderungen der Karte, verliert sein Bild nach dem Löschen und bleibt beim Öffnen eines anderen Tresors unberührt.
@@ -294,11 +349,23 @@ fn oberflaeche_handy() {
     use slint::Model;
     // Tresore verwalten: einer verknüpft (ausgedachter Speicherort), einer nur auf dem Gerät
     std::fs::copy(daten.join("Probe.kdbx"), daten.join("Zweiter Tresor.kdbx")).unwrap();
-    // Zuletzt gewählter Tresor bleibt vorausgewählt (Datei „aktuell“)
+    // Auswählen allein ändert nichts Dauerhaftes: Gemerkt wird ein Tresor erst, wenn er sich öffnen lässt.
     crate::refresh_vaults(&w);
     w.invoke_pick_vault(1);
     assert_eq!(w.get_vault_index(), 1);
-    assert_eq!(std::fs::read_to_string(daten.join("aktuell")).unwrap().trim(), "Zweiter Tresor.kdbx");
+    assert!(!std::fs::read_to_string(daten.join("aktuell")).unwrap_or_default().contains("Zweiter"), "nur ausgewählter Tresor als geöffnet gemerkt");
+    // Fingerabdruck des ersten Tresors: Einrichten, Abbrechen und Entfernen beim zweiten lassen ihn unberührt.
+    let (erster, zweiter) = (daten.join("Probe.kdbx"), daten.join("Zweiter Tresor.kdbx"));
+    let bestaetigen = |ja: bool| crate::bio::BESTAETIGT.store(ja, std::sync::atomic::Ordering::Relaxed);
+    crate::bio::merken(&erster, PW);
+    assert!(crate::bio::da(&erster) && !crate::bio::da(&zweiter) && !w.get_bio_enrolled(), "Fingerabdruck gilt für den falschen Tresor");
+    bestaetigen(false);
+    crate::bio::merken(&zweiter, "anderes");
+    bestaetigen(true);
+    assert!(crate::bio::da(&erster) && !crate::bio::da(&zweiter));
+    crate::bio::merken(&zweiter, "anderes");
+    assert!(w.get_bio_enrolled());
+    w.set_status("".into());
     b.bild("01a_zwei_tresore");
     w.invoke_pick_vault(0);
     assert_eq!(w.get_vault_index(), 0);
@@ -312,6 +379,15 @@ fn oberflaeche_handy() {
     w.invoke_vlt_remove(1);
     assert_eq!(w.get_vlt_rows().row_count(), 1, "„Zweiter Tresor“ nicht entfernt");
     assert!(!daten.join("Zweiter Tresor.kdbx").exists());
+    assert!(crate::bio::da(&erster) && !crate::bio::da(&zweiter), "Entfernen trifft den Fingerabdruck des anderen Tresors");
+    assert_eq!(w.get_sich_entfernte().row_count(), 0, "zweiter Tresor hatte keine Sicherungen");
+    // Automatische Sicherungen des verbliebenen Tresors: Liste mit Datum, neueste zuerst
+    w.invoke_sich_tresor(0);
+    assert_eq!(w.get_screen(), "sicherungen");
+    assert!(w.get_sich_zeilen().row_count() > 0 && !w.get_sich_entfernt());
+    b.bild("01f_sicherungen");
+    w.invoke_sich_close();
+    assert_eq!(w.get_screen(), "vaults");
     w.invoke_vlt_close();
     assert_eq!(w.get_screen(), "unlock");
     crate::orte::loesen(&daten, &daten.join("Probe.kdbx"));
@@ -375,6 +451,14 @@ fn oberflaeche_handy() {
         b.bild("02g_vorgemerkt_aktualisieren");
         w.invoke_confirm_result(true);
         assert_eq!((offen(), im_tresor()), (0, vec![(uuid.clone(), "zweites".to_string())]));
+        // Dieselbe Anmeldung auf einer anderen Seite: die Adresse kommt zum vorhandenen Eintrag.
+        PROBE.lock().unwrap().push(Neu { id: "5".into(), seite: "zweite.example".into(), user: "erika".into(), pass: "zweites".into() });
+        eingang::pruefen();
+        assert!(w.get_confirm_open() && w.get_confirm_text().contains("zweite.example") && !w.get_confirm_text().contains("zweites"));
+        b.bild("02h_vorgemerkt_adresse");
+        w.invoke_confirm_result(true);
+        let e = crate::with_st(|s| s.vault.as_mut().unwrap().entries().0.into_iter().find(|e| e.uuid == uuid)).flatten().unwrap();
+        assert_eq!((offen(), im_tresor().len(), e.get("KP2A_URL")), (0, 1, Some("https://zweite.example")));
         merke("4", "drittes");
         eingang::pruefen();
         w.invoke_confirm_result(false);
@@ -386,12 +470,14 @@ fn oberflaeche_handy() {
     }
     // Passwort-Erinnerung (Signal-Prinzip): nach eingetipptem Passwort nie, nach Fingerabdruck, wenn fällig.
     assert_eq!(w.get_screen(), "list", "nach dem ersten Entsperren keine Erinnerung");
-    let spaeter = || crate::with_st(|s| s.cfg.reminder_next_ms).flatten().unwrap_or(0) > crate::now_ms();
+    let probe = daten.join("Probe.kdbx");
+    let spaeter = || crate::merker::von(&daten, &probe).naechste.unwrap_or(0) > crate::now_ms();
+    let faellig = |getippt: bool| { crate::with_st(|s| s.unlock_typed = Some(getippt)); crate::merker::aendern(&daten, &probe, |m| m.naechste = Some(0)); };
     assert!(spaeter(), "erstes Entsperren plant die Erinnerung");
-    crate::with_st(|s| { s.unlock_typed = Some(true); s.cfg.reminder_next_ms = Some(0); });
+    faellig(true);
     assert!(!crate::reminder_after_unlock(), "Passwort eingetippt = bestanden, keine Abfrage");
     assert!(spaeter());
-    crate::with_st(|s| { s.unlock_typed = Some(false); s.cfg.reminder_next_ms = Some(0); });
+    faellig(false);
     assert!(crate::reminder_after_unlock(), "nach Fingerabdruck fällig → Abfrage");
     assert_eq!(w.get_screen(), "remind");
     b.bild("02b_passwort_erinnerung");
@@ -401,7 +487,7 @@ fn oberflaeche_handy() {
     w.invoke_rm_submit(PW.into());
     assert_eq!(w.get_screen(), "list");
     assert!(spaeter());
-    crate::with_st(|s| { s.unlock_typed = Some(false); s.cfg.reminder_next_ms = Some(0); });
+    faellig(false);
     assert!(crate::reminder_after_unlock());
     w.invoke_rm_forgot();
     assert_eq!(w.get_screen(), "pwchange");
@@ -409,6 +495,44 @@ fn oberflaeche_handy() {
     b.bild("02d_neues_passwort_festlegen");
     w.set_pc_reset(false);
     w.set_screen("list".into());
+    // Gesperrt während der Bearbeitung: Die Eingabe liegt verschlüsselt auf dem Gerät und wird nach dem Entsperren angeboten.
+    {
+        let entsperren = || { w.invoke_unlock(PW.into()); for _ in 0..200 { if w.get_screen() == "list" { break; } b.warten(); } };
+        let entwuerfe = || std::fs::read_dir(daten.join("entwuerfe/Probe.kdbx")).map(|r| r.flatten().map(|d| d.path()).collect::<Vec<_>>()).unwrap_or_default();
+        crate::with_st(|s| s.vault.as_mut().unwrap().new_entry("login")).map(|e| crate::edit::open_editor(e, true));
+        w.set_ed_entry_title("Halb fertig".into());
+        crate::with_st(|s| s.sperren());
+        assert_eq!((w.get_screen().as_str(), entwuerfe().len()), ("unlock", 1), "Entwurf beim Sperren verloren");
+        assert!(!String::from_utf8_lossy(&std::fs::read(&entwuerfe()[0]).unwrap()).contains("Halb fertig"), "Entwurf im Klartext");
+        entsperren();
+        assert!(w.get_confirm_open() && w.get_confirm_text().contains("Halb fertig"), "Entwurf nicht angeboten");
+        b.bild("02h_entwurf_anbieten");
+        w.invoke_confirm_result(true);
+        assert_eq!((w.get_screen().as_str(), w.get_ed_entry_title().as_str()), ("editor", "Halb fertig"));
+        // Erneut gesperrt, dann verworfen
+        crate::with_st(|s| s.sperren());
+        entsperren();
+        w.invoke_confirm_result(false);
+        w.invoke_confirm_result(true);
+        assert_eq!((w.get_confirm_open(), entwuerfe().len()), (false, 0), "verworfener Entwurf noch da");
+        w.set_status("".into());
+    }
+    // Während der Bearbeitung ändert ein anderes Gerät denselben Eintrag: beide Änderungen bleiben.
+    {
+        let uuid = st(|s| eintrag(s.vault.as_mut().unwrap(), "login", "Gemeinsam", "", &[("UserName", "alt"), ("Password", "alt")]));
+        let lesen = || st(|s| s.vault.as_mut().unwrap().entries().0.into_iter().find(|e| e.uuid == uuid).unwrap());
+        crate::edit::open_editor(lesen(), false);
+        std::thread::sleep(Duration::from_millis(1100)); // KDBX speichert Zeiten auf die Sekunde
+        st(|s| { let v = s.vault.as_mut().unwrap(); let mut e = v.entries().0.into_iter().find(|e| e.uuid == uuid).unwrap(); e.set("Password", "vom PC"); v.upsert(&e).unwrap(); });
+        st(|s| s.ed.as_mut().unwrap().work.set("UserName", "vom Handy"));
+        w.invoke_ed_save();
+        let e = lesen();
+        assert_eq!((e.get("UserName"), e.get("Password")), (Some("vom Handy"), Some("vom PC")), "Abgleich während der Bearbeitung überschrieben");
+        let r = st(|s| s.vault.as_mut().unwrap().delete_permanently(&uuid));
+        crate::edit::after_change(r, None);
+        w.set_screen("list".into());
+        w.set_status("".into());
+    }
     let chips: Vec<String> = w.get_cats().iter().map(|c| c.name.to_string()).collect();
     nur_de!(assert!(chips.iter().any(|c| c.starts_with("Läuft ab")), "Kategorie „Läuft ab“ fehlt: {chips:?}"));
     // Ordner „Reisen“ trägt die rote Marke (abgelaufenes Hotel-WLAN), „Archiv“ keine
@@ -445,6 +569,40 @@ fn oberflaeche_handy() {
     w.invoke_zoom_close();
     w.invoke_d_flip();
     b.bild("08_rueckseite");
+    w.invoke_d_flip();
+    // Nummer und IBAN mit Lücken gespeichert, wie aus anderen Programmen übernommen (auch geschützte Leerzeichen)
+    for hoch in [false, true] {
+        let uuid = st(|s| {
+            let v = s.vault.as_mut().unwrap();
+            let u = eintrag(v, "credit_card", "Klickprobe", "", &[("Issuer", "Musterbank"), ("Card Number", "4111 1111\u{a0}1111\u{202f}1111"), ("Cardholder", "ERIKA MUSTERFRAU"),
+                ("Expiry", "08/29"), ("CVV", "123"), ("PIN", "1111"), ("IBAN", "DE89 3704 0044 0532 0130 00"), ("Network", "visa")]);
+            if hoch {
+                let t = templates::Templates::load();
+                let d = t.base.iter().chain(t.banks.iter().flat_map(|b| b.products.iter().map(|p| &p.design))).find(|d| d.side_orientation(false) == design::Orientation::Portrait).expect("kein Hochformat").clone();
+                let mut e = v.entries().0.into_iter().find(|e| e.uuid == u).unwrap();
+                e.design = Some(d);
+                v.upsert(&e).unwrap();
+            }
+            u
+        });
+        crate::reload_list();
+        open_uuid(&uuid);
+        let g = kartentipps(&b, "Bankkarte", false);
+        for k in ["Card Number", "Cardholder", "Expiry", "CVV"] { assert!(g.iter().any(|x| x == k), "{k} nicht antippbar (hoch: {hoch}): {g:?}"); }
+        w.invoke_d_card_tap();
+        b.warten();
+        let g = kartentipps(&b, "Bankkarte im Vollbild", true);
+        for k in ["Card Number", "Cardholder", "Expiry", "CVV"] { assert!(g.iter().any(|x| x == k), "{k} im Vollbild nicht antippbar (hoch: {hoch}): {g:?}"); }
+        w.invoke_zoom_close();
+        st(|s| { s.vault.as_mut().unwrap().delete_permanently(&uuid).unwrap(); });
+        crate::reload_list();
+    }
+    for (k, soll) in [("pass", &["Document Number", "Surname", "MRZ"][..]), ("wlan", &["SSID", "Password"][..]), ("kunde", &["Customer Number"][..]), ("yape", &["Phone"][..]), ("ausweis", &["Document Number", "Surname"][..])] {
+        open_uuid(&u[k]);
+        let g = kartentipps(&b, k, false);
+        for s in soll { assert!(g.iter().any(|x| x == s), "{k}: {s} nicht antippbar: {g:?}"); }
+    }
+    open_uuid(&u["visa"]);
     assert!(w.invoke_back());
     assert!(w.invoke_back(), "Zurück aus dem Ordner");
     assert_eq!(w.get_l_folder(), "");
@@ -858,7 +1016,7 @@ fn oberflaeche_handy() {
         assert!(w.get_st_wappen_laeuft() && !w.get_status().is_empty(), "keine Meldung beim Start des Imports");
         fertig();
         assert_eq!(w.get_st_wappen(), 2);
-        assert!(w.get_st_wappen_stand().contains("2 ") && w.get_st_wappen_stand().ends_with("D · PER"), "Stand: {}", w.get_st_wappen_stand());
+        assert!(w.get_st_wappen_stand().contains('2') && w.get_st_wappen_stand().ends_with("D · PER"), "Stand: {}", w.get_st_wappen_stand());
         assert_eq!(w.get_status().lines().count(), 1, "Meldung: {}", w.get_status());
         assert!(doks::wappen("D").is_some(), "der Umschlag findet das Wappen nicht");
         crate::daten::gewaehlt(vec![lege("0-USA_fertig.svg", bild)]);
@@ -1601,7 +1759,6 @@ fn keepass_szenen(b: &Buehne) {
         v.save().unwrap();
         (haupt, zweit, shop)
     });
-    let _ = haupt;
     reload_list();
     b.warten();
     // Liste: Untertitel aus dem Verweis
@@ -1631,6 +1788,27 @@ fn keepass_szenen(b: &Buehne) {
     let dir = st(|s| s.vault.as_ref().unwrap().path.parent().unwrap().to_path_buf());
     let j = find_logins(&dir, PW, "", "bank.example");
     assert!(j.contains("Muster-Kennwort-1") && !j.contains("{REF:"), "Autofill bekommt Rohtext: {j}");
+
+    // Weitere Adressen: leere Zeile bleibt beim Leeren stehen, leere werden nicht gespeichert; Details und Autofill kennen sie.
+    open_uuid(&haupt);
+    w.invoke_d_edit();
+    assert!(w.get_ed_can_address());
+    w.invoke_ed_address_add();
+    assert!(!w.get_ed_can_address(), "zweite leere Adresszeile möglich");
+    w.invoke_ed_field_edited(ed_zeile("KP2A_URL"), "https://konto.example.net".into());
+    w.invoke_ed_field_edited(ed_zeile("KP2A_URL"), "".into());
+    w.invoke_ed_field_edited(ed_zeile("KP2A_URL"), "https://konto.example.net/start".into());
+    w.invoke_ed_address_add();
+    assert_eq!(w.get_ed_fields().row_data(ed_zeile("KP2A_URL_1") as usize).unwrap().label, tr("fieldUrlMore"));
+    b.bild_lang("55a_weitere_adresse", 1800.0);
+    w.invoke_ed_save();
+    b.warten();
+    let e = st(|s| s.vault.as_mut().unwrap().entries().0.into_iter().find(|e| e.uuid == haupt).unwrap());
+    assert_eq!((e.get("KP2A_URL"), e.values.contains_key("KP2A_URL_1")), (Some("https://konto.example.net/start"), false));
+    assert!(w.get_d_lines().iter().any(|l| l.label == tr("fieldUrlMore") && l.value == "https://konto.example.net/start" && l.open), "weitere Adresse fehlt in den Details");
+    w.invoke_d_close();
+    let j: Vec<serde_json::Value> = serde_json::from_str(&find_logins(&dir, PW, "", "konto.example.net")).unwrap();
+    assert_eq!((j[0]["title"].as_str(), j[0]["match"].as_bool(), j[1]["match"].as_bool()), (Some("Sparkasse Online"), Some(true), Some(false)));
 
     // Passkey: lesbare Zeile, keine Rohfelder, kein Schlüssel
     open_uuid(&shop);

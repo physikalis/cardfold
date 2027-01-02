@@ -1,0 +1,197 @@
+{
+ "name": {
+  "message": "Cardfold – Remplissage"
+ },
+ "beschreibung": {
+  "message": "Insère les identifiants, codes à deux facteurs et cartes de Cardfold sur les sites, à votre clic. Aucune collecte de données."
+ },
+ "kuerzelAusfuellen": {
+  "message": "Insérer l’identifiant ou le code correspondant"
+ },
+ "symbol": {
+  "message": "Remplir avec Cardfold"
+ },
+ "ohneTitel": {
+  "message": "Sans titre"
+ },
+ "mitCode": {
+  "message": "avec code"
+ },
+ "entsperren": {
+  "message": "Déverrouiller Cardfold"
+ },
+ "entsperrenText": {
+  "message": "Ouvre le programme pour que vous puissiez déverrouiller le coffre"
+ },
+ "verbinden": {
+  "message": "Connecter à Cardfold"
+ },
+ "verbindenText": {
+  "message": "Cardfold vous demande votre accord une seule fois"
+ },
+ "keinEintrag": {
+  "message": "Aucune entrée correspondante pour $W1$.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "keineKarte": {
+  "message": "Le coffre ne contient aucune carte."
+ },
+ "nichtsGefuellt": {
+  "message": "Cardfold n’a rien pu insérer ici."
+ },
+ "speichernFrage": {
+  "message": "Enregistrer l’identifiant « $W2$ » pour $W1$ dans Cardfold ?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "speichernFrageOhne": {
+  "message": "Enregistrer le mot de passe pour $W1$ dans Cardfold ?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "aendernFrage": {
+  "message": "Mettre à jour le mot de passe de « $W1$ » ($W2$) dans Cardfold ?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "speichern": {
+  "message": "Enregistrer"
+ },
+ "nichtJetzt": {
+  "message": "Pas maintenant"
+ },
+ "nie": {
+  "message": "Jamais pour ce site"
+ },
+ "inCardfold": {
+  "message": "Veuillez confirmer la modification dans Cardfold."
+ },
+ "gespeichert": {
+  "message": "Enregistré dans Cardfold."
+ },
+ "nichtGespeichert": {
+  "message": "Non enregistré. Cardfold est-il encore déverrouillé ?"
+ },
+ "aus": {
+  "message": "Cardfold ne répond pas. Lancez le programme et activez la connexion au navigateur dans ses paramètres."
+ },
+ "zu": {
+  "message": "Le coffre est verrouillé."
+ },
+ "fremd": {
+  "message": "Ce navigateur n’est pas encore connecté au coffre ouvert."
+ },
+ "fuerSeite": {
+  "message": "Pour $W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "karten": {
+  "message": "Cartes"
+ },
+ "nichtsHier": {
+  "message": "Cette page ne contient aucun champ que Cardfold puisse remplir."
+ },
+ "gefuellt": {
+  "message": "Champs remplis : $W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "imFeld": {
+  "message": "Rien n’a été inséré. Cliquez sur l’icône Cardfold dans le champ de la page."
+ },
+ "suchen": {
+  "message": "Rechercher une entrée"
+ },
+ "adresseWarte": {
+  "message": "Veuillez confirmer dans Cardfold."
+ },
+ "adresseFertig": {
+  "message": "L’adresse a été ajoutée."
+ },
+ "nichtGeklappt": {
+  "message": "Non effectué."
+ },
+ "sperren": {
+  "message": "Verrouiller le coffre"
+ },
+ "symboleZeigen": {
+  "message": "Afficher l’icône dans les champs"
+ },
+ "speichernAnbieten": {
+  "message": "Proposer d’enregistrer les nouveaux identifiants"
+ },
+ "abbrechen": {
+  "message": "Annuler"
+ },
+ "andererEintrag": {
+  "message": "Rechercher une autre entrée"
+ },
+ "erzeugen": {
+  "message": "Générer un mot de passe"
+ },
+ "erzeugenText": {
+  "message": "Cardfold propose ensuite de l’enregistrer"
+ },
+ "adresseFrage": {
+  "message": "Cet identifiant appartient à « $W2$ ». Y ajouter l’adresse $W1$ ?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "hinzufuegen": {
+  "message": "Ajouter"
+ },
+ "adresseErgaenzen": {
+  "message": "Ajouter le site à « $W1$ »",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unverschluesselt": {
+  "message": "Attention : $W1$ n’est pas chiffré.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "kpxcHinweis": {
+  "message": "KeePassXC-Browser est aussi actif dans ce navigateur, c’est pourquoi deux icônes s’affichent. L’extension Cardfold se suffit à elle-même : désactivez KeePassXC-Browser dans le gestionnaire d’extensions. En attendant, seul KeePassXC-Browser propose l’enregistrement."
+ },
+ "verstanden": {
+  "message": "J’ai compris"
+ }
+}

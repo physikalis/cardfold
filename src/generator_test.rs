@@ -202,7 +202,7 @@ mod im_speicher {
         Vault::create(&tresor, "nur-zum-testen-1", "Probe").unwrap();
         // SAFETY: der Test läuft allein, bevor weitere Threads die Umgebung lesen.
         unsafe {
-            for k in ["APPDATA", "LOCALAPPDATA", "TEMP", "TMP"] { std::env::set_var(k, &lauf); }
+            for k in ["APPDATA", "LOCALAPPDATA", "TEMP", "TMP", "TMPDIR"] { std::env::set_var(k, &lauf); }
             std::env::set_var("CARDFOLD_VORLAGEN", lauf.join("vorlagen"));
             std::env::set_var("CARDFOLD_OPEN", &tresor);
             std::env::set_var("CARDFOLD_PW", "nur-zum-testen-1");

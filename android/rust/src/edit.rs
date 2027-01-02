@@ -72,6 +72,8 @@ pub enum EdRow { Field(FieldDef, bool), Title, Design, Flaeche, Add }
 
 pub struct Ed {
     pub(crate) is_new: bool,
+    /// Stand, mit dem die Bearbeitung begann (für `Vault::speichern_ab`)
+    pub(crate) basis: Entry,
     pub(crate) work: Entry,
     pub(crate) title: String,
     pub(crate) custom: Vec<FieldDef>,
@@ -110,10 +112,14 @@ pub struct Ed {
 }
 
 pub enum ConfirmAct { Discard, DeleteForever(String), EmptyTrash, Dissolve(String), Autofill, Widget, Schritt, Daten, EigeneBankdaten,
-    /// vorgemerkte Anmeldung speichern (uuid leer = neuer Eintrag) bzw. verwerfen
-    Eingang(crate::eingang::Neu, String), EingangWeg(crate::eingang::Neu),
+    /// vorgemerkte Anmeldung speichern bzw. verwerfen
+    Eingang(crate::eingang::Neu, crate::eingang::Stand), EingangWeg(crate::eingang::Neu),
     /// Kartentyp löschen bzw. auf die Vorgabe zurücksetzen; Schlüsseldatei abschaffen
-    TypLoeschen(String), SchluesselWeg }
+    TypLoeschen(String), SchluesselWeg,
+    /// Entwurf von vor dem Sperren weiter bearbeiten bzw. verwerfen
+    Entwurf(std::path::PathBuf), EntwurfWeg(std::path::PathBuf),
+    /// Gekoppeltes Gerät entfernen; Sicherungen eines entfernten Tresors löschen
+    GeraetWeg(String), SicherungenWeg(std::path::PathBuf) }
 
 pub enum PickTarget { EdBank, EdValue(String, bool), Provider, FolderBank, Move(String), Schluessel }
 
@@ -151,9 +157,17 @@ pub(crate) fn after_change(r: Result<(), VaultError>, ok_msg: Option<String>) ->
         Err(e) => flash(trf("saveFailed", &[("error", &e.to_string())])),
         Ok(()) => { if let Some(m) = ok_msg { flash(m); } }
     }
+    gespeichert_melden();
     reload_list();
     if ok { sync_android::push(true); }
     ok
+}
+
+/// Nach dem Speichern: fremde Änderungen übernommen, oder die Sicherung davor gelang nicht?
+pub(crate) fn gespeichert_melden() {
+    let Some((fremd, sicherung)) = with_st(|s| s.vault.as_mut().map(|v| (std::mem::take(&mut v.zusammengefuehrt), v.backup_issue.take()))).flatten() else { return };
+    if fremd { flash(tr("vaultMergedOutside")); }
+    if let Some(e) = sicherung { flash(trf("errBackupFailed", &[("error", &e)])); }
 }
 
 /// Lebenden Eintrag aus dem geöffneten Tresor holen.
@@ -190,6 +204,9 @@ pub fn confirm_result(ok: bool) {
             ConfirmAct::Daten => crate::daten::abgelehnt(),
             ConfirmAct::Eingang(n, _) => crate::eingang::abgelehnt(n),
             ConfirmAct::EingangWeg(n) => crate::eingang::behalten(n),
+            ConfirmAct::Entwurf(p) => crate::entwurf_handy::abgelehnt(p),
+            ConfirmAct::EntwurfWeg(p) => crate::entwurf_handy::behalten(p),
+            ConfirmAct::Autofill => crate::eingang::nach_entsperren(),
             _ => {}
         }
         return;
@@ -197,8 +214,12 @@ pub fn confirm_result(ok: bool) {
     match act {
         ConfirmAct::Daten => crate::daten::bestaetigt(),
         ConfirmAct::EigeneBankdaten => crate::daten::eigene_loeschen(),
-        ConfirmAct::Eingang(n, uuid) => crate::eingang::speichern(n, uuid),
+        ConfirmAct::Eingang(n, stand) => crate::eingang::speichern(n, stand),
         ConfirmAct::EingangWeg(n) => crate::eingang::verwerfen(&n),
+        ConfirmAct::Entwurf(p) => crate::entwurf_handy::fortsetzen(p),
+        ConfirmAct::EntwurfWeg(p) => crate::entwurf_handy::verwerfen(&p),
+        ConfirmAct::GeraetWeg(id) => sync_android::geraet_entfernen(&id),
+        ConfirmAct::SicherungenWeg(d) => crate::sicherungen::loeschen(&d),
         ConfirmAct::Discard => close_editor(),
         ConfirmAct::TypLoeschen(id) => crate::typen::loeschen_bestaetigt(&id),
         ConfirmAct::SchluesselWeg => crate::schluessel::entfernen_bestaetigt(),
@@ -356,15 +377,10 @@ fn d_archive() {
     let Some(e) = entry(&uuid) else { return };
     let r = with_st(|s| {
         let v = s.vault.as_mut()?;
-        let folders = v.folders();
-        let arch = ablauf::archive_folders(v, &folders);
-        let target = match folders.iter().find(|f| f.parent.is_empty() && arch.contains(&f.uuid)).or_else(|| folders.iter().find(|f| arch.contains(&f.uuid))) {
-            Some(f) => f.uuid.clone(),
-            None => match v.create_folder(&tr("archive"), "", "sym:inventory_2_outlined", None) { Ok(u) => u, Err(e) => return Some(Err(e)) },
-        };
-        Some(v.move_entry(&uuid, &target))
-    }).flatten().unwrap_or(Ok(()));
-    after_change(r, Some(trf("movedTo", &[("title", &untitled(&e.title)), ("folder", &tr("archive"))])));
+        Some(ablauf::archive_target(v, &tr("archive")).and_then(|(ziel, name)| v.move_entry(&uuid, &ziel).map(|_| name)))
+    }).flatten().unwrap_or_else(|| Ok(tr("archive")));
+    let name = r.as_ref().cloned().unwrap_or_default();
+    after_change(r.map(|_| ()), Some(trf("movedTo", &[("title", &untitled(&e.title)), ("folder", &name)])));
 }
 
 
@@ -589,7 +605,7 @@ pub(crate) fn open_editor(work: Entry, is_new: bool) {
         let daten = bank::daten(s);
         let land = bank::land(s);
         let bm = t.as_ref().map(|t| bank::bm_neu(&daten, land.as_deref(), &work, t, is_new)).unwrap_or_default();
-        let mut ed = Ed { is_new, title: work.title.clone(), work, custom, bank: None, bank_manual: false, bm, from_mrz: HashSet::new(), from_qr: HashSet::new(),
+        let mut ed = Ed { is_new, title: work.title.clone(), basis: work.clone(), work, custom, bank: None, bank_manual: false, bm, from_mrz: HashSet::new(), from_qr: HashSet::new(),
                           from_chip: HashSet::new(), uebernahme: None, pending: vec![], removed: vec![],
                           dirty: false, back: false, more: false, revealed: HashSet::new(), rows: vec![], tpl: vec![], gen_target: None, folder_ids: vec![],
                           type_map: vec![], bild_fuer: None, visa_ids: vec![], totp_row: false };
@@ -755,6 +771,7 @@ fn rebuild(s: &mut St, full: bool, neu: &HashSet<String>) {
         if ed.totp_row && !orphans.contains(&crate::totp::KEY_OTP) && !known.contains(crate::totp::KEY_OTP) { orphans.push(crate::totp::KEY_OTP); }
         orphans.sort();
         for k in orphans { rows.push(EdRow::Field(crate::types::orphan_field_of(k, ed.work.protected.contains(k)), true)); }
+        w.set_ed_can_address(type_keys.contains("URL") && !ed.work.values.iter().any(|(k, v)| adressen::ist_weitere(k) && v.is_empty()));
         w.set_ed_can_totp(!ed.totp_row && !ed.work.values.keys().any(|k| crate::totp::is_otp_key(k)));
     }
     rows.push(EdRow::Add);
@@ -1127,9 +1144,11 @@ fn ed_field_edited(i: usize, text: String) {
         let ed = s.ed.as_mut().unwrap();
         ed.dirty = true;
         if f.kind == "pan" { ed.work.set(&f.key, &templates::digits(&text)); }
+        else if matches!(f.kind.as_str(), "iban" | "bic") { ed.work.set(&f.key, &crate::klickfeld::reiner_wert(&f.kind, &f.key, &text)); }
         else {
             let v = match f.kind.as_str() { "expiry" | "date" => text.trim().to_string(), _ => text.clone() };
-            ed.work.set(&f.key, &v);
+            // Die Zeile einer weiteren Adresse bleibt beim Leeren stehen; `ed_save` entfernt leere.
+            if adressen::ist_weitere(&f.key) { ed.work.values.insert(f.key.clone(), v); } else { ed.work.set(&f.key, &v); }
         }
         bank::von_hand(s, &f.key, &text);
         // Das Modell muss zeigen, was im Feld steht. Sonst bliebe das Feld leer, wenn Cardfold
@@ -1234,6 +1253,12 @@ fn pick_image(key: &str) {
 
 fn ed_mrz_photo() { pick_image("MRZ"); }
 
+/// Bildauswahl abgebrochen: Das nächste Bild gehört nicht mehr hierher.
+pub(crate) fn bild_abgebrochen() {
+    ORDNERBILD.set(false);
+    with_st(|s| { if let Some(ed) = s.ed.as_mut() { ed.bild_fuer = None; } });
+}
+
 /// Bildauswahl für andere Module (Code der Karte, Foto des Ausweises).
 pub(crate) fn bild_waehlen(key: &str) { pick_image(key); }
 
@@ -1268,10 +1293,14 @@ thread_local! {
 /// „ESTA aus PDF übernehmen“: Dateiauswahl des Systems; das Ergebnis kommt über `sprache::datei_geladen`.
 pub(crate) fn esta_waehlen() { ESTA_WARTET.set(true); crate::sprache::laden_waehlen(); }
 
-/// War die Dateiauswahl für ein ESTA gedacht? Dann hier übernehmen (`None` = abgebrochen).
+/// War die Dateiauswahl für ein ESTA gedacht? Dann hier übernehmen (`None` = abgebrochen, leer = nicht lesbar).
 pub(crate) fn esta_datei(bytes: &Option<Vec<u8>>) -> bool {
     if !ESTA_WARTET.replace(false) { return false; }
-    if let Some(b) = bytes { esta_uebernehmen(b.clone()); }
+    match bytes {
+        Some(b) if b.is_empty() => flash(tr("andFileUnreadable")),
+        Some(b) => esta_uebernehmen(b.clone()),
+        None => {}
+    }
     true
 }
 
@@ -1555,6 +1584,12 @@ fn ed_totp_add() {
     ed_rebuild(true);
 }
 
+/// „Weitere Adresse“: leere Zeile für eine zweite Webadresse desselben Kontos.
+fn ed_address_add() {
+    with_st(|s| { if let Some(ed) = s.ed.as_mut() { ed.work.values.insert(adressen::freies_feld(|k| ed.work.values.contains_key(k)), String::new()); } });
+    ed_rebuild(true);
+}
+
 // ---- Passwortgenerator -------------------------------------------------------------------------
 
 fn ed_generate(i: usize) {
@@ -1609,6 +1644,11 @@ fn gen_apply() {
 
 // ---- Speichern / Abbrechen ---------------------------------------------------------------------
 
+/// Eigene Felder des Eintrags, wie sie im Tresor stehen; leer = keine.
+pub(crate) fn eigene_felder(ed: &Ed) -> String {
+    if ed.custom.is_empty() { String::new() } else { serde_json::Value::Array(ed.custom.iter().map(FieldDef::to_json).collect()).to_string() }
+}
+
 fn ed_save() {
     enum Out { Err(String), Saved { uuid: String, learned: Option<String> } }
     let out = with_st(|s| {
@@ -1629,13 +1669,18 @@ fn ed_save() {
                     match templates::normalize_expiry(&v) { Some(n) => ed.work.set(&f.key, &n), None => return Some(Out::Err(format!("{}: {}", field_label(f), t_or("invalidExpiry", "MM/JJ")))) }
                 }
             }
+            // Lücken gehören zur Anzeige, nicht in den gespeicherten Wert (auch bei übernommenen Einträgen)
+            if matches!(f.kind.as_str(), "pan" | "iban" | "bic") {
+                if let Some(n) = ed.work.get(&f.key).map(|v| crate::klickfeld::reiner_wert(&f.kind, &f.key, v)) { ed.work.set(&f.key, &n); }
+            }
             // Datum einheitlich TT.MM.JJJJ (12081984 → 12.08.1984)
             if f.kind == "date" {
                 if let Some(n) = ed.work.get(&f.key).and_then(|v| ablauf::normalize_date(v, &f.key)) { ed.work.set(&f.key, &n); }
             }
         }
         crate::esta::ergaenzen(&mut ed.work, &tr("estaDuration"));
-        let extra = if ed.custom.is_empty() { String::new() } else { serde_json::Value::Array(ed.custom.iter().map(FieldDef::to_json).collect()).to_string() };
+        ed.work.values.retain(|k, v| !adressen::ist_weitere(k) || !v.trim().is_empty());
+        let extra = eigene_felder(ed);
         ed.work.set(EXTRA_FIELDS_KEY, &extra);
         let title = w.get_ed_entry_title().trim().to_string();
         ed.work.title = if title.is_empty() { auto } else { title };
@@ -1649,22 +1694,16 @@ fn ed_save() {
             }
         }
         ed.work.modified = chrono::Utc::now().naive_utc();
-        let mut work = ed.work.clone();
-        let (bank, manual, is_new) = (ed.bank.clone(), ed.bank_manual, ed.is_new);
-        let v = s.vault.as_mut().unwrap();
-        if is_new {
-            // Frische Kennung holen: falls der Tresor inzwischen neu geladen wurde (Abgleich, Autofill),
-            // kennt er den beim Öffnen vorgemerkten neuen Eintrag nicht mehr.
-            let fresh = v.new_entry(&work.type_id);
-            work.uuid = fresh.uuid;
-            work.created = fresh.created;
-        }
-        if let Err(e) = v.upsert(&work) { return Some(Out::Err(trf("saveFailed", &[("error", &e.to_string())]))); }
+        let (basis, work) = (ed.basis.clone(), ed.work.clone());
+        let (bank, manual) = (ed.bank.clone(), ed.bank_manual);
         // Vorgemerkte Anhänge (Lichtbild aus dem Chip, Foto der Datenseite) verschlüsselt im Eintrag ablegen;
-        // ein neues Foto der Datenseite ersetzt das bisherige.
-        let pending = std::mem::take(&mut s.ed.as_mut().unwrap().pending);
-        let removed = std::mem::take(&mut s.ed.as_mut().unwrap().removed);
+        // ein neues Foto der Datenseite ersetzt das bisherige. Kopien: Scheitert das Speichern, bleibt alles im Editor.
+        let (pending, removed) = (ed.pending.clone(), ed.removed.clone());
         let v = s.vault.as_mut().unwrap();
+        if let Err(e) = v.speichern_ab(&basis, &work) { return Some(Out::Err(trf("saveFailed", &[("error", &e.to_string())]))); }
+        // Der Eintrag steht jetzt im Tresor. Scheitert danach ein Anhang, gilt beim nächsten „Speichern“ dieser Stand als Ausgangsfassung.
+        let ed = s.ed.as_mut().unwrap();
+        (ed.is_new, ed.basis) = (false, work.clone());
         // Ebenso ersetzt ein neues Foto des Mitgliedsausweises („foto…“) das bisherige.
         for prefix in ["datenseite", "foto"] {
             if pending.iter().any(|(n, _)| n.to_lowercase().starts_with(prefix)) {
@@ -1725,6 +1764,7 @@ fn close_editor() {
 }
 
 fn close_editor_quiet() {
+    crate::entwurf_handy::erledigt();
     with_st(|s| {
         s.ed = None;
         s.ed_gen += 1;
@@ -1764,29 +1804,28 @@ fn pc_submit(a: &str, b: &str, c: &str) {
     if !ok_old { w.set_pc_error(ss(tr("wrongPassword"))); return; }
     if b.chars().count() < MIN_PW { w.set_pc_error(ss(trf("passwordTooShort", &[("min", &MIN_PW.to_string())]))); return; }
     if b != c { w.set_pc_error(ss(tr("passwordsDoNotMatch"))); return; }
-    let had_bio = bio_ok();
+    let bio = with_st(|s| s.vault.as_ref().map(|v| v.path.clone())).flatten().filter(|p| bio::da(p));
     let r = with_st(|s| s.vault.as_mut().map(|v| v.change_password(b))).flatten().unwrap_or(Ok(()));
     match r {
         Err(e) => w.set_pc_error(ss(trf("saveFailed", &[("error", &e.to_string())]))),
         Ok(()) => {
-            with_st(|s| { s.password = b.to_string(); crate::reminder_reset(&mut s.cfg); s.cfg.save(&s.data_dir); });
+            with_st(|s| s.password_frueher = Some(std::mem::replace(&mut s.password, b.to_string())));
+            crate::merke(crate::reminder_reset);
             w.set_pc_a(ss(""));
             w.set_pc_reset(false);
             w.set_screen(ss(if reset { "list" } else { "settings" }));
             sync_android::push(true);
             crate::apple_ablage();
-            if had_bio {
-                // Der Fingerabdruck hat noch das alte Passwort verschlüsselt: verwerfen und mit dem neuen einrichten.
-                call_void("bioClear");
-                if let Some(dir) = with_st(|s| s.data_dir.clone()) {
-                    if let Some(f) = vault_path(&dir).and_then(|p| p.file_name().map(|f| f.to_string_lossy().into_owned())) { let _ = std::fs::write(dir.join("bio_tresor"), f); }
-                }
+            if let Some(p) = bio {
+                // Hinter dem Fingerabdruck liegt noch das alte Passwort: verwerfen und mit dem neuen einrichten.
+                bio::weg(&p);
                 w.set_bio_enrolled(false);
-                call_void_str("bioEnroll", b);
                 flash(tr("andPwChangedBio"));
+                bio::merken(&p, b);
             } else {
                 flash(tr("passwordChanged"));
             }
+            gespeichert_melden();
         }
     }
 }
@@ -1824,6 +1863,7 @@ pub fn connect(w: &AppWindow) {
     crate::einlesen::connect(w);
     w.on_ed_add_field(ed_add_field);
     w.on_ed_totp_add(ed_totp_add);
+    w.on_ed_address_add(ed_address_add);
     w.on_ed_style(ed_style);
     w.on_ed_template(|id| ed_template(&id));
     w.on_ed_toggle_more(ed_toggle_more);

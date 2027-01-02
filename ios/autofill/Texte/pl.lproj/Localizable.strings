@@ -1,0 +1,17 @@
+"hauptpasswort" = "Hasło główne";
+"oeffnen" = "Odblokuj";
+"biometrie" = "Użyj Touch ID lub Face ID";
+"suchen" = "Szukaj";
+"entsperren" = "Odblokuj swoje dane logowania hasłem głównym ostatnio otwartego sejfu.";
+"entsperrenTresor" = "Odblokuj swoje dane logowania hasłem głównym sejfu „%@”.";
+"leer" = "Nic tu jeszcze nie ma. Otwórz Cardfold i odblokuj raz swój sejf, a dane logowania będą dostępne tutaj.";
+"eingerichtet" = "Prawie gotowe: otwórz teraz Cardfold i odblokuj raz swój sejf. Potem dane logowania będą gotowe do wypełniania.";
+"falsch" = "Hasło główne jest nieprawidłowe.";
+"defekt" = "Nie można otworzyć danych logowania. Odblokuj raz swój sejf w Cardfold, a potem spróbuj ponownie.";
+"grund" = "Wypełnij dane logowania";
+"passend" = "Pasujące";
+"weitere" = "Pozostałe";
+"fremdTitel" = "Inny adres";
+"fremdText" = "Wpis należy do %@, ale wypełniasz na %@. Wypełnić mimo to?";
+"abbrechen" = "Anuluj";
+"trotzdem" = "Wypełnij";

@@ -5,6 +5,7 @@
 
 #[path = "../../src/design.rs"] #[allow(dead_code)] mod design;
 #[path = "../../src/card.rs"] #[allow(dead_code)] mod card;
+#[path = "../../src/klickfeld.rs"] mod klickfeld;
 #[path = "../../src/strichcode.rs"] #[allow(dead_code)] mod strichcode;
 // Kunden- und Mitgliedskarten mit QR- bzw. Strichcode (wie am PC und am Handy)
 #[path = "../../src/codekarte.rs"] #[allow(dead_code)] mod codekarte;
@@ -113,6 +114,7 @@ fn display(f: &FieldDef, v: &str, lang: usize) -> String {
     if f.key == "Program" { return vielflieger::programm(v).map(|p| p.name.clone()).unwrap_or_else(|| if v == "other" { t("program_other", lang) } else { v.to_string() }); }
     match f.kind.as_str() {
         "pan" => card::format_pan(v),
+        "iban" => card::group4(v),
         "boolean" => t(if v == "true" { "yes" } else { "no" }, lang),
         "select" | "select_free" => option_label(f, v, lang),
         // Ältere Einträge: Datum einheitlich TT.MM.JJJJ zeigen (gespeichert bleibt, was da steht)
@@ -425,7 +427,7 @@ fn entry_json(o: &Open, e: &Entry, ty: &CardType, st: Option<(bool, i64)>, cats:
             if f.key == "URL" { kind = "url".into(); }
             // Textfeld mit Webadresse (z. B. „Banking-App“ mit Play-Store-Link): wie ein Link öffnen
             if kind == "text" && !f.protected && { let r = raw.trim().to_ascii_lowercase(); (r.starts_with("https://") || r.starts_with("http://")) && !r.contains(' ') } { kind = "url".into(); }
-            let copy = if f.kind == "pan" || f.kind == "iban" { raw.replace(' ', "") } else { raw.to_string() };
+            let copy = klickfeld::reiner_wert(&f.kind, &f.key, raw);
             let mut target = String::new();
             // Verknüpftes Konto/Karte: Sprung zum Eintrag gleichen Titels
             if f.key == "Linked Account" {
@@ -541,6 +543,27 @@ pub fn card_svg(uuid: &str, back: bool, mode: u8) -> Option<String> {
         let bg = d.background_image_ref.as_deref().and_then(|r| r.strip_prefix("attachment:"))
             .and_then(|n| o.v.attachment(uuid, n).map(|b| data_uri(n, &b)));
         Some(card::design_to_svg(&d, &face, back, None, &logos, bg.as_deref()))
+    })
+}
+
+/// Klick auf die Karte: `naehe` = [[Kennung, Text, Abstand], …] der Texte am Klickpunkt. Liefert {"label", "value"} des
+/// Datenfelds dort oder None (dann dreht sich die Karte).
+#[wasm_bindgen]
+pub fn card_field(uuid: &str, naehe: &str) -> Option<String> {
+    OPEN.with(|c| {
+        let b = c.borrow();
+        let o = b.as_ref()?;
+        let roh = o.live.iter().find(|e| e.uuid == uuid)?;
+        let (e, _) = verweise::aufgeloest(&o.live, roh);
+        let ty = type_of(o, &e.type_id);
+        let mut felder: Vec<klickfeld::Feld> = all_fields(&e, &ty).iter()
+            .filter(|f| klickfeld::anklickbar(&f.kind, &f.key) && !INTERNAL_KEYS.contains(&f.key.as_str()) && !totp::is_otp_key(&f.key))
+            .filter_map(|f| Some(klickfeld::Feld { key: f.key.clone(), label: field_label(f, o.lang), wert: klickfeld::reiner_wert(&f.kind, &f.key, e.get(&f.key)?), geheim: f.protected }))
+            .collect();
+        let mrz = mrz_of(&e, &ty);
+        if !mrz.is_empty() { felder.push(klickfeld::Feld { key: "MRZ".into(), label: "MRZ".into(), wert: mrz.join("\n"), geheim: false }); }
+        let naehe: Vec<klickfeld::Kasten> = serde_json::from_str(naehe).ok()?;
+        klickfeld::finden(naehe, &felder, !gemeinsam::sonderkarte(&ty.id)).map(|f| json!({"label": f.label, "value": f.wert}).to_string())
     })
 }
 

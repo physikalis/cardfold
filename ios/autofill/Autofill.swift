@@ -128,7 +128,9 @@ final class AutofillController: ASCredentialProviderViewController, UITableViewD
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         let da = AutofillAblage.vorhanden
-        meldung.text = nurHinweis ? t("eingerichtet") : da ? t("entsperren") : t("leer")
+        let tresor = AutofillAblage.tresor
+        let entsperren = tresor.isEmpty ? t("entsperren") : String(format: t("entsperrenTresor"), tresor)
+        meldung.text = nurHinweis ? t("eingerichtet") : da ? entsperren : t("leer")
         feld.isHidden = nurHinweis || !da
         oeffnen.isHidden = feld.isHidden
         bio.isHidden = feld.isHidden || !AutofillAblage.mitBiometrie
@@ -211,11 +213,11 @@ final class AutofillController: ASCredentialProviderViewController, UITableViewD
 
     // MARK: Liste
 
-    private func guete(_ a: AutofillKern.Anmeldung) -> Int { seiten.map { AutofillKern.guete(a.host, $0) }.max() ?? 0 }
+    private func guete(_ a: AutofillKern.Anmeldung) -> Int { seiten.map { a.guete($0) }.max() ?? 0 }
 
     private func filtern() {
         let q = (suche.text ?? "").trimmingCharacters(in: .whitespaces).lowercased()
-        let treffer = alle.filter { a in q.isEmpty || [a.titel, a.host, a.user].contains { $0.lowercased().contains(q) } }
+        let treffer = alle.filter { a in q.isEmpty || ([a.titel, a.user] + a.rechner).contains { $0.lowercased().contains(q) } }
             .sorted { $0.titel.localizedCaseInsensitiveCompare($1.titel) == .orderedAscending }
         let passend = treffer.filter { guete($0) > 0 }.sorted { guete($0) > guete($1) }
         gruppen = [(t("passend"), passend), (t("weitere"), treffer.filter { guete($0) == 0 })].filter { !$0.1.isEmpty }

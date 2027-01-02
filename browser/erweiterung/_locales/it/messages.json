@@ -1,0 +1,197 @@
+{
+ "name": {
+  "message": "Cardfold – Compilazione"
+ },
+ "beschreibung": {
+  "message": "Inserisce login, codici a due fattori e carte di Cardfold nei siti web, solo quando fai clic. Non raccoglie dati."
+ },
+ "kuerzelAusfuellen": {
+  "message": "Inserisci il login o il codice corrispondente"
+ },
+ "symbol": {
+  "message": "Compila con Cardfold"
+ },
+ "ohneTitel": {
+  "message": "Senza titolo"
+ },
+ "mitCode": {
+  "message": "con codice"
+ },
+ "entsperren": {
+  "message": "Sblocca Cardfold"
+ },
+ "entsperrenText": {
+  "message": "Apre il programma per sbloccare la cassaforte"
+ },
+ "verbinden": {
+  "message": "Connetti a Cardfold"
+ },
+ "verbindenText": {
+  "message": "Cardfold chiede il tuo consenso una sola volta"
+ },
+ "keinEintrag": {
+  "message": "Nessuna voce corrispondente per $W1$.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "keineKarte": {
+  "message": "Nella cassaforte non c’è nessuna carta."
+ },
+ "nichtsGefuellt": {
+  "message": "Cardfold non ha potuto inserire nulla qui."
+ },
+ "speichernFrage": {
+  "message": "Salvare il login «$W2$» per $W1$ in Cardfold?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "speichernFrageOhne": {
+  "message": "Salvare la password per $W1$ in Cardfold?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "aendernFrage": {
+  "message": "Aggiornare la password di «$W1$» ($W2$) in Cardfold?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "speichern": {
+  "message": "Salva"
+ },
+ "nichtJetzt": {
+  "message": "Non ora"
+ },
+ "nie": {
+  "message": "Mai per questo sito"
+ },
+ "inCardfold": {
+  "message": "Conferma la modifica in Cardfold."
+ },
+ "gespeichert": {
+  "message": "Salvato in Cardfold."
+ },
+ "nichtGespeichert": {
+  "message": "Non salvato. Cardfold è ancora sbloccato?"
+ },
+ "aus": {
+  "message": "Cardfold non risponde. Avvia il programma e attiva il collegamento al browser nelle sue impostazioni."
+ },
+ "zu": {
+  "message": "La cassaforte è bloccata."
+ },
+ "fremd": {
+  "message": "Questo browser non è ancora connesso alla cassaforte aperta."
+ },
+ "fuerSeite": {
+  "message": "Per $W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "karten": {
+  "message": "Carte"
+ },
+ "nichtsHier": {
+  "message": "In questa pagina non ci sono campi che Cardfold possa compilare."
+ },
+ "gefuellt": {
+  "message": "Campi compilati: $W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "imFeld": {
+  "message": "Non è stato inserito nulla. Fai clic sull’icona di Cardfold nel campo della pagina."
+ },
+ "suchen": {
+  "message": "Cerca voce"
+ },
+ "adresseWarte": {
+  "message": "Conferma in Cardfold."
+ },
+ "adresseFertig": {
+  "message": "L’indirizzo è stato aggiunto."
+ },
+ "nichtGeklappt": {
+  "message": "Non eseguito."
+ },
+ "sperren": {
+  "message": "Blocca cassaforte"
+ },
+ "symboleZeigen": {
+  "message": "Mostra icona nei campi"
+ },
+ "speichernAnbieten": {
+  "message": "Proponi di salvare i nuovi login"
+ },
+ "abbrechen": {
+  "message": "Annulla"
+ },
+ "andererEintrag": {
+  "message": "Cerca un’altra voce"
+ },
+ "erzeugen": {
+  "message": "Genera password"
+ },
+ "erzeugenText": {
+  "message": "Poi Cardfold propone di salvarla"
+ },
+ "adresseFrage": {
+  "message": "Questo login appartiene a «$W2$». Aggiungervi l’indirizzo $W1$?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "hinzufuegen": {
+  "message": "Aggiungi"
+ },
+ "adresseErgaenzen": {
+  "message": "Aggiungi il sito a «$W1$»",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unverschluesselt": {
+  "message": "Attenzione: $W1$ non è cifrato.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "kpxcHinweis": {
+  "message": "In questo browser è attivo anche KeePassXC-Browser, perciò compaiono due icone. L’estensione Cardfold basta da sola: disattiva KeePassXC-Browser nella gestione delle estensioni. Fino ad allora solo KeePassXC-Browser chiede se salvare."
+ },
+ "verstanden": {
+  "message": "Ho capito"
+ }
+}

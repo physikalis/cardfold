@@ -1184,7 +1184,7 @@ impl Svg<'_> {
         let sg = self.linear(g, &[(0.0, STRIPE[0]), (0.55, STRIPE[1]), (1.0, STRIPE[2])]);
         if !l.hides(HIDE_STRIPE) { let _ = write!(self.body, "<rect {} fill=\"url(#{sg})\"/>", Self::bx(st, 0.0)); }
         let (sp, cbx) = (l.signature_panel, l.cvv_box);
-        if l.hides(HIDE_SIGNATURE) { if !l.hides(HIDE_CVV) && !l.cvv_plain { let _ = write!(self.body, "<rect {} fill=\"#fff\"/>", Self::bx(cbx, 0.4)); } return; }
+        if l.hides(HIDE_SIGNATURE) { if !l.hides(HIDE_CVV) && !l.cvv_plain { let n = self.body.len(); let _ = write!(self.body, "<rect id=\"{}\" {} fill=\"#fff\"/>", crate::klickfeld::kennung(n, "CVV"), Self::bx(cbx, 0.4)); } return; }
         let _ = write!(self.body, "<rect {} fill=\"{}\"/>", Self::bx(sp, 0.4), rgb_hex(SIGNATURE_PANEL));
         let hatch = self.id();
         // Quadratische Kachel mit 45°-Diagonale „/“ und den Eckstücken der Nachbarlinien: ergibt durchgehende Schraffur.
@@ -1192,7 +1192,7 @@ impl Svg<'_> {
         let _ = write!(self.defs, "<pattern id=\"{hatch}\" patternUnits=\"userSpaceOnUse\" width=\"{0}\" height=\"{0}\" x=\"{1}\" y=\"{2}\"><path d=\"M0 {0}L{0} 0M-{3} {3}L{3} -{3}M{4} {5}L{5} {4}\" stroke=\"{6}\" stroke-width=\".32\"/></pattern>",
             n2(s), n2(sp.left), n2(sp.top), n2(e), n2(s - e), n2(s + e), rgb_hex(SIGNATURE_HATCH));
         let _ = write!(self.body, "<rect {} fill=\"url(#{hatch})\"/>", Self::bx(sp, 0.4));
-        if !l.hides(HIDE_CVV) && !l.cvv_plain { let _ = write!(self.body, "<rect {} fill=\"#fff\"/>", Self::bx(cbx, 0.4)); }
+        if !l.hides(HIDE_CVV) && !l.cvv_plain { let n = self.body.len(); let _ = write!(self.body, "<rect id=\"{}\" {} fill=\"#fff\"/>", crate::klickfeld::kennung(n, "CVV"), Self::bx(cbx, 0.4)); }
     }
 
     fn text(&mut self, r: &Run) {
@@ -1218,6 +1218,9 @@ impl Svg<'_> {
         // Monotext: geprägt in „Kredit“, gedruckt in „DejaVu Sans Mono“ (schlichte Schreibmaschinenschrift wie auf echten Karten).
         let fam = if r.mono { if r.emboss { "Kredit" } else { "DejaVu Sans Mono" } } else { "Manrope" };
         let mut b = format!("<text x=\"{}\" y=\"{}\" font-family=\"{fam}\" font-size=\"{}\"", n2(r.x), n2(r.baseline), n2(r.size));
+        // Kennung für den Klick auf die Karte (klickfeld.rs)
+        let marke = r.key.map(|k| format!(" id=\"{}\"", crate::klickfeld::kennung(self.body.len(), k))).unwrap_or_default();
+        b.push_str(&marke);
         if r.weight != 400 { let _ = write!(b, " font-weight=\"{}\"", r.weight); }
         // Manrope hat keinen Kursivschnitt; Flutter neigt synthetisch, also hier per Scherung um den Ankerpunkt.
         if r.italic { let _ = write!(b, " transform=\"translate({0} {1}) skewX(-12) translate(-{0} -{1})\"", n2(r.x), n2(r.baseline)); }
@@ -1242,7 +1245,7 @@ impl Svg<'_> {
             let f = self.emboss_filter(r.size);
             b = b.replace("font-family=\"Kredit\"", "font-family=\"Kredit Front, Kredit\"");
             let sw = 0.045 * r.size;
-            let ridge = b.clone();
+            let ridge = b.replace(&marke, "");
             let _ = write!(b, " fill=\"url(#t)\" stroke=\"url(#t)\" stroke-width=\"{}\" stroke-linecap=\"round\" stroke-linejoin=\"round\" filter=\"url(#{f})\"{}>{}</text>",
                 n3(sw), Self::attr("opacity", a), esc(&r.text));
             // Glanzgrat auf der Wölbung
@@ -1338,33 +1341,6 @@ fn visa_lesbar(d: &CardDesign, face: &Face, logos: &Logos, background: Option<&s
 }
 
 /// SVG einer Kartenseite (viewBox in mm). [style] überschreibt den Schriftstil (globaler Schalter).
-/// Welches Feld liegt an der angetippten Stelle? fx, fy: Anteil der Kartenbreite/-höhe (0…1).
-/// Liefert den Eintragsschlüssel („Card Number“, „Cardholder“, „Expiry“, „Valid From“, „CVV“) oder None (= umdrehen).
-pub fn field_at(d: &CardDesign, face: &Face, back: bool, style: Option<TextStyleKind>, fx: f64, fy: f64) -> Option<&'static str> {
-    let l = Layout::side(d, back);
-    let embossed = style.unwrap_or(d.text_style) == TextStyleKind::Embossed;
-    let mut p = Planner { d, f: face, embossed, l, runs: vec![] };
-    if is_special(d, back) { special_runs(&mut p, back, true); }
-    else if back { p.back(false); } else { p.front(false, false, false); }
-    let (x, y) = (fx * l.width, fy * l.height);
-    const PAD: f64 = 1.6;
-    let mut zones: Vec<(&'static str, MmRect)> = p.runs.iter().filter_map(|r| {
-        let key = r.key?;
-        let n = r.text.chars().count() as f64;
-        let est = n * r.size * if r.mono { 0.62 } else { 0.58 } + r.ls * n;
-        let w = r.exact_width.map(|e| e + r.size * 0.62).unwrap_or(est);
-        let w = r.max_width.map_or(w, |m| w.min(m));
-        let left = match r.align { Align::Left => r.x, Align::Right => r.x - w, Align::Center => r.x - w / 2.0 };
-        Some((key, MmRect::new(left - PAD, r.baseline - r.size * 0.8 - PAD, w + 2.0 * PAD, r.size * 1.05 + 2.0 * PAD)))
-    }).collect();
-    if back && has(&face.cvv) && !is_special(d, back) { let c = l.cvv_box; zones.push(("CVV", MmRect::new(c.left - PAD, c.top - 2.5, c.width + 2.0 * PAD, c.height + 2.5 + PAD))); }
-    zones.iter().filter(|(_, r)| x >= r.left && x <= r.right() && y >= r.top && y <= r.bottom())
-        .min_by(|a, b| {
-            let d = |r: &MmRect| (r.cx() - x).powi(2) + (r.cy() - y).powi(2);
-            d(&a.1).total_cmp(&d(&b.1))
-        }).map(|(k, _)| *k)
-}
-
 pub fn design_to_svg(d: &CardDesign, face: &Face, back: bool, style: Option<TextStyleKind>, logos: &Logos, background: Option<&str>) -> String {
     let weiss;
     let d = if visa_lesbar(d, face, logos, background) { d } else { weiss = CardDesign { network_tint: Some(0xFFFFFFFF), ..d.clone() }; &weiss };
@@ -1774,7 +1750,7 @@ fn special_logos(s: &mut Svg, back: bool, logos: &Logos) {
     }
 }
 
-fn group4(raw: &str) -> String {
+pub fn group4(raw: &str) -> String {
     let t: String = raw.chars().filter(|c| !c.is_whitespace()).collect();
     t.chars().collect::<Vec<_>>().chunks(4).map(|c| c.iter().collect::<String>()).collect::<Vec<_>>().join(" ")
 }
@@ -1905,22 +1881,46 @@ mod raster {
     use resvg::{tiny_skia, usvg};
     use std::sync::OnceLock;
 
-    fn options() -> &'static usvg::Options<'static> {
-        static OPT: OnceLock<usvg::Options<'static>> = OnceLock::new();
-        OPT.get_or_init(|| {
-            let mut o = usvg::Options::default();
+    /// Schriften zum Zeichnen. Enthält der Text andere als lateinische Schrift (Japanisch, Koreanisch, Kyrillisch …),
+    /// kommen die Schriften des Systems dazu; das kostet beim ersten Mal etwas Zeit und bleibt sonst aus.
+    fn options_fuer(text: &str) -> &'static usvg::Options<'static> {
+        static WEIT: OnceLock<usvg::Options<'static>> = OnceLock::new();
+        if !text.chars().any(|c| matches!(c as u32, 0x370..=0x1dff | 0x2e80..=0xdfff | 0xf900..=0xfdff | 0xfe70..=0x1ffff | 0x20000..=0x3ffff)) { return options(); }
+        WEIT.get_or_init(|| {
+            let mut o = grundschriften();
             let db = o.fontdb_mut();
-            for data in [&include_bytes!("../ui/fonts/Kredit.otf")[..], &include_bytes!("../ui/fonts/Kredit Front.otf")[..], &include_bytes!("../ui/fonts/Manrope-Variable.ttf")[..], &include_bytes!("../ui/fonts/DejaVu Sans Mono.ttf")[..]] {
-                db.load_font_data(data.to_vec());
+            #[cfg(windows)]
+            {
+                let dir = std::path::PathBuf::from(std::env::var_os("WINDIR").unwrap_or_else(|| "C:/Windows".into())).join("Fonts");
+                for f in ["YuGothM.ttc", "YuGothB.ttc", "msgothic.ttc", "malgun.ttf", "malgunbd.ttf", "msyh.ttc", "msyhbd.ttc", "Nirmala.ttc", "Nirmala.ttf", "LeelawUI.ttf", "ebrima.ttf"] { let _ = db.load_font_file(dir.join(f)); }
             }
-            // Ausweichschrift für Zeichen, die Kredit/Manrope nicht haben (z. B. •).
-            for f in ["C:/Windows/Fonts/segoeui.ttf", "C:/Windows/Fonts/arial.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/system/fonts/Roboto-Regular.ttf"] {
-                if let Ok(data) = std::fs::read(f) { db.load_font_data(data); break; }
-            }
+            #[cfg(not(windows))]
+            for d in ["/system/fonts", "/usr/share/fonts", "/System/Library/Fonts"] { db.load_fonts_dir(d); }
             db.set_sans_serif_family("Manrope");
             db.set_monospace_family("Kredit");
             o
         })
+    }
+
+    fn options() -> &'static usvg::Options<'static> {
+        static OPT: OnceLock<usvg::Options<'static>> = OnceLock::new();
+        OPT.get_or_init(grundschriften)
+    }
+
+    /// Die mitgelieferten Schriften
+    fn grundschriften() -> usvg::Options<'static> {
+        let mut o = usvg::Options::default();
+        let db = o.fontdb_mut();
+        for data in [&include_bytes!("../ui/fonts/Kredit.otf")[..], &include_bytes!("../ui/fonts/Kredit Front.otf")[..], &include_bytes!("../ui/fonts/Manrope-Variable.ttf")[..], &include_bytes!("../ui/fonts/DejaVu Sans Mono.ttf")[..]] {
+            db.load_font_data(data.to_vec());
+        }
+        // Ausweichschrift für Zeichen, die Kredit/Manrope nicht haben (z. B. •).
+        for f in ["C:/Windows/Fonts/segoeui.ttf", "C:/Windows/Fonts/arial.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/system/fonts/Roboto-Regular.ttf"] {
+            if let Ok(data) = std::fs::read(f) { db.load_font_data(data); break; }
+        }
+        db.set_sans_serif_family("Manrope");
+        db.set_monospace_family("Kredit");
+        o
     }
 
     /// Zeichnet eine SVG in die Pixelgröße [w]×[h] (vorab multipliziertes RGBA).
@@ -1954,8 +1954,51 @@ mod raster {
         Some(out)
     }
 
+    /// Texte und gekennzeichnete Flächen des Kartenbilds am Punkt (fx, fy = Anteil von Breite/Höhe, 0…1) mit etwas Rand:
+    /// (Kennung, Inhalt, Abstand). Gemessen wird am gezeichneten Text, also auch gedreht, gestaucht und im Hochformat richtig.
+    pub fn texte_bei(svg: &str, fx: f64, fy: f64) -> Vec<(String, String, f64)> {
+        let rand = 1.6 / 85.6;
+        alle_texte(svg).into_iter().filter_map(|(id, text, [l, t, r, u], k)| {
+            // In Anteilen der langen Kartenseite gerechnet: waagerecht und senkrecht gleicher Maßstab
+            let (x, y) = (fx * k.0, fy * k.1);
+            let d = (l - x).max(x - r).max(0.0).hypot((t - y).max(y - u).max(0.0));
+            // Bei mehreren Kästen unter dem Punkt zählt der mit der näheren Mitte
+            (d <= rand).then(|| (id, text, d + 1e-3 * ((l + r) / 2.0 - x).hypot((t + u) / 2.0 - y)))
+        }).collect()
+    }
+
+    /// Alle Texte und gekennzeichneten Flächen: (Kennung, Inhalt, [links, oben, rechts, unten], Breite und Höhe der Karte),
+    /// Maße als Anteil der langen Kartenseite.
+    pub fn alle_texte(svg: &str) -> Vec<(String, String, [f64; 4], (f64, f64))> {
+        // Bilder (Fotos, Logos) braucht die Suche nicht; sie zu lesen dauert am längsten.
+        let mut ohne = String::new();
+        let mut rest = svg;
+        while let Some(i) = rest.find("<image") {
+            ohne.push_str(&rest[..i]);
+            let Some(j) = rest[i..].find('>') else { rest = ""; break };
+            rest = &rest[i + j + 1..];
+        }
+        ohne.push_str(rest);
+        let Ok(tree) = usvg::Tree::from_str(&ohne.replace("</image>", ""), options_fuer(svg)) else { return vec![] };
+        let (b, h) = (tree.size().width() as f64, tree.size().height() as f64);
+        let lang = b.max(h);
+        fn sammeln(g: &usvg::Group, out: &mut Vec<(String, String, usvg::Rect)>) {
+            for n in g.children() {
+                match n {
+                    usvg::Node::Group(g) => sammeln(g, out),
+                    usvg::Node::Text(t) => out.push((t.id().into(), t.chunks().iter().map(|c| c.text()).collect(), t.abs_bounding_box())),
+                    usvg::Node::Path(p) if p.id().contains("feld-") => out.push((p.id().into(), String::new(), p.abs_bounding_box())),
+                    _ => {}
+                }
+            }
+        }
+        let mut alle = vec![];
+        sammeln(tree.root(), &mut alle);
+        alle.into_iter().map(|(id, text, r)| (id, text, [r.left(), r.top(), r.right(), r.bottom()].map(|x| x as f64 / lang), (b / lang, h / lang))).collect()
+    }
+
     pub fn rasterize(svg: &str, w: u32, h: u32) -> Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>> {
-        let tree = usvg::Tree::from_str(svg, options()).ok()?;
+        let tree = usvg::Tree::from_str(svg, options_fuer(svg)).ok()?;
         let mut pix = tiny_skia::Pixmap::new(w.max(1), h.max(1))?;
         let sz = tree.size();
         resvg::render(&tree, tiny_skia::Transform::from_scale(w as f32 / sz.width(), h as f32 / sz.height()), &mut pix.as_mut());
@@ -2017,7 +2060,7 @@ mod raster {
     // ---- Ordnersymbole (auch als KDBX-Gruppensymbol für KeePassXC) ----------------------------
 
     pub fn svg_png(svg: &str, size: u32) -> Option<Vec<u8>> {
-        let tree = usvg::Tree::from_str(svg, options()).ok()?;
+        let tree = usvg::Tree::from_str(svg, options_fuer(svg)).ok()?;
         let mut pix = tiny_skia::Pixmap::new(size, size)?;
         let sz = tree.size();
         let f = (size as f32 / sz.width()).min(size as f32 / sz.height());
@@ -2057,5 +2100,19 @@ mod raster {
         let mut buf = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::new(pix.width(), pix.height());
         buf.make_mut_bytes().copy_from_slice(pix.data());
         slint::Image::from_rgba8_premultiplied(buf)
+    }
+}
+
+#[cfg(all(test, any(windows, target_os = "linux")))]
+mod schrift_tests {
+    /// Nicht lateinische Zeichen kommen als Buchstaben an: Zwei verschiedene ergeben zwei verschiedene Bilder.
+    #[test]
+    fn japanisch_koreanisch_kyrillisch() {
+        let bild = |s: &str| super::rasterize(&format!("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"60\" height=\"40\"><text x=\"5\" y=\"30\" font-family=\"Manrope\" font-size=\"28\">{s}</text></svg>"), 60, 40).unwrap();
+        for (a, b) in [("保", "管"), ("보", "함"), ("Ж", "Ю")] {
+            let (x, y) = (bild(a), bild(b));
+            assert!(x.as_slice().iter().any(|p| p.a > 100), "{a} bleibt leer");
+            assert!(x.as_slice() != y.as_slice(), "{a} und {b} sehen gleich aus (Ersatzkästchen)");
+        }
     }
 }

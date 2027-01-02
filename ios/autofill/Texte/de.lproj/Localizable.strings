@@ -3,6 +3,7 @@
 "biometrie" = "Mit Touch ID oder Face ID";
 "suchen" = "Suchen";
 "entsperren" = "Entsperre deine Anmeldungen mit dem Hauptpasswort des zuletzt geöffneten Tresors.";
+"entsperrenTresor" = "Entsperre deine Anmeldungen mit dem Hauptpasswort des Tresors „%@“.";
 "leer" = "Noch nichts hinterlegt. Öffne Cardfold und entsperre deinen Tresor einmal, danach stehen deine Anmeldungen hier bereit.";
 "eingerichtet" = "Fast fertig: Öffne jetzt Cardfold und entsperre deinen Tresor einmal. Danach stehen deine Anmeldungen beim Ausfüllen bereit.";
 "falsch" = "Das Hauptpasswort stimmt nicht.";

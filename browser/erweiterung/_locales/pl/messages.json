@@ -1,0 +1,197 @@
+{
+ "name": {
+  "message": "Cardfold – wypełnianie"
+ },
+ "beschreibung": {
+  "message": "Wypełnia na stronach dane logowania, kody dwuskładnikowe i karty z Cardfold, tylko po twoim kliknięciu. Nie zbiera danych."
+ },
+ "kuerzelAusfuellen": {
+  "message": "Wypełnij pasujące dane logowania lub kod"
+ },
+ "symbol": {
+  "message": "Wypełnij z Cardfold"
+ },
+ "ohneTitel": {
+  "message": "Bez tytułu"
+ },
+ "mitCode": {
+  "message": "z kodem"
+ },
+ "entsperren": {
+  "message": "Odblokuj Cardfold"
+ },
+ "entsperrenText": {
+  "message": "Otwiera program, aby można było odblokować sejf"
+ },
+ "verbinden": {
+  "message": "Połącz z Cardfold"
+ },
+ "verbindenText": {
+  "message": "Cardfold poprosi jeden raz o twoją zgodę"
+ },
+ "keinEintrag": {
+  "message": "Brak pasującego wpisu dla $W1$.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "keineKarte": {
+  "message": "W sejfie nie ma żadnej karty."
+ },
+ "nichtsGefuellt": {
+  "message": "Cardfold nie mógł tu niczego wypełnić."
+ },
+ "speichernFrage": {
+  "message": "Zapisać w Cardfold dane logowania „$W2$” dla $W1$?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "speichernFrageOhne": {
+  "message": "Zapisać w Cardfold hasło dla $W1$?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "aendernFrage": {
+  "message": "Zaktualizować w Cardfold hasło wpisu „$W1$” ($W2$)?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "speichern": {
+  "message": "Zapisz"
+ },
+ "nichtJetzt": {
+  "message": "Nie teraz"
+ },
+ "nie": {
+  "message": "Nigdy dla tej strony"
+ },
+ "inCardfold": {
+  "message": "Potwierdź zmianę w Cardfold."
+ },
+ "gespeichert": {
+  "message": "Zapisano w Cardfold."
+ },
+ "nichtGespeichert": {
+  "message": "Nie zapisano. Czy Cardfold jest nadal odblokowany?"
+ },
+ "aus": {
+  "message": "Cardfold nie odpowiada. Uruchom program i włącz w jego ustawieniach połączenie z przeglądarką."
+ },
+ "zu": {
+  "message": "Sejf jest zablokowany."
+ },
+ "fremd": {
+  "message": "Ta przeglądarka nie jest jeszcze połączona z otwartym sejfem."
+ },
+ "fuerSeite": {
+  "message": "Dla $W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "karten": {
+  "message": "Karty"
+ },
+ "nichtsHier": {
+  "message": "Na tej stronie nie ma pola, które Cardfold może wypełnić."
+ },
+ "gefuellt": {
+  "message": "Wypełnione pola: $W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "imFeld": {
+  "message": "Nic nie wypełniono. Kliknij na stronie ikonę Cardfold w polu."
+ },
+ "suchen": {
+  "message": "Szukaj wpisu"
+ },
+ "adresseWarte": {
+  "message": "Potwierdź w Cardfold."
+ },
+ "adresseFertig": {
+  "message": "Adres został dodany."
+ },
+ "nichtGeklappt": {
+  "message": "Nie wykonano."
+ },
+ "sperren": {
+  "message": "Zablokuj sejf"
+ },
+ "symboleZeigen": {
+  "message": "Pokazuj ikonę w polach"
+ },
+ "speichernAnbieten": {
+  "message": "Proponuj zapis nowych danych logowania"
+ },
+ "abbrechen": {
+  "message": "Anuluj"
+ },
+ "andererEintrag": {
+  "message": "Szukaj innego wpisu"
+ },
+ "erzeugen": {
+  "message": "Wygeneruj hasło"
+ },
+ "erzeugenText": {
+  "message": "Cardfold zaproponuje potem jego zapisanie"
+ },
+ "adresseFrage": {
+  "message": "Te dane logowania należą do „$W2$”. Dodać tam adres $W1$?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "hinzufuegen": {
+  "message": "Dodaj"
+ },
+ "adresseErgaenzen": {
+  "message": "Dodaj stronę do „$W1$”",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unverschluesselt": {
+  "message": "Uwaga: połączenie z $W1$ nie jest szyfrowane.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "kpxcHinweis": {
+  "message": "W tej przeglądarce jest też aktywne rozszerzenie KeePassXC-Browser, dlatego widać dwie ikony. Rozszerzenie Cardfold działa samodzielnie: wyłącz KeePassXC-Browser w menedżerze rozszerzeń. Do tego czasu o zapisanie pyta tylko KeePassXC-Browser."
+ },
+ "verstanden": {
+  "message": "Rozumiem"
+ }
+}

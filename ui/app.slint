@@ -189,7 +189,12 @@ component DCard inherits VerticalLayout {
     in property <[DField]> card-fields;
     callback zoom;
     callback flip;
+    callback tap(float, float);
     callback copy(int);
+    // Gezeigte Kartenseite innerhalb der Fläche; die Drehbilder für Wechsel zwischen hoch und quer zeichnen quer kleiner.
+    property <bool> hoch: back ? card-portrait-back : card-portrait;
+    property <length> seite-b: hoch ? card-width / 1.5858 / 1.5858 : card-frames.length > 0 ? card-width / 1.5858 : card-width;
+    property <length> seite-h: !hoch && card-frames.length > 0 ? card-width / 1.5858 / 1.5858 : card-width / 1.5858;
     // Umdrehen: 400 ms, ease-in-out, um die senkrechte Achse; ab 90° die andere Seite.
     property <angle> turn: back ? 180deg : 0deg;
     animate turn { duration: 400ms; easing: ease-in-out; }
@@ -215,8 +220,12 @@ component DCard inherits VerticalLayout {
             background: #00000001;
             Image { width: 100%; height: 100%; source: root.turn < 90deg ? root.card : root.card-back-img; image-fit: fill; }
         }
-        // Klick auf die Karte dreht sie um (animiert); die Lupe in der Ecke vergrößert.
-        cta := TouchArea { mouse-cursor: pointer; clicked => { root.flip(); } }
+        // Klick auf ein Datenfeld (Nummer, Name, gültig bis, CVV …) kopiert es, auf freier Fläche dreht er die Karte um;
+        // die Lupe in der Ecke vergrößert. Während der Drehung wird nichts kopiert.
+        cta := TouchArea { mouse-cursor: pointer; clicked => {
+            if (root.turn != (root.back ? 180deg : 0deg)) { root.flip(); }
+            else { root.tap((self.mouse-x - (self.width - root.seite-b) / 2) / root.seite-b, (self.mouse-y - (self.height - root.seite-h) / 2) / root.seite-h); }
+        } }
         // Auf der Ecke statt in der Karte: verdeckt keine Angaben (z. B. die Stufe oben rechts).
         Rectangle {
             x: parent.width - 18px; y: -12px; width: 30px; height: 30px; border-radius: 15px;
@@ -626,6 +635,7 @@ component Detail inherits Rectangle {
     callback guest-card;
     callback giro-card;
     callback flip;
+    callback card-tap(float, float);
     callback zoom;
     callback mrz-copy;
     callback open-type;
@@ -644,7 +654,7 @@ component Detail inherits Rectangle {
             alignment: start;
             if wide: HorizontalLayout { spacing: 22px; alignment: start;
                 if show-card: DCard { card-width: root.cw; card: root.card; card-back-img: root.card-back-img; card-portrait: root.card-portrait; card-portrait-back: root.card-portrait-back;
-                    card-frames: root.card-frames; back: root.back; card-fields: root.card-fields; zoom => { root.zoom(); } flip => { root.flip(); } copy(i) => { root.copy(i); } }
+                    card-frames: root.card-frames; back: root.back; card-fields: root.card-fields; zoom => { root.zoom(); } flip => { root.flip(); } tap(x, y) => { root.card-tap(x, y); } copy(i) => { root.copy(i); } }
                 DInfo { horizontal-stretch: 1; title: root.title; favorite: root.favorite; type-name: root.type-name; folder-name: root.folder-name; banner: root.banner; banner-error: root.banner-error;
                     show-card: root.show-card; back: root.back; can-autotype: root.can-autotype; has-qr: root.has-qr; is-code: root.is-code; is-wifi: root.is-wifi; can-giro: root.can-giro; has-mrz: root.has-mrz;
                     is-passport: root.is-passport; has-app: root.has-app; banner-action: root.banner-action; act(k) => { root.act(k); }
@@ -654,7 +664,7 @@ component Detail inherits Rectangle {
             }
             if !wide: VerticalLayout { spacing: 12px;
                 if show-card: DCard { card-width: root.cw; card: root.card; card-back-img: root.card-back-img; card-portrait: root.card-portrait; card-portrait-back: root.card-portrait-back;
-                    card-frames: root.card-frames; back: root.back; card-fields: root.card-fields; zoom => { root.zoom(); } flip => { root.flip(); } copy(i) => { root.copy(i); } }
+                    card-frames: root.card-frames; back: root.back; card-fields: root.card-fields; zoom => { root.zoom(); } flip => { root.flip(); } tap(x, y) => { root.card-tap(x, y); } copy(i) => { root.copy(i); } }
                 DInfo { title: root.title; favorite: root.favorite; type-name: root.type-name; folder-name: root.folder-name; banner: root.banner; banner-error: root.banner-error;
                     show-card: root.show-card; back: root.back; can-autotype: root.can-autotype; has-qr: root.has-qr; is-code: root.is-code; is-wifi: root.is-wifi; can-giro: root.can-giro; has-mrz: root.has-mrz;
                     is-passport: root.is-passport; has-app: root.has-app; banner-action: root.banner-action; act(k) => { root.act(k); }
@@ -854,7 +864,9 @@ component EigenesNetz inherits Rectangle {
 export component AppWindow inherits Window {
     /// Kennung des laufenden Builds (Commit, Bauzeit), damit man Fenster auseinanderhält.
     in property <string> build-info;
-    title: build-info == "" ? L.t("appTitle") : L.t("appTitle") + " · " + build-info;
+    /// Offene Tresore und „portabel“, damit zwei Fassungen nebeneinander nicht verwechselt werden.
+    in property <string> title-extra;
+    title: L.t("appTitle") + title-extra + (build-info == "" ? "" : " · " + build-info);
     icon: @image-url("cardfold_icon.png");
     preferred-width: 1280px;
     preferred-height: 820px;
@@ -1100,6 +1112,8 @@ export component AppWindow inherits Window {
     callback ed-add-field();
     // „Zwei-Faktor-Code einrichten“ (nur, solange der Eintrag noch keinen hat)
     in property <bool> ed-can-totp;
+    in property <bool> ed-can-address;
+    callback ed-address-add();
     callback ed-totp-add();
     callback ed-field-choose(int);
     callback ed-totp-cam(int);
@@ -1281,6 +1295,8 @@ export component AppWindow inherits Window {
     in property <bool> sync-firewall-note;
     // Eigenes WLAN des PCs für den Abgleich (eigenes_netz.rs)
     in property <string> netz-name;
+    /// Eigenes WLAN und die Übernahme gespeicherter WLANs kann nur Windows.
+    in property <bool> auf-windows: true;
     in property <string> netz-passwort;
     in property <string> netz-fehler;
     in property <image> netz-qr;
@@ -1923,7 +1939,7 @@ export component AppWindow inherits Window {
                             reveal(i) => { root.d-reveal(i); }
                             save-attachment(i) => { root.d-attachment(i); }
                             qr-big => { root.d-qr-big(); } guest-card => { root.d-guest-card(); } giro-card => { root.d-giro-card(); }
-                            flip => { root.d-flip(); } zoom => { root.d-zoom(); } mrz-copy => { root.d-mrz-copy(); }
+                            flip => { root.d-flip(); } card-tap(x, y) => { root.d-card-tap(x, y); } zoom => { root.d-zoom(); } mrz-copy => { root.d-mrz-copy(); }
                             open-type => { root.d-open-type(); } open-folder => { root.d-open-folder(); }
                         }
                     }
@@ -2012,7 +2028,7 @@ export component AppWindow inherits Window {
                             Btn { text: L.t("syncAddDevice"); icon: Ic.qr-code; kind: "tonal"; clicked => { root.sync-add(); } }
                             Btn { text: L.t("syncJoin"); icon: Ic.devices; kind: "outlined"; clicked => { root.sync-join(); } }
                         }
-                        EigenesNetz { name: root.netz-name; passwort: root.netz-passwort; fehler: root.netz-fehler; qr: root.netz-qr; busy: root.netz-busy; schalten => { root.netz-schalten(); } }
+                        if auf-windows: EigenesNetz { name: root.netz-name; passwort: root.netz-passwort; fehler: root.netz-fehler; qr: root.netz-qr; busy: root.netz-busy; schalten => { root.netz-schalten(); } }
                         if sync-firewall-note: Text { text: L.t("syncFirewall"); wrap: word-wrap; font-size: 12px; color: Th.tertiary; }
                         SectionHeader { text: L.t("syncDevices"); }
                         if sync-devices.length <= 1: Text { text: L.t("syncNoDevices"); color: Th.on-surface-variant; }
@@ -2177,7 +2193,7 @@ export component AppWindow inherits Window {
                                     }
                                     HorizontalLayout { spacing: 4px;
                                         Btn { text: L.t("fxExportButton"); icon: Ic.download; kind: "text"; clicked => { root.st-export-firefox(i); } }
-                                        Btn { text: L.t("wlButton"); icon: Ic.wifi; kind: "text"; clicked => { root.st-import-wlan(i); } }
+                                        if auf-windows: Btn { text: L.t("wlButton"); icon: Ic.wifi; kind: "text"; clicked => { root.st-import-wlan(i); } }
                                         Rectangle { horizontal-stretch: 1; }
                                     }
                                     HorizontalLayout { spacing: 4px;
@@ -2482,6 +2498,7 @@ export component AppWindow inherits Window {
                                             spacing: 8px;
                                             Btn { text: L.t("addFieldThisCard"); icon: Ic.add; kind: "outlined"; clicked => { root.ed-add-field(); } }
                                             if root.ed-can-totp: Btn { text: L.t("totpSetup"); icon: Ic.password-outlined; kind: "outlined"; clicked => { root.ed-totp-add(); } }
+                                            if root.ed-can-address: Btn { text: L.t("fieldUrlMore"); icon: Ic.add; kind: "outlined"; clicked => { root.ed-address-add(); } }
                                             Btn { text: L.t("attachFile"); icon: Ic.attach-file; kind: "outlined"; clicked => { root.ed-attach(); } }
                                         }
                                         if cel.fd.kind == "_add" && root.ed-attachments.length > 0: VerticalLayout { spacing: 4px; alignment: start;
@@ -2960,8 +2977,14 @@ export component AppWindow inherits Window {
                             background: #00000001;
                             Image { width: 100%; height: 100%; source: zov.zturn < 90deg ? zoom-front : zoom-back; image-fit: fill; }
                         }
-                        // Klick dreht die Karte um
-                        TouchArea { mouse-cursor: pointer; clicked => { root.d-flip(); zfs.focus(); } }
+                        // Klick auf ein Datenfeld kopiert es, auf freier Fläche dreht er die Karte um
+                        zka := TouchArea { mouse-cursor: pointer;
+                            property <length> b: zov.portrait ? self.height / 1.5858 : self.width;
+                            clicked => {
+                                if (zov.zturn != (root.d-back ? 180deg : 0deg)) { root.d-flip(); }
+                                else { root.d-card-tap((zka.mouse-x - (zka.width - zka.b) / 2) / zka.b, zka.mouse-y / zka.height); }
+                                zfs.focus();
+                            } }
                     }
                 }
                 VerticalLayout { alignment: center;
@@ -2983,7 +3006,7 @@ export component AppWindow inherits Window {
                     zca := TouchArea { mouse-cursor: pointer; clicked => { root.d-copy(i); zfs.focus(); } }
                 }
             }
-            Text { text: L.t("zoomHint"); color: #ffffff90; font-size: 12px; horizontal-alignment: center; }
+            Text { text: L.t("zoomHint"); color: #ffffff90; font-size: 12px; horizontal-alignment: center; wrap: word-wrap; }
         }
     }
 
@@ -3476,7 +3499,7 @@ export component AppWindow inherits Window {
                 Text { text: L.t("syncCode") + ":"; vertical-alignment: center; color: Th.on-surface-variant; }
                 Text { text: pair-code; font-size: 30px; font-weight: 700; letter-spacing: 3px; color: Th.on-surface; }
             }
-            EigenesNetz { name: root.netz-name; passwort: root.netz-passwort; fehler: root.netz-fehler; qr: root.netz-qr; busy: root.netz-busy; schalten => { root.netz-schalten(); } }
+            if auf-windows: EigenesNetz { name: root.netz-name; passwort: root.netz-passwort; fehler: root.netz-fehler; qr: root.netz-qr; busy: root.netz-busy; schalten => { root.netz-schalten(); } }
             Text { text: L.t("syncAddress") + ": " + pair-addrs; horizontal-alignment: center; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
             HorizontalLayout { spacing: 8px;
                 if pair-busy: Spinner { indeterminate: true; width: 24px; height: 24px; }

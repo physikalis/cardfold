@@ -1,0 +1,62 @@
+{
+ "name": {
+  "message": "Cardfold – 入力"
+ },
+ "beschreibung": {
+  "message": "Cardfoldで共有した項目をログイン画面やフォームに入力し、新しいログイン情報をCardfold用に控えます。"
+ },
+ "leer": {
+  "message": "Cardfoldで項目を開き、「順番に入力」をタップしてください。その後、ここからページに入力できます。"
+ },
+ "bereit": {
+  "message": "$W1$に入力できます。",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "fremd": {
+  "message": "この項目は$W1$のものですが、開いているページは$W2$です。ここではパスワードは入力されません。",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "ausfuellen": {
+  "message": "入力"
+ },
+ "fertig": {
+  "message": "入力した欄：$W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nichts": {
+  "message": "このページには該当する入力欄が見つかりませんでした。"
+ },
+ "nurHttps": {
+  "message": "暗号化されたWebページ（https）が開かれていません。"
+ },
+ "fehler": {
+  "message": "入力できませんでした。ページを再読み込みして、もう一度お試しください。"
+ },
+ "speichern": {
+  "message": "Cardfoldに保存"
+ },
+ "ohnePasswort": {
+  "message": "先にページでユーザ名とパスワードを入力してください。送信する前に、ここで「Cardfoldに保存」をタップします。"
+ },
+ "vorgemerkt": {
+  "message": "暗号化して控えました。次に保管庫を開いたとき、ログイン情報を保存するかどうかCardfoldが確認します。"
+ },
+ "nichtVorgemerkt": {
+  "message": "ログイン情報を控えられませんでした。Cardfoldを一度開いてから、もう一度お試しください。"
+ }
+}

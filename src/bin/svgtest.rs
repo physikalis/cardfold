@@ -1,6 +1,7 @@
 //! Rendertest der portierten Kartengrafik (Vorlage vorn/hinten nebeneinander).
 #[path = "../i18n.rs"] #[allow(dead_code)] mod i18n;
 #[path = "../design.rs"] mod design;
+#[path = "../klickfeld.rs"] mod klickfeld;
 #[path = "../card.rs"] mod card;
 #[path = "../strichcode.rs"] #[allow(dead_code)] mod strichcode;
 #[path = "../templates.rs"] #[allow(dead_code)] mod templates;

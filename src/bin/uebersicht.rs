@@ -3,6 +3,7 @@
 //! Aufruf: uebersicht <tresor.kdbx> <ausgabeordner>, Passwort in CARDFOLD_PW, Logos in CARDFOLD_LOGOS.
 #[path = "../i18n.rs"] #[allow(dead_code)] mod i18n;
 #[path = "../design.rs"] #[allow(dead_code)] mod design;
+#[path = "../klickfeld.rs"] mod klickfeld;
 #[path = "../card.rs"] #[allow(dead_code)] mod card;
 #[path = "../strichcode.rs"] #[allow(dead_code)] mod strichcode;
 #[path = "../templates.rs"] #[allow(dead_code)] mod templates;

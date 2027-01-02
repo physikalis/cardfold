@@ -18,6 +18,10 @@ scheitert("falsches Passwort öffnet") { _ = try AutofillKern.datenschluessel(da
 scheitert("anderes Gerät öffnet") { _ = try AutofillKern.datenschluessel(datei, passwort: "Prüf-Wort", geraet: Data(repeating: 8, count: 32)) }
 scheitert("leeres Passwort erlaubt") { _ = try AutofillKern.versiegeln(json, passwort: "", geraet: geraet, datenschluessel: daten, runden: 1000) }
 scheitert("falscher Schlüssel öffnet") { _ = try AutofillKern.oeffnen(datei, datenschluessel: geraet) }
+// Ablage einer älteren Fassung ohne „hosts“ (oben) und mit mehreren Adressen
+pruefe(liste[0].rechner == ["example.org"] && liste[1].rechner.isEmpty && liste[0].guete("login.example.org") == 2, "alte Ablage")
+let mehrere = try JSONDecoder().decode([AutofillKern.Anmeldung].self, from: Data(#"[{"id":"a","titel":"Seite","host":"example.org","hosts":["example.org","konto.example.net"],"user":"erika","pass":"p","otp":null}]"#.utf8))
+pruefe(mehrere[0].guete("konto.example.net") == 2 && mehrere[0].guete("example.org") == 2 && mehrere[0].guete("example.com") == 0, "mehrere Adressen")
 let text = String(decoding: datei, as: UTF8.self)
 pruefe(!text.contains("Streng") && !text.contains("example.org"), "Klartext in der Datei")
 let vorher = Date()

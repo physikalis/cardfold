@@ -1,17 +1,17 @@
 //! Autofill-Dienst (Kotlin) → Rust: Kartendaten ausfüllen und neue Anmeldungen speichern.
 //! Läuft im Prozess des Dienstes bzw. der kleinen Autofill-Activity, ohne Slint-Oberfläche.
-//! Genutzt wird immer der Tresor „aktuell“ (wie findLogins).
+//! Genutzt wird immer der Tresor zum Ausfüllen (`merker::ausfuell_tresor`), wie in findLogins.
 
 use crate::*;
 
-fn out(env: &JNIEnv, s: String) -> jstring {
+pub(crate) fn out(env: &JNIEnv, s: String) -> jstring {
     env.new_string(s).map(|s| s.into_raw()).unwrap_or(std::ptr::null_mut())
 }
 
 fn err(msg: impl std::fmt::Display) -> String { serde_json::json!({"error": msg.to_string()}).to_string() }
 
-fn open(dir: &str, pw: &str) -> Result<vault::Vault, String> {
-    let path = vault_path(Path::new(dir)).ok_or_else(|| sprache::kt("andAfNoVault"))?;
+pub(crate) fn open(dir: &str, pw: &str) -> Result<vault::Vault, String> {
+    let path = merker::ausfuell_tresor(Path::new(dir)).ok_or_else(|| sprache::kt("andAfNoVault"))?;
     schluessel::oeffnen(&path, pw).map_err(|e| match e { vault::VaultError::WrongPassword => sprache::kt("andWrongPassword"), e => e.to_string() })
 }
 
@@ -41,14 +41,15 @@ fn find_cards(dir: &str, pw: &str) -> String {
         let (month, year) = match expiry.split_once('/') { Some((m, y)) => (m.to_string(), format!("20{y}")), None => (String::new(), String::new()) };
         list.push(serde_json::json!({
             "title": e.title, "number": number, "member": member, "holder": e.get("Cardholder").unwrap_or(""), "expiry": expiry,
-            "month": month, "year": year, "cvv": e.get("CVV").unwrap_or(""), "network": e.get("Network").unwrap_or(""),
+            "month": month, "year": year, "cvv": crate::klickfeld::reiner_wert("", "CVV", e.get("CVV").unwrap_or("")), "network": e.get("Network").unwrap_or(""),
         }));
     }
     serde_json::Value::Array(list).to_string()
 }
 
 /// Vor dem Speichern prüfen, ob es für die App/Webseite und den Benutzer schon eine Anmeldung gibt.
-/// {"status":"new"} | {"status":"exists","uuid","title","user","same"} | {"error"}; `same` = steht mit diesem Passwort schon im Tresor.
+/// {"status":"new"} | {"status":"exists","uuid","title","user","same"} | {"status":"address","uuid","title"} | {"error"};
+/// `same` = steht mit diesem Passwort schon im Tresor, „address“ = dort nur ohne diese Adresse.
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_de_physikalis_cardfold_rs_Native_saveCheck<'l>(mut env: JNIEnv<'l>, _c: JClass<'l>, dir: JString<'l>, pw: JString<'l>, url: JString<'l>, user: JString<'l>, pass: JString<'l>) -> jstring {
     let dir = jstr(&mut env, &dir).unwrap_or_default();
@@ -61,25 +62,32 @@ pub extern "system" fn Java_de_physikalis_cardfold_rs_Native_saveCheck<'l>(mut e
     out(&env, r)
 }
 
-/// Gehört der Eintrag zur App bzw. Webseite? 2 = gleiche App oder gleicher Rechner, 1 = Unteradresse davon, 0 = nein.
+/// Gehört der Eintrag mit einer seiner Adressen zur App bzw. Webseite? 3 = gleiche App oder genau dieser Rechner,
+/// sonst wie `adressen::passt`.
 fn same_target(live: &[vault::Entry], e: &vault::Entry, url: &str) -> u8 {
-    let have = &verweise::feld(live, e, "URL");
-    if url.starts_with("androidapp://") { return if have == url { 2 } else { 0 }; }
-    if have.starts_with("androidapp://") { return 0; }
-    let (h, da) = (import::host_of(url), import::host_of(have));
-    if h.is_empty() || da.is_empty() { 0 } else if h == da { 2 } else if da.contains('.') && h.ends_with(&format!(".{da}")) { 1 } else { 0 }
+    adressen::adressen(live, e).iter().map(|u| match adressen::passt(u, url) {
+        2 if adressen::rechner(u.trim().trim_matches('"')).0 == adressen::rechner(url).0 => 3,
+        n => n,
+    }).max().unwrap_or(0)
 }
 
 /// Vorhandene Anmeldung für Seite und Benutzer (KeePass-Feldverweise aufgelöst); der genaue Rechner geht vor.
 /// Ohne Benutzername nur, wenn genau ein Eintrag in Frage kommt.
 pub(crate) fn treffer<'a>(live: &'a [vault::Entry], url: &str, user: &str) -> Option<&'a vault::Entry> {
-    for stufe in [2, 1] {
+    for stufe in [3, 2, 1] {
         let alle: Vec<&vault::Entry> = live.iter().filter(|e| e.get("Password").is_some() && same_target(live, e, url) == stufe).collect();
         let hit = if user.is_empty() { if alle.len() == 1 { alle.first().copied() } else { None } }
                   else { alle.iter().copied().find(|e| verweise::feld(live, e, "UserName").eq_ignore_ascii_case(user)) };
         if hit.is_some() || (user.is_empty() && !alle.is_empty()) { return hit; }
     }
     None
+}
+
+/// Dieselbe Anmeldung liegt schon im Tresor, nur ohne diese Adresse: ergänzen statt doppelt anlegen (wie src/browser_eigen.rs).
+/// Nur sinnvoll, wenn `treffer` nichts findet.
+pub(crate) fn ohne_adresse<'a>(live: &'a [vault::Entry], user: &str, pass: &str) -> Option<&'a vault::Entry> {
+    if user.is_empty() || pass.is_empty() { return None; }
+    live.iter().find(|e| verweise::feld(live, e, "UserName").eq_ignore_ascii_case(user) && verweise::feld(live, e, "Password") == pass)
 }
 
 fn save_check(dir: &str, pw: &str, url: &str, user: &str, pass: &str) -> String {
@@ -95,11 +103,14 @@ fn pruefen(live: &[vault::Entry], url: &str, user: &str, pass: &str) -> serde_js
     let same = live.iter().find(schon_da);
     match same.or_else(|| treffer(live, url, user)) {
         Some(e) => serde_json::json!({"status": "exists", "uuid": e.uuid, "title": f(e, "Title"), "user": f(e, "UserName"), "same": same.is_some()}),
-        None => serde_json::json!({"status": "new"}),
+        None => match ohne_adresse(live, user, pass) {
+            Some(e) => serde_json::json!({"status": "address", "uuid": e.uuid, "title": f(e, "Title")}),
+            None => serde_json::json!({"status": "new"}),
+        },
     }
 }
 
-/// Anmeldung schreiben. `json`: {"action":"new"|"update","uuid","title","user","pass","url"}.
+/// Anmeldung schreiben. `json`: {"action":"new"|"update"|"address","uuid","title","user","pass","url"}; `title` zählt nur bei „new“.
 /// Antwort {"ok":true,"title"} oder {"error"}.
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_de_physikalis_cardfold_rs_Native_saveCommit<'l>(mut env: JNIEnv<'l>, _c: JClass<'l>, dir: JString<'l>, pw: JString<'l>, json: JString<'l>) -> jstring {
@@ -126,8 +137,8 @@ fn save_commit(dir: &str, pw: &str, json: &str) -> String {
 pub(crate) fn anwenden(v: &mut vault::Vault, j: &serde_json::Value) -> Result<String, String> {
     let g = |k: &str| j.get(k).and_then(|x| x.as_str()).unwrap_or("").to_string();
     let (action, uuid, title, user, pass, url) = (g("action"), g("uuid"), g("title"), g("user"), g("pass"), g("url"));
-    let (live, _) = if action == "update" { v.entries() } else { (vec![], vec![]) };
-    let mut e = if action == "update" {
+    let (live, _) = if action == "new" { (vec![], vec![]) } else { v.entries() };
+    let mut e = if action != "new" {
         match live.iter().find(|e| e.uuid == uuid) { Some(e) => e.clone(), None => return Err(sprache::kt("andAfEntryGone")) }
     } else {
         let mut e = v.new_entry("login");
@@ -135,7 +146,12 @@ pub(crate) fn anwenden(v: &mut vault::Vault, j: &serde_json::Value) -> Result<St
         e.set("URL", &url);
         e
     };
-    if action == "update" && !title.trim().is_empty() && verweise::feld(&live, &e, "Title") != title.trim() { e.title = title.trim().to_string(); }
+    if action == "address" {
+        let k = if e.get("URL").is_none() { "URL".to_string() } else { adressen::freies_feld(|k| e.get(k).is_some()) };
+        e.set(&k, &url);
+        e.modified = chrono::Utc::now().naive_utc();
+        return v.upsert(&e).map(|_| e.title.clone()).map_err(|x| x.to_string());
+    }
     // Steht im Feld nur ein KeePass-Feldverweis, bekommt wie bei KeePassXC das Original den neuen Wert.
     let mut geaendert = vec![e.clone()];
     if !user.is_empty() && verweise::feld(&live, &e, "UserName") != user { verweise::setzen(&live, &e, "UserName", &user, &mut geaendert); }
@@ -146,6 +162,16 @@ pub(crate) fn anwenden(v: &mut vault::Vault, j: &serde_json::Value) -> Result<St
     Ok(geaendert[0].title.clone())
 }
 
+/// Rechnernamen der Webadressen ohne „www.“ und Port, jeder einmal; Adressen von Android-Apps zählen nicht.
+pub(crate) fn rechnernamen<'a>(urls: impl Iterator<Item = &'a str>) -> Vec<String> {
+    let mut aus = vec![];
+    for u in urls.map(|u| u.trim().trim_matches('"')).filter(|u| !u.starts_with("androidapp:")) {
+        let h = adressen::rechner(u).0;
+        if !h.is_empty() && !aus.contains(&h) { aus.push(h); }
+    }
+    aus
+}
+
 /// Anmeldungen für die AutoFill-Erweiterung auf iPhone und iPad (`ios/autofill/Kern.swift`): alle Einträge mit Passwort
 /// oder Zwei-Faktor-Code. Die App legt die Liste nur verschlüsselt ab und nur, wenn AutoFill in iOS eingeschaltet ist.
 #[cfg_attr(not(target_os = "ios"), allow(dead_code))]
@@ -154,13 +180,12 @@ pub(crate) fn apple_liste(live: &[vault::Entry]) -> serde_json::Value {
         let f = |k: &str| verweise::feld(live, e, k);
         let (pass, otp) = (f("Password"), totp::from_values(&e.values));
         if pass.is_empty() && otp.is_none() { return None; }
-        let url = f("URL");
-        let host = if url.starts_with("androidapp:") { String::new() } else { import::host_of(&url).split(':').next().unwrap_or_default().to_string() };
+        let hosts = rechnernamen(adressen::adressen(live, e).iter().map(String::as_str));
         // Vielflieger- und Kundenkonten: Die Nummer der Karte ist dort oft der Benutzername.
         let user = ["UserName", "Member Number", "Customer Number"].iter().map(|k| f(k)).find(|w| !w.trim().is_empty()).unwrap_or_default();
         let otp = otp.map(|t| serde_json::json!({"geheim": totp::base32_encode(&t.secret), "schritt": t.period.max(1), "stellen": t.digits, "steam": t.steam,
             "art": match t.algo { totp::Algo::Sha1 => 1, totp::Algo::Sha256 => 256, totp::Algo::Sha512 => 512 }}));
-        Some(serde_json::json!({"id": e.uuid, "titel": f("Title"), "host": host, "user": user, "pass": pass, "otp": otp}))
+        Some(serde_json::json!({"id": e.uuid, "titel": f("Title"), "host": hosts.first().map_or("", String::as_str), "hosts": hosts, "user": user, "pass": pass, "otp": otp}))
     }).collect()
 }
 
@@ -184,15 +209,30 @@ pub(crate) mod tests {
         assert_eq!(p("https://kunde.comdirect.de", "12345678", "pin"), ("exists".into(), true));
         assert_eq!(p("https://www.comdirect.de", "12345678", "pin"), ("exists".into(), true));
         assert_eq!(p("https://www.comdirect.de", "999", "pin"), ("new".into(), false));
+        // Dieselbe Anmeldung auf einer Seite oder in einer App, die der Eintrag noch nicht kennt
+        assert_eq!(p("https://www.comdirect.com", "12345678", "pin"), ("address".into(), false));
+        assert_eq!(p("androidapp://com.comdirect.app", "12345678", "pin"), ("address".into(), false));
+        assert_eq!(p("https://www.comdirect.com", "12345678", "anders"), ("new".into(), false));
+        assert_eq!(p("https://www.comdirect.com", "", "pin"), ("new".into(), false));
         // Ähnlicher Name: nur für die Reihenfolge
         assert!(crate::app_aehnlich("com.comdirect.phototan", "https://www.comdirect.de") && crate::app_aehnlich("de.ing.banking", "https://www.ing.de"));
         assert!(!crate::app_aehnlich("com.banking.app", "https://www.ing.de") && !crate::app_aehnlich("com.android.app", "") && !crate::app_aehnlich("com.comdirect.phototan", app));
     }
 
     #[test]
+    fn zusatzadressen_zaehlen_mit() {
+        let live = [eintrag("a", &[("URL", "https://www.example.de"), ("KP2A_URL", "https://konto.example.org"), ("KP2A_URL_1", "androidapp://de.example"), ("UserName", "erika"), ("Password", "p")]),
+                    eintrag("b", &[("URL", "https://example.org"), ("UserName", "erika"), ("Password", "q")])];
+        let t = |url: &str| treffer(&live, url, "erika").map(|e| e.uuid.as_str());
+        assert_eq!((t("androidapp://de.example"), t("https://konto.example.org"), t("https://login.example.org"), t("androidapp://de.fremd")), (Some("a"), Some("a"), Some("b"), None));
+        let adr = adressen::adressen(&live, &live[0]);
+        assert_eq!([url_score(&adr, "de.example", ""), url_score(&adr, "org.browser", "konto.example.org"), url_score(&adr, "org.browser", "shop.example.org"), url_score(&adr, "de.fremd", ""), url_score(&adr, "", "")], [2, 2, 1, 0, 0]);
+    }
+
+    #[test]
     fn liste_fuer_apple_autofill() {
         let e = eintrag;
-        let live = [e("a", &[("URL", "https://www.example.org:8443/x"), ("UserName", "erika"), ("Password", "p1")]),
+        let live = [e("a", &[("URL", "https://www.example.org:8443/x"), ("KP2A_URL", "androidapp://org.example"), ("KP2A_URL_1", "https://example.org"), ("KP2A_URL_2", "konto.example.net"), ("UserName", "erika"), ("Password", "p1")]),
                     e("b", &[("Card Number", "4111111111111111"), ("PIN", "1234")]),
                     e("c", &[("URL", "androidapp://org.example"), ("Member Number", "M 1"), ("Password", "p2")]),
                     e("d", &[(totp::KEY_OTP, "otpauth://totp/x?secret=JBSWY3DPEHPK3PXP&digits=8&algorithm=SHA256&period=60")])];
@@ -200,7 +240,8 @@ pub(crate) mod tests {
         let l = j.as_array().unwrap();
         assert_eq!(l.iter().map(|x| x["id"].as_str().unwrap()).collect::<Vec<_>>(), ["a", "c", "d"]);
         assert_eq!((l[0]["host"].as_str(), l[0]["pass"].as_str()), (Some("example.org"), Some("p1")));
-        assert_eq!((l[1]["host"].as_str(), l[1]["user"].as_str()), (Some(""), Some("M 1")));
+        assert_eq!(l[0]["hosts"], serde_json::json!(["example.org", "konto.example.net"]));
+        assert_eq!((l[1]["host"].as_str(), l[1]["hosts"].as_array().unwrap().len(), l[1]["user"].as_str()), (Some(""), 0, Some("M 1")));
         assert_eq!(l[2]["otp"], serde_json::json!({"geheim": "JBSWY3DPEHPK3PXP", "schritt": 60, "stellen": 8, "steam": false, "art": 256}));
         assert!(!j.to_string().contains("1234\"") && !j.to_string().contains("4111111111111111"));
     }

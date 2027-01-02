@@ -28,7 +28,11 @@ fn main() {
         res.compile().expect("Programmsymbol lässt sich nicht einbauen");
     }
     // Banklogos fest einbauen, damit die exe ohne Logo-Ordner auskommt.
-    let dir = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("data/logos");
+    // Ohne den privaten Ordner oder mit CARDFOLD_NUR_FREIE_LOGOS=1 (öffentliches Setup): nur die frei lizenzierten aus data/logos-frei.
+    println!("cargo:rerun-if-env-changed=CARDFOLD_NUR_FREIE_LOGOS");
+    let data = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("data");
+    let nur_frei = std::env::var("CARDFOLD_NUR_FREIE_LOGOS").is_ok_and(|v| v == "1");
+    let dir = if !nur_frei && data.join("logos").is_dir() { data.join("logos") } else { data.join("logos-frei") };
     println!("cargo:rerun-if-changed={}", dir.display());
     let mut names: Vec<_> = std::fs::read_dir(&dir).map(|r| r.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "svg")).collect()).unwrap_or_default();
     nur_benutzte_motive(&mut names, &dir.with_file_name("designs"));

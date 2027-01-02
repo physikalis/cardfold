@@ -33,7 +33,9 @@ mod esta;
 mod i18n;
 mod browser;
 mod browser_schluessel;
+mod browser_eigen;
 mod browser_ui;
+mod adressen;
 mod ewallet;
 mod import;
 mod import_ui;
@@ -41,6 +43,12 @@ mod import_formate;
 mod wappen;
 #[cfg(windows)]
 mod clip_win;
+#[cfg(windows)]
+use clip_win as clip;
+#[cfg(target_os = "linux")]
+mod clip_linux;
+#[cfg(target_os = "linux")]
+use clip_linux as clip;
 #[cfg(windows)]
 mod hello;
 
@@ -55,9 +63,21 @@ mod notfall;
 #[cfg(windows)]
 mod autotype_win;
 #[cfg(windows)]
+use autotype_win as autotype;
+#[cfg(target_os = "linux")]
+mod autotype_linux;
+#[cfg(target_os = "linux")]
+use autotype_linux as autotype;
+#[cfg(any(windows, target_os = "linux"))]
 mod autotype_ui;
+mod tippfolge;
 mod icons;
 mod settings;
+mod instanz;
+#[path = "../android/rust/src/zwischenstand.rs"]
+mod zwischenstand;
+#[cfg(target_os = "linux")]
+mod linux;
 mod eigenes_netz;
 mod sync;
 mod sync_ui;
@@ -73,13 +93,14 @@ mod staerke;
 mod sicherheit;
 mod sicherheit_ui;
 mod wlan;
-#[cfg(windows)]
-mod kamera_win;
+#[cfg(any(windows, target_os = "linux"))]
+mod kamera;
 mod totp;
 mod totp_uebernahme;
 mod totp_ui;
 mod vielflieger;
 mod baum_ui;
+mod klickfeld;
 mod strichcode;
 mod codekarte;
 mod code_lesen;
@@ -88,6 +109,8 @@ mod vorlagen;
 mod generator_ui;
 #[cfg(test)]
 mod generator_test;
+#[cfg(test)]
+mod klickfeld_test;
 mod visa_ui;
 
 use card::{Face, Logos};
@@ -295,7 +318,9 @@ fn idle_secs() -> u64 {
         (GetTickCount().wrapping_sub(li.dwTime) / 1000) as u64
     }
 }
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+fn idle_secs() -> u64 { linux::leerlauf() }
+#[cfg(not(any(windows, target_os = "linux")))]
 fn idle_secs() -> u64 { 0 }
 
 /// Bildschirm gesperrt (Windows-Sperrbildschirm)?
@@ -309,7 +334,9 @@ fn screen_locked() -> bool {
         false
     }
 }
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+fn screen_locked() -> bool { linux::gesperrt() }
+#[cfg(not(any(windows, target_os = "linux")))]
 fn screen_locked() -> bool { false }
 
 // ---- Zustand ----------------------------------------------------------------------------
@@ -345,6 +372,10 @@ struct Ed {
     vi: usize,
     is_new: bool,
     work: Entry,
+    /// Entwurf, aus dem der Editor stammt; verschwindet mit Speichern oder Verwerfen
+    entwurf: Option<PathBuf>,
+    /// Stand beim Öffnen des Editors (ein Abgleich kann den Eintrag inzwischen ändern)
+    basis: Entry,
     title: String,
     custom: Vec<FieldDef>,
     pending: Vec<(String, Vec<u8>)>,
@@ -372,7 +403,7 @@ struct Ed {
 struct Te { vi: usize, id: Option<String>, readonly: bool, name: String, icon: String, show_card: bool, payment: bool, default_design: Option<String>, fields: Vec<FieldDef>,
            new_tag: String, warn: Option<i64>, groups: Vec<String>, from_ed: bool }
 
-enum ConfirmAct { Update, Browser(browser_ui::BrAsk), WipeExport, DeleteFolder(usize, String, String), Discard, DeleteForever(usize, String), DeleteType(usize, String), RemoveDevice(usize, String) }
+enum ConfirmAct { Update, Beenden, Entwurf(usize, PathBuf), EntwurfWeg(PathBuf), Browser(browser_ui::BrAsk), WipeExport, DeleteFolder(usize, String, String), Discard, DeleteForever(usize, String), DeleteType(usize, String), RemoveDevice(usize, String) }
 enum InputAct { EditorField, TypeField, RenameField(usize), RenameDevice(usize), TypeOptions(usize) }
 enum ListAct { FolderBank(Vec<Option<String>>), Move(usize, String, Vec<String>), AutoType(isize, Vec<(usize, String, Option<String>)>), Keyfile(usize, Vec<String>) }
 enum SnackAct { Undo(PathBuf, String), Expiring(PathBuf), TrashFile(Vec<PathBuf>) }
@@ -432,6 +463,8 @@ struct App {
     pw_geleert: bool,
     opened_at: Instant,
     sync: sync_ui::SyncState,
+    /// Misslungene Sicherung nur einmal je Sitzung melden
+    sicherung_gemeldet: bool,
     im: Option<import_ui::ImState>,
     ga: Option<totp_ui::GaState>,
     /// Kamerafenster des Editors (Zwei-Faktor-QR-Code)
@@ -507,7 +540,7 @@ impl App {
     fn fmt_date(&self, d: chrono::NaiveDateTime) -> String {
         use chrono::TimeZone;
         let l = chrono::Local.from_utc_datetime(&d);
-        match self.lang { 1 => l.format("%-m/%-d/%Y").to_string(), 2 => l.format("%-d/%-m/%Y").to_string(), _ => l.format("%-d.%-m.%Y").to_string() }
+        l.format(i18n::datumsformat(self.lang)).to_string()
     }
     fn duration_label(&self, s: u64) -> String {
         if s == 0 { self.t("durationImmediately") }
@@ -593,6 +626,14 @@ impl App {
     /// Ausweise, Pässe, WLAN, Allzweckkarte und Bezahldienste zeichnet doks.rs, die Konto-Karte mit GiroCode
     /// qr_ui.rs (None = normale Bankkarte).
     fn special_image(&self, vi: usize, e: &Entry, t: &CardType, back: bool, masked: bool, px: f64, pending: &[(String, Vec<u8>)]) -> Option<Image> {
+        let (svg, hochkant) = self.special_svg(vi, e, t, back, masked, pending)?;
+        let h = (px / 1.5858).round();
+        let w = if hochkant { (h / 1.5858).round() } else { px.round() };
+        card::rasterize(&svg, w as u32, h as u32).map(slint::Image::from_rgba8_premultiplied)
+    }
+
+    /// Bild einer Sonderkarte als SVG und ob es hochkant steht.
+    fn special_svg(&self, vi: usize, e: &Entry, t: &CardType, back: bool, masked: bool, pending: &[(String, Vec<u8>)]) -> Option<(String, bool)> {
         if !sonderkarte(&t.id) { return None; }
         let get = |k: &str| e.get(k).map(String::from);
         let v = doks::Values { get: &get };
@@ -619,16 +660,12 @@ impl App {
         };
         let photo_s;
         if t.id == "bank_account" {
-            let svg = self.giro_svg(e, &look(), back, masked);
-            let h = (px / 1.5858).round();
-            return card::rasterize(&svg, px.round() as u32, h as u32).map(slint::Image::from_rgba8_premultiplied);
+            return Some((self.giro_svg(e, &look(), back, masked), false));
         }
         if codekarte::ist_codekarte(&t.id) {
             let daten = codekarte::daten(e, t, &look(), photo(), &labels);
             let svg = doks::special_svg(&doks::Special::Code { daten }, &v, &labels, back, masked);
-            let h = (px / 1.5858).round();
-            let w = if codekarte::hochkant(e, t) { (h / 1.5858).round() } else { px.round() };
-            return card::rasterize(&svg, w as u32, h as u32).map(slint::Image::from_rgba8_premultiplied);
+            return Some((svg, codekarte::hochkant(e, t)));
         }
         let special = match t.id.as_str() {
             "wifi" => doks::Special::Wifi { look: look() },
@@ -651,9 +688,7 @@ impl App {
                 doks::Special::Doc { kind, photo: photo_s.as_deref() }
             }
         };
-        let svg = doks::special_svg(&special, &v, &labels, back, masked);
-        let h = (px / 1.5858).round();
-        card::rasterize(&svg, px.round() as u32, h as u32).map(slint::Image::from_rgba8_premultiplied)
+        Some((doks::special_svg(&special, &v, &labels, back, masked), false))
     }
 
     /// Kleines einfarbiges Logo (Bank, sonst Netz) für die Liste: weiß mit Deckkraft, Slint färbt es im Farbschema ein.
@@ -799,13 +834,13 @@ impl App {
                 eprintln!("Tresor geöffnet in {ms} ms");
                 self.opened_at = Instant::now();
                 self.st.add_recent(&v.path.to_string_lossy());
-                if created || self.st.reminder_next_ms.is_none() { self.reset_reminder(); } else if typed { self.reminder_passed(); }
+                let ort = v.path.to_string_lossy().to_string();
+                if created || typed || self.st.reminder_next(&ort).is_none() { self.st.reminder_set(&ort, !created && typed, now_ms()); }
                 let path = v.path.clone();
                 self.vaults.push(OV::new(v));
                 self.store_due(self.vaults.len() - 1);
                 self.sync_vault_opened(self.vaults.len() - 1);
-                browser_ui::broadcast(false);
-                if let Some(issue) = self.vaults.last().and_then(|o| o.v.backup_issue.clone()) { eprintln!("Sicherung: {issue}"); }
+                self.nach_speichern(self.vaults.len() - 1);
                 self.target = Target::Section(path, CARDS.into());
                 w.set_start_mode(ss("list"));
                 w.set_locked_note(false);
@@ -827,8 +862,11 @@ impl App {
                     }
                 }
                 // Nur nach Windows Hello fragen: Wer das Passwort gerade eingetippt hat, kennt es.
-                let due = !typed && self.st.reminder_enabled && self.st.reminder_next_ms.is_some_and(|n| now_ms() >= n);
+                let due = !typed && self.st.reminder_enabled && self.st.reminder_next(&ort).is_some_and(|n| now_ms() >= n);
                 if due { self.open_pw(self.vaults.len() - 1, "remind"); }
+                self.entwurf_anbieten(self.vaults.len() - 1);
+                // Zuletzt: Der Browser fragt sofort zurück.
+                self.br_stand();
             }
             Err(VaultError::WrongPassword) => w.set_unlock_error(ss(self.t(if self.st.keyfiles.contains_key(&p.to_string_lossy().to_string()) { "wrongPasswordOrKeyfile" } else { "wrongPassword" }))),
             Err(e) => {
@@ -880,10 +918,13 @@ impl App {
         if self.vaults.is_empty() { return; }
         // Stand der Termine nach Änderungen merken, damit der Hinweis auf der Startseite stimmt.
         for vi in 0..self.vaults.len() { self.store_due(vi); }
-        browser_ui::broadcast(true);
+        let entwurf = self.entwurf_sichern();
+        let rest = self.rest_speichern().or(entwurf);
         // Offene Rückfrage verwerfen (eine wartende Browser-Anfrage bekommt dann „abgebrochen“).
         self.confirm = None;
         self.vaults.clear();
+        self.titel();
+        self.br_stand();
         self.cache.clear();
         self.ed = None;
         self.de = None;
@@ -911,6 +952,7 @@ impl App {
         w.set_start_as_route(false);
         w.set_locked_note(true);
         self.refresh_recent();
+        if let Some(m) = rest { self.snack(m, None); }
     }
 
     // ---- Hauptansicht ------------------------------------------------------------------
@@ -922,7 +964,15 @@ impl App {
         self.refresh_all();
     }
 
+    /// Fenstertitel: offene Tresore, dazu „portabel“, wenn die Daten neben dem Programm liegen.
+    fn titel(&self) {
+        let mut t: String = self.vaults.iter().map(|o| format!(" · {}", o.v.name())).collect();
+        if datenort::portable_dir().is_some() { t.push_str(&format!(" · {}", self.t("portable"))); }
+        self.w().set_title_extra(ss(t));
+    }
+
     fn refresh_all(&mut self) {
+        self.titel();
         self.rebuild_nav();
         self.refresh_content();
         self.refresh_settings();
@@ -1231,7 +1281,7 @@ impl App {
                 // Was auf der Karte steht, zeigt die offene Karte; die Tabelle enthält nur die übrigen Daten.
                 if t.show_as_card && f.copy_below() && !sonderkarte(&t.id) {
                     let label = self.field_label(f);
-                    let cv = if f.kind == "pan" || f.kind == "iban" { raw.replace(' ', "") } else { raw.to_string() };
+                    let cv = klickfeld::reiner_wert(&f.kind, &f.key, raw);
                     on_card.push(DField { header: ss(""), key: ss(&f.key), label: ss(&label), value: ss(""), secret: false, revealed: false, kind: ss(&f.kind), warn: ss(""), verweis: ss("") });
                     on_card_copy.push((label, cv));
                     continue;
@@ -1242,6 +1292,7 @@ impl App {
                 let display = if secret && !revealed { "••••••••".to_string() } else {
                     match f.kind.as_str() {
                         "pan" => card::format_pan(raw),
+                        "iban" => card::group4(raw),
                         "select" | "select_free" => self.option_label(f, raw),
                         "boolean" => if raw == "true" { self.t("yes") } else { self.t("no") },
                         // Ältere Einträge: Datum einheitlich TT.MM.JJJJ zeigen (gespeichert bleibt, was da steht).
@@ -1272,7 +1323,7 @@ impl App {
                 let verweis = verweise.get(&f.key).map(|b| self.verweis_text(b)).unwrap_or_default();
                 rows.push(DField { header: ss(if first { self.group_label(&g).to_uppercase() } else { String::new() }), key: ss(&f.key), label: ss(&label),
                     value: ss(display), secret, revealed, kind: ss(dkind), warn: ss(warn), verweis: ss(verweis) });
-                let cv = if let Some(u) = link { format!("{ENTRY_LINK}{vi}::{u}") } else if f.kind == "pan" || f.kind == "iban" { raw.replace(' ', "") } else { raw.to_string() };
+                let cv = if let Some(u) = link { format!("{ENTRY_LINK}{vi}::{u}") } else { klickfeld::reiner_wert(&f.kind, &f.key, raw) };
                 copy.push((label, cv));
                 first = false;
             }
@@ -1387,7 +1438,7 @@ impl App {
         w.set_d_banner_action(ss(if t.id == "wifi" && banner_err { self.t("moveToArchive") } else { String::new() }));
         w.set_d_modified(ss(self.tf("modifiedOn", &[("date", &self.fmt_date(e.modified))])));
         w.set_d_favorite(e.favorite);
-        w.set_d_can_autotype(cfg!(windows) && e.get("Password").is_some());
+        w.set_d_can_autotype(autotype_geht() && e.get("Password").is_some());
         w.set_d_has_qr(self.qr_of(&e, &t).is_some());
         w.set_d_is_code(self.code_zeigbar(&e, &t).is_some());
         w.set_d_has_app(t.id == "payment_service" && self.app_url(&e).is_some());
@@ -1544,23 +1595,43 @@ impl App {
         if e.folder != fu { self.move_entry_pub(vi, &e, &fu); }
     }
 
-    /// Klick auf die offene Karte (fx, fy = Anteil von Breite/Höhe): Feld kopieren, sonst umdrehen.
+    /// Klick auf die offene Karte (fx, fy = Anteil von Breite/Höhe der gezeigten Seite): Steht dort ein Datenfeld, wird es
+    /// kopiert; auf freier Fläche dreht sich die Karte. Gilt für alle Kartenarten, auch in der Vergrößerung.
     fn d_card_tap(&mut self, fx: f32, fy: f32) {
-        let Some((vi, e)) = self.selected_entry() else { return };
-        let t = self.vaults[vi].type_of(&e.type_id);
-        if sonderkarte(&t.id) { self.d_flip(); return; }
-        let d = self.design_for(&e, &t);
-        let face = Self::face_of(&e, &t, false);
-        let hit = card::field_at(&d, &face, self.detail_back, self.style(), fx as f64, fy as f64)
-            .and_then(|k| e.get(k).map(|v| (k, v.trim().to_string())));
-        match hit {
-            Some((k, v)) => {
-                let label = t.field(k).map(|f| self.field_label(f)).unwrap_or_else(|| k.to_string());
-                let v = if k == "Card Number" { v.replace(' ', "") } else { v };
-                self.copy_value(&label, v);
-            }
+        match self.feld_bei(fx as f64, fy as f64) {
+            Some(f) => self.copy_value(&f.label, f.wert),
             None => self.d_flip(),
         }
+    }
+
+    fn feld_bei(&self, fx: f64, fy: f64) -> Option<klickfeld::Feld> {
+        if !(0.0..=1.0).contains(&fx) || !(0.0..=1.0).contains(&fy) { return None; }
+        let (svg, felder, gekennzeichnet) = self.offene_seite()?;
+        klickfeld::finden(card::texte_bei(&svg, fx, fy), &felder, gekennzeichnet).cloned()
+    }
+
+    /// Gezeigte Seite der offenen Karte: Bild, kopierbare Felder und ob das Bild seine Felder kennzeichnet (Bankkarten).
+    fn offene_seite(&self) -> Option<(String, Vec<klickfeld::Feld>, bool)> {
+        let (vi, roh) = self.selected_entry()?;
+        let (e, _) = verweise::aufgeloest(&self.vaults[vi].live, &roh);
+        let t = self.vaults[vi].type_of(&e.type_id);
+        let back = self.detail_back;
+        let svg = match self.special_svg(vi, &e, &t, back, false, &[]) {
+            Some((svg, _)) => svg,
+            None => {
+                let d = self.design_for(&e, &t);
+                let face = Self::face_of(&e, &t, false);
+                let logos = self.logos_for(&d, face.network.as_deref());
+                card::design_to_svg(&d, &face, back, self.style(), &logos, None)
+            }
+        };
+        let mut felder: Vec<klickfeld::Feld> = all_fields(&e, &t).iter()
+            .filter(|f| klickfeld::anklickbar(&f.kind, &f.key) && !INTERNAL_KEYS.contains(&f.key.as_str()) && !totp::is_otp_key(&f.key))
+            .filter_map(|f| Some(klickfeld::Feld { key: f.key.clone(), label: self.field_label(f), wert: klickfeld::reiner_wert(&f.kind, &f.key, e.get(&f.key)?), geheim: f.protected }))
+            .collect();
+        let mrz = self.mrz_of(&e, &t);
+        if !mrz.is_empty() { felder.push(klickfeld::Feld { key: "MRZ".into(), label: "MRZ".into(), wert: mrz.join("\n"), geheim: false }); }
+        Some((svg, felder, !sonderkarte(&t.id)))
     }
 
     /// Offene Karte verdecken (Esc, Klick daneben).
@@ -1585,12 +1656,12 @@ impl App {
 
     fn copy_value(&mut self, label: &str, value: String) {
         let secs = self.st.clipboard_secs;
-        // Zusätzlich „bis zum ersten Einfügen“: verzögerte Bereitstellung (nur Windows).
-        #[cfg(windows)]
-        let once = self.st.clipboard_once && clip_win::copy_once(&value);
-        #[cfg(not(windows))]
+        // Zusätzlich „bis zum ersten Einfügen“: verzögerte Bereitstellung.
+        #[cfg(any(windows, target_os = "linux"))]
+        let once = self.st.clipboard_once && clip::copy_once(&value);
+        #[cfg(not(any(windows, target_os = "linux")))]
         let once = false;
-        let ok = if once { Ok(()) } else { arboard::Clipboard::new().and_then(|mut c| c.set_text(value.clone())) };
+        let ok = if once { Ok(()) } else { clip_setzen(&value) };
         match ok {
             Ok(()) => {
                 // Länger als 30 s: fester Hinweis unten mit „Vergessen“, bis gelöscht wird.
@@ -1647,11 +1718,121 @@ impl App {
     }
 
     fn after_change(&mut self, vi: usize, r: Result<(), VaultError>) -> bool {
-        if let Err(e) = r { self.snack(self.tf("saveFailed", &[("error", &e.to_string())]), None); }
         if let Some(o) = self.vaults.get_mut(vi) { o.refresh(); }
         self.rebuild_nav();
         self.refresh_content();
+        self.nach_speichern(vi);
+        if let Err(e) = &r { self.snack(self.tf("saveFailed", &[("error", &e.to_string())]), None); }
+        r.is_ok()
+    }
+
+    /// Was beim Speichern nebenbei geschah: fremde Änderungen übernommen, Sicherung misslungen (einmal je Sitzung).
+    fn nach_speichern(&mut self, vi: usize) {
+        let Some(o) = self.vaults.get_mut(vi) else { return };
+        let (fremd, sicherung) = (std::mem::take(&mut o.v.zusammengefuehrt), o.v.backup_issue.take());
+        if let Some(i) = sicherung.filter(|_| !self.sicherung_gemeldet) { self.sicherung_gemeldet = true; self.snack(i, None); }
+        if fremd { self.snack(self.t("vaultMergedOutside"), None); }
+    }
+
+    /// Im Editor, Design- oder Typ-Editor steht etwas, das noch nicht gespeichert ist.
+    fn ungespeichert(&self) -> bool {
+        self.de.is_some() || self.te.is_some() || self.ed.as_ref().is_some_and(|e| e.dirty || self.w().get_ed_entry_title() != e.title.as_str())
+    }
+
+    /// Noch nicht Geschriebenes vor dem Sperren oder Beenden sichern. Geht es nicht, kommt der Stand in die Sicherungen.
+    fn rest_speichern(&mut self) -> Option<String> {
+        let mut meldung = None;
+        for vi in 0..self.vaults.len() {
+            let Err(e) = self.vaults[vi].v.save_if_dirty() else { continue };
+            let fehler = self.tf("saveFailed", &[("error", &e.to_string())]);
+            let kopie = match self.vaults[vi].v.rettungskopie() {
+                Some(p) => self.tf("unsavedCopy", &[("path", &p.display().to_string())]),
+                None => self.t("unsavedLost"),
+            };
+            meldung = Some(format!("{fehler}\n{kopie}"));
+        }
+        meldung
+    }
+
+    /// Schließen des Fensters: erlaubt, wenn nichts verloren geht.
+    fn darf_schliessen(&mut self) -> bool {
+        if self.ungespeichert() { self.ask(self.t("discardChangesTitle"), self.t("discardChangesText"), self.t("quitAnyway"), true, ConfirmAct::Beenden); return false; }
+        if let Some(m) = self.rest_speichern() { self.ask(self.t("unsavedTitle"), m, self.t("quitAnyway"), true, ConfirmAct::Beenden); return false; }
         true
+    }
+
+    /// Beenden, sobald die Sicherung am zweiten Ort (oft Netzlaufwerk) geschrieben ist, höchstens 60 s warten.
+    fn beenden(&mut self) {
+        if vault::second_pending() > 0 { self.snack(self.t("backupSecondWaiting"), None); }
+        let t0 = Instant::now();
+        std::thread::spawn(move || {
+            while vault::second_pending() > 0 && t0.elapsed() < Duration::from_secs(60) { std::thread::sleep(Duration::from_millis(200)); }
+            instanz::ende();
+            let _ = slint::invoke_from_event_loop(|| { let _ = slint::quit_event_loop(); });
+        });
+    }
+
+    /// Vor dem Sperren: Ungespeichertes aus dem Editor verschlüsselt ablegen (nur mit dem Tresor lesbar, höchstens 24 Stunden).
+    fn entwurf_sichern(&mut self) -> Option<String> {
+        let titel = self.w().get_ed_entry_title().to_string();
+        if !self.ungespeichert() { return None; }
+        let ed = self.ed.as_ref()?;
+        let mut work = ed.work.clone();
+        if let Some(de) = &self.de { work.design = Some(de.design.clone()); }
+        if !ed.custom.is_empty() { work.set(EXTRA_FIELDS_KEY, &serde_json::Value::Array(ed.custom.iter().map(FieldDef::to_json).collect()).to_string()); }
+        let e = zwischenstand::Entwurf { neu: ed.is_new, eintrag: zwischenstand::eintrag_json(&work), basis: zwischenstand::eintrag_json(&ed.basis), titel,
+                                         bank: ed.bank.clone(), bank_gewaehlt: ed.bank_manual, anhaenge: ed.pending.clone(), entfernt: ed.removed.clone() };
+        let (vi, alt) = (ed.vi, ed.entwurf.clone());
+        match zwischenstand::ablegen(&settings::config_dir(), &mut self.vaults[vi].v, &e, now_ms()) {
+            Ok(p) => { if let Some(a) = alt.filter(|a| *a != p) { let _ = std::fs::remove_file(a); } None }
+            Err(e) => Some(format!("{} ({e})", self.t("andDraftFailed"))),
+        }
+    }
+
+    fn entwurf_anbieten(&mut self, vi: usize) {
+        if self.confirm.is_some() || self.w().get_pw_mode() != "" { return; }
+        let dir = settings::config_dir();
+        zwischenstand::aufraeumen(&dir, now_ms());
+        let Some((p, e)) = zwischenstand::liste(&dir, &self.vaults[vi].v, now_ms()).into_iter().next() else { return };
+        let titel = if e.titel.trim().is_empty() { self.t("untitled") } else { e.titel };
+        self.ask(self.t("andDraftTitle"), self.tf("andDraftText", &[("title", &titel)]), self.t("andDraftContinue"), false, ConfirmAct::Entwurf(vi, p));
+    }
+
+    fn entwurf_fortsetzen(&mut self, vi: usize, p: PathBuf) {
+        let Some(o) = self.vaults.get_mut(vi) else { return };
+        let Some((_, e)) = zwischenstand::liste(&settings::config_dir(), &o.v, now_ms()).into_iter().find(|(q, _)| *q == p) else { self.snack(self.t("andDraftGone"), None); return };
+        // Wurde der Eintrag inzwischen gelöscht, entsteht er neu.
+        let da = o.live.iter().find(|x| !e.neu && Some(x.uuid.as_str()) == e.eintrag["uuid"].as_str()).cloned();
+        let neu = da.is_none();
+        let jetzt = da.unwrap_or_else(|| o.v.new_entry(e.eintrag["typ"].as_str().unwrap_or("login")));
+        let (basis, mut work) = (if neu { jetzt.clone() } else { e.basis(&jetzt) }, jetzt);
+        zwischenstand::eintrag_setzen(&mut work, &e.eintrag);
+        self.open_editor(vi, work, neu);
+        self.w().set_ed_entry_title(ss(&e.titel));
+        if let Some(ed) = self.ed.as_mut() {
+            (ed.basis, ed.bank, ed.bank_manual, ed.pending, ed.removed, ed.dirty, ed.entwurf) = (basis, e.bank, e.bank_gewaehlt, e.anhaenge, e.entfernt, true, Some(p));
+        }
+        let anhaenge = self.ed_anhaenge();
+        self.w().set_ed_attachments(smodel(anhaenge));
+    }
+
+    /// Ein zweiter Start hat hierher verwiesen.
+    fn gerufen(&mut self, datei: Option<PathBuf>) {
+        self.nach_vorn();
+        let Some(p) = datei.filter(|p| p.is_file()) else { return };
+        if self.ungespeichert() { self.snack(self.t("openAfterSaving"), None); return; }
+        self.close_editor();
+        let w = self.w();
+        if !self.vaults.is_empty() && self.vault_index(&p).is_none() { w.set_page(ss("start")); w.set_start_as_route(true); }
+        self.show_unlock(p);
+    }
+
+    fn nach_vorn(&self) {
+        #[cfg(any(windows, target_os = "linux"))]
+        autotype::raise_own();
+        let w = self.w();
+        w.window().set_minimized(false);
+        let _ = w.show();
     }
 
     fn d_favorite(&mut self) {
@@ -1832,11 +2013,17 @@ impl App {
     fn confirm_result(&mut self, ok: bool) {
         self.w().set_confirm_open(false);
         let Some(act) = self.confirm.take() else { return };
-        if !ok { return; }
+        if !ok {
+            if let ConfirmAct::Entwurf(_, p) = act { self.ask(self.t("andDraftDiscardTitle"), self.t("andDraftDiscardText"), self.t("discard"), true, ConfirmAct::EntwurfWeg(p)); }
+            return;
+        }
         match act {
+            ConfirmAct::Entwurf(vi, p) => self.entwurf_fortsetzen(vi, p),
+            ConfirmAct::EntwurfWeg(p) => { let _ = std::fs::remove_file(p); }
             ConfirmAct::Browser(a) => self.br_confirmed(a),
             ConfirmAct::WipeExport => self.fx_wipe(true),
             ConfirmAct::Update => self.up_starten(),
+            ConfirmAct::Beenden => { self.ed = None; self.de = None; self.te = None; self.beenden(); }
             ConfirmAct::Discard => self.close_editor(),
             ConfirmAct::DeleteFolder(vi, u, n) => self.fo_delete_confirmed(vi, u, n),
             ConfirmAct::DeleteForever(vi, uuid) => { let r = self.vaults[vi].v.delete_permanently(&uuid); self.after_change(vi, r); }
@@ -1876,7 +2063,7 @@ impl App {
     fn open_editor(&mut self, vi: usize, work: Entry, is_new: bool) {
         let custom = parse_extra_fields(work.values.get(EXTRA_FIELDS_KEY).map(String::as_str));
         let bm = self.bm_neu(&work, &self.vaults[vi].type_of(&work.type_id), is_new);
-        let ed = Ed { vi, is_new, title: work.title.clone(), work, custom, pending: vec![], removed: vec![], bank: None, bank_manual: false, bm, dirty: false,
+        let ed = Ed { vi, is_new, title: work.title.clone(), entwurf: None, basis: work.clone(), work, custom, pending: vec![], removed: vec![], bank: None, bank_manual: false, bm, dirty: false,
                       back: false, more: false, revealed: HashSet::new(), rows: vec![], preview_w: 388.0, tpl: vec![], from_qr: HashSet::new(), from_mrz: HashSet::new(), from_chip: HashSet::new(), totp_row: false };
         self.ed = Some(ed);
         self.ed_folders_init();
@@ -1952,6 +2139,7 @@ impl App {
         orphans.sort();
         for k in orphans { rows.push(EdRow::Field(types::orphan_field_of(k, ed.work.protected.contains(k)), true)); }
         rows.push(EdRow::Add);
+        w.set_ed_can_address(type_keys.contains("URL") && !ed.work.values.iter().any(|(k, v)| adressen::ist_weitere(k) && v.is_empty()));
         w.set_ed_can_totp(!ed.totp_row && totp::from_values(&ed.work.values).is_none() && !ed.work.values.keys().any(|k| totp::is_otp_key(k)));
 
         let mut out = vec![];
@@ -2459,9 +2647,12 @@ impl App {
         ed.dirty = true;
         if f.kind == "pan" {
             ed.work.set(&f.key, &templates::digits(&text));
+        } else if matches!(f.kind.as_str(), "iban" | "bic") {
+            ed.work.set(&f.key, &klickfeld::reiner_wert(&f.kind, &f.key, &text));
         } else {
             let v = match f.kind.as_str() { "expiry" | "date" => text.trim().to_string(), _ => text.clone() };
-            ed.work.set(&f.key, &v);
+            // Eine geleerte weitere Adresse bleibt als Zeile stehen, bis gespeichert wird; `set` würde sie mitten im Tippen entfernen.
+            if adressen::ist_weitere(&f.key) { ed.work.values.insert(f.key.clone(), v); } else { ed.work.set(&f.key, &v); }
         }
         self.ed_von_hand(&f.key, &text);
         // Das Modell muss zeigen, was im Feld steht. Sonst bliebe das Feld leer, wenn Cardfold
@@ -2535,9 +2726,9 @@ impl App {
             Some(ListAct::FolderBank(ids)) => self.fo_bank_chosen(ids, i),
             Some(ListAct::Move(vi, uuid, ids)) => self.move_chosen(vi, uuid, ids, i),
             Some(ListAct::Keyfile(vi, acts)) => self.keyfile_chosen(vi, acts, i),
-            #[cfg(windows)]
+            #[cfg(any(windows, target_os = "linux"))]
             Some(ListAct::AutoType(h, list)) => self.autotype_chosen(h, list, i),
-            #[cfg(not(windows))]
+            #[cfg(not(any(windows, target_os = "linux")))]
             Some(ListAct::AutoType(..)) => {}
             None => {}
         }
@@ -2712,6 +2903,13 @@ impl App {
         self.ed_rebuild(true);
     }
 
+    /// „Weitere Adresse“: leere Zeile für eine zweite Webadresse desselben Kontos.
+    fn ed_address_add(&mut self) {
+        let Some(ed) = self.ed.as_mut() else { return };
+        ed.work.values.insert(adressen::freies_feld(|k| ed.work.values.contains_key(k)), String::new());
+        self.ed_rebuild(true);
+    }
+
     /// QR-Code des Zwei-Faktor-Codes lesen: zuerst ein Bild in der Zwischenablage (Bildschirmausschnitt),
     /// sonst eine Bilddatei wählen.
     /// Gelesenes Zwei-Faktor-Geheimnis ins Feld `otp` des Editors.
@@ -2726,9 +2924,9 @@ impl App {
 
     fn ed_totp_qr(&mut self) {
         let mut datei = None;
-        #[cfg(windows)]
-        let mut codes: Vec<String> = clip_win::image_gray().map(|(g, w, h)| wlan::decode_qr_gray_scaled(&g, w, h)).unwrap_or_default();
-        #[cfg(not(windows))]
+        #[cfg(any(windows, target_os = "linux"))]
+        let mut codes: Vec<String> = clip::image_gray().map(|(g, w, h)| wlan::decode_qr_gray_scaled(&g, w, h)).unwrap_or_default();
+        #[cfg(not(any(windows, target_os = "linux")))]
         let mut codes: Vec<String> = vec![];
         if !codes.iter().any(|c| c.to_ascii_lowercase().starts_with("otpauth")) {
             let Some(p) = rfd::FileDialog::new().set_title(self.t("qrPickImage")).add_filter(self.t("wlImages"), &["png", "jpg", "jpeg", "webp", "bmp"]).pick_file() else { return };
@@ -2817,8 +3015,13 @@ impl App {
             if f.kind == "date" {
                 if let Some(n) = ed.work.get(&f.key).and_then(|v| normalize_date(v, &f.key)) { ed.work.set(&f.key, &n); }
             }
+            // Lücken gehören zur Anzeige, nicht in den gespeicherten Wert (auch bei übernommenen Einträgen)
+            if matches!(f.kind.as_str(), "pan" | "iban" | "bic") {
+                if let Some(n) = ed.work.get(&f.key).map(|v| klickfeld::reiner_wert(&f.kind, &f.key, v)) { ed.work.set(&f.key, &n); }
+            }
         }
         esta::ergaenzen(&mut ed.work, &dauer);
+        ed.work.values.retain(|k, v| !adressen::ist_weitere(k) || !v.trim().is_empty());
         let extra = if ed.custom.is_empty() { String::new() } else { serde_json::Value::Array(ed.custom.iter().map(FieldDef::to_json).collect()).to_string() };
         ed.work.set(EXTRA_FIELDS_KEY, &extra);
         let title = w.get_ed_entry_title().trim().to_string();
@@ -2835,11 +3038,11 @@ impl App {
         ed.work.modified = chrono::Utc::now().naive_utc();
         let vi = ed.vi;
         let work = ed.work.clone();
-        let pending = std::mem::take(&mut ed.pending);
-        let removed = std::mem::take(&mut ed.removed);
+        // Kopien: Scheitert das Speichern, bleibt alles im Editor für den nächsten Versuch.
+        let (basis, pending, removed) = (ed.basis.clone(), ed.pending.clone(), ed.removed.clone());
         let (bank, manual) = (ed.bank.clone(), ed.bank_manual);
         w.set_ed_saving(true);
-        let mut r = self.vaults[vi].v.upsert(&work);
+        let mut r = self.vaults[vi].v.speichern_ab(&basis, &work);
         for n in removed.iter().filter(|n| !pending.iter().any(|(p, _)| p == *n)) { if r.is_ok() { r = self.vaults[vi].v.remove_attachment(&work.uuid, n); } }
         for (n, b) in pending { if r.is_ok() { r = self.vaults[vi].v.add_attachment(&work.uuid, &n, b); } }
         if let Err(e) = r {
@@ -2873,7 +3076,7 @@ impl App {
     }
 
     fn close_editor(&mut self) {
-        self.ed = None;
+        if let Some(p) = self.ed.take().and_then(|e| e.entwurf) { let _ = std::fs::remove_file(p); }
         let w = self.w();
         w.set_ed_open(false);
         w.set_ed_fields(model(vec![]));
@@ -3405,7 +3608,7 @@ impl App {
             "cliponce" => self.st.clipboard_once = i == 1,
             "land" => self.land_gewaehlt(i),
             "browser" => { self.br_toggle(i == 1); return; }
-            "reminder" => { self.st.reminder_enabled = i == 1; if i == 1 && self.st.reminder_next_ms.is_none() { self.reset_reminder(); } }
+            "reminder" => self.st.reminder_enabled = i == 1,
             _ => {}
         }
         self.st.save();
@@ -3511,17 +3714,10 @@ impl App {
         self.refresh_settings();
     }
 
-    fn reset_reminder(&mut self) {
-        self.st.reminder_stage = 0;
-        self.st.reminder_next_ms = Some(now_ms() + settings::REMINDER_DAYS[0] * 86_400_000);
-        self.st.save();
-    }
-
-    /// Passwort bewiesen (Erinnerung richtig beantwortet oder beim Entsperren eingetippt): nächste Frage später.
-    fn reminder_passed(&mut self) {
-        self.st.reminder_stage = if self.st.reminder_next_ms.is_none() { 0 } else { (self.st.reminder_stage + 1).min(settings::REMINDER_DAYS.len() - 1) };
-        self.st.reminder_next_ms = Some(now_ms() + settings::REMINDER_DAYS[self.st.reminder_stage] * 86_400_000);
-        self.st.save();
+    /// Passwortfrage eines offenen Tresors neu ansetzen: nach bewiesenem Passwort später, sonst von vorn.
+    fn reminder(&mut self, vi: usize, bestanden: bool) {
+        let p = self.vaults[vi].v.path.to_string_lossy().to_string();
+        self.st.reminder_set(&p, bestanden, now_ms());
     }
 
     fn open_pw(&mut self, vi: usize, mode: &str) {
@@ -3549,9 +3745,10 @@ impl App {
         if mode == "remind" {
             if a.is_empty() { return; }
             if self.vaults[vi].v.verify_password(&a) {
-                self.reminder_passed();
+                self.reminder(vi, true);
                 clear_pw(&w); w.set_pw_mode(ss(""));
                 self.snack(self.t("reminderCorrect"), None);
+                self.entwurf_anbieten(vi);
             } else { w.set_pw_error(ss(self.t("reminderWrong"))); }
             return;
         }
@@ -3560,7 +3757,7 @@ impl App {
         if b != c { w.set_pw_error(ss(self.t("passwordsDoNotMatch"))); return; }
         match self.vaults[vi].v.change_password(&b) {
             Ok(()) => {
-                clear_pw(&w); w.set_pw_mode(ss("")); self.reset_reminder();
+                clear_pw(&w); w.set_pw_mode(ss("")); self.reminder(vi, false);
                 // Das per Hello gespeicherte Passwort ist jetzt veraltet.
                 let p = self.vaults[vi].v.path.clone();
                 if hello_enabled(&p) {
@@ -3575,24 +3772,22 @@ impl App {
 
     fn pw_cancel(&mut self) {
         let w = self.w();
-        if w.get_pw_mode() == "remind" {
-            self.st.reminder_stage = 0;
-            self.st.reminder_next_ms = Some(now_ms() + settings::REMINDER_DAYS[0] * 86_400_000);
-            self.st.save();
-        }
+        if w.get_pw_mode() == "remind" && self.pw_vault < self.vaults.len() { self.reminder(self.pw_vault, false); }
         clear_pw(&w); w.set_pw_mode(ss(""));
     }
 
     // ---- Sperre ---------------------------------------------------------------------------
 
     fn tick(&mut self) {
+        self.br_tick();
         self.sync_tick();
         self.up_tick();
         if let Some(issue) = vault::take_second_issue() { self.snack(issue, None); }
+        if let Some(e) = Settings::fehler() { self.snack(self.tf("settingsNotSaved", &[("error", &e)]), None); }
         if self.fx_export.as_ref().is_some_and(|(_, t)| t.elapsed() >= import_ui::FX_EXPORT_LIFETIME) { self.fx_wipe(true); }
         // Kopie „bis zum ersten Einfügen“ wurde eingefügt (oder ersetzt): Hinweis weg.
-        #[cfg(windows)]
-        if clip_win::take_done() && self.clip_once {
+        #[cfg(any(windows, target_os = "linux"))]
+        if clip::take_done() && self.clip_once {
             self.clip_timer.stop();
             self.clip_value = None;
             self.w().set_clip_note(ss(""));
@@ -3685,15 +3880,29 @@ pub(crate) fn hochkant_bild(e: &Entry, t: &CardType, d: &CardDesign, back: bool)
 }
 
 fn forget_once() {
-    #[cfg(windows)]
-    clip_win::forget();
+    #[cfg(any(windows, target_os = "linux"))]
+    clip::forget();
+}
+
+fn clip_setzen(text: &str) -> Result<(), arboard::Error> {
+    #[cfg(target_os = "linux")] { clip::setzen(text) }
+    #[cfg(not(target_os = "linux"))] { arboard::Clipboard::new()?.set_text(text) }
 }
 
 /// Zwischenablage leeren, falls dort noch genau dieser Wert liegt (fremde Kopien bleiben).
 fn clear_clip_if(value: &str) {
+    #[cfg(target_os = "linux")]
+    let _ = clip::mit(|c| { if c.get_text().ok().as_deref() == Some(value) { c.clear()?; } Ok(()) });
+    #[cfg(not(target_os = "linux"))]
     if let Ok(mut c) = arboard::Clipboard::new() {
         if c.get_text().ok().as_deref() == Some(value) { let _ = c.set_text(String::new()); let _ = c.clear(); }
     }
+}
+
+/// Unter Wayland darf ein Programm nicht in fremde Fenster tippen.
+fn autotype_geht() -> bool {
+    #[cfg(target_os = "linux")] { autotype::verfuegbar() }
+    #[cfg(not(target_os = "linux"))] { cfg!(windows) }
 }
 
 /// Ordner der selbst importierten Wappen (bleibt bei Updates erhalten).
@@ -3747,6 +3956,10 @@ fn main() {
     #[cfg(windows)]
     if std::env::args_os().nth(1).is_some_and(|a| a == "--aufraeumen") { aufraeumen::run(); return; }
     absturz_protokoll(settings::config_dir());
+    // „Öffnen mit“: Tresorpfad als Startargument. Läuft Cardfold schon, übernimmt das vorhandene Fenster.
+    let datei = std::env::args_os().nth(1).map(PathBuf::from).filter(|p| p.is_file()).map(|p| std::path::absolute(&p).unwrap_or(p));
+    if !instanz::anmelden(&settings::config_dir(), datei.as_deref(), |p| { let _ = slint::invoke_from_event_loop(move || with_app(move |a| a.gerufen(p))); }) { return; }
+    std::thread::spawn(eigenes_netz::nach_absturz);
     update::reste_entfernen();
     let t0 = Instant::now();
     // Reste eines früheren Notfallblatts (z. B. nach Absturz) aus dem Temp-Ordner entfernen.
@@ -3764,6 +3977,7 @@ fn main() {
     *vault::secondary_backup_dir().lock().unwrap() = st.second_backup.clone();
     let w = AppWindow::new().expect("Fenster");
     w.set_build_info(build_info().into());
+    w.set_auf_windows(cfg!(windows));
     let lang = st.lang_index();
     i18n::SPRACHE.store(lang, std::sync::atomic::Ordering::Relaxed);
     w.global::<L>().on_tr(|k, l| ss(i18n::tr(&k, l.max(0) as usize)));
@@ -3785,7 +3999,7 @@ fn main() {
         tiles, rows, unlock_path: None, hello_available: false, nv_folder: None, ed: None, de: None, color_target: String::new(), te: None, types_vault: 0, confirm: None,
         input: None, list: None, fo: None, ed_folder_ids: vec![], gen_target: None, pw_vault: 0, snack_act: None, snack_timer: Timer::default(), clip_timer: Timer::default(), clip_value: None, clip_once: false, hidden_since: None, pw_geleert: false, opened_at: Instant::now(),
         sync: Default::default(),
-        im: None, ga: None, cam: None, im_vi: 0, ed_type_map: vec![], cats_vi: 0, fx_export: None,
+        sicherung_gemeldet: false, im: None, ga: None, cam: None, im_vi: 0, ed_type_map: vec![], cats_vi: 0, fx_export: None,
     };
     let s = Rc::new(RefCell::new(app));
     APP.with(|a| *a.borrow_mut() = Some(Rc::downgrade(&s)));
@@ -3793,7 +4007,7 @@ fn main() {
 
     macro_rules! on {
         ($name:ident, |$($arg:ident),*| $body:expr) => {
-            w.$name(move |$($arg),*| { if std::env::var_os("CARDFOLD_DEBUG").is_some() { eprintln!("cb {}", stringify!($name)); } with_app(move |a| { let _ = &a; $body(a) }); });
+            w.$name(move |$($arg),*| { if std::env::var_os("CARDFOLD_DEBUG").is_some() { eprintln!("cb {}", stringify!($name)); } #[cfg(target_os = "linux")] linux::bedient(); with_app(move |a| { let _ = &a; $body(a) }); });
         };
     }
     on!(on_open_recent, |i| |a: &mut App| a.open_recent(i as usize));
@@ -3814,7 +4028,7 @@ fn main() {
     on!(on_tile_edit, |k| |a: &mut App| a.tile_edit(&k));
     on!(on_row_drop, |k, i| |a: &mut App| a.row_drop(&k, i));
     on!(on_d_move, | | |a: &mut App| a.d_move());
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     on!(on_d_autotype, | | |a: &mut App| a.d_autotype());
     on!(on_nav_collapse_toggle, |b| |a: &mut App| a.nav_collapse(b));
     on!(on_fo_mode_set, |i| |a: &mut App| a.fo_mode_set(i));
@@ -3889,6 +4103,7 @@ fn main() {
     on!(on_ed_field_remove, |i| |a: &mut App| a.ed_remove_field(i as usize));
     on!(on_ed_add_field, | | |a: &mut App| a.ed_add_field());
     on!(on_ed_totp_add, | | |a: &mut App| a.ed_totp_add());
+    on!(on_ed_address_add, | | |a: &mut App| a.ed_address_add());
     on!(on_ed_field_choose, |i| |a: &mut App| a.ed_waehlen(i as usize));
     on!(on_ed_totp_cam, |_i| |a: &mut App| a.ed_totp_cam());
     on!(on_cam_tick, | | |a: &mut App| a.cam_tick());
@@ -4020,8 +4235,7 @@ fn main() {
     let ticker = Timer::default();
     ticker.start(TimerMode::Repeated, Duration::from_secs(1), || with_app(|a| a.tick()));
 
-    // „Öffnen mit“: Tresorpfad als Startargument.
-    if let Some(p) = std::env::args_os().nth(1).map(PathBuf::from).filter(|p| p.is_file()) { with_app(move |a| a.show_unlock(p)); }
+    if let Some(p) = datei { with_app(move |a| a.show_unlock(p)); }
     // Messhilfe: Tresor direkt öffnen (CARDFOLD_OPEN + CARDFOLD_PW).
     if let (Some(p), Some(pw)) = (std::env::var_os("CARDFOLD_OPEN"), std::env::var("CARDFOLD_PW").ok()) {
         let p = PathBuf::from(p);
@@ -4029,9 +4243,9 @@ fn main() {
     }
     eprintln!("Start bis Fenster: {:?}", t0.elapsed());
     // Auto-Type: globales Tastenkürzel Strg+Alt+A
-    #[cfg(windows)]
-    {
-        let ok = autotype_win::start_hotkey(|h| { let _ = slint::invoke_from_event_loop(move || with_app(move |a| a.autotype_hotkey(h))); });
+    #[cfg(any(windows, target_os = "linux"))]
+    if autotype_geht() {
+        let ok = autotype::start_hotkey(|h| { let _ = slint::invoke_from_event_loop(move || with_app(move |a| a.autotype_hotkey(h))); });
         w.set_autotype_status(ss(i18n::tr(if ok { "autotypeHotkey" } else { "autotypeHotkeyBusy" }, lang)));
     }
     // Windows Hello im Hintergrund prüfen (die Abfrage kann einen Moment dauern).
@@ -4078,17 +4292,16 @@ fn main() {
             geo.set(Some([p.x as i64, p.y as i64, sz.width as i64, sz.height as i64, 0]));
         });
     }
-    // Beenden erst, wenn die Sicherung am zweiten Ort (oft Netzlaufwerk) geschrieben ist, höchstens 60 s warten.
     {
-        let ww = w.as_weak();
+        let a = Rc::downgrade(&s);
         w.window().on_close_requested(move || {
-            if vault::second_pending() == 0 { return slint::CloseRequestResponse::HideWindow; }
-            if let Some(w) = ww.upgrade() { w.set_snack_action(ss("")); w.set_snack(ss(i18n::tr("backupSecondWaiting", w.global::<L>().get_lang().max(0) as usize))); }
-            let t0 = Instant::now();
-            std::thread::spawn(move || {
-                while vault::second_pending() > 0 && t0.elapsed() < Duration::from_secs(60) { std::thread::sleep(Duration::from_millis(200)); }
-                let _ = slint::invoke_from_event_loop(|| { let _ = slint::quit_event_loop(); });
-            });
+            // Mitten in einem Dateidialog ist die Oberfläche belegt: dann bleibt das Fenster offen.
+            let Some(a) = a.upgrade() else { return slint::CloseRequestResponse::HideWindow };
+            let Ok(mut a) = a.try_borrow_mut() else { return slint::CloseRequestResponse::KeepWindowShown };
+            if a.darf_schliessen() {
+                if vault::second_pending() == 0 { instanz::ende(); return slint::CloseRequestResponse::HideWindow; }
+                a.beenden();
+            }
             slint::CloseRequestResponse::KeepWindowShown
         });
     }

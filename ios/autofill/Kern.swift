@@ -15,11 +15,17 @@ enum AutofillKern {
     struct Anmeldung: Codable, Equatable {
         let id: String
         let titel: String
-        /// Rechnername ohne „www.“; leer, wenn der Eintrag keine Webadresse hat.
+        /// Erster Rechnername ohne „www.“; leer, wenn der Eintrag keine Webadresse hat.
         let host: String
+        /// Alle Rechnernamen; fehlt in Ablagen älterer Fassungen.
+        let hosts: [String]?
         let user: String
         let pass: String
         let otp: Otp?
+
+        var rechner: [String] { hosts ?? (host.isEmpty ? [] : [host]) }
+        /// Beste Übereinstimmung über alle Adressen
+        func guete(_ seite: String) -> Int { rechner.map { AutofillKern.guete($0, seite) }.max() ?? 0 }
     }
 
     struct Datei: Codable { let fassung: Int; let salz: Data; let runden: UInt32; let schluessel: Data; let daten: Data }

@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "Cardfold";
+"NSLocalNetworkUsageDescription" = "Cardfold synchronise les coffres directement avec vos propres appareils sur le réseau Wi-Fi.";
+"NSFaceIDUsageDescription" = "Cardfold déverrouille votre coffre avec Face ID.";
+"NSCameraUsageDescription" = "Cardfold utilise l’appareil photo pour lire les codes QR, les codes-barres et les lignes des pièces d’identité. Aucune image n’est enregistrée.";
+"NFCReaderUsageDescription" = "Cardfold lit la puce de votre passeport ou carte d’identité et inscrit les données dans votre coffre.";

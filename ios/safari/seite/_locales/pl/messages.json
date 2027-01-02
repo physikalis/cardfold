@@ -1,0 +1,62 @@
+{
+ "name": {
+  "message": "Cardfold – Wypełnij"
+ },
+ "beschreibung": {
+  "message": "Wypełnia logowania i formularze wpisem udostępnionym w Cardfold i zapamiętuje nowe dane logowania dla Cardfold."
+ },
+ "leer": {
+  "message": "Otwórz wpis w Cardfold i dotknij „Wypełnij krok po kroku”. Potem możesz wypełnić stronę tutaj."
+ },
+ "bereit": {
+  "message": "Gotowe dla $W1$.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "fremd": {
+  "message": "Wpis należy do $W1$, ale otwarta strona to $W2$. Hasło nie zostanie tu wstawione.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "ausfuellen": {
+  "message": "Wypełnij"
+ },
+ "fertig": {
+  "message": "Wypełnione pola: $W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nichts": {
+  "message": "Na tej stronie nie znaleziono pasującego pola."
+ },
+ "nurHttps": {
+  "message": "Nie jest tu otwarta żadna szyfrowana strona (https)."
+ },
+ "fehler": {
+  "message": "Wypełnianie nie powiodło się. Odśwież stronę i spróbuj ponownie."
+ },
+ "speichern": {
+  "message": "Zapisz w Cardfold"
+ },
+ "ohnePasswort": {
+  "message": "Najpierw wpisz na stronie nazwę użytkownika i hasło. Potem, przed wysłaniem, dotknij tutaj „Zapisz w Cardfold”."
+ },
+ "vorgemerkt": {
+  "message": "Zapamiętano w postaci zaszyfrowanej. Przy następnym otwarciu sejfu Cardfold zapyta, czy zapisać dane logowania."
+ },
+ "nichtVorgemerkt": {
+  "message": "Nie udało się zapamiętać danych logowania. Otwórz raz Cardfold i spróbuj ponownie."
+ }
+}

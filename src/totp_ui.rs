@@ -17,14 +17,14 @@ pub struct GaState {
     pub ziele: Vec<String>,
     /// Schon gelesene QR-Texte (die Kamera sieht denselben Code viele Male)
     pub gelesen: Vec<String>,
-    #[cfg(windows)]
-    pub kamera: Option<crate::kamera_win::Kamera>,
+    #[cfg(any(windows, target_os = "linux"))]
+    pub kamera: Option<crate::kamera::Kamera>,
 }
 
 /// Kamerafenster des Editors: liest einen Zwei-Faktor-QR-Code (Website oder Google Authenticator).
 pub struct EdCam {
-    #[cfg(windows)]
-    kamera: Option<crate::kamera_win::Kamera>,
+    #[cfg(any(windows, target_os = "linux"))]
+    kamera: Option<crate::kamera::Kamera>,
     /// Gelesene Sammelexporte mit mehreren Konten (für „Alle Konten übernehmen“)
     sammel: Vec<String>,
 }
@@ -42,9 +42,9 @@ impl App {
     /// gleich gelesen, sonst startet die Kamera (ohne Kamera: Bildauswahl).
     pub(crate) fn ga_open(&mut self, vi: usize) {
         if !self.ga_start(vi) { return; }
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "linux"))]
         {
-            let codes: Vec<String> = clip_win::image_gray().map(|(g, w, h)| wlan::decode_qr_gray_scaled(&g, w, h)).unwrap_or_default();
+            let codes: Vec<String> = clip::image_gray().map(|(g, w, h)| wlan::decode_qr_gray_scaled(&g, w, h)).unwrap_or_default();
             if codes.iter().any(|c| totp::is_migration(c)) {
                 self.ga_codes(codes, None);
                 self.w().set_im_file(ss(self.t("gaClipboard")));
@@ -60,7 +60,7 @@ impl App {
     /// Editor: „Mit der Kamera lesen“ am Zwei-Faktor-Feld.
     pub(crate) fn ed_totp_cam(&mut self) {
         if self.ed.is_none() { return; }
-        self.cam = Some(EdCam { #[cfg(windows)] kamera: Some(crate::kamera_win::Kamera::start()), sammel: vec![] });
+        self.cam = Some(EdCam { #[cfg(any(windows, target_os = "linux"))] kamera: Some(crate::kamera::Kamera::start()), sammel: vec![] });
         let w = self.w();
         w.set_cam_img(Image::default());
         w.set_cam_hint(ss(self.t("totpCamHint")));
@@ -78,7 +78,7 @@ impl App {
 
     /// Zeitgeber des Kamerafensters: Vorschau, gelesene Codes.
     pub(crate) fn cam_tick(&mut self) {
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "linux"))]
         {
             let w = self.w();
             let Some(c) = self.cam.as_mut() else { w.set_cam_open(false); return };
@@ -119,22 +119,22 @@ impl App {
         if !self.ga_start(vi) { return; }
         if let Some(st) = self.ga.as_mut() { st.gelesen.extend(sammel.iter().cloned()); }
         self.ga_codes(sammel, None);
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "linux"))]
         if self.ga.as_ref().is_some_and(|g| !g.sammlung.vollstaendig()) { self.ga_cam_start(); }
     }
 
     /// Knopf „Mit der Kamera lesen“ bzw. „Kamera aus“.
     pub(crate) fn ga_cam(&mut self) {
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "linux"))]
         {
             if self.ga.as_ref().is_some_and(|g| g.kamera.is_some()) { self.ga_cam_stop(); } else { self.ga_cam_start(); }
         }
     }
 
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     fn ga_cam_start(&mut self) {
         let Some(st) = self.ga.as_mut() else { return };
-        st.kamera = Some(crate::kamera_win::Kamera::start());
+        st.kamera = Some(crate::kamera::Kamera::start());
         let w = self.w();
         w.set_im_error(ss(""));
         w.set_im_cam_on(true);
@@ -142,14 +142,14 @@ impl App {
     }
 
     pub(crate) fn ga_cam_stop(&mut self) {
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "linux"))]
         if let Some(st) = self.ga.as_mut() { st.kamera = None; }
         let w = self.w();
         w.set_im_cam_on(false);
         w.set_im_cam_img(Image::default());
     }
 
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     fn ga_cam_hint(&self) {
         let Some(st) = self.ga.as_ref() else { return };
         let s = &st.sammlung;
@@ -163,7 +163,7 @@ impl App {
 
     /// Zeitgeber der Oberfläche (alle 100 ms, solange die Kamera läuft): Vorschau zeigen, neue QR-Codes aufnehmen.
     pub(crate) fn ga_cam_tick(&mut self) {
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "linux"))]
         {
             let w = self.w();
             let Some(st) = self.ga.as_mut() else { self.ga_cam_stop(); return };
@@ -226,7 +226,7 @@ impl App {
         w.set_im_open(true);
         self.im_vi = vi;
         self.ga = Some(GaState { vi, sammlung: MigSammlung::default(), plan: UPlan::default(), dateien: vec![], ziele, gelesen: vec![],
-                                 #[cfg(windows)] kamera: None });
+                                 #[cfg(any(windows, target_os = "linux"))] kamera: None });
         true
     }
 
@@ -314,7 +314,7 @@ impl App {
         let Some(mut st) = self.ga.take() else { return };
         let w = self.w();
         if st.plan.angehakt() == 0 { self.ga = Some(st); return; }
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "linux"))]
         { st.kamera = None; }
         w.set_im_cam_on(false);
         if !st.sammlung.vollstaendig() && w.get_im_error().as_str() != self.t("gaIncomplete") {

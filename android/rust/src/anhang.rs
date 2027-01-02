@@ -35,7 +35,7 @@ pub fn waehlen(w: Wofuer) {
     crate::call_void("pickDataFiles");
 }
 
-/// Die nächste Auswahl gilt wieder einem Datenpaket (eine abgebrochene Auswahl meldet sich nicht).
+/// Auswahl abgebrochen oder erledigt: Die nächste gilt wieder einem Datenpaket.
 pub fn auswahl_vergessen() { WOFUER.with(|x| *x.borrow_mut() = None); }
 
 /// Beim Sperren: nichts Entschlüsseltes behalten.

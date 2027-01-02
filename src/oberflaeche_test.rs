@@ -92,6 +92,61 @@ impl Buehne {
     }
 }
 
+/// Kräftige Farbe, die sonst nirgends vorkommt: So findet der Test die Kartenfläche im gezeichneten Fenster.
+fn marke(w: u32, h: u32) -> Image {
+    let mut b = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::new(w, h);
+    b.make_mut_slice().fill(slint::Rgba8Pixel { r: 255, g: 0, b: 255, a: 255 });
+    Image::from_rgba8(b)
+}
+
+/// Echte Mausklicks auf jedes Datenfeld der offenen Karte (beide Seiten, groß oder in der Vergrößerung): kopiert wird der
+/// Wert ohne Anzeigelücken, die Karte bleibt liegen. Ein Klick auf freie Fläche dreht sie um. Liefert die geprüften Felder.
+fn kartenklicks(b: &Buehne, name: &str, zoom: bool) -> Vec<String> {
+    let w = fenster();
+    let mut geprueft = vec![];
+    for _ in 0..2 {
+        b.warten();
+        let back = app(|a| a.detail_back);
+        let hoch = if back { w.get_d_portrait_back() } else { w.get_d_portrait() };
+        let m = if hoch { marke(200, 317) } else { marke(317, 200) };
+        if zoom { w.set_zoom_front(m.clone()); w.set_zoom_back(m); }
+        else if w.get_d_frames().row_count() > 0 { w.set_d_frames(model(card::flip_frames(&m, &m, 317, 19).into_iter().map(|i| if i.size().width > 0 { i } else { m.clone() }).collect())); if back { w.set_d_card_back(m); } else { w.set_d_card(m); } }
+        else { w.set_d_card(m.clone()); w.set_d_card_back(m); }
+        b.warten();
+        let p = b.zeichnen();
+        let breit = b.fenster.size().width as usize;
+        let (mut x0, mut y0, mut x1, mut y1) = (usize::MAX, usize::MAX, 0, 0);
+        for (i, c) in p.iter().enumerate() { if c.r > 250 && c.g < 5 && c.b > 250 { let (x, y) = (i % breit, i / breit); x0 = x0.min(x); y0 = y0.min(y); x1 = x1.max(x + 1); y1 = y1.max(y + 1); } }
+        assert!(x1 > x0 + 100 && y1 > y0 + 60, "{name}: Karte im Fenster nicht gefunden ({x0},{y0})–({x1},{y1})");
+        let (kx, ky, kb, kh) = (x0 as f64, y0 as f64, (x1 - x0) as f64, (y1 - y0) as f64);
+        app(|a| a.refresh_detail());
+        if zoom { app(|a| a.zoom_open()); }
+        b.warten();
+        let (svg, felder, gekennzeichnet) = app(|a| a.offene_seite()).expect("offene Karte");
+        let treffer = |fx: f64, fy: f64| crate::klickfeld::finden(card::texte_bei(&svg, fx, fy), &felder, gekennzeichnet).cloned();
+        let klick = |fx: f64, fy: f64| b.klick((kx + fx * kb) as f32, (ky + fy * kh) as f32);
+        let mut schon = HashSet::new();
+        for (_, text, [l, o, r, u], k) in card::alle_texte(&svg) {
+            let (fx, fy) = ((l + r) / 2.0 / k.0, (o + u) / 2.0 / k.1);
+            let Some(f) = treffer(fx, fy).filter(|f| schon.insert(f.key.clone())) else { continue };
+            app(|a| a.clip_value = None);
+            klick(fx, fy);
+            let ist = app(|a| a.clip_value.clone());
+            assert_eq!(ist.as_deref(), Some(f.wert.as_str()), "{name}: Klick auf „{text}“ ({}) kopiert nicht", f.key);
+            assert_eq!(app(|a| a.detail_back), back, "{name}: Klick auf „{text}“ dreht die Karte");
+            if matches!(f.key.as_str(), "Card Number" | "IBAN") { assert!(!ist.unwrap().contains(char::is_whitespace), "{name}: {} mit Leerzeichen kopiert", f.key); }
+            geprueft.push(f.key);
+        }
+        let (fx, fy) = (1..40).flat_map(|i| (1..25).map(move |j| (i as f64 / 40.0, j as f64 / 25.0))).find(|(x, y)| treffer(*x, *y).is_none()).expect("keine freie Fläche");
+        app(|a| a.clip_value = None);
+        klick(fx, fy);
+        b.warten();
+        assert_eq!(app(|a| a.detail_back), !back, "{name}: Klick auf freie Fläche dreht nicht");
+        assert!(app(|a| a.clip_value.is_none()), "{name}: Klick auf freie Fläche kopiert");
+    }
+    geprueft
+}
+
 /// Wie `with_app`, aber sofort und mit Rückgabewert.
 fn app<R>(f: impl FnOnce(&mut App) -> R) -> R {
     let s = APP.with(|a| a.borrow().as_ref().and_then(Weak::upgrade)).expect("App läuft");
@@ -334,7 +389,8 @@ fn drehbuch(b: &Buehne) {
     // WLAN-Kategorie: Knopf „WLAN aus Windows übernehmen“ im Kopf, in anderen Kategorien nicht
     app(|a| { let p = a.vaults[0].v.path.clone(); a.go(Target::Section(p, "_wifi".into())); });
     b.bild("13f_wlan_kategorie");
-    assert_eq!(fenster().get_fh_wlan(), 0, "WLAN-Kategorie ohne Knopf „Aus Windows übernehmen“");
+    // Nur Windows gibt gespeicherte WLANs her, unter Linux fehlt der Knopf absichtlich
+    assert_eq!(fenster().get_fh_wlan(), if cfg!(windows) { 0 } else { -1 }, "WLAN-Kategorie: Knopf „Aus Windows übernehmen“");
     // WLAN-Übernahme mit Musternetzen (nicht die echten Profile des Rechners): Auswahl zum An- und Abhaken
     app(|a| {
         let w = a.w(); w.set_im_kind(2); w.set_im_open(true); a.im_vi = 0;
@@ -366,7 +422,46 @@ fn drehbuch(b: &Buehne) {
     app(|a| { let p = a.vaults[0].v.path.clone(); a.go(Target::Section(p, CARDS.into())); });
     assert_eq!(fenster().get_fh_wlan(), -1, "Knopf „Aus Windows übernehmen“ außerhalb von WLAN");
     b.bild("14_kacheln");
-    app(|a| a.tile_clicked(&pass));
+    // Bankkarten mit Lücken in gespeicherter Nummer und IBAN (wie aus anderen Programmen übernommen, auch geschützte Leerzeichen)
+    for (titel, design) in [("Klickprobe", None), ("Klickprobe hochkant", Some("hoch")), ("Klickprobe gemischt", Some("gemischt"))] {
+        let id = anlegen("credit_card", titel, &[("Issuer", "Musterbank"), ("Card Number", "4111 1111\u{a0}1111\u{202f}1111"), ("Cardholder", "ERIKA MUSTERFRAU"),
+            ("Expiry", "08/29"), ("CVV", "123"), ("PIN", "1111"), ("IBAN", "DE89 3704 0044 0532 0130 00"), ("Network", "visa")]);
+        if let Some(art) = design {
+            let d = app(|a| a.tpl.base.iter().chain(a.tpl.banks.iter().flat_map(|b| b.products.iter().map(|p| &p.design))).find(|d| {
+                let (v, h) = (d.side_orientation(false), d.side_orientation(true));
+                v == Orientation::Portrait && (h == Orientation::Portrait) == (art == "hoch")
+            }).cloned());
+            let Some(d) = d else { continue };
+            app(|a| { let u = id[3..].to_string(); let mut e = a.entry_at(0, &u).unwrap().clone(); e.design = Some(d); a.vaults[0].v.upsert(&e).unwrap(); a.after_change(0, Ok(())); });
+        }
+        app(|a| { a.detail_back = false; a.tile_clicked(&id); });
+        let g = kartenklicks(b, titel, false);
+        for k in ["Card Number", "Cardholder", "Expiry", "CVV"] { assert!(g.iter().any(|x| x == k), "{titel}: {k} nicht anklickbar: {g:?}"); }
+        assert!(!g.iter().any(|k| k == "PIN"), "{titel}: PIN steht nicht auf der Karte");
+        app(|a| a.zoom_open());
+        let z = kartenklicks(b, &format!("{titel} (Vergrößerung)"), true);
+        assert!(z.iter().any(|k| k == "Card Number") && z.iter().any(|k| k == "CVV"), "{titel} vergrößert: {z:?}");
+        fenster().set_zoom_open(false);
+        // Knöpfe unter der Karte: dieselbe Regel
+        for (i, f) in fenster().get_d_card_fields().iter().enumerate() {
+            app(|a| a.clip_value = None);
+            fenster().invoke_d_copy(i as i32);
+            b.warten();
+            let v = app(|a| a.clip_value.clone()).unwrap_or_default();
+            if f.key == "Card Number" { assert_eq!(v, "4111111111111111"); }
+            if f.key == "IBAN" { assert_eq!(v, "DE89370400440532013000"); }
+        }
+    }
+    app(|a| { a.detail_back = false; a.tile_clicked(&pass); });
+    let g = kartenklicks(b, "Reisepass", false);
+    for k in ["Document Number", "Surname", "Given Names", "Date of Birth", "Expiry Date", "MRZ"] { assert!(g.iter().any(|x| x == k), "Pass: {k} nicht anklickbar: {g:?}"); }
+    app(|a| { a.detail_back = false; a.tile_clicked(&wlan); });
+    let g = kartenklicks(b, "WLAN", false);
+    for k in ["SSID", "Password"] { assert!(g.iter().any(|x| x == k), "WLAN: {k} nicht anklickbar: {g:?}"); }
+    app(|a| { a.detail_back = false; a.tile_clicked(&yape); });
+    let g = kartenklicks(b, "Bezahldienst", false);
+    assert!(g.iter().any(|x| x == "Phone"), "Yape: Telefon nicht anklickbar: {g:?}");
+    app(|a| { a.detail_back = false; a.tile_clicked(&pass); });
     b.bild("15_pass_gross");
     assert!(fenster().get_d_has_mrz(), "MRZ fehlt in der großen Ansicht");
     app(|a| a.zoom_open());
@@ -380,7 +475,10 @@ fn drehbuch(b: &Buehne) {
     // Kundenkarte mit Strichcode (EAN-13-Beispielnummer) auf der Rückseite
     let kunde = anlegen("customer_card", "Bonuskarte", &[("Issuer", "Mustermarkt"), ("Product", "Bonuskarte"), ("Cardholder", "ERIKA MUSTERFRAU"),
         ("Customer Number", "2401778831052"), ("Barcode Value", "2401778831052"), ("Barcode Format", "ean13")]);
-    app(|a| a.tile_clicked(&kunde));
+    app(|a| { a.detail_back = false; a.tile_clicked(&kunde); });
+    let g = kartenklicks(b, "Kundenkarte", false);
+    assert!(g.iter().any(|x| x == "Customer Number"), "Kundenkarte: Nummer nicht anklickbar: {g:?}");
+    app(|a| { a.detail_back = false; a.tile_clicked(&kunde); });
     assert!(fenster().get_d_is_code(), "Kundenkarte ohne „Code abspielen“");
     b.bild("17a_kundenkarte");
     fenster().invoke_d_flip();
@@ -433,6 +531,8 @@ fn drehbuch(b: &Buehne) {
         let id = anlegen("frequent_flyer", titel, &f);
         app(|a| { a.detail_back = false; a.tile_clicked(&id); });
         b.bild(&format!("17c_vielflieger_{n}_vorn"));
+        let g = kartenklicks(b, titel, false);
+        assert!(g.iter().any(|x| x == "Member Number"), "{titel}: Nummer nicht anklickbar: {g:?}");
         let felder_d: Vec<String> = fenster().get_d_fields().iter().map(|f| f.label.to_string()).collect();
         assert!(!nur_de() || felder_d.iter().any(|l| l.starts_with("Vorteile ")), "{n}: keine Vorteile in den Details: {felder_d:?}");
         assert!(!nur_de() || felder_d.iter().any(|l| l.starts_with("Nächste Stufe")), "{n}: keine nächste Stufe: {felder_d:?}");
@@ -1053,7 +1153,7 @@ fn oberflaeche_im_speicher() {
     // Einstellungen, Zwischenspeicher und Temp-Dateien nur in den Probeordner.
     // SAFETY: der Test läuft allein, bevor weitere Threads die Umgebung lesen.
     unsafe {
-        for k in ["APPDATA", "LOCALAPPDATA", "TEMP", "TMP"] { std::env::set_var(k, &lauf); }
+        for k in ["APPDATA", "LOCALAPPDATA", "TEMP", "TMP", "TMPDIR"] { std::env::set_var(k, &lauf); }
         std::env::set_var("CARDFOLD_OPEN", &tresor);
         std::env::set_var("CARDFOLD_PW", "nur-zum-testen-1");
     }
@@ -1141,7 +1241,7 @@ fn kpxc_gegenprobe() {
     std::fs::create_dir_all(lauf.join("Cardfold")).unwrap();
     // SAFETY: der Test läuft allein, bevor weitere Threads die Umgebung lesen.
     unsafe {
-        for k in ["APPDATA", "LOCALAPPDATA", "TEMP", "TMP"] { std::env::set_var(k, &lauf); }
+        for k in ["APPDATA", "LOCALAPPDATA", "TEMP", "TMP", "TMPDIR"] { std::env::set_var(k, &lauf); }
         std::env::set_var("CARDFOLD_OPEN", &tresor);
         std::env::set_var("CARDFOLD_PW", "Test-Passwort 123!");
     }
@@ -1234,7 +1334,7 @@ fn pakete_importieren() {
     Vault::create(&tresor, "nur-zum-testen-1", "Probe").unwrap();
     // SAFETY: der Test läuft allein, bevor weitere Threads die Umgebung lesen.
     unsafe {
-        for k in ["APPDATA", "LOCALAPPDATA", "TEMP", "TMP"] { std::env::set_var(k, &lauf); }
+        for k in ["APPDATA", "LOCALAPPDATA", "TEMP", "TMP", "TMPDIR"] { std::env::set_var(k, &lauf); }
         std::env::set_var("CARDFOLD_OPEN", &tresor);
         std::env::set_var("CARDFOLD_PW", "nur-zum-testen-1");
     }
@@ -1291,7 +1391,7 @@ fn update_hinweis_im_speicher() {
     Vault::create(&tresor, "nur-zum-testen-1", "Probe").unwrap();
     // SAFETY: der Test läuft allein, bevor weitere Threads die Umgebung lesen.
     unsafe {
-        for k in ["APPDATA", "LOCALAPPDATA", "TEMP", "TMP"] { std::env::set_var(k, &lauf); }
+        for k in ["APPDATA", "LOCALAPPDATA", "TEMP", "TMP", "TMPDIR"] { std::env::set_var(k, &lauf); }
         std::env::set_var("CARDFOLD_UPDATE_TRESOR", &tresor);
     }
     std::fs::write(lauf.join("Cardfold").join("einstellungen.json"), serde_json::json!({ "ui.locale": "de",

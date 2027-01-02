@@ -1,0 +1,62 @@
+{
+ "name": {
+  "message": "Cardfold – Preencher"
+ },
+ "beschreibung": {
+  "message": "Preenche inícios de sessão e formulários com a entrada que partilhaste no Cardfold e anota novas credenciais para o Cardfold."
+ },
+ "leer": {
+  "message": "Abre a entrada no Cardfold e toca em “Preencher passo a passo”. Depois podes preencher a página aqui."
+ },
+ "bereit": {
+  "message": "Pronto para $W1$.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "fremd": {
+  "message": "A entrada pertence a $W1$, mas a página aberta é $W2$. A palavra-passe não será introduzida aqui.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "ausfuellen": {
+  "message": "Preencher"
+ },
+ "fertig": {
+  "message": "Campos preenchidos: $W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nichts": {
+  "message": "Não foi encontrado nenhum campo adequado nesta página."
+ },
+ "nurHttps": {
+  "message": "Não há aqui nenhuma página web encriptada (https) aberta."
+ },
+ "fehler": {
+  "message": "Não foi possível preencher. Recarrega a página e tenta de novo."
+ },
+ "speichern": {
+  "message": "Guardar no Cardfold"
+ },
+ "ohnePasswort": {
+  "message": "Introduz primeiro o nome de utilizador e a palavra-passe na página. Depois, antes de enviar, toca aqui em “Guardar no Cardfold”."
+ },
+ "vorgemerkt": {
+  "message": "Anotado de forma encriptada. Na próxima vez que abrires o cofre, o Cardfold pergunta se queres guardar as credenciais."
+ },
+ "nichtVorgemerkt": {
+  "message": "Não foi possível anotar as credenciais. Abre o Cardfold uma vez e tenta de novo."
+ }
+}

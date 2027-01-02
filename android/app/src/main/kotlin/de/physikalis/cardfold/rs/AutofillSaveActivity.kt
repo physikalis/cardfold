@@ -12,7 +12,7 @@ import org.json.JSONObject
 
 /**
  * Neue Anmeldung aus dem Autofill speichern: entsperren → Rust prüft, ob es schon einen Eintrag gibt →
- * Rückfrage (Titel änderbar bzw. „Aktualisieren?“) → Rust schreibt in den Tresor „aktuell“.
+ * Rückfrage (Titel änderbar, „Aktualisieren?“ bzw. „Adresse hinzufügen“) → Rust schreibt in den Tresor zum Ausfüllen.
  */
 class AutofillSaveActivity : Activity() {
 
@@ -20,6 +20,7 @@ class AutofillSaveActivity : Activity() {
     private lateinit var pass: String
     private lateinit var url: String
     private lateinit var title: String
+    private lateinit var ort: Ort.Holen
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,6 +37,7 @@ class AutofillSaveActivity : Activity() {
             url = "androidapp://$pkg"
             title = appLabel(pkg)
         }
+        ort = Ort.Holen(this, filesDir)
         Unlock.password(this, T.t(this, "andKtSaveLoginTitle"), { pw -> check(pw) }, { done(it) })
     }
 
@@ -46,14 +48,16 @@ class AutofillSaveActivity : Activity() {
 
     private fun check(pw: String) {
         Thread {
+            ort.uebernehmen()
             val json = JSONObject(Native.saveCheck(filesDir.absolutePath, pw, url, user, pass))
             runOnUiThread {
+                val falsch = Unlock.falsch(this, json.optString("error"))
                 when {
-                    Unlock.falsch(this, json.optString("error")) ->
-                        Unlock.ask(this, T.t(this, "andKtSaveLoginTitle"), { check(it) }, { done(it) }, json.optString("error"))
+                    falsch != null -> Unlock.ask(this, T.t(this, "andKtSaveLoginTitle"), { check(it) }, { done(it) }, falsch)
                     json.has("error") -> done(json.optString("error"))
-                    json.optBoolean("same") -> finish()  // steht genau so schon im Tresor
-                    json.optString("status") == "exists" -> askUpdate(pw, json)
+                    json.optBoolean("same") -> done(T.t(this, "andKtAlreadySaved", "title" to json.optString("title")))
+                    json.optString("status") == "exists" -> askExisting(pw, json, "update")
+                    json.optString("status") == "address" -> askExisting(pw, json, "address")
                     else -> askNew(pw)
                 }
             }
@@ -83,12 +87,13 @@ class AutofillSaveActivity : Activity() {
             .show()
     }
 
-    private fun askUpdate(pw: String, j: JSONObject) {
-        val old = j.optString("title")
+    /** Vorhandener Eintrag: neues Passwort (update) oder dieselbe Anmeldung an einer weiteren Adresse (address). */
+    private fun askExisting(pw: String, j: JSONObject, action: String) {
+        val neu = action == "update"
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle(T.t(this, "browserUpdateTitle"))
-            .setMessage(T.t(this, "andKtUpdateQuestion", "title" to old, "who" to who()))
-            .setPositiveButton(T.t(this, "browserUpdateOk")) { _, _ -> commit(pw, "update", j.optString("uuid"), "") }
+            .setTitle(T.t(this, if (neu) "browserUpdateTitle" else "browserAddressTitle"))
+            .setMessage(T.t(this, if (neu) "andKtUpdateQuestion" else "andKtAddressQuestion", "title" to j.optString("title"), "who" to who(), "url" to url))
+            .setPositiveButton(T.t(this, if (neu) "browserUpdateOk" else "browserAddressOk")) { _, _ -> commit(pw, action, j.optString("uuid"), "") }
             .setNeutralButton(T.t(this, "andKtSaveAsNew")) { _, _ -> askNew(pw) }
             .setNegativeButton(T.t(this, "cancel")) { _, _ -> done(T.t(this, "andKtNotSaved")) }
             .setOnCancelListener { done(T.t(this, "andKtNotSaved")) }
@@ -102,9 +107,9 @@ class AutofillSaveActivity : Activity() {
         Thread {
             val r = JSONObject(Native.saveCommit(filesDir.absolutePath, pw, data))
             // Gewählter Speicherort (Cloud-Ordner o. Ä.): dorthin nachschreiben.
-            if (r.optBoolean("ok")) Ort.nachAutofill(this, filesDir)
+            val ortFehler = if (r.optBoolean("ok")) Ort.nachAutofill(this, filesDir) else null
             runOnUiThread {
-                if (r.optBoolean("ok")) done(T.t(this, if (action == "update") "andKtUpdated" else "andKtSaved", "title" to r.optString("title")))
+                if (r.optBoolean("ok")) done(listOfNotNull(T.t(this, if (action == "new") "andKtSaved" else "andKtUpdated", "title" to r.optString("title")), ortFehler).joinToString("\n"))
                 else done(T.t(this, "saveFailed", "error" to r.optString("error")))
             }
         }.start()

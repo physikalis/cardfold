@@ -58,7 +58,7 @@ export struct SchrittZeile { label: string, zeile: int, fertig: bool }
 
 export struct HelpPara { kind: string, text: string }
 
-export struct SyncDev { name: string, sub: string, this: bool, phone: bool }
+export struct SyncDev { id: string, name: string, sub: string, this: bool, phone: bool }
 
 // Editor: ein Feld bzw. Sonderzeile (_title, _design, _add) – wie EField in der PC-Fassung.
 // list: 0 kein Knopf, 1 Bankliste, 2 Auswahlliste, 3 Anbieter; choose: Textknopf unter dem Feld.
@@ -74,8 +74,8 @@ export struct UeRow { key: string, label: string, value: string, old: string, ba
 export struct GaRow { title: string, status: string, on: bool, enabled: bool }
 // Typauswahl, Papierkorb
 export struct TypeItem { name: string, icon: string }
-// Tresore verwalten: ein Tresor auf dem Gerät mit Speicherort.
-export struct VaultRow { name: string, ort: string, stand: string, warn: bool, linked: bool, current: bool, open: bool }
+// Tresore verwalten: ein Tresor auf dem Gerät mit Speicherort; fill = aus ihm wird automatisch ausgefüllt.
+export struct VaultRow { name: string, ort: string, stand: string, warn: bool, linked: bool, fill: bool, current: bool, open: bool }
 
 export struct TrashItem { title: string, sub: string, icon: string }
 // Auswahlliste: Zeile mit Untertitel, Überschrift (head) oder gewählter Eintrag (on)
@@ -223,6 +223,18 @@ export component AppWindow inherits Window {
     callback vlt-unlink(int);
     callback vlt-remove(int);
     callback vlt-sync(int);
+    callback vlt-fill(int);
+    // Bildschirm „Automatische Sicherungen“ eines Tresors bzw. eines entfernten Tresors
+    in property <string> sich-titel;
+    in property <[string]> sich-zeilen;
+    in property <bool> sich-entfernt;
+    in property <[string]> sich-entfernte;
+    callback sich-tresor(int);
+    callback sich-alte(int);
+    callback sich-close();
+    callback sich-oeffnen(int);
+    callback sich-kopie(int);
+    callback sich-loeschen();
     // Formular „adopt“ dient auch zum Anlegen eines neuen Tresors.
     in property <bool> adopt-new;
     in property <string> status;
@@ -253,6 +265,7 @@ export component AppWindow inherits Window {
     callback unlock(string);
     callback bio-unlock();
     callback bio-enroll();
+    callback bio-off();
     callback lock();
     callback copy(int, string);
     // Zeile angetippt: Ordner öffnen bzw. Eintrag öffnen
@@ -311,6 +324,9 @@ export component AppWindow inherits Window {
     in-out property <bool> d-menu;
     callback d-close();
     callback d-card-tap();
+    // Tippen auf die Karte (Anteil von Breite/Höhe der gezeigten Seite): Datenfeld kopieren, sonst umdrehen
+    callback d-karte(float, float);
+    callback zoom-karte(float, float);
     callback d-flip();
     callback d-copy(int);
     callback d-reveal(int);
@@ -484,6 +500,9 @@ export component AppWindow inherits Window {
     // „Zwei-Faktor-Code einrichten“ (nur, solange der Eintrag noch keinen hat)
     in property <bool> ed-can-totp;
     callback ed-totp-add();
+    // „Weitere Adresse“ (nur bei Typen mit Webadresse und ohne leere Zeile dafür)
+    in property <bool> ed-can-address;
+    callback ed-address-add();
     callback ed-style(int);
     callback ed-template(string);
     callback ed-toggle-more();
@@ -623,6 +642,7 @@ export component AppWindow inherits Window {
     in property <int> st-lang;
     callback st-lang-load();
     callback st-autofill-open();
+    callback st-tastatur-open();
     callback st-autofill-check();
     callback st-lang-template();
     in property <int> st-wappen;
@@ -676,7 +696,7 @@ export component AppWindow inherits Window {
     callback sync-now();
     callback sync-add();
     callback sync-join();
-    callback sync-remove(int);
+    callback sync-remove(string);
     in-out property <string> pair-mode;
     in property <image> pair-qr;
     in property <string> pair-code;
@@ -832,6 +852,7 @@ export component AppWindow inherits Window {
                             Text { text: v.name + (v.open ? " · " + L.t("andVaultOpenTag") : ""); font-weight: 600; color: Th.on-surface; overflow: elide; }
                             Text { text: v.ort; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                             if v.stand != "": Text { text: v.stand; font-size: 12px; color: v.warn ? Th.error : Th.on-surface-variant; wrap: word-wrap; }
+                            if v.fill && root.vlt-rows.length > 1: Text { text: L.t("andFillVault"); font-size: 12px; color: Th.primary; wrap: word-wrap; }
                         }
                     }
                     if root.vlt-confirm != i: FlexboxLayout { spacing: 4px; alignment: start;
@@ -841,6 +862,8 @@ export component AppWindow inherits Window {
                     }
                     if root.vlt-confirm != i: FlexboxLayout { spacing: 4px; alignment: start;
                         Btn { text: L.t("andSaveCopy"); kind: "text"; height: 40px; enabled: !root.busy; clicked => { root.vlt-copy(i); } }
+                        Btn { text: L.t("sheetBackups"); kind: "text"; height: 40px; enabled: !root.busy; clicked => { root.sich-tresor(i); } }
+                        if !v.fill: Btn { text: L.t("andFillUse"); kind: "text"; height: 40px; enabled: !root.busy; clicked => { root.vlt-fill(i); } }
                         if v.linked: Btn { text: L.t("andOnlyHere"); kind: "text"; height: 40px; enabled: !root.busy; clicked => { root.vlt-unlink(i); } }
                         if !v.open: Btn { text: L.t("remove"); kind: "text"; height: 40px; enabled: !root.busy; clicked => { root.vlt-confirm = i; } }
                     }
@@ -858,7 +881,40 @@ export component AppWindow inherits Window {
             Text { text: L.t("andOpenVaultFileHint"); wrap: word-wrap; font-size: 12px; color: Th.on-surface-variant; }
             if !root.vault-open: Btn { text: L.t("andCreateVault"); icon: Ic.add; kind: "outlined"; height: 48px; enabled: !root.busy; clicked => { root.vlt-new(); } }
             if !root.vault-open: Btn { text: L.t("startFromDevice"); icon: Ic.devices; kind: "text"; height: 44px; enabled: !root.busy; clicked => { root.start-from-device(); } }
+            if root.sich-entfernte.length > 0: Text { text: L.t("andRemovedVaultBackups"); font-size: 13px; font-weight: 600; color: Th.primary; wrap: word-wrap; }
+            for n[i] in root.sich-entfernte: HorizontalLayout { alignment: start; Btn { text: n; icon: Ic.folder-open; kind: "text"; height: 44px; enabled: !root.busy; clicked => { root.sich-alte(i); } } }
         } }
+    }
+
+    // Automatische Sicherungen eines Tresors: jeder Stand lässt sich als weiterer Tresor öffnen oder als Kopie speichern.
+    if screen == "sicherungen": VerticalLayout {
+        padding-top: root.top-inset;
+        padding-bottom: root.bottom-inset;
+        HorizontalLayout {
+            padding-left: 4px; padding-right: 8px; height: 56px; spacing: 4px;
+            IconBtn { icon: Ic.arrow-back; tip: L.t("back"); size: 24px; width: 48px; height: 48px; clicked => { root.sich-close(); } }
+            Text { text: L.t("sheetBackups") + " · " + root.sich-titel; font-size: 20px; font-weight: 600; color: Th.on-surface; vertical-alignment: center; overflow: elide; }
+        }
+        VerticalLayout { padding: 16px; vertical-stretch: 0;
+            Text { text: root.sich-zeilen.length == 0 ? L.t("andBackupsNone") : L.t("andBackupsIntro"); wrap: word-wrap; font-size: 13px; color: Th.on-surface-variant; }
+        }
+        ListView { vertical-stretch: 1;
+            for z[i] in root.sich-zeilen: VerticalLayout { padding-left: 16px; padding-right: 16px; padding-bottom: 8px;
+                Rectangle {
+                    border-radius: 12px; background: Th.container-low; border-width: 1px; border-color: Th.outline-variant;
+                    VerticalLayout { padding: 12px; spacing: 6px;
+                        Text { text: z; font-weight: 600; color: Th.on-surface; }
+                        FlexboxLayout { spacing: 4px; alignment: start;
+                            Btn { text: L.t("andBackupOpenAs"); kind: "tonal"; height: 40px; enabled: !root.busy; clicked => { root.sich-oeffnen(i); } }
+                            Btn { text: L.t("andSaveCopy"); kind: "text"; height: 40px; enabled: !root.busy; clicked => { root.sich-kopie(i); } }
+                        }
+                    }
+                }
+            }
+        }
+        if root.sich-entfernt: HorizontalLayout { padding: 16px; alignment: end;
+            Btn { text: L.t("andBackupsDeleteTitle"); icon: Ic.delete-outline; kind: "text"; height: 44px; clicked => { root.sich-loeschen(); } }
+        }
     }
 
     // Zurück-Taste führt zur Liste (sonst schließt Android die ganze App).
@@ -903,7 +959,7 @@ export component AppWindow inherits Window {
                         Text { text: d.name; color: Th.on-surface; overflow: elide; }
                         Text { text: d.sub; font-size: 12px; color: Th.on-surface-variant; overflow: elide; }
                     }
-                    if !d.this: IconBtn { icon: Ic.delete-outline; tip: L.t("remove"); ink: Th.error; width: 44px; height: 44px; clicked => { root.sync-remove(i); } }
+                    if !d.this: IconBtn { icon: Ic.delete-outline; tip: L.t("remove"); ink: Th.error; width: 44px; height: 44px; clicked => { root.sync-remove(d.id); } }
                 }
             }
         }
@@ -1130,14 +1186,14 @@ export component AppWindow inherits Window {
                     if root.d-banner-action != "": HorizontalLayout { alignment: start;
                         Btn { text: root.d-banner-action; icon: Ic.inventory-2-outlined; kind: "tonal"; clicked => { root.d-archive(); } }
                     }
-                    // Karte: Antippen dreht sie um (animiert); die Lupe in der Ecke zeigt sie im Vollbild quer.
+                    // Karte: Tippen auf ein Datenfeld kopiert es, daneben dreht es sie um (animiert); die Lupe in der Ecke zeigt sie im Vollbild quer.
                     if root.d-is-card: HorizontalLayout {
                         alignment: center;
                         Rectangle {
                             property <bool> pt: root.d-turn < 90deg ? root.d-portrait : root.d-portrait-back;
                             width: min(440px, root.width - 32px);
                             height: pt ? min(self.width * 1.5858, 400px) : self.width / 1.5858;
-                            Image {
+                            kbild := Image {
                                 source: root.d-turn < 90deg ? root.d-card : root.d-card-back;
                                 width: (parent.pt ? parent.height / 1.5858 : parent.width) * max(0.002, abs(cos(root.d-turn)));
                                 height: parent.height * (1 + 0.05 * sin(root.d-turn));
@@ -1145,7 +1201,10 @@ export component AppWindow inherits Window {
                                 y: (parent.height - self.height) / 2;
                                 image-fit: fill;
                             }
-                            TouchArea { clicked => { root.d-flip(); } }
+                            kta := TouchArea { clicked => {
+                                if (root.d-turn != (root.d-back ? 180deg : 0deg)) { root.d-flip(); }
+                                else { root.d-karte((kta.mouse-x - kbild.x) / kbild.width, (kta.mouse-y - kbild.y) / kbild.height); }
+                            } }
                             Rectangle {
                                 x: parent.width - 22px; y: -12px; width: 34px; height: 34px; border-radius: 17px; background: #00000070;
                                 Icon { icon: Ic.zoom-in; font-size: 20px; color: #ffffff; }
@@ -1424,6 +1483,8 @@ export component AppWindow inherits Window {
                             Btn { text: L.t("saveAsType"); icon: Ic.style-outlined; kind: "outlined"; clicked => { Typen.aus-eintrag(); } } }
                         HorizontalLayout { alignment: start;
                             Btn { text: L.t("addCustomField"); icon: Ic.add; kind: "outlined"; clicked => { root.ed-add-field(); } } }
+                        if root.ed-can-address: HorizontalLayout { alignment: start;
+                            Btn { text: L.t("fieldUrlMore"); icon: Ic.add; kind: "outlined"; clicked => { root.ed-address-add(); } } }
                         if root.ed-can-totp: HorizontalLayout { alignment: start;
                             Btn { text: L.t("totpSetup"); icon: Ic.password-outlined; kind: "outlined"; clicked => { root.ed-totp-add(); } } }
                     }
@@ -1798,6 +1859,10 @@ export component AppWindow inherits Window {
                     }
                     if root.vault-open && root.st-keyfile-on: Text { text: L.t("andKeyfileOn"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                     if root.vault-open: HorizontalLayout { alignment: start; Btn { text: L.t("changeMasterPassword"); icon: Ic.password-outlined; kind: "outlined"; clicked => { root.open-pwchange(); } } }
+                    if root.vault-open && (root.bio-available || root.bio-enrolled): HorizontalLayout { alignment: start;
+                        if root.bio-enrolled: Btn { text: L.t("andBioDisable"); icon: Ic.fingerprint; kind: "outlined"; clicked => { root.bio-off(); } }
+                        if !root.bio-enrolled: Btn { text: L.t("andKtBioSetupTitle"); icon: Ic.fingerprint; kind: "outlined"; clicked => { root.bio-enroll(); } }
+                    }
                     if root.vault-open: HorizontalLayout { spacing: 12px;
                         Text { text: L.t("passwordReminder"); color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
                         Switch { checked: root.st-reminder; toggled => { root.st-changed("reminder", self.checked ? 1 : 0); } }
@@ -1890,6 +1955,11 @@ export component AppWindow inherits Window {
                     }
                     if root.st-autofill == 1: HorizontalLayout { alignment: start; Btn { text: L.t("andAutofillSetup"); icon: Ic.check; kind: "tonal"; clicked => { root.st-autofill-open(); } } }
                     if root.st-autofill > 0: Text { text: L.t("andAutofillHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                    if !root.ios: VerticalLayout { spacing: 8px;
+                        SectionHeader { text: L.t("andKeyboardHead"); }
+                        Text { text: L.t("andKeyboardHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                        HorizontalLayout { alignment: start; Btn { text: L.t("andKeyboardSetup"); kind: "outlined"; clicked => { root.st-tastatur-open(); } } }
+                    }
                     Rectangle { height: 8px; }
                     SectionHeader { text: L.t("settingsLock"); }
                     Text { text: L.t("lockLeaveApp"); color: Th.on-surface; }
@@ -1954,8 +2024,13 @@ export component AppWindow inherits Window {
         property <length> bw: min(self.width - 16px, frei-h * ar);
         property <length> bh: bw / ar;
         changed width => { root.zoom-resize(); }
-        TouchArea { clicked => { root.zoom-flip(); } }
-        Image { source: zr.bild; image-fit: fill;
+        // Quer gezeigte Karten liegen um 90° im Uhrzeigersinn gedreht: Die Kartenbreite läuft dann von oben nach unten.
+        zta := TouchArea { clicked => {
+            if (zr.zt != (root.zoom-back ? 180deg : 0deg)) { root.zoom-flip(); }
+            else if (zr.quer) { root.zoom-karte((zta.mouse-y - zbild.y) / zbild.height, 1 - (zta.mouse-x - zbild.x) / zbild.width); }
+            else { root.zoom-karte((zta.mouse-x - zbild.x) / zbild.width, (zta.mouse-y - zbild.y) / zbild.height); }
+        } }
+        zbild := Image { source: zr.bild; image-fit: fill;
             width: zr.bw * (zr.quer ? 1 : max(0.002, abs(cos(zr.zt))));
             height: zr.bh * (zr.quer ? max(0.002, abs(cos(zr.zt))) : 1);
             x: (parent.width - self.width) / 2; y: root.top-inset + 4px + (zr.frei-h - self.height) / 2; }

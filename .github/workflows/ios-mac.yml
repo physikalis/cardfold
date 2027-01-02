@@ -31,19 +31,7 @@ jobs:
         run: |
           # In einer Minute statt nach dem ganzen Bau: Kern des AutoFill rechnen lassen, dann App-Seite und Erweiterung übersetzen.
           set -o pipefail
-          pruefen() {
-            xcodebuild -version
-            swiftc -o "$RUNNER_TEMP/kern" ios/widget/Gruppe.swift ios/safari/Eingang.swift ios/autofill/Kern.swift ios/autofill/probe/main.swift && "$RUNNER_TEMP/kern" || return 1
-            local SDK F=0; SDK=$(xcrun --sdk iphoneos --show-sdk-path)
-            local T=(xcrun --sdk iphoneos swiftc -typecheck -swift-version 5 -sdk "$SDK")
-            "${T[@]}" -target arm64-apple-ios17.0 -application-extension -module-name CardfoldAutofill \
-              ios/widget/Gruppe.swift ios/safari/Eingang.swift ios/autofill/{Kern,AutofillAblage,Autofill}.swift || F=1
-            "${T[@]}" -target arm64-apple-ios15.4 -application-extension -module-name CardfoldSafari ios/widget/Gruppe.swift ios/safari/{Ablage,Eingang,Erweiterung}.swift || F=1
-            "${T[@]}" -target arm64-apple-ios15.0 -module-name Cardfold -D CARDFOLD_APP -import-objc-header ios/widget/Cardfold-Bridging.h ios/widget/{Gemeinsam,Gruppe,AppSeite}.swift \
-              ios/tastatur/{Freigabe,TastaturAppSeite}.swift ios/safari/{Ablage,Eingang,SafariAppSeite}.swift ios/autofill/{Kern,AutofillAblage,AutofillAppSeite}.swift || F=1
-            return $F
-          }
-          if pruefen 2>&1 | tee swift.log; then E=bestanden; else E=gescheitert; fi
+          if bash ios/swift-pruefen.sh 2>&1 | tee swift.log; then E=bestanden; else E=gescheitert; fi
           { echo "## Swift-Teile $E"; echo '```'; grep -vE "^ +[|0-9]" swift.log | head -80; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           [ $E = bestanden ]
       - name: Zeitgeber nach langer Pause
