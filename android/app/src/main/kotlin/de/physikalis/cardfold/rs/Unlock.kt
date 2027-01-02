@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.text.InputType
 import android.view.View
+import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -11,11 +12,18 @@ import android.widget.FrameLayout
 /** Hauptpasswort für die Autofill-Activitys: per Fingerabdruck (falls für diesen Tresor eingerichtet), sonst eintippen. */
 object Unlock {
 
+    /** Tresor, dessen hinter dem Fingerabdruck gespeichertes Passwort gerade geprüft wird. */
+    private var ausBio: String? = null
+
+    /** Tresor zum Ausfüllen (Dateiname); derselbe, den Rust gleich öffnet. */
+    private fun tresor(a: Activity) = Native.ausfuellTresor(a.filesDir.absolutePath)
+
     fun password(a: Activity, title: String, ok: (String) -> Unit, cancel: (String) -> Unit) {
-        if (Bio.matchesCurrent(a)) {
-            Bio.decrypt(a) { pw, msg ->
+        val tresor = tresor(a) ?: run { cancel(T.t(a, "andAfNoVault")); return }
+        if (Bio.enrolled(a, tresor)) {
+            Bio.decrypt(a, tresor) { pw, _ ->
                 when {
-                    pw != null -> ok(pw)
+                    pw != null -> { ausBio = tresor; ok(pw) }
                     // Abgebrochen, „Passwort eingeben“, Fingerabdruck ungültig oder Schlüssel fehlt:
                     // immer auf das Hauptpasswort ausweichen; ganz abbrechen geht im Passwortdialog.
                     // Kurz warten, bis der Fingerabdruck-Dialog verschwunden ist (Android 9 schließt sonst den neuen mit).
@@ -27,11 +35,22 @@ object Unlock {
         }
     }
 
-    /** Antwort des Rust-Teils: falsches Hauptpasswort? Dann noch einmal fragen statt aufzugeben. */
-    fun falsch(a: Activity, fehler: String) = fehler == T.t(a, "andWrongPassword")
+    /**
+     * Antwort des Rust-Teils: falsches Hauptpasswort? Dann Hinweis für die erneute Frage, sonst null.
+     * Kam es vom Fingerabdruck, wurde es inzwischen geändert: Der Platz ist veraltet und wird verworfen.
+     */
+    fun falsch(a: Activity, fehler: String): String? {
+        if (fehler != T.t(a, "andWrongPassword")) return null
+        val t = ausBio ?: return fehler
+        ausBio = null
+        Bio.clear(a, t)
+        return T.t(a, "andBioStale")
+    }
 
     /** Ohne passenden Fingerabdruck: Hauptpasswort eintippen; [hinweis] steht über dem Feld. */
     fun ask(a: Activity, title: String, ok: (String) -> Unit, cancel: (String) -> Unit, hinweis: String? = null) {
+        ausBio = null
+        val name = T.t(a, "andKtVaultLabel", "name" to (tresor(a) ?: "").removeSuffix(".kdbx"))
         val field = EditText(a).apply {
             hint = T.t(a, "masterPassword")
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
@@ -40,12 +59,13 @@ object Unlock {
         }
         val d = AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setTitle(title)
-            .setMessage(hinweis)
+            .setMessage(listOfNotNull(hinweis, name).joinToString("\n\n"))
             .setView(box(a, field))
             .setPositiveButton(T.t(a, "unlockButton")) { _, _ -> ok(field.text.toString()) }
             .setNegativeButton(T.t(a, "cancel")) { _, _ -> cancel(T.t(a, "andKtCancelled")) }
             .setOnCancelListener { cancel(T.t(a, "andKtCancelled")) }
             .show()
+        d.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         // „Fertig“ auf der Tastatur entsperrt wie der Knopf.
         field.setOnEditorActionListener { _, _, _ -> d.getButton(AlertDialog.BUTTON_POSITIVE).performClick(); true }
         field.requestFocus()

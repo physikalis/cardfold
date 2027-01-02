@@ -39,7 +39,7 @@ unsafe extern "C" {
     fn cf_eingang_lesen() -> *mut c_char;
     fn cf_eingang_weg(id: *const c_char);
     fn cf_autofill_stand() -> i32;
-    fn cf_autofill_ablegen(json: *const c_char, passwort: *const c_char, bio: bool);
+    fn cf_autofill_ablegen(json: *const c_char, passwort: *const c_char, bio: bool, tresor: *const c_char);
     fn cf_autofill_weg();
     fn cf_autofill_einstellungen();
     fn cf_code_offen() -> bool;
@@ -50,10 +50,10 @@ unsafe extern "C" {
     fn cf_mitteilungen_erlauben();
     fn cf_mitteilungen_planen(json: *const c_char);
     fn cf_bio_art() -> i32;
-    fn cf_bio_da() -> bool;
-    fn cf_bio_weg();
-    fn cf_bio_merken(passwort: *const c_char, grund: *const c_char, abbrechen: *const c_char);
-    fn cf_bio_lesen(grund: *const c_char, abbrechen: *const c_char);
+    fn cf_bio_da(konto: *const c_char) -> bool;
+    fn cf_bio_weg(konto: *const c_char);
+    fn cf_bio_merken(konto: *const c_char, passwort: *const c_char, grund: *const c_char, abbrechen: *const c_char);
+    fn cf_bio_lesen(konto: *const c_char, grund: *const c_char, abbrechen: *const c_char);
 }
 
 /// C-Text; Nullzeichen (in Einträgen nicht vorgesehen) fallen weg.
@@ -135,7 +135,10 @@ pub fn eingang_weg(id: &str) { unsafe { cf_eingang_weg(c(id).as_ptr()) } }
 /// 1 = in den iOS-Einstellungen aus, 2 = an.
 pub fn autofill_stand() -> i32 { unsafe { cf_autofill_stand() } }
 /// Verschlüsselte Ablage für die Erweiterung erneuern; mit `bio` zusätzlich über Touch ID bzw. Face ID zu öffnen.
-pub fn autofill_ablegen(json: &str, passwort: &str, bio: bool) { unsafe { cf_autofill_ablegen(c(json).as_ptr(), c(passwort).as_ptr(), bio) } }
+/// `tresor`: Name, damit die Erweiterung sagen kann, wessen Hauptpasswort sie verlangt.
+pub fn autofill_ablegen(json: &str, passwort: &str, bio: bool, tresor: &str) {
+    unsafe { cf_autofill_ablegen(c(json).as_ptr(), c(passwort).as_ptr(), bio, c(tresor).as_ptr()) }
+}
 pub fn autofill_weg() { unsafe { cf_autofill_weg() } }
 pub fn autofill_einstellungen() { unsafe { cf_autofill_einstellungen() } }
 
@@ -191,15 +194,59 @@ pub fn mitteilungen_planen() {
 pub fn bio_name() -> Option<&'static str> {
     match unsafe { cf_bio_art() } { 1 => Some("Touch ID"), 2 => Some("Face ID"), _ => None }
 }
-pub fn bio_da() -> bool { unsafe { cf_bio_da() } }
-pub fn bio_weg() { unsafe { cf_bio_weg() } }
-pub fn bio_merken(pw: &str) {
-    // Erst verwerfen: Wer die Abfrage abbricht, soll nicht das Passwort eines anderen Tresors behalten.
-    bio_weg();
-    unsafe { cf_bio_merken(c(pw).as_ptr(), c(&crate::tr("andKtBioSubtitle")).as_ptr(), c(&crate::tr("cancel")).as_ptr()) }
+/// Welcher Tresor welchen Platz („Konto“) im Schlüsselbund hat: {"<Datei>": "<Konto>"}.
+const BIO_PLAETZE: &str = "bio_tresore.json";
+/// Fassungen mit nur einem Platz: das Konto und die Datei mit dem Namen seines Tresors.
+const BIO_ALT: &str = "hauptpasswort";
+const BIO_ALT_TRESOR: &str = "bio_tresor";
+
+type Plaetze = std::collections::BTreeMap<String, String>;
+
+/// Laufende Abfrage: Tresor, Konto und ob ein Platz eingerichtet wird.
+static BIO_ANFRAGE: Mutex<Option<(String, String, bool)>> = Mutex::new(None);
+
+fn bio_plaetze() -> Plaetze { std::fs::read(crate::datenort::config_dir().join(BIO_PLAETZE)).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default() }
+
+fn bio_plaetze_setzen(p: &Plaetze) { let _ = crate::merker::ersetzen(&crate::datenort::config_dir().join(BIO_PLAETZE), &serde_json::to_vec(p).unwrap_or_default()); }
+
+/// Beim Start einmal: den bisherigen einen Platz seinem Tresor zuordnen. Ohne Zuordnung stammt er von einer früheren
+/// Installation (der Schlüsselbund überlebt das Löschen der App) und wird entfernt.
+pub fn bio_uebernehmen() {
+    let dir = crate::datenort::config_dir();
+    if dir.join(BIO_PLAETZE).exists() { return; }
+    let mut p = Plaetze::new();
+    match std::fs::read_to_string(dir.join(BIO_ALT_TRESOR)).ok().map(|n| n.trim().to_string()).filter(|n| !n.is_empty() && dir.join(n).exists()) {
+        Some(n) => { p.insert(n, BIO_ALT.into()); }
+        None => unsafe { cf_bio_weg(std::ptr::null()) },
+    }
+    bio_plaetze_setzen(&p);
 }
-pub fn bio_lesen() {
-    unsafe { cf_bio_lesen(c(&crate::tr("andKtBioSubtitle")).as_ptr(), c(&crate::tr("andKtBioUsePassword")).as_ptr()) }
+
+pub fn bio_da(tresor: &std::path::Path) -> bool { bio_plaetze().get(&crate::merker::name(tresor)).is_some_and(|k| unsafe { cf_bio_da(c(k).as_ptr()) }) }
+
+pub fn bio_weg(tresor: &std::path::Path) {
+    let mut p = bio_plaetze();
+    if let Some(k) = p.remove(&crate::merker::name(tresor)) { bio_plaetze_setzen(&p); unsafe { cf_bio_weg(c(&k).as_ptr()) } }
+}
+
+fn bio_anfragen(tresor: &std::path::Path, konto: String, einrichten: bool) -> bool {
+    let Ok(mut a) = BIO_ANFRAGE.lock() else { return false };
+    if a.is_some() { return false; }
+    *a = Some((crate::merker::name(tresor), konto, einrichten));
+    true
+}
+
+/// Eigener neuer Platz; der bisherige dieses Tresors verschwindet erst, wenn der neue steht.
+pub fn bio_merken(tresor: &std::path::Path, pw: &str) {
+    let konto = format!("{BIO_ALT}-{}", chrono::Utc::now().timestamp_micros());
+    if !bio_anfragen(tresor, konto.clone(), true) { return; }
+    unsafe { cf_bio_merken(c(&konto).as_ptr(), c(pw).as_ptr(), c(&crate::tr("andKtBioSubtitle")).as_ptr(), c(&crate::tr("cancel")).as_ptr()) }
+}
+
+pub fn bio_lesen(tresor: &std::path::Path) {
+    let Some(konto) = bio_plaetze().remove(&crate::merker::name(tresor)) else { return };
+    if !bio_anfragen(tresor, konto.clone(), false) { return; }
+    unsafe { cf_bio_lesen(c(&konto).as_ptr(), c(&crate::tr("andKtBioSubtitle")).as_ptr(), c(&crate::tr("andKtBioUsePassword")).as_ptr()) }
 }
 
 /// Beim Start und nach der Rückkehr in die gesperrte App gleich nach dem Finger fragen
@@ -209,7 +256,8 @@ pub fn bio_anbieten() {
     if unsafe { cf_bio_art() } != 1 { return; }
     slint::Timer::single_shot(std::time::Duration::from_millis(400), || {
         let Some(w) = with_st(|s| s.w()) else { return };
-        if !unsafe { cf_code_offen() } && w.get_screen() == "unlock" && !w.get_busy() && crate::bio_ok() { bio_lesen(); }
+        if unsafe { cf_code_offen() } || w.get_screen() != "unlock" || w.get_busy() { return; }
+        if let Some(p) = crate::bio::tresor().filter(|p| bio_da(p)) { bio_lesen(&p); }
     });
 }
 pub fn sprachdatei() { unsafe { cf_sprachdatei() } }
@@ -266,7 +314,16 @@ pub extern "C" fn cardfold_ios_zurueck() {
 #[unsafe(no_mangle)]
 pub extern "C" fn cardfold_ios_bio(ergebnis: i32, passwort: *const c_char) {
     let pw = aus(passwort);
+    let Some((tresor, konto, einrichten)) = BIO_ANFRAGE.lock().ok().and_then(|mut a| a.take()) else { return };
     let _ = slint::invoke_from_event_loop(move || {
+        if einrichten {
+            if ergebnis == 0 {
+                let mut p = bio_plaetze();
+                let alt = p.insert(tresor.clone(), konto);
+                bio_plaetze_setzen(&p);
+                if let Some(k) = alt { unsafe { cf_bio_weg(c(&k).as_ptr()) } }
+            } else { unsafe { cf_bio_weg(c(&konto).as_ptr()) } }
+        } else if ergebnis == 4 { bio_weg(&crate::datenort::config_dir().join(&tresor)); }
         let text = match (ergebnis, &pw) {
             (0, None) => crate::tr("andKtBioSetupDone"),
             (0, _) | (1, _) => String::new(),
@@ -275,9 +332,7 @@ pub extern "C" fn cardfold_ios_bio(ergebnis: i32, passwort: *const c_char) {
             (4, _) => crate::tr("andKtBioChanged"),
             _ => crate::tr("andKtBioUnavailable"),
         };
-        // Gerade eingerichtet: AutoFill soll sich ebenfalls damit öffnen lassen.
-        if ergebnis == 0 && pw.is_none() { crate::apple_ablage(); }
-        crate::bio_ergebnis(ergebnis == 0, text, pw);
+        crate::bio::ergebnis(tresor, ergebnis == 0, text, pw);
     });
 }
 
@@ -350,11 +405,20 @@ pub extern "C" fn cardfold_ios_sprache(daten: *const u8, laenge: usize) {
     let _ = slint::invoke_from_event_loop(move || crate::sprache::datei_geladen(b));
 }
 
-/// Gewählte Datenpakete und Bankdateien (Kopien im Cache-Ordner, ein Pfad je Zeile).
+/// Hinweis (Textschlüssel), wenn eine Aktion des Nutzers in iOS scheitert.
+#[unsafe(no_mangle)]
+pub extern "C" fn cardfold_ios_hinweis(schluessel: *const c_char) {
+    if let Some(k) = aus(schluessel) { let _ = slint::invoke_from_event_loop(move || crate::flash(crate::tr(&k))); }
+}
+
+/// Gewählte Datenpakete und Bankdateien (Kopien im Cache-Ordner, ein Pfad je Zeile); NULL = Auswahl abgebrochen.
 #[unsafe(no_mangle)]
 pub extern "C" fn cardfold_ios_daten(pfade: *const c_char) {
-    let p: Vec<std::path::PathBuf> = aus(pfade).unwrap_or_default().lines().filter(|z| !z.is_empty()).map(Into::into).collect();
-    let _ = slint::invoke_from_event_loop(move || crate::daten::gewaehlt(p));
+    let p = aus(pfade);
+    let _ = slint::invoke_from_event_loop(move || match p {
+        Some(p) => crate::daten::gewaehlt(p.lines().filter(|z| !z.is_empty()).map(Into::into).collect()),
+        None => crate::anhang::auswahl_vergessen(),
+    });
 }
 
 /// Aus der Dateien-App oder über „Teilen“ geöffnete Dateien (Kopien im Cache-Ordner, ein Pfad je Zeile).

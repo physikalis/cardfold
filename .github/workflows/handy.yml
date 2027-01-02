@@ -1,0 +1,142 @@
+# Handy-Fassung: Rust-Tests samt Bildern der Oberfläche (Sprachen, schmaler Bildschirm) und Bau der Android-App.
+name: Handy
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/ios-*", "claude/handy-*"]
+    paths: ["android/**", "src/**", "ui/**", "data/**", "ios/**", ".github/workflows/handy.yml"]
+concurrency: { group: "handy-${{ startsWith(github.ref_name, 'claude/handy-') && github.sha || github.ref_name }}", cancel-in-progress: true }
+permissions: { contents: read }
+env: { CARGO_TERM_COLOR: never, CARDFOLD_NUR_FREIE_LOGOS: "1" }
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    continue-on-error: ${{ startsWith(github.ref_name, 'claude/handy-') }}   # Zwischenstände: keine Fehlermail
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            android/rust/target
+          key: handy-tests-${{ hashFiles('android/rust/Cargo.lock') }}-${{ github.sha }}
+          restore-keys: handy-tests-
+      - name: Systempakete
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libfontconfig1-dev libxkbcommon-dev fonts-noto-core fonts-noto-cjk
+      - name: Bauen
+        working-directory: android/rust
+        run: |
+          mkdir -p ../../ergebnis
+          cargo test --locked --lib --no-run 2>&1 | tee ../../ergebnis/bau.txt; exit ${PIPESTATUS[0]}
+      - name: Einheiten
+        working-directory: android/rust
+        run: cargo test --locked --lib 2>&1 | tee ../../ergebnis/einheiten.txt; exit ${PIPESTATUS[0]}
+      - name: Testprogramm weitergeben
+        working-directory: android/rust
+        run: |
+          t=$(cargo test --locked --lib --no-run --message-format=json 2>/dev/null | jq -r 'select(.executable != null) | .executable' | tail -1)
+          mkdir -p "$RUNNER_TEMP/programm" && gzip -c "$t" > "$RUNNER_TEMP/programm/oberflaeche.gz"
+      - uses: actions/upload-artifact@v4
+        with: { name: testprogramm, path: "${{ runner.temp }}/programm", retention-days: 1, compression-level: 0 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: handy-tests, path: ergebnis }
+      - uses: actions/cache/save@v4   # auch nach einem Fehlschlag: Der nächste Lauf übersetzt nur das Geänderte
+        if: always()
+        with:
+          path: |
+            ~/.cargo/registry
+            android/rust/target
+          key: handy-tests-${{ hashFiles('android/rust/Cargo.lock') }}-${{ github.sha }}
+  oberflaeche:   # je Sprache ein eigener Rechner
+    needs: tests
+    strategy: { fail-fast: false, matrix: { lauf: [de, en, es, fr, it, pt, nl, pl, ja, ko, schmal] } }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    continue-on-error: ${{ startsWith(github.ref_name, 'claude/handy-') }}
+    steps:
+      - uses: actions/checkout@v4   # gleicher Ordner wie beim Bau: Der Test liest Musterdaten aus dem Quelltext
+      - uses: actions/download-artifact@v4
+        with: { name: testprogramm, path: "${{ runner.temp }}/programm" }
+      - name: Systempakete
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libfontconfig1 libxkbcommon0 fonts-noto-core fonts-noto-cjk imagemagick
+      - name: Oberfläche
+        working-directory: android/rust
+        env: { LAUF: "${{ matrix.lauf }}" }
+        run: |
+          t=$RUNNER_TEMP/programm/oberflaeche; gunzip "$t.gz"; chmod +x "$t"
+          o=$GITHUB_WORKSPACE/ergebnis/$LAUF; mkdir -p "$o"
+          if [ "$LAUF" = schmal ]; then export CARDFOLD_BREIT=346 CARDFOLD_LANG=de; else export CARDFOLD_LANG=$LAUF; fi
+          CARDFOLD_PROBE="$o" "$t" --ignored --nocapture oberflaeche_handy 2>&1 | tee "$o.txt"; r=${PIPESTATUS[0]}
+          [ $r = 0 ] || echo "::error::$(grep -A3 'panicked at' "$o.txt" | tr '\n' ' ' | cut -c1-600)"
+          exit $r
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "oberflaeche-${{ matrix.lauf }}", path: ergebnis, retention-days: 7 }
+      - name: Übersichtsbögen   # klein genug, um alle Seiten einer Sprache auf einen Blick durchzusehen
+        if: always()
+        run: |
+          mkdir -p bogen; find ergebnis \( -name '*.png' -o -name '*.ppm' \) | sort > liste.txt
+          split -l 21 -d liste.txt teil-
+          for f in teil-*; do mapfile -t b < "$f"; montage -label '%t' "${b[@]}" -resize 300x -geometry +5+5 -tile 7x -background '#bbb' -pointsize 11 -quality 82 "bogen/$f.jpg"; done
+          ls -la bogen
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "bogen-${{ matrix.lauf }}", path: bogen, retention-days: 7 }
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    continue-on-error: ${{ startsWith(github.ref_name, 'claude/handy-') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.gradle/caches
+            android/rust/target
+          key: handy-android-${{ hashFiles('android/rust/Cargo.lock') }}-${{ github.sha }}
+          restore-keys: handy-android-
+      - name: Rust-Teil
+        run: |
+          mkdir -p ergebnis
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" > /dev/null
+          rustup target add aarch64-linux-android
+          ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358" bash android/build-rust-linux.sh 2>&1 | tee ergebnis/rust.txt; exit ${PIPESTATUS[0]}
+      - name: App
+        if: always()
+        working-directory: android
+        run: |
+          bash gradlew --no-daemon assembleDebug lintDebug 2>&1 | tee ../ergebnis/gradle.txt; r=${PIPESTATUS[0]}
+          cp app/build/reports/lint-results-debug.txt app/build/outputs/apk/debug/*.apk ../ergebnis/ 2>/dev/null; exit $r
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: handy-android, path: ergebnis }
+      - uses: actions/cache/save@v4   # auch nach einem Fehlschlag: Der nächste Lauf übersetzt nur das Geänderte
+        if: always()
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.gradle/caches
+            android/rust/target
+          key: handy-android-${{ hashFiles('android/rust/Cargo.lock') }}-${{ github.sha }}
+  ios:
+    # Intel-Mac: Die ARM-Macs sind oft lange belegt.
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    continue-on-error: ${{ startsWith(github.ref_name, 'claude/handy-') }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift-Teile
+        run: bash ios/swift-pruefen.sh
+      - name: Rust-Teil
+        if: always()
+        working-directory: android/rust
+        run: rustup target add aarch64-apple-ios && cargo check --locked --lib --target aarch64-apple-ios
+      - name: Objective-C-Teile
+        if: always()
+        run: |
+          f=0; for m in ios/*.m; do xcrun --sdk iphoneos clang -fsyntax-only -fobjc-arc -fmodules -target arm64-apple-ios15.0 "$m" || f=1; done; exit $f

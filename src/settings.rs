@@ -17,8 +17,8 @@ pub struct Settings {
     pub recent: Vec<String>,
     pub second_backup: Option<String>,
     pub reminder_enabled: bool,
-    pub reminder_next_ms: Option<i64>,
-    pub reminder_stage: usize,
+    /// Je Tresor: Zeitpunkt der nächsten Passwortfrage (ms) und Stufe in `REMINDER_DAYS`
+    pub reminder: std::collections::BTreeMap<String, (i64, usize)>,
     /// Zufällige Kennung dieser Installation (Geräteschlüssel gelten nur hier).
     pub install_id: String,
     pub device_name: Option<String>,
@@ -42,6 +42,10 @@ pub struct Settings {
     pub keyfiles: std::collections::BTreeMap<String, String>,
     /// Browser-Anschluss (Erweiterung KeePassXC-Browser) eingeschaltet.
     pub browser: bool,
+    /// Browser-Zugang nach dem Sperren (ruhe.rs): 0 gleich mitsperren, 1 bis zur Bildschirmsperre, 2 bis zum Beenden
+    pub browser_ruhe: u8,
+    /// Der Hinweis, dass Cardfold für den Browser im Hintergrund bleibt, war schon da.
+    pub ruhe_erklaert: bool,
     /// Vorwarnzeit für Ablaufhinweise in Tagen: Bankkarten, Reisepässe, Ausweise, alles andere.
     /// Bankkarten, Reisepässe, Ausweise, alles andere, Abos (vor Kündigungsfrist), Bezahldienste/Mitgliedschaften/Versicherungen, Softwarelizenzen.
     pub warn_days: [i64; 7],
@@ -81,6 +85,8 @@ pub const REMINDER_DAYS: [i64; 4] = [1, 3, 7, 14];
 /// Ordner der Einstellungen (%APPDATA%\Cardfold, portabel: `Daten` neben der exe).
 pub fn config_dir() -> PathBuf { crate::datenort::config_dir() }
 
+static FEHLER: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+
 fn file() -> PathBuf { config_dir().join("einstellungen.json") }
 
 impl Settings {
@@ -97,8 +103,12 @@ impl Settings {
             recent: j.get("vaults.recent").and_then(Value::as_array).map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect()).unwrap_or_default(),
             second_backup: j.get("backup.secondaryDir").and_then(Value::as_str).map(String::from),
             reminder_enabled: j.get("reminder.enabled").and_then(Value::as_bool).unwrap_or(true),
-            reminder_next_ms: j.get("reminder.nextMillis").and_then(Value::as_i64),
-            reminder_stage: u("reminder.stage", 0) as usize,
+            reminder: match j.get("reminder.vaults").and_then(Value::as_object) {
+                Some(o) => o.iter().filter_map(|(k, v)| Some((k.clone(), (v[0].as_i64()?, v[1].as_u64()? as usize)))).collect(),
+                // Bis Fassung 0.3.0 galt eine Frist für alle Tresore.
+                None => j.get("reminder.nextMillis").and_then(Value::as_i64).map(|n| j["vaults.recent"].as_array().into_iter().flatten()
+                    .filter_map(|p| Some((p.as_str()?.to_lowercase(), (n, u("reminder.stage", 0) as usize)))).collect()).unwrap_or_default(),
+            },
             install_id: j.get("sync.installId").and_then(Value::as_str).map(String::from).unwrap_or_default(),
             device_name: j.get("sync.deviceName").and_then(Value::as_str).map(String::from),
             theme: u("ui.theme", 0).min(2) as usize,
@@ -111,6 +121,8 @@ impl Settings {
             keyfiles: j.get("vaults.keyfiles").and_then(Value::as_object).map(|o| o.iter().filter_map(|(k, v)| v.as_str().map(|s| (k.clone(), s.to_string()))).collect()).unwrap_or_default(),
             folders_closed: j.get("ui.foldersClosed").and_then(Value::as_array).map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect()).unwrap_or_default(),
             browser: j.get("browser.enabled").and_then(Value::as_bool).unwrap_or(false),
+            browser_ruhe: u("browser.afterLock", crate::ruhe::BEENDEN as u64).min(2) as u8,
+            ruhe_erklaert: j.get("browser.afterLockShown").and_then(Value::as_bool).unwrap_or(false),
             warn_days: { let d = |k: &str, v: i64| j.get(k).and_then(Value::as_i64).unwrap_or(v); [d("expiry.bankDays", 56), d("expiry.passportDays", 274), d("expiry.idDays", 91), d("expiry.otherDays", 28), d("expiry.noticeDays", 14), d("expiry.serviceDays", 28), d("expiry.softwareDays", 28)] },
             discreet_secs: u("ui.discreetSeconds", 60),
             mask_zero: j.get("ui.maskZero").and_then(Value::as_bool).unwrap_or(false),
@@ -157,7 +169,7 @@ impl Settings {
             "clipboard.clearAfterPaste": self.clipboard_once,
             "vaults.recent": self.recent,
             "reminder.enabled": self.reminder_enabled,
-            "reminder.stage": self.reminder_stage,
+            "reminder.vaults": self.reminder,
             "ui.theme": self.theme,
             "ui.listIcons": self.list_icons,
             "ui.iconsLarge": self.icons_large,
@@ -167,6 +179,8 @@ impl Settings {
             "ui.foldersClosed": self.folders_closed,
             "vaults.keyfiles": self.keyfiles,
             "browser.enabled": self.browser,
+            "browser.afterLock": self.browser_ruhe,
+            "browser.afterLockShown": self.ruhe_erklaert,
             "expiry.bankDays": self.warn_days[0],
             "expiry.passportDays": self.warn_days[1],
             "expiry.idDays": self.warn_days[2],
@@ -188,7 +202,6 @@ impl Settings {
         if let Some(e) = self.global_embossed { o.insert("design.globalTextStyle".into(), json!(if e { "embossed" } else { "printed" })); }
         if let Some(l) = &self.locale { o.insert("ui.locale".into(), json!(l)); }
         if let Some(d) = &self.second_backup { o.insert("backup.secondaryDir".into(), json!(d)); }
-        if let Some(n) = self.reminder_next_ms { o.insert("reminder.nextMillis".into(), json!(n)); }
         if !self.install_id.is_empty() { o.insert("sync.installId".into(), json!(self.install_id)); }
         if let Some(d) = &self.device_name { o.insert("sync.deviceName".into(), json!(d)); }
         if let Some(w) = self.window { o.insert("ui.window".into(), json!(w)); }
@@ -202,9 +215,23 @@ impl Settings {
             }).collect::<Vec<_>>()))).collect::<serde_json::Map<String, Value>>()));
         }
         let f = file();
-        let _ = std::fs::create_dir_all(f.parent().unwrap());
-        let _ = std::fs::write(f, serde_json::to_string_pretty(&j).unwrap());
+        // Erst daneben schreiben: Ein Absturz mittendrin darf die Einstellungen nicht leeren.
+        let neu = f.with_extension("json.neu");
+        let r = std::fs::create_dir_all(f.parent().unwrap()).and_then(|_| std::fs::write(&neu, serde_json::to_string_pretty(&j).unwrap())).and_then(|_| std::fs::rename(&neu, &f));
+        if let Err(e) = r { *FEHLER.lock().unwrap() = Some(e.to_string()); }
     }
+
+    /// Warum sich die Einstellungen zuletzt nicht speichern ließen (einmal abholen).
+    pub fn fehler() -> Option<String> { FEHLER.lock().unwrap().take() }
+
+    /// Nächste Passwortfrage für einen Tresor. `bestanden`: eine Stufe weiter, sonst wieder von vorn.
+    pub fn reminder_set(&mut self, tresor: &str, bestanden: bool, jetzt: i64) {
+        let k = tresor.to_lowercase();
+        let stufe = match self.reminder.get(&k) { Some((_, s)) if bestanden => (s + 1).min(REMINDER_DAYS.len() - 1), _ => 0 };
+        self.reminder.insert(k, (jetzt + REMINDER_DAYS[stufe] * 86_400_000, stufe));
+        self.save();
+    }
+    pub fn reminder_next(&self, tresor: &str) -> Option<i64> { self.reminder.get(&tresor.to_lowercase()).map(|(n, _)| *n) }
 
     pub fn add_recent(&mut self, path: &str) {
         self.recent.retain(|p| !p.eq_ignore_ascii_case(path));
@@ -213,15 +240,15 @@ impl Settings {
         self.save();
     }
 
-    /// Sprachindex (0 de, 1 en, 2 es, ab 3 nachgeladene Sprachen); Systemsprache, wenn nicht gesetzt; unbekannt → Deutsch.
+    /// Sprachindex (Reihenfolge `i18n::LANGS`, danach nachgeladene); Systemsprache, wenn nicht gesetzt; unbekannt → Englisch.
     pub fn lang_index(&self) -> usize {
         let code = self.locale.clone().unwrap_or_else(system_lang);
-        crate::i18n::index(&code).unwrap_or(0)
+        crate::i18n::index(&code).unwrap_or(crate::i18n::ERSATZ)
     }
 }
 
 pub fn system_lang() -> String {
-    for k in ["LC_ALL", "LANG"] {
+    for k in ["LC_ALL", "LC_MESSAGES", "LANG"] {
         if let Ok(v) = std::env::var(k) { if !v.is_empty() { return v.to_lowercase(); } }
     }
     #[cfg(windows)]
@@ -231,7 +258,7 @@ pub fn system_lang() -> String {
         let n = unsafe { GetUserDefaultLocaleName(buf.as_mut_ptr(), buf.len() as i32) };
         if n > 1 { return String::from_utf16_lossy(&buf[..(n - 1) as usize]).to_lowercase(); }
     }
-    "de".into()
+    "en".into()
 }
 
 // ---- Passwortgenerator --------------------------------------------------------------

@@ -13,7 +13,7 @@ globalThis.CardfoldSichtbareFelder = () => {
   const elemente = suche(document).filter(e => !e.disabled && !e.readOnly && (e.localName === "select" || TYPEN.includes(e.type)) && sichtbar(e));
   const felder = elemente.map(e => ({
     typ: e.localName === "select" ? "select" : e.type, ac: e.getAttribute("autocomplete") || "", name: e.name, id: e.id,
-    hinweis: e.getAttribute("placeholder") || "", laenge: e.maxLength || 0,
+    hinweis: e.getAttribute("placeholder") || "", laenge: e.maxLength || 0, ziffern: e.inputMode === "numeric",
     label: `${e.getAttribute("aria-label") || ""} ${[...(e.labels || [])].map(l => l.textContent).join(" ")}`.trim(),
   }));
   return { elemente, felder };

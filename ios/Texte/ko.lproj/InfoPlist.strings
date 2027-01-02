@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "Cardfold";
+"NSLocalNetworkUsageDescription" = "Cardfold는 Wi-Fi에 연결된 본인의 기기와 보관함을 직접 동기화합니다.";
+"NSFaceIDUsageDescription" = "Cardfold는 Face ID로 보관함의 잠금을 해제합니다.";
+"NSCameraUsageDescription" = "Cardfold는 카메라로 QR 코드, 바코드, 신분증의 판독용 줄을 읽습니다. 이미지는 저장되지 않습니다.";
+"NFCReaderUsageDescription" = "Cardfold는 여권이나 신분증의 칩을 읽어 데이터를 보관함에 입력합니다.";

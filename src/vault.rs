@@ -174,6 +174,32 @@ pub struct Vault {
     undecodable_design: HashSet<String>,
     /// Inhalt der Schlüsseldatei (zweiter Faktor wie bei KeePassXC), falls gesetzt.
     keyfile: Option<Vec<u8>>,
+    /// Prüfsumme der Datei, wie dieser Tresor sie zuletzt gelesen oder geschrieben hat (None = nie abgelegt).
+    stand: Option<[u8; 32]>,
+    /// Beim letzten Speichern wurden Änderungen eines anderen Programms oder Geräts übernommen (die Oberfläche meldet es).
+    pub zusammengefuehrt: bool,
+    /// Passwort der Datei auf der Platte, solange ein neues noch nicht gespeichert ist.
+    datei_passwort: Option<String>,
+}
+
+fn pruefsumme(b: &[u8]) -> [u8; 32] { use sha2::Digest; sha2::Sha256::digest(b).into() }
+
+/// Datei vollständig ersetzen. Die alte bleibt stehen, bis die neue sie ablöst; Virenscanner und
+/// Cloud-Programme halten sie manchmal kurz fest, deshalb mehrere Versuche.
+fn ersetzen(pfad: &Path, bytes: &[u8]) -> Result<(), VaultError> {
+    use std::io::Write;
+    let io = |e: std::io::Error| VaultError::Io(e.to_string());
+    let tmp = pfad.with_extension("kdbx.cardfold-tmp");
+    let schreiben = || -> std::io::Result<()> { let mut f = std::fs::File::create(&tmp)?; f.write_all(bytes)?; f.sync_all() };
+    if let Err(e) = schreiben() { let _ = std::fs::remove_file(&tmp); return Err(io(e)); }
+    for versuch in 0.. {
+        match std::fs::rename(&tmp, pfad) {
+            Ok(()) => return Ok(()),
+            Err(_) if versuch < 10 => std::thread::sleep(std::time::Duration::from_millis(100)),
+            Err(e) => { let _ = std::fs::remove_file(&tmp); return Err(io(e)); }
+        }
+    }
+    unreachable!()
 }
 
 /// CustomData-Wert als Text. Die Bibliothek liest jeden Wert, der zufällig gültiges Base64 ist
@@ -193,6 +219,27 @@ fn gid_b64(id: GroupId) -> String {
 
 const KEY_FOLDER_ICON: &str = "cardfold.icon";
 
+/// Eigene Änderungen (`basis` → `work`) auf den inzwischen neueren Stand `jetzt` übertragen.
+fn zusammen(basis: &Entry, work: &Entry, mut jetzt: Entry) -> Entry {
+    for k in basis.values.keys().chain(work.values.keys()) {
+        if work.get(k) != basis.get(k) { jetzt.set(k, work.get(k).unwrap_or("")); }
+    }
+    if work.title != basis.title { jetzt.title = work.title.clone(); }
+    if work.type_id != basis.type_id { jetzt.type_id = work.type_id.clone(); }
+    if work.design != basis.design { jetzt.design = work.design.clone(); }
+    if work.favorite != basis.favorite { jetzt.favorite = work.favorite; }
+    if work.folder != basis.folder { jetzt.folder = work.folder.clone(); }
+    jetzt.tags.retain(|t| work.tags.contains(t) || !basis.tags.contains(t));
+    for t in &work.tags { if !basis.tags.contains(t) && !jetzt.tags.contains(t) { jetzt.tags.push(t.clone()); } }
+    jetzt.protected.extend(work.protected.iter().cloned());
+    jetzt
+}
+
+fn uuid_von_b64(s: &str) -> Option<uuid::Uuid> {
+    use base64::Engine;
+    base64::engine::general_purpose::STANDARD.decode(s).ok().and_then(|b| uuid::Uuid::from_slice(&b).ok())
+}
+
 fn uuid_b64(id: EntryId) -> String {
     use base64::Engine;
     base64::engine::general_purpose::STANDARD.encode(id.uuid().as_bytes())
@@ -206,7 +253,7 @@ impl Vault {
         db.meta.database_name = Some(name.to_string());
         db.root_mut().name = name.to_string();
         db.meta.recyclebin_enabled = Some(true);
-        let mut v = Vault { path: path.into(), db, password: password.into(), dirty: true, generation: 0, backup_issue: None, pending: HashMap::new(), undecodable_design: HashSet::new(), keyfile: None };
+        let mut v = Vault { path: path.into(), db, password: password.into(), dirty: true, generation: 0, backup_issue: None, pending: HashMap::new(), undecodable_design: HashSet::new(), keyfile: None, stand: None, zusammengefuehrt: false, datei_passwort: None };
         v.save()?;
         Ok(v)
     }
@@ -215,12 +262,12 @@ impl Vault {
 
     /// Öffnen mit Hauptpasswort und optionaler Schlüsseldatei.
     pub fn open_with(path: &Path, password: &str, keyfile: Option<Vec<u8>>) -> Result<Vault, VaultError> {
-        let mut f = std::fs::File::open(path).map_err(|e| VaultError::Io(e.to_string()))?;
-        let db = Database::open(&mut f, make_key(password, keyfile.as_deref())?).map_err(|e| {
+        let bytes = std::fs::read(path).map_err(|e| VaultError::Io(e.to_string()))?;
+        let db = Database::open(&mut &bytes[..], make_key(password, keyfile.as_deref())?).map_err(|e| {
             let s = e.to_string();
             if matches!(e, keepass::db::DatabaseOpenError::Key(_)) || s.to_lowercase().contains("incorrect") { VaultError::WrongPassword } else { VaultError::Other(s) }
         })?;
-        let mut v = Vault { path: path.into(), db, password: password.into(), dirty: false, generation: 0, backup_issue: None, pending: HashMap::new(), undecodable_design: HashSet::new(), keyfile };
+        let mut v = Vault { path: path.into(), db, password: password.into(), dirty: false, generation: 0, backup_issue: None, pending: HashMap::new(), undecodable_design: HashSet::new(), keyfile, stand: Some(pruefsumme(&bytes)), zusammengefuehrt: false, datei_passwort: None };
         if !matches!(v.db.config.kdf_config, KdfConfig::Argon2 { .. }) || !matches!(v.db.config.version, keepass::DatabaseVersion::KDB4(_)) {
             v.db.config.kdf_config = standard_kdf();
             v.db.config.version = keepass::DatabaseVersion::KDB4(1);
@@ -240,7 +287,7 @@ impl Vault {
             if matches!(e, keepass::db::DatabaseOpenError::Key(_)) || s.to_lowercase().contains("incorrect") { VaultError::WrongPassword } else { VaultError::Other(s) }
         })?;
         tidy_db(&mut db); // nur im Speicher: aufgeblähter Verlauf soll das Lesen nicht bremsen
-        Ok(Vault { path: PathBuf::from(name), db, password: password.into(), dirty: false, generation: 0, backup_issue: None, pending: HashMap::new(), undecodable_design: HashSet::new(), keyfile })
+        Ok(Vault { path: PathBuf::from(name), db, password: password.into(), dirty: false, generation: 0, backup_issue: None, pending: HashMap::new(), undecodable_design: HashSet::new(), keyfile, stand: None, zusammengefuehrt: false, datei_passwort: None })
     }
 
     /// Wurzel-UUID in Hex (für den Browser-Anschluss, wie KeePassXC).
@@ -259,18 +306,46 @@ impl Vault {
         Ok(())
     }
 
+    /// Hat ein anderes Programm oder Gerät (zweites Cardfold, KeePassXC, OneDrive) die Datei inzwischen geändert?
+    /// Dann beide Stände zusammenführen, statt den fremden zu überschreiben.
+    fn fremdes_uebernehmen(&mut self) -> Result<(), VaultError> {
+        let Some(stand) = self.stand else { return Ok(()) };
+        let bytes = match std::fs::read(&self.path) {
+            Ok(b) => b,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+            Err(e) => return Err(VaultError::Io(e.to_string())),
+        };
+        let neu = pruefsumme(&bytes);
+        if neu == stand { return Ok(()); }
+        let pw = self.datei_passwort.clone().unwrap_or_else(|| self.password.clone());
+        self.einarbeiten(&bytes, &pw).map_err(|e| VaultError::Other(crate::i18n::tf("errVaultChangedOutside", &[("error", &e.to_string())])))?;
+        self.stand = Some(neu);
+        self.zusammengefuehrt = true;
+        Ok(())
+    }
+
+    /// Was sich nicht speichern ließ, als Sicherung ablegen: neben dem Tresor, sonst am zweiten Ort.
+    pub fn rettungskopie(&self) -> Option<PathBuf> {
+        let mut bytes = vec![];
+        self.db.save(&mut bytes, make_key(&self.password, self.keyfile.as_deref()).ok()?).ok()?;
+        let zweiter = secondary_backup_dir().lock().unwrap().clone().filter(|s| !s.trim().is_empty()).map(PathBuf::from);
+        [Some(backup_dir_for(&self.path, None)), zweiter.map(|z| backup_dir_for(&self.path, Some(&z)))].into_iter().flatten().find_map(|d| {
+            std::fs::create_dir_all(&d).ok()?;
+            let ziel = d.join(format!("{}.kdbx", stamp()));
+            ersetzen(&ziel, &bytes).ok().map(|_| ziel)
+        })
+    }
+
     fn save_lokal(&mut self) -> Result<(), VaultError> {
+        self.fremdes_uebernehmen()?;
         // Die Bibliothek schreibt nur KDBX 4.1; ältere 4.x-Dateien (z. B. aus der Flutter-Fassung) werden angehoben.
         let _ = self.db.upgrade();
         let mut bytes = Vec::new();
         self.db.save(&mut bytes, make_key(&self.password, self.keyfile.as_deref())?).map_err(|e| VaultError::Other(e.to_string()))?;
         self.backup_issue = backup_before_save(&self.path);
-        let tmp = self.path.with_extension("kdbx.cardfold-tmp");
-        std::fs::write(&tmp, &bytes).map_err(|e| VaultError::Io(e.to_string()))?;
-        if std::fs::rename(&tmp, &self.path).is_err() {
-            let _ = std::fs::remove_file(&self.path);
-            std::fs::rename(&tmp, &self.path).map_err(|e| VaultError::Io(e.to_string()))?;
-        }
+        ersetzen(&self.path, &bytes)?;
+        self.stand = Some(pruefsumme(&bytes));
+        self.datei_passwort = None;
         self.dirty = false;
         self.generation += 1;
         Ok(())
@@ -435,6 +510,25 @@ impl Vault {
         self.place(id, &c.folder);
         self.apply(id, c);
         self.changed()
+    }
+
+    /// Bearbeiteten Eintrag speichern. `basis` ist der Stand, mit dem die Bearbeitung begann: Was ein anderes Gerät seitdem
+    /// geändert hat und hier unberührt blieb, bleibt erhalten. Bei Widerspruch gilt die Eingabe, der andere Stand kommt in den Verlauf.
+    pub fn speichern_ab(&mut self, basis: &Entry, work: &Entry) -> Result<(), VaultError> {
+        let Some(id) = self.find(&work.uuid) else {
+            // Inzwischen endgültig gelöscht (anderes Gerät): mit derselben Kennung wieder anlegen.
+            if let (false, Some(u)) = (self.pending.contains_key(&work.uuid), uuid_von_b64(&work.uuid)) {
+                self.db.deleted_objects.remove(&u);
+                self.pending.insert(work.uuid.clone(), EntryId::from_uuid(u));
+            }
+            return self.upsert(work);
+        };
+        let jetzt = self.to_entry(id, false);
+        if jetzt.modified == basis.modified { return self.upsert(work); }
+        let mut e = self.db.entry_mut(id).unwrap();
+        let fremd: keepass::db::Entry = (*e).clone();
+        e.history.get_or_insert_with(Default::default).add_entry(fremd);
+        self.upsert(&zusammen(basis, work, jetzt))
     }
 
     /// Viele Importschritte auf einmal, gespeichert wird nur einmal am Ende.
@@ -814,6 +908,8 @@ impl Vault {
     }
 
     /// Ist eine Schlüsseldatei als zweiter Faktor gesetzt?
+    pub fn schluesseldatei(&self) -> Option<&[u8]> { self.keyfile.as_deref() }
+    pub fn ungespeichert(&self) -> bool { self.dirty }
     pub fn has_keyfile(&self) -> bool { self.keyfile.is_some() }
 
     /// Schlüsseldatei setzen oder entfernen und sofort neu verschlüsseln.
@@ -829,9 +925,14 @@ impl Vault {
     pub fn master_password(&self) -> &str { &self.password }
 
     pub fn change_password(&mut self, pw: &str) -> Result<(), VaultError> {
-        self.password = pw.into();
+        let alt = std::mem::replace(&mut self.password, pw.into());
+        self.datei_passwort = Some(alt.clone());
         self.db.meta.master_key_changed = Some(Times::now());
-        self.changed()
+        let r = self.changed();
+        // Nicht gespeichert: Es gilt weiter das bisherige Passwort, mit dem die Datei verschlüsselt ist.
+        if r.is_err() { self.password = alt; }
+        self.datei_passwort = None;
+        r
     }
 
     pub fn rename(&mut self, name: &str) -> Result<(), VaultError> {
@@ -846,6 +947,13 @@ impl Vault {
     // Gemeinsam (wird mit abgeglichen): cardfold.sync.group (Kennung + Geheimnis), cardfold.sync.devices
     // (öffentliche Schlüssel der gekoppelten Geräte). Nur lokal (wird vor dem Senden entfernt und
     // beim Zusammenführen bewahrt): cardfold.sync.local (eigener privater Schlüssel, Adressen).
+
+    /// Alle Textangaben, deren Name so beginnt: (Rest des Namens, Wert)
+    pub fn meta_mit(&self, anfang: &str) -> Vec<(String, String)> {
+        let mut l: Vec<(String, String)> = self.db.meta.custom_data.keys().filter_map(|k| Some((k.strip_prefix(anfang)?.to_string(), self.meta_text(k).filter(|w| !w.is_empty())?))).collect();
+        l.sort();
+        l
+    }
 
     pub fn meta_text(&self, key: &str) -> Option<String> { cd_text(self.db.meta.custom_data.get(key).and_then(|c| c.value.as_ref())) }
 
@@ -879,6 +987,13 @@ impl Vault {
     /// neuere Fassung gewinnt, ältere wandert in den Verlauf). Geräteliste wird vereinigt.
     /// Rückgabe: Anzahl der Änderungen.
     pub fn merge_transfer(&mut self, bytes: &[u8], pw: &str) -> Result<usize, VaultError> {
+        let (n, neu) = self.einarbeiten(bytes, pw)?;
+        if neu { self.dirty = true; self.save()?; }
+        Ok(n)
+    }
+
+    /// Andere Fassung in den Speicher übernehmen, ohne zu speichern: (Zahl der Änderungen, hat sich etwas geändert).
+    fn einarbeiten(&mut self, bytes: &[u8], pw: &str) -> Result<(usize, bool), VaultError> {
         // Abgleich über einen Speicherort: Die andere Fassung kann dieselbe Schlüsseldatei verlangen wie dieser Tresor.
         let offen = match (Database::open(&mut &bytes[..], DatabaseKey::new().with_password(pw)), self.keyfile.as_deref()) {
             (Err(_), Some(k)) => Database::open(&mut &bytes[..], make_key(pw, Some(k))?),
@@ -915,9 +1030,7 @@ impl Vault {
             self.db.meta.custom_data.insert(KEY_SYNC_DEVICES.into(), CustomDataItem { value: Some(CustomDataValue::String(union.unwrap())), last_modification_time: t.or(Some(Times::now())) });
         }
         if tidy_db(&mut self.db) { tidied = true; }
-        let n = log.events.len();
-        if self.fingerprint() != before || tidied { self.dirty = true; self.save()?; }
-        Ok(n)
+        Ok((log.events.len(), self.fingerprint() != before || tidied))
     }
 
     /// Fassung eines anderen Geräts als eigenen, neuen Tresor übernehmen (eigenes Passwort).
@@ -925,7 +1038,7 @@ impl Vault {
         let mut db = Database::open(&mut &bytes[..], DatabaseKey::new().with_password(pw)).map_err(|e| VaultError::Other(e.to_string()))?;
         db.config.kdf_config = standard_kdf();
         db.meta.master_key_changed = Some(Times::now());
-        let mut v = Vault { path: path.into(), db, password: new_password.into(), dirty: true, generation: 0, backup_issue: None, pending: HashMap::new(), undecodable_design: HashSet::new(), keyfile: None };
+        let mut v = Vault { path: path.into(), db, password: new_password.into(), dirty: true, generation: 0, backup_issue: None, pending: HashMap::new(), undecodable_design: HashSet::new(), keyfile: None, stand: None, zusammengefuehrt: false, datei_passwort: None };
         v.save()?;
         Ok(v)
     }
@@ -1701,5 +1814,98 @@ mod kopplung_tests {
         let mut neu = Vault::open(&pc.path.clone(), "pw").unwrap();
         assert_eq!(titel(&mut neu).0.len(), 2);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+#[cfg(test)]
+mod speichern_tests {
+    use super::*;
+
+    fn ordner() -> PathBuf { let d = std::env::temp_dir().join(format!("cardfold-speichern-{}", uuid::Uuid::new_v4())); std::fs::create_dir_all(&d).unwrap(); d }
+
+    fn mit_eintrag(d: &Path) -> (Vault, Entry) {
+        let mut v = Vault::create(&d.join("Probe.kdbx"), "Test-Passwort 123!", "Probe").unwrap();
+        let mut e = v.new_entry("login");
+        e.title = "Forum".into();
+        e.set("UserName", "erika");
+        e.set("Password", "alt");
+        v.upsert(&e).unwrap();
+        let e = v.entries().0.remove(0);
+        (v, e)
+    }
+
+    /// Zwei Programme mit derselben Datei (zweites Fenster, KeePassXC, OneDrive): Beide Änderungen bleiben.
+    #[test]
+    fn fremde_aenderung_bleibt() {
+        let d = ordner();
+        let (mut a, e) = mit_eintrag(&d);
+        let mut b = Vault::open(&a.path, "Test-Passwort 123!").unwrap();
+        let mut neu = b.new_entry("login");
+        neu.title = "Vom anderen Programm".into();
+        b.upsert(&neu).unwrap();
+        let mut mein = e.clone();
+        mein.set("URL", "https://forum.example");
+        a.upsert(&mein).unwrap();
+        assert!(a.zusammengefuehrt);
+        let l = Vault::open(&a.path, "Test-Passwort 123!").unwrap().entries().0;
+        assert_eq!(l.len(), 2);
+        assert!(l.iter().any(|x| x.get("URL") == Some("https://forum.example")));
+        // Ohne fremde Änderung wird nichts gemeldet.
+        a.zusammengefuehrt = false;
+        a.upsert(&mein).unwrap();
+        assert!(!a.zusammengefuehrt);
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    /// Hat die Datei inzwischen ein anderes Passwort, wird sie nicht überschrieben; der eigene Stand lässt sich retten.
+    #[test]
+    fn anderes_passwort_ueberschreibt_nicht() {
+        let d = ordner();
+        let (mut a, e) = mit_eintrag(&d);
+        let mut b = Vault::open(&a.path, "Test-Passwort 123!").unwrap();
+        b.change_password("Ganz-Anders-456!").unwrap();
+        let vorher = std::fs::read(&a.path).unwrap();
+        assert!(a.upsert(&e).is_err());
+        assert_eq!(std::fs::read(&a.path).unwrap(), vorher);
+        let k = a.rettungskopie().unwrap();
+        assert_eq!(Vault::open(&k, "Test-Passwort 123!").unwrap().entries().0.len(), 1);
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    /// Das eigene Ändern des Passworts ist keine fremde Änderung.
+    #[test]
+    fn passwort_aendern() {
+        let d = ordner();
+        let (mut a, e) = mit_eintrag(&d);
+        a.change_password("Ganz-Anders-456!").unwrap();
+        a.upsert(&e).unwrap();
+        assert!(!a.zusammengefuehrt && Vault::open(&a.path, "Ganz-Anders-456!").is_ok());
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    /// Während hier der Benutzername bearbeitet wird, ändert das Handy das Passwort: Beides gilt danach.
+    #[test]
+    fn abgleich_waehrend_der_bearbeitung() {
+        let d = ordner();
+        let (mut a, basis) = mit_eintrag(&d);
+        let mut handy = basis.clone();
+        handy.set("Password", "vom Handy");
+        handy.set("Notes", "Handy");
+        handy.tags.push("reise".into());
+        std::thread::sleep(std::time::Duration::from_millis(1100)); // KDBX kennt nur ganze Sekunden
+        a.upsert(&handy).unwrap();
+        let mut mein = basis.clone();
+        mein.set("UserName", "erika2");
+        mein.set("Notes", "PC");
+        mein.tags.push("forum".into());
+        a.speichern_ab(&basis, &mein).unwrap();
+        let e = a.entries().0.remove(0);
+        assert_eq!((e.get("UserName"), e.get("Password"), e.get("Notes")), (Some("erika2"), Some("vom Handy"), Some("PC")));
+        assert_eq!(e.tags, ["reise", "forum"]);
+        // Inzwischen endgültig gelöscht: Die Eingabe geht trotzdem nicht verloren.
+        a.delete_permanently(&e.uuid).unwrap();
+        a.speichern_ab(&basis, &mein).unwrap();
+        assert_eq!(a.entries().0.len(), 1);
+        let _ = std::fs::remove_dir_all(d);
     }
 }

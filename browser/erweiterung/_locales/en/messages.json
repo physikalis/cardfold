@@ -1,0 +1,197 @@
+{
+ "name": {
+  "message": "Cardfold – Autofill"
+ },
+ "beschreibung": {
+  "message": "Fills logins, two-factor codes and cards from Cardfold on websites, only when you click. Collects no data."
+ },
+ "kuerzelAusfuellen": {
+  "message": "Fill the matching login or code"
+ },
+ "symbol": {
+  "message": "Fill with Cardfold"
+ },
+ "ohneTitel": {
+  "message": "Untitled"
+ },
+ "mitCode": {
+  "message": "with code"
+ },
+ "entsperren": {
+  "message": "Unlock Cardfold"
+ },
+ "entsperrenText": {
+  "message": "Opens the app so that you can unlock the vault"
+ },
+ "verbinden": {
+  "message": "Connect to Cardfold"
+ },
+ "verbindenText": {
+  "message": "Cardfold asks for your consent once"
+ },
+ "keinEintrag": {
+  "message": "No matching entry for $W1$.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "keineKarte": {
+  "message": "There is no card in the vault."
+ },
+ "nichtsGefuellt": {
+  "message": "Cardfold could not fill anything here."
+ },
+ "speichernFrage": {
+  "message": "Save the login “$W2$” for $W1$ in Cardfold?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "speichernFrageOhne": {
+  "message": "Save the password for $W1$ in Cardfold?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "aendernFrage": {
+  "message": "Update the password of “$W1$” ($W2$) in Cardfold?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "speichern": {
+  "message": "Save"
+ },
+ "nichtJetzt": {
+  "message": "Not now"
+ },
+ "nie": {
+  "message": "Never for this site"
+ },
+ "inCardfold": {
+  "message": "Please confirm the change in Cardfold."
+ },
+ "gespeichert": {
+  "message": "Saved in Cardfold."
+ },
+ "nichtGespeichert": {
+  "message": "Not saved. Is Cardfold still unlocked?"
+ },
+ "aus": {
+  "message": "Cardfold does not respond. Start the app and switch on the browser connection in its settings."
+ },
+ "zu": {
+  "message": "The vault is locked."
+ },
+ "fremd": {
+  "message": "This browser is not connected to the open vault yet."
+ },
+ "fuerSeite": {
+  "message": "For $W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "karten": {
+  "message": "Cards"
+ },
+ "nichtsHier": {
+  "message": "There is no field on this page that Cardfold can fill."
+ },
+ "gefuellt": {
+  "message": "Fields filled: $W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "imFeld": {
+  "message": "Nothing was filled. Click the Cardfold icon in the field on the page."
+ },
+ "suchen": {
+  "message": "Search entries"
+ },
+ "adresseWarte": {
+  "message": "Please confirm in Cardfold."
+ },
+ "adresseFertig": {
+  "message": "The address has been added."
+ },
+ "nichtGeklappt": {
+  "message": "Not completed."
+ },
+ "sperren": {
+  "message": "Lock vault"
+ },
+ "symboleZeigen": {
+  "message": "Show icon in fields"
+ },
+ "speichernAnbieten": {
+  "message": "Offer to save new logins"
+ },
+ "abbrechen": {
+  "message": "Cancel"
+ },
+ "andererEintrag": {
+  "message": "Search for another entry"
+ },
+ "erzeugen": {
+  "message": "Generate password"
+ },
+ "erzeugenText": {
+  "message": "Cardfold then offers to save it"
+ },
+ "adresseFrage": {
+  "message": "This login belongs to “$W2$”. Add the address $W1$ to it?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "hinzufuegen": {
+  "message": "Add"
+ },
+ "adresseErgaenzen": {
+  "message": "Add this site to “$W1$”",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unverschluesselt": {
+  "message": "Caution: $W1$ is not encrypted.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "kpxcHinweis": {
+  "message": "KeePassXC-Browser is active in this browser too, so you see two icons. The Cardfold extension works on its own: switch off KeePassXC-Browser in the add-ons manager. Until then only KeePassXC-Browser asks about saving."
+ },
+ "verstanden": {
+  "message": "Got it"
+ }
+}

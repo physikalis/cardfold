@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>de.physikalis.cardfold</id>
+  <name>Cardfold</name>
+  <name xml:lang="es">Tarjetero</name>
+  <summary>Passwords and cards in one offline vault</summary>
+  <summary xml:lang="de">Passwörter und Karten in einem Tresor ohne Internet</summary>
+  <summary xml:lang="es">Contraseñas y tarjetas en una bóveda sin internet</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer id="de.physikalis"><name>physikalis</name></developer>
+  <description>
+    <p>Cardfold keeps passwords, two-factor codes, bank, loyalty and identity cards in a KeePass compatible vault. It never connects to the internet; devices sync directly and encrypted on the local network.</p>
+    <p xml:lang="de">Cardfold bewahrt Passwörter, Zwei-Faktor-Codes, Bank-, Kunden- und Ausweiskarten in einem KeePass-kompatiblen Tresor auf. Es verbindet sich nie mit dem Internet; Geräte gleichen sich direkt und verschlüsselt im lokalen Netz ab.</p>
+    <p xml:lang="es">Tarjetero guarda contraseñas, códigos de dos factores y tarjetas bancarias, de cliente y de identidad en una bóveda compatible con KeePass. Nunca se conecta a internet; los dispositivos se sincronizan directamente y cifrados en la red local.</p>
+  </description>
+  <launchable type="desktop-id">de.physikalis.cardfold.desktop</launchable>
+  <url type="homepage">https://github.com/physikalis/cardfold</url>
+  <url type="bugtracker">https://github.com/physikalis/cardfold/issues</url>
+  <provides><binary>Cardfold</binary><mediatype>application/x-keepass2</mediatype></provides>
+  <releases><release version="0.4.0" date="2027-01-02"/></releases>
+  <content_rating type="oars-1.1"/>
+</component>

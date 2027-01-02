@@ -6,6 +6,13 @@ import Security
 
 enum AutofillAblage {
     static var datei: URL? { Gruppe.ordner?.appendingPathComponent("autofill.daten") }
+    private static var namensdatei: URL? { Gruppe.ordner?.appendingPathComponent("autofill.tresor") }
+
+    /// Name des Tresors, aus dem die Ablage stammt: Die Erweiterung sagt damit, welches Hauptpasswort gemeint ist.
+    static var tresor: String {
+        get { namensdatei.flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "" }
+        set { if let u = namensdatei { try? Data(newValue.utf8).write(to: u, options: [.atomic, .completeFileProtection]) } }
+    }
 
     private static func eintrag(_ konto: String) -> [CFString: Any]? {
         guard let g = Gruppe.name else { return nil }
@@ -72,7 +79,7 @@ enum AutofillAblage {
     }
 
     static func loeschen() {
-        if let u = datei { try? FileManager.default.removeItem(at: u) }
+        for u in [datei, namensdatei] { if let u = u { try? FileManager.default.removeItem(at: u) } }
         for k in ["daten", "geraet"] { if let e = eintrag(k) { SecItemDelete(e as CFDictionary) } }
     }
 }

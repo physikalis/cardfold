@@ -1,0 +1,197 @@
+{
+ "name": {
+  "message": "Cardfold – Invullen"
+ },
+ "beschreibung": {
+  "message": "Vult logins, tweefactorcodes en kaarten uit Cardfold in op websites, alleen als jij klikt. Verzamelt geen gegevens."
+ },
+ "kuerzelAusfuellen": {
+  "message": "Passende login of code invullen"
+ },
+ "symbol": {
+  "message": "Invullen met Cardfold"
+ },
+ "ohneTitel": {
+  "message": "Zonder titel"
+ },
+ "mitCode": {
+  "message": "met code"
+ },
+ "entsperren": {
+  "message": "Cardfold ontgrendelen"
+ },
+ "entsperrenText": {
+  "message": "Opent het programma, zodat je de kluis kunt ontgrendelen"
+ },
+ "verbinden": {
+  "message": "Verbinden met Cardfold"
+ },
+ "verbindenText": {
+  "message": "Cardfold vraagt één keer om je toestemming"
+ },
+ "keinEintrag": {
+  "message": "Geen passend item voor $W1$.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "keineKarte": {
+  "message": "Er staat geen kaart in de kluis."
+ },
+ "nichtsGefuellt": {
+  "message": "Cardfold kon hier niets invullen."
+ },
+ "speichernFrage": {
+  "message": "Login “$W2$” voor $W1$ in Cardfold opslaan?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "speichernFrageOhne": {
+  "message": "Wachtwoord voor $W1$ in Cardfold opslaan?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "aendernFrage": {
+  "message": "Wachtwoord van “$W1$” ($W2$) in Cardfold bijwerken?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "speichern": {
+  "message": "Opslaan"
+ },
+ "nichtJetzt": {
+  "message": "Niet nu"
+ },
+ "nie": {
+  "message": "Nooit voor deze site"
+ },
+ "inCardfold": {
+  "message": "Bevestig de wijziging in Cardfold."
+ },
+ "gespeichert": {
+  "message": "Opgeslagen in Cardfold."
+ },
+ "nichtGespeichert": {
+  "message": "Niet opgeslagen. Is Cardfold nog ontgrendeld?"
+ },
+ "aus": {
+  "message": "Cardfold reageert niet. Start het programma en schakel in de instellingen ervan de browserkoppeling in."
+ },
+ "zu": {
+  "message": "De kluis is vergrendeld."
+ },
+ "fremd": {
+  "message": "Deze browser is nog niet verbonden met de geopende kluis."
+ },
+ "fuerSeite": {
+  "message": "Voor $W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "karten": {
+  "message": "Kaarten"
+ },
+ "nichtsHier": {
+  "message": "Op deze pagina staat geen veld dat Cardfold kan invullen."
+ },
+ "gefuellt": {
+  "message": "Ingevulde velden: $W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "imFeld": {
+  "message": "Niets ingevuld. Klik op de pagina op het Cardfold-pictogram in het veld."
+ },
+ "suchen": {
+  "message": "Item zoeken"
+ },
+ "adresseWarte": {
+  "message": "Bevestig in Cardfold."
+ },
+ "adresseFertig": {
+  "message": "Het adres is toegevoegd."
+ },
+ "nichtGeklappt": {
+  "message": "Niet uitgevoerd."
+ },
+ "sperren": {
+  "message": "Kluis vergrendelen"
+ },
+ "symboleZeigen": {
+  "message": "Pictogram in velden tonen"
+ },
+ "speichernAnbieten": {
+  "message": "Aanbieden om nieuwe logins op te slaan"
+ },
+ "abbrechen": {
+  "message": "Annuleren"
+ },
+ "andererEintrag": {
+  "message": "Ander item zoeken"
+ },
+ "erzeugen": {
+  "message": "Wachtwoord genereren"
+ },
+ "erzeugenText": {
+  "message": "Cardfold biedt daarna aan het op te slaan"
+ },
+ "adresseFrage": {
+  "message": "Deze login hoort bij “$W2$”. Het adres $W1$ daaraan toevoegen?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "hinzufuegen": {
+  "message": "Toevoegen"
+ },
+ "adresseErgaenzen": {
+  "message": "Site aan “$W1$” toevoegen",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unverschluesselt": {
+  "message": "Let op: $W1$ is niet versleuteld.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "kpxcHinweis": {
+  "message": "KeePassXC-Browser is in deze browser ook actief, daarom zie je twee pictogrammen. De Cardfold-extensie werkt zelfstandig: schakel KeePassXC-Browser uit in het extensiebeheer. Tot die tijd vraagt alleen KeePassXC-Browser of er iets moet worden opgeslagen."
+ },
+ "verstanden": {
+  "message": "Begrepen"
+ }
+}

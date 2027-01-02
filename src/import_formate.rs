@@ -272,7 +272,7 @@ fn bitwarden_json(j: &Value) -> Gelesen {
             2 => others.push(Other { type_id: "secure_note".into(), title: titel, values: vec![("Notes".into(), notes)], extra, group, created, favorite: fav, ..Default::default() }),
             3 => {
                 let c = it.get("card").cloned().unwrap_or(Value::Null);
-                let mut values = vec![("Card Number".to_string(), s(&c, "number").replace(' ', ""))];
+                let mut values = vec![("Card Number".to_string(), crate::klickfeld::reiner_wert("pan", "", &s(&c, "number")))];
                 values.push(("Cardholder".into(), s(&c, "cardholderName")));
                 values.push(("Expiry".into(), ablauf(&s(&c, "expMonth"), &s(&c, "expYear"))));
                 values.push(("CVV".into(), s(&c, "code")));
@@ -396,7 +396,7 @@ fn eins_pux(t: &str) -> Result<Gelesen, Fehler> {
                         logins.push(l);
                     }
                     "002" => {
-                        let mut values = vec![("Card Number".to_string(), nimm(&mut felder, &["ccnum"]).replace(' ', ""))];
+                        let mut values = vec![("Card Number".to_string(), crate::klickfeld::reiner_wert("pan", "", &nimm(&mut felder, &["ccnum"])))];
                         values.push(("Cardholder".into(), nimm(&mut felder, &["cardholder"])));
                         let exp = nimm(&mut felder, &["expiry"]);
                         if exp.len() == 6 { values.push(("Expiry".into(), ablauf(&exp[4..], &exp[..4]))); }
@@ -430,7 +430,7 @@ fn eins_pux(t: &str) -> Result<Gelesen, Fehler> {
                         others.push(Other { type_id: "software_license".into(), title: titel, values, extra: rest(felder), group, created, favorite: fav, tags });
                     }
                     "101" => {
-                        let mut values = vec![("IBAN".to_string(), nimm(&mut felder, &["iban"])), ("Issuer".into(), nimm(&mut felder, &["bankName"])),
+                        let mut values = vec![("IBAN".to_string(), crate::klickfeld::reiner_wert("iban", "", &nimm(&mut felder, &["iban"]))), ("Issuer".into(), nimm(&mut felder, &["bankName"])),
                                               ("Account Holder".into(), nimm(&mut felder, &["owner"])), ("Account Number".into(), nimm(&mut felder, &["accountNo"])),
                                               ("Bank Code".into(), nimm(&mut felder, &["routingNo"])), ("BIC".into(), nimm(&mut felder, &["swift"])), ("Notes".into(), notes)];
                         values.retain(|(_, v)| !v.is_empty());

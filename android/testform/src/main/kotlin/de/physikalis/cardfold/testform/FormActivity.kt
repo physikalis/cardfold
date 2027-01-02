@@ -2,7 +2,10 @@ package de.physikalis.cardfold.testform
 
 import android.app.Activity
 import android.os.Bundle
+import android.text.Editable
 import android.text.InputType
+import android.text.TextWatcher
+import android.util.Log
 import android.view.View
 import android.view.autofill.AutofillManager
 import android.widget.Button
@@ -17,8 +20,18 @@ class FormActivity : Activity() {
         super.onCreate(savedInstanceState)
         val d = resources.displayMetrics.density
         val pad = (24 * d).toInt()
+        // Nur für android/probe/emulator.py mit erfundenen Daten: Eingaben ins Protokoll, nie ohne diesen Schalter.
+        val protokoll = intent.getBooleanExtra("protokoll", false)
+        if (protokoll) Log.i("testform", "start")
         fun feld(h: String, typ: Int, vararg hints: String) = EditText(this).apply {
             hint = h; inputType = typ; setAutofillHints(*hints)
+            if (!protokoll) return@apply
+            setOnFocusChangeListener { _, hat -> if (hat) Log.i("testform", "fokus|$h") }
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun afterTextChanged(s: Editable) { Log.i("testform", "wert $h|$s") }
+            })
         }
         // Weitere Formulare ohne Autofill-Hinweise: adb shell am start -n …/.FormActivity --es form bonus|kunde
         intent.getStringExtra("form")?.let { art ->

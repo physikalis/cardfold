@@ -1,0 +1,250 @@
+# PC-Fassungen: Tests unter Linux und Windows, Linux-Pakete (.deb, .tar.gz) mit den frei lizenzierten Logos.
+name: PC
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/ios-*", "claude/pc-*"]
+    paths: ["src/**", "ui/**", "data/**", "linux/**", "tests/**", "browser/**", "web/**", "ios/safari/**", "Cargo.*", "build.rs", ".github/workflows/pc.yml"]
+concurrency: { group: "pc-${{ github.ref_name }}", cancel-in-progress: true }
+permissions: { contents: read }
+env: { CARGO_TERM_COLOR: never, CARDFOLD_NUR_FREIE_LOGOS: "1" }
+jobs:
+  linux-tests:
+    runs-on: ubuntu-22.04   # alte glibc: läuft damit auch auf Debian 12 und Mint 21
+    timeout-minutes: 90
+    continue-on-error: ${{ startsWith(github.ref_name, 'claude/pc-') }}   # Zwischenstände: Ergebnis im Paket, keine Fehlermail
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: pc-linux-tests-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: pc-linux-tests-
+      - name: Systempakete
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-0 xvfb xdotool imagemagick dbus-x11 fonts-noto-core fonts-noto-cjk appstream
+      - name: Tests
+        run: dbus-run-session -- xvfb-run -a cargo test --locked --no-fail-fast 2>&1 | tee tests-linux.txt; exit ${PIPESTATUS[0]}
+      - name: Testprogramm weitergeben
+        run: |
+          t=$(cargo test --locked --bin Cardfold --no-run --message-format=json 2>/dev/null | jq -r 'select(.executable != null and .target.name == "Cardfold") | .executable' | tail -1)
+          mkdir -p "$RUNNER_TEMP/programm" && gzip -c "$t" > "$RUNNER_TEMP/programm/cardfold-test.gz"
+      - uses: actions/upload-artifact@v4
+        with: { name: testprogramm-linux, path: "${{ runner.temp }}/programm", retention-days: 1, compression-level: 0 }
+      - name: Kamera (virtuelles Gerät des Kernels)
+        run: |
+          sudo apt-get install -y linux-modules-extra-$(uname -r) && sudo modprobe vivid
+          ls -la /dev/video*; sudo chmod a+rw /dev/video*
+          cargo test --locked --bin Cardfold kamera_liefert_bilder -- --ignored --nocapture 2>&1 | tee tests-kamera.txt; exit ${PIPESTATUS[0]}
+      - name: Browser-Teile
+        run: |
+          node --test ios/safari/felder.test.mjs
+          node browser/bauen.mjs && git diff --exit-code -- browser
+          node --test browser/*.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tests-linux
+          path: |
+            tests-linux.txt
+            tests-kamera.txt
+      - uses: actions/cache/save@v4   # auch nach einem Fehlschlag: Der nächste Lauf übersetzt nur das Geänderte
+        if: always()
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: pc-linux-tests-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+  oberflaeche:   # ganze Oberfläche unsichtbar durchspielen, je Sprache ein eigener Rechner
+    needs: linux-tests
+    strategy: { fail-fast: false, matrix: { lauf: [de, en, es, fr, it, pt, nl, pl, ja, ko, generator, update, sperren, keepassxc] } }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    continue-on-error: ${{ startsWith(github.ref_name, 'claude/pc-') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: testprogramm-linux, path: "${{ runner.temp }}/programm" }
+      - name: Systempakete
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libfontconfig1 libxkbcommon0 libxkbcommon-x11-0 xvfb dbus-x11 fonts-noto-core fonts-noto-cjk imagemagick ${{ matrix.lauf == 'keepassxc' && 'keepassxc' || '' }}
+      - name: Oberfläche
+        env: { LAUF: "${{ matrix.lauf }}" }
+        run: |
+          t=$RUNNER_TEMP/programm/cardfold-test; gunzip "$t.gz"; chmod +x "$t"
+          o=$GITHUB_WORKSPACE/ergebnis/$LAUF; mkdir -p "$o"; export CARDFOLD_PROBE=$o
+          im() { dbus-run-session -- xvfb-run -a "$@"; }
+          case $LAUF in
+            generator) im "$t" --ignored --nocapture generator_im_speicher ;;
+            sperren) im "$t" --ignored --nocapture browser_nach_sperren_im_speicher ;;
+            update) im "$t" --ignored --nocapture update_hinweis_im_speicher ;;
+            keepassxc) export QT_QPA_PLATFORM=offscreen; im bash werkzeuge/KeePassXC-Gegenprobe/gegenprobe.sh "$o" "$t" ;;
+            *) export CARDFOLD_LANG=$LAUF; im "$t" --ignored --nocapture oberflaeche_im_speicher ;;
+          esac 2>&1 | tee "$o.txt"; r=${PIPESTATUS[0]}
+          [ $r = 0 ] || echo "::error::$(grep -A3 'panicked at\|FEHLER' "$o.txt" | tr '\n' ' ' | cut -c1-600)"
+          exit $r
+      - name: Übersichtsbögen
+        if: always()
+        run: |
+          mkdir -p bogen; find ergebnis \( -name '*.png' -o -name '*.ppm' \) | sort > liste.txt
+          split -l 12 -d liste.txt teil-
+          for f in teil-*; do mapfile -t b < "$f"; montage -label '%t' "${b[@]}" -resize 640x -geometry +5+5 -tile 4x -background '#bbb' -pointsize 12 -quality 80 "bogen/$f.jpg"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "bogen-pc-${{ matrix.lauf }}", path: bogen, retention-days: 7 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "oberflaeche-pc-${{ matrix.lauf }}", path: ergebnis, retention-days: 7 }
+  linux-paket:
+    runs-on: ubuntu-22.04   # alte glibc: läuft damit auch auf Debian 12 und Mint 21
+    timeout-minutes: 90
+    continue-on-error: ${{ startsWith(github.ref_name, 'claude/pc-') }}   # Zwischenstände: Ergebnis im Paket, keine Fehlermail
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: pc-linux-paket-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: pc-linux-paket-
+      - name: Systempakete
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-0 xvfb xdotool imagemagick dbus-x11 fonts-noto-core fonts-noto-cjk appstream
+      - name: Bauen
+        run: |
+          mkdir -p bilder
+          cargo build --release --locked --bin Cardfold --bin cardfold-browser 2>&1 | tee bilder/bau.txt; exit ${PIPESTATUS[0]}
+      - name: Packen
+        if: always()
+        run: bash linux/packen.sh target/release pakete && appstreamcli validate --no-net linux/de.physikalis.cardfold.metainfo.xml
+      - name: Installiertes Programm starten und fotografieren
+        if: always()
+        run: |
+          sudo apt-get install -y ./pakete/*.deb
+          mkdir -p bilder
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1280x860x24" bash -c '
+            Cardfold 2> bilder/start.txt & p=$!; sleep 12
+            import -window root bilder/start.png
+            Cardfold; sleep 1                                  # zweiter Start reicht an das erste Fenster weiter und endet
+            test "$(pgrep -xc Cardfold)" = 1 || exit 1
+            kill $p; wait $p
+            for l in ja_JP ko_KR pl_PL fr_FR; do             # Schriften und Textlängen anderer Sprachen
+              LANG=$l.UTF-8 LC_ALL=$l.UTF-8 Cardfold 2>> bilder/start.txt & p=$!; sleep 10
+              import -window root bilder/start-$l.png; kill $p; wait $p
+            done; true'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cardfold-linux
+          path: pakete
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: bilder-linux, path: bilder }
+      - uses: actions/cache/save@v4   # auch nach einem Fehlschlag: Der nächste Lauf übersetzt nur das Geänderte
+        if: always()
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: pc-linux-paket-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    continue-on-error: ${{ startsWith(github.ref_name, 'claude/pc-') }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: pc-windows-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: pc-windows-
+      - name: Tests
+        shell: bash
+        run: cargo test --locked --no-fail-fast 2>&1 | tee tests-windows.txt; exit ${PIPESTATUS[0]}
+      - name: Oberfläche
+        shell: bash
+        run: |
+          t=$(cargo test --locked --bin Cardfold --no-run --message-format=json 2>/dev/null | jq -r 'select(.executable != null and .target.name == "Cardfold") | .executable' | tail -1)
+          t=$(cygpath -u "$t"); f=0; declare -A p
+          for l in oberflaeche_im_speicher generator_im_speicher update_hinweis_im_speicher; do
+            o=$PWD/oberflaeche/$l; mkdir -p "$o"
+            CARDFOLD_PROBE=$(cygpath -w "$o") CARDFOLD_LANG=de "$t" --ignored --nocapture $l > "$o.txt" 2>&1 & p[$l]=$!
+          done
+          for l in "${!p[@]}"; do wait ${p[$l]} || { echo "::error::$l: $(grep -A3 'panicked at' "oberflaeche/$l.txt" | tr '\r\n' '  ' | cut -c1-600)"; f=1; }; done
+          exit $f
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: oberflaeche-windows, path: oberflaeche, retention-days: 7 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: tests-windows, path: tests-windows.txt }
+      - uses: actions/cache/save@v4   # auch nach einem Fehlschlag: Der nächste Lauf übersetzt nur das Geänderte
+        if: always()
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: pc-windows-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+  leser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    continue-on-error: ${{ startsWith(github.ref_name, 'claude/pc-') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            web/target
+          key: pc-leser-${{ hashFiles('web/Cargo.lock') }}-${{ github.sha }}
+          restore-keys: pc-leser-
+      - name: Tests
+        working-directory: web
+        run: cargo test --locked --target x86_64-unknown-linux-gnu --test sprachen
+      - name: WebAssembly
+        if: always()
+        working-directory: web
+        env: { CARDFOLD_NUR_FREIE_LOGOS: "1" }
+        run: rustup target add wasm32-unknown-unknown && cargo build --release --locked --target wasm32-unknown-unknown
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: |
+            ~/.cargo/registry
+            web/target
+          key: pc-leser-${{ hashFiles('web/Cargo.lock') }}-${{ github.sha }}
+  erweiterung:   # eigene Erweiterung in echten Browsern mit dem installierten Cardfold und einem Testtresor
+    needs: linux-paket
+    strategy: { fail-fast: false, matrix: { browser: [firefox, chromium] } }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    continue-on-error: ${{ startsWith(github.ref_name, 'claude/pc-') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: cardfold-linux, path: pakete }
+      - name: Systempakete
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ./pakete/*.deb xvfb xdotool imagemagick dbus-x11 keepassxc fonts-noto-core
+      - name: Durchspielen
+        env: { BROWSER: "${{ matrix.browser }}", QT_QPA_PLATFORM: offscreen }
+        run: |
+          o=$GITHUB_WORKSPACE/ergebnis t=$RUNNER_TEMP/Testtresor.kdbx pw=nur-zum-testen-1
+          mkdir -p "$o" ~/.config/Cardfold ~/.config/chromium
+          node browser/bauen.mjs
+          node browser/pruefung/testtresor.mjs "$RUNNER_TEMP/tresor.xml"
+          printf '%s\n%s\n' $pw $pw | keepassxc-cli import -q -p "$RUNNER_TEMP/tresor.xml" "$t"
+          # Mit eigenem Profilordner sucht Chromium die Beschreibung nur dort und unter /etc: auf die von Cardfold geschriebene zeigen.
+          sudo mkdir -p /etc/chromium && sudo ln -sfn ~/.config/chromium/NativeMessagingHosts /etc/chromium/native-messaging-hosts
+          if [ $BROWSER = firefox ]; then b="$(command -v firefox)"; else b="$(command -v chromium) $CHROMEWEBDRIVER/chromedriver"; fi
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1280x860x24" node browser/pruefung/echt.mjs $BROWSER "$o" "$t" $b 2>&1 | tee "$o/lauf.txt"; r=${PIPESTATUS[0]}
+          rm -rf "$o/profil" "$o/erweiterung"
+          [ $r = 0 ] || echo "::error::$(grep -A2 'FEHLER\|Error' "$o/lauf.txt" | tr '\n' ' ' | cut -c1-900)"
+          exit $r
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "erweiterung-${{ matrix.browser }}", path: ergebnis, retention-days: 7 }

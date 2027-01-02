@@ -483,13 +483,27 @@ function inlineSvg(svg) {
 // Kartenbild im Eintrag: unverdeckt wie am PC; bei Bankkarten bleiben Nummer und Prüfnummer bis „Nummer zeigen“ verdeckt.
 const cardMode = e => (e.hasNumber && !revealed ? 1 : 0);
 
+// Klick auf ein Datenfeld der Karte kopiert es (Nummern ohne Anzeigelücken); auf freier Fläche dreht sich die Karte.
+function copyAt(box, uuid, ev) {
+  if (!box || !ev?.clientX) return false;
+  const c = box.getBoundingClientRect(), pad = Math.max(c.width, c.height) * 0.019, near = [];
+  for (const t of box.querySelectorAll('text, [id*="feld-"]')) {
+    const r = t.getBoundingClientRect(), x = ev.clientX, y = ev.clientY;
+    const d = Math.hypot(Math.max(r.left - x, x - r.right, 0), Math.max(r.top - y, y - r.bottom, 0));
+    if (d <= pad) near.push([t.id, t.textContent, d + 0.001 * Math.hypot((r.left + r.right) / 2 - x, (r.top + r.bottom) / 2 - y)]);
+  }
+  const hit = near.length && W.card_field(uuid, JSON.stringify(near));
+  if (!hit) return false;
+  const f = JSON.parse(hit); copy(f.value, f.label); return true;
+}
+
 // Umdrehen wie am PC: 400 ms, ease-in-out, um die senkrechte Achse. Beim Drehen wird nicht neu aufgebaut,
 // sonst gäbe es keine Animation. Die Rückseite (mit Prüfnummer) entsteht erst beim ersten Umdrehen.
 function cardView(e) {
   const face = (cls, isBack) => { const d = el("div", { class: "face " + cls }); if (!isBack || back) d.innerHTML = inlineSvg(W.card_svg(e.uuid, isBack, cardMode(e)) || ""); return d; };
   const front = face("front", false), rear = face("rear", true);
   const flipper = el("div", { class: "flipper" + (back ? " turned" : "") }, front, rear);
-  const holder = el("div", { class: "bigcard" + (e.portrait ? " portrait" : ""), role: "button", tabindex: "0", onclick: () => turn(),
+  const holder = el("div", { class: "bigcard" + (e.portrait ? " portrait" : ""), role: "button", tabindex: "0", onclick: ev => { if (!copyAt(back ? rear : front, e.uuid, ev)) turn(); },
     onkeydown: ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); turn(); } } }, flipper);
   const flipBtn = el("button", { class: "btn text", onclick: () => turn() });
   const eyeBtn = e.hasNumber ? el("button", { class: "btn text", onclick: () => { revealed = !revealed; render(); } },
@@ -651,7 +665,7 @@ function zoomStep(d) {
 }
 function zoomRender() {
   const e = byId(zoom.uuid); if (!e) return zoomClose();
-  const card = el("div", { class: "zc" + (e.portrait ? " portrait" : ""), title: zoom.back ? R("frontSide") : R("backSide"), onclick: ev => { ev.stopPropagation(); zoom.back = !zoom.back; zoomRender(); } });
+  const card = el("div", { class: "zc" + (e.portrait ? " portrait" : ""), title: zoom.back ? R("frontSide") : R("backSide"), onclick: ev => { ev.stopPropagation(); if (copyAt(card, e.uuid, ev)) return; zoom.back = !zoom.back; zoomRender(); } });
   card.innerHTML = inlineSvg(W.card_svg(e.uuid, zoom.back, cardMode(e)) || "");
   const many = shownCards.length > 1 && shownCards.includes(e.uuid);
   const arrow = (d, g, t) => many ? el("button", { class: "zarrow", title: t, "aria-label": t, onclick: ev => { ev.stopPropagation(); zoomStep(d); } }, glyph(G(g))) : null;

@@ -1,0 +1,197 @@
+{
+ "name": {
+  "message": "Cardfold – Ausfüllen"
+ },
+ "beschreibung": {
+  "message": "Setzt Anmeldungen, Zwei-Faktor-Codes und Karten aus Cardfold auf Webseiten ein, nur auf deinen Klick. Sammelt keine Daten."
+ },
+ "kuerzelAusfuellen": {
+  "message": "Passende Anmeldung oder Code einsetzen"
+ },
+ "symbol": {
+  "message": "Mit Cardfold ausfüllen"
+ },
+ "ohneTitel": {
+  "message": "Ohne Titel"
+ },
+ "mitCode": {
+  "message": "mit Code"
+ },
+ "entsperren": {
+  "message": "Cardfold entsperren"
+ },
+ "entsperrenText": {
+  "message": "Öffnet das Programm, damit du den Tresor entsperren kannst"
+ },
+ "verbinden": {
+  "message": "Mit Cardfold verbinden"
+ },
+ "verbindenText": {
+  "message": "Cardfold fragt einmal nach deiner Zustimmung"
+ },
+ "keinEintrag": {
+  "message": "Kein passender Eintrag für $W1$.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "keineKarte": {
+  "message": "Im Tresor liegt keine Karte."
+ },
+ "nichtsGefuellt": {
+  "message": "Cardfold konnte hier nichts einsetzen."
+ },
+ "speichernFrage": {
+  "message": "Anmeldung „$W2$“ für $W1$ in Cardfold speichern?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "speichernFrageOhne": {
+  "message": "Passwort für $W1$ in Cardfold speichern?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "aendernFrage": {
+  "message": "Passwort von „$W1$“ ($W2$) in Cardfold aktualisieren?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "speichern": {
+  "message": "Speichern"
+ },
+ "nichtJetzt": {
+  "message": "Nicht jetzt"
+ },
+ "nie": {
+  "message": "Nie für diese Seite"
+ },
+ "inCardfold": {
+  "message": "Bitte bestätige die Änderung in Cardfold."
+ },
+ "gespeichert": {
+  "message": "In Cardfold gespeichert."
+ },
+ "nichtGespeichert": {
+  "message": "Nicht gespeichert. Ist Cardfold noch entsperrt?"
+ },
+ "aus": {
+  "message": "Cardfold antwortet nicht. Starte das Programm und schalte in seinen Einstellungen den Browser-Anschluss ein."
+ },
+ "zu": {
+  "message": "Der Tresor ist gesperrt."
+ },
+ "fremd": {
+  "message": "Dieser Browser ist noch nicht mit dem geöffneten Tresor verbunden."
+ },
+ "fuerSeite": {
+  "message": "Für $W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "karten": {
+  "message": "Karten"
+ },
+ "nichtsHier": {
+  "message": "Auf dieser Seite gibt es kein Feld, das Cardfold ausfüllen kann."
+ },
+ "gefuellt": {
+  "message": "Ausgefüllte Felder: $W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "imFeld": {
+  "message": "Nichts eingesetzt. Klicke auf der Seite auf das Cardfold-Symbol im Feld."
+ },
+ "suchen": {
+  "message": "Eintrag suchen"
+ },
+ "adresseWarte": {
+  "message": "Bitte bestätige in Cardfold."
+ },
+ "adresseFertig": {
+  "message": "Die Adresse ist hinzugefügt."
+ },
+ "nichtGeklappt": {
+  "message": "Nicht ausgeführt."
+ },
+ "sperren": {
+  "message": "Tresor sperren"
+ },
+ "symboleZeigen": {
+  "message": "Symbol in Feldern anzeigen"
+ },
+ "speichernAnbieten": {
+  "message": "Speichern neuer Anmeldungen anbieten"
+ },
+ "abbrechen": {
+  "message": "Abbrechen"
+ },
+ "andererEintrag": {
+  "message": "Anderen Eintrag suchen"
+ },
+ "erzeugen": {
+  "message": "Passwort erzeugen"
+ },
+ "erzeugenText": {
+  "message": "Cardfold bietet danach das Speichern an"
+ },
+ "adresseFrage": {
+  "message": "Diese Anmeldung gehört zu „$W2$“. Die Adresse $W1$ dort hinzufügen?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "hinzufuegen": {
+  "message": "Hinzufügen"
+ },
+ "adresseErgaenzen": {
+  "message": "Seite zu „$W1$“ hinzufügen",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unverschluesselt": {
+  "message": "Achtung: $W1$ ist nicht verschlüsselt.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "kpxcHinweis": {
+  "message": "KeePassXC-Browser ist in diesem Browser auch aktiv, deshalb erscheinen zwei Symbole. Die Cardfold-Erweiterung kommt allein aus: Schalte KeePassXC-Browser in der Erweiterungsverwaltung aus. Bis dahin fragt nur KeePassXC-Browser nach dem Speichern."
+ },
+ "verstanden": {
+  "message": "Verstanden"
+ }
+}

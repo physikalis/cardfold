@@ -104,14 +104,27 @@ pub fn engine() -> Option<Engine> {
             with_st(|s| s.sync.engine = Some(e.clone()));
             Some(e)
         }
-        Err(err) => { log::error!("Abgleich: {err}"); with_st(|s| s.w().set_pair_status(ss(format!("Netz nicht verfügbar: {err}")))); None }
+        Err(err) => {
+            log::error!("Abgleich: {err}");
+            let text = trf("andNetUnavailable", &[("error", &err.to_string())]);
+            with_st(|s| { s.w().set_pair_status(ss(&text)); s.sync.status = text; });
+            None
+        }
     }
+}
+
+/// Wie [`engine`] für eine Aktion des Nutzers: Fehlt das Netz, erfährt er es gleich.
+pub fn engine_oder_melden() -> Option<Engine> {
+    let e = engine();
+    if e.is_none() { if let Some(t) = with_st(|s| s.sync.status.clone()) { flash(t); } refresh_sync(); }
+    e
 }
 
 /// Nach dem Entsperren: Netzdienst starten, wenn der Tresor schon gekoppelt ist.
 pub fn after_unlock() {
     let ready = with_st(|s| s.vault.as_ref().is_some_and(|v| v.sync_identity(&s.install_id).is_some() && v.sync_members().len() > 1)).unwrap_or(false);
-    if ready && engine().is_some() { push(true); }
+    // Beim Sperren geht der Empfang von Rundrufen aus; der Netzdienst läuft weiter und braucht ihn jetzt wieder.
+    if ready && engine().is_some() { multicast(true); push(true); }
 }
 
 pub fn on_lock(s: &mut St) {
@@ -148,6 +161,7 @@ fn on_event(ev: Event) {
                 Some(Ok(n)) => {
                     with_st(|s| { s.sync.status = trf("syncLast", &[("time", &hhmm()), ("name", &from_name)]); s.sync.last.insert(from, hhmm()); });
                     push(false);
+                    edit::gespeichert_melden();
                     if n > 0 { reload_list(); }
                 }
                 Some(Err(e)) => { with_st(|s| s.sync.status = trf("syncFailed", &[("error", &e.to_string())])); }
@@ -158,17 +172,19 @@ fn on_event(ev: Event) {
             if !exchanged { with_st(|s| s.sync.status = trf("syncUpToDate", &[("time", &hhmm()), ("name", &from_name)])); }
         }
         Event::PairedHost { member, .. } => {
+            let r = with_st(|s| {
+                let Some(v) = s.vault.as_mut() else { return Ok(()) };
+                let mut m = v.sync_members();
+                m.retain(|x| x.id != member.id);
+                m.push(member.clone());
+                v.set_sync_members(&m);
+                v.save()
+            }).unwrap_or(Ok(()));
             with_st(|s| {
-                if let Some(v) = s.vault.as_mut() {
-                    let mut m = v.sync_members();
-                    m.retain(|x| x.id != member.id);
-                    m.push(member.clone());
-                    v.set_sync_members(&m);
-                    let _ = v.save();
-                }
-                s.sync.status = trf("syncPaired", &[("name", &member.name)]);
+                s.sync.status = match &r { Ok(()) => trf("syncPaired", &[("name", &member.name)]), Err(e) => trf("saveFailed", &[("error", &e.to_string())]) };
                 s.sync.last.insert(member.id.clone(), hhmm());
             });
+            if let Err(e) = r { flash(trf("saveFailed", &[("error", &e.to_string())])); } else { edit::gespeichert_melden(); }
             w.set_pair_mode(ss(""));
             push(false);
         }
@@ -208,7 +224,11 @@ fn on_event(ev: Event) {
             });
         }
         Event::Error(msg) => log::warn!("Abgleich: {msg}"),
-        Event::NichtErreicht { getrennt, .. } => { with_st(|s| s.sync.status = tr(if getrennt { "syncIsolated" } else { "syncUnreachable" })); }
+        // Mit Grund: Das Gerät war da, aber der Abgleich brach ab.
+        Event::NichtErreicht { getrennt, grund, .. } => {
+            let text = match grund { Some(g) => trf("syncFailed", &[("error", &g)]), None => tr(if getrennt { "syncIsolated" } else { "syncUnreachable" }) };
+            with_st(|s| s.sync.status = text);
+        }
         Event::ChipGefragt { von, anfrage, .. } => crate::chip_handy::gefragt(von, anfrage),
         Event::ChipEnde { id, .. } => crate::chip_handy::ende(&id),
         Event::ChipAngenommen { id, handy } => crate::chip_handy::angenommen(&id, &handy),
@@ -237,7 +257,7 @@ pub fn refresh_sync() {
                     let seen = match s.sync.engine.as_ref().and_then(|e| e.peer_addr(&m.id)) { Some(a) => trf("syncSeen", &[("addr", &a.ip().to_string())]), None => tr("syncNotSeen") };
                     match s.sync.last.get(&m.id) { Some(t) => trf("andLastSynced", &[("time", t), ("seen", &seen)]), None => seen }
                 };
-                devs.push(SyncDev { name: ss(&m.name), sub: ss(sub), this, phone: m.kind == "phone" });
+                devs.push(SyncDev { id: ss(&m.id), name: ss(&m.name), sub: ss(sub), this, phone: m.kind == "phone" });
             }
         }
         w.set_sync_devices(Rc::new(VecModel::from(devs)).into());
@@ -249,7 +269,7 @@ fn setup() -> bool {
     let r = with_st(|s| { let iid = s.install_id.clone(); s.vault.as_mut().map(|v| v.sync_setup(&name, &iid).map(|_| ())) }).flatten();
     match r {
         Some(Ok(())) => true,
-        Some(Err(e)) => { with_st(|s| s.sync.status = trf("andKtError", &[("error", &e.to_string())])); false }
+        Some(Err(e)) => { let t = trf("andKtError", &[("error", &e.to_string())]); with_st(|s| s.sync.status = t.clone()); flash(t); false }
         None => false,
     }
 }
@@ -260,21 +280,25 @@ pub fn open_sync() {
     refresh_sync();
     let t = slint::Timer::default();
     t.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(1), || {
-        let on = with_st(|s| s.w().get_screen() == "sync").unwrap_or(false);
-        if on { push(false); refresh_sync(); } else { with_st(|s| s.sync.timer = None); }
+        let Some((w, e)) = with_st(|s| (s.w(), s.sync.engine.clone())) else { return };
+        if w.get_screen() != "sync" { with_st(|s| s.sync.timer = None); return; }
+        // Der angezeigte Code gilt nur kurz: rechtzeitig einen neuen zeigen (wie am PC).
+        if w.get_pair_mode() == "host" && e.is_some_and(|e| e.pairing_abgelaufen()) { sync_add(); }
+        push(false);
+        refresh_sync();
     });
     with_st(|s| s.sync.timer = Some(t));
 }
 
 pub fn sync_now() {
-    if engine().is_none() || !setup() { return; }
+    if engine_oder_melden().is_none() || !setup() { return; }
     with_st(|s| s.sync.status = tr("syncRunning"));
     push(true);
     refresh_sync();
 }
 
 pub fn sync_add() {
-    let Some(e) = engine() else { return };
+    let Some(e) = engine_oder_melden() else { return };
     if !setup() { return; }
     push(false);
     let Some((w, g)) = with_st(|s| (s.w(), s.vault.as_ref().and_then(|v| v.sync_group()))) else { return };
@@ -321,14 +345,15 @@ pub fn pair_start(code: &str, addr: &str, idx: i32, extra: Vec<SocketAddr>) {
         }
     }
     if let Some(x) = with_st(|s| usize::try_from(idx).ok().and_then(|i| s.sync.found.get(i)).map(|f| f.1)).flatten() { addrs.push(x); }
-    if addrs.is_empty() { w.set_pair_status(ss(tr("andPairNeedTarget"))); return; }
-    let Some(e) = engine() else { return };
+    // Ohne Adresse wird gewartet: Ein PC am USB-Kabel ruft von sich aus an.
+    let warten = addrs.is_empty();
+    let Some(e) = engine_oder_melden() else { return };
     let iid = with_st(|s| s.install_id.clone()).unwrap_or_default();
     // Schon eingerichteter Tresor behält seinen Geräteschlüssel, sonst stünde das Handy doppelt in der Liste.
     let existing = with_st(|s| if s.sync.join_new { None } else { s.vault.as_ref().and_then(|v| v.sync_identity(&iid)) }).flatten();
     match existing { Some(me) => e.join_as(addrs, &digits, me), None => e.join(addrs, &digits, &device_name(), &iid) }
     w.set_pair_busy(true);
-    w.set_pair_status(ss(tr("syncPairing")));
+    w.set_pair_status(ss(tr(if warten { "syncWaiting" } else { "syncPairing" })));
 }
 
 /// Ergebnis der Scan-Ansicht: „cardfold-pair:1:<code>:<port>:<ip,ip>“.
@@ -348,20 +373,21 @@ pub fn pair_cancel() {
     with_st(|s| { s.sync.join_new = false; let w = s.w(); w.set_pair_mode(ss("")); w.set_pair_busy(false); });
 }
 
-pub fn sync_remove(i: usize) {
-    with_st(|s| {
-        let Some(v) = s.vault.as_mut() else { return };
-        let Some(me) = v.sync_identity(&s.install_id) else { return };
-        let mut ms = v.sync_members();
-        ms.retain(|m| m.active());
-        ms.sort_by_key(|m| (m.id != me.device_id, m.name.to_lowercase()));
-        let Some(id) = ms.get(i).filter(|m| m.id != me.device_id).map(|m| m.id.clone()) else { return };
+/// Gekoppeltes Gerät entfernen: erst fragen.
+pub fn sync_remove(id: &str) {
+    let Some(name) = with_st(|s| s.vault.as_ref()?.sync_members().into_iter().find(|m| m.id == id).map(|m| m.name)).flatten() else { return };
+    edit::ask(tr("syncRemoveDevice"), trf("syncRemoveConfirm", &[("name", &name)]), tr("remove"), true, edit::ConfirmAct::GeraetWeg(id.to_string()));
+}
+
+pub fn geraet_entfernen(id: &str) {
+    let r = with_st(|s| {
+        let Some(v) = s.vault.as_mut() else { return Ok(()) };
         let mut all = v.sync_members();
         for m in all.iter_mut().filter(|m| m.id == id) { m.removed = Some(chrono::Utc::now().timestamp()); }
         v.set_sync_members(&all);
-        let _ = v.save();
-    });
-    push(false);
+        v.save()
+    }).unwrap_or(Ok(()));
+    edit::after_change(r, None);
     refresh_sync();
 }
 
@@ -380,11 +406,13 @@ pub fn adopt(name: &str, p1: &str, p2: &str) {
     w.set_busy(true);
     std::thread::spawn(move || {
         let r = vault::Vault::adopt(&path, &a.bytes, &a.pw, &pw).and_then(|mut v| { v.sync_store_joined(&a.me, &a.group, &a.members)?; Ok(v) });
-        if r.is_ok() { let _ = std::fs::write(path.parent().unwrap().join("aktuell"), path.file_name().unwrap().to_string_lossy().as_bytes()); }
-        let _ = slint::invoke_from_event_loop(move || {
-            if let Some(w) = with_st(|s| s.w()) { w.set_screen(ss("unlock")); }
-            opened(r, pw, 0);
-            after_unlock();
+        let _ = slint::invoke_from_event_loop(move || match r {
+            Ok(v) => { tresore::neu(&path); neuen_zeigen(v, pw); }
+            // Die Kopplungsdaten bleiben, damit ein zweiter Versuch ohne neues Koppeln möglich ist.
+            Err(e) => {
+                let _ = std::fs::remove_file(&path);
+                with_st(|s| { s.sync.adopt = Some(a); let w = s.w(); w.set_busy(false); w.set_adopt_error(ss(trf("andCreateFailed", &[("error", &e.to_string())]))); });
+            }
         });
     });
 }

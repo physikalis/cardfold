@@ -3,12 +3,12 @@
 <ul>
 <li>Keine Internetverbindung, kein Konto, keine Werbung, keine Tracker.</li>
 <li>Tresor im offenen KeePass-Format (KDBX 4): lesbar mit KeePassXC, KeePass und anderen Programmen.</li>
-<li>Abgleich mit dem PC nur direkt im eigenen WLAN, Ende-zu-Ende verschlüsselt.</li>
+<li>Abgleich mit dem PC nur direkt im WLAN oder über das USB-Kabel, Ende-zu-Ende verschlüsselt.</li>
 </ul>
 <p><b>Funktionen</b></p>
 <ul>
 <li>Entsperren per Fingerabdruck, automatische Sperre, Bildschirmfotos gesperrt (abschaltbar).</li>
-<li>Autofill für Apps und Webseiten, auch für Einmalcodes.</li>
+<li>Ausfüllen in Apps und auf Webseiten, auch für Einmalcodes und Karten; eine eigene Tastatur für Apps, die das Ausfüllen nicht unterstützen.</li>
 <li>Zwei-Faktor-Codes (TOTP) mit Übernahme aus Google Authenticator.</li>
 <li>Passwort- und Passphrasen-Generator, Sicherheitsübersicht (schwache, mehrfach verwendete, alte und abgelaufene Passwörter) – alles auf dem Gerät.</li>
 <li>Kunden- und Mitgliedskarten mit Strichcode zum Vorzeigen an der Kasse.</li>
@@ -17,7 +17,7 @@
 <li>Eigene Kartenbilder, Farben und Kartentypen, Dateien als Anhang, Schlagwörter und Kategorien.</li>
 <li>Schlüsseldatei als zweiter Faktor für den Tresor, Notfallblatt zum Ausdrucken.</li>
 <li>KeePass-Feldverweise, Platzhalter und Passkeys werden gelesen und unverändert bewahrt.</li>
-<li>Oberfläche auf Deutsch, Englisch und Spanisch; weitere Sprachen nachladbar.</li>
+<li>Oberfläche auf Deutsch, Englisch, Spanisch, Französisch, Italienisch, Portugiesisch, Niederländisch, Polnisch, Japanisch und Koreanisch; weitere Sprachen nachladbar.</li>
 </ul>
 <p><b>Wappen für Pass und Ausweis</b></p>
 <p>Fehlt ein Wappen, erzeugst du es selbst in der <a href="https://physikalis.github.io/wappen-werkstatt/">Wappen-Werkstatt</a> auf GitHub und importierst die Datei in den Einstellungen.</p>

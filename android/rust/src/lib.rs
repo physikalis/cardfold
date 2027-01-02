@@ -7,6 +7,7 @@
 #[path = "../../../src/notfall.rs"] mod notfall;
 #[path = "../../../src/gaestekarte.rs"] mod gaestekarte;
 #[path = "../../../src/card.rs"] #[allow(dead_code)] mod card;
+#[path = "../../../src/klickfeld.rs"] mod klickfeld;
 #[path = "../../../src/strichcode.rs"] #[allow(dead_code)] mod strichcode;
 // Kunden- und Mitgliedskarten mit QR- bzw. Strichcode (Zeichnen) und Code-Erkennung (rxing), wie am PC
 #[path = "../../../src/codekarte.rs"] #[allow(dead_code)] mod codekarte;
@@ -38,6 +39,7 @@
 #[path = "../../../src/totp_uebernahme.rs"] #[allow(dead_code)] mod totp_uebernahme;
 // KeePass-Feldverweise, Platzhalter und Passkeys lesen; Passphrasen aus der eingebauten Wortliste (wie am PC)
 #[path = "../../../src/verweise.rs"] #[allow(dead_code)] mod verweise;
+#[path = "../../../src/adressen.rs"] #[allow(dead_code)] mod adressen;
 #[path = "../../../src/passphrase.rs"] #[allow(dead_code)] mod passphrase;
 mod datenort;
 mod ablauf;
@@ -60,11 +62,19 @@ mod chip_handy;
 mod codezeigen;
 mod widget;
 mod schritt;
+mod tastatur;
 mod gauth;
 // Konto-Karte mit GiroCode, Visa-Tabelle, Foto der Datenseite, Feldnummern (auch vom Leser eingebunden)
 mod gemeinsam;
 mod orte;
 mod tresore;
+// Je Tresor eigen: Merkdaten, Fingerabdruck, Entwurf des Editors, Sicherungen
+mod merker;
+mod bio;
+mod zwischenstand;
+mod entwurf_handy;
+mod sicherungen;
+use merker::vault_path;
 mod sicherheit_android;
 // Sprache der App: Wahl, Systemsprache, nachgeladene Dateien, Übersetzungen für Kotlin
 mod sprache;
@@ -115,12 +125,6 @@ fn with_activity<R>(f: impl FnOnce(&mut JNIEnv, &JObject) -> jni::errors::Result
     match r { Ok(v) => Some(v), Err(e) => { log::error!("JNI: {e}"); None } }
 }
 
-fn call_bool(name: &str) -> bool {
-    #[cfg(target_os = "ios")]
-    match name { "bioAvailable" => return ios::bio_name().is_some(), "bioEnrolled" => return ios::bio_da(), _ => {} }
-    with_activity(|env, act| env.call_method(act, name, "()Z", &[])?.z()).unwrap_or(false)
-}
-
 /// ANDROID9: Android-Version (API-Stufe) für Hinweise; 0, wenn unbekannt.
 fn sdk_int() -> i32 {
     with_activity(|env, act| env.call_method(act, "sdkInt", "()I", &[])?.i()).unwrap_or(0)
@@ -134,8 +138,6 @@ fn autofill_state() -> i32 {
     with_activity(|env, act| env.call_method(act, "autofillState", "()I", &[])?.i()).unwrap_or(0)
 }
 
-/// Nach dem Entsperren genau einmal je Gerät fragen, falls Cardfold noch nicht der Autofill-Dienst ist
-/// (Merkdatei „autofill-gefragt“); danach nur noch über die Einstellungen.
 // ---- Erinnerung an das Hauptpasswort (Signal-Prinzip, wie am PC) ----------------------------------
 
 /// Abstände der Abfragen in Tagen; richtige Antwort → nächste Stufe, „Später“/„Vergessen“ → von vorn.
@@ -143,31 +145,36 @@ const REMINDER_DAYS: [i64; 4] = [1, 3, 7, 14];
 
 fn now_ms() -> i64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64) }
 
-fn reminder_reset(c: &mut Cfg) {
-    c.reminder_stage = 0;
-    c.reminder_next_ms = Some(now_ms() + REMINDER_DAYS[0] * 86_400_000);
+fn reminder_reset(m: &mut merker::Merker) {
+    m.stufe = 0;
+    m.naechste = Some(now_ms() + REMINDER_DAYS[0] * 86_400_000);
 }
 
 /// Passwort bewiesen (Erinnerung richtig beantwortet oder beim Entsperren eingetippt): nächste Abfrage später.
-fn reminder_passed(c: &mut Cfg) {
-    c.reminder_stage = if c.reminder_next_ms.is_none() { 0 } else { (c.reminder_stage + 1).min(REMINDER_DAYS.len() - 1) };
-    c.reminder_next_ms = Some(now_ms() + REMINDER_DAYS[c.reminder_stage] * 86_400_000);
+fn reminder_passed(m: &mut merker::Merker) {
+    m.stufe = if m.naechste.is_none() { 0 } else { (m.stufe + 1).min(REMINDER_DAYS.len() - 1) };
+    m.naechste = Some(now_ms() + REMINDER_DAYS[m.stufe] * 86_400_000);
+}
+
+/// Merkdaten des geöffneten Tresors ändern.
+fn merke(f: impl FnOnce(&mut merker::Merker)) {
+    if let Some((dir, p)) = with_st(|s| s.vault.as_ref().map(|v| (s.data_dir.clone(), v.path.clone()))).flatten() { merker::aendern(&dir, &p, f); }
 }
 
 /// Nach dem Entsperren: Passwort eingetippt = bestanden; nach Fingerabdruck fragen, wenn fällig.
 /// Gibt true zurück, wenn die Abfrage jetzt angezeigt wird.
 fn reminder_after_unlock() -> bool {
-    let show = with_st(|s| {
-        let how = s.unlock_typed.take();
-        let due = match how {
-            None => { reminder_reset(&mut s.cfg); false }
-            _ if s.cfg.reminder_next_ms.is_none() => { reminder_reset(&mut s.cfg); false }
-            Some(true) => { reminder_passed(&mut s.cfg); false }
-            Some(false) => s.cfg.reminder_enabled && s.cfg.reminder_next_ms.is_some_and(|n| now_ms() >= n),
-        };
-        s.cfg.save(&s.data_dir);
-        due
-    }).unwrap_or(false);
+    let Some((an, how)) = with_st(|s| (s.cfg.reminder_enabled, s.unlock_typed.take())) else { return false };
+    let mut show = false;
+    merke(|m| {
+        m.benutzt = now_ms();
+        match how {
+            None => reminder_reset(m),
+            _ if m.naechste.is_none() => reminder_reset(m),
+            Some(true) => reminder_passed(m),
+            Some(false) => show = an && m.naechste.is_some_and(|n| now_ms() >= n),
+        }
+    });
     if show { open_remind(); }
     show
 }
@@ -186,16 +193,25 @@ fn rm_submit(pw: &str) {
     if pw.is_empty() { return; }
     let ok = with_st(|s| s.vault.as_ref().is_some_and(|v| v.verify_password(pw))).unwrap_or(false);
     if !ok { w.set_rm_error(ss(tr("reminderWrong"))); return; }
-    with_st(|s| { reminder_passed(&mut s.cfg); s.cfg.save(&s.data_dir); });
+    merke(reminder_passed);
     w.set_rm_pw(ss(""));
     w.set_screen(ss("list"));
     flash(tr("reminderCorrect"));
-    eingang::nach_entsperren();
+    nach_entsperren();
 }
 
 /// „Später“ oder Zurück: morgen wieder fragen.
 fn rm_later() {
-    with_st(|s| { reminder_reset(&mut s.cfg); s.cfg.save(&s.data_dir); let w = s.w(); w.set_rm_pw(ss("")); w.set_screen(ss("list")); });
+    merke(reminder_reset);
+    with_st(|s| { let w = s.w(); w.set_rm_pw(ss("")); w.set_screen(ss("list")); });
+    nach_entsperren();
+}
+
+/// Was nach dem Entsperren ansteht, eins nach dem anderen: Entwurf, Frage zum Ausfüllen, vorgemerkte Anmeldungen.
+/// Auch nach jeder beantworteten Frage aufgerufen; die nächste kommt erst, wenn die Liste wieder frei ist.
+fn nach_entsperren() {
+    if !entwurf_handy::anbieten() { ask_autofill_once(); }
+    eingang::nach_entsperren();
 }
 
 /// „Vergessen“: Der Tresor ist offen, also neues Hauptpasswort ohne das alte festlegen.
@@ -203,6 +219,8 @@ fn rm_forgot() {
     with_st(|s| { let w = s.w(); w.set_rm_pw(ss("")); w.set_pc_reset(true); w.set_pc_a(ss("")); w.set_pc_error(ss("")); w.set_pc_busy(false); w.set_screen(ss("pwchange")); });
 }
 
+/// Nach dem Entsperren genau einmal je Gerät fragen, falls Cardfold noch nicht der Autofill-Dienst ist
+/// (Merkdatei „autofill-gefragt“); danach nur noch über die Einstellungen.
 fn ask_autofill_once() {
     let Some(dir) = with_st(|s| s.data_dir.clone()) else { return };
     let mark = dir.join("autofill-gefragt");
@@ -223,21 +241,23 @@ fn apple_ablage_weg(_tresor: &Path) {
     }
 }
 
-/// iPhone/iPad: Anmeldungen für AutoFill verschlüsselt ablegen (nur, wenn es in iOS eingeschaltet ist); ohne offenen Tresor bleibt
-/// der Stand. Auf Android liest der Autofill-Dienst den Tresor selbst.
+/// iPhone/iPad: Anmeldungen für AutoFill verschlüsselt ablegen (nur, wenn es in iOS eingeschaltet ist und der Tresor zum
+/// Ausfüllen offen ist); sonst bleibt der Stand. Auf Android liest der Autofill-Dienst den Tresor selbst.
 fn apple_ablage() {
     #[cfg(target_os = "ios")]
     if autofill_state() > 0 {
-        let Some((liste, pw)) = with_st(|s| { let pw = s.password.clone(); s.vault.as_mut().map(|v| (autofill::apple_liste(&v.entries().0), pw)) }).flatten() else { return };
-        if let Some((dir, name)) = with_st(|s| s.vault.as_ref().map(|v| (s.data_dir.clone(), widget::tresor(&v.path)))).flatten() { let _ = std::fs::write(dir.join(APPLE_TRESOR), name); }
-        ios::autofill_ablegen(&liste.to_string(), &pw, ios::bio_da());
+        let Some((liste, pw, dir, pfad, name)) = with_st(|s| {
+            let (pw, dir) = (s.password.clone(), s.data_dir.clone());
+            s.vault.as_mut().filter(|v| merker::ausfuell_tresor(&dir).as_ref() == Some(&v.path)).map(|v| (autofill::apple_liste(&v.entries().0), pw, dir, v.path.clone(), v.name()))
+        }).flatten() else { return };
+        let _ = std::fs::write(dir.join(APPLE_TRESOR), widget::tresor(&pfad));
+        ios::autofill_ablegen(&liste.to_string(), &pw, bio::da(&pfad), &name);
     }
 }
 
 fn call_void(name: &str) {
     #[cfg(target_os = "ios")]
     match name {
-        "bioClear" => { ios::bio_weg(); apple_ablage(); }
         "refreshWidgets" => ios::widgets_neu(),
         "askNotify" => ios::mitteilungen_erlauben(),
         "scheduleDue" => ios::mitteilungen_planen(),
@@ -248,8 +268,6 @@ fn call_void(name: &str) {
 }
 
 fn call_void_str(name: &str, arg: &str) {
-    #[cfg(target_os = "ios")]
-    if name == "bioEnroll" { ios::bio_merken(arg); }
     with_activity(|env, act| { let s = env.new_string(arg)?; env.call_method(act, name, "(Ljava/lang/String;)V", &[JValue::Object(&s)])?; Ok(()) });
 }
 
@@ -287,7 +305,13 @@ fn insets_px() -> (i32, i32) {
     }).unwrap_or((0, 0))
 }
 
+/// Im Test ohne Gerät: was zuletzt in die Zwischenablage gegangen wäre.
+#[cfg(test)]
+thread_local! { static KOPIERT: RefCell<Option<String>> = const { RefCell::new(None) }; }
+
 fn copy_to_clipboard(label: &str, text: &str, secs: u32) {
+    #[cfg(test)]
+    KOPIERT.with(|k| *k.borrow_mut() = Some(text.to_string()));
     #[cfg(target_os = "ios")]
     ios::kopieren(text, secs);
     with_activity(|env, act| {
@@ -322,17 +346,15 @@ struct Cfg { theme: usize, list_icons: bool, icons_large: bool, detail_compact: 
              notify_names: bool,
              /// Bildschirmfotos und Vorschau in „Zuletzt verwendet“ sperren (FLAG_SECURE); abschaltbar.
              screenshots_blocked: bool,
-             /// Erinnerung an das Hauptpasswort (Signal-Prinzip, wie am PC): an/aus, nächste Abfrage, Stufe in REMINDER_DAYS
+             /// Erinnerung an das Hauptpasswort (Signal-Prinzip, wie am PC) an/aus; die Fristen stehen je Tresor in merker.rs
              reminder_enabled: bool,
-             reminder_next_ms: Option<i64>,
-             reminder_stage: usize,
              /// Sprachkürzel der Oberfläche; `None` = wie das System
              sprache: Option<String> }
 
 impl Default for Cfg {
     fn default() -> Self { Cfg { theme: 0, list_icons: true, icons_large: false, detail_compact: true, clip_secs: 30, lock_secs: 120, lock_screen_off: true, text_style: 0,
                                  warn_days: ablauf::WARN_DEFAULT, mask_zero: false, archive_silent: true, notify_locked: true, notify_names: false, screenshots_blocked: true,
-                                 reminder_enabled: true, reminder_next_ms: None, reminder_stage: 0, sprache: None } }
+                                 reminder_enabled: true, sprache: None } }
 }
 
 impl Cfg {
@@ -356,8 +378,6 @@ impl Cfg {
               notify_locked: b("notifyLocked", d.notify_locked), notify_names: b("notifyNames", d.notify_names),
               screenshots_blocked: b("screenshotsBlocked", d.screenshots_blocked),
               reminder_enabled: b("reminderEnabled", d.reminder_enabled),
-              reminder_next_ms: n("reminderNext"),
-              reminder_stage: n("reminderStage").map_or(0, |x| (x.max(0) as usize).min(REMINDER_DAYS.len() - 1)),
               sprache: j.get("sprache").and_then(|x| x.as_str()).map(str::trim).filter(|s| !s.is_empty()).map(String::from) }
     }
     fn save(&self, dir: &Path) {
@@ -365,7 +385,7 @@ impl Cfg {
                                     "clipSecs": self.clip_secs, "lockSecs": self.lock_secs, "lockScreenOff": self.lock_screen_off, "textStyle": self.text_style,
                                     "warnDays": self.warn_days, "maskZero": self.mask_zero, "archiveSilent": self.archive_silent,
                                     "notifyLocked": self.notify_locked, "notifyNames": self.notify_names, "screenshotsBlocked": self.screenshots_blocked,
-                                    "reminderEnabled": self.reminder_enabled, "reminderNext": self.reminder_next_ms, "reminderStage": self.reminder_stage,
+                                    "reminderEnabled": self.reminder_enabled,
                                     "sprache": self.sprache });
         let _ = std::fs::write(dir.join("einstellungen.json"), j.to_string());
     }
@@ -501,6 +521,8 @@ struct DRow {
     warn: String,
     /// Kopierwert bzw. Ziel (Adresse, Kennung des Eintrags)
     copy: String,
+    /// Tippen auf die Karte kann diesen Wert kopieren
+    auf_karte: bool,
     /// Feldschlüssel (Verknüpfung zur Konto-Karte steht hinter der IBAN)
     key: String,
 }
@@ -516,6 +538,7 @@ struct Detail {
     revealed: HashSet<usize>,
     /// Bild der Karte für das Vollbild (SVG der Vorder- und Rückseite)
     svg: Option<(sonder::Bild, sonder::Bild)>,
+    sonderkarte: bool,
     mrz: Vec<String>,
     qr: Option<(String, String)>,
     /// Kunden- bzw. Mitgliedskarte: Code zum Abspielen
@@ -535,6 +558,8 @@ struct St {
     data_dir: PathBuf,
     vault: Option<vault::Vault>,
     password: String,
+    /// Bisheriges Hauptpasswort nach einer Änderung: Am Speicherort kann noch eine Fassung damit liegen.
+    password_frueher: Option<String>,
     rows: Vec<Row>,
     /// Sichtbare Zeilen mit Einrückungstiefe
     visible: Vec<(Vis, i32)>,
@@ -587,9 +612,11 @@ pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeEmblemF
 /// Gewählte Datenpakete und Bankdateien (Kopien im Cache-Ordner, ein Pfad je Zeile); `None` = abgebrochen.
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeDataFiles<'l>(mut env: JNIEnv<'l>, _this: JObject<'l>, paths: JString<'l>) {
-    let Some(p) = (!paths.is_null()).then(|| jstr(&mut env, &paths)).flatten() else { return };
-    let pfade: Vec<PathBuf> = p.lines().filter(|z| !z.is_empty()).map(PathBuf::from).collect();
-    let _ = slint::invoke_from_event_loop(move || daten::gewaehlt(pfade));
+    let p = (!paths.is_null()).then(|| jstr(&mut env, &paths)).flatten();
+    let _ = slint::invoke_from_event_loop(move || match p {
+        Some(p) => daten::gewaehlt(p.lines().filter(|z| !z.is_empty()).map(PathBuf::from).collect()),
+        None => anhang::auswahl_vergessen(),
+    });
 }
 
 /// Dateien, die das System an Cardfold übergibt (Teilen, „Öffnen mit“). Beim Kaltstart steht die App noch nicht.
@@ -606,7 +633,13 @@ fn geoeffnet_melden(pfade: Vec<PathBuf>) {
 
 #[cfg(any(target_os = "android", target_os = "ios"))]
 fn geoeffnet(pfade: Vec<PathBuf>, versuche: u32) {
-    if with_st(|_| ()).is_some() { daten::gewaehlt(pfade); }
+    if with_st(|_| ()).is_some() {
+        // Eine offene Auswahl galt etwas anderem; Tresore gehen zum Öffnen, alles Übrige in den Import.
+        anhang::auswahl_vergessen();
+        let (tresore, rest): (Vec<_>, Vec<_>) = pfade.into_iter().partition(|p| tresore::ist_tresor(p));
+        for p in tresore { tresore::uebergeben(p); }
+        daten::gewaehlt(rest);
+    }
     else if versuche > 0 { slint::Timer::single_shot(std::time::Duration::from_millis(250), move || geoeffnet(pfade, versuche - 1)); }
 }
 
@@ -667,15 +700,6 @@ fn wappen_neu(meldung: String) {
 
 fn with_st<R>(f: impl FnOnce(&mut St) -> R) -> Option<R> { ST.with(|s| s.borrow_mut().as_mut().map(f)) }
 
-fn vault_path(dir: &Path) -> Option<PathBuf> {
-    // Zuletzt übernommener Tresor („aktuell“), sonst der erste nach Namen.
-    if let Ok(n) = std::fs::read_to_string(dir.join("aktuell")) { let p = dir.join(n.trim()); if p.exists() { return Some(p); } }
-    let mut v: Vec<PathBuf> = std::fs::read_dir(dir).ok()?.flatten().map(|e| e.path())
-        .filter(|p| p.extension().is_some_and(|e| e == "kdbx")).collect();
-    v.sort();
-    v.into_iter().next()
-}
-
 /// Alle Tresordateien im App-Speicher, nach Namen sortiert.
 fn vault_files(dir: &Path) -> Vec<PathBuf> {
     let mut v: Vec<PathBuf> = std::fs::read_dir(dir).map(|r| r.flatten().map(|e| e.path())
@@ -692,19 +716,19 @@ fn refresh_vaults(w: &AppWindow) {
     let stem = |p: &PathBuf| p.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
     w.set_vault_list(Rc::new(VecModel::from(files.iter().map(|p| ss(stem(p))).collect::<Vec<_>>())).into());
     w.set_vault_index(cur.as_ref().and_then(|c| files.iter().position(|p| p == c)).unwrap_or(0) as i32);
-    w.set_vault_name(ss(cur.as_ref().map(stem).unwrap_or_else(|| tr("andNoVault"))));
-    w.set_due_hint(ss(if files.is_empty() { String::new() } else { due_hint(&dir) }));
+    // Ist ein Tresor offen, steht oben sein Name, auch wenn sich die Liste ändert.
+    if with_st(|s| s.vault.is_none()).unwrap_or(true) { w.set_vault_name(ss(cur.as_ref().map(stem).unwrap_or_else(|| tr("andNoVault")))); }
+    w.set_due_hint(ss(cur.as_ref().map(|p| due_hint(&dir, p)).unwrap_or_default()));
     schluessel::zeigen(w);
 }
 
 /// Ablaufhinweis für den Sperrbildschirm aus „faellig.json“ (dieselbe Liste wie die tägliche Benachrichtigung):
-/// zeigt ohne Entsperren, wie viele Karten bald ablaufen; Namen nur, wenn „Namen zeigen“ eingeschaltet war.
-fn due_hint(dir: &Path) -> String {
-    let Ok(t) = std::fs::read_to_string(dir.join("faellig.json")) else { return String::new() };
-    let Ok(j) = serde_json::from_str::<serde_json::Value>(&t) else { return String::new() };
+/// zeigt ohne Entsperren, wie viele Karten des gewählten Tresors bald ablaufen; Namen nur, wenn „Namen zeigen“ eingeschaltet war.
+fn due_hint(dir: &Path, tresor: &Path) -> String {
+    let t = std::fs::read_to_string(dir.join("faellig.json")).unwrap_or_default();
     let heute = ablauf::today();
     let (mut n, mut abos, mut namen) = (0usize, 0usize, Vec::<String>::new());
-    for e in j["eintraege"].as_array().into_iter().flatten() {
+    for e in ablauf::faellig_liste(&t, Some(&merker::name(tresor))) {
         let Some(ab) = e["ab"].as_str().and_then(|s| chrono::NaiveDate::parse_from_str(s, "%Y-%m-%d").ok()) else { continue };
         if ab > heute { continue; }
         n += 1;
@@ -716,35 +740,22 @@ fn due_hint(dir: &Path) -> String {
     if namen.is_empty() { titel } else { format!("{titel}: {}", namen.join(", ")) }
 }
 
-/// Fingerabdruck gilt für den Tresor, für den er eingerichtet wurde (Datei „bio_tresor“).
-fn bio_ok() -> bool {
-    if !call_bool("bioEnrolled") { return false; }
-    let Some(dir) = with_st(|s| s.data_dir.clone()) else { return false };
-    match std::fs::read_to_string(dir.join("bio_tresor")) {
-        Ok(n) => vault_path(&dir).and_then(|p| p.file_name().map(|f| f.to_string_lossy() == n.trim())).unwrap_or(false),
-        Err(_) => false,
-    }
-}
-
-/// Startfenster sichtbar: Sensor still lauschen lassen, sonst abschalten (nur für den Tresor des Fingerabdrucks).
-fn arm_bio(on: bool) {
-    let Some(w) = with_st(|s| s.w()) else { return };
-    let on = on && bio_ok();
-    let can = with_activity(|env, act| env.call_method(act, "bioListen", "(Z)Z", &[JValue::Bool(on as u8)])?.z()).unwrap_or(false);
-    // Gleich anzeigen, was die Activity zugesagt hat; nativeBioListening korrigiert, falls der Sensor doch nicht startet.
-    w.set_bio_listening(on && can);
-}
-
 fn pick_vault(i: usize) {
     let Some((w, dir)) = with_st(|s| (s.w(), s.data_dir.clone())) else { return };
-    if let Some(p) = vault_files(&dir).get(i) {
-        let _ = std::fs::write(dir.join("aktuell"), p.file_name().unwrap().to_string_lossy().as_bytes());
-    }
+    if let Some(p) = vault_files(&dir).get(i) { merker::auswaehlen(p); }
     refresh_vaults(&w);
-    w.set_bio_enrolled(bio_ok());
+    w.set_bio_enrolled(bio::ok());
     w.set_status(ss(""));
     w.set_pw(ss(""));
-    arm_bio(w.get_screen() == "unlock");
+    bio::lauschen(w.get_screen() == "unlock");
+}
+
+/// Anlegen bzw. Übernehmen verlassen: dorthin zurück, wo es begonnen hat.
+fn adopt_ende() { with_st(|s| { s.sync.adopt = None; let ziel = if s.vault.is_some() { "vaults" } else { "unlock" }; s.w().set_screen(ss(ziel)); }); }
+
+/// Neuer Tresor ist gespeichert: einen noch offenen sperren, dann den neuen zeigen.
+fn neuen_zeigen(v: vault::Vault, pw: String) {
+    if with_st(|s| { if s.vault.is_some() { s.lock(); } s.unlock_typed = None; s.w().set_screen(ss("unlock")); }).is_some() { opened(Ok(v), pw, 0); }
 }
 
 fn open_new_vault() {
@@ -775,12 +786,12 @@ fn create_vault(name: &str, p1: &str, p2: &str) {
     w.set_adopt_error(ss(""));
     std::thread::spawn(move || {
         let r = vault::Vault::create(&path, &pw, &name);
-        if r.is_ok() { let _ = std::fs::write(path.parent().unwrap().join("aktuell"), path.file_name().unwrap().to_string_lossy().as_bytes()); }
         let _ = slint::invoke_from_event_loop(move || {
             let Some(w) = with_st(|s| s.w()) else { return };
-            if let Err(e) = &r { w.set_busy(false); w.set_adopt_error(ss(trf("andCreateFailed", &[("error", &e.to_string())]))); return; }
-            w.set_screen(ss("unlock"));
-            opened(r, pw, 0);
+            match r {
+                Ok(v) => { tresore::neu(&path); neuen_zeigen(v, pw); }
+                Err(e) => { w.set_busy(false); w.set_adopt_error(ss(trf("andCreateFailed", &[("error", &e.to_string())]))); }
+            }
         });
     });
 }
@@ -1055,6 +1066,7 @@ impl St {
     }
 
     fn lock(&mut self) {
+        entwurf_handy::sichern(self);
         gauth::leeren();
         anhang::vergessen();
         gestalt::vergessen(&self.w());
@@ -1062,6 +1074,7 @@ impl St {
         self.w().global::<Kategorien>().set_offen(-1);
         self.vault = None;
         self.password.clear();
+        self.password_frueher = None;
         self.rows.clear();
         self.visible.clear();
         self.folders.clear();
@@ -1119,13 +1132,18 @@ fn png_image(png: &[u8], w: u32, h: u32) -> Option<slint::SharedPixelBuffer<slin
 
 // ---- Entsperren --------------------------------------------------------------------------------
 
-/// `typed`: Hauptpasswort eingetippt (true) oder per Fingerabdruck entschlüsselt (false).
-fn start_unlock(pw: String, typed: bool) {
+/// Tresor des Sperrbildschirms mit dem getippten Hauptpasswort entsperren.
+fn unlock_typed(pw: String) {
     let Some((dir, w)) = with_st(|s| (s.data_dir.clone(), s.w())) else { return };
-    let Some(path) = vault_path(&dir) else {
-        w.set_status(ss(trf("andNoVaultIn", &[("path", &dir.display().to_string())])));
-        return;
-    };
+    match vault_path(&dir) {
+        Some(p) => start_unlock(p, pw, true),
+        None => w.set_status(ss(trf("andNoVaultIn", &[("path", &dir.display().to_string())]))),
+    }
+}
+
+/// `typed`: Hauptpasswort eingetippt (true) oder per Fingerabdruck entschlüsselt (false).
+fn start_unlock(path: PathBuf, pw: String, typed: bool) {
+    let Some((dir, w)) = with_st(|s| (s.data_dir.clone(), s.w())) else { return };
     w.set_busy(true);
     w.set_status(ss(""));
     std::thread::spawn(move || {
@@ -1134,19 +1152,36 @@ fn start_unlock(pw: String, typed: bool) {
         let g = orte::holen(&dir, &path);
         let mut r = schluessel::oeffnen(&path, &pw);
         let mut hinweis = g.hinweis;
-        if let (Ok(v), Some(fern)) = (r.as_mut(), g.zusammenfuehren.as_ref()) {
-            match v.merge_transfer(fern, &pw) {
-                Ok(_) => { let _ = v.save(); }
-                Err(e) => hinweis = trf("andMergeFailed", &[("error", &e.to_string())]),
+        if let Ok(v) = r.as_mut() {
+            sicherungen::kopie_loesen(&dir, v);
+            let mut offen = g.hochladen;
+            if let Some(fern) = g.zusammenfuehren.as_ref() {
+                match orte::einarbeiten(&dir, v, fern, &pw, None) {
+                    Ok(()) => { offen = true; hinweis = trf("andOrtMerged", &[("place", &orte::von(&dir, &path).map(|o| o.anzeige).unwrap_or_default())]); }
+                    Err(f) => hinweis = f,
+                }
             }
-        } else if r.is_ok() && g.hochladen {
-            if let Err(f) = orte::hochladen(&dir, &path) { hinweis = f; }
+            if offen {
+                match orte::hochladen(&dir, &path) { Ok(None) => {} Ok(Some(_)) => hinweis = tr("andMergeLater"), Err(f) => hinweis = f }
+            }
         }
         let ms = t0.elapsed().as_millis();
         log::info!("Entsperren: {ms} ms");
-        let _ = slint::invoke_from_event_loop(move || { let ok = r.is_ok(); with_st(|s| s.unlock_typed = Some(typed)); opened(r, pw, ms); if ok && !hinweis.is_empty() { flash(hinweis); } });
+        let _ = slint::invoke_from_event_loop(move || {
+            let falsch = matches!(r, Err(vault::VaultError::WrongPassword));
+            if falsch && !typed { bio::veraltet(&path); return; }
+            let ok = r.is_ok();
+            with_st(|s| s.unlock_typed = Some(typed));
+            opened(r, pw, ms);
+            if hinweis.is_empty() { return; }
+            if ok { flash(hinweis); }
+            // Mit der neueren Fassung kann auch ein neues Hauptpasswort gekommen sein.
+            else if falsch && g.ersetzt { w_status(format!("{} {hinweis} {}", tr("andWrongPassword"), tr("andPwMaybeChanged"))); }
+        });
     });
 }
+
+fn w_status(text: String) { with_st(|s| { let w = s.w(); w.set_status_ok(false); w.set_status(ss(text)); }); }
 
 /// Auftrag für den Zeichen-Faden: Kartenminiatur bzw. Ordnerbild.
 enum Job {
@@ -1235,19 +1270,24 @@ fn opened(r: Result<vault::Vault, vault::VaultError>, pw: String, unlock_ms: u12
         s.apply_filter(&q);
         (s.generation, due, widgets)
     }).unwrap_or_default();
-    write_due(&due);
+    if let Some((dir, p)) = with_st(|s| s.vault.as_ref().map(|v| (s.data_dir.clone(), v.path.clone()))).flatten() {
+        merker::geoeffnet(&dir, &p);
+        // Termine für die tägliche Prüfung bei gesperrtem Tresor (9.5); danach plant das System neu.
+        merker::faellig_setzen(&dir, &p, Some(due));
+        call_void("scheduleDue");
+    }
     apple_ablage();
     if widgets { call_void("refreshWidgets"); }
     let list_ms = t0.elapsed().as_millis();
     refresh_vaults(&w);
     w.set_vault_name(ss(with_st(|s| s.vault.as_ref().map(|v| v.name())).flatten().unwrap_or_default()));
     w.set_vault_open(true);
-    w.set_bio_enrolled(bio_ok());
+    w.set_bio_enrolled(bio::ok());
     sync_android::after_unlock();
     let scr = w.get_screen();
     if scr == "unlock" || scr == "adopt" {
         w.set_screen(ss("list"));
-        if !reminder_after_unlock() { ask_autofill_once(); eingang::nach_entsperren(); }
+        if !reminder_after_unlock() { nach_entsperren(); }
     }
     // Zeitmessung nur auf Android (Prototyp-Vergleich); auf iPhone/iPad bleibt die Zeile leer.
     if unlock_ms > 0 && !cfg!(target_os = "ios") { w.set_info(ss(trf("andTimingInfo", &[("unlock", &unlock_ms.to_string()), ("list", &list_ms.to_string())]))); }
@@ -1286,15 +1326,6 @@ fn opened(r: Result<vault::Vault, vault::VaultError>, pw: String, unlock_ms: u12
         if let Some(uuid) = with_st(|s| s.detail.as_ref().map(|d| d.uuid.clone())).flatten() { open_uuid_ex(&uuid, false); }
     }
     if w.get_screen() == "trash" { edit::refresh_trash(); }
-}
-
-/// Fälligkeitsliste für die Benachrichtigung bei gesperrtem Tresor (9.5): unverschlüsselt im App-Speicher,
-/// nur Termine (Namen nur mit „Namen zeigen“). Danach plant Kotlin die tägliche Prüfung.
-fn write_due(json: &str) {
-    let Some(dir) = with_st(|s| s.data_dir.clone()) else { return };
-    let p = dir.join("faellig.json");
-    if std::fs::read_to_string(&p).ok().as_deref() != Some(json) { let _ = std::fs::write(&p, json); }
-    call_void("scheduleDue");
 }
 
 fn folder_img_done(generation: u64, k: usize, key: String, img: Image) {
@@ -1455,6 +1486,7 @@ fn open_uuid_ex(uuid: &str, show: bool) {
                 if let Some(b) = verweise.get(&f.key) { label = format!("{label} · {}", tr(if b.fehler { "refBrokenShort" } else { "refShort" })); }
                 let display = match f.kind.as_str() {
                     "pan" => card::format_pan(raw),
+                    "iban" => card::group4(raw),
                     "select" | "select_free" => option_label(f, raw),
                     "boolean" => if raw == "true" { tr("yes") } else { tr("no") },
                     // Ältere Einträge: Datum einheitlich TT.MM.JJJJ zeigen (gespeichert bleibt, was da steht).
@@ -1463,15 +1495,17 @@ fn open_uuid_ex(uuid: &str, show: bool) {
                 };
                 let mut kind = match f.kind.as_str() { "link" => "url", "url" => "url", "email" => "email", "phone" => "phone", "pan" | "iban" | "bic" => "pan", _ => "text" }.to_string();
                 if f.key == "URL" { kind = "url".into(); }
+                // Android-Apps lassen sich auf iPhone und iPad nicht öffnen.
+                if cfg!(target_os = "ios") && raw.trim().starts_with("androidapp://") { kind = "text".into(); }
                 // Textfeld mit Webadresse (z. B. „Banking-App“ mit Play-Store-Link): wie ein Link öffnen
                 if kind == "text" && !f.protected && { let r = raw.trim().to_ascii_lowercase(); (r.starts_with("https://") || r.starts_with("http://")) && !r.contains(' ') } { kind = "url".into(); }
-                let mut copy = if f.kind == "pan" || f.kind == "iban" { raw.replace(' ', "") } else { raw.to_string() };
+                let mut copy = klickfeld::reiner_wert(&f.kind, &f.key, raw);
                 // Verknüpftes Konto/Karte: Sprung zum Eintrag gleichen Titels
                 if f.key == "Linked Account" {
                     if let Some(x) = live.iter().find(|x| x.uuid != e.uuid && x.title.trim().eq_ignore_ascii_case(raw.trim())) { kind = "entry".into(); copy = x.uuid.clone(); }
                 }
                 rows.push(DRow { header: if first { group_label(&g).to_uppercase() } else { String::new() }, label, value: display, secret: f.protected,
-                                 kind, warn: ablauf::field_warn(&t, &e, &f.key, raw, st), copy, key: f.key.clone() });
+                                 kind, warn: ablauf::field_warn(&t, &e, &f.key, raw, st), copy, key: f.key.clone(), auf_karte: klickfeld::anklickbar(&f.kind, &f.key) });
                 first = false;
             }
         }
@@ -1554,7 +1588,7 @@ fn open_uuid_ex(uuid: &str, show: bool) {
         let code = codezeigen::code_of(&e, &t);
         // Code-Karten: „Code abspielen“ statt des QR-Knopfs
         let qr = if code.is_some() { None } else { sonder::qr_of(&e, &t) };
-        let app_url = (t.id == "payment_service").then(|| e.get("URL").filter(|u| !u.trim().is_empty()).map(String::from)
+        let app_url = (t.id == "payment_service").then(|| e.get("URL").filter(|u| !u.trim().is_empty() && !(cfg!(target_os = "ios") && u.trim().starts_with("androidapp://"))).map(String::from)
             .or_else(|| sonder::provider_web(e.get("Provider").unwrap_or("")).map(String::from))).flatten();
         // Bilder der Karte (unmaskiert); gerastert wird im Hintergrund.
         let svg = is_card.then(|| {
@@ -1565,7 +1599,7 @@ fn open_uuid_ex(uuid: &str, show: bool) {
         });
         let portraits = svg.as_ref().map(|(f, b)| (f.portrait, b.portrait)).unwrap_or_default();
         let jobs = svg.as_ref().map(|(f, b)| (f.svg.clone(), f.portrait, b.svg.clone(), b.portrait));
-        s.detail = Some(Detail { uuid: uuid.to_string(), front: Image::default(), back: Image::default(), back_shown, rows, revealed, svg, mrz: mrz.clone(), qr: qr.clone(), code: code.clone(), app_url: app_url.clone(), visas: visa_ids, totp: totp_code });
+        s.detail = Some(Detail { uuid: uuid.to_string(), front: Image::default(), back: Image::default(), back_shown, rows, revealed, svg, sonderkarte: gemeinsam::sonderkarte(&t.id), mrz: mrz.clone(), qr: qr.clone(), code: code.clone(), app_url: app_url.clone(), visas: visa_ids, totp: totp_code });
         w.set_d_title(ss(if e.title.is_empty() { tr("untitled") } else { e.title.clone() }));
         w.set_d_sub(ss(if is_card { String::new() } else { e.get("UserName").unwrap_or("").to_string() }));
         let path = folder_path(&s.folders, &e.folder);
@@ -1669,6 +1703,7 @@ fn d_open(i: usize) {
 fn open_url(url: &str) {
     #[cfg(target_os = "ios")]
     if ios::url(url) { return; }
+    // Findet das System keine passende App, meldet es sich über `hinweis`.
     if with_activity(|env, act| { let s = env.new_string(url)?; env.call_method(act, "openUrl", "(Ljava/lang/String;)V", &[JValue::Object(&s)])?; Ok(()) }).is_none() {
         flash(tr("openFailed"));
     }
@@ -1676,6 +1711,32 @@ fn open_url(url: &str) {
 
 fn d_flip() {
     with_st(|s| { if let Some(d) = s.detail.as_mut() { d.back_shown = !d.back_shown; } s.show_detail(); });
+}
+
+/// Tippen auf die Karte (fx, fy = Anteil der gezeigten Seite): Steht dort ein Datenfeld, wird es kopiert, sonst dreht sie sich.
+fn karte_getippt(zoom: bool, fx: f64, fy: f64) {
+    let innen = (0.0..=1.0).contains(&fx) && (0.0..=1.0).contains(&fy);
+    let feld = innen.then(|| gezeigte_seite(zoom)).flatten()
+        .and_then(|(svg, felder, gekennzeichnet)| klickfeld::finden(card::texte_bei(&svg, fx, fy), &felder, gekennzeichnet).cloned());
+    match feld {
+        Some(f) => copy_value(&f.label, &f.wert),
+        None if zoom => zoom_flip(),
+        None => d_flip(),
+    }
+}
+
+/// Gezeigte Seite der offenen Karte: Bild, kopierbare Felder und ob das Bild seine Felder kennzeichnet (Bankkarten).
+fn gezeigte_seite(zoom: bool) -> Option<(String, Vec<klickfeld::Feld>, bool)> {
+    with_st(|s| {
+        let d = s.detail.as_ref()?;
+        let (vorn, hinten) = d.svg.as_ref()?;
+        let back = if zoom { s.zoom_back } else { d.back_shown };
+        let bild = if back { hinten } else { vorn };
+        let mut felder: Vec<klickfeld::Feld> = d.rows.iter().filter(|r| r.auf_karte)
+            .map(|r| klickfeld::Feld { key: r.key.clone(), label: r.label.clone(), wert: r.copy.clone(), geheim: r.secret }).collect();
+        if !d.mrz.is_empty() { felder.push(klickfeld::Feld { key: "MRZ".into(), label: "MRZ".into(), wert: d.mrz.join("\n"), geheim: false }); }
+        Some((bild.svg.clone(), felder, !d.sonderkarte))
+    }).flatten()
 }
 
 /// Vollbild quer (4.16): die Karte um 90° gedreht über den ganzen Bildschirm, Tippen dreht sie um.
@@ -1891,35 +1952,10 @@ fn jstr(env: &mut JNIEnv, s: &JString) -> Option<String> {
     env.get_string(s).ok().map(Into::into)
 }
 
+/// Hinweis aus der Activity (Textschlüssel), wenn eine Aktion des Nutzers dort scheitert.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeBioResult<'l>(mut env: JNIEnv<'l>, _this: JObject<'l>, ok: jboolean, msg: JString<'l>, pw: JString<'l>) {
-    let msg = jstr(&mut env, &msg).unwrap_or_default();
-    let pw = jstr(&mut env, &pw);
-    let ok = ok != 0;
-    let _ = slint::invoke_from_event_loop(move || bio_ergebnis(ok, msg, pw));
-}
-
-/// Ergebnis von Fingerabdruck, Face ID oder Touch ID: entsperren, Einrichtung melden oder Fehler zeigen.
-fn bio_ergebnis(ok: bool, msg: String, pw: Option<String>) {
-    let Some(w) = with_st(|s| s.w()) else { return };
-    w.set_bio_enrolled(bio_ok());
-    match (ok, pw) {
-        // Passwort wird schon geprüft: der Finger kam zu spät.
-        (true, Some(_)) if w.get_busy() => {}
-        (true, Some(pw)) => start_unlock(pw, false),
-        // Einrichtung gelungen: kurze Meldung statt Dauerhinweis auf allen Bildschirmen.
-        (true, None) => flash(msg),
-        _ if w.get_screen() == "unlock" => { w.set_status_ok(false); w.set_status(ss(msg)); }
-        _ => flash(msg),
-    }
-}
-
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeBioListening<'l>(_env: JNIEnv<'l>, _this: JObject<'l>, on: jboolean) {
-    let on = on != 0;
-    let _ = slint::invoke_from_event_loop(move || {
-        if let Some(w) = with_st(|s| s.w()) { w.set_bio_listening(on && w.get_screen() == "unlock"); }
-    });
+pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeHinweis<'l>(mut env: JNIEnv<'l>, _this: JObject<'l>, key: JString<'l>) {
+    if let Some(k) = jstr(&mut env, &key) { let _ = slint::invoke_from_event_loop(move || flash(tr(&k))); }
 }
 
 #[unsafe(no_mangle)]
@@ -1943,7 +1979,7 @@ pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeLock<'l
 }
 
 /// Autofill: Tresor mit dem (per Fingerabdruck entschlüsselten) Passwort öffnen und passende Anmeldungen
-/// als JSON liefern: [{"title","user","pass","match"}], bei Einträgen mit Zwei-Faktor-Code dazu "totp" und "clipSecs".
+/// als JSON liefern: [{"uuid","title","user","pass","match"}], bei Einträgen mit Zwei-Faktor-Code dazu "totp" und "clipSecs".
 /// Läuft im Autofill-Prozess ohne Slint.
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_de_physikalis_cardfold_rs_Native_findLogins<'l>(mut env: JNIEnv<'l>, _c: JClass<'l>, dir: JString<'l>, pw: JString<'l>, pkg: JString<'l>, domain: JString<'l>) -> jstring {
@@ -1956,14 +1992,11 @@ pub extern "system" fn Java_de_physikalis_cardfold_rs_Native_findLogins<'l>(mut 
     env.new_string(out).map(|s| s.into_raw()).unwrap_or(std::ptr::null_mut())
 }
 
-/// Wie gut passt der Eintrag (Feld URL) zur App bzw. Webseite? 2 = gleiche App oder gleicher Rechner
+/// Wie gut passen die Adressen eines Eintrags zur App bzw. Webseite? 2 = gleiche App oder gleicher Rechner
 /// (auch Unterseite wie login.bank.de zu bank.de), 1 = gleiche Domain (zonasegura.viabcp.com zu viabcp.com), 0 = gar nicht.
-fn url_score(url: &str, pkg: &str, want_host: &str) -> u8 {
-    if !pkg.is_empty() && url == format!("androidapp://{pkg}") { return 2; }
-    let h = import::host_of(url);
-    if want_host.is_empty() || h.is_empty() || url.starts_with("androidapp://") { return 0; }
-    if h == want_host || want_host.ends_with(&format!(".{h}")) { return 2; }
-    if import::base_domain(&h) == import::base_domain(want_host) { 1 } else { 0 }
+fn url_score(adr: &[String], pkg: &str, seite: &str) -> u8 {
+    let app = format!("androidapp://{pkg}");
+    adr.iter().map(|u| if !pkg.is_empty() && adressen::passt(u, &app) > 0 { 2 } else { adressen::passt(u, seite) }).max().unwrap_or(0)
 }
 
 /// Heißt die App wie die Webseite des Eintrags (`com.comdirect.phototan` zu comdirect.de)? Nur ein Hinweis für die Reihenfolge:
@@ -1978,23 +2011,23 @@ fn app_aehnlich(pkg: &str, url: &str) -> bool {
 /// Alle Anmeldungen für das Ausfüllen: passende zuerst (`match`), dann ähnlich benannte, dann der Rest nach Titel.
 fn find_logins(dir: &Path, pw: &str, pkg: &str, domain: &str) -> String {
     let t0 = Instant::now();
-    let Some(path) = vault_path(dir) else { return serde_json::json!({"error": sprache::kt("andAfNoVault")}).to_string() };
+    let Some(path) = merker::ausfuell_tresor(dir) else { return serde_json::json!({"error": sprache::kt("andAfNoVault")}).to_string() };
     let mut v = match schluessel::oeffnen(&path, pw) { Ok(v) => v, Err(vault::VaultError::WrongPassword) => return serde_json::json!({"error": sprache::kt("andWrongPassword")}).to_string(),
         Err(e) => return serde_json::json!({"error": e.to_string()}).to_string() };
     let (live, _) = v.entries();
-    let want_host = import::host_of(domain);
     let clip = Cfg::load(dir).clip_secs;
     let mut alle = vec![];
     for e in live.iter().filter(|e| e.get("Password").is_some()) {
         // KeePass-Feldverweise ({REF:…}) und Platzhalter: Autofill bekommt die aufgelösten Werte.
         let f = |k: &str| verweise::feld(&live, e, k);
-        let score = url_score(&f("URL"), pkg, &want_host);
-        let rang = if score > 0 { score + 1 } else { u8::from(want_host.is_empty() && app_aehnlich(pkg, &f("URL"))) };
+        let adr = adressen::adressen(&live, e);
+        let score = url_score(&adr, pkg, domain);
+        let rang = if score > 0 { score + 1 } else { u8::from(domain.is_empty() && adr.iter().any(|u| app_aehnlich(pkg, u))) };
         // Vielflieger- und Kundenkonten: Die Nummer der Karte ist dort oft der Benutzername.
         let user = ["UserName", "Member Number", "Customer Number"].iter().map(|k| f(k)).find(|w| !w.trim().is_empty()).unwrap_or_default();
-        let mut j = serde_json::json!({"title": f("Title"), "user": user, "pass": f("Password"), "match": score > 0,
+        let mut j = serde_json::json!({"uuid": e.uuid, "title": f("Title"), "user": user, "pass": f("Password"), "match": score > 0,
             // Genau diese App: ohne Rückfrage einsetzen. Webadressen meldet die fremde App selbst, da wird immer ausgewählt.
-            "sofort": !pkg.is_empty() && f("URL") == format!("androidapp://{pkg}")});
+            "sofort": !pkg.is_empty() && adr.contains(&format!("androidapp://{pkg}"))});
         // Zwei-Faktor-Code: die Autofill-Activity legt ihn nach dem Ausfüllen in die Zwischenablage.
         if let Some(t) = totp::from_values(&e.values) { j["totp"] = serde_json::json!(t.code()); j["clipSecs"] = serde_json::json!(clip); }
         alle.push((rang, f("Title").to_lowercase(), j));
@@ -2002,6 +2035,13 @@ fn find_logins(dir: &Path, pw: &str, pkg: &str, domain: &str) -> String {
     alle.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
     log::info!("Autofill-Suche: {} Treffer, {} Einträge, {} ms", alle.iter().filter(|x| x.0 > 1).count(), alle.len(), t0.elapsed().as_millis());
     serde_json::Value::Array(alle.into_iter().map(|x| x.2).collect()).to_string()
+}
+
+/// Dateiname des Tresors zum Ausfüllen; null = es gibt keinen.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_de_physikalis_cardfold_rs_Native_ausfuellTresor<'l>(mut env: JNIEnv<'l>, _c: JClass<'l>, dir: JString<'l>) -> jstring {
+    let dir = PathBuf::from(jstr(&mut env, &dir).unwrap_or_default());
+    merker::ausfuell_tresor(&dir).and_then(|p| env.new_string(merker::name(&p)).ok()).map_or(std::ptr::null_mut(), |s| s.into_raw())
 }
 
 /// Die vorgefertigte Skia-Bibliothek ist mit einem neueren NDK gebaut und erwartet `std::__hash_memory`,
@@ -2023,11 +2063,12 @@ pub extern "system" fn Java_de_physikalis_cardfold_rs_MainActivity_nativeImagePi
     let _ = slint::invoke_from_event_loop(move || bild_gewaehlt(bytes, name));
 }
 
-/// Ergebnis der Bildauswahl (auf dem UI-Faden); `None` = abgebrochen oder nicht lesbar.
+/// Ergebnis der Bildauswahl (auf dem UI-Faden); ohne Inhalt: mit Namen = nicht lesbar, ohne Namen = abgebrochen.
 fn bild_gewaehlt(bytes: Option<Vec<u8>>, name: String) {
+    if bytes.is_none() && !name.is_empty() { flash(tr("imageUnreadable")); }
     match bytes {
         Some(b) => { if !gauth::bild_ergebnis(Some(&b)) { edit::image_picked(b, name) } }
-        None => { if !gauth::bild_ergebnis(None) { with_st(|s| { if let Some(ed) = s.ed.as_mut() { ed.bild_fuer = None; } }); } }
+        None => if !gauth::bild_ergebnis(None) { edit::bild_abgebrochen() },
     }
 }
 
@@ -2086,7 +2127,8 @@ fn back() -> bool {
         "help" => { w.set_screen(ss("settings")); true }
         "remind" => { rm_later(); true }
         "settings" => { with_st(|s| s.w().set_screen(ss(if s.vault.is_some() { "list" } else { "unlock" }))); true }
-        "adopt" => { with_st(|s| { s.sync.adopt = None; s.w().set_screen(ss("unlock")); }); true }
+        "adopt" => { adopt_ende(); true }
+        "sicherungen" => { sicherungen::schliessen(); true }
         "vaults" => { if w.get_vlt_confirm() >= 0 { w.set_vlt_confirm(-1); } else { tresore::schliessen(); } true }
         _ => false,
     }
@@ -2190,6 +2232,8 @@ pub extern "C" fn cardfold_ios_main() {
 /// Zustand anlegen und alle Rückrufe verbinden (auf dem Handy aus `android_main`, am PC aus dem Oberflächentest).
 fn start(w: &AppWindow, data_dir: PathBuf) {
     datenort::setzen(data_dir.clone());
+    merker::start(&data_dir);
+    entwurf_handy::aufraeumen(&data_dir);
     // Hier für alle Geräte: Fehlte der Ordner, bliebe ein Wappen-Import ohne jede Wirkung.
     let _ = doks::WAPPEN_DIR.set(data_dir.join("wappen"));
     let cfg = Cfg::load(&data_dir);
@@ -2205,7 +2249,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
         #[cfg(not(target_os = "ios"))]
         let _ = (&ww, z);
     });
-    w.global::<L>().set_lang(lang as i32);
+    sprache::anwenden(w, lang);
     let model = Rc::new(VecModel::<Item>::default());
     w.set_items(model.clone().into());
     let tpl_model = Rc::new(VecModel::<Tpl>::default());
@@ -2220,30 +2264,20 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     #[cfg(target_os = "ios")]
     let land = land.or_else(|| Some(ios::land()));
     let land = land.map(|c| c.to_uppercase()).filter(|c| c.len() == 2);
-    ST.with(|s| *s.borrow_mut() = Some(St { unlock_typed: None, w: w.as_weak(), data_dir, vault: None, password: String::new(), rows: vec![], visible: vec![], model, tpl, generation: 0,
+    ST.with(|s| *s.borrow_mut() = Some(St { unlock_typed: None, w: w.as_weak(), data_dir, vault: None, password: String::new(), password_frueher: None, rows: vec![], visible: vec![], model, tpl, generation: 0,
         install_id, sync: Default::default(), detail: None, cfg, folders: vec![], folder_imgs: HashMap::new(), cats: vec![], cat: ablauf::ALL.into(),
         cur_folder: String::new(), query: String::new(), img_cache: HashMap::new(), daten: None, daten_bisher: None, land, zoom_back: false,
         ed: None, ed_gen: 0, tpl_model, confirm: None, pick: None, fe: None, trash: vec![] }));
 
-    w.on_unlock(|pw| { if !pw.is_empty() { start_unlock(pw.to_string(), true) } });
+    w.on_unlock(|pw| { if !pw.is_empty() { unlock_typed(pw.to_string()) } });
     w.on_rm_submit(|pw| rm_submit(&pw));
     w.on_rm_later(rm_later);
     w.on_rm_forgot(rm_forgot);
-    w.on_bio_unlock(|| {
-        #[cfg(target_os = "ios")]
-        ios::bio_lesen();
-        with_activity(|env, act| { env.call_method(act, "bioUnlock", "()V", &[])?; Ok(()) });
-    });
-    w.on_bio_enroll(|| {
-        let Some((pw, dir)) = with_st(|s| (s.password.clone(), s.data_dir.clone())) else { return };
-        if let Some(f) = vault_path(&dir).and_then(|p| p.file_name().map(|f| f.to_string_lossy().into_owned())) {
-            let _ = std::fs::write(dir.join("bio_tresor"), f);
-        }
-        call_void_str("bioEnroll", &pw);
-    });
+    bio::connect(w);
     w.on_pick_vault(|i| pick_vault(i as usize));
     w.on_new_vault(open_new_vault);
     tresore::verbinden(&w);
+    sicherungen::verbinden(w);
     sicherheit_android::verbinden(&w);
     w.on_lock(|| { with_st(|s| s.lock()); });
     w.on_back(back);
@@ -2252,7 +2286,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     w.on_sync_rename(|n| sync_android::umbenennen(&n));
     w.on_sync_add(sync_android::sync_add);
     w.on_sync_join(|| sync_android::open_join(false));
-    w.on_sync_remove(|i| sync_android::sync_remove(i as usize));
+    w.on_sync_remove(|id| sync_android::sync_remove(&id));
     w.on_pair_cancel(sync_android::pair_cancel);
     w.on_chipreq_result(chip_handy::dialog_ergebnis);
     w.on_pair_start(|c, a, i| sync_android::pair_start(&c, &a, i, vec![]));
@@ -2265,7 +2299,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     w.on_adopt(|n, a, b| {
         if with_st(|s| s.w().get_adopt_new()).unwrap_or(false) { create_vault(&n, &a, &b) } else { sync_android::adopt(&n, &a, &b) }
     });
-    w.on_adopt_cancel(|| { with_st(|s| { s.sync.adopt = None; s.w().set_screen(ss("unlock")); }); });
+    w.on_adopt_cancel(adopt_ende);
     w.on_search(|q| { with_st(|s| s.apply_filter(&q)); });
     w.on_open_entry(|p| open_entry(p as usize));
     w.on_cat_pick(|i| cat_pick(i.max(0) as usize));
@@ -2275,6 +2309,8 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     // Handy im Vollbild gedreht: neu zeichnen (gerade bzw. gedreht passend zur Haltung)
     w.on_zoom_resize(|| { if with_st(|s| s.w().get_zoom_open()).unwrap_or(false) { zoom_render(); } });
     w.on_d_flip(d_flip);
+    w.on_d_karte(|x, y| karte_getippt(false, x as f64, y as f64));
+    w.on_zoom_karte(|x, y| karte_getippt(true, x as f64, y as f64));
     w.on_zoom_flip(zoom_flip);
     w.on_zoom_close(zoom_close);
     w.on_qr_show(qr_open);
@@ -2290,6 +2326,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     listen_texte(w);
     w.on_st_lang_load(sprache::laden_waehlen);
     w.on_st_autofill_open(|| call_void("openAutofillSettings"));
+    w.on_st_tastatur_open(|| call_void("openKeyboardSettings"));
     // Nur zu „eingerichtet“ wechseln: 0 hieße „gibt es nicht“ und kommt nach einem Wert 1 nicht mehr vor.
     w.on_st_autofill_check(|| { with_st(|s| { let n = autofill_state(); if n > 0 && s.w().get_st_autofill() != n { s.w().set_st_autofill(n); } }); });
     w.on_st_lang_template(sprache::vorlage_speichern);
@@ -2330,7 +2367,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
                 "clip" => { c.clip_secs = CLIP_SECS[i.min(CLIP_SECS.len() - 1)]; false }
                 "lock" => { c.lock_secs = LOCK_SECS[i.min(LOCK_SECS.len() - 1)]; false }
                 "screenoff" => { c.lock_screen_off = i == 0; false }
-                "reminder" => { c.reminder_enabled = i == 1; if i == 1 && c.reminder_next_ms.is_none() { reminder_reset(c); } false }
+                "reminder" => { c.reminder_enabled = i == 1; false }
                 "maskzero" => { c.mask_zero = i == 1; true }
                 "archsilent" => { c.archive_silent = i == 1; true }
                 "notifylocked" => { c.notify_locked = i == 1; true }
@@ -2369,7 +2406,7 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     w.on_copy(|p, key| {
         let r = with_st(|s| match s.visible.get(p as usize) { Some((Vis::Entry(i), _)) => s.rows[*i].values.get(key.as_str()).cloned(), _ => None });
         if let Some(v) = r.flatten() {
-            let v: String = if key == "Card Number" { v.chars().filter(|c| !c.is_whitespace()).collect() } else { v };
+            let v = klickfeld::reiner_wert("text", &key, &v);
             let label = match key.as_str() { "Card Number" => tr("field_cardNumber"), "UserName" => tr("field_userName"), "Password" => tr("field_password"), k => k.to_string() };
             copy_value(&label, &v);
         }
@@ -2386,24 +2423,12 @@ fn start(w: &AppWindow, data_dir: PathBuf) {
     schritt::connect(w);
     gauth::connect(w);
     with_st(|s| { s.show_cfg(); s.cfg.apply_lock(); });
-    w.set_bio_available(call_bool("bioAvailable"));
-    // iOS behält den Schlüsselbund auch nach dem Löschen der App: Ohne Zuordnung ist der Eintrag ein Überbleibsel.
+    w.set_bio_available(bio::moeglich());
     #[cfg(target_os = "ios")]
-    if with_st(|s| !s.data_dir.join("bio_tresor").exists()) == Some(true) { ios::bio_weg(); }
-    // Übergang: Fingerabdruck aus einer älteren Version gehört zum bisher aktuellen Tresor.
-    if call_bool("bioEnrolled") {
-        if let Some(dir) = with_st(|s| s.data_dir.clone()) {
-            if !dir.join("bio_tresor").exists() {
-                if let Some(f) = vault_path(&dir).and_then(|p| p.file_name().map(|f| f.to_string_lossy().into_owned())) {
-                    let _ = std::fs::write(dir.join("bio_tresor"), f);
-                }
-            }
-        }
-    }
+    ios::bio_uebernehmen();
     refresh_vaults(w);
-    w.set_bio_enrolled(bio_ok());
-    w.on_bio_arm(arm_bio);
-    arm_bio(w.get_screen() == "unlock");
+    w.set_bio_enrolled(bio::ok());
+    bio::lauschen(w.get_screen() == "unlock");
     let (top, bottom) = insets_px();
     if top > 0 { let s = w.window().scale_factor(); w.set_top_inset(top as f32 / s + 4.0); w.set_bottom_inset(bottom as f32 / s + 4.0); }
 }

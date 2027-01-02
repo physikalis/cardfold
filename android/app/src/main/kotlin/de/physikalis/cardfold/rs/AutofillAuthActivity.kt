@@ -3,22 +3,17 @@ package de.physikalis.cardfold.rs
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
 import android.service.autofill.Dataset
-import android.text.Editable
-import android.text.InputType
-import android.text.TextWatcher
 import android.util.Log
 import android.view.View
 import android.view.WindowManager
 import android.view.autofill.AutofillId
 import android.view.autofill.AutofillManager
 import android.view.autofill.AutofillValue
-import android.widget.ArrayAdapter
-import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.ListView
 import android.widget.RemoteViews
 import android.widget.Toast
 import org.json.JSONArray
@@ -26,9 +21,13 @@ import org.json.JSONObject
 import java.util.Calendar
 
 /**
- * Fingerabdruck bzw. Hauptpasswort → Rust öffnet den Tresor „aktuell“ → passende Anmeldungen bzw. Karten → Felder füllen.
+ * Fingerabdruck bzw. Hauptpasswort → Rust öffnet den Tresor zum Ausfüllen → passende Anmeldungen bzw. Karten → Felder füllen.
  */
 class AutofillAuthActivity : Activity() {
+
+    /** Adresse der Seite bzw. App, die sich einem gewählten Eintrag hinzufügen lässt; leer = nicht anbieten. */
+    private var ziel = ""
+    private var passwort = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,20 +37,61 @@ class AutofillAuthActivity : Activity() {
         val card = intent.getStringExtra("mode") == "card"
         val otpOnly = intent.getStringExtra("mode") == "otp"
         @Suppress("DEPRECATION")
-        val otpId = intent.getParcelableExtra<AutofillId>("otp")
-        val pkg = intent.getStringExtra("pkg") ?: ""
+        val otpIds = (intent.getParcelableArrayExtra("otp") ?: arrayOf()).map { it as AutofillId }
         val domain = intent.getStringExtra("domain") ?: ""
+        // Ein Browser zeigt viele Seiten: Er zählt nie selbst als die App, zu der ein Eintrag gehört.
+        val pkg = (intent.getStringExtra("pkg") ?: "").takeUnless { istBrowser(it) } ?: ""
+        if (domain.isNotEmpty() || pkg.isNotEmpty()) ziel = zieladresse(pkg, domain)
         val hasUser = intent.getBooleanExtra("hasUser", false)
+        val ort = Ort.Holen(this, filesDir)
         fun suchen(pw: String) {
+            passwort = pw
             Thread {
+                ort.uebernehmen()
                 val t0 = SystemClock.elapsedRealtime()
                 val json = if (card) Native.findCards(filesDir.absolutePath, pw) else Native.findLogins(filesDir.absolutePath, pw, pkg, domain)
                 val ms = SystemClock.elapsedRealtime() - t0
                 val fehler = if (json.trimStart().startsWith("{")) JSONObject(json).optString("error") else ""
-                runOnUiThread { if (Unlock.falsch(this, fehler)) Unlock.ask(this, T.t(this, "biometricReason"), { suchen(it) }, { cancel(it) }, fehler) else if (card) deliverCards(json, ids, ms) else if (otpOnly) deliverOtp(json, ids.first(), ms) else deliver(json, ids, hasUser, otpId, ms) }
+                runOnUiThread { val falsch = Unlock.falsch(this, fehler); if (falsch != null) Unlock.ask(this, T.t(this, "biometricReason"), { suchen(it) }, { cancel(it) }, falsch) else if (card) deliverCards(json, ids, ms) else if (otpOnly) deliverOtp(json, ids, ms) else deliver(json, ids, hasUser, otpIds, ms) }
             }.start()
         }
         Unlock.password(this, T.t(this, "biometricReason"), { suchen(it) }, { cancel(it) })
+    }
+
+    @Suppress("DEPRECATION")
+    private fun istBrowser(pkg: String) = packageManager.queryIntentActivities(
+        Intent(Intent.ACTION_VIEW, Uri.parse("https://example.org")).addCategory(Intent.CATEGORY_BROWSABLE), PackageManager.MATCH_ALL).any { it.activityInfo.packageName == pkg }
+
+    private fun melden(msg: String) = Toast.makeText(applicationContext, T.t(this, "appTitle") + ": $msg", Toast.LENGTH_LONG).show()
+
+    /** Eintrag mit anderer Adresse gewählt: wie die Browser-Erweiterung anbieten, diese hinzuzufügen. Ausgefüllt wird in jedem Fall. */
+    private fun mitAdresse(o: JSONObject, weiter: () -> Unit) {
+        if (o.optBoolean("match") || ziel.isEmpty()) { weiter(); return }
+        val user = o.optString("user")
+        val wer = if (user.isEmpty()) T.t(this, "andKtNoUser") else T.t(this, "andKtUserLabel", "user" to user)
+        val d = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle(T.t(this, "browserAddressTitle"))
+            .setMessage(T.t(this, "andKtAddressQuestion", "title" to o.optString("title"), "who" to wer, "url" to ziel))
+            .setPositiveButton(T.t(this, "browserAddressOk")) { _, _ -> ergaenzen(o, weiter) }
+            .setNegativeButton(T.t(this, "no")) { _, _ -> weiter() }
+            .setOnCancelListener { abbruch() }
+            .show()
+        d.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
+
+    private fun ergaenzen(o: JSONObject, weiter: () -> Unit) {
+        melden(T.t(this, "andKtSaving"))
+        val daten = JSONObject().put("action", "address").put("uuid", o.getString("uuid")).put("url", ziel).toString()
+        Thread {
+            val r = JSONObject(Native.saveCommit(filesDir.absolutePath, passwort, daten))
+            val ok = r.optBoolean("ok")
+            runOnUiThread {
+                melden(if (ok) T.t(this, "andKtUpdated", "title" to r.optString("title")) else T.t(this, "saveFailed", "error" to r.optString("error")))
+                if (!isFinishing) weiter()
+            }
+            // Gewählter Speicherort: dauert in einer Cloud länger, darauf wartet das Ausfüllen nicht.
+            if (ok) Ort.nachAutofill(applicationContext, filesDir)?.let { runOnUiThread { melden(it) } }
+        }.start()
     }
 
     private fun cancel(msg: String) {
@@ -72,63 +112,58 @@ class AutofillAuthActivity : Activity() {
 
     /** Auswahl im eigenen Dialog (die Vorschlagsliste von Android zeigt nur wenige Zeilen und filtert nach getipptem Text). */
     private fun waehlen(titel: String, zeilen: List<String>, gewaehlt: (Int) -> Unit) {
-        val sicht = zeilen.indices.toMutableList()
-        val liste = ArrayAdapter(this, android.R.layout.simple_list_item_1, zeilen.toMutableList())
-        val suche = EditText(this).apply {
-            hint = T.t(this@AutofillAuthActivity, "andSearch")
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-            importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
-            visibility = if (zeilen.size > 6) View.VISIBLE else View.GONE
-            addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun afterTextChanged(s: Editable) {
-                    sicht.clear(); sicht.addAll(zeilen.indices.filter { s.trim().toString().lowercase() in zeilen[it].lowercase() })
-                    liste.clear(); liste.addAll(sicht.map { zeilen[it] })
-                }
-            })
-        }
-        val feld = ListView(this).apply { adapter = liste; isFocusable = false }
-        val inhalt = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(Unlock.box(this@AutofillAuthActivity, suche)); addView(feld) }
-        val d = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(titel).setView(inhalt)
-            .setNegativeButton(T.t(this, "cancel")) { _, _ -> abbruch() }.setOnCancelListener { abbruch() }.create()
-        feld.setOnItemClickListener { _, _, p, _ -> d.dismiss(); gewaehlt(sicht[p]) }
-        d.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        d.show()
+        entsperrt = true
+        Auswahl.zeigen(this, titel, zeilen, { abbruch() }, gewaehlt)
+    }
+
+    /** Die Liste der Einträge ist zu sehen. */
+    private var entsperrt = false
+
+    /** Beim Verlassen nicht entsperrt stehen bleiben. */
+    override fun onStop() {
+        super.onStop()
+        if (entsperrt && !isFinishing) abbruch()
     }
 
     private fun abbruch() { setResult(RESULT_CANCELED); finish() }
 
     private fun zeile(o: JSONObject) = o.optString("title") + (o.optString("user").takeIf { it.isNotEmpty() }?.let { " · $it" } ?: "")
 
+    /** Code in ein Feld oder, bei einem Kästchen je Ziffer, auf alle verteilt. */
+    @Suppress("DEPRECATION")
+    private fun codeSetzen(b: Dataset.Builder, ids: List<AutofillId>, code: String) {
+        if (ids.size == code.length) ids.forEachIndexed { i, id -> b.setValue(id, AutofillValue.forText(code[i].toString())) }
+        else ids.firstOrNull()?.let { b.setValue(it, AutofillValue.forText(code)) }
+    }
+
     // ---- Anmeldungen ----------------------------------------------------------------------------
 
     @Suppress("DEPRECATION")
-    private fun dataset(o: JSONObject, ids: List<AutofillId>, hasUser: Boolean, otpId: AutofillId?): Dataset {
+    private fun dataset(o: JSONObject, ids: List<AutofillId>, hasUser: Boolean, otpIds: List<AutofillId>): Dataset {
         val b = Dataset.Builder(label(zeile(o)))
         if (hasUser) b.setValue(ids.first(), AutofillValue.forText(o.optString("user")))
         b.setValue(ids.last(), AutofillValue.forText(o.getString("pass")))
         // Einmalcode-Feld auf derselben Seite
         val code = o.optString("totp")
-        if (otpId != null && code.isNotEmpty()) b.setValue(otpId, AutofillValue.forText(code))
+        if (code.isNotEmpty()) codeSetzen(b, otpIds, code)
         return b.build()
     }
 
     /** Seite nur mit Einmalcode: Einträge mit Zwei-Faktor-Code, passende zuerst; Wert = aktueller Code. */
     @Suppress("DEPRECATION")
-    private fun deliverOtp(json: String, id: AutofillId, ms: Long) {
+    private fun deliverOtp(json: String, ids: List<AutofillId>, ms: Long) {
         if (json.trimStart().startsWith("{")) { cancel(JSONObject(json).optString("error", T.t(this, "andKtErrorShort"))); return }
         val arr = JSONArray(json)
         val list = (0 until arr.length()).map { arr.getJSONObject(it) }.filter { it.optString("totp").isNotEmpty() }
         val exact = list.filter { it.optBoolean("match") }
         Log.i("cardfold", "Autofill (Zwei-Faktor): ${list.size} Einträge mit Code, ${exact.size} passend, Rust $ms ms")
         if (list.isEmpty()) { cancel(T.t(this, "andKtNoOtp")); return }
-        val nimm = { o: JSONObject -> einsetzen(Dataset.Builder(label(zeile(o))).setValue(id, AutofillValue.forText(o.getString("totp"))).build()) }
+        val nimm = { o: JSONObject -> einsetzen(Dataset.Builder(label(zeile(o))).also { codeSetzen(it, ids, o.getString("totp")) }.build()) }
         exact.singleOrNull()?.takeIf { it.optBoolean("sofort") }?.let { nimm(it); return }
-        waehlen(T.t(this, "field_totp"), list.map { zeile(it) }) { nimm(list[it]) }
+        waehlen(T.t(this, "field_totp"), list.map { zeile(it) }) { i -> mitAdresse(list[i]) { nimm(list[i]) } }
     }
 
-    private fun deliver(json: String, ids: List<AutofillId>, hasUser: Boolean, otpId: AutofillId?, ms: Long) {
+    private fun deliver(json: String, ids: List<AutofillId>, hasUser: Boolean, otpIds: List<AutofillId>, ms: Long) {
         if (json.trimStart().startsWith("{")) { cancel(JSONObject(json).optString("error", T.t(this, "andKtErrorShort"))); return }
         val arr = JSONArray(json)
         val list = (0 until arr.length()).map { arr.getJSONObject(it) }
@@ -139,15 +174,15 @@ class AutofillAuthActivity : Activity() {
             // Zwei-Faktor-Code ohne eigenes Feld auf dieser Seite: gleich in die Zwischenablage
             // (vertraulich, Löschzeit wie eingestellt) für die nächste Seite.
             val code = o.optString("totp")
-            if (code.isNotEmpty() && otpId == null) {
+            if (code.isNotEmpty() && otpIds.isEmpty()) {
                 Clip.copy(applicationContext, T.t(this, "field_totp"), code, o.optInt("clipSecs", 30))
                 Toast.makeText(this, T.t(this, "appTitle") + ": " + T.t(this, "andKtOtpCopied"), Toast.LENGTH_LONG).show()
             }
-            einsetzen(dataset(o, ids, hasUser, otpId))
+            einsetzen(dataset(o, ids, hasUser, otpIds))
         }
         // Genau ein Eintrag für diese App: sofort einsetzen. Sonst auswählen, passende stehen oben.
         exact.singleOrNull()?.takeIf { it.optBoolean("sofort") }?.let { nimm(it); return }
-        waehlen(T.t(this, "andKtChoose"), list.map { zeile(it) }) { nimm(list[it]) }
+        waehlen(T.t(this, "andKtChoose"), list.map { zeile(it) }) { i -> mitAdresse(list[i]) { nimm(list[i]) } }
     }
 
     // ---- Karten ---------------------------------------------------------------------------------
