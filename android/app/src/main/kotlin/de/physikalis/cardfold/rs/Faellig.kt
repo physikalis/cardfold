@@ -41,8 +41,10 @@ object Faellig {
         var anzahl = 0
         var abos = 0
         try {
-            val a = JSONObject(f.readText()).getJSONArray("eintraege")
-            for (i in 0 until a.length()) {
+            // Alle Tresore des Geräts; frühere Fassungen schrieben nur eine gemeinsame Liste.
+            val j = JSONObject(f.readText())
+            val listen = j.optJSONObject("tresore")?.let { t -> t.keys().asSequence().map { t.getJSONObject(it) }.toList() } ?: listOf(j)
+            for (a in listen.mapNotNull { it.optJSONArray("eintraege") }) for (i in 0 until a.length()) {
                 val e = a.getJSONObject(i)
                 if (heute.isBefore(LocalDate.parse(e.getString("ab")))) continue
                 anzahl++

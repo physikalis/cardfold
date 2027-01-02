@@ -40,10 +40,13 @@ mod im_speicher {
         fn invoke_from_event_loop(&self, e: Box<dyn FnOnce() + Send>) -> Result<(), slint::EventLoopError> { self.0.lock().unwrap().push(e); Ok(()) }
     }
 
-    struct Buehne { fenster: Rc<MinimalSoftwareWindow>, post: Auftraege, start: Instant, bilder: PathBuf }
+    struct Buehne { fenster: Rc<MinimalSoftwareWindow>, vergeben: std::cell::Cell<bool>, post: Auftraege, start: Instant, bilder: PathBuf }
 
     impl Platform for Buehne {
-        fn create_window_adapter(&self) -> Result<Rc<dyn WindowAdapter>, slint::PlatformError> { Ok(self.fenster.clone()) }
+        fn create_window_adapter(&self) -> Result<Rc<dyn WindowAdapter>, slint::PlatformError> {
+            // Das Symbol im Infobereich bekommt ein eigenes Fenster (siehe oberflaeche_test.rs).
+            Ok(if self.vergeben.replace(true) { MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer) } else { self.fenster.clone() })
+        }
         fn duration_since_start(&self) -> Duration { self.start.elapsed() }
         fn new_event_loop_proxy(&self) -> Option<Box<dyn EventLoopProxy>> { Some(Box::new(Post(self.post.clone()))) }
         fn run_event_loop(&self) -> Result<(), slint::PlatformError> { ablauf(self); Ok(()) }
@@ -202,14 +205,14 @@ mod im_speicher {
         Vault::create(&tresor, "nur-zum-testen-1", "Probe").unwrap();
         // SAFETY: der Test läuft allein, bevor weitere Threads die Umgebung lesen.
         unsafe {
-            for k in ["APPDATA", "LOCALAPPDATA", "TEMP", "TMP"] { std::env::set_var(k, &lauf); }
+            for k in ["APPDATA", "LOCALAPPDATA", "TEMP", "TMP", "TMPDIR"] { std::env::set_var(k, &lauf); }
             std::env::set_var("CARDFOLD_VORLAGEN", lauf.join("vorlagen"));
             std::env::set_var("CARDFOLD_OPEN", &tresor);
             std::env::set_var("CARDFOLD_PW", "nur-zum-testen-1");
         }
         let fenster = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
         fenster.set_size(slint::PhysicalSize::new(BREIT, HOCH));
-        let buehne = Buehne { fenster, post: Arc::default(), start: Instant::now(), bilder: lauf };
+        let buehne = Buehne { fenster, vergeben: Default::default(), post: Arc::default(), start: Instant::now(), bilder: lauf };
         slint::platform::set_platform(Box::new(buehne)).expect("Plattform");
         crate::main();
     }

@@ -3,6 +3,7 @@
 "biometrie" = "Use Touch ID or Face ID";
 "suchen" = "Search";
 "entsperren" = "Unlock your logins with the master password of the vault you opened last.";
+"entsperrenTresor" = "Unlock your logins with the master password of the vault “%@”.";
 "leer" = "Nothing here yet. Open Cardfold and unlock your vault once, then your logins are available here.";
 "eingerichtet" = "Almost done: now open Cardfold and unlock your vault once. After that your logins are ready for filling in.";
 "falsch" = "The master password is wrong.";
@@ -14,3 +15,4 @@
 "fremdText" = "The entry belongs to %@, but you are filling in on %@. Fill in anyway?";
 "abbrechen" = "Cancel";
 "trotzdem" = "Fill in";
+"trotzdemAdresse" = "Fill in and add address";

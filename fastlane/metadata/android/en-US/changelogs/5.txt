@@ -1,0 +1,1 @@
+Autofill now also finds one-time code fields that websites do not label. New: a keyboard for apps without autofill support, seven more languages, view and open backups on the device. Locking no longer loses unfinished input. Sync merges simultaneous changes and also works over the USB cable or a Wi-Fi network opened by the PC.

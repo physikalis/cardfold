@@ -137,7 +137,7 @@ pub fn anfragen() {
         Some(Ok((ed.work.uuid.clone(), g.sync_id, ChipAnfrage::neu(&ed.work.type_id, felder))))
     }).flatten();
     let (uuid, sid, anfrage) = match vorher { Some(Ok(x)) => x, Some(Err(k)) => { flash(tr(k)); return; } None => return };
-    let Some(e) = sync_android::engine() else { return };
+    let Some(e) = sync_android::engine_oder_melden() else { return };
     sync_android::push(false);
     abbrechen();
     with_st(|s| {

@@ -30,8 +30,12 @@ pub fn text(title: &str, text: &str) -> Result<(), String> {
     unsafe { interop.ShowShareUIForWindow(hwnd) }.map_err(|e| e.message())
 }
 
+/// Ohne Teilen-Fenster des Systems: neue E-Mail im Standardprogramm.
 #[cfg(not(windows))]
-pub fn text(_title: &str, _text: &str) -> Result<(), String> { Err(crate::i18n::t("errNotAvailable")) }
+pub fn text(title: &str, text: &str) -> Result<(), String> {
+    let k = |s: &str| s.bytes().map(|b| if b.is_ascii_alphanumeric() || b"-._~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }).collect::<String>();
+    std::process::Command::new("xdg-open").arg(format!("mailto:?subject={}&body={}", k(title), k(&text.replace('\n', "\r\n")))).spawn().map(|_| ()).map_err(|e| e.to_string())
+}
 
 /// Webadresse oder E-Mail mit dem Standardprogramm öffnen (Browser, Mailprogramm).
 pub fn open_external(target: &str) -> bool {

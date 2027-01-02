@@ -1,0 +1,203 @@
+{
+ "name": {
+  "message": "Cardfold – 자동 완성"
+ },
+ "beschreibung": {
+  "message": "Cardfold의 로그인 정보, 2단계 인증 코드, 카드를 클릭할 때만 웹사이트에 입력합니다. 데이터를 수집하지 않습니다."
+ },
+ "kuerzelAusfuellen": {
+  "message": "맞는 로그인 정보 또는 코드 입력"
+ },
+ "symbol": {
+  "message": "Cardfold로 입력"
+ },
+ "ohneTitel": {
+  "message": "제목 없음"
+ },
+ "mitCode": {
+  "message": "코드 있음"
+ },
+ "entsperren": {
+  "message": "Cardfold 잠금 해제"
+ },
+ "entsperrenText": {
+  "message": "보관함의 잠금을 해제할 수 있도록 프로그램을 엽니다"
+ },
+ "verbinden": {
+  "message": "Cardfold에 연결"
+ },
+ "verbindenText": {
+  "message": "Cardfold가 한 번 동의를 요청합니다"
+ },
+ "keinEintrag": {
+  "message": "$W1$에 맞는 항목이 없습니다.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "keineKarte": {
+  "message": "보관함에 카드가 없습니다."
+ },
+ "nichtsGefuellt": {
+  "message": "Cardfold가 여기에 아무것도 입력하지 못했습니다."
+ },
+ "speichernFrage": {
+  "message": "“$W2$”($W1$) 로그인 정보를 Cardfold에 저장하시겠습니까?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "speichernFrageOhne": {
+  "message": "$W1$의 비밀번호를 Cardfold에 저장하시겠습니까?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "aendernFrage": {
+  "message": "Cardfold에서 “$W1$”($W2$)의 비밀번호를 업데이트하시겠습니까?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "speichern": {
+  "message": "저장"
+ },
+ "nichtJetzt": {
+  "message": "나중에"
+ },
+ "nie": {
+  "message": "이 사이트에서는 안 함"
+ },
+ "inCardfold": {
+  "message": "Cardfold에서 변경을 확인하세요."
+ },
+ "gespeichert": {
+  "message": "Cardfold에 저장했습니다."
+ },
+ "nichtGespeichert": {
+  "message": "저장하지 못했습니다. Cardfold가 아직 잠금 해제되어 있는지 확인하세요."
+ },
+ "aus": {
+  "message": "Cardfold가 응답하지 않습니다. 프로그램을 시작하고 설정에서 브라우저 연결을 켜세요."
+ },
+ "zu": {
+  "message": "보관함이 잠겨 있습니다."
+ },
+ "fremd": {
+  "message": "이 브라우저는 아직 열린 보관함에 연결되어 있지 않습니다."
+ },
+ "fuerSeite": {
+  "message": "$W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "karten": {
+  "message": "카드"
+ },
+ "nichtsHier": {
+  "message": "이 페이지에는 Cardfold가 입력할 수 있는 필드가 없습니다."
+ },
+ "gefuellt": {
+  "message": "입력한 필드: $W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "imFeld": {
+  "message": "아무것도 입력하지 않았습니다. 페이지의 입력란에 있는 Cardfold 아이콘을 클릭하세요."
+ },
+ "suchen": {
+  "message": "항목 검색"
+ },
+ "adresseWarte": {
+  "message": "Cardfold에서 확인하세요."
+ },
+ "adresseFertig": {
+  "message": "주소를 추가했습니다."
+ },
+ "nichtGeklappt": {
+  "message": "실행되지 않았습니다."
+ },
+ "sperren": {
+  "message": "보관함 잠그기"
+ },
+ "symboleZeigen": {
+  "message": "입력란에 아이콘 표시"
+ },
+ "speichernAnbieten": {
+  "message": "새 로그인 정보 저장 제안"
+ },
+ "abbrechen": {
+  "message": "취소"
+ },
+ "andererEintrag": {
+  "message": "다른 항목 검색"
+ },
+ "erzeugen": {
+  "message": "비밀번호 생성"
+ },
+ "erzeugenText": {
+  "message": "생성한 후 Cardfold가 저장할지 묻습니다"
+ },
+ "adresseFrage": {
+  "message": "이 로그인 정보는 “$W2$” 항목에 있습니다. 이 항목에 $W1$ 주소를 추가하시겠습니까?",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "hinzufuegen": {
+  "message": "추가"
+ },
+ "adresseErgaenzen": {
+  "message": "“$W1$”에 이 사이트 추가",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unverschluesselt": {
+  "message": "주의: $W1$ 사이트는 암호화되지 않았습니다.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "kpxcHinweis": {
+  "message": "이 브라우저에서 KeePassXC-Browser도 사용 중이어서 아이콘이 두 개 표시됩니다. Cardfold 확장 프로그램만으로 충분하므로 확장 프로그램 관리에서 KeePassXC-Browser를 끄세요. 그때까지는 KeePassXC-Browser만 저장할지 묻습니다."
+ },
+ "verstanden": {
+  "message": "확인"
+ },
+ "getrennt": {
+  "message": "Cardfold와의 연결이 끊어졌습니다. 다시 시도해 주세요."
+ },
+ "speichernWartet": {
+  "message": "Cardfold를 기다리는 중입니다. 필요하면 보관함의 잠금을 해제하세요. 그러면 저장됩니다."
+ }
+}

@@ -24,7 +24,7 @@ fn regel(c: &Cat) -> String {
             None => tr("catRuleAuto"),
         },
     };
-    let tag = if c.tag.is_empty() { String::new() } else { trf("catRuleTag", &[("tag", &c.tag)]) };
+    let tag = if c.tag.is_empty() { String::new() } else { trf("catRuleTag", &[("tag", &crate::i18n::tag_zeigen(&c.tag, crate::sprache::aktuell()))]) };
     [auto, tag].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(" · ")
 }
 
@@ -50,7 +50,7 @@ fn formular(i: usize) {
         let w = s.w();
         let g = w.global::<Kategorien>();
         g.set_name(ss(c.map(cat_name).unwrap_or_default()));
-        g.set_tag(ss(c.map(|c| c.tag.clone()).unwrap_or_default()));
+        g.set_tag(ss(c.map(|c| crate::i18n::tag_zeigen(&c.tag, crate::sprache::aktuell())).unwrap_or_default()));
         g.set_symbol(c.and_then(|c| SYMBOLE.iter().position(|x| *x == c.icon)).unwrap_or(0) as i32);
         g.set_vorgegeben(c.is_some_and(|c| !c.auto.is_empty()));
         g.set_offen(i.min(l.len()) as i32);
@@ -58,7 +58,7 @@ fn formular(i: usize) {
 }
 
 fn speichern() {
-    let Some((i, name, tag, symbol)) = with_st(|s| { let w = s.w(); let g = w.global::<Kategorien>(); let r = (g.get_offen(), g.get_name().trim().to_string(), g.get_tag().trim().to_string(), g.get_symbol()); g.set_offen(-1); r }) else { return };
+    let Some((i, name, tag, symbol)) = with_st(|s| { let w = s.w(); let g = w.global::<Kategorien>(); let r = (g.get_offen(), g.get_name().trim().to_string(), crate::i18n::tag_speichern(g.get_tag().trim(), crate::sprache::aktuell()), g.get_symbol()); g.set_offen(-1); r }) else { return };
     let mut l = liste();
     let icon = SYMBOLE.get(symbol.max(0) as usize).copied().unwrap_or("label_outline").to_string();
     match l.get_mut(i.max(0) as usize) {

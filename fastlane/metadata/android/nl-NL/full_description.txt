@@ -1,0 +1,23 @@
+<p><b>Cardfold</b> bewaart inloggegevens, bank- en klantenkaarten, ID-bewijzen, wifi-netwerken en notities in een versleutelde kluis – weergegeven als kaarten, zoals ze in je portemonnee zitten.</p>
+<p><b>Offline en open</b></p>
+<ul>
+<li>Geen internetverbinding, geen account, geen reclame, geen trackers.</li>
+<li>Kluis in het open KeePass-formaat (KDBX 4): leesbaar met KeePassXC, KeePass en andere programma's.</li>
+<li>Synchronisatie met de pc alleen rechtstreeks via wifi of de usb-kabel, end-to-end versleuteld.</li>
+</ul>
+<p><b>Functies</b></p>
+<ul>
+<li>Ontgrendelen met vingerafdruk, automatische vergrendeling, schermafbeeldingen geblokkeerd (uit te schakelen).</li>
+<li>Invullen in apps en op websites, ook voor eenmalige codes en kaarten; een eigen toetsenbord voor apps die invullen niet ondersteunen.</li>
+<li>Tweefactorcodes (TOTP) die je uit Google Authenticator kunt overnemen.</li>
+<li>Generator voor wachtwoorden en wachtwoordzinnen, beveiligingsoverzicht (zwakke, hergebruikte, oude en verlopen wachtwoorden) – alles op het apparaat.</li>
+<li>Klanten- en lidmaatschapskaarten met streepjescode om bij de kassa te tonen.</li>
+<li>Wifi-netwerken met QR-code om te delen.</li>
+<li>Verloopmeldingen voor kaarten en ID-bewijzen.</li>
+<li>Eigen kaartafbeeldingen, kleuren en kaarttypen, bestanden als bijlage, tags en categorieën.</li>
+<li>Sleutelbestand als tweede factor voor de kluis, noodblad om af te drukken.</li>
+<li>KeePass-veldverwijzingen, plaatsaanduidingen en passkeys worden gelezen en ongewijzigd bewaard.</li>
+<li>Interface in het Duits, Engels, Spaans, Frans, Italiaans, Portugees, Nederlands, Pools, Japans en Koreaans; meer talen kun je laden.</li>
+</ul>
+<p><b>Wapenschilden voor paspoort en ID-bewijs</b></p>
+<p>Ontbreekt er een wapenschild, dan maak je het zelf in de <a href="https://physikalis.github.io/wappen-werkstatt/">wapenschildwerkplaats</a> op GitHub en importeer je het bestand in de instellingen.</p>

@@ -139,22 +139,6 @@ impl App {
         true
     }
 
-    pub(crate) fn is_folder_key(key: &str) -> bool { key.starts_with(FOLDER_PREFIX) }
-
-    /// Karte wurde auf Zeile [idx] gezogen: in deren Ordner verschieben (unterhalb der Liste = oberste Ebene).
-    pub(crate) fn row_drop(&mut self, key: &str, idx: i32) {
-        if Self::is_folder_key(key) { return; }
-        let (vi, uuid) = parse_key(key);
-        let Some(e) = self.entry_at(vi, &uuid).cloned() else { return };
-        let target = if idx >= 0 && (idx as usize) < self.rows.row_count() {
-            let t = self.rows.row_data(idx as usize).unwrap();
-            if t.folder { let (tvi, f) = parse_key(&t.key[1..]); if tvi != vi { return; } f }
-            else { let (tvi, u) = parse_key(&t.key); if tvi != vi { return; } self.entry_at(vi, &u).map(|x| x.folder.clone()).unwrap_or_default() }
-        } else if idx < 0 { return } else { String::new() };
-        if target == e.folder { return; }
-        self.move_entry_to(vi, &e, &target);
-    }
-
     pub(crate) fn move_entry_pub(&mut self, vi: usize, e: &Entry, folder: &str) { self.move_entry_to(vi, e, folder) }
 
     fn move_entry_to(&mut self, vi: usize, e: &Entry, folder: &str) {
@@ -193,12 +177,6 @@ impl App {
     }
 
     // ---- Ordnerdialog ------------------------------------------------------------------------
-
-    pub(crate) fn new_folder(&mut self) {
-        let Target::Section(p, _) = self.target.clone() else { return };
-        let Some(vi) = self.vault_index(&p) else { return };
-        self.fo_open(vi, None);
-    }
 
     pub(crate) fn tile_edit(&mut self, key: &str) {
         let Some(rest) = key.strip_prefix(FOLDER_PREFIX) else { return };

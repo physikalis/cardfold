@@ -226,12 +226,13 @@ impl App {
         for (_, land, banken) in self.daten.banken_nach_laendern(&vorne) {
             let passend: Vec<_> = banken.into_iter().filter(|b| gesucht.is_empty()
                 || [b.name(), b.kurz(), b.id.as_str()].into_iter().chain(b.gueltig("alias").map(|a| a.wert.as_str())).chain(b.gueltig("frueher").map(|a| a.wert.as_str()))
-                    .any(|x| bankdaten::vereinfacht(x).contains(&gesucht))).collect();
+                    .any(|x| bankdaten::vereinfacht(x).contains(&gesucht))
+                || bankdaten::vereinfacht(&i18n::name(b.name(), self.lang)).contains(&gesucht)).collect();
             if passend.is_empty() { continue; }
             zeilen.push(Wahl { titel: ss(""), unter: ss(""), kopf: ss(land), an: false });
             ids.push(None);
             for b in passend {
-                zeilen.push(Wahl { titel: ss(b.name()), unter: ss(""), kopf: ss(""), an: Some(&b.id) == aktuell.as_ref() });
+                zeilen.push(Wahl { titel: ss(i18n::name(b.name(), self.lang)), unter: ss(""), kopf: ss(""), an: Some(&b.id) == aktuell.as_ref() });
                 ids.push(Some(Some(b.id.clone())));
             }
         }
@@ -425,7 +426,7 @@ impl App {
         for art in [Art::Designs, Art::Logos, Art::Eigene, Art::Vorlagen] {
             if let Some(s) = datenpaket::stand_der_datei(art, &datenort::config_dir()) {
                 let tag = s.get(..10).unwrap_or(&s).split('-').rev().collect::<Vec<_>>().join(".");
-                text = format!("{text}\n{}: {}", self.t(art.name_schluessel()), self.tf("bankDataState", &[("date", &tag)]));
+                text = format!("{text}\n{}{}{}", self.t(art.name_schluessel()), self.t("colon"), self.tf("bankDataState", &[("date", &tag)]));
             }
         }
         w.set_st_bankdaten(ss(text));

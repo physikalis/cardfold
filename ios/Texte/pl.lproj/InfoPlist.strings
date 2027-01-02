@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "Cardfold";
+"NSLocalNetworkUsageDescription" = "Cardfold synchronizuje sejfy bezpośrednio z twoimi własnymi urządzeniami w sieci Wi-Fi.";
+"NSFaceIDUsageDescription" = "Cardfold odblokowuje twój sejf za pomocą Face ID.";
+"NSCameraUsageDescription" = "Cardfold odczytuje aparatem kody QR, kody kreskowe i wiersze w dokumentach tożsamości. Obrazy nie są zapisywane.";
+"NFCReaderUsageDescription" = "Cardfold odczytuje chip w twoim paszporcie lub dowodzie i wpisuje dane do twojego sejfu.";

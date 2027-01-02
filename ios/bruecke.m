@@ -16,11 +16,13 @@
 
 // ---- Rückrufe nach Rust --------------------------------------------------------------------------
 extern void cardfold_ios_sperren(void);
+extern void cardfold_ios_hintergrund(void);
 extern void cardfold_ios_ort(const char *modus, const char *uri, const char *anzeige);
 extern void cardfold_ios_bild(const uint8_t *daten, size_t laenge, const char *name);
 extern void cardfold_ios_sprache(const uint8_t *daten, size_t laenge);
 extern void cardfold_ios_vorlage(bool ok, const char *anzeige);
 extern void cardfold_ios_bio(int32_t ergebnis, const char *passwort);
+extern void cardfold_ios_hinweis(const char *schluessel);
 extern void cardfold_ios_zurueck(void);
 extern void cardfold_ios_nachbar(const char *ip, int32_t port);
 
@@ -59,7 +61,7 @@ __attribute__((weak)) bool cf_safari_ablegen(const char *json) { return false; }
 __attribute__((weak)) char *cf_eingang_lesen(void) { return NULL; }
 __attribute__((weak)) void cf_eingang_weg(const char *id) {}
 __attribute__((weak)) int32_t cf_autofill_stand(void) { return 0; }
-__attribute__((weak)) void cf_autofill_ablegen(const char *json, const char *passwort, bool bio) {}
+__attribute__((weak)) void cf_autofill_ablegen(const char *json, const char *passwort, bool bio, const char *tresor) {}
 __attribute__((weak)) void cf_autofill_weg(void) {}
 __attribute__((weak)) void cf_autofill_einstellungen(void) {}
 __attribute__((weak)) bool cf_code_offen(void) { return false; }
@@ -84,7 +86,9 @@ void cf_kopieren(const char *text, int32_t sekunden) {
 bool cf_url(const char *adresse) {
     NSURL *u = [NSURL URLWithString:Text(adresse)];
     if (!u.scheme.length) return false;
-    Haupt(^{ [UIApplication.sharedApplication openURL:u options:@{} completionHandler:nil]; });
+    Haupt(^{
+        [UIApplication.sharedApplication openURL:u options:@{} completionHandler:^(BOOL gut) { if (!gut) cardfold_ios_hinweis("openFailed"); }];
+    });
     return true;
 }
 
@@ -157,17 +161,19 @@ static double Uhr(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t);
 void cf_sperrregel(int32_t sekunden, bool bildschirm) { SperrSekunden = sekunden; SperreBildschirm = bildschirm; }
 void cf_sichtschutz(bool an) { Sichtschutz = an; }
 
-/// Sperren und der Ereignisschleife kurz Zeit geben, bevor iOS die App anhält.
-static void Sperren(void) {
+/// Sperren bzw. Eingaben sichern und der Ereignisschleife kurz Zeit geben, bevor iOS die App anhält.
+static void VorDemAnhalten(void (*was)(void)) {
     UIApplication *app = UIApplication.sharedApplication;
     __block UIBackgroundTaskIdentifier aufgabe = [app beginBackgroundTaskWithExpirationHandler:^{
         [app endBackgroundTask:aufgabe]; aufgabe = UIBackgroundTaskInvalid;
     }];
-    cardfold_ios_sperren();
+    was();
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
         if (aufgabe != UIBackgroundTaskInvalid) { [app endBackgroundTask:aufgabe]; aufgabe = UIBackgroundTaskInvalid; }
     });
 }
+
+static void Sperren(void) { VorDemAnhalten(cardfold_ios_sperren); }
 
 /// Beim Ausschalten des Bildschirms meldet iOS die Gerätesperre erst einige Sekunden später.
 /// So lange wach bleiben, sonst hält iOS die App vorher an und der Tresor bliebe offen.
@@ -214,8 +220,9 @@ void cf_start(void) {
         [n addObserverForName:UIApplicationDidEnterBackgroundNotification object:nil queue:q usingBlock:^(NSNotification *x) {
             Verlassen = Uhr();
             Zudecken();
-            if (SperrSekunden == 0) Sperren();
-            else if (SperreBildschirm) WartenAufSperre();
+            if (SperrSekunden == 0) { Sperren(); return; }
+            VorDemAnhalten(cardfold_ios_hintergrund);
+            if (SperreBildschirm) WartenAufSperre();
         }];
         [n addObserverForName:UIApplicationWillEnterForegroundNotification object:nil queue:q usingBlock:^(NSNotification *x) {
             if (Verlassen > 0 && SperrSekunden > 0 && Uhr() - Verlassen > SperrSekunden) cardfold_ios_sperren();
@@ -242,10 +249,13 @@ void cf_start(void) {
 // ---- Face ID / Touch ID --------------------------------------------------------------------------
 // Das Hauptpasswort liegt im Schlüsselbund: nur auf diesem Gerät, nur mit Gerätecode, und iOS gibt es erst nach
 // erkanntem Gesicht oder Finger heraus. Kommt ein Finger oder Gesicht dazu, macht iOS den Eintrag ungültig.
+// Jeder Tresor hat ein eigenes Konto; welches, merkt sich ios.rs.
 
-static NSMutableDictionary *BioEintrag(void) {
-    return [@{ (id)kSecClass: (id)kSecClassGenericPassword, (id)kSecAttrService: @"de.physikalis.cardfold.tresor",
-               (id)kSecAttrAccount: @"hauptpasswort" } mutableCopy];
+/// Eintrag eines Kontos; ohne Konto alle Einträge von Cardfold.
+static NSMutableDictionary *BioEintrag(NSString *konto) {
+    NSMutableDictionary *e = [@{ (id)kSecClass: (id)kSecClassGenericPassword, (id)kSecAttrService: @"de.physikalis.cardfold.tresor" } mutableCopy];
+    if (konto) e[(id)kSecAttrAccount] = konto;
+    return e;
 }
 
 /// 0 = nicht verfügbar, 1 = Touch ID, 2 = Face ID.
@@ -258,16 +268,17 @@ int32_t cf_bio_art(void) {
 }
 
 /// Eingerichtet? Fragt nur nach, ob der Eintrag da ist, ohne Abfrage auf dem Bildschirm.
-bool cf_bio_da(void) {
+bool cf_bio_da(const char *konto) {
     LAContext *k = [LAContext new];
     k.interactionNotAllowed = YES;
-    NSMutableDictionary *e = BioEintrag();
+    NSMutableDictionary *e = BioEintrag(Text(konto));
     e[(id)kSecUseAuthenticationContext] = k;
     OSStatus s = SecItemCopyMatching((__bridge CFDictionaryRef)e, NULL);
     return s == errSecSuccess || s == errSecInteractionNotAllowed;
 }
 
-void cf_bio_weg(void) { SecItemDelete((__bridge CFDictionaryRef)BioEintrag()); }
+/// Konto löschen; NULL = alle.
+void cf_bio_weg(const char *konto) { SecItemDelete((__bridge CFDictionaryRef)BioEintrag(konto ? Text(konto) : nil)); }
 
 /// Ergebnis für Rust: 0 = gut, 1 = abgebrochen, 2 = nicht erkannt, 3 = nach zu vielen Versuchen gesperrt,
 /// 4 = Eintrag fehlt oder ungültig, 5 = nicht verfügbar.
@@ -292,7 +303,7 @@ static void BioFertig(int32_t ergebnis, NSData *passwort) {
 }
 
 /// Gesicht bzw. Finger abfragen, danach das Passwort hinterlegen (`merken`) oder lesen (`merken` = NULL).
-static void Bio(NSString *grund, NSString *abbrechen, NSData *merken) {
+static void Bio(NSString *konto, NSString *grund, NSString *abbrechen, NSData *merken) {
     if (BioLaeuft) return;
     LAContext *k = [LAContext new];
     k.localizedFallbackTitle = @"";
@@ -301,17 +312,16 @@ static void Bio(NSString *grund, NSString *abbrechen, NSData *merken) {
     [k evaluatePolicy:LAPolicyDeviceOwnerAuthenticationWithBiometrics localizedReason:grund reply:^(BOOL gut, NSError *f) {
         if (!gut) { BioFertig(BioFehler(f), nil); return; }
         if (merken) {
-            cf_bio_weg();
             SecAccessControlRef z = SecAccessControlCreateWithFlags(NULL, kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly,
                                                                     kSecAccessControlBiometryCurrentSet, NULL);
             if (!z) { BioFertig(5, nil); return; }
-            NSMutableDictionary *e = BioEintrag();
+            NSMutableDictionary *e = BioEintrag(konto);
             e[(id)kSecAttrAccessControl] = (__bridge_transfer id)z;
             e[(id)kSecUseAuthenticationContext] = k;
             e[(id)kSecValueData] = merken;
             BioFertig(SecItemAdd((__bridge CFDictionaryRef)e, NULL) == errSecSuccess ? 0 : 5, nil);
         } else {
-            NSMutableDictionary *e = BioEintrag();
+            NSMutableDictionary *e = BioEintrag(konto);
             e[(id)kSecUseAuthenticationContext] = k;   // eben bestätigt: keine zweite Abfrage
             e[(id)kSecReturnData] = @YES;
             CFTypeRef r = NULL;
@@ -322,15 +332,15 @@ static void Bio(NSString *grund, NSString *abbrechen, NSData *merken) {
     }];
 }
 
-void cf_bio_merken(const char *passwort, const char *grund, const char *abbrechen) {
+void cf_bio_merken(const char *konto, const char *passwort, const char *grund, const char *abbrechen) {
     NSData *p = [NSData dataWithBytes:passwort length:strlen(passwort)];
-    NSString *g = Text(grund), *a = Text(abbrechen);
-    Haupt(^{ Bio(g, a, p); });
+    NSString *n = Text(konto), *g = Text(grund), *a = Text(abbrechen);
+    Haupt(^{ Bio(n, g, a, p); });
 }
 
-void cf_bio_lesen(const char *grund, const char *abbrechen) {
-    NSString *g = Text(grund), *a = Text(abbrechen);
-    Haupt(^{ Bio(g, a, nil); });
+void cf_bio_lesen(const char *konto, const char *grund, const char *abbrechen) {
+    NSString *n = Text(konto), *g = Text(grund), *a = Text(abbrechen);
+    Haupt(^{ Bio(n, g, a, nil); });
 }
 
 // ---- Dateien -------------------------------------------------------------------------------------
@@ -410,11 +420,13 @@ static CFAuswahl *Auswahl = nil;  // hält den Empfänger am Leben, solange die 
     NSString *name = u.lastPathComponent ?: @"";
     if ([self.art isEqualToString:@"sprache"]) {
         NSData *d = Lesen(u, 2 * 1024 * 1024);
-        cardfold_ios_sprache(d ? (d.length ? d.bytes : (const void *)"") : NULL, d.length);
+        // Leer = nicht lesbar; NULL hieße abgebrochen.
+        cardfold_ios_sprache(d.length ? d.bytes : (const void *)"", d.length);
     } else if ([self.art isEqualToString:@"vorlage"]) {
         cardfold_ios_vorlage(u != nil, name.UTF8String);
     } else {
         NSString *l = u ? Lesezeichen(u) : nil;
+        if (u && !l) cardfold_ios_hinweis("andFileUnreadable");
         cardfold_ios_ort(self.art.UTF8String, l.UTF8String, name.UTF8String);
     }
     [self fertig];
@@ -431,7 +443,8 @@ static CFAuswahl *Auswahl = nil;  // hält den Empfänger am Leben, solange die 
 - (void)picker:(PHPickerViewController *)p didFinishPicking:(NSArray<PHPickerResult *> *)r {
     [p dismissViewControllerAnimated:YES completion:nil];
     NSItemProvider *q = r.firstObject.itemProvider;
-    if (![q canLoadObjectOfClass:UIImage.class]) { cardfold_ios_bild(NULL, 0, ""); [self fertig]; return; }
+    // Ohne Namen = abgebrochen, mit Namen und ohne Inhalt = nicht lesbar
+    if (![q canLoadObjectOfClass:UIImage.class]) { cardfold_ios_bild(NULL, 0, r.count ? "bild" : ""); [self fertig]; return; }
     bool png = [q hasItemConformingToTypeIdentifier:UTTypePNG.identifier];
     [q loadObjectOfClass:UIImage.class completionHandler:^(id<NSItemProviderReading> o, NSError *e) {
         UIImage *b = (UIImage *)o;
@@ -480,7 +493,7 @@ void cf_ort_waehlen(const char *modus, const char *name, const uint8_t *daten, s
     NSData *d = [NSData dataWithBytes:daten length:laenge];
     Haupt(^{
         NSURL *u = [m isEqualToString:@"oeffnen"] ? nil : Vorlaeufig(n, d);
-        if (!u && ![m isEqualToString:@"oeffnen"]) { cardfold_ios_ort(m.UTF8String, NULL, ""); return; }
+        if (!u && ![m isEqualToString:@"oeffnen"]) { cardfold_ios_ort(m.UTF8String, NULL, ""); cardfold_ios_hinweis("andDeviceSaveFailed"); return; }
         Zeigen(m, u);
     });
 }

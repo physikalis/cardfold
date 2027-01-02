@@ -27,9 +27,12 @@ pub fn profile_dir() -> PathBuf {
 /// Einstellungen, Hello-Datei und Browser-Anschluss.
 pub fn config_dir() -> PathBuf { portable_dir().unwrap_or_else(profile_dir) }
 
-/// Zwischenspeicher (ausgepackte Logos): `%LOCALAPPDATA%\Cardfold` bzw. der Datenordner.
+/// Zwischenspeicher (ausgepackte Logos): `%LOCALAPPDATA%\Cardfold` (Linux `~/.cache/Cardfold`) bzw. der Datenordner.
 pub fn cache_dir() -> PathBuf {
     portable_dir().unwrap_or_else(|| {
-        std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir).join("Cardfold")
+        std::env::var_os("LOCALAPPDATA").map(PathBuf::from)
+            .or_else(|| std::env::var_os("XDG_CACHE_HOME").map(PathBuf::from))
+            .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache")))
+            .unwrap_or_else(std::env::temp_dir).join("Cardfold")
     })
 }

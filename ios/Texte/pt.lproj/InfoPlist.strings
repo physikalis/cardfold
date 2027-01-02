@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "Cardfold";
+"NSLocalNetworkUsageDescription" = "O Cardfold sincroniza cofres diretamente com os seus próprios dispositivos na rede Wi-Fi.";
+"NSFaceIDUsageDescription" = "O Cardfold desbloqueia o seu cofre com o Face ID.";
+"NSCameraUsageDescription" = "O Cardfold usa a câmera para ler QR codes, códigos de barras e as linhas de documentos. Nenhuma imagem é salva.";
+"NFCReaderUsageDescription" = "O Cardfold lê o chip do seu passaporte ou documento e registra os dados no seu cofre.";

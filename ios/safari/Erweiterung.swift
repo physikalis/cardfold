@@ -13,10 +13,13 @@ final class CardfoldErweiterung: NSObject, NSExtensionRequestHandling {
         case "stand":
             antwort = ["speichern": Eingang.ordner != nil]
             if let f = SafariFreigabe.lesen() {
-                antwort.merge(["titel": f.titel, "adresse": f.host, "passt": f.passt(seite), "passwort": f.passwort != nil]) { $1 }
+                antwort.merge(["titel": f.titel, "adresse": f.host, "passt": f.passt(seite), "passwort": f.passwort != nil,
+                               "ergaenzbar": f.id != nil && !f.passt(seite) && Eingang.bereit]) { $1 }
             }
         case "werte":
             if let f = SafariFreigabe.lesen() { antwort = ["werte": f.fuer(seite)] }
+        case "adresse":
+            if let f = SafariFreigabe.lesen(), let id = f.id { antwort = ["ok": Eingang.ablegen(seite: seite, user: f.werte["user"] ?? "", pass: "", eintrag: id)] }
         case "speichern":
             antwort = ["ok": Eingang.ablegen(seite: seite, user: text("user"), pass: text("pass"))]
         default: break

@@ -1,0 +1,23 @@
+<p><b>Cardfold</b> przechowuje dane logowania, karty płatnicze i lojalnościowe, dokumenty tożsamości, sieci Wi-Fi i notatki w zaszyfrowanym sejfie – w postaci kart, takich jak w portfelu.</p>
+<p><b>Offline i otwarcie</b></p>
+<ul>
+<li>Bez połączenia z internetem, bez konta, bez reklam, bez śledzenia.</li>
+<li>Sejf w otwartym formacie KeePass (KDBX 4): można go odczytać w KeePassXC, KeePass i innych programach.</li>
+<li>Synchronizacja z komputerem tylko bezpośrednio przez Wi-Fi lub kabel USB, z szyfrowaniem end-to-end.</li>
+</ul>
+<p><b>Funkcje</b></p>
+<ul>
+<li>Odblokowywanie odciskiem palca, automatyczna blokada, blokowanie zrzutów ekranu (można je wyłączyć).</li>
+<li>Autouzupełnianie w aplikacjach i na stronach internetowych, także kodów jednorazowych i kart; własna klawiatura dla aplikacji, które nie obsługują autouzupełniania.</li>
+<li>Kody dwuskładnikowe (TOTP) z importem z Google Authenticator.</li>
+<li>Generator haseł i fraz hasłowych, przegląd bezpieczeństwa (hasła słabe, użyte wielokrotnie, stare i po terminie) – wszystko na urządzeniu.</li>
+<li>Karty lojalnościowe i członkowskie z kodem kreskowym do okazania przy kasie.</li>
+<li>Sieci Wi-Fi z kodem QR do udostępniania.</li>
+<li>Ostrzeżenia o terminie ważności kart i dokumentów.</li>
+<li>Własne obrazy kart, kolory i typy kart, pliki jako załączniki, tagi i kategorie.</li>
+<li>Plik klucza jako drugi składnik zabezpieczenia sejfu, karta awaryjna do wydrukowania.</li>
+<li>Odwołania do pól KeePass, symbole zastępcze i klucze dostępu są odczytywane i zachowywane bez zmian.</li>
+<li>Interfejs po niemiecku, angielsku, hiszpańsku, francusku, włosku, portugalsku, niderlandzku, polsku, japońsku i koreańsku; można wczytać kolejne języki.</li>
+</ul>
+<p><b>Godła do paszportu i dokumentów</b></p>
+<p>Jeśli brakuje godła, utwórz je samodzielnie w <a href="https://physikalis.github.io/wappen-werkstatt/">warsztacie godeł</a> na GitHub i zaimportuj plik w ustawieniach.</p>
