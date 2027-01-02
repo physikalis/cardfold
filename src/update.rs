@@ -17,6 +17,9 @@ pub const ORDNER_DATEI: &str = "update-ordner.txt";
 /// Legt das Setup an, sobald es (mit Admin-Rechten) bereit ist und darauf wartet, dass Cardfold sich beendet.
 #[cfg(windows)]
 const BEREIT: &str = "CardfoldUpdateBereit";
+/// Ein Setup oder die Deinstallation wartet, dass das nur noch im Infobereich laufende Cardfold endet.
+#[cfg(windows)]
+const BITTE_BEENDEN: &str = "CardfoldBitteBeenden";
 /// Kennung des Installers (`AppId` in installer/cardfold.iss)
 #[cfg(windows)]
 const EINTRAG: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{5B0E6C3B-7A4E-4C0B-9E2C-3F3A1D9B8C41}_is1";
@@ -176,10 +179,17 @@ pub fn auf_setup_warten(kind: &mut std::process::Child) -> bool {
 }
 
 #[cfg(windows)]
-fn setup_bereit() -> bool {
+fn setup_bereit() -> bool { zeichen(BEREIT) }
+#[cfg(windows)]
+pub fn bitte_beenden() -> bool { zeichen(BITTE_BEENDEN) }
+#[cfg(not(windows))]
+pub fn bitte_beenden() -> bool { false }
+
+#[cfg(windows)]
+fn zeichen(name: &str) -> bool {
     use windows_sys::Win32::Foundation::{CloseHandle, GetLastError, ERROR_ACCESS_DENIED};
     use windows_sys::Win32::System::Threading::OpenMutexW;
-    let n: Vec<u16> = BEREIT.encode_utf16().chain([0]).collect();
+    let n: Vec<u16> = name.encode_utf16().chain([0]).collect();
     let h = unsafe { OpenMutexW(0x0010_0000, 0, n.as_ptr()) }; // SYNCHRONIZE
     if h.is_null() { return unsafe { GetLastError() } == ERROR_ACCESS_DENIED; }
     unsafe { CloseHandle(h) };

@@ -18,7 +18,7 @@ jobs:
     runs-on: ${{ inputs.os }}
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.sha }}
           fetch-depth: 0   # ganzer Verlauf: Die Build-Nummer ist die Anzahl der Commits
@@ -31,19 +31,7 @@ jobs:
         run: |
           # In einer Minute statt nach dem ganzen Bau: Kern des AutoFill rechnen lassen, dann App-Seite und Erweiterung übersetzen.
           set -o pipefail
-          pruefen() {
-            xcodebuild -version
-            swiftc -o "$RUNNER_TEMP/kern" ios/widget/Gruppe.swift ios/safari/Eingang.swift ios/autofill/Kern.swift ios/autofill/probe/main.swift && "$RUNNER_TEMP/kern" || return 1
-            local SDK F=0; SDK=$(xcrun --sdk iphoneos --show-sdk-path)
-            local T=(xcrun --sdk iphoneos swiftc -typecheck -swift-version 5 -sdk "$SDK")
-            "${T[@]}" -target arm64-apple-ios17.0 -application-extension -module-name CardfoldAutofill \
-              ios/widget/Gruppe.swift ios/safari/Eingang.swift ios/autofill/{Kern,AutofillAblage,Autofill}.swift || F=1
-            "${T[@]}" -target arm64-apple-ios15.4 -application-extension -module-name CardfoldSafari ios/widget/Gruppe.swift ios/safari/{Ablage,Eingang,Erweiterung}.swift || F=1
-            "${T[@]}" -target arm64-apple-ios15.0 -module-name Cardfold -D CARDFOLD_APP -import-objc-header ios/widget/Cardfold-Bridging.h ios/widget/{Gemeinsam,Gruppe,AppSeite}.swift \
-              ios/tastatur/{Freigabe,TastaturAppSeite}.swift ios/safari/{Ablage,Eingang,SafariAppSeite}.swift ios/autofill/{Kern,AutofillAblage,AutofillAppSeite}.swift || F=1
-            return $F
-          }
-          if pruefen 2>&1 | tee swift.log; then E=bestanden; else E=gescheitert; fi
+          if bash ios/swift-pruefen.sh 2>&1 | tee swift.log; then E=bestanden; else E=gescheitert; fi
           { echo "## Swift-Teile $E"; echo '```'; grep -vE "^ +[|0-9]" swift.log | head -80; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           [ $E = bestanden ]
       - name: Zeitgeber nach langer Pause
@@ -62,56 +50,59 @@ jobs:
       - name: Simulator-Bau
         working-directory: ios
         run: |
-          # Scheitert der Bau, entsteht die App erst ohne AutoFill, dann ohne Safari-Erweiterung, dann ohne Tastatur, dann auch ohne Widget; die Fehler stehen in der Zusammenfassung.
+          # Ein zweiter Versuch fängt Netzfehler beim Laden ab. Danach ist der Lauf rot: Eine App, der ein Teil fehlt, darf nie entstehen.
           set -o pipefail
           bauen() {
             xcodebuild -project Cardfold.xcodeproj -scheme Cardfold -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=${{ inputs.sim }} \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$(git rev-list --count HEAD)" build 2>&1 | tee ../bau.log
           }
-          ersatz() {   # $1 = was scheiterte, $2 = Widget, $3 = Tastatur, $4 = Safari; AutoFill entfällt
-            { echo "## Bau mit $1 gescheitert"; echo '```'; grep -E "error:|Undefined symbol|ld: " ../bau.log | sort -u | head -60; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-            rm -rf build/Build/Products/*/Cardfold.app   # sonst blieben halbe Teile darin liegen
-            CARDFOLD_WIDGET=$2 CARDFOLD_TASTATUR=$3 CARDFOLD_SAFARI=$4 CARDFOLD_AUTOFILL=NO xcodegen generate
-          }
           if ! bauen; then
-            ersatz AutoFill YES YES YES
+            sleep 30
             if ! bauen; then
-              ersatz Safari-Erweiterung YES YES NO
-              if ! bauen; then
-                ersatz Tastatur YES NO NO
-                if ! bauen; then ersatz Widget NO NO NO; bauen; fi
-              fi
+              { echo "## Bau gescheitert"; echo '```'; grep -E "error:|Undefined symbol|ld: |curl: " ../bau.log | sort -u | head -60; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+              exit 1
             fi
           fi
       - name: Geräte-Bau (unsigniert)
         working-directory: ios
         run: |
-          xcodebuild -project Cardfold.xcodeproj -scheme Cardfold -configuration Release \
+          bauen() {
+            xcodebuild -project Cardfold.xcodeproj -scheme Cardfold -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$(git rev-list --count HEAD)" build
+          }
+          bauen || { sleep 30; bauen; }
       - name: Pakete
         working-directory: ios/build/Build/Products
         run: |
           ditto -c -k --keepParent Release-iphonesimulator/Cardfold.app ../../../../Cardfold-iOS-Simulator.zip
           # Berechtigung für den gemeinsamen Ordner von App und Widget; beim Signieren fürs Gerät liest das Programm sie hier ab.
           APP=Release-iphoneos/Cardfold.app
-          # Apple-AutoFill gibt es nur mit bezahltem Entwicklerkonto: Die Erweiterung liegt samt Berechtigung einzeln daneben.
-          if [ -d "$APP/PlugIns/CardfoldAutofill.appex" ]; then
-            mkdir -p AutoFill && mv "$APP/PlugIns/CardfoldAutofill.appex" AutoFill/ && cp "$GITHUB_WORKSPACE/ios/Autofill.entitlements" AutoFill/
-            ditto -c -k --keepParent AutoFill ../../../../Cardfold-iOS-AutoFill.zip
-          fi
+          for T in Autofill Safari Tastatur Widget; do
+            [ -d "$APP/PlugIns/Cardfold$T.appex" ] || { echo "::error::Cardfold$T fehlt in der App"; exit 1; }
+          done
+          # Apple-AutoFill gibt es nur mit bezahltem Entwicklerkonto: eine eigene Fassung mit der Erweiterung,
+          # die allgemeine ohne; die Erweiterung liegt samt Berechtigung auch einzeln daneben.
+          mkdir -p AutoFill && mv "$APP/PlugIns/CardfoldAutofill.appex" AutoFill/ && cp "$GITHUB_WORKSPACE/ios/Autofill.entitlements" AutoFill/
+          ditto -c -k --keepParent AutoFill ../../../../Cardfold-iOS-AutoFill.zip
           for T in "$APP"/PlugIns/*.appex "$APP"; do
             if [ -d "$T" ]; then codesign --force --sign - --entitlements "$GITHUB_WORKSPACE/ios/Cardfold.entitlements" --generate-entitlement-der "$T"; fi
           done
           mkdir -p Payload && cp -R "$APP" Payload/
           ditto -c -k --keepParent Payload ../../../../Cardfold-iOS-unsigniert.ipa
-      - uses: actions/upload-artifact@v4
+          cp -R AutoFill/CardfoldAutofill.appex Payload/Cardfold.app/PlugIns/
+          for T in Payload/Cardfold.app/PlugIns/CardfoldAutofill.appex Payload/Cardfold.app; do
+            codesign --force --sign - --entitlements "$GITHUB_WORKSPACE/ios/Autofill.entitlements" --generate-entitlement-der "$T"
+          done
+          ditto -c -k --keepParent Payload ../../../../Cardfold-iOS-unsigniert-mit-AutoFill.ipa
+      - uses: actions/upload-artifact@v7
         with:
           name: cardfold-ios-${{ inputs.os }}
           path: |
             Cardfold-iOS-Simulator.zip
             Cardfold-iOS-unsigniert.ipa
+            Cardfold-iOS-unsigniert-mit-AutoFill.ipa
             Cardfold-iOS-AutoFill.zip
       - name: Im iPhone-Simulator starten und fotografieren
         timeout-minutes: 30
@@ -134,12 +125,15 @@ jobs:
           fi
           sleep 20
           xcrun simctl io "$UDID" screenshot ../iphone-simulator.png
+          F=0
+          # Läuft die App 20 s nach dem Start nicht mehr oder liegt ein Absturzbericht vor, ist der Lauf gescheitert.
+          LAEUFT=$(xcrun simctl spawn "$UDID" launchctl list | grep -i cardfold) || { LAEUFT="Cardfold läuft NICHT mehr"; F=1; }
+          ABSTURZ=$(ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i cardfold) && F=1 || ABSTURZ="kein Absturzbericht"
           # Ergebnis lesbar ohne Artefakt-Download: läuft die App noch, Absturzberichte, kleines Bild als Base64 in der Zusammenfassung
           {
             echo "## iPhone-Simulator"
             echo '```'
-            xcrun simctl spawn "$UDID" launchctl list | grep -i cardfold || echo "Cardfold läuft NICHT mehr"
-            ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i cardfold || echo "kein Absturzbericht"
+            echo "$LAEUFT"; echo "$ABSTURZ"
             echo '```'
             sips -Z 420 -s format jpeg -s formatOptions 55 ../iphone-simulator.png --out ../klein.jpg >/dev/null
             echo "BILD-ANFANG"; base64 -i ../klein.jpg | tr -d '\n'; echo; echo "BILD-ENDE"
@@ -156,14 +150,14 @@ jobs:
             grenze 60 xcrun simctl spawn "$UDID" log show --last 7m --style compact --predicate 'process == "Cardfold" AND eventMessage CONTAINS "Cardfold"' | tail -20
             return 1
           }
-          F=0
           oeffnen XXA "laufende App" > ../oeffnen.log 2>&1 || F=1
           xcrun simctl io "$UDID" screenshot ../iphone-oeffnen.png || true
           xcrun simctl terminate "$UDID" de.physikalis.cardfold || true; sleep 2
           oeffnen XXB "Kaltstart" >> ../oeffnen.log 2>&1 || F=1
           { echo "## Datei öffnen"; echo '```'; cat ../oeffnen.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          [ $F = 0 ] || echo "::error::Simulator: $LAEUFT; $ABSTURZ; $(grep FEHLT ../oeffnen.log | tr '\n' ' ')"
           exit $F
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: cardfold-ios-bild-${{ inputs.os }}

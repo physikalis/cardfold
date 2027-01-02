@@ -92,7 +92,7 @@ impl App {
                 _ => self.t("catRuleAuto"),
             },
         };
-        let tag = (!c.tag.is_empty()).then(|| self.tf("catRuleTag", &[("tag", &c.tag)]));
+        let tag = (!c.tag.is_empty()).then(|| self.tf("catRuleTag", &[("tag", &crate::i18n::tag_zeigen(&c.tag, self.lang))]));
         match (auto.is_empty(), tag) { (true, Some(t)) => t, (false, Some(t)) => format!("{auto} · {t}"), (_, None) => auto }
     }
 
@@ -133,7 +133,7 @@ impl App {
         let folders = self.vaults[vi].v.folders();
         let marked: HashSet<String> = self.vaults[vi].v.meta_text(KEY_ARCHIVE)
             .and_then(|s| serde_json::from_str::<Vec<String>>(&s).ok()).unwrap_or_default().into_iter().collect();
-        let is_arch = |n: &str| matches!(n.trim().to_lowercase().as_str(), "archiv" | "archive" | "archivo" | "alte karten" | "old cards");
+        let is_arch = |n: &str| matches!(n.trim().to_lowercase().as_str(), "archiv" | "archive" | "archivo" | "archivio" | "arquivados" | "arquivo" | "archief" | "archiwum" | "アーカイブ" | "아카이브" | "alte karten" | "old cards");
         let mut out: HashSet<String> = folders.iter().filter(|f| is_arch(&f.name) || marked.contains(&f.uuid)).map(|f| f.uuid.clone()).collect();
         loop {
             let before = out.len();
@@ -663,7 +663,7 @@ impl App {
             "edit" if i >= 0 && i < n => {
                 let c = &cats[i as usize];
                 w.set_cat_name(ss(self.cat_name(c)));
-                w.set_cat_tag(ss(&c.tag));
+                w.set_cat_tag(ss(crate::i18n::tag_zeigen(&c.tag, self.lang)));
                 w.set_cat_icon(CAT_ICONS.iter().position(|g| *g == c.icon).unwrap_or(0) as i32);
                 w.set_cat_builtin(!c.auto.is_empty());
                 w.set_cats_edit(i);
@@ -703,7 +703,7 @@ impl App {
         let w = self.w();
         let i = w.get_cats_edit();
         let name = w.get_cat_name().trim().to_string();
-        let tag = w.get_cat_tag().trim().to_string();
+        let tag = crate::i18n::tag_speichern(w.get_cat_tag().trim(), self.lang);
         let icon = CAT_ICONS.get(w.get_cat_icon().max(0) as usize).copied().unwrap_or("label_outline").to_string();
         let mut cats = self.categories(vi);
         if i >= 0 && (i as usize) < cats.len() {

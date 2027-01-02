@@ -173,8 +173,31 @@ pub fn anmelden(eingebaut: Eingebaut, paket: &Path, ziel: &Path) -> std::io::Res
     Ok(n)
 }
 
+thread_local! {
+    /// Läuft `mitschreiben`, stehen hier die Namen aller abgefragten Logos.
+    static GEFRAGT: std::cell::RefCell<Option<BTreeSet<String>>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Alle Logos, nach denen `f` in diesem Faden fragt, auch die fehlenden.
+pub fn mitschreiben(f: impl FnOnce()) -> BTreeSet<String> {
+    GEFRAGT.with(|g| *g.borrow_mut() = Some(BTreeSet::new()));
+    f();
+    GEFRAGT.with(|g| g.borrow_mut().take()).unwrap_or_default()
+}
+
+pub const BEDARF_DATEI: &str = "Cardfold Bedarfsliste.txt";
+
+/// Bedarfsliste für ein kleines Logopaket: je Zeile die Kennung eines benutzten Kartendesigns oder ein Logoname.
+/// `None`: Keine Karte braucht ein Logo.
+pub fn bedarfsliste(designs: &BTreeSet<String>, logos: &BTreeSet<String>) -> Option<String> {
+    let zeilen: Vec<&str> = designs.iter().filter(|d| d.starts_with("bank.")).chain(logos)
+        .map(|z| z.trim()).filter(|z| !z.is_empty() && !z.contains(['\n', '\r'])).collect();
+    (!zeilen.is_empty()).then(|| format!("cardfold-bedarf 1\n{}\n", zeilen.join("\n")))
+}
+
 /// Datei eines Logos (`name` ohne „.svg“); ein noch gepacktes wird dafür in den Logoordner geholt.
 pub fn logo_datei(dir: &Path, name: &str) -> Option<PathBuf> {
+    GEFRAGT.with(|g| if let Some(g) = g.borrow_mut().as_mut() { g.insert(name.to_string()); });
     let name = format!("{name}.svg");
     let ziel = dir.join(&name);
     if ziel.exists() { return Some(ziel); }
@@ -204,6 +227,17 @@ mod tests {
     use super::*;
 
     fn paar(n: &str, t: &str) -> (String, String) { (n.into(), t.into()) }
+
+    #[test]
+    fn bedarfsliste_nennt_abgefragte_logos() {
+        let dir = std::env::temp_dir().join("cardfold-gibt-es-nicht");
+        logo_datei(&dir, "vorher");
+        let logos = mitschreiben(|| { for n in ["visa", "muster bank", "visa"] { assert!(logo_datei(&dir, n).is_none()); } });
+        logo_datei(&dir, "nachher");
+        let designs = ["bank.muster.karte".to_string(), "eigenes-7".to_string()].into();
+        assert_eq!(bedarfsliste(&designs, &logos).unwrap(), "cardfold-bedarf 1\nbank.muster.karte\nmuster bank\nvisa\n");
+        assert!(bedarfsliste(&["eigenes-7".to_string()].into(), &mitschreiben(|| ())).is_none());
+    }
 
     #[test]
     fn nur_verwendete_logos_liegen_ausgepackt_im_ordner() {

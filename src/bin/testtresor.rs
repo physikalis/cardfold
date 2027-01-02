@@ -1,7 +1,8 @@
 //! Legt den Android-Testtresor an: Kopie von testdaten/Testtresor.kdbx plus zwei Anmeldungen
 //! für den Autofill-Test (eine passt zum Testformular, eine nicht) und eine für die lokale Testanmeldeseite
 //! des Browser-Tests am PC (http://127.0.0.1:8765). Nur erfundene Testwerte.
-//! Aufruf: testtresor <quelle.kdbx> <ziel.kdbx>, Passwort in CARDFOLD_PW.
+//! Aufruf: testtresor <quelle.kdbx|neu> <ziel.kdbx> [<Verknüpfung.json>], Passwort in CARDFOLD_PW. Mit dritter Angabe
+//! gilt ein Testbrowser als verbunden; die Datei passt zu src/bin/browsertest.rs.
 #[path = "../i18n.rs"] #[allow(dead_code)] mod i18n;
 #[path = "../design.rs"] #[allow(dead_code)] mod design;
 #[path = "../templates.rs"] #[allow(dead_code)] mod templates;
@@ -13,8 +14,15 @@ fn main() {
     let a: Vec<String> = std::env::args().collect();
     let (src, dst) = (std::path::Path::new(&a[1]), std::path::Path::new(&a[2]));
     let pw = std::env::var("CARDFOLD_PW").expect("CARDFOLD_PW fehlt");
-    std::fs::copy(src, dst).expect("Kopieren");
-    let mut v = vault::Vault::open(dst, &pw).expect("Öffnen");
+    let mut v = if a[1] == "neu" { vault::Vault::create(dst, &pw, "Testtresor").expect("Anlegen") } else {
+        std::fs::copy(src, dst).expect("Kopieren");
+        vault::Vault::open(dst, &pw).expect("Öffnen")
+    };
+    if let Some(datei) = a.get(3) {
+        let (id, key) = ("Testbrowser", "Q2FyZGZvbGQtVGVzdGJyb3dzZXItU2NobHVlc3NlbCE=");
+        v.set_meta_text(&format!("KPXC_BROWSER_{id}"), Some(key.into()));
+        std::fs::write(datei, format!("{{\"id\":\"{id}\",\"key\":\"{key}\"}}")).expect("Verknüpfung");
+    }
     let (live, _) = v.entries();
     for (title, user, pass, url) in [
         ("Testformular", "erika.musterfrau@example.org", "Formular-Test-7!", "androidapp://de.physikalis.cardfold.testform"),

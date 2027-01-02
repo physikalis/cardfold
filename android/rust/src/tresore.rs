@@ -31,6 +31,7 @@ pub fn zeigen(w: &AppWindow) {
     let orte_ = orte::alle(&dir);
     let cur = super::vault_path(&dir);
     let auf = offen();
+    let fuellen = super::merker::ausfuell_tresor(&dir);
     let rows: Vec<VaultRow> = files.iter().map(|p| {
         let name = p.file_name().map(|f| f.to_string_lossy().into_owned()).unwrap_or_default();
         let o = orte_.get(&name);
@@ -44,11 +45,14 @@ pub fn zeigen(w: &AppWindow) {
             }),
             warn: o.is_some_and(|o| !o.fehler.is_empty()),
             linked: o.is_some(),
+            fill: fuellen.as_ref() == Some(p),
             current: cur.as_ref() == Some(p),
             open: auf.as_ref() == Some(p),
         }
     }).collect();
     w.set_vlt_rows(Rc::new(VecModel::from(rows)).into());
+    let alte: Vec<_> = super::sicherungen::entfernte(&dir).iter().map(|o| ss(o.file_name().unwrap_or_default().to_string_lossy())).collect();
+    w.set_sich_entfernte(Rc::new(VecModel::from(alte)).into());
     w.set_vlt_confirm(-1);
 }
 
@@ -83,8 +87,69 @@ pub fn ort_waehlen(i: i32) {
 pub fn kopie(i: i32) {
     let Some(p) = pfad(i) else { return };
     let name = format!("{}.kdbx", super::trf("andCopyFileName", &[("name", &stem(&p)), ("date", &chrono::Local::now().format("%Y-%m-%d").to_string())]));
+    kopie_von(p, &name);
+}
+
+/// Datei (Tresor oder Sicherung) unter `name` an einen gewählten Ort kopieren.
+pub fn kopie_von(p: PathBuf, name: &str) {
     *ZIEL.lock().unwrap() = Some(p.clone());
-    orte::waehlen("kopie", &name, Some(&p));
+    orte::waehlen("kopie", name, Some(&p));
+}
+
+/// Diesen Tresor künftig zum automatischen Ausfüllen verwenden.
+pub fn zum_ausfuellen(i: i32) {
+    let Some(p) = pfad(i) else { return };
+    super::merker::zum_ausfuellen(&dateien().0, &p);
+    // iPhone und iPad füllen aus einer eigenen Ablage aus; die alte gilt, bis der neue Tresor offen ist.
+    super::apple_ablage();
+    if let Some(w) = with_st(|s| s.w()) { zeigen(&w); }
+    let spaeter = cfg!(target_os = "ios") && offen().as_ref() != Some(&p);
+    super::flash(super::trf(if spaeter { "andFillSetLater" } else { "andFillSet" }, &[("name", &stem(&p))]));
+}
+
+/// Rest eines früheren Tresors gleichen Namens entfernen, bevor unter diesem Namen ein neuer entsteht.
+pub fn neu(p: &Path) {
+    let Some(dir) = p.parent() else { return };
+    super::merker::vergessen(dir, p);
+    super::bio::weg(p);
+    super::zwischenstand::vergessen(dir, p);
+    super::schluessel::vergessen(p);
+}
+
+/// Neue Tresordatei liegt bereit: zum Entsperren auswählen; ein geöffneter Tresor bleibt offen.
+pub fn hinzugefuegt(p: &Path, meldung: String) {
+    let Some(w) = with_st(|s| s.w()) else { return };
+    let auf = offen().is_some();
+    if !auf { super::merker::auswaehlen(p); }
+    super::refresh_vaults(&w);
+    super::schluessel::zeigen(&w);
+    w.set_bio_enrolled(super::bio::ok());
+    zeigen(&w);
+    w.set_screen(ss(if auf { "vaults" } else { "unlock" }));
+    super::flash(meldung);
+}
+
+pub fn ist_tresor(p: &Path) -> bool {
+    use std::io::Read;
+    let mut b = [0u8; 4];
+    std::fs::File::open(p).and_then(|mut f| f.read_exact(&mut b)).is_ok() && orte::ist_kdbx(&b)
+}
+
+/// Mit „Öffnen mit“ oder „Teilen“ übergebene Tresordatei (Kopie im Cache-Ordner): als weiteren Tresor aufnehmen.
+pub fn uebergeben(quelle: PathBuf) {
+    let name = super::daten::dateiname(&quelle);
+    let inhalt = std::fs::read(&quelle);
+    let _ = std::fs::remove_file(&quelle);
+    let Ok(b) = inhalt else { super::flash(super::tr("andFileUnreadable")); return };
+    let (dir, files) = dateien();
+    if let Some(p) = files.iter().find(|p| std::fs::read(p).is_ok_and(|x| x == b)) {
+        hinzugefuegt(p, super::trf("andVaultAlreadyHere", &[("name", &stem(p))]));
+        return;
+    }
+    let p = eindeutig(&dir, &name);
+    neu(&p);
+    if std::fs::write(&p, &b).is_err() { let _ = std::fs::remove_file(&p); super::flash(super::tr("andDeviceSaveFailed")); return; }
+    hinzugefuegt(&p, super::trf("andVaultAdded", &[("name", &stem(&p))]));
 }
 
 pub fn loesen(i: i32) {
@@ -103,62 +168,54 @@ pub fn entfernen(i: i32) {
     let verknuepft = orte::von(&dir, &p).is_some();
     orte::loesen(&dir, &p);
     let ok = std::fs::remove_file(&p).is_ok();
-    if ok { super::apple_ablage_weg(&p); super::schluessel::vergessen(&p); }
-    if std::fs::read_to_string(dir.join("aktuell")).is_ok_and(|n| n.trim() == p.file_name().unwrap().to_string_lossy()) {
-        let _ = std::fs::remove_file(dir.join("aktuell"));
-    }
-    if std::fs::read_to_string(dir.join("bio_tresor")).is_ok_and(|n| n.trim() == p.file_name().unwrap().to_string_lossy()) {
-        super::call_void("bioClear");
-        let _ = std::fs::remove_file(dir.join("bio_tresor"));
+    let mut sicherungen = None;
+    if ok {
+        super::apple_ablage_weg(&p);
+        neu(&p);
+        if super::widget::tresor_entfernt(&super::widget::ablage(&dir), &super::widget::tresor(&p)) { super::call_void("refreshWidgets"); }
+        super::call_void("scheduleDue");
+        sicherungen = super::sicherungen::abtrennen(&p);
     }
     let Some(w) = with_st(|s| s.w()) else { return };
     super::refresh_vaults(&w);
+    w.set_bio_enrolled(super::bio::ok());
     zeigen(&w);
     super::flash(match (ok, verknuepft) {
         (false, _) => super::tr("andRemoveFailed"),
         (true, true) => super::trf("andRemovedLinked", &[("name", &stem(&p))]),
         (true, false) => super::trf("andRemovedLocal", &[("name", &stem(&p))]),
     });
+    if let Some(o) = sicherungen { super::sicherungen::fragen(o); }
 }
 
 /// „Jetzt abgleichen“: Speicherort lesen bzw. beschreiben.
 pub fn abgleichen(i: i32) {
     let Some(p) = pfad(i) else { return };
     let (dir, _) = dateien();
-    let (pw, ist_offen) = with_st(|s| (s.password.clone(), s.vault.as_ref().is_some_and(|v| v.path == p))).unwrap_or_default();
     with_st(|s| s.w().set_busy(true));
     std::thread::spawn(move || {
         let g = orte::holen(&dir, &p);
         let mut text = g.hinweis.clone();
-        let mut neu_laden = false;
-        if let Some(fern) = g.zusammenfuehren {
-            if ist_offen {
-                // Im geöffneten Tresor zusammenführen (auf dem UI-Faden, dort liegt der Tresor).
-                let pp = p.clone();
-                let _ = slint::invoke_from_event_loop(move || {
-                    let r = with_st(|s| s.vault.as_mut().filter(|v| v.path == pp).map(|v| v.merge_transfer(&fern, &pw).and_then(|_| v.save())));
-                    if let Some(Some(Err(e))) = r { super::flash(super::trf("andMergeError", &[("error", &e.to_string())])); }
-                    super::reload_from_disk(pp);
-                });
-            } else {
-                text = super::tr("andMergeLater");
-            }
-        } else if g.hochladen {
-            text = match orte::hochladen(&dir, &p) { Ok(()) => super::tr("andWrittenToPlace"), Err(f) => f };
-        } else if g.ersetzt {
-            neu_laden = ist_offen;
-        } else if text.is_empty() {
+        let mut fern = g.zusammenfuehren;
+        if g.hochladen {
+            match orte::hochladen(&dir, &p) { Ok(None) => text = super::tr("andWrittenToPlace"), Ok(f) => fern = f, Err(f) => text = f }
+        } else if !g.ersetzt && fern.is_none() && text.is_empty() {
             text = super::tr("andAllUpToDate");
         }
         let _ = slint::invoke_from_event_loop(move || {
-            if neu_laden { super::reload_from_disk(p.clone()); }
+            let ist_offen = offen().as_ref() == Some(&p);
+            if g.ersetzt && ist_offen { super::reload_from_disk(p.clone()); }
+            match fern {
+                Some(f) if ist_offen => orte::im_offenen_einarbeiten(p, f),
+                Some(_) => super::flash(super::tr("andMergeLater")),
+                None => super::flash(text),
+            }
             if let Some(w) = with_st(|s| s.w()) { w.set_busy(false); zeigen(&w); }
-            super::flash(text);
         });
     });
 }
 
-fn eindeutig(dir: &Path, name: &str) -> PathBuf {
+pub(crate) fn eindeutig(dir: &Path, name: &str) -> PathBuf {
     let base: String = name.trim_end_matches(".kdbx").chars().map(|c| if "<>:\"/\\|?*".contains(c) { '_' } else { c }).collect();
     let base = if base.trim().is_empty() { super::tr("vault") } else { base };
     (1..1000).map(|n| if n == 1 { dir.join(format!("{base}.kdbx")) } else { dir.join(format!("{base} {n}.kdbx")) })
@@ -177,22 +234,18 @@ pub(crate) fn gewaehlt(modus: String, uri: Option<String>, anzeige: String) {
                 let r = orte::lesen(&uri);
                 let _ = slint::invoke_from_event_loop(move || {
                     let Some(b) = r else { super::flash(super::tr("andFileUnreadable")); return };
-                    if !b.starts_with(&[0x03, 0xd9, 0xa2, 0x9a]) { super::flash(super::tr("andNotKdbx")); return; }
+                    if !orte::ist_kdbx(&b) { super::flash(super::tr("andNotKdbx")); return; }
                     // Schon verknüpft? Dann nur auswählen.
-                    if let Some((n, _)) = orte::alle(&dir).into_iter().find(|(_, o)| o.uri == uri) {
-                        let _ = std::fs::write(dir.join("aktuell"), n.as_bytes());
-                    } else {
-                        let dateiname = anzeige.rsplit(" · ").next().map(String::from).unwrap_or_else(|| super::tr("vault"));
-                        let p = eindeutig(&dir, &dateiname);
-                        if std::fs::write(&p, &b).is_err() { super::flash(super::tr("andDeviceSaveFailed")); return; }
-                        orte::verknuepfen(&dir, &p, &uri, &anzeige, &orte::hash(&b));
-                        let _ = std::fs::write(dir.join("aktuell"), p.file_name().unwrap().to_string_lossy().as_bytes());
+                    if let Some(p) = orte::alle(&dir).into_iter().find(|(_, o)| o.uri == uri).map(|(n, _)| dir.join(n)).filter(|p| p.exists()) {
+                        hinzugefuegt(&p, super::trf("andVaultAlreadyHere", &[("name", &stem(&p))]));
+                        return;
                     }
-                    let Some(w) = with_st(|s| s.w()) else { return };
-                    super::refresh_vaults(&w);
-                    zeigen(&w);
-                    if offen().is_none() { w.set_screen(ss("unlock")); }
-                    super::flash(super::trf("andOpenedFrom", &[("place", &anzeige)]));
+                    let dateiname = anzeige.rsplit(" · ").next().map(String::from).unwrap_or_else(|| super::tr("vault"));
+                    let p = eindeutig(&dir, &dateiname);
+                    neu(&p);
+                    if std::fs::write(&p, &b).is_err() { let _ = std::fs::remove_file(&p); super::flash(super::tr("andDeviceSaveFailed")); return; }
+                    orte::verknuepfen(&dir, &p, &uri, &anzeige, &orte::hash(&b));
+                    hinzugefuegt(&p, if offen().is_some() { super::trf("andVaultAdded", &[("name", &stem(&p))]) } else { super::trf("andOpenedFrom", &[("place", &anzeige)]) });
                 });
             });
         }
@@ -204,7 +257,11 @@ pub(crate) fn gewaehlt(modus: String, uri: Option<String>, anzeige: String) {
                 let ok = !b.is_empty() && orte::schreiben_nach(&uri, &b);
                 let _ = slint::invoke_from_event_loop(move || {
                     if !ok { super::flash(super::trf("andWriteToFailed", &[("place", &anzeige)])); return; }
-                    if !kopie { orte::verknuepfen(&dir, &p, &uri, &anzeige, &orte::hash(&b)); }
+                    if !kopie {
+                        orte::verknuepfen(&dir, &p, &uri, &anzeige, &orte::hash(&b));
+                        // Während des Schreibens gespeichert? Dann gleich nachreichen.
+                        orte::nach_speichern(&p);
+                    }
                     if let Some(w) = with_st(|s| s.w()) { zeigen(&w); }
                     super::flash(if kopie { super::trf("andCopySaved", &[("place", &anzeige)]) }
                                  else { super::trf("andNowSavedIn", &[("name", &stem(&p)), ("place", &anzeige)]) });
@@ -234,5 +291,6 @@ pub fn verbinden(w: &AppWindow) {
     w.on_vlt_unlink(loesen);
     w.on_vlt_remove(entfernen);
     w.on_vlt_sync(abgleichen);
+    w.on_vlt_fill(zum_ausfuellen);
     let _ = w.get_vlt_rows().row_count();
 }

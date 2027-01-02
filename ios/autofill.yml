@@ -26,7 +26,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: de.physikalis.cardfold.autofill
         PRODUCT_NAME: CardfoldAutofill
         SWIFT_VERSION: "5.0"
-        MARKETING_VERSION: "0.3.0"
+        MARKETING_VERSION: "0.4.0"
         CURRENT_PROJECT_VERSION: "4"
         TARGETED_DEVICE_FAMILY: "1,2"
         SKIP_INSTALL: YES
@@ -37,8 +37,8 @@ targets:
         CFBundleDisplayName: Cardfold
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
-        CFBundleDevelopmentRegion: de
-        CFBundleLocalizations: [de, en, es]
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [de, en, es, fr, it, pt, nl, pl, ja, ko]
         NSFaceIDUsageDescription: Cardfold öffnet deine Anmeldungen zum Ausfüllen mit Face ID.
         NSExtension:
           NSExtensionPointIdentifier: com.apple.authentication-services-credential-provider-ui

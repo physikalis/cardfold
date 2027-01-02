@@ -1,7 +1,7 @@
-//! Übersetzungen: dieselben ARB-Dateien wie die Flutter-Fassung (de, en, es),
+//! Übersetzungen: ARB-Dateien aus `data/l10n`
 //! mit einer kleinen ICU-Auswertung für {name} und {n, plural, =0{…} =1{…} other{…}}.
 //!
-//! Eingebaut sind Deutsch, Englisch und Spanisch (Index 0, 1, 2). Weitere Sprachen kommen als
+//! Eingebaut sind zehn Sprachen ([`LANGS`], Index ab 0). Weitere Sprachen kommen als
 //! ARB-Datei hinzu (nachladbar: PC `%APPDATA%\Cardfold\sprachen`, Handy `files/sprachen`, Leser per
 //! Dateiauswahl). Eine geladene Datei mit dem Kürzel einer vorhandenen Sprache ergänzt bzw.
 //! überschreibt deren Texte, sonst kommt eine neue Sprache ans Ende der Liste. Fehlt ein Text,
@@ -12,8 +12,10 @@ use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 use std::sync::{OnceLock, RwLock};
 
-/// Kürzel der eingebauten Sprachen (Index 0, 1, 2).
-pub const LANGS: [&str; 3] = ["de", "en", "es"];
+/// Kürzel der eingebauten Sprachen (Index ab 0); die ersten drei behalten ihren Platz.
+pub const LANGS: [&str; 10] = ["de", "en", "es", "fr", "it", "pt", "nl", "pl", "ja", "ko"];
+/// Englisch: gilt, wenn es die Sprache des Systems nicht gibt.
+pub const ERSATZ: usize = 1;
 /// Größte zulässige Sprachdatei.
 pub const MAX_BYTES: usize = 1024 * 1024;
 /// Größte zulässige Länge eines einzelnen Textes (Zeichen).
@@ -24,13 +26,16 @@ pub const ORDNER: &str = "sprachen";
 const DE: &str = include_str!("../data/l10n/app_de.arb");
 const EN: &str = include_str!("../data/l10n/app_en.arb");
 const ES: &str = include_str!("../data/l10n/app_es.arb");
+const DATEIEN: [&str; LANGS.len()] = [DE, EN, ES, include_str!("../data/l10n/app_fr.arb"), include_str!("../data/l10n/app_it.arb"),
+    include_str!("../data/l10n/app_pt.arb"), include_str!("../data/l10n/app_nl.arb"), include_str!("../data/l10n/app_pl.arb"),
+    include_str!("../data/l10n/app_ja.arb"), include_str!("../data/l10n/app_ko.arb")];
 
 struct Sprache { code: String, name: String, texte: HashMap<String, String> }
 
 fn sprachen() -> &'static RwLock<Vec<Sprache>> {
     static S: OnceLock<RwLock<Vec<Sprache>>> = OnceLock::new();
     S.get_or_init(|| {
-        let v = [("de", DE), ("en", EN), ("es", ES)].into_iter().map(|(code, txt)| {
+        let v = LANGS.into_iter().zip(DATEIEN).map(|(code, txt)| {
             let texte = texte_aus(txt);
             let name = texte.get("languageName").cloned().unwrap_or_else(|| code.to_string());
             Sprache { code: code.into(), name, texte }
@@ -92,6 +97,51 @@ pub fn index(code: &str) -> Option<usize> {
         t.iter().position(|s| norm(&s.code) == c)
             .or_else(|| { let basis = c.split('-').next().unwrap_or(""); t.iter().position(|s| norm(&s.code) == basis) })
     })
+}
+
+/// Eingebauter Name (Vorlage, Muster, Bank) in Sprache `lang`. Die Daten tragen deutsche Namen wie
+/// „Spanien · Reisepass“ oder „Revolut (Litauen)“; übersetzt werden die bekannten Teile (Schlüssel `name_…` und
+/// `design_country_…`), Eigennamen und Bezeichnungen in der Landessprache bleiben stehen.
+pub fn name(text: &str, lang: usize) -> String {
+    static WOERTER: OnceLock<HashMap<String, String>> = OnceLock::new();
+    if lang == 0 { return text.to_string(); }
+    let woerter = WOERTER.get_or_init(|| {
+        let mut v: Vec<(String, String)> = texte_aus(DE).into_iter().filter(|(k, _)| k.starts_with("name_") || k.starts_with("design_country_")).map(|(k, v)| (v, k)).collect();
+        v.sort_by(|a, b| b.cmp(a));
+        v.into_iter().collect()
+    });
+    let teil = |t: &str| woerter.get(t).map(|k| tr(k, lang));
+    text.split(" · ").map(|t| teil(t).unwrap_or_else(|| match t.strip_suffix(')').and_then(|x| x.rsplit_once(" (")) {
+        Some((a, b)) => format!("{} ({})", teil(a).unwrap_or_else(|| a.to_string()), teil(b).unwrap_or_else(|| b.to_string())),
+        None => t.to_string(),
+    })).collect::<Vec<_>>().join(" · ")
+}
+
+/// Eingebautes Schlagwort der Bankkarten. Im Tresor steht es in jeder Sprache gleich: Geräte mit verschiedenen Sprachen
+/// ordnen die Karten sonst verschieden ein. Übersetzt wird es nur in der Anzeige.
+const TAG_BANKKARTE: &str = "Bankkarte";
+
+/// Schlagwort aus dem Tresor in der Anzeigesprache
+pub fn tag_zeigen(t: &str, lang: usize) -> String { if t.eq_ignore_ascii_case(TAG_BANKKARTE) { tr("type_credit_card", lang) } else { t.to_string() } }
+
+/// Eingegebenes Schlagwort, wie es im Tresor steht
+pub fn tag_speichern(t: &str, lang: usize) -> String { if t.to_lowercase() == tr("type_credit_card", lang).to_lowercase() { TAG_BANKKARTE.to_string() } else { t.to_string() } }
+
+/// Übliche Schreibweise eines Datums in Ziffern (Muster für chrono)
+pub fn datumsformat(lang: usize) -> &'static str {
+    match code(lang).as_str() {
+        "en" => "%-m/%-d/%Y",
+        "es" | "fr" | "it" | "pt" => "%d/%m/%Y",
+        "nl" => "%d-%m-%Y",
+        "ja" => "%Y/%-m/%-d",
+        "ko" => "%Y. %-m. %-d.",
+        _ => "%d.%m.%Y",
+    }
+}
+
+/// „2026-12-13…“ in der üblichen Schreibweise der Sprache; anderes bleibt, wie es ist.
+pub fn datum_aus_iso(s: &str, lang: usize) -> String {
+    s.get(..10).and_then(|t| chrono::NaiveDate::parse_from_str(t, "%Y-%m-%d").ok()).map_or_else(|| s.to_string(), |d| d.format(datumsformat(lang)).to_string())
 }
 
 // ---- Nachladbare Sprachdateien ---------------------------------------------------------------
@@ -325,12 +375,19 @@ pub fn format_icu(pattern: &str, args: &[(&str, &str)]) -> String {
 mod tests {
     use super::*;
 
-    /// de, en und es haben dieselben Schlüssel und je Schlüssel dieselben Platzhalter.
+    #[test]
+    fn datum_je_sprache() {
+        let d = |kuerzel: &str| datum_aus_iso("2026-12-03T10:00:00", (0..LANGS.len()).find(|i| code(*i) == kuerzel).unwrap());
+        assert_eq!([d("de"), d("en"), d("ja"), d("ko"), d("nl")], ["03.12.2026", "12/3/2026", "2026/12/3", "2026. 12. 3.", "03-12-2026"]);
+        assert_eq!(datum_aus_iso("unbekannt", 0), "unbekannt");
+    }
+
+    /// Alle eingebauten Sprachen haben dieselben Schlüssel und je Schlüssel dieselben Platzhalter.
     #[test]
     fn sprachen_vollstaendig_und_platzhalter_gleich() {
         let de = texte_aus(DE);
         let mut fehler = Vec::new();
-        for (name, txt) in [("en", EN), ("es", ES)] {
+        for (name, txt) in LANGS.into_iter().zip(DATEIEN).skip(1) {
             let t = texte_aus(txt);
             for k in de.keys() { if !t.contains_key(k) { fehler.push(format!("{name}: fehlt {k}")); } }
             for k in t.keys() { if !de.contains_key(k) { fehler.push(format!("{name}: überzählig {k}")); } }
@@ -347,7 +404,7 @@ mod tests {
     /// Jede eingebaute Datei ist für sich gültig, mit @@locale und Sprachnamen, ohne doppelte Schlüssel.
     #[test]
     fn eingebaute_dateien_gueltig() {
-        for (c, txt) in [("de", DE), ("en", EN), ("es", ES)] {
+        for (c, txt) in LANGS.into_iter().zip(DATEIEN) {
             let d = pruefen(txt).unwrap_or_else(|e| panic!("{c}: {e:?}"));
             assert_eq!(d.code, c);
             assert_eq!(d.unbekannt, 0, "{c}");
@@ -370,40 +427,40 @@ mod tests {
     #[test]
     fn datei_laden_rueckfall_und_ablehnung() {
         // Neue Sprache: ein Text übersetzt, Rest fällt auf Englisch zurück.
-        let (i, n) = laden(r#"{"@@locale": "fr", "languageName": "Français", "cancel": "Annuler", "@cancel": {"description": "x"}, "gibtsnicht": "y"}"#).unwrap();
+        let (i, n) = laden(r#"{"@@locale": "sv", "languageName": "Svenska", "cancel": "Avbryt", "@cancel": {"description": "x"}, "gibtsnicht": "y"}"#).unwrap();
         assert_eq!(n, 2);
-        assert_eq!(code(i), "fr");
-        assert_eq!(tr("cancel", i), "Annuler");
+        assert_eq!(code(i), "sv");
+        assert_eq!(tr("cancel", i), "Avbryt");
         assert_eq!(tr("save", i), tr("save", 1));
-        assert!(namen().contains(&"Français".to_string()));
-        assert_eq!(index("fr_FR"), Some(i));
+        assert!(namen().contains(&"Svenska".to_string()));
+        assert_eq!(index("sv_SE"), Some(i));
         assert_eq!(index("es-PE"), Some(2));
         // Gleiches Kürzel wie eine vorhandene Sprache: nur ergänzen, keine neue Sprache.
         let vorher = anzahl();
-        let (j, _) = laden(r#"{"@@locale": "fr", "save": "Enregistrer"}"#).unwrap();
+        let (j, _) = laden(r#"{"@@locale": "sv", "save": "Spara"}"#).unwrap();
         assert_eq!((j, anzahl()), (i, vorher));
-        assert_eq!(tr("cancel", i), "Annuler");
-        assert_eq!(tr("save", i), "Enregistrer");
+        assert_eq!(tr("cancel", i), "Avbryt");
+        assert_eq!(tr("save", i), "Spara");
         // Ablehnungen
         let err = |s: &str| pruefen(s).unwrap_err().key;
         assert_eq!(err("kein json"), "langErrJson");
         assert_eq!(err(r#"["a"]"#), "langErrJson");
         assert_eq!(err(r#"{"cancel": "x"}"#), "langErrLocale");
         assert_eq!(err(r#"{"@@locale": "Französisch", "cancel": "x"}"#), "langErrLocale");
-        assert_eq!(err(r#"{"@@locale": "fr", "cancel": 3}"#), "langErrNotString");
-        assert_eq!(err(r#"{"@@locale": "fr", "cancel": {"a": "b"}}"#), "langErrNotString");
-        assert_eq!(err(r#"{"@@locale": "fr", "cancel": "a\u0007b"}"#), "langErrChars");
-        assert_eq!(err(r#"{"@@locale": "fr", "unknown": "x"}"#), "langErrEmpty");
-        assert_eq!(err(&format!(r#"{{"@@locale": "fr", "cancel": "{}"}}"#, "x".repeat(MAX_BYTES))), "langErrTooLarge");
+        assert_eq!(err(r#"{"@@locale": "sv", "cancel": 3}"#), "langErrNotString");
+        assert_eq!(err(r#"{"@@locale": "sv", "cancel": {"a": "b"}}"#), "langErrNotString");
+        assert_eq!(err(r#"{"@@locale": "sv", "cancel": "a\u0007b"}"#), "langErrChars");
+        assert_eq!(err(r#"{"@@locale": "sv", "unknown": "x"}"#), "langErrEmpty");
+        assert_eq!(err(&format!(r#"{{"@@locale": "sv", "cancel": "{}"}}"#, "x".repeat(MAX_BYTES))), "langErrTooLarge");
         // Platzhalter: fehlend, umbenannt, zusätzlich, Klammer offen
         let k = schluessel().into_iter().find(|k| platzhalter(&tr(k, 0)).is_some_and(|p| p.len() == 1)).unwrap();
         let p = platzhalter(&tr(&k, 0)).unwrap().into_iter().next().unwrap();
         for falsch in ["ohne".to_string(), "{anders}".to_string(), format!("{{{p}}} {{mehr}}"), format!("{{{p}")] {
-            assert_eq!(err(&serde_json::json!({"@@locale": "fr", &k: falsch}).to_string()), "langErrPlaceholder", "{k}: {falsch}");
+            assert_eq!(err(&serde_json::json!({"@@locale": "sv", &k: falsch}).to_string()), "langErrPlaceholder", "{k}: {falsch}");
         }
-        assert!(pruefen(&serde_json::json!({"@@locale": "fr", &k: format!("… {{{p}}} …")}).to_string()).is_ok());
+        assert!(pruefen(&serde_json::json!({"@@locale": "sv", &k: format!("… {{{p}}} …")}).to_string()).is_ok());
         // Fehlermeldungen sind übersetzt und nennen die Einzelheit.
-        let f = pruefen(r#"{"@@locale": "fr", "cancel": 3}"#).unwrap_err();
+        let f = pruefen(r#"{"@@locale": "sv", "cancel": 3}"#).unwrap_err();
         assert!(has(f.key) && f.text(0).contains("cancel"), "{}", f.text(0));
     }
 
@@ -420,10 +477,10 @@ mod tests {
         assert_eq!(d.code, "pt-BR");
     }
 
-    /// Kein Text enthält einen ausgeschriebenen Rückstrich-n statt eines Zeilenumbruchs; alle drei Sprachen haben dieselben Schlüssel.
+    /// Kein Text enthält einen ausgeschriebenen Rückstrich-n statt eines Zeilenumbruchs; alle Sprachen haben dieselben Schlüssel.
     #[test]
     fn texte_sauber() {
-        for (n, t) in [("de", DE), ("en", EN), ("es", ES)] {
+        for (n, t) in LANGS.into_iter().zip(DATEIEN) {
             let j: Value = serde_json::from_str(t).unwrap();
             for (k, v) in j.as_object().unwrap().iter().filter(|(k, _)| !k.starts_with('@')) {
                 let v = v.as_str().unwrap();

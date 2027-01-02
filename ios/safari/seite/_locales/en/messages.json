@@ -58,5 +58,16 @@
  },
  "nichtVorgemerkt": {
   "message": "The login could not be noted. Open Cardfold once, then try again."
+ },
+ "adresseErgaenzen": {
+  "message": "Add this site to “$W1$”",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "adresseVorgemerkt": {
+  "message": "Noted. The next time you open the vault, Cardfold asks whether to add the address."
  }
 }

@@ -128,6 +128,8 @@ final class TastaturController: UIInputViewController {
         b.tintColor = .label
         b.titleLabel?.font = .preferredFont(forTextStyle: .callout)
         b.titleLabel?.adjustsFontForContentSizeCategory = true
+        b.titleLabel?.adjustsFontSizeToFitWidth = true
+        b.titleLabel?.minimumScaleFactor = 0.7
         b.layer.cornerRadius = 8
         return b
     }

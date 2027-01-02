@@ -1,0 +1,73 @@
+{
+ "name": {
+  "message": "Cardfold – Compila"
+ },
+ "beschreibung": {
+  "message": "Compila accessi e moduli con la voce che hai condiviso in Cardfold e annota le nuove credenziali per Cardfold."
+ },
+ "leer": {
+  "message": "Apri la voce in Cardfold e tocca “Compila passo per passo”. Poi potrai compilare la pagina qui."
+ },
+ "bereit": {
+  "message": "Pronto per $W1$.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "fremd": {
+  "message": "La voce appartiene a $W1$, ma la pagina aperta è $W2$. La password non verrà inserita qui.",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "ausfuellen": {
+  "message": "Compila"
+ },
+ "fertig": {
+  "message": "Campi compilati: $W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nichts": {
+  "message": "In questa pagina non è stato trovato alcun campo adatto."
+ },
+ "nurHttps": {
+  "message": "Qui non è aperta alcuna pagina web cifrata (https)."
+ },
+ "fehler": {
+  "message": "Compilazione non riuscita. Ricarica la pagina e riprova."
+ },
+ "speichern": {
+  "message": "Salva in Cardfold"
+ },
+ "ohnePasswort": {
+  "message": "Inserisci prima nome utente e password nella pagina. Poi, prima di inviare, tocca qui “Salva in Cardfold”."
+ },
+ "vorgemerkt": {
+  "message": "Annotato in forma cifrata. Alla prossima apertura della cassaforte, Cardfold chiederà se salvare le credenziali."
+ },
+ "nichtVorgemerkt": {
+  "message": "Impossibile annotare le credenziali. Apri Cardfold una volta, poi riprova."
+ },
+ "adresseErgaenzen": {
+  "message": "Aggiungi il sito a «$W1$»",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "adresseVorgemerkt": {
+  "message": "Annotato. Alla prossima apertura della cassaforte, Cardfold chiederà se aggiungere l’indirizzo."
+ }
+}

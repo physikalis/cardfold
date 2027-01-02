@@ -98,6 +98,8 @@ const PROLOGUE_CHIP: &[u8] = b"cardfold-chip-1";
 const MAX_MSG: usize = 64 * 1024 * 1024;
 const AUTO_GAP: Duration = Duration::from_secs(20);
 const PAIR_TIME: Duration = Duration::from_secs(300);
+/// Ein Vertipper zählt doppelt, wenn Anruf und Rückruf zugleich laufen; bei acht Ziffern bleibt Raten aussichtslos.
+const MAX_FEHLVERSUCHE: u32 = 10;
 
 fn b64(b: &[u8]) -> String { base64::engine::general_purpose::STANDARD.encode(b) }
 fn unb64(s: &str) -> Vec<u8> { base64::engine::general_purpose::STANDARD.decode(s).unwrap_or_default() }
@@ -366,7 +368,8 @@ pub enum Event {
     Found { label: String, addr: SocketAddr },
     Error(String),
     /// Kein Gerät erreicht. `getrennt`: Rufe anderer Geräte kommen an, Verbindungen aber nicht (WLAN trennt die Geräte).
-    NichtErreicht { sync_id: String, getrennt: bool },
+    /// `grund`: Ein Gerät war da, der Abgleich brach aber ab.
+    NichtErreicht { sync_id: String, getrennt: bool, grund: Option<String> },
     /// Handy: ein gekoppelter PC möchte einen Ausweis-Chip lesen lassen; Antwort mit [`Engine::chip_antworten`].
     ChipGefragt { sync_id: String, von: String, anfrage: ChipAnfrage },
     /// Handy: die offene Chip-Anfrage endete ohne Schlussantwort von hier (PC hat abgebrochen, Zeitlimit).
@@ -379,7 +382,25 @@ pub enum Event {
 
 /// Eigener Beitritt, der auf den Rückruf des Gastgebers wartet.
 #[derive(Clone)]
-struct Beitritt { code: String, me: Identity, bis: Instant }
+struct Beitritt {
+    code: String, me: Identity, bis: Instant,
+    /// Gewählte Adressen; leer = der Gastgeber ruft an (USB-Kabel)
+    ziele: Vec<IpAddr>,
+    /// Anrufer, zu denen der Code nicht passt (fremder Gastgeber im selben Netz): nicht noch einmal annehmen
+    abgewiesen: HashSet<IpAddr>,
+}
+
+/// Woran ein Anruf endete.
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Ende {
+    /// Keine Verbindung
+    Weg,
+    /// Verbunden, aber im Handschlag aufgelegt (gesperrt, anderer Tresor, ältere Fassung)
+    Aufgelegt,
+    /// Nach dem Handschlag oder mit klarem Grund
+    Sitzung,
+}
+type Anruf = Result<(), (Ende, String)>;
 
 /// Letzter Versuch über einen Zusatzweg: Zeit, eigener Stand, Erfolg.
 type Versuch = (Instant, String, bool);
@@ -395,7 +416,7 @@ struct Inner {
     announce_now: Mutex<bool>,
     tcp_port: u16,
     udp_port: u16,
-    udp: Option<UdpSocket>,
+    udp: Mutex<Option<Arc<UdpSocket>>>,
     cb: Box<dyn Fn(Event) + Send + Sync>,
     /// Dieses Gerät nimmt Chip-Anfragen an (Handy mit NFC).
     chip_leser: AtomicBool,
@@ -404,8 +425,12 @@ struct Inner {
     /// Weitere bekannte Adressen je Gerät (neueste zuerst) und die Datei, in der sie stehen
     orte: Mutex<HashMap<String, Vec<SocketAddr>>>,
     merker: Mutex<Option<std::path::PathBuf>>,
-    /// Zuletzt gehörte Rufe je Adresse
-    gehoert: Mutex<HashMap<IpAddr, Instant>>,
+    /// Zuletzt gehörte Rufe je Tresor und Adresse
+    gehoert: Mutex<HashMap<(String, IpAddr), Instant>>,
+    /// Adressen, die auf einen Verbindungsversuch gar nicht geantwortet haben
+    stumm: Mutex<HashMap<IpAddr, Instant>>,
+    /// Ruf eines Geräts mit demselben Stand: nichts auszutauschen (Zeit, Gerätename)
+    gleich: Mutex<HashMap<String, (Instant, String)>>,
     geantwortet: Mutex<HashMap<String, Instant>>,
     erfolg: Mutex<HashMap<String, Instant>>,
     /// Fassung der Gegenstellen: `true` = älter (Tresorkennung nur im Klartext), `false` = kennt die verborgene Kennung
@@ -426,25 +451,34 @@ pub struct Engine { inner: Arc<Inner> }
 impl Engine {
     /// Startet Empfang (TCP) und Rundruf (UDP). `bind` = 0.0.0.0 im Betrieb, 127.0.0.1 für Tests.
     pub fn start(bind: IpAddr, tcp_port: u16, udp_port: u16, cb: impl Fn(Event) + Send + Sync + 'static) -> std::io::Result<Engine> {
-        let listener = TcpListener::bind((bind, tcp_port)).or_else(|_| TcpListener::bind((bind, 0)))?;
+        let mut listener = TcpListener::bind((bind, tcp_port)).or_else(|_| TcpListener::bind((bind, 0)))?;
         let tcp_port = listener.local_addr()?.port();
-        let udp = if udp_port == 0 { None } else { udp_socket(udp_port).ok() };
+        let udp = if udp_port == 0 { None } else { udp_socket(udp_port).ok().map(Arc::new) };
+        let rufe = udp.is_some();
         let inner = Arc::new(Inner {
             vaults: Mutex::new(HashMap::new()), peers: Mutex::new(HashMap::new()), busy: Mutex::new(HashSet::new()), last_auto: Mutex::new(HashMap::new()),
-            offer: Mutex::new(None), announce_now: Mutex::new(false), tcp_port, udp_port, udp, cb: Box::new(cb),
+            offer: Mutex::new(None), announce_now: Mutex::new(false), tcp_port, udp_port, udp: Mutex::new(udp), cb: Box::new(cb),
             chip_leser: AtomicBool::new(false), gesperrt: Mutex::new(HashMap::new()),
-            orte: Mutex::new(HashMap::new()), merker: Mutex::new(None), gehoert: Mutex::new(HashMap::new()), geantwortet: Mutex::new(HashMap::new()), erfolg: Mutex::new(HashMap::new()),
+            orte: Mutex::new(HashMap::new()), merker: Mutex::new(None), gehoert: Mutex::new(HashMap::new()), stumm: Mutex::new(HashMap::new()), gleich: Mutex::new(HashMap::new()), geantwortet: Mutex::new(HashMap::new()), erfolg: Mutex::new(HashMap::new()),
             alt: Mutex::new(HashMap::new()), beitritt: Mutex::new(None), versuche: Mutex::new(HashMap::new()), suche: AtomicBool::new(false), chip_offen: Mutex::new(None), chip_laeufe: Mutex::new(HashMap::new()),
         });
         let e = Engine { inner };
         let a = e.clone();
         std::thread::Builder::new().name("abgleich-tcp".into()).spawn(move || {
-            for s in listener.incoming().flatten() {
-                let a = a.clone();
-                std::thread::spawn(move || a.serve(s));
+            let mut fehler = 0u32;
+            loop {
+                match listener.accept() {
+                    Ok((s, _)) => { fehler = 0; let a = a.clone(); std::thread::spawn(move || a.serve(s)); }
+                    // iOS nimmt Apps im Hintergrund den Anschluss weg: dann denselben neu öffnen.
+                    Err(_) => {
+                        fehler += 1;
+                        std::thread::sleep(Duration::from_millis(500));
+                        if fehler >= 3 { if let Ok(l) = TcpListener::bind((bind, tcp_port)) { listener = l; } }
+                    }
+                }
             }
         })?;
-        if e.inner.udp.is_some() {
+        if rufe {
             let a = e.clone();
             std::thread::Builder::new().name("abgleich-udp".into()).spawn(move || a.udp_loop())?;
             let a = e.clone();
@@ -458,6 +492,7 @@ impl Engine {
     }
 
     pub fn port(&self) -> u16 { self.inner.tcp_port }
+    fn udp(&self) -> Option<Arc<UdpSocket>> { self.inner.udp.lock().unwrap().clone() }
 
     pub fn set_vault(&self, s: Snapshot) {
         self.inner.gesperrt.lock().unwrap().remove(&s.group.sync_id);
@@ -510,29 +545,55 @@ impl Engine {
         let andere: Vec<String> = s.members.iter().filter(|m| m.id != s.me.device_id && m.active()).map(|m| m.id.clone()).collect();
         if andere.is_empty() { self.announce(true, None); return; }
         let t0 = Instant::now();
+        // Ein Gerät war erreichbar, der Abgleich brach aber ab: diesen Grund nennen statt „nicht erreichbar“.
+        let grund: Arc<Mutex<Option<String>>> = Arc::default();
+        let anrufen = |ziele: Vec<SocketAddr>| {
+            let (a, sid, grund) = (self.clone(), sync_id.to_string(), grund.clone());
+            std::thread::spawn(move || {
+                for z in ziele {
+                    match a.sync_client(&sid, z) {
+                        Ok(()) => return,
+                        Err((Ende::Sitzung, e)) => *grund.lock().unwrap() = Some(crate::i18n::tf("errSyncWith", &[("addr", &ort_text(&z)), ("error", &e)])),
+                        Err(_) => {}
+                    }
+                }
+            });
+        };
         for id in andere {
             let mut ziele: Vec<SocketAddr> = self.peer_addr(&id).into_iter().collect();
             for o in self.inner.orte.lock().unwrap().get(&id).into_iter().flatten() { if !ziele.contains(o) && im_eigenen_netz(o.ip()) { ziele.push(*o); } }
-            let (a, sid) = (self.clone(), sync_id.to_string());
-            std::thread::spawn(move || { for z in ziele { if a.sync_client(&sid, z).is_ok() { return; } } });
+            anrufen(ziele);
         }
-        for (_, addr) in ZUSATZWEGE.get().map(|f| f()).unwrap_or_default() {
-            let (a, sid) = (self.clone(), sync_id.to_string());
-            std::thread::spawn(move || { let _ = a.sync_client(&sid, addr); });
-        }
+        for (_, addr) in ZUSATZWEGE.get().map(|f| f()).unwrap_or_default() { anrufen(vec![addr]); }
         self.announce(true, None);
         #[cfg(not(target_os = "ios"))]
         { let a = self.clone(); std::thread::spawn(move || a.bonjour_suchen()); }
         let (a, sid) = (self.clone(), sync_id.to_string());
         std::thread::spawn(move || {
-            std::thread::sleep(Duration::from_secs(9));
-            if a.inner.erfolg.lock().unwrap().get(&sid).is_none_or(|t| *t < t0) {
-                // Ruf gehört, aber niemand erreicht: das Netz lässt zwischen den Geräten nichts durch.
-                let getrennt = a.inner.gehoert.lock().unwrap().values().any(|t| t.elapsed() < Duration::from_secs(60));
-                (a.inner.cb)(Event::NichtErreicht { sync_id: sid, getrennt });
+            loop {
+                std::thread::sleep(Duration::from_millis(250));
+                if a.inner.erfolg.lock().unwrap().get(&sid).is_some_and(|t| *t >= t0) { return; }
+                if t0.elapsed() < Duration::from_secs(9) || a.im_tausch(&sid) { continue; }
+                break;
             }
+            let gleich = a.inner.gleich.lock().unwrap().get(&sid).filter(|(t, _)| *t >= t0).map(|(_, n)| n.clone());
+            let ev = match gleich {
+                Some(from_name) => Event::Done { sync_id: sid, from_name, exchanged: false },
+                None => Event::NichtErreicht { getrennt: a.getrennt(&sid), grund: grund.lock().unwrap().take(), sync_id: sid },
+            };
+            (a.inner.cb)(ev);
         });
     }
+
+    /// Das Netz lässt Rufe durch, aber keine Verbindungen: Ein Gerät dieses Tresors ist zu hören, antwortet jedoch auf keinen Anruf.
+    fn getrennt(&self, sync_id: &str) -> bool {
+        let frisch = |t: &Instant| t.elapsed() < Duration::from_secs(60);
+        let stumm = self.inner.stumm.lock().unwrap();
+        self.inner.gehoert.lock().unwrap().iter().any(|((s, ip), t)| s == sync_id && frisch(t) && stumm.get(ip).is_some_and(frisch))
+    }
+
+    /// Läuft für diesen Tresor gerade eine Übertragung?
+    fn im_tausch(&self, sync_id: &str) -> bool { let k = format!("T{sync_id} "); self.inner.busy.lock().unwrap().iter().any(|b| b.starts_with(&k)) }
 
     /// Ein Gerät wurde auf anderem Weg gefunden (Bonjour): still mit allen offenen Tresoren versuchen.
     pub fn nachbar(&self, addr: SocketAddr) {
@@ -603,6 +664,8 @@ impl Engine {
         *self.inner.announce_now.lock().unwrap() = true;
     }
     pub fn cancel_pairing(&self) { *self.inner.offer.lock().unwrap() = None; *self.inner.beitritt.lock().unwrap() = None; self.set_suche(false); }
+    /// Das Angebot ist durch Zeitablauf erloschen (nicht durch Erfolg, Abbruch oder zu viele falsche Codes).
+    pub fn pairing_abgelaufen(&self) -> bool { self.inner.offer.lock().unwrap().as_ref().is_some_and(|o| o.until <= Instant::now()) }
     pub fn pairing_open(&self) -> bool { self.inner.offer.lock().unwrap().as_ref().is_some_and(|o| o.until > Instant::now()) }
 
     /// Neues Gerät koppelt sich mit einem Gastgeber (Adressen aus QR-Code oder Rundruf).
@@ -614,7 +677,7 @@ impl Engine {
     pub fn join_as(&self, addrs: Vec<SocketAddr>, code: &str, me: Identity) {
         let a = self.clone();
         let code = norm_code(code);
-        let b = Beitritt { code: code.clone(), me: me.clone(), bis: Instant::now() + Duration::from_secs(60) };
+        let b = Beitritt { code: code.clone(), me: me.clone(), bis: Instant::now() + Duration::from_secs(60), ziele: addrs.iter().map(|x| x.ip()).collect(), abgewiesen: HashSet::new() };
         *self.inner.beitritt.lock().unwrap() = Some(b);
         std::thread::spawn(move || {
             let mut last = crate::i18n::t("errSyncNoDevice");
@@ -633,7 +696,7 @@ impl Engine {
                 std::thread::sleep(Duration::from_millis(200));
                 let mut b = a.inner.beitritt.lock().unwrap();
                 match b.as_ref() {
-                    Some(x) if x.me.device_id == me.device_id => if Instant::now() >= x.bis { *b = None; break; },
+                    Some(x) if x.me.device_id == me.device_id => if Instant::now() >= x.bis { if !x.abgewiesen.is_empty() { last = crate::i18n::t("errSyncCodeWrong"); } *b = None; break; },
                     _ => return, // per Rückruf erledigt, abgebrochen oder ersetzt
                 }
             }
@@ -665,12 +728,21 @@ impl Engine {
 
     /// Neues Gerät: Anruf des Gastgebers annehmen, solange hier ein Beitritt läuft.
     fn serve_rueckruf(&self, s: &mut TcpStream, von: SocketAddr) -> Result<(), String> {
-        let b = self.inner.beitritt.lock().unwrap().clone().filter(|b| b.bis > Instant::now());
+        let b = self.inner.beitritt.lock().unwrap().clone().filter(|b| b.bis > Instant::now() && !b.abgewiesen.contains(&von.ip()));
         s.write_all(if b.is_some() { b"J" } else { b"N" }).map_err(|e| e.to_string())?;
         let Some(b) = b else { return Ok(()) };
         s.set_read_timeout(Some(Duration::from_secs(30))).ok();
-        let ev = self.join_strom(s, SocketAddr::new(von.ip(), TCP_PORT), &b.code, b.me)?;
-        self.beigetreten(ev);
+        match self.join_strom(s, SocketAddr::new(von.ip(), TCP_PORT), &b.code, b.me) {
+            Ok(ev) => self.beigetreten(ev),
+            Err(e) if e == crate::i18n::t("errSyncCodeWrong") => {
+                // Nur der gewählte Gastgeber (oder der am Kabel) entscheidet; im offenen Netz kann auch ein fremder anrufen.
+                let unser = b.ziele.is_empty() || b.ziele.contains(&von.ip()) || von.ip().is_loopback();
+                let mut o = self.inner.beitritt.lock().unwrap();
+                if unser { if o.take().is_some() { drop(o); (self.inner.cb)(Event::PairFailed(e)); } }
+                else if let Some(o) = o.as_mut() { o.abgewiesen.insert(von.ip()); }
+            }
+            Err(e) => return Err(e),
+        }
         Ok(())
     }
 
@@ -685,7 +757,9 @@ impl Engine {
         let psk = spake(&mut s, code)?;
         let mut t = handshake(&mut s, NOISE_PAIR, PROLOGUE_PAIR, &me.private, Some(&psk), true, None).map_err(|_| crate::i18n::t("errSyncCodeWrong"))?.0;
         send(&mut s, &mut t, serde_json::json!({"id": me.device_id, "name": me.name, "kind": this_kind()}).to_string().as_bytes())?;
-        let head: serde_json::Value = serde_json::from_slice(&recv(&mut s, &mut t)?).map_err(|e| e.to_string())?;
+        // Ob der Code stimmt, merkt erst der Gastgeber: Passt er nicht, legt er hier auf.
+        let erste = recv(&mut s, &mut t).map_err(|_| crate::i18n::t("errSyncCodeWrong"))?;
+        let head: serde_json::Value = serde_json::from_slice(&erste).map_err(|e| e.to_string())?;
         let body = recv(&mut s, &mut t)?;
         let (pw, bytes) = split_transfer(&body)?;
         let group = head["group"].as_str().and_then(Group::from_json).ok_or_else(|| crate::i18n::t("errSyncGroupMissing"))?;
@@ -701,36 +775,40 @@ impl Engine {
         let a = self.clone();
         let sid = sync_id.to_string();
         std::thread::spawn(move || {
-            if let Err(e) = a.sync_client(&sid, addr) { (a.inner.cb)(Event::Error(crate::i18n::tf("errSyncWith", &[("addr", &addr.to_string()), ("error", &e.to_string())]))); }
+            if let Err(e) = a.sync_client(&sid, addr) { (a.inner.cb)(Event::Error(crate::i18n::tf("errSyncWith", &[("addr", &addr.to_string()), ("error", &e.1)]))); }
         });
     }
 
-    fn sync_client(&self, sync_id: &str, addr: SocketAddr) -> Result<(), String> {
-        let snap = self.inner.vaults.lock().unwrap().get(sync_id).cloned().ok_or_else(|| crate::i18n::t("errSyncVaultNotOpen"))?;
+    fn sync_client(&self, sync_id: &str, addr: SocketAddr) -> Anruf {
+        let snap = self.inner.vaults.lock().unwrap().get(sync_id).cloned().ok_or_else(|| (Ende::Sitzung, crate::i18n::t("errSyncVaultNotOpen")))?;
         let key = addr.to_string();
         if !self.inner.busy.lock().unwrap().insert(key.clone()) { return Ok(()); }
         let fassung = self.inner.alt.lock().unwrap().get(&addr).copied();
         let klar = fassung == Some(true);
         let mut r = self.sync_strom(&snap, addr, klar);
         // Eine ältere Fassung kennt die verborgene Kennung nicht und legt auf: einmal mit der einfachen versuchen.
-        if fassung.is_none() && r.as_ref().is_err_and(|(aufgelegt, _)| *aufgelegt) {
+        if fassung.is_none() && r.as_ref().is_err_and(|(ende, _)| *ende == Ende::Aufgelegt) {
             r = self.sync_strom(&snap, addr, true);
             if r.is_ok() { self.inner.alt.lock().unwrap().insert(addr, true); }
         }
         self.inner.busy.lock().unwrap().remove(&key);
-        r.map_err(|(_, e)| e)
+        r
     }
 
-    /// Ein Anruf. Fehler: (die Gegenstelle hat im Handschlag aufgelegt, Text).
-    fn sync_strom(&self, snap: &Snapshot, addr: SocketAddr, klar: bool) -> Result<(), (bool, String)> {
-        let mut s = verbinden(addr, Duration::from_secs(4)).map_err(|e| (false, e.to_string()))?;
+    fn sync_strom(&self, snap: &Snapshot, addr: SocketAddr, klar: bool) -> Anruf {
+        let mut s = verbinden(addr, Duration::from_secs(4)).map_err(|e| {
+            use std::io::ErrorKind::{HostUnreachable, TimedOut};
+            if matches!(e.kind(), TimedOut | HostUnreachable) { self.inner.stumm.lock().unwrap().insert(addr.ip(), Instant::now()); }
+            (Ende::Weg, e.to_string())
+        })?;
+        self.inner.stumm.lock().unwrap().remove(&addr.ip());
         s.set_read_timeout(Some(Duration::from_secs(60))).ok();
         let kennung = if klar { snap.group.sync_id.clone() } else { kopf_kennung(&snap.group) };
         let mut head = vec![b'S', kennung.len() as u8];
         head.extend_from_slice(kennung.as_bytes());
-        s.write_all(&head).map_err(|e| (true, e.to_string()))?;
-        let (mut t, remote) = handshake(&mut s, NOISE_SYNC, PROLOGUE_SYNC, &snap.me.private, None, true, Some(&snap.members)).map_err(|e| (e != crate::i18n::t("errSyncNotPaired"), e))?;
-        self.gruss_und_tausch(&mut s, &mut t, snap, addr, &remote).map_err(|e| (false, e))
+        s.write_all(&head).map_err(|e| (Ende::Aufgelegt, e.to_string()))?;
+        let (mut t, remote) = handshake(&mut s, NOISE_SYNC, PROLOGUE_SYNC, &snap.me.private, None, true, Some(&snap.members)).map_err(|e| (if e == crate::i18n::t("errSyncNotPaired") { Ende::Sitzung } else { Ende::Aufgelegt }, e))?;
+        self.gruss_und_tausch(&mut s, &mut t, snap, addr, &remote).map_err(|e| (Ende::Sitzung, e))
     }
 
     fn gruss_und_tausch(&self, s: &mut TcpStream, t: &mut snow::TransportState, snap: &Snapshot, addr: SocketAddr, remote: &[u8]) -> Result<(), String> {
@@ -789,8 +867,16 @@ impl Engine {
     fn tresor_zum_kopf(&self, kennung: &str) -> Option<Snapshot> { self.inner.vaults.lock().unwrap().values().find(|s| kopf_passt(kennung, &s.group.sync_id, &s.group.secret)).cloned() }
 
     fn exchange(&self, s: &mut TcpStream, t: &mut snow::TransportState, snap: &Snapshot, peer: &Member, their_fp: &str, first: bool) -> Result<(), String> {
+        let key = format!("T{} {} {first}", snap.group.sync_id, peer.id);
+        self.inner.busy.lock().unwrap().insert(key.clone());
+        let r = self.tauschen(s, t, snap, peer, their_fp, first);
+        if r.is_ok() { self.inner.erfolg.lock().unwrap().insert(snap.group.sync_id.clone(), Instant::now()); }
+        self.inner.busy.lock().unwrap().remove(&key);
+        r
+    }
+
+    fn tauschen(&self, s: &mut TcpStream, t: &mut snow::TransportState, snap: &Snapshot, peer: &Member, their_fp: &str, first: bool) -> Result<(), String> {
         let sync_id = snap.group.sync_id.clone();
-        self.inner.erfolg.lock().unwrap().insert(sync_id.clone(), Instant::now());
         if their_fp == snap.fingerprint {
             (self.inner.cb)(Event::Done { sync_id, from_name: peer.name.clone(), exchanged: false });
             return Ok(());
@@ -815,7 +901,7 @@ impl Engine {
             Ok(x) => x,
             Err(e) => {
                 let mut o = self.inner.offer.lock().unwrap();
-                if let Some(of) = o.as_mut() { of.failures += 1; if of.failures >= 5 { *o = None; (self.inner.cb)(Event::PairFailed(crate::i18n::t("errSyncTooManyCodes"))); } }
+                if let Some(of) = o.as_mut() { of.failures += 1; if of.failures >= MAX_FEHLVERSUCHE { *o = None; (self.inner.cb)(Event::PairFailed(crate::i18n::t("errSyncTooManyCodes"))); } }
                 return Err(crate::i18n::tf("errSyncPairRefused", &[("error", &e.to_string())]));
             }
         };
@@ -1025,7 +1111,7 @@ impl Engine {
     /// Ruf an alle im Netz, oder mit `antwort` nur für einen Tresor an ein Gerät. Die direkte Antwort lässt auch eine
     /// Firewall durch, die fremde Anfragen sperrt; der Anrufer baut daraufhin selbst die Verbindung auf.
     fn announce(&self, please: bool, antwort: Option<(&str, SocketAddr)>) {
-        let Some(u) = &self.inner.udp else { return };
+        let Some(u) = self.udp() else { return };
         let mut packets: Vec<Vec<u8>> = vec![];
         for s in self.inner.vaults.lock().unwrap().values().filter(|s| antwort.is_none_or(|(id, _)| id == s.group.sync_id)) {
             let mut p = vec![please as u8 | (antwort.is_some() as u8) << 1];
@@ -1072,10 +1158,20 @@ impl Engine {
     }
 
     fn udp_loop(&self) {
-        let Some(u) = &self.inner.udp else { return };
-        let mut buf = [0u8; 1500];
+        let (mut buf, mut fehler) = ([0u8; 1500], 0u32);
         loop {
-            let Ok((n, from)) = u.recv_from(&mut buf) else { continue };
+            let Some(u) = self.udp() else { return };
+            let (n, from) = match u.recv_from(&mut buf) {
+                Ok(x) => { fehler = 0; x }
+                // Windows meldet so nur, dass ein Ziel eines früheren Rufs den Anschluss nicht offen hat.
+                Err(e) if e.kind() == std::io::ErrorKind::ConnectionReset => continue,
+                Err(_) => {
+                    fehler += 1;
+                    std::thread::sleep(Duration::from_millis(500));
+                    if fehler >= 3 { if let Ok(n) = udp_socket(self.inner.udp_port) { *self.inner.udp.lock().unwrap() = Some(Arc::new(n)); } }
+                    continue;
+                }
+            };
             if !is_private(from.ip()) { continue; }
             let p = &buf[..n];
             if p.starts_with(b"CFP1") && n >= 6 {
@@ -1112,12 +1208,15 @@ impl Engine {
         if dev == s.me.device_id || !s.members.iter().any(|m| m.id == dev && m.active()) { return; }
         let addr = SocketAddr::new(from.ip(), port);
         self.remember_peer(&dev, addr);
-        self.inner.gehoert.lock().unwrap().insert(from.ip(), Instant::now());
+        self.inner.gehoert.lock().unwrap().insert((s.group.sync_id.clone(), from.ip()), Instant::now());
         if b[0] & 2 == 0 {
             let mut g = self.inner.geantwortet.lock().unwrap();
             if g.get(&dev).is_none_or(|t| t.elapsed() > Duration::from_secs(5)) { g.insert(dev.clone(), Instant::now()); drop(g); self.announce(false, Some((&s.group.sync_id, from))); }
         }
-        if s.fingerprint.starts_with(&fp) { return; }
+        if s.fingerprint.starts_with(&fp) {
+            if fp.len() == 16 { self.inner.gleich.lock().unwrap().insert(s.group.sync_id.clone(), (Instant::now(), s.members.iter().find(|m| m.id == dev).map(|m| m.name.clone()).unwrap_or_default())); }
+            return;
+        }
         let due = {
             let mut la = self.inner.last_auto.lock().unwrap();
             let ok = b[0] & 1 == 1 || la.get(&dev).is_none_or(|t| t.elapsed() >= AUTO_GAP);
@@ -1127,12 +1226,12 @@ impl Engine {
         if !due { return; }
         let (a, sid, t0) = (self.clone(), s.group.sync_id.clone(), Instant::now());
         std::thread::spawn(move || {
-            let Err(e) = a.sync_client(&sid, addr) else { return };
+            let Err((_, e)) = a.sync_client(&sid, addr) else { return };
             // Vielleicht erreicht das andere Gerät uns: erst melden, wenn auch das ausbleibt.
             std::thread::sleep(Duration::from_secs(6));
-            if a.inner.erfolg.lock().unwrap().get(&sid).is_some_and(|t| *t >= t0) { return; }
+            if a.inner.erfolg.lock().unwrap().get(&sid).is_some_and(|t| *t >= t0) || a.im_tausch(&sid) { return; }
+            if a.getrennt(&sid) { (a.inner.cb)(Event::NichtErreicht { sync_id: sid, getrennt: true, grund: None }); return; }
             (a.inner.cb)(Event::Error(crate::i18n::tf("errSyncWith", &[("addr", &addr.to_string()), ("error", &e)])));
-            (a.inner.cb)(Event::NichtErreicht { sync_id: sid, getrennt: true });
         });
     }
 }
@@ -1374,9 +1473,83 @@ mod netz_tests {
             if richtig {
                 assert_eq!(neu, Some((g.sync_id.clone(), b"Tresor 1111111111111111".to_vec())));
                 assert!(super::chip_tests::warte(&ra, 5, |e| matches!(e, Event::PairedHost { .. }).then_some(())).is_some());
-            } else { assert!(neu.is_none() && ea.pairing_open()); }
+            } else {
+                // Der Tippfehler wird sofort gemeldet, nicht erst nach einer Minute Warten.
+                assert!(neu.is_none() && ea.pairing_open());
+                assert!(eb.inner.beitritt.lock().unwrap().is_none());
+            }
             eb.cancel_pairing();
         }
+    }
+
+    /// Ein abgelaufener Kopplungscode verbindet niemanden mehr, auch wenn er stimmt; die Anzeige holt dann einen neuen.
+    #[test]
+    fn abgelaufener_code_gilt_nicht() {
+        let g = Group::generate();
+        let a = Identity::generate("Laptop", "a");
+        let ((ta, _ra), (tb, rb)) = (mpsc::channel(), mpsc::channel());
+        let (ea, eb) = (geraet(ta), geraet(tb));
+        ea.set_vault(stand(&g, &a, &[a.as_member()], "1111111111111111"));
+        ea.offer_pairing(&g.sync_id, "1234 5678");
+        assert!(!ea.pairing_abgelaufen());
+        ea.inner.offer.lock().unwrap().as_mut().unwrap().until = Instant::now();
+        assert!(ea.pairing_abgelaufen());
+        let beitreten = |code: &str| {
+            eb.join(vec![], code, "Handy", "b");
+            ea.rueckruf(SocketAddr::from((Ipv4Addr::LOCALHOST, eb.port())));
+            let da = super::chip_tests::warte(&rb, 2, |e| matches!(e, Event::Joined { .. }).then_some(())).is_some();
+            eb.cancel_pairing();
+            da
+        };
+        assert!(!beitreten("12345678"), "abgelaufener Code koppelt noch");
+        ea.offer_pairing(&g.sync_id, "2222 3333");
+        assert!(!ea.pairing_abgelaufen() && beitreten("22223333"), "neuer Code koppelt nicht");
+    }
+
+    /// Ruft im offenen Netz ein fremder Gastgeber zurück, wartet der Beitritt weiter auf den gewählten.
+    #[test]
+    fn fremder_gastgeber_bricht_beitritt_nicht_ab() {
+        let g = Group::generate();
+        let a = Identity::generate("Fremd", "a");
+        let ((ta, _ra), (tb, rb)) = (mpsc::channel(), mpsc::channel());
+        let (ea, eb) = (geraet(ta), geraet(tb));
+        ea.set_vault(stand(&g, &a, &[a.as_member()], "1111111111111111"));
+        ea.offer_pairing(&g.sync_id, "1111 1111");
+        let ich = Identity::generate("Handy", "b");
+        *eb.inner.beitritt.lock().unwrap() = Some(Beitritt { code: "22222222".into(), me: ich, bis: Instant::now() + Duration::from_secs(30), ziele: vec![[10, 0, 0, 9].into()], abgewiesen: HashSet::new() });
+        // 127.0.0.1 steht sonst für das USB-Kabel; hier zählt nur die Ablehnung eines schon abgewiesenen Anrufers.
+        eb.inner.beitritt.lock().unwrap().as_mut().unwrap().abgewiesen.insert(Ipv4Addr::LOCALHOST.into());
+        ea.rueckruf(SocketAddr::from((Ipv4Addr::LOCALHOST, eb.port())));
+        std::thread::sleep(Duration::from_millis(300));
+        assert!(eb.inner.beitritt.lock().unwrap().is_some() && rb.try_recv().is_err());
+        assert_eq!(ea.inner.offer.lock().unwrap().as_ref().unwrap().failures, 0);
+    }
+
+    /// „Dieses WLAN trennt die Geräte“ nur, wenn ein Gerät dieses Tresors zu hören ist, aber auf keinen Anruf antwortet.
+    #[test]
+    fn getrennt_nur_mit_beleg() {
+        let e = geraet(mpsc::channel().0);
+        let ip: IpAddr = [192, 168, 7, 9].into();
+        e.inner.gehoert.lock().unwrap().insert(("eins".into(), ip), Instant::now());
+        assert!(!e.getrennt("eins"));
+        e.inner.stumm.lock().unwrap().insert(ip, Instant::now());
+        assert!(e.getrennt("eins") && !e.getrennt("zwei"));
+    }
+
+    /// Beide Geräte auf demselben Stand, Verbindung unmöglich: „abgeglichen“, nicht „kein Gerät erreichbar“.
+    #[test]
+    fn gleicher_stand_ohne_verbindung() {
+        let g = Group::generate();
+        let (a, b) = (Identity::generate("Laptop", "a"), Identity::generate("Handy", "b"));
+        let (ta, ra) = mpsc::channel();
+        let ea = geraet(ta);
+        let s = stand(&g, &a, &[a.as_member(), b.as_member()], "1111111111111111");
+        ea.set_vault(s.clone());
+        ea.sync_now(&g.sync_id);
+        let ruf = [&[0u8, 0, 1][..], b.device_id.as_bytes(), b"1111111111111111"].concat();
+        ea.ruf_gehoert(&s, &ruf, SocketAddr::from(([10, 255, 255, 1], 9)));
+        let r = super::chip_tests::warte(&ra, 15, |e| match e { Event::Done { exchanged, from_name, .. } => Some((exchanged, from_name)), Event::NichtErreicht { .. } => Some((true, "nicht erreicht".into())), _ => None });
+        assert_eq!(r, Some((false, "Handy".into())));
     }
 
     /// Gemerkte Adressen überstehen einen Neustart und bleiben auf das eigene Netz und sechs Stück begrenzt.

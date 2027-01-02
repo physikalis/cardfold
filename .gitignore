@@ -31,3 +31,6 @@ __pycache__/
 
 # Nachgesetzte Markenschriftzüge der Logo-Werkstatt: nur lokal
 data/banken/logo-schrift.json
+
+# Browser-Erweiterung: gebaut mit node browser/bauen.mjs
+browser/ausgabe/

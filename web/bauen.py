@@ -23,9 +23,6 @@ FINGERPRINT = "3A88 7E05 9FE0 9E32 06DB  1B23 E02A 8900 8AA8 2FD2"
 NAME = "Cardfold Reader.html" if MIT_LOGOS else "index.html"   # worauf sich „Echtheit prüfen“ bezieht
 
 env = dict(os.environ)
-env["PATH"] = r"C:\Apps\x64\Rust\cargo\bin" + os.pathsep + env["PATH"]
-env["RUSTUP_HOME"] = r"C:\Apps\x64\Rust\rustup"
-env["CARGO_HOME"] = r"C:\Apps\x64\Rust\cargo"
 env.pop("CARDFOLD_OHNE_LOGOS", None)
 if MIT_LOGOS: env.pop("CARDFOLD_NUR_FREIE_LOGOS", None)
 else: env["CARDFOLD_NUR_FREIE_LOGOS"] = "1"   # build.rs bettet dann nur Dateien mit "frei": true ein
@@ -36,10 +33,14 @@ def lauf(*cmd):
     print("»", " ".join(map(str, cmd)))
     subprocess.run(cmd, cwd=HIER, env=env, check=True)
 
-lauf(r"C:\Apps\x64\Rust\cargo\bin\cargo.exe", "build", "--release")
-wasm_in = Path(env.get("CARGO_TARGET_DIR") or HIER / "target") / "wasm32-unknown-unknown" / "release" / "cardfold_web.wasm"
+if env.get("CARDFOLD_WASM"):   # fertig übersetzt aus dem GitHub-Lauf „PC“, Artefakt „leser-wasm“ (nur freie Logos)
+    if MIT_LOGOS: sys.exit("--mit-logos braucht eine eigene Übersetzung")
+    wasm_in = Path(env["CARDFOLD_WASM"])
+else:
+    lauf("cargo", "build", "--release")
+    wasm_in = Path(env.get("CARGO_TARGET_DIR") or HIER / "target") / "wasm32-unknown-unknown" / "release" / "cardfold_web.wasm"
 pkg = HIER / "pkg"
-lauf(r"C:\Apps\x64\Rust\cargo\bin\wasm-bindgen.exe", "--target", "no-modules", "--no-typescript", "--out-dir", str(pkg), str(wasm_in))
+lauf("wasm-bindgen", "--target", "no-modules", "--no-typescript", "--out-dir", str(pkg), str(wasm_in))
 
 b64 = lambda p: base64.b64encode(Path(p).read_bytes()).decode()
 fonts = WURZEL / "ui" / "fonts"
@@ -150,7 +151,7 @@ def pruefcode(summe, js):
 
 DIST.mkdir(exist_ok=True)
 # Lizenzen: Bibliotheken laut cargo tree, dazu Schriften
-baum = subprocess.run([r"C:\Apps\x64\Rust\cargo\bin\cargo.exe", "tree", "--target", "wasm32-unknown-unknown", "-e", "normal",
+baum = subprocess.run(["cargo", "tree", "--target", "wasm32-unknown-unknown", "-e", "normal",
                        "--prefix", "none", "-f", "{p}\t{l}"], cwd=HIER, env=env, check=True, capture_output=True, text=True).stdout
 zeilen = sorted({z.replace(" (*)", "").strip() for z in baum.splitlines() if z.strip() and not z.startswith("cardfold-web")})
 lizenz = ["Cardfold Reader – Lizenzen", "=========================", "",

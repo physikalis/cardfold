@@ -51,8 +51,11 @@ static CFDaten *Empfaenger = nil;  // hält den Empfänger am Leben, solange die
     if (self.wappen) cardfold_ios_wappen(liste.UTF8String); else cardfold_ios_daten(liste.UTF8String);
 }
 
-// Abbrechen: Rust wartet auf nichts.
-- (void)documentPickerWasCancelled:(UIDocumentPickerViewController *)p { Empfaenger = nil; }
+/// Abbrechen: Rust merkt sich, wofür die Auswahl war, und muss es vergessen.
+- (void)documentPickerWasCancelled:(UIDocumentPickerViewController *)p {
+    if (!self.wappen) cardfold_ios_daten(NULL);
+    Empfaenger = nil;
+}
 
 @end
 

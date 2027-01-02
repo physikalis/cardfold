@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "Cardfold";
+"NSLocalNetworkUsageDescription" = "Cardfold synchroniseert kluizen rechtstreeks met je eigen apparaten op het wifi-netwerk.";
+"NSFaceIDUsageDescription" = "Cardfold ontgrendelt je kluis met Face ID.";
+"NSCameraUsageDescription" = "Cardfold leest met de camera QR-codes, streepjescodes en de regels op ID-bewijzen. Er worden geen beelden opgeslagen.";
+"NFCReaderUsageDescription" = "Cardfold leest de chip in je paspoort of ID-bewijs en zet de gegevens in je kluis.";
