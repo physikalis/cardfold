@@ -189,7 +189,12 @@ component DCard inherits VerticalLayout {
     in property <[DField]> card-fields;
     callback zoom;
     callback flip;
+    callback tap(float, float);
     callback copy(int);
+    // Gezeigte Kartenseite innerhalb der Fläche; die Drehbilder für Wechsel zwischen hoch und quer zeichnen quer kleiner.
+    property <bool> hoch: back ? card-portrait-back : card-portrait;
+    property <length> seite-b: hoch ? card-width / 1.5858 / 1.5858 : card-frames.length > 0 ? card-width / 1.5858 : card-width;
+    property <length> seite-h: !hoch && card-frames.length > 0 ? card-width / 1.5858 / 1.5858 : card-width / 1.5858;
     // Umdrehen: 400 ms, ease-in-out, um die senkrechte Achse; ab 90° die andere Seite.
     property <angle> turn: back ? 180deg : 0deg;
     animate turn { duration: 400ms; easing: ease-in-out; }
@@ -215,8 +220,12 @@ component DCard inherits VerticalLayout {
             background: #00000001;
             Image { width: 100%; height: 100%; source: root.turn < 90deg ? root.card : root.card-back-img; image-fit: fill; }
         }
-        // Klick auf die Karte dreht sie um (animiert); die Lupe in der Ecke vergrößert.
-        cta := TouchArea { mouse-cursor: pointer; clicked => { root.flip(); } }
+        // Klick auf ein Datenfeld (Nummer, Name, gültig bis, CVV …) kopiert es, auf freier Fläche dreht er die Karte um;
+        // die Lupe in der Ecke vergrößert. Während der Drehung wird nichts kopiert.
+        cta := TouchArea { mouse-cursor: pointer; clicked => {
+            if (root.turn != (root.back ? 180deg : 0deg)) { root.flip(); }
+            else { root.tap((self.mouse-x - (self.width - root.seite-b) / 2) / root.seite-b, (self.mouse-y - (self.height - root.seite-h) / 2) / root.seite-h); }
+        } }
         // Auf der Ecke statt in der Karte: verdeckt keine Angaben (z. B. die Stufe oben rechts).
         Rectangle {
             x: parent.width - 18px; y: -12px; width: 30px; height: 30px; border-radius: 15px;
@@ -226,15 +235,18 @@ component DCard inherits VerticalLayout {
             lupe := TouchArea { mouse-cursor: pointer; clicked => { root.zoom(); } }
         }
     }
-    // Kopierknöpfe für die Werte auf der Karte, zwei Spalten
+    // Kopierknöpfe für die Werte auf der Karte; lange Bezeichnungen rutschen in die nächste Zeile
+    // (die Höhe aus der eigenen Breite: Das umgebende Layout mäße die Zeilen sonst an seiner größeren).
     if card-fields.length > 0: Rectangle {
-        width: card-width;
-        height: ceil(card-fields.length / 2) * 34px;
-        for c[i] in card-fields: Btn {
-            x: mod(i, 2) * (card-width / 2); y: floor(i / 2) * 34px;
-            width: card-width / 2 - 4px; height: 32px;
-            text: c.label; icon: Ic.copy-outlined; kind: "text";
-            clicked => { root.copy(i); }
+        width: card-width; height: zeilen.preferred-height;
+        zeilen := FlexboxLayout {
+            x: 0; y: 0; width: card-width; height: self.preferred-height;
+            spacing: 2px;
+            for c[i] in card-fields: Btn {
+                height: 32px;
+                text: c.label; icon: Ic.copy-outlined; kind: "text";
+                clicked => { root.copy(i); }
+            }
         }
     }
 }
@@ -406,8 +418,8 @@ component DFields inherits VerticalLayout {
                     clicked => { if f.secret { root.reveal(i); } else if f.kind == "totp" { root.copy(i + card-field-count); } } }
                 HorizontalLayout {
                     spacing: 6px;
-                    Text { text: f.label == "" ? "" : f.label + ":"; font-size: 12.5px; color: Th.primary; width: root.label-width > 0 ? root.label-width : 170px; horizontal-alignment: right; vertical-alignment: center; wrap: word-wrap; }
-                    if f.kind != "entry": Text { text: f.value; font-size: f.kind == "totp" ? 15px : 13px; font-weight: f.kind == "totp" ? 600 : 400; wrap: word-wrap; vertical-alignment: center; horizontal-stretch: 0;
+                    Text { text: f.label == "" ? "" : f.label + L.t("colon"); font-size: 12.5px; color: Th.primary; width: root.label-width > 0 ? root.label-width : 170px; horizontal-alignment: right; vertical-alignment: center; wrap: word-wrap; }
+                    if f.kind != "entry": wt := Text { text: f.value; min-width: f.warn != "" ? min(wt.preferred-width, 220px) : 0px; font-size: f.kind == "totp" ? 15px : 13px; font-weight: f.kind == "totp" ? 600 : 400; wrap: word-wrap; vertical-alignment: center; horizontal-stretch: 0;
                         font-family: f.kind == "pan" || f.kind == "iban" || f.kind == "mrz" || f.kind == "totp" ? "DejaVu Sans Mono" : "";
                         color: f.kind == "url" || f.kind == "email" || f.kind == "phone" ? Th.primary : f.warn != "" ? #b07800 : Th.on-surface; }
                     if f.kind == "entry": Rectangle { height: 24px; width: ec1.preferred-width + 34px; border-radius: 12px; background: Th.secondary-container;
@@ -626,6 +638,7 @@ component Detail inherits Rectangle {
     callback guest-card;
     callback giro-card;
     callback flip;
+    callback card-tap(float, float);
     callback zoom;
     callback mrz-copy;
     callback open-type;
@@ -639,12 +652,12 @@ component Detail inherits Rectangle {
         content-width: self.visible-width;
         VerticalLayout {
             width: dsv.visible-width;
-            padding-left: root.wide ? 22px : 16px; padding-right: root.wide ? 22px : 16px; padding-top: 4px; padding-bottom: 24px;
+            padding-left: root.wide ? 22px : 16px; padding-right: root.wide ? 22px : 16px; padding-top: 14px; padding-bottom: 24px;
             spacing: 18px;
             alignment: start;
             if wide: HorizontalLayout { spacing: 22px; alignment: start;
                 if show-card: DCard { card-width: root.cw; card: root.card; card-back-img: root.card-back-img; card-portrait: root.card-portrait; card-portrait-back: root.card-portrait-back;
-                    card-frames: root.card-frames; back: root.back; card-fields: root.card-fields; zoom => { root.zoom(); } flip => { root.flip(); } copy(i) => { root.copy(i); } }
+                    card-frames: root.card-frames; back: root.back; card-fields: root.card-fields; zoom => { root.zoom(); } flip => { root.flip(); } tap(x, y) => { root.card-tap(x, y); } copy(i) => { root.copy(i); } }
                 DInfo { horizontal-stretch: 1; title: root.title; favorite: root.favorite; type-name: root.type-name; folder-name: root.folder-name; banner: root.banner; banner-error: root.banner-error;
                     show-card: root.show-card; back: root.back; can-autotype: root.can-autotype; has-qr: root.has-qr; is-code: root.is-code; is-wifi: root.is-wifi; can-giro: root.can-giro; has-mrz: root.has-mrz;
                     is-passport: root.is-passport; has-app: root.has-app; banner-action: root.banner-action; act(k) => { root.act(k); }
@@ -654,7 +667,7 @@ component Detail inherits Rectangle {
             }
             if !wide: VerticalLayout { spacing: 12px;
                 if show-card: DCard { card-width: root.cw; card: root.card; card-back-img: root.card-back-img; card-portrait: root.card-portrait; card-portrait-back: root.card-portrait-back;
-                    card-frames: root.card-frames; back: root.back; card-fields: root.card-fields; zoom => { root.zoom(); } flip => { root.flip(); } copy(i) => { root.copy(i); } }
+                    card-frames: root.card-frames; back: root.back; card-fields: root.card-fields; zoom => { root.zoom(); } flip => { root.flip(); } tap(x, y) => { root.card-tap(x, y); } copy(i) => { root.copy(i); } }
                 DInfo { title: root.title; favorite: root.favorite; type-name: root.type-name; folder-name: root.folder-name; banner: root.banner; banner-error: root.banner-error;
                     show-card: root.show-card; back: root.back; can-autotype: root.can-autotype; has-qr: root.has-qr; is-code: root.is-code; is-wifi: root.is-wifi; can-giro: root.can-giro; has-mrz: root.has-mrz;
                     is-passport: root.is-passport; has-app: root.has-app; banner-action: root.banner-action; act(k) => { root.act(k); }
@@ -719,7 +732,8 @@ component Labeled inherits HorizontalLayout {
     in property <string> label;
     spacing: 10px;
     Text { text: label; width: 160px; vertical-alignment: center; color: Th.on-surface; wrap: word-wrap; }
-    @children
+    // Eine mehrzeilige Beschriftung zieht das Auswahlfeld nicht in die Höhe.
+    VerticalLayout { alignment: center; HorizontalLayout { @children } }
 }
 
 component TplStrip inherits Flickable {
@@ -839,8 +853,8 @@ component EigenesNetz inherits Rectangle {
             }
             VerticalLayout { spacing: 6px; alignment: center; horizontal-stretch: 1;
                 Text { text: name == "" ? L.t("netHint") : L.t("netOpenHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
-                if name != "": Text { text: L.t("netName") + ": " + name; color: Th.on-surface; font-weight: 600; }
-                if name != "": Text { text: L.t("netPassword") + ": " + passwort; color: Th.on-surface; font-weight: 600; wrap: word-wrap; }
+                if name != "": Text { text: L.t("netName") + L.t("colon") + name; color: Th.on-surface; font-weight: 600; }
+                if name != "": Text { text: L.t("netPassword") + L.t("colon") + passwort; color: Th.on-surface; font-weight: 600; wrap: word-wrap; }
                 if fehler != "": Text { text: fehler; color: Th.error; wrap: word-wrap; }
                 HorizontalLayout { alignment: start; spacing: 8px;
                     Btn { text: name == "" ? L.t("netOpen") : L.t("netClose"); icon: Ic.sync; kind: "outlined"; enabled: !busy; clicked => { schalten(); } }
@@ -851,10 +865,34 @@ component EigenesNetz inherits Rectangle {
     }
 }
 
+// Symbol neben der Uhr, solange das Fenster zu oder minimiert ist (src/ruhe.rs).
+export component Infobereich inherits SystemTrayIcon {
+    in property <string> name;
+    in property <string> hinweis;
+    in property <string> oeffnen;
+    in property <string> beenden;
+    in property <string> sperren;
+    in property <bool> offen;
+    callback zeigen();
+    callback sperren-jetzt();
+    callback schluss();
+    icon: @image-url("cardfold_icon.png");
+    title: name;
+    tooltip: name + " · " + hinweis;
+    clicked => { root.zeigen(); }
+    Menu {
+        MenuItem { title: root.oeffnen; activated => { root.zeigen(); } }
+        MenuItem { title: root.sperren; enabled: root.offen; activated => { root.sperren-jetzt(); } }
+        MenuItem { title: root.beenden; activated => { root.schluss(); } }
+    }
+}
+
 export component AppWindow inherits Window {
     /// Kennung des laufenden Builds (Commit, Bauzeit), damit man Fenster auseinanderhält.
     in property <string> build-info;
-    title: build-info == "" ? L.t("appTitle") : L.t("appTitle") + " · " + build-info;
+    /// Offene Tresore und „portabel“, damit zwei Fassungen nebeneinander nicht verwechselt werden.
+    in property <string> title-extra;
+    title: L.t("appTitle") + title-extra + (build-info == "" ? "" : " · " + build-info);
     icon: @image-url("cardfold_icon.png");
     preferred-width: 1280px;
     preferred-height: 820px;
@@ -866,6 +904,7 @@ export component AppWindow inherits Window {
     in property <string> page: "start";
     in property <bool> busy;
     in property <string> snack;
+    private property <length> snack-hoehe: 56px;
     in property <string> clip-note;
     in property <bool> st-clip-once;
     callback clip-forget();
@@ -920,9 +959,7 @@ export component AppWindow inherits Window {
     in property <[Tile]> rows;
     in property <string> empty-text;
     callback new-entry();
-    callback new-folder();
     callback tile-edit(string);
-    callback row-drop(string, int);
     callback tile-clicked(string);
     callback tile-width(length);
     in property <bool> has-detail;
@@ -947,6 +984,11 @@ export component AppWindow inherits Window {
     callback d-autotype();
     in property <string> autotype-status;
     in property <bool> st-browser;
+    in property <[string]> st-ruhe-items;
+    in property <int> st-ruhe;
+    // Gesperrt, aber der Browser darf weiter
+    in property <bool> ruhe-aktiv;
+    callback ruhe-ende();
     in property <string> browser-status;
     in property <[DField]> d-fields;
     in property <[string]> d-attachments;
@@ -1100,6 +1142,8 @@ export component AppWindow inherits Window {
     callback ed-add-field();
     // „Zwei-Faktor-Code einrichten“ (nur, solange der Eintrag noch keinen hat)
     in property <bool> ed-can-totp;
+    in property <bool> ed-can-address;
+    callback ed-address-add();
     callback ed-totp-add();
     callback ed-field-choose(int);
     callback ed-totp-cam(int);
@@ -1180,6 +1224,9 @@ export component AppWindow inherits Window {
     in property <bool> st-bankdaten-bereit;
     in property <bool> st-eigene;  // es gibt importierte eigene Bankdaten
     callback st-eigene-loeschen();
+    in property <bool> st-logos;  // es gibt importierte Logos
+    callback st-logos-loeschen();
+    callback st-bedarfsliste();
     callback st-daten-holen();
     callback st-daten-importieren();
     callback ed-style(int);
@@ -1264,8 +1311,6 @@ export component AppWindow inherits Window {
     callback te-icon-changed(int);
     callback te-show-card-changed(bool);
     callback te-template(int);
-    callback te-move(int, int);
-    callback te-rename(int);
     callback te-remove(int);
     callback te-options(int);
     callback te-add();
@@ -1281,6 +1326,8 @@ export component AppWindow inherits Window {
     in property <bool> sync-firewall-note;
     // Eigenes WLAN des PCs für den Abgleich (eigenes_netz.rs)
     in property <string> netz-name;
+    /// Eigenes WLAN und die Übernahme gespeicherter WLANs kann nur Windows.
+    in property <bool> auf-windows: true;
     in property <string> netz-passwort;
     in property <string> netz-fehler;
     in property <image> netz-qr;
@@ -1323,6 +1370,8 @@ export component AppWindow inherits Window {
     in property <int> ui-theme;
     in property <bool> list-icons: true;
     in property <bool> list-thumbs: true;
+    in property <bool> st-tray: true;
+    in property <bool> st-tray-da;
     in property <bool> icons-large;
     in property <bool> detail-compact: true;
     changed ui-theme => { Palette.color-scheme = ui-theme == 1 ? ColorScheme.light : ui-theme == 2 ? ColorScheme.dark : ColorScheme.unknown; }
@@ -1515,7 +1564,7 @@ export component AppWindow inherits Window {
             HorizontalLayout {
                 alignment: center;
                 VerticalLayout {
-                    width: min(480px, root.width - 48px);
+                    width: min(540px, root.width - 48px);
                     spacing: 16px;
                     HorizontalLayout {
                         spacing: 12px; alignment: center;
@@ -1534,6 +1583,13 @@ export component AppWindow inherits Window {
                                 Text { text: up-laeuft ? L.t("updStarting") : L.t("updHint"); font-size: 12px; color: Th.on-secondary-container; wrap: word-wrap; }
                             }
                             VerticalLayout { alignment: center; Btn { text: L.t("updInstall"); enabled: !up-laeuft; clicked => { root.up-installieren(); } } }
+                        }
+                    }
+                    if ruhe-aktiv: Rectangle { border-radius: 14px; background: Th.secondary-container;
+                        HorizontalLayout { padding: 10px; padding-left: 16px; spacing: 12px;
+                            Icon { icon: Ic.link; width: 24px; color: Th.on-secondary-container; }
+                            Text { text: L.t("browserStays"); font-size: 13px; color: Th.on-secondary-container; wrap: word-wrap; horizontal-stretch: 1; vertical-alignment: center; }
+                            VerticalLayout { alignment: center; Btn { text: L.t("browserStaysEnd"); kind: "text"; clicked => { root.ruhe-ende(); } } }
                         }
                     }
                     if locked-note: Text { text: L.t("startLocked"); wrap: word-wrap; horizontal-alignment: center; color: Th.primary; }
@@ -1595,7 +1651,7 @@ export component AppWindow inherits Window {
                                 init => { self.focus(); }
                             }
                             HorizontalLayout { spacing: 8px; alignment: start;
-                                Btn { text: unlock-keyfile != "" ? L.t("keyfile") + ": " + unlock-keyfile : L.t("keyfileOptional"); icon: Ic.key; kind: "text"; enabled: !busy; clicked => { root.unlock-choose-keyfile(); } }
+                                Btn { text: unlock-keyfile != "" ? L.t("keyfile") + L.t("colon") + unlock-keyfile : L.t("keyfileOptional"); icon: Ic.key; kind: "text"; enabled: !busy; clicked => { root.unlock-choose-keyfile(); } }
                             }
                             if unlock-error != "": Text { text: unlock-error; color: Th.error; wrap: word-wrap; }
                             HorizontalLayout {
@@ -1923,7 +1979,7 @@ export component AppWindow inherits Window {
                             reveal(i) => { root.d-reveal(i); }
                             save-attachment(i) => { root.d-attachment(i); }
                             qr-big => { root.d-qr-big(); } guest-card => { root.d-guest-card(); } giro-card => { root.d-giro-card(); }
-                            flip => { root.d-flip(); } zoom => { root.d-zoom(); } mrz-copy => { root.d-mrz-copy(); }
+                            flip => { root.d-flip(); } card-tap(x, y) => { root.d-card-tap(x, y); } zoom => { root.d-zoom(); } mrz-copy => { root.d-mrz-copy(); }
                             open-type => { root.d-open-type(); } open-folder => { root.d-open-folder(); }
                         }
                     }
@@ -2001,18 +2057,18 @@ export component AppWindow inherits Window {
                             HorizontalLayout { padding: 14px; spacing: 12px;
                                 Icon { icon: Ic.computer; width: 24px; color: Th.primary; }
                                 VerticalLayout { horizontal-stretch: 1; alignment: center;
-                                    Text { text: L.t("syncThisDevice") + ": " + sync-me; color: Th.on-surface; overflow: elide; }
+                                    Text { text: L.t("syncThisDevice") + L.t("colon") + sync-me; color: Th.on-surface; overflow: elide; }
                                     Text { text: sync-status; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                                 }
                                 IconBtn { icon: Ic.edit; tip: L.t("syncRenameDevice"); clicked => { root.sync-rename(); } }
                             }
                         }
-                        HorizontalLayout { spacing: 8px; alignment: start;
+                        FlexboxLayout { spacing: 8px;
                             Btn { text: L.t("syncNow"); icon: Ic.sync; clicked => { root.sync-now(); } }
                             Btn { text: L.t("syncAddDevice"); icon: Ic.qr-code; kind: "tonal"; clicked => { root.sync-add(); } }
                             Btn { text: L.t("syncJoin"); icon: Ic.devices; kind: "outlined"; clicked => { root.sync-join(); } }
                         }
-                        EigenesNetz { name: root.netz-name; passwort: root.netz-passwort; fehler: root.netz-fehler; qr: root.netz-qr; busy: root.netz-busy; schalten => { root.netz-schalten(); } }
+                        if auf-windows: EigenesNetz { name: root.netz-name; passwort: root.netz-passwort; fehler: root.netz-fehler; qr: root.netz-qr; busy: root.netz-busy; schalten => { root.netz-schalten(); } }
                         if sync-firewall-note: Text { text: L.t("syncFirewall"); wrap: word-wrap; font-size: 12px; color: Th.tertiary; }
                         SectionHeader { text: L.t("syncDevices"); }
                         if sync-devices.length <= 1: Text { text: L.t("syncNoDevices"); color: Th.on-surface-variant; }
@@ -2101,7 +2157,7 @@ export component AppWindow inherits Window {
                                 VerticalLayout { spacing: 14px;
                                     SectionHeader { text: L.t("wappenTitle"); }
                                     Text { text: L.t("wappenHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
-                                    HorizontalLayout { alignment: start; spacing: 8px;
+                                    FlexboxLayout { spacing: 8px;
                                         Btn { text: L.t("wappenImport"); icon: Ic.folder-open-outlined; kind: "outlined"; enabled: !root.st-wappen-laeuft; clicked => { root.st-wappen-import(); } }
                                         Btn { text: L.t("wappenWeb"); kind: "text"; clicked => { root.st-wappen-web(); } }
                                         if root.st-wappen > 0: Btn { text: L.t("wappenRemove"); kind: "text"; enabled: !root.st-wappen-laeuft; clicked => { root.st-wappen-remove(); } }
@@ -2122,6 +2178,13 @@ export component AppWindow inherits Window {
                                         if st-eigene: Btn { text: L.t("dataOwnDelete"); kind: "text"; clicked => { root.st-eigene-loeschen(); } }
                                     }
                                 }
+                                VerticalLayout { spacing: 8px;
+                                    Text { text: L.t("logoListHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                                    FlexboxLayout { spacing: 8px;
+                                        Btn { text: L.t("logoListSave"); icon: Ic.download; kind: "outlined"; clicked => { root.st-bedarfsliste(); } }
+                                        if st-logos: Btn { text: L.t("logosDelete"); kind: "text"; clicked => { root.st-logos-loeschen(); } }
+                                    }
+                                }
                             }
                             if st-page == "appearance": VerticalLayout { spacing: 14px;
                                 SectionHeader { text: L.t("settingsAppearance"); }
@@ -2129,6 +2192,13 @@ export component AppWindow inherits Window {
                                 Labeled { alignment: start; label: L.t("appearanceList"); Seg { items: [L.t("listThumbs"), L.t("listLogos"), L.t("listWithoutIcons")]; current: !list-icons ? 2 : list-thumbs ? 0 : 1; changed(i) => { root.st-changed("icons", i); } } }
                                 if list-icons: Labeled { alignment: start; label: L.t("appearanceIconSize"); Seg { items: [L.t("iconsSmall"), L.t("iconsLarge")]; current: icons-large ? 1 : 0; changed(i) => { root.st-changed("iconsize", i); } } }
                                 Labeled { alignment: start; label: L.t("appearanceDetails"); Seg { items: [L.t("detailsCompact"), L.t("detailsTable")]; current: detail-compact ? 0 : 1; changed(i) => { root.st-changed("detail", i); } } }
+                                if st-tray-da: HorizontalLayout { spacing: 12px;
+                                    VerticalLayout { horizontal-stretch: 1;
+                                        Text { text: L.t("minimizeToTray"); color: Th.on-surface; wrap: word-wrap; }
+                                        Text { text: L.t("minimizeToTrayHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+                                    }
+                                    Toggle { checked: st-tray; toggled => { root.st-changed("tray", self.checked ? 1 : 0); } }
+                                }
                                 SectionHeader { text: L.t("settingsCardText"); }
                                 HorizontalLayout { alignment: start; Seg { items: [L.t("cardTextPerCard"), L.t("cardTextAllEmbossed"), L.t("cardTextAllPrinted")]; current: st-text; changed(i) => { root.st-changed("text", i); } } }
                                 SectionHeader { text: L.t("settingsDiscreet"); }
@@ -2158,7 +2228,7 @@ export component AppWindow inherits Window {
                                 }
                                 for v[i] in vault-names: VerticalLayout { spacing: 4px;
                                     HorizontalLayout { spacing: 12px;
-                                        Text { text: L.t("vault") + ": " + v; vertical-alignment: center; horizontal-stretch: 1; color: Th.on-surface; font-weight: 500; }
+                                        Text { text: L.t("vault") + L.t("colon") + v; vertical-alignment: center; horizontal-stretch: 1; color: Th.on-surface; font-weight: 500; }
                                         if hello-available: HorizontalLayout { spacing: 6px;
                                             Text { text: L.t("helloSwitch"); vertical-alignment: center; color: Th.on-surface; }
                                             Toggle { checked: st-hello[i]; toggled => { root.st-hello-toggle(i, self.checked); } }
@@ -2177,7 +2247,7 @@ export component AppWindow inherits Window {
                                     }
                                     HorizontalLayout { spacing: 4px;
                                         Btn { text: L.t("fxExportButton"); icon: Ic.download; kind: "text"; clicked => { root.st-export-firefox(i); } }
-                                        Btn { text: L.t("wlButton"); icon: Ic.wifi; kind: "text"; clicked => { root.st-import-wlan(i); } }
+                                        if auf-windows: Btn { text: L.t("wlButton"); icon: Ic.wifi; kind: "text"; clicked => { root.st-import-wlan(i); } }
                                         Rectangle { horizontal-stretch: 1; }
                                     }
                                     HorizontalLayout { spacing: 4px;
@@ -2190,13 +2260,13 @@ export component AppWindow inherits Window {
                             if st-page == "expiry": VerticalLayout { spacing: 14px;
                                 SectionHeader { text: L.t("settingsExpiry"); }
                                 Text { text: L.t("settingsExpiryHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
-                                Labeled { label: L.t("warnBank"); ComboBox { width: 190px; model: st-warn-items; current-index: st-warn[0]; selected => { root.st-changed("warn0", self.current-index); } } }
-                                Labeled { label: L.t("warnPassport"); ComboBox { width: 190px; model: st-warn-items; current-index: st-warn[1]; selected => { root.st-changed("warn1", self.current-index); } } }
-                                Labeled { label: L.t("warnId"); ComboBox { width: 190px; model: st-warn-items; current-index: st-warn[2]; selected => { root.st-changed("warn2", self.current-index); } } }
-                                Labeled { label: L.t("warnServices"); ComboBox { width: 190px; model: st-warn-items; current-index: st-warn[5]; selected => { root.st-changed("warn5", self.current-index); } } }
-                                Labeled { label: L.t("warnSoftware"); ComboBox { width: 190px; model: st-warn-items; current-index: st-warn[6]; selected => { root.st-changed("warn6", self.current-index); } } }
-                                Labeled { label: L.t("warnNotice"); ComboBox { width: 190px; model: st-warn-items; current-index: st-warn[4]; selected => { root.st-changed("warn4", self.current-index); } } }
-                                Labeled { label: L.t("warnOther"); ComboBox { width: 190px; model: st-warn-items; current-index: st-warn[3]; selected => { root.st-changed("warn3", self.current-index); } } }
+                                Labeled { label: L.t("warnBank"); ComboBox { width: 260px; model: st-warn-items; current-index: st-warn[0]; selected => { root.st-changed("warn0", self.current-index); } } }
+                                Labeled { label: L.t("warnPassport"); ComboBox { width: 260px; model: st-warn-items; current-index: st-warn[1]; selected => { root.st-changed("warn1", self.current-index); } } }
+                                Labeled { label: L.t("warnId"); ComboBox { width: 260px; model: st-warn-items; current-index: st-warn[2]; selected => { root.st-changed("warn2", self.current-index); } } }
+                                Labeled { label: L.t("warnServices"); ComboBox { width: 260px; model: st-warn-items; current-index: st-warn[5]; selected => { root.st-changed("warn5", self.current-index); } } }
+                                Labeled { label: L.t("warnSoftware"); ComboBox { width: 260px; model: st-warn-items; current-index: st-warn[6]; selected => { root.st-changed("warn6", self.current-index); } } }
+                                Labeled { label: L.t("warnNotice"); ComboBox { width: 260px; model: st-warn-items; current-index: st-warn[4]; selected => { root.st-changed("warn4", self.current-index); } } }
+                                Labeled { label: L.t("warnOther"); ComboBox { width: 260px; model: st-warn-items; current-index: st-warn[3]; selected => { root.st-changed("warn3", self.current-index); } } }
                                 SectionHeader { text: L.t("notifyHead"); }
                                 for o[k] in [
                                     { k: "archsilent", t: L.t("notifyArchive"), h: "", on: st-archive-silent },
@@ -2229,6 +2299,8 @@ export component AppWindow inherits Window {
                                     }
                                     Toggle { checked: st-browser; toggled => { root.st-changed("browser", self.checked ? 1 : 0); } }
                                 }
+                                if st-browser: Labeled { label: L.t("browserStayLabel"); ComboBox { model: st-ruhe-items; current-index: st-ruhe; selected => { root.st-changed("browserruhe", self.current-index); } } }
+                                if st-browser: Text { text: L.t("browserStayHint"); font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
                             }
                             if st-page == "backup": VerticalLayout { spacing: 14px;
                                 SectionHeader { text: L.t("settingsBackup"); }
@@ -2306,7 +2378,7 @@ export component AppWindow inherits Window {
                                 Image { x: ed-portrait ? (parent.width - parent.height / 1.5858) / 2 : 0; source: ed-preview; height: parent.height; width: ed-portrait ? parent.height / 1.5858 : parent.width; image-fit: fill; }
                                 TouchArea { mouse-cursor: pointer; clicked => { root.ed-flip(); } }
                             }
-                            HorizontalLayout { spacing: 8px; alignment: center;
+                            FlexboxLayout { spacing: 8px; alignment: center;
                                 Btn { text: L.t("changeDesign"); icon: ed-more ? Ic.expand-less : Ic.palette-outlined; kind: "outlined"; clicked => { root.ed-toggle-more(); } }
                                 Btn { text: L.t("backSide"); icon: Ic.flip; kind: "text"; clicked => { root.ed-flip(); } }
                             }
@@ -2317,7 +2389,7 @@ export component AppWindow inherits Window {
                                 }
                                 if ed-style-note != "": Text { text: ed-style-note; font-size: 12px; color: Th.tertiary; wrap: word-wrap; }
                                 TplStrip { items: ed-templates; chosen(id) => { root.ed-template(id); } }
-                                HorizontalLayout { spacing: 6px;
+                                FlexboxLayout { spacing: 6px;
                                     Btn { text: L.t("customImage"); icon: Ic.image-outlined; kind: "text"; clicked => { root.ed-custom-image(); } }
                                     Btn { text: L.t("customDesign"); icon: Ic.palette-outlined; kind: "tonal"; clicked => { root.ed-custom-design(); } }
                                 }
@@ -2353,7 +2425,7 @@ export component AppWindow inherits Window {
                                         property <int> soll: ed-gen-cols; changed soll => { self.current-index = self.soll; }
                                         selected => { root.ed-gen("cols", self.current-index); } }
                                 }
-                                HorizontalLayout { spacing: 6px; alignment: start;
+                                FlexboxLayout { spacing: 6px;
                                     Btn { text: L.t("logoOrImage"); icon: Ic.image-outlined; kind: "outlined"; clicked => { root.ed-gen("logo", 0); } }
                                     if ed-gen-logo: Btn { text: L.t("remove"); kind: "text"; clicked => { root.ed-gen("logo-clear", 0); } }
                                 }
@@ -2365,7 +2437,7 @@ export component AppWindow inherits Window {
                                 HorizontalLayout { alignment: start;
                                     Btn { text: L.t("codePhoto"); icon: Ic.image-outlined; kind: "outlined"; clicked => { root.ed-doc-photo("portrait"); } }
                                 }
-                                HorizontalLayout { spacing: 6px; alignment: start;
+                                FlexboxLayout { spacing: 6px;
                                     Btn { text: L.t("codeLogo"); icon: Ic.image-outlined; kind: "outlined"; clicked => { root.ed-gen("logo", 0); } }
                                     if ed-gen-logo: Btn { text: L.t("remove"); kind: "text"; clicked => { root.ed-gen("logo-clear", 0); } }
                                 }
@@ -2380,7 +2452,7 @@ export component AppWindow inherits Window {
                             if ed-chip-phone-ok: HorizontalLayout { alignment: start;
                                 Btn { text: L.t("chipViaPhone"); icon: Ic.smartphone; kind: "tonal"; clicked => { root.ed-chip-phone(); } }
                             }
-                            if ed-is-doc: HorizontalLayout { spacing: 6px; alignment: start;
+                            if ed-is-doc: FlexboxLayout { spacing: 6px;
                                 Btn { text: L.t("docPortrait"); icon: Ic.image-outlined; kind: "outlined"; clicked => { root.ed-doc-photo("portrait"); } }
                                 Btn { text: L.t("docPagePhoto"); icon: Ic.photo-library-outlined; kind: "outlined"; clicked => { root.ed-doc-photo("page"); } }
                             }
@@ -2418,7 +2490,7 @@ export component AppWindow inherits Window {
                                 }
                             }
                             // Ohne linke Spalte (Visum, schmales Fenster): Fotos, MRZ und Kartentyp-Link oben in der Form
-                            if !two && ed-is-doc: HorizontalLayout { spacing: 6px; alignment: start;
+                            if !two && ed-is-doc: FlexboxLayout { spacing: 6px;
                                 Btn { text: L.t("mrzFromPhoto"); icon: Ic.qr-code; kind: "tonal"; clicked => { root.ed-mrz-foto(); } }
                                 Btn { text: L.t("docPortrait"); icon: Ic.image-outlined; kind: "outlined"; clicked => { root.ed-doc-photo("portrait"); } }
                                 Btn { text: L.t("docPagePhoto"); icon: Ic.photo-library-outlined; kind: "outlined"; clicked => { root.ed-doc-photo("page"); } }
@@ -2478,10 +2550,11 @@ export component AppWindow inherits Window {
                                                 for sg in ed-tag-suggest: Chip { text: sg; clicked => { root.ed-tag-add(sg); tag-in.text = ""; } }
                                             }
                                         }
-                                        if cel.fd.kind == "_add": HorizontalLayout { alignment: start;
+                                        if cel.fd.kind == "_add": FlexboxLayout {
                                             spacing: 8px;
                                             Btn { text: L.t("addFieldThisCard"); icon: Ic.add; kind: "outlined"; clicked => { root.ed-add-field(); } }
                                             if root.ed-can-totp: Btn { text: L.t("totpSetup"); icon: Ic.password-outlined; kind: "outlined"; clicked => { root.ed-totp-add(); } }
+                                            if root.ed-can-address: Btn { text: L.t("fieldUrlMore"); icon: Ic.add; kind: "outlined"; clicked => { root.ed-address-add(); } }
                                             Btn { text: L.t("attachFile"); icon: Ic.attach-file; kind: "outlined"; clicked => { root.ed-attach(); } }
                                         }
                                         if cel.fd.kind == "_add" && root.ed-attachments.length > 0: VerticalLayout { spacing: 4px; alignment: start;
@@ -2764,7 +2837,7 @@ export component AppWindow inherits Window {
                                         }
                                     }
                                     if r.is-list: IconBtn { width: 26px; height: 26px; size: 16px; icon: Ic.edit-note;
-                                        tip: r.options != "" ? L.t("optionsEdit") + ": " + r.options : L.t("optionsEdit"); clicked => { root.te-options(r.fi); } }
+                                        tip: r.options != "" ? L.t("optionsEdit") + L.t("colon") + r.options : L.t("optionsEdit"); clicked => { root.te-options(r.fi); } }
                                     }
                                     HorizontalLayout { width: 80px; alignment: center; CheckBox { checked: r.on-card; toggled => { root.te-flag(r.fi, "card", self.checked); } } }
                                     HorizontalLayout { width: 160px; alignment: center; CheckBox { checked: r.copy; toggled => { root.te-flag(r.fi, "copy", self.checked); } } }
@@ -2815,10 +2888,10 @@ export component AppWindow inherits Window {
         dialog-width: 480px;
         dismissed => { root.gen-open = false; }
         Rectangle {
-            min-height: 56px; border-radius: 10px; background: Th.container-highest;
-            HorizontalLayout { padding-left: 12px; padding-right: 4px; padding-top: 8px; padding-bottom: 8px;
+            height: max(56px, gvl.preferred-height); border-radius: 10px; background: Th.container-highest;
+            gvl := HorizontalLayout { padding-left: 12px; padding-right: 4px; padding-top: 8px; padding-bottom: 8px;
                 Text { text: gen-value; font-family: "Consolas"; font-size: gen-words ? 15px : 16px; color: Th.on-surface; vertical-alignment: center; horizontal-stretch: 1;
-                    overflow: elide; wrap: gen-words ? TextWrap.word-wrap : TextWrap.no-wrap; }
+                    wrap: gen-words ? TextWrap.word-wrap : TextWrap.char-wrap; }
                 IconBtn { icon: Ic.refresh; tip: L.t("generatorRegenerate"); clicked => { root.gen-refresh(); } }
             }
         }
@@ -2960,8 +3033,14 @@ export component AppWindow inherits Window {
                             background: #00000001;
                             Image { width: 100%; height: 100%; source: zov.zturn < 90deg ? zoom-front : zoom-back; image-fit: fill; }
                         }
-                        // Klick dreht die Karte um
-                        TouchArea { mouse-cursor: pointer; clicked => { root.d-flip(); zfs.focus(); } }
+                        // Klick auf ein Datenfeld kopiert es, auf freier Fläche dreht er die Karte um
+                        zka := TouchArea { mouse-cursor: pointer;
+                            property <length> b: zov.portrait ? self.height / 1.5858 : self.width;
+                            clicked => {
+                                if (zov.zturn != (root.d-back ? 180deg : 0deg)) { root.d-flip(); }
+                                else { root.d-card-tap((zka.mouse-x - (zka.width - zka.b) / 2) / zka.b, zka.mouse-y / zka.height); }
+                                zfs.focus();
+                            } }
                     }
                 }
                 VerticalLayout { alignment: center;
@@ -2972,7 +3051,7 @@ export component AppWindow inherits Window {
                     }
                 }
             }
-            if d-card-fields.length > 0: HorizontalLayout { alignment: center; spacing: 8px;
+            if d-card-fields.length > 0: FlexboxLayout { alignment: center; spacing: 8px;
                 for c[i] in d-card-fields: Rectangle {
                     height: 34px; border-radius: 17px; width: zl.preferred-width + 50px;
                     background: zca.has-hover ? #ffffff38 : #ffffff1c;
@@ -2983,7 +3062,7 @@ export component AppWindow inherits Window {
                     zca := TouchArea { mouse-cursor: pointer; clicked => { root.d-copy(i); zfs.focus(); } }
                 }
             }
-            Text { text: L.t("zoomHint"); color: #ffffff90; font-size: 12px; horizontal-alignment: center; }
+            Text { text: L.t("zoomHint"); color: #ffffff90; font-size: 12px; horizontal-alignment: center; wrap: word-wrap; }
         }
     }
 
@@ -3117,7 +3196,7 @@ export component AppWindow inherits Window {
     if fo-open: DialogFrame {
         width: 100%; height: 100%;
         title: fo-title;
-        dialog-width: 430px;
+        dialog-width: 512px;
         dismissed => { root.fo-open = false; }
         Text { text: L.t("folderName"); font-size: 12px; color: Th.on-surface-variant; }
         LineEdit { text <=> root.fo-name; accepted => { root.fo-save(); } init => { self.focus(); } }
@@ -3208,7 +3287,7 @@ export component AppWindow inherits Window {
         width: im-roll.visible-width;
         height: max(im-roll.visible-height, im-lay.min-height);
         im-lay := VerticalLayout { spacing: 16px;
-        Text { text: (im-kind == 3 ? L.t("gaHint") : im-kind == 2 ? L.t("wlHint") : im-kind == 1 ? L.t("ewHint") : L.t("importAnyHint")) + " " + L.t("vault") + ": " + im-vault; font-size: 13px; color: Th.on-surface-variant; wrap: word-wrap; }
+        Text { text: (im-kind == 3 ? L.t("gaHint") : im-kind == 2 ? L.t("wlHint") : im-kind == 1 ? L.t("ewHint") : L.t("importAnyHint")) + " " + L.t("vault") + L.t("colon") + im-vault; font-size: 13px; color: Th.on-surface-variant; wrap: word-wrap; }
         Rectangle { border-radius: 12px; border-width: 1px; border-color: Th.outline-variant; height: 48px;
             HorizontalLayout { padding-left: 12px; padding-right: 4px; spacing: 8px;
                 Icon { icon: Ic.description-outlined; font-size: 20px; }
@@ -3304,7 +3383,7 @@ export component AppWindow inherits Window {
         HorizontalLayout { spacing: 8px;
             Rectangle { horizontal-stretch: 1; }
             Btn { text: L.t("cancel"); kind: "text"; clicked => { root.im-cancel(); } }
-            Btn { text: im-ready ? im-button : im-kind == 0 ? L.t("importAnyButton") : L.t("importTitle"); enabled: im-ready; clicked => { root.im-run(); } }
+            Btn { text: im-ready || im-kind == 3 ? im-button : im-kind == 0 ? L.t("importAnyButton") : im-kind == 1 ? L.t("ewTitle") : L.t("wlTitle"); enabled: im-ready; clicked => { root.im-run(); } }
         }
         }
         }
@@ -3419,16 +3498,17 @@ export component AppWindow inherits Window {
         dialog-width: 660px;
         dismissed => { root.neu-open = false; }
         nsv := ScrollView {
-            height: max(48px, min(neu-zeilen.length * 66px, root.height - 260px));
+            // Zugabe: Slint schätzt umbrechende Texte etwas zu knapp, sonst stünde bei passendem Inhalt eine Leiste da.
+            height: max(48px, min(max(nlay.preferred-height, nlay.min-height) + 16px, root.height - 260px));
             content-width: self.visible-width;
-            VerticalLayout {
+            nlay := VerticalLayout {
                 width: nsv.visible-width;
                 alignment: start; spacing: 10px;
                 for a in neu-zeilen: VerticalLayout { spacing: 2px;
                     Text { text: a.feld; font-size: 12px; color: Th.on-surface-variant; }
                     Text { text: a.vorher + "  →  " + a.nachher; color: Th.on-surface; wrap: word-wrap; }
                     if a.pruefen: Text { text: L.t("pleaseCheck"); font-size: 11px; color: Th.tertiary; }
-                    if a.quelle != "": Text { text: L.t("bankDataSource") + ": " + a.quelle; font-size: 11px; color: Th.on-surface-variant; wrap: word-wrap; }
+                    if a.quelle != "": Text { text: L.t("bankDataSource") + L.t("colon") + a.quelle; font-size: 11px; color: Th.on-surface-variant; wrap: word-wrap; }
                 }
             }
         }
@@ -3473,11 +3553,11 @@ export component AppWindow inherits Window {
                 }
             }
             HorizontalLayout { alignment: center; spacing: 10px;
-                Text { text: L.t("syncCode") + ":"; vertical-alignment: center; color: Th.on-surface-variant; }
+                Text { text: L.t("syncCode") + L.t("colon"); vertical-alignment: center; color: Th.on-surface-variant; }
                 Text { text: pair-code; font-size: 30px; font-weight: 700; letter-spacing: 3px; color: Th.on-surface; }
             }
-            EigenesNetz { name: root.netz-name; passwort: root.netz-passwort; fehler: root.netz-fehler; qr: root.netz-qr; busy: root.netz-busy; schalten => { root.netz-schalten(); } }
-            Text { text: L.t("syncAddress") + ": " + pair-addrs; horizontal-alignment: center; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
+            if auf-windows: EigenesNetz { name: root.netz-name; passwort: root.netz-passwort; fehler: root.netz-fehler; qr: root.netz-qr; busy: root.netz-busy; schalten => { root.netz-schalten(); } }
+            Text { text: L.t("syncAddress") + L.t("colon") + pair-addrs; horizontal-alignment: center; font-size: 12px; color: Th.on-surface-variant; wrap: word-wrap; }
             HorizontalLayout { spacing: 8px;
                 if pair-busy: Spinner { indeterminate: true; width: 24px; height: 24px; }
                 Text { text: pair-status; color: Th.primary; vertical-alignment: center; horizontal-alignment: center; wrap: word-wrap; horizontal-stretch: 1; }
@@ -3533,7 +3613,7 @@ export component AppWindow inherits Window {
 
     // Fester Hinweis, solange kopierte Daten länger in der Zwischenablage liegen.
     if clip-note != "": Rectangle {
-        y: root.height - (snack != "" ? 140px : 76px);
+        y: root.height - 76px - (snack != "" ? root.snack-hoehe + 8px : 0px);
         height: 52px;
         x: (root.width - self.width) / 2;
         width: min(520px, root.width - 32px);
@@ -3549,14 +3629,16 @@ export component AppWindow inherits Window {
     }
 
     if snack != "": Rectangle {
-        y: root.height - 76px;
-        height: 56px;
+        y: root.height - 20px - self.height;
+        height: max(56px, snl.preferred-height);   // lange Meldungen ganz zeigen
+        init => { root.snack-hoehe = self.height; }
+        changed height => { root.snack-hoehe = self.height; }
         x: (root.width - self.width) / 2;
         width: min(600px, root.width - 32px);
         border-radius: 8px;
         background: Th.inverse-surface;
         drop-shadow-blur: 8px; drop-shadow-color: #00000044;
-        HorizontalLayout { padding-left: 16px; padding-right: 8px; spacing: 8px;
+        snl := HorizontalLayout { padding-left: 16px; padding-right: 8px; padding-top: 10px; padding-bottom: 10px; spacing: 8px;
             Text { text: snack; color: Th.on-inverse-surface; vertical-alignment: center; wrap: word-wrap; horizontal-stretch: 1; }
             if snack-action != "": Rectangle { width: sa.preferred-width + 24px;
                 sa := Text { text: snack-action; color: Th.dark ? #00696e : #80d4d9; font-weight: 600; }

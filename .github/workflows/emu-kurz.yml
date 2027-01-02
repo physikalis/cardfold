@@ -1,0 +1,40 @@
+name: Emulator kurz
+on: { push: { branches: ["claude/kurz-emu"] } }
+permissions: { contents: read, actions: read }
+jobs:
+  pruefen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 34, abi: arm64-v8a, teil: "geraetesperre tastatur_passwort" }
+          - { api: 34, abi: arm64-v8a, teil: "geraetesperre tastatur_passwort lauf1" }
+          - { api: 30, abi: x86_64, teil: "geraetesperre tastatur_passwort" }
+          - { api: 30, abi: x86_64, teil: "geraetesperre tastatur_passwort lauf1" }
+    env: { ANDROID_AVD_HOME: "${{ github.workspace }}/avd" }
+    steps:
+      - uses: actions/checkout@v7
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh run download 53283483937 --repo "$GITHUB_REPOSITORY" -n emulator-apk-${{ matrix.abi }} -D apk
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - env: { ABBILD: "system-images;android-${{ matrix.api }};google_apis;x86_64" }
+        run: |
+          mkdir -p ergebnis "$ANDROID_AVD_HOME"
+          werkzeug="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$werkzeug/sdkmanager" platform-tools emulator "$ABBILD" > /dev/null
+          echo no | "$werkzeug/avdmanager" create avd -n probe -k "$ABBILD" -d pixel_5
+          nohup "$ANDROID_HOME/emulator/emulator" -avd probe -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect \
+            -camera-back none -camera-front none -memory 4096 > ergebnis/emulator.txt 2>&1 &
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          timeout 600 bash -c 'adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
+      - env: { PYTHONUNBUFFERED: "1" }
+        run: python3 android/probe/emulator.py apk ergebnis ${{ matrix.teil }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "kurz-${{ strategy.job-index }}", path: ergebnis, retention-days: 3 }

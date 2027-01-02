@@ -2,6 +2,7 @@ package de.physikalis.cardfold.rs
 
 import android.app.Activity
 import android.content.Context
+import android.content.SharedPreferences
 import android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import android.hardware.biometrics.BiometricPrompt
 import android.os.Build
@@ -12,6 +13,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import java.io.File
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -21,45 +23,61 @@ import javax.crypto.spec.GCMParameterSpec
 /**
  * Hauptpasswort mit einem Keystore-Schlüssel verschlüsselt ablegen, der nur nach Fingerabdruck
  * (BIOMETRIC_STRONG, je Nutzung) entsperrt wird. Neue Fingerabdrücke machen den Schlüssel ungültig.
+ * Jeder Tresor (Dateiname) hat seinen eigenen Platz mit eigenem Schlüssel; keiner berührt den eines anderen.
  */
 object Bio {
     private const val ALIAS = "cardfold_hauptpasswort"
     private const val TRANSFORM = "AES/GCM/NoPadding"
 
-    private fun prefs(c: Context) = c.getSharedPreferences("bio", Context.MODE_PRIVATE)
+    private class Platz(val ct: ByteArray, val iv: ByteArray, val alias: String)
+
+    /** Ablage der Plätze; den einen Platz früherer Fassungen dabei seinem Tresor zuordnen (sein Schlüssel bleibt gültig). */
+    @Synchronized
+    private fun prefs(c: Context): SharedPreferences {
+        val p = c.getSharedPreferences("bio", Context.MODE_PRIVATE)
+        val ct = p.getString("ct", null) ?: return p
+        fun lies(n: String) = File(c.filesDir, n).takeIf { it.exists() }?.readText()?.trim()?.takeIf { it.isNotEmpty() }
+        val tresor = lies("bio_tresor") ?: lies("aktuell") ?: c.filesDir.list()?.filter { it.endsWith(".kdbx") }?.minOrNull() ?: return p
+        p.edit().putString("ct:$tresor", ct).putString("iv:$tresor", p.getString("iv", null)).putString("alias:$tresor", ALIAS)
+            .remove("ct").remove("iv").commit()
+        return p
+    }
+
+    private fun platz(c: Context, tresor: String): Platz? {
+        val p = prefs(c)
+        val ct = p.getString("ct:$tresor", null) ?: return null
+        val iv = p.getString("iv:$tresor", null) ?: return null
+        return Platz(unb64(ct), unb64(iv), p.getString("alias:$tresor", ALIAS)!!)
+    }
+
     private fun b64(b: ByteArray) = Base64.encodeToString(b, Base64.NO_WRAP)
     private fun unb64(s: String) = Base64.decode(s, Base64.NO_WRAP)
 
-    fun enrolled(c: Context) = prefs(c).contains("ct")
+    fun enrolled(c: Context, tresor: String) = platz(c, tresor) != null
 
-    /** Gespeichertes Passwort und Schlüssel verwerfen (z. B. nach Änderung des Hauptpassworts). */
-    fun clear(c: Context) {
-        prefs(c).edit().clear().apply()
-        try { KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.deleteEntry(ALIAS) } catch (_: Exception) { }
+    /** Gespeichertes Passwort und Schlüssel dieses Tresors verwerfen (z. B. nach Änderung des Hauptpassworts). */
+    fun clear(c: Context, tresor: String) {
+        val alias = platz(c, tresor)?.alias
+        prefs(c).edit().remove("ct:$tresor").remove("iv:$tresor").remove("alias:$tresor").commit()
+        alias?.let { deleteKey(it) }
     }
 
-    /**
-     * Gilt der Fingerabdruck für den Tresor, den Autofill öffnet (Datei „aktuell“)? Er gehört zu dem Tresor,
-     * der in „bio_tresor“ steht; fehlt „aktuell“, nimmt Rust den ersten Tresor nach Namen.
-     */
-    fun matchesCurrent(c: Context): Boolean {
-        if (!enrolled(c)) return false
-        val dir = c.filesDir
-        val bio = java.io.File(dir, "bio_tresor").takeIf { it.exists() }?.readText()?.trim() ?: return true
-        val cur = java.io.File(dir, "aktuell").takeIf { it.exists() }?.readText()?.trim()
-            ?: dir.listFiles()?.filter { it.name.endsWith(".kdbx") }?.map { it.name }?.sorted()?.firstOrNull()
-        return cur == null || cur == bio
+    private fun keystore() = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+
+    private fun deleteKey(alias: String) { try { keystore().deleteEntry(alias) } catch (_: Exception) { } }
+
+    /** Schlüssel, zu denen kein Platz gehört (Einrichten abgebrochen, App beendet). */
+    private fun tidyKeys(c: Context) {
+        val used = prefs(c).all.filterKeys { it.startsWith("alias:") }.values.toSet()
+        try { keystore().aliases().toList().filter { it.startsWith(ALIAS) && it !in used }.forEach { deleteKey(it) } } catch (_: Exception) { }
     }
 
-    private fun existingKey(): SecretKey? {
-        val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        return ks.getKey(ALIAS, null) as? SecretKey
-    }
+    private fun existingKey(alias: String): SecretKey? = keystore().getKey(alias, null) as? SecretKey
 
-    private fun newKey(): SecretKey {
+    private fun newKey(alias: String): SecretKey {
         val kg = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
         kg.init(
-            KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+            KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
                 .setKeySize(256)
@@ -76,45 +94,48 @@ object Bio {
         return kg.generateKey()
     }
 
-    fun encrypt(a: Activity, pw: String, done: (Boolean, String) -> Unit) {
+    /** Platz einrichten: eigener neuer Schlüssel; ein bisheriger Platz des Tresors gilt, bis der neue steht. */
+    fun encrypt(a: Activity, tresor: String, pw: String, done: (Boolean, String) -> Unit) {
+        tidyKeys(a)
+        val alias = "${ALIAS}_${System.currentTimeMillis()}"
+        val fail = { msg: String -> deleteKey(alias); done(false, msg) }
         try {
             val c = Cipher.getInstance(TRANSFORM)
-            c.init(Cipher.ENCRYPT_MODE, newKey())
-            prompt(a, T.t(a, "andKtBioSetupTitle"), c, { cc ->
-                val ct = cc.doFinal(pw.toByteArray(Charsets.UTF_8))
-                prefs(a).edit().putString("ct", b64(ct)).putString("iv", b64(cc.iv)).apply()
+            c.init(Cipher.ENCRYPT_MODE, newKey(alias))
+            prompt(a, T.t(a, "andKtBioSetupTitle"), tresor, c, { cc -> cc.doFinal(pw.toByteArray(Charsets.UTF_8)) to cc.iv }, { (ct, iv) ->
+                val alt = platz(a, tresor)?.alias
+                prefs(a).edit().putString("ct:$tresor", b64(ct)).putString("iv:$tresor", b64(iv)).putString("alias:$tresor", alias).commit()
+                alt?.let { deleteKey(it) }
                 done(true, T.t(a, "andKtBioSetupDone"))
-            }, { done(false, it) })
+            }, fail)
         } catch (e: Exception) {
-            done(false, T.t(a, "andKtError", "error" to (e.message ?: "")))
+            fail(T.t(a, "andKtError", "error" to (e.message ?: "")))
         }
     }
 
-    fun decrypt(a: Activity, done: (String?, String) -> Unit) {
-        val p = prefs(a)
-        val ct = p.getString("ct", null)
-        val iv = p.getString("iv", null)
-        if (ct == null || iv == null) { done(null, T.t(a, "andKtBioNotSetUp")); return }
+    fun decrypt(a: Activity, tresor: String, done: (String?, String) -> Unit) {
+        val p = platz(a, tresor) ?: run { done(null, T.t(a, "andKtBioNotSetUp")); return }
         try {
-            val k = existingKey() ?: run { p.edit().clear().apply(); done(null, T.t(a, "andKtBioKeyMissing")); return }
+            val k = existingKey(p.alias) ?: run { clear(a, tresor); done(null, T.t(a, "andKtBioKeyMissing")); return }
             val c = Cipher.getInstance(TRANSFORM)
-            c.init(Cipher.DECRYPT_MODE, k, GCMParameterSpec(128, unb64(iv)))
-            prompt(a, T.t(a, "biometricReason"), c, { cc -> done(String(cc.doFinal(unb64(ct)), Charsets.UTF_8), "") }, { done(null, it) })
+            c.init(Cipher.DECRYPT_MODE, k, GCMParameterSpec(128, p.iv))
+            prompt(a, T.t(a, "biometricReason"), tresor, c, { cc -> String(cc.doFinal(p.ct), Charsets.UTF_8) }, { done(it, "") }, { done(null, it) })
         } catch (e: KeyPermanentlyInvalidatedException) {
-            p.edit().clear().apply()
+            clear(a, tresor)
             done(null, T.t(a, "andKtBioChanged"))
         } catch (e: Exception) {
             done(null, T.t(a, "andKtError", "error" to (e.message ?: "")))
         }
     }
 
-    private fun prompt(a: Activity, title: String, c: Cipher, ok0: (Cipher) -> Unit, fail0: (String) -> Unit) {
+    /** [work] rechnet mit dem freigegebenen Schlüssel; auch sein Fehler erreicht [fail0]. */
+    private fun <R> prompt(a: Activity, title: String, tresor: String, c: Cipher, work: (Cipher) -> R, ok: (R) -> Unit, fail0: (String) -> Unit) {
         // ANDROID9: Android 9 meldet „Passwort eingeben“ zusätzlich als Fehler; nur die erste Antwort zählt.
         var answered = false
-        val ok: (Cipher) -> Unit = { if (!answered) { answered = true; ok0(it) } }
         val fail: (String) -> Unit = { if (!answered) { answered = true; fail0(it) } }
         val bp = BiometricPrompt.Builder(a)
             .setTitle(title)
+            .setSubtitle(tresor.removeSuffix(".kdbx"))
             .setDescription(T.t(a, "andKtBioSubtitle"))  // Untertitel ist einzeilig und wurde am Wiko abgeschnitten
             // ANDROID9: vor Android 11 ohne Auswahl; ein CryptoObject verlangt dort ohnehin starke Biometrie.
             .apply { if (Build.VERSION.SDK_INT >= 30) setAllowedAuthenticators(BIOMETRIC_STRONG) }
@@ -123,7 +144,10 @@ object Bio {
         bp.authenticate(BiometricPrompt.CryptoObject(c), CancellationSignal(), a.mainExecutor,
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(r: BiometricPrompt.AuthenticationResult) {
-                    try { ok(r.cryptoObject!!.cipher!!) } catch (e: Exception) { fail(T.t(a, "andKtError", "error" to (e.message ?: ""))) }
+                    if (answered) return
+                    val x = try { work(r.cryptoObject!!.cipher!!) } catch (e: Exception) { fail(T.t(a, "andKtError", "error" to (e.message ?: ""))); return }
+                    answered = true
+                    ok(x)
                 }
                 override fun onAuthenticationError(code: Int, msg: CharSequence) { fail(msg.toString()) }
             })
@@ -142,18 +166,16 @@ object Bio {
      * [hint] meldet Zwischenstände (falscher Finger …), [done] das Ende: Passwort oder null mit Grund.
      */
     @Suppress("DEPRECATION")
-    fun listen(a: Activity, hint: (String) -> Unit, done: (String?, String) -> Unit): Boolean {
+    fun listen(a: Activity, tresor: String, hint: (String) -> Unit, done: (String?, String) -> Unit): Boolean {
         stopListening()
         val fm = a.getSystemService(android.hardware.fingerprint.FingerprintManager::class.java) ?: return false
         try { if (!fm.isHardwareDetected || !fm.hasEnrolledFingerprints()) return false } catch (_: SecurityException) { return false }
-        val p = prefs(a)
-        val ct = p.getString("ct", null) ?: return false
-        val iv = p.getString("iv", null) ?: return false
+        val p = platz(a, tresor) ?: return false
         val c = try {
-            val k = existingKey() ?: return false
-            Cipher.getInstance(TRANSFORM).apply { init(Cipher.DECRYPT_MODE, k, GCMParameterSpec(128, unb64(iv))) }
+            val k = existingKey(p.alias) ?: return false
+            Cipher.getInstance(TRANSFORM).apply { init(Cipher.DECRYPT_MODE, k, GCMParameterSpec(128, p.iv)) }
         } catch (e: KeyPermanentlyInvalidatedException) {
-            p.edit().clear().apply()
+            clear(a, tresor)
             done(null, T.t(a, "andKtBioChanged"))
             return false
         } catch (e: Exception) { return false }
@@ -165,8 +187,9 @@ object Bio {
                 override fun onAuthenticationSucceeded(r: android.hardware.fingerprint.FingerprintManager.AuthenticationResult) {
                     if (!mine()) return
                     listening = null
-                    try { done(String(r.cryptoObject.cipher.doFinal(unb64(ct)), Charsets.UTF_8), "") }
-                    catch (e: Exception) { done(null, T.t(a, "andKtError", "error" to (e.message ?: ""))) }
+                    val pw = try { String(r.cryptoObject.cipher.doFinal(p.ct), Charsets.UTF_8) }
+                        catch (e: Exception) { done(null, T.t(a, "andKtError", "error" to (e.message ?: ""))); return }
+                    done(pw, "")
                 }
                 override fun onAuthenticationFailed() { if (mine()) hint(T.t(a, "andKtBioNotRecognized")) }
                 override fun onAuthenticationHelp(code: Int, msg: CharSequence?) { if (mine() && msg != null) hint(msg.toString()) }

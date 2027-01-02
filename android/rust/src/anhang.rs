@@ -35,7 +35,7 @@ pub fn waehlen(w: Wofuer) {
     crate::call_void("pickDataFiles");
 }
 
-/// Die nächste Auswahl gilt wieder einem Datenpaket (eine abgebrochene Auswahl meldet sich nicht).
+/// Auswahl abgebrochen oder erledigt: Die nächste gilt wieder einem Datenpaket.
 pub fn auswahl_vergessen() { WOFUER.with(|x| *x.borrow_mut() = None); }
 
 /// Beim Sperren: nichts Entschlüsseltes behalten.
@@ -84,7 +84,7 @@ fn vorschlaege(s: &mut St) -> Vec<String> {
     alle.sort_by_key(|t| t.to_lowercase());
     alle.dedup_by(|a, b| a.eq_ignore_ascii_case(b));
     if let Some(ed) = s.ed.as_ref() { alle.retain(|t| !ed.work.tags.iter().any(|x| x.eq_ignore_ascii_case(t))); }
-    alle
+    alle.iter().map(|t| crate::i18n::tag_zeigen(t, crate::sprache::aktuell())).collect()
 }
 
 /// Anhänge und Schlagwörter des Editors anzeigen.
@@ -93,7 +93,7 @@ pub fn zeigen(s: &mut St) {
     let Some(ed) = s.ed.as_ref() else { return };
     let w = s.w();
     w.set_ed_attachments(liste(anhaenge(ed)));
-    w.set_ed_tags(liste(ed.work.tags.clone()));
+    w.set_ed_tags(liste(ed.work.tags.iter().map(|t| crate::i18n::tag_zeigen(t, crate::sprache::aktuell())).collect()));
     w.set_ed_tag_suggest(liste(vor));
 }
 
@@ -122,7 +122,7 @@ fn entfernen(i: usize) {
 }
 
 fn tag_neu(tag: &str) {
-    let tag = tag.trim().trim_start_matches('#').trim().to_string();
+    let tag = crate::i18n::tag_speichern(tag.trim().trim_start_matches('#').trim(), crate::sprache::aktuell());
     with_st(|s| {
         let Some(ed) = s.ed.as_mut() else { return };
         if tag.is_empty() || ed.work.tags.iter().any(|t| t.eq_ignore_ascii_case(&tag)) { return; }

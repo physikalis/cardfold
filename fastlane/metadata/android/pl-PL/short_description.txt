@@ -1,0 +1,1 @@
+Portfel i menedżer haseł w formie kart – offline, zgodny z KeePass

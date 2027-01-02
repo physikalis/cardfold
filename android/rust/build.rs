@@ -1,6 +1,7 @@
 include!("../../src/bauhilfe.rs");
 
 fn main() {
+    println!("cargo:rustc-check-cfg=cfg(ohne_pdf)"); // nur der Leser im Browser setzt das
     // Version für die Einstellungen: Nummer aus der Cargo.toml des Hauptprogramms, Build = Anzahl der Commits (leer ohne Git oder bei gekürztem Verlauf).
     let git = |a: &[&str]| std::process::Command::new("git").args(a).output().ok().filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string());

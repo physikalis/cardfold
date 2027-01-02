@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "Cardfold";
+"NSLocalNetworkUsageDescription" = "Cardfold sincronizza le casseforti direttamente con i tuoi dispositivi nella rete Wi-Fi.";
+"NSFaceIDUsageDescription" = "Cardfold sblocca la tua cassaforte con Face ID.";
+"NSCameraUsageDescription" = "Cardfold usa la fotocamera per leggere codici QR, codici a barre e le righe dei documenti d’identità. Le immagini non vengono salvate.";
+"NFCReaderUsageDescription" = "Cardfold legge il chip del tuo passaporto o della tua carta d’identità e inserisce i dati nella tua cassaforte.";

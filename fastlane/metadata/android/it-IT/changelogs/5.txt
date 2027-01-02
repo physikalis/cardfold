@@ -1,0 +1,1 @@
+La compilazione ora riconosce anche i campi per codici monouso non contrassegnati dai siti. Novità: tastiera dedicata per le app senza compilazione, altre sette lingue, backup da vedere e aprire sul dispositivo. Al blocco i dati già inseriti non vanno più persi. La sincronizzazione unisce le modifiche simultanee e funziona anche tramite cavo USB o un Wi-Fi aperto dal PC.

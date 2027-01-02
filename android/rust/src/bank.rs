@@ -274,7 +274,7 @@ pub fn bankzeilen(s: &mut St) -> Vec<(PickRow, Option<String>)> {
         out.push((PickRow { title: ss(""), sub: ss(""), head: ss(land), on: false }, None));
         for b in banken {
             let sub = if b.kurz() != b.name() { b.kurz().to_string() } else { String::new() };
-            out.push((PickRow { title: ss(b.name()), sub: ss(sub), head: ss(""), on: Some(&b.id) == aktuell.as_ref() }, Some(b.id.clone())));
+            out.push((PickRow { title: ss(crate::i18n::name(b.name(), crate::sprache::aktuell())), sub: ss(sub), head: ss(""), on: Some(&b.id) == aktuell.as_ref() }, Some(b.id.clone())));
         }
     }
     out

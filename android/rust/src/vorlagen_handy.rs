@@ -22,6 +22,7 @@ impl App {
     fn scale(&self) -> f32 { self.w().window().scale_factor().min(2.0) * 0.48 }
     fn t(&self, k: &str) -> String { tr(eigener_text(k)) }
     fn tf(&self, k: &str, a: &[(&str, &str)]) -> String { trf(eigener_text(k), a) }
+    fn name_lokal(&self, n: &str) -> String { crate::i18n::name(n, crate::sprache::aktuell()) }
     fn snack(&mut self, text: String, _knopf: Option<()>) { flash(text); }
 }
 

@@ -88,7 +88,7 @@ const SLINT_OHNE_PRUEFUNG: &[(&str, &str)] = &[
 #[test]
 fn keine_festen_texte_in_slint() {
     let mut pfade = dateien("ui", "slint");
-    pfade.push(wurzel().join("android/rust/ui/android.slint"));
+    pfade.extend(dateien("android/rust/ui", "slint"));
     let mut fehler = vec![];
     for p in &pfade {
         let name = p.file_name().unwrap().to_string_lossy().to_string();
@@ -136,6 +136,8 @@ const RUST_AUSNAHMEN: &[(&str, &str, &str)] = &[
     ("esta.rs", "mär", "Monatsname, der aus dem ESTA-PDF gelesen wird, keine Anzeige"),
     ("mrz_lesen.rs", "lage {lage}", "Diagnoseausgabe der MRZ-Erkennung für die Entwicklung"),
     ("pass_chip.rs", "", "technische Diagnose des Chip-Protokolls (ICAO 9303); die Oberfläche zeigt übersetzte chipErr…-Meldungen"),
+    ("zwischenstand.rs", "{jetzt}.entwurf", "Name der Entwurfsdatei, keine Anzeige"),
+    ("zwischenstand.rs", "{jetzt}.neu", "Name der Entwurfsdatei beim Schreiben, keine Anzeige"),
     ("sync.rs", "keine Chip-Anfrage", "Protokollprüfung der Chip-Anfrage; die Oberfläche zeigt übersetzte Gründe (grund::…)"),
     ("sync.rs", "Kennung ungültig", "Protokollprüfung der Chip-Anfrage; die Oberfläche zeigt übersetzte Gründe (grund::…)"),
     ("sync.rs", "Dokumentdaten ungültig", "Protokollprüfung der Chip-Anfrage; die Oberfläche zeigt übersetzte Gründe (grund::…)"),
@@ -149,6 +151,7 @@ const RUST_OHNE_PRUEFUNG: &[(&str, &str)] = &[
     ("i18n.rs", "Übersetzungsmodul selbst (Tests mit Beispieltexten)"),
     ("i18n_pruefung.rs", "dieser Prüftest (Wortliste)"),
     ("oberflaeche_test.rs", "Oberflächentest, prüft deutsche Texte"),
+    ("klickfeld_test.rs", "Test des Klicks auf die Karte, nur Meldungen des Tests"),
     ("ohne_logos_test.rs", "Test der Kartenvorlagen ohne Logos, nur Meldungen des Tests"),
     ("code_karten_entwurf.rs", "Entwurfsbilder zur Freigabe, nur im Test (#[cfg(test)] in doks.rs)"),
     ("doks.rs", "Ausweis- und Passvorlagen: Aufdruck in der Sprache des ausstellenden Staates (Daten)"),
@@ -250,4 +253,35 @@ fn pruefung_erkennt_feste_texte() {
     assert_eq!(ohne_escapes(r"\u{e59d}"), "");
     assert!(deutsch("Speichern fehlgeschlagen") && deutsch("Größe") && !deutsch("Card Number"));
     assert_eq!(schluessel_nach(r#"x = tr("abc"); y = str("no"); z = trf( "def", &[])"#, "tr(", true), ["abc"]);
+}
+
+/// Eingebaute Namen (Muster, Ausweisvorlagen, Länderzusätze der Banken) erscheinen in jeder Sprache übersetzt.
+#[test]
+fn eingebaute_namen_sind_uebersetzt() {
+    // Bezeichnungen in der Landessprache und Eigennamen bleiben überall gleich
+    const GLEICH: &[&str] = &["EU", "DNI", "Pasaporte", "Carné de Extranjería", "Passport Card", "Driver License", "Driver Licence", "Driver's Licence", "Driving Licence",
+        "Führerausweis", "Licencia de conducir", "Licencia de conductor", "Licencia de conducción", "Licencia Nacional de Conducir", "Carteira Nacional de Habilitação"];
+    let t = crate::templates::Templates::load();
+    let mut namen: Vec<String> = t.base.iter().map(|d| d.name.clone()).collect();
+    namen.extend(crate::vorlagen::alle().into_iter().filter(|v| !v.eigene).map(|v| v.name));
+    assert!(namen.len() > 100, "nur {} Namen", namen.len());
+    let fr = crate::i18n::index("fr").unwrap();
+    let ja = crate::i18n::index("ja").unwrap();
+    let mut fehler = vec![];
+    for n in &namen {
+        for (deutsch, j) in n.split(" · ").zip(crate::i18n::name(n, ja).split(" · ")) {
+            if deutsch == j && !GLEICH.contains(&deutsch) { fehler.push(format!("{n}: {deutsch}")); }
+        }
+    }
+    assert!(fehler.is_empty(), "nicht übersetzt (Schlüssel name_… oder design_country_… anlegen):\n{}", fehler.join("\n"));
+    assert_eq!(crate::i18n::name("Spanien · Reisepass", fr), "Espagne · Passeport");
+    assert_eq!(crate::i18n::name("Revolut (Litauen)", fr), "Revolut (Lituanie)");
+    assert_eq!(crate::i18n::name("BIL (Banque Internationale à Luxembourg)", fr), "BIL (Banque Internationale à Luxembourg)");
+    assert_eq!(crate::i18n::name("Spanien · Reisepass", 0), "Spanien · Reisepass");
+    // Schlagwort der Bankkarten: überall übersetzt angezeigt, überall gleich gespeichert
+    for l in 0..crate::i18n::anzahl() {
+        let t = crate::i18n::tag_zeigen("Bankkarte", l);
+        assert_eq!((t.as_str(), crate::i18n::tag_speichern(&t, l).as_str()), (crate::i18n::tr("type_credit_card", l).as_str(), "Bankkarte"));
+    }
+    assert_eq!(crate::i18n::tag_speichern("Reise", fr), "Reise");
 }

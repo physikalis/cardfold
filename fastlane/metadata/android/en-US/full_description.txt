@@ -3,12 +3,12 @@
 <ul>
 <li>No internet connection, no account, no ads, no trackers.</li>
 <li>Vault in the open KeePass format (KDBX 4): readable with KeePassXC, KeePass and other programs.</li>
-<li>Sync with your PC only directly over your own Wi-Fi, end-to-end encrypted.</li>
+<li>Sync with your PC only directly over Wi-Fi or a USB cable, end-to-end encrypted.</li>
 </ul>
 <p><b>Features</b></p>
 <ul>
 <li>Fingerprint unlock, automatic lock, screenshots blocked (can be turned off).</li>
-<li>Autofill for apps and websites, including one-time codes.</li>
+<li>Autofill in apps and on websites, including one-time codes and cards; a dedicated keyboard for apps that do not support autofill.</li>
 <li>Two-factor codes (TOTP) with import from Google Authenticator.</li>
 <li>Password and passphrase generator, security overview (weak, reused, old and expired passwords) – all on the device.</li>
 <li>Loyalty and membership cards with barcode to show at the checkout.</li>
@@ -17,7 +17,7 @@
 <li>Your own card images, colours and card types, file attachments, tags and categories.</li>
 <li>Key file as a second factor for the vault, printable emergency sheet.</li>
 <li>KeePass field references, placeholders and passkeys are read and kept unchanged.</li>
-<li>Interface in German, English and Spanish; more languages can be loaded.</li>
+<li>Interface in German, English, Spanish, French, Italian, Portuguese, Dutch, Polish, Japanese and Korean; more languages can be loaded.</li>
 </ul>
 <p><b>Coats of arms for passports and IDs</b></p>
 <p>If a coat of arms is missing, create it yourself in the <a href="https://physikalis.github.io/wappen-werkstatt/">coat of arms workshop</a> on GitHub and import the file in the settings.</p>

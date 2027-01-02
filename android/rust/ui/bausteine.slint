@@ -44,6 +44,27 @@ export component WrapCheck inherits Rectangle {
     }
 }
 
+// Seitentitel: Passt er nicht in eine Zeile, wird er kleiner und darf zweizeilig stehen.
+export component Titel inherits Rectangle {
+    in property <string> text;
+    in property <length> groesse: 20px;
+    in property <bool> zweizeilig: true;
+    horizontal-stretch: 1;
+    min-width: 40px;
+    min-height: root.zweizeilig ? 44px : root.groesse * 1.4;
+    // x und y fest: sonst hinge die Breite des Titels von seiner eigenen Schriftgröße ab
+    probe := Text { x: 0; y: 0; visible: false; text: root.text; font-size: root.groesse; font-weight: 600; }
+    property <length> schrift: probe.preferred-width > root.width ? 16px : root.groesse;
+    umbruch := Text { x: 0; y: 0; visible: false; width: root.width; text: root.text; font-size: root.schrift; font-weight: 600; wrap: word-wrap; }
+    Text {
+        x: 0; y: 0; width: 100%; height: 100%;
+        text: root.text; font-size: root.schrift; font-weight: 600; color: Th.on-surface;
+        wrap: root.zweizeilig ? word-wrap : no-wrap; overflow: elide;
+        // Passt er nicht in zwei Zeilen, von oben: mittig verschwände seine erste Zeile.
+        vertical-alignment: root.zweizeilig && umbruch.preferred-height > root.height ? top : center;
+    }
+}
+
 // Kopfzeile mit Zurück-Pfeil und Titel.
 export component Bar inherits HorizontalLayout {
     in property <string> title;
@@ -51,6 +72,6 @@ export component Bar inherits HorizontalLayout {
     callback back;
     padding-left: 4px; padding-right: 8px; height: 56px; spacing: 4px;
     IconBtn { icon: root.icon; tip: L.t("back"); size: 24px; width: 48px; height: 48px; clicked => { root.back(); } }
-    Text { text: root.title; font-size: 20px; font-weight: 600; color: Th.on-surface; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+    Titel { text: root.title; }
     @children
 }
