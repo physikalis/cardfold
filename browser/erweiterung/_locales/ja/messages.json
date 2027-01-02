@@ -1,0 +1,203 @@
+{
+ "name": {
+  "message": "Cardfold – 自動入力"
+ },
+ "beschreibung": {
+  "message": "Cardfold のログイン情報、2 要素認証コード、カード情報を、クリックしたときだけ Web サイトに入力します。データは収集しません。"
+ },
+ "kuerzelAusfuellen": {
+  "message": "一致するログイン情報またはコードを入力"
+ },
+ "symbol": {
+  "message": "Cardfold で入力"
+ },
+ "ohneTitel": {
+  "message": "無題"
+ },
+ "mitCode": {
+  "message": "コード付き"
+ },
+ "entsperren": {
+  "message": "Cardfold のロックを解除"
+ },
+ "entsperrenText": {
+  "message": "保管庫のロックを解除できるように、アプリを開きます"
+ },
+ "verbinden": {
+  "message": "Cardfold に接続"
+ },
+ "verbindenText": {
+  "message": "Cardfold が一度だけ許可を求めます"
+ },
+ "keinEintrag": {
+  "message": "$W1$ に一致する項目がありません。",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "keineKarte": {
+  "message": "保管庫にカードがありません。"
+ },
+ "nichtsGefuellt": {
+  "message": "ここには何も入力できませんでした。"
+ },
+ "speichernFrage": {
+  "message": "ログイン情報「$W2$」（$W1$）を Cardfold に保存しますか？",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "speichernFrageOhne": {
+  "message": "$W1$ のパスワードを Cardfold に保存しますか？",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "aendernFrage": {
+  "message": "Cardfold の「$W1$」（$W2$）のパスワードを更新しますか？",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "speichern": {
+  "message": "保存"
+ },
+ "nichtJetzt": {
+  "message": "今はしない"
+ },
+ "nie": {
+  "message": "このサイトでは保存しない"
+ },
+ "inCardfold": {
+  "message": "Cardfold で変更を承認してください。"
+ },
+ "gespeichert": {
+  "message": "Cardfold に保存しました。"
+ },
+ "nichtGespeichert": {
+  "message": "保存できませんでした。Cardfold がロックされていませんか？"
+ },
+ "aus": {
+  "message": "Cardfold が応答しません。アプリを起動し、設定でブラウザー連携をオンにしてください。"
+ },
+ "zu": {
+  "message": "保管庫はロックされています。"
+ },
+ "fremd": {
+  "message": "このブラウザーは、開いている保管庫にまだ接続されていません。"
+ },
+ "fuerSeite": {
+  "message": "$W1$ 用",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "karten": {
+  "message": "カード"
+ },
+ "nichtsHier": {
+  "message": "このページには、Cardfold で入力できる欄がありません。"
+ },
+ "gefuellt": {
+  "message": "入力した欄：$W1$",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "imFeld": {
+  "message": "何も入力されませんでした。ページの入力欄にある Cardfold アイコンをクリックしてください。"
+ },
+ "suchen": {
+  "message": "項目を検索"
+ },
+ "adresseWarte": {
+  "message": "Cardfold で承認してください。"
+ },
+ "adresseFertig": {
+  "message": "アドレスを追加しました。"
+ },
+ "nichtGeklappt": {
+  "message": "実行されませんでした。"
+ },
+ "sperren": {
+  "message": "保管庫をロック"
+ },
+ "symboleZeigen": {
+  "message": "入力欄にアイコンを表示"
+ },
+ "speichernAnbieten": {
+  "message": "新しいログイン情報の保存を提案"
+ },
+ "abbrechen": {
+  "message": "キャンセル"
+ },
+ "andererEintrag": {
+  "message": "別の項目を検索"
+ },
+ "erzeugen": {
+  "message": "パスワードを生成"
+ },
+ "erzeugenText": {
+  "message": "生成後、Cardfold が保存を提案します"
+ },
+ "adresseFrage": {
+  "message": "このログイン情報は「$W2$」のものです。アドレス $W1$ を追加しますか？",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   },
+   "w2": {
+    "content": "$2"
+   }
+  }
+ },
+ "hinzufuegen": {
+  "message": "追加"
+ },
+ "adresseErgaenzen": {
+  "message": "このサイトを「$W1$」に追加",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unverschluesselt": {
+  "message": "注意：$W1$ は暗号化されていません。",
+  "placeholders": {
+   "w1": {
+    "content": "$1"
+   }
+  }
+ },
+ "kpxcHinweis": {
+  "message": "このブラウザーでは KeePassXC-Browser も有効になっているため、アイコンが 2 つ表示されます。Cardfold の拡張機能は単独で動作します。拡張機能の管理画面で KeePassXC-Browser をオフにしてください。それまでは、KeePassXC-Browser だけが保存を確認します。"
+ },
+ "verstanden": {
+  "message": "了解しました"
+ },
+ "getrennt": {
+  "message": "Cardfold との接続が切れました。もう一度お試しください。"
+ },
+ "speichernWartet": {
+  "message": "Cardfold を待っています。必要に応じて保管庫のロックを解除すると保存されます。"
+ }
+}

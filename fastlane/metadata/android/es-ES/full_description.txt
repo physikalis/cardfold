@@ -3,12 +3,12 @@
 <ul>
 <li>Sin conexión a internet, sin cuenta, sin publicidad, sin rastreadores.</li>
 <li>Bóveda en el formato abierto de KeePass (KDBX 4): se puede abrir con KeePassXC, KeePass y otros programas.</li>
-<li>Sincronización con el PC solo directamente por tu propia wifi, cifrada de extremo a extremo.</li>
+<li>Sincronización con el PC solo directamente por wifi o cable USB, cifrada de extremo a extremo.</li>
 </ul>
 <p><b>Funciones</b></p>
 <ul>
 <li>Desbloqueo con huella, bloqueo automático, capturas de pantalla bloqueadas (desactivable).</li>
-<li>Autocompletado para apps y sitios web, también para códigos de un solo uso.</li>
+<li>Autocompletado en apps y sitios web, también para códigos de un solo uso y tarjetas; un teclado propio para las apps que no admiten el autocompletado.</li>
 <li>Códigos de dos factores (TOTP) con importación desde Google Authenticator.</li>
 <li>Generador de contraseñas y frases de contraseña, resumen de seguridad (contraseñas débiles, repetidas, antiguas y caducadas), todo en el dispositivo.</li>
 <li>Tarjetas de cliente y de socio con código de barras para mostrar en caja.</li>
@@ -17,7 +17,7 @@
 <li>Imágenes, colores y tipos de tarjeta propios, archivos adjuntos, etiquetas y categorías.</li>
 <li>Archivo de clave como segundo factor para la bóveda, hoja de emergencia para imprimir.</li>
 <li>Las referencias de campo, los marcadores de posición y las passkeys de KeePass se leen y se conservan sin cambios.</li>
-<li>Interfaz en alemán, inglés y español; se pueden cargar más idiomas.</li>
+<li>Interfaz en alemán, inglés, español, francés, italiano, portugués, neerlandés, polaco, japonés y coreano; se pueden cargar más idiomas.</li>
 </ul>
 <p><b>Escudos para pasaportes y documentos</b></p>
 <p>Si falta un escudo, créalo tú en el <a href="https://physikalis.github.io/wappen-werkstatt/">taller de escudos</a> de GitHub e importa el archivo en los ajustes.</p>

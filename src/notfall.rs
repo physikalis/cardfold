@@ -30,7 +30,7 @@ table {{ border-collapse: collapse; width: 100%; }} tr + tr td {{ border-top: 1p
 .line {{ border-bottom: 1px solid #333; height: 9mm; }} code {{ font-family: Consolas, monospace; font-size: 9.5pt; word-break: break-all; }}
 @media screen {{ body {{ margin: 10mm auto; }} }}
 </style></head><body>", esc(&crate::i18n::code(lang)), t.title, esc(&v.name()));
-    let _ = write!(h, "<h1>{} – {}</h1><p class=\"muted\">{}: {} · {}</p>", t.title, esc(&v.name()), t.made, chrono::Local::now().format("%d.%m.%Y"), t.intro);
+    let _ = write!(h, "<h1>{} – {}</h1><p class=\"muted\">{}: {} · {}</p>", t.title, esc(&v.name()), t.made, chrono::Local::now().format(crate::i18n::datumsformat(lang)), t.intro);
     let _ = write!(h, "<h2>{}</h2><table><tr><td>{}</td><td><code>{}</code></td></tr><tr><td>{}</td><td><code>{}</code></td></tr>",
         t.where_, t.file, esc(datei), t.backups, esc(backup_dir));
     if let Some(s) = second.filter(|s| !s.trim().is_empty()) { let _ = write!(h, "<tr><td>{}</td><td><code>{}</code></td></tr>", t.second, esc(s)); }

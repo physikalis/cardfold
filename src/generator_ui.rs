@@ -97,6 +97,9 @@ impl App {
 
     // ---- Übersicht ----------------------------------------------------------------------------
 
+    /// Name zum Anzeigen: eingebaute Vorlagen in der Sprache der App, eigene so, wie der Nutzer sie genannt hat.
+    fn vorlagenname(&self, t: &Vorlage) -> String { if t.eigene { t.name.clone() } else { self.name_lokal(&t.name) } }
+
     /// Kacheln aller Vorlagen mit Musterdaten. Die ersten sind sofort da, der Rest wird nach und nach gezeichnet
     /// (`kacheln_weiter`): Bei über 180 Vorlagen stünde das Programm sonst sekundenlang.
     pub(crate) fn vorlagen_refresh(&mut self) {
@@ -109,7 +112,7 @@ impl App {
             if t.hinten.is_some() { sub.push(self.t("tplFrontBack")); }
             if t.eigene { sub.push(self.t("tplCustom")); }
             if !t.aktiv { sub.push(self.t("tplInactive")); }
-            DgTpl { name: ss(&t.name), sub: ss(sub.join(" · ")), img, custom: t.eigene }
+            DgTpl { name: ss(self.vorlagenname(t)), sub: ss(sub.join(" · ")), img, custom: t.eigene }
         }).collect();
         LISTE.with(|l| *l.borrow_mut() = liste.iter().map(|t| t.id.clone()).collect());
         self.w().global::<Dg>().set_templates(model(tiles));
@@ -159,7 +162,7 @@ impl App {
             None => vorlagen::alle().into_iter().find(|t| t.id == "allgemein-ausweis").or_else(|| vorlagen::alle().into_iter().next()),
         };
         let Some(q) = quelle else { return };
-        let name = self.tf("tplCopyName", &[("name", &q.name)]);
+        let name = self.tf("tplCopyName", &[("name", &self.vorlagenname(&q))]);
         let k = vorlagen::kopie(&q, &name);
         self.gen_oeffnen(k);
         self.w().global::<Dg>().set_note(ss(self.t("tplCopyNote")));
@@ -202,8 +205,8 @@ impl App {
         let Some((t, hinten)) = mit_gen(|g| (g.t.clone(), g.hinten)) else { return };
         let w = self.w();
         let d = w.global::<Dg>();
-        d.set_title(ss(format!("{}: {}", self.t("genTitle"), t.name)));
-        d.set_t_name(ss(&t.name));
+        d.set_title(ss(format!("{}{}{}", self.t("genTitle"), self.t("colon"), self.vorlagenname(&t))));
+        d.set_t_name(ss(self.vorlagenname(&t)));
         let laender = self.gen_laender();
         let li = match laender.iter().position(|l| l.0 == t.land) {
             Some(i) => i,
@@ -327,7 +330,7 @@ impl App {
         if !geaendert { return; }
         if key == "name" {
             let t = mit_gen(|g| g.t.name.clone()).unwrap_or_default();
-            self.w().global::<Dg>().set_title(ss(format!("{}: {}", self.t("genTitle"), t)));
+            self.w().global::<Dg>().set_title(ss(format!("{}{}{}", self.t("genTitle"), self.t("colon"), t)));
             return;
         }
         if let Some(i) = mit_gen(|g| g.sel).flatten() { self.gen_zeile(i); }

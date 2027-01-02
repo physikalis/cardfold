@@ -8,10 +8,15 @@
 use base64::{engine::general_purpose::STANDARD as B64, Engine};
 use crypto_box::{aead::Aead, PublicKey, SalsaBox, SecretKey};
 use serde_json::{json, Value};
+use std::sync::{Arc, Mutex};
 
 pub use crate::browser_schluessel::{increment_nonce, random_key, Schluessel, VERSION};
 
 pub const HOST_NAME: &str = "org.keepassxc.keepassxc_browser";
+/// Name für die eigene Erweiterung (browser/erweiterung).
+pub const HOST_EIGEN: &str = "de.physikalis.cardfold";
+/// Zusatzfelder mit diesem Namensanfang füllt KeePassXC-Browser in selbst gewählte Felder.
+pub const KPH: &str = "KPH: ";
 pub const ASSOC_PREFIX: &str = "KPXC_BROWSER_";
 pub const CREATED_PREFIX: &str = "_CREATED_";
 
@@ -66,7 +71,9 @@ pub fn hex_to_b64(s: &str) -> Option<String> { unhex(s).filter(|b| b.len() == 16
 #[derive(Clone, Debug, PartialEq)]
 pub struct Login { pub uuid: String, pub name: String, pub login: String, pub password: String, pub group: String,
                    /// Aktueller Zwei-Faktor-Code (leer, wenn der Eintrag keinen hat)
-                   pub totp: String }
+                   pub totp: String,
+                   /// Zusatzfelder „KPH: …“ nach Namen sortiert
+                   pub felder: Vec<(String, String)> }
 
 /// Ordnerbaum für „In Gruppe speichern“.
 #[derive(Clone, Debug, PartialEq)]
@@ -84,11 +91,13 @@ pub struct SetLogin { pub url: String, pub submit_url: String, pub login: String
 
 /// Zugriff auf Cardfold. Die Aufrufe blockieren, bis Cardfold geantwortet hat (auch während einer Rückfrage).
 pub trait Backend {
-    /// Kennung des Tresors (SHA-256 der Wurzel-UUID); None = gesperrt. `unlock` = Cardfold nach vorn holen.
-    fn db_hash(&mut self, unlock: bool) -> Option<String>;
-    /// Nach Rückfrage verknüpfen; liefert den Namen der Verknüpfung.
-    fn associate(&mut self, browser: &str, id_key: &str) -> Result<String, u8>;
-    fn test_associate(&mut self, id: &str, key: &str) -> bool;
+    /// Kennung des Tresors (SHA-256 der Wurzel-UUID); None = gesperrt. Sind mehrere offen, geht einer aus `bekannt` vor
+    /// (mit ihm ist die Erweiterung verknüpft). `unlock` = Cardfold nach vorn holen.
+    /// Muss wie `test_associate` sofort antworten: Die Erweiterung wartet nur 500 ms.
+    fn db_hash(&mut self, unlock: bool, bekannt: &[String]) -> Option<String>;
+    /// Tresor `hash` nach Rückfrage mit der eigenen (`eigene`) oder der KeePassXC-Erweiterung verknüpfen; liefert den Namen der Verknüpfung.
+    fn associate(&mut self, browser: &str, id_key: &str, hash: &str, eigene: bool) -> Result<String, u8>;
+    fn test_associate(&mut self, id: &str, key: &str) -> Result<bool, u8>;
     fn logins(&mut self, keys: &[(String, String)], url: &str, submit_url: &str) -> Result<Vec<Login>, u8>;
     fn set_login(&mut self, keys: &[(String, String)], l: SetLogin) -> Result<(), u8>;
     fn generate_password(&mut self) -> Option<String>;
@@ -97,14 +106,33 @@ pub trait Backend {
     fn create_group(&mut self, keys: &[(String, String)], path: &str) -> Result<(String, String), u8>;
     /// Aktueller Zwei-Faktor-Code des Eintrags (UUID als Hex); None = gesperrt, unbekannt oder ohne Code.
     fn totp(&mut self, _uuid_hex: &str) -> Option<String> { None }
+    /// Auto-Type in das Fenster, das gerade vorn ist; `suche` = Domain der Seite.
+    fn autotype(&mut self, _suche: &str) {}
+    /// Ist in diesem Browser auch KeePassXC-Browser verbunden?
+    fn kpxc(&self, _browser: &str) -> bool { false }
+    /// Anfragen der eigenen Erweiterung (src/browser_eigen.rs).
+    fn eigen(&mut self, _action: &str, _keys: &[(String, String)], _m: &Value) -> Result<Value, u8> { Err(E_INCORRECT_ACTION) }
 }
 
-/// Eine Verbindung zu einem Browser (ein Schlüsselpaar je Sitzung).
+/// Was eine Erweiterung schon gesagt hat und nicht jedes Mal wiederholt.
+#[derive(Default)]
+struct Merk {
+    /// Kennungen der Tresore, mit denen sie verknüpft ist (`connectedKeys`)
+    tresore: Vec<String>,
+    /// Zuletzt bestätigte Verknüpfung: „set-login“, Ordnerliste und neuer Ordner kommen ohne Schlüssel.
+    verknuepft: Option<(String, String)>,
+}
+
+/// Eine Verbindung zu einem Browser (ein Schlüsselpaar je Sitzung). Kopien teilen sich das Gemerkte.
+#[derive(Clone)]
 pub struct Session {
     sk: SecretKey,
     client_pk: Option<PublicKey>,
     /// Anzeigename des Browsers für die Rückfrage („Firefox“, „Chrome“, „Edge“).
     pub browser: String,
+    /// Die eigene Erweiterung: nur sie bekommt Karten und die übrigen Aktionen `cardfold-…`.
+    pub eigene: bool,
+    merk: Arc<Mutex<Merk>>,
 }
 
 fn s<'a>(v: &'a Value, k: &str) -> &'a str { v.get(k).and_then(Value::as_str).unwrap_or("") }
@@ -126,7 +154,7 @@ fn keys_of(m: &Value) -> Vec<(String, String)> {
 /// Schlüssel aus dem Schlüsseltausch, nach `clientID` der Erweiterung (die neuesten zuerst). Wie KeePassXC über
 /// Verbindungen hinweg gemerkt: Baut die Erweiterung die Verbindung neu auf (neuer Vermittler, neue Sitzung),
 /// wiederholt sie den Schlüsseltausch nicht und schickt gleich verschlüsselte Anfragen mit derselben `clientID`.
-static KEYS: std::sync::Mutex<Vec<(String, [u8; 32], [u8; 32])>> = std::sync::Mutex::new(Vec::new());
+static KEYS: Mutex<Vec<(String, [u8; 32], [u8; 32])>> = Mutex::new(Vec::new());
 const KEYS_MAX: usize = 16;
 
 fn remember(client_id: &str, sk: &SecretKey, pk: &PublicKey) {
@@ -143,7 +171,17 @@ fn recall(client_id: &str) -> Option<(SecretKey, PublicKey)> {
 }
 
 impl Session {
-    pub fn new(browser: &str) -> Session { Session { sk: random_key(), client_pk: None, browser: browser.to_string() } }
+    pub fn new(browser: &str) -> Session { Session { sk: random_key(), client_pk: None, browser: browser.to_string(), eigene: false, merk: Arc::default() } }
+
+    /// Sofort zu beantworten (die Erweiterung wartet höchstens 500 ms); alles andere darf dauern.
+    pub fn eilig(req: &Value) -> bool { matches!(s(req, "action"), "change-public-keys" | "get-databasehash" | "test-associate") }
+
+    /// Schlüssel der Anfrage, sonst die gemerkte Verknüpfung.
+    fn schluessel(&self, m: &Value) -> Result<Vec<(String, String)>, u8> {
+        let k = keys_of(m);
+        if !k.is_empty() { return Ok(k); }
+        self.merk.lock().unwrap().verknuepft.clone().map(|v| vec![v]).ok_or(E_ASSOCIATION)
+    }
 
     /// Schlüssel der Erweiterung, vom Vermittler übergeben oder gerade getauscht.
     pub fn uebernehmen(&mut self, k: Schluessel) {
@@ -195,7 +233,16 @@ impl Session {
     }
 
     fn dispatch(&mut self, be: &mut dyn Backend, action: &str, m: &Value, unlock: bool) -> Result<Value, u8> {
-        let hash = |be: &mut dyn Backend, unlock: bool| be.db_hash(unlock).ok_or(E_NOT_OPENED);
+        if let Some(l) = m.get("connectedKeys").and_then(Value::as_array) {
+            self.merk.lock().unwrap().tresore = l.iter().filter_map(Value::as_str).map(String::from).collect();
+        }
+        let bekannt = self.merk.lock().unwrap().tresore.clone();
+        let hash = |be: &mut dyn Backend, unlock: bool| be.db_hash(unlock, &bekannt).ok_or(E_NOT_OPENED);
+        let merken = |id: &str, key: &str, h: &str| {
+            let mut g = self.merk.lock().unwrap();
+            g.verknuepft = Some((id.into(), key.into()));
+            if !g.tresore.iter().any(|t| t == h) { g.tresore.push(h.into()); }
+        };
         match action {
             "get-databasehash" => Ok(json!({"hash": hash(be, unlock)?})),
             "associate" => {
@@ -204,28 +251,30 @@ impl Session {
                 let my_client = self.client_pk.as_ref().map(|k| B64.encode(k.as_bytes())).unwrap_or_default();
                 if key.is_empty() || key != my_client { return Err(E_ASSOCIATION); }
                 let id_key = if s(m, "idKey").is_empty() { key } else { s(m, "idKey") };
-                let id = be.associate(&self.browser.clone(), id_key)?;
+                let id = be.associate(&self.browser.clone(), id_key, &h, self.eigene)?;
+                merken(&id, id_key, &h);
                 Ok(json!({"hash": h, "id": id}))
             }
             "test-associate" => {
                 let (id, key) = (s(m, "id"), s(m, "key"));
                 if id.is_empty() || key.is_empty() { return Err(E_NOT_OPENED); }
                 let h = hash(be, unlock)?;
-                if !be.test_associate(id, key) { return Err(E_ASSOCIATION); }
+                if !be.test_associate(id, key)? { return Err(E_ASSOCIATION); }
+                merken(id, key, &h);
                 Ok(json!({"hash": h, "id": id}))
             }
             "get-logins" => {
                 let h = hash(be, unlock)?;
                 let url = s(m, "url");
                 if url.is_empty() { return Err(E_NO_URL); }
-                let keys = keys_of(m);
-                if keys.is_empty() { return Err(E_ASSOCIATION); }
+                let keys = self.schluessel(m)?;
                 let list = be.logins(&keys, url, s(m, "submitUrl"))?;
                 if list.is_empty() { return Err(E_NO_LOGINS); }
                 // Wie KeePassXC: „totp“ nur bei Einträgen mit Zwei-Faktor-Code (die Erweiterung füllt damit das Codefeld)
                 let entries: Vec<Value> = list.iter().map(|l| {
                     let mut j = json!({"login": l.login, "name": l.name, "password": l.password, "uuid": l.uuid, "group": l.group});
                     if !l.totp.is_empty() { j["totp"] = json!(l.totp); }
+                    if !l.felder.is_empty() { j["stringFields"] = l.felder.iter().map(|(k, v)| json!({k.as_str(): v})).collect(); }
                     j
                 }).collect();
                 let id = if s(m, "id").is_empty() { keys[0].0.clone() } else { s(m, "id").to_string() };
@@ -235,8 +284,7 @@ impl Session {
                 let h = hash(be, unlock)?;
                 let url = s(m, "url");
                 if url.is_empty() { return Err(E_NO_URL); }
-                let keys = keys_of(m);
-                if keys.is_empty() { return Err(E_ASSOCIATION); }
+                let keys = self.schluessel(m)?;
                 let uuid = s(m, "uuid");
                 if !uuid.is_empty() && hex_to_b64(uuid).is_none() { return Err(E_NO_UUID); }
                 let l = SetLogin { url: url.into(), submit_url: s(m, "submitUrl").into(), login: s(m, "login").into(), password: s(m, "password").into(),
@@ -251,22 +299,33 @@ impl Session {
             "lock-database" => { be.lock(); Ok(json!({})) }
             "get-database-groups" => {
                 hash(be, unlock)?;
-                let keys = keys_of(m);
-                let root = be.groups(&keys)?;
+                let root = be.groups(&self.schluessel(m)?)?;
                 Ok(json!({"groups": {"groups": [root.to_json()]}}))
             }
             "create-new-group" => {
                 hash(be, unlock)?;
                 let name = s(m, "groupName");
                 if name.trim().is_empty() { return Err(E_CREATE_GROUP); }
-                let (n, u) = be.create_group(&keys_of(m), name)?;
+                let (n, u) = be.create_group(&self.schluessel(m)?, name)?;
                 Ok(json!({"name": n, "uuid": u}))
             }
             "get-totp" => {
                 hash(be, unlock)?;
                 Ok(json!({"totp": be.totp(s(m, "uuid")).unwrap_or_default()}))
             }
-            "request-autotype" => Ok(json!({})),
+            "request-autotype" => {
+                hash(be, unlock)?;
+                be.autotype(s(m, "search"));
+                Ok(json!({}))
+            }
+            // Passkeys verwahrt Cardfold nicht. Ohne `response` überlässt die Erweiterung sie dem Browser, ohne Fehlermeldung.
+            "passkeys-get" | "passkeys-register" => Ok(json!({})),
+            a if self.eigene && a.starts_with("cardfold-") => {
+                hash(be, unlock)?;
+                let mut r = be.eigen(a, &self.schluessel(m)?, m)?;
+                if a == "cardfold-liste" { r["kpxc"] = json!(be.kpxc(&self.browser)); }
+                Ok(r)
+            }
             _ => Err(E_INCORRECT_ACTION),
         }
     }
@@ -291,14 +350,6 @@ pub fn write_frame(w: &mut impl std::io::Write, data: &[u8]) -> std::io::Result<
     w.write_all(&(data.len() as u32).to_le_bytes())?;
     w.write_all(data)?;
     w.flush()
-}
-
-/// Passt eine gespeicherte Adresse zur Seite? 2 = gleicher Rechner oder Unterseite der gespeicherten, 1 = gleiche Domain.
-pub fn url_score(entry_url: &str, page_host: &str) -> u8 {
-    let h = crate::import::host_of(entry_url);
-    if h.is_empty() || page_host.is_empty() || entry_url.starts_with("androidapp://") { return 0; }
-    if h == page_host || page_host.ends_with(&format!(".{h}")) { return 2; }
-    if crate::import::base_domain(&h) == crate::import::base_domain(page_host) { 1 } else { 0 }
 }
 
 #[cfg(test)]
@@ -328,31 +379,29 @@ mod tests {
         assert_eq!(increment_nonce(&[255, 255]), vec![0, 0]);
     }
 
-    #[test]
-    fn scores() {
-        assert_eq!(url_score("https://shop.example.com/login", "shop.example.com"), 2);
-        assert_eq!(url_score("example.com", "login.example.com"), 2);
-        assert_eq!(url_score("https://zonasegura.viabcp.com", "viabcp.com"), 1);
-        assert_eq!(url_score("https://a.example.org", "example.com"), 0);
-        assert_eq!(url_score("androidapp://com.x", "x.com"), 0);
-    }
-
     /// Spielt die Erweiterung: Schlüsseltausch, Verknüpfen, Anmeldungen holen, speichern, Fehlerfälle.
-    struct Fake { open: bool, assoc: Vec<(String, String)>, saved: Vec<SetLogin> }
+    #[derive(Default)]
+    struct Fake { open: bool, assoc: Vec<(String, String)>, saved: Vec<SetLogin>, tresore: Vec<&'static str>, getippt: Vec<String> }
     impl Backend for Fake {
-        fn db_hash(&mut self, _u: bool) -> Option<String> { self.open.then(|| "abc".into()) }
-        fn associate(&mut self, browser: &str, k: &str) -> Result<String, u8> { let id = format!("{browser} Test"); self.assoc.push((id.clone(), k.into())); Ok(id) }
-        fn test_associate(&mut self, id: &str, key: &str) -> bool { self.assoc.iter().any(|(i, k)| i == id && k == key) }
-        fn logins(&mut self, keys: &[(String, String)], url: &str, _s: &str) -> Result<Vec<Login>, u8> {
-            if !keys.iter().any(|(i, k)| self.test_associate(i, k)) { return Err(E_ASSOCIATION); }
-            Ok(if url.contains("example.com") { vec![Login { uuid: "00".repeat(16), name: "Shop".into(), login: "erika".into(), password: "pw\"1".into(), group: "Internet".into(), totp: "123456".into() }] } else { vec![] })
+        fn db_hash(&mut self, _u: bool, bekannt: &[String]) -> Option<String> {
+            if !self.open { return None; }
+            let t = if self.tresore.is_empty() { &["abc"][..] } else { &self.tresore };
+            t.iter().find(|t| bekannt.iter().any(|b| b == *t)).or(t.first()).map(|t| t.to_string())
         }
-        fn set_login(&mut self, _k: &[(String, String)], l: SetLogin) -> Result<(), u8> { self.saved.push(l); Ok(()) }
+        fn associate(&mut self, browser: &str, k: &str, _h: &str, _e: bool) -> Result<String, u8> { let id = format!("{browser} Test"); self.assoc.push((id.clone(), k.into())); Ok(id) }
+        fn test_associate(&mut self, id: &str, key: &str) -> Result<bool, u8> { Ok(self.assoc.iter().any(|(i, k)| i == id && k == key)) }
+        fn logins(&mut self, keys: &[(String, String)], url: &str, _s: &str) -> Result<Vec<Login>, u8> {
+            if !keys.iter().any(|k| self.assoc.contains(k)) { return Err(E_ASSOCIATION); }
+            Ok(if url.contains("example.com") { vec![Login { uuid: "00".repeat(16), name: "Shop".into(), login: "erika".into(), password: "pw\"1".into(), group: "Internet".into(), totp: "123456".into(), felder: vec![("KPH: Kunde".into(), "K-1".into()), ("KPH: PIN".into(), "99".into())] }] } else { vec![] })
+        }
+        fn set_login(&mut self, k: &[(String, String)], l: SetLogin) -> Result<(), u8> { if !self.assoc.contains(&k[0]) { return Err(E_ASSOCIATION); } self.saved.push(l); Ok(()) }
         fn generate_password(&mut self) -> Option<String> { Some("Gen-123".into()) }
         fn lock(&mut self) { self.open = false; }
-        fn groups(&mut self, _k: &[(String, String)]) -> Result<GroupNode, u8> { Ok(GroupNode { name: "Root".into(), uuid: "aa".into(), children: vec![] }) }
+        fn groups(&mut self, k: &[(String, String)]) -> Result<GroupNode, u8> { if !self.assoc.contains(&k[0]) { return Err(E_ASSOCIATION); } Ok(GroupNode { name: "Root".into(), uuid: "aa".into(), children: vec![] }) }
         fn create_group(&mut self, _k: &[(String, String)], p: &str) -> Result<(String, String), u8> { Ok((p.into(), "bb".into())) }
         fn totp(&mut self, u: &str) -> Option<String> { (u == "00".repeat(16)).then(|| "123456".into()) }
+        fn autotype(&mut self, s: &str) { self.getippt.push(s.into()); }
+        fn eigen(&mut self, a: &str, k: &[(String, String)], _m: &Value) -> Result<Value, u8> { assert!(self.assoc.contains(&k[0])); Ok(json!({"war": a})) }
     }
 
     fn public_key(b64: &str) -> Option<PublicKey> { Some(PublicKey::from(<[u8; 32]>::try_from(B64.decode(b64).ok()?).ok()?)) }
@@ -381,7 +430,7 @@ mod tests {
 
     #[test]
     fn protocol_roundtrip() {
-        let mut be = Fake { open: true, assoc: vec![], saved: vec![] };
+        let mut be = Fake { open: true, ..Fake::default() };
         let mut ses = Session::new("Firefox");
         let mut c = Client::new();
         // Vor dem Schlüsseltausch: Fehler 3.
@@ -395,6 +444,8 @@ mod tests {
         let bad = c.call(&mut ses, &mut be, json!({"action": "associate", "key": "AAAA", "idKey": "BBBB"}));
         assert_eq!(bad["errorCode"], "8");
         let id_key = B64.encode([9u8; 32]);
+        // Noch nicht verknüpft: Anfragen ohne Schlüssel scheitern.
+        assert_eq!(c.call(&mut ses, &mut be, json!({"action": "set-login", "id": "Firefox Test", "login": "u", "password": "p", "url": "https://neu.example.com", "submitUrl": ""}))["errorCode"], "8");
         let a = c.call(&mut ses, &mut be, json!({"action": "associate", "key": c.pk(), "idKey": id_key}));
         assert_eq!(a["id"], "Firefox Test");
         assert_eq!(c.call(&mut ses, &mut be, json!({"action": "test-associate", "id": "Firefox Test", "key": id_key}))["id"], "Firefox Test");
@@ -403,28 +454,52 @@ mod tests {
         assert_eq!(l["count"], 1);
         assert_eq!(l["entries"][0]["password"], "pw\"1");
         assert_eq!(l["entries"][0]["totp"], "123456");
+        assert_eq!(l["entries"][0]["stringFields"], json!([{"KPH: Kunde": "K-1"}, {"KPH: PIN": "99"}]));
         assert_eq!(c.call(&mut ses, &mut be, json!({"action": "get-totp", "uuid": "00".repeat(16)}))["totp"], "123456");
         assert_eq!(c.call(&mut ses, &mut be, json!({"action": "get-totp", "uuid": "ff".repeat(16)}))["totp"], "");
         assert_eq!(c.call(&mut ses, &mut be, json!({"action": "get-logins", "url": "https://other.org", "keys": [{"id": "Firefox Test", "key": id_key}]}))["errorCode"], "15");
         assert_eq!(c.call(&mut ses, &mut be, json!({"action": "get-logins", "keys": [{"id": "Firefox Test", "key": id_key}]}))["errorCode"], "14");
-        let s = c.call(&mut ses, &mut be, json!({"action": "set-login", "url": "https://neu.example.com", "login": "u", "password": "p", "id": "Firefox Test", "key": id_key}));
+        let s = c.call(&mut ses, &mut be, json!({"action": "set-login", "id": "Firefox Test", "login": "u", "password": "p", "url": "https://neu.example.com", "submitUrl": "https://neu.example.com/los", "downloadFavicon": "true", "group": "", "groupUuid": ""}));
         assert_eq!(s["error"], "success");
         assert_eq!(be.saved.len(), 1);
-        assert_eq!(c.call(&mut ses, &mut be, json!({"action": "set-login", "url": "https://x", "uuid": "zz", "id": "Firefox Test", "key": id_key}))["errorCode"], "18");
+        assert_eq!(c.call(&mut ses, &mut be, json!({"action": "set-login", "id": "Firefox Test", "login": "u", "password": "p", "url": "https://x", "submitUrl": "https://x", "uuid": "zz"}))["errorCode"], "18");
         assert_eq!(c.call(&mut ses, &mut be, json!({"action": "generate-password", "requestID": "ab12"}))["password"], "Gen-123");
         assert_eq!(c.call(&mut ses, &mut be, json!({"action": "get-database-groups"}))["groups"]["groups"][0]["name"], "Root");
-        assert_eq!(c.call(&mut ses, &mut be, json!({"action": "passkeys-get"}))["errorCode"], "12");
+        assert_eq!(c.call(&mut ses, &mut be, json!({"action": "create-new-group", "groupName": "Neu"}))["name"], "Neu");
+        for a in ["passkeys-get", "passkeys-register"] {
+            let p = c.call(&mut ses, &mut be, json!({"action": a, "publicKey": {"challenge": "x"}, "origin": "https://example.com", "relatedOrigins": [], "keys": [{"id": "Firefox Test", "key": id_key}]}));
+            assert!(p.get("response").is_none() && p.get("errorCode").is_none());
+        }
+        c.call(&mut ses, &mut be, json!({"action": "request-autotype", "search": "example.com"}));
+        assert_eq!(be.getippt, ["example.com"]);
+        // Karten nur für die eigene Erweiterung
+        assert_eq!(c.call(&mut ses, &mut be, json!({"action": "cardfold-liste", "url": "https://x"}))["errorCode"], "12");
+        ses.eigene = true;
+        assert_eq!(c.call(&mut ses, &mut be, json!({"action": "cardfold-liste", "url": "https://x"}))["war"], "cardfold-liste");
         c.call(&mut ses, &mut be, json!({"action": "lock-database"}));
         assert_eq!(c.call(&mut ses, &mut be, json!({"action": "get-databasehash"}))["errorCode"], "1");
         // Kaputte Nachricht: Fehler 4.
         assert_eq!(ses.handle(&mut be, &json!({"action": "get-databasehash", "message": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "nonce": B64.encode([1u8; 24])})).unwrap()["errorCode"], "4");
     }
 
+    /// Zwei offene Tresore: Es gilt der, mit dem die Erweiterung verknüpft ist, nicht der zuerst geöffnete.
+    #[test]
+    fn mehrere_tresore() {
+        let mut be = Fake { open: true, tresore: vec!["eins", "zwei"], ..Fake::default() };
+        let (mut c, mut ses) = (Client { id: "tresore", ..Client::new() }, Session::new("Firefox"));
+        let r = ses.handle(&mut be, &json!({"action": "change-public-keys", "publicKey": c.pk(), "nonce": B64.encode(c.nonce), "clientID": c.id})).unwrap();
+        c.server = public_key(r["publicKey"].as_str().unwrap());
+        let mut hash = |k: Value| c.call(&mut ses, &mut be, json!({"action": "get-databasehash", "connectedKeys": k}))["hash"].clone();
+        assert_eq!(hash(json!([])), "eins");
+        assert_eq!(hash(json!(["fremd", "zwei"])), "zwei");
+        assert_eq!(hash(json!(["zwei", "eins"])), "eins");
+    }
+
     /// Die Erweiterung verbindet sich neu (neuer Vermittler, neue Sitzung) und schickt ohne erneuten
     /// Schlüsseltausch weiter: Cardfold muss die Schlüssel zur clientID noch kennen (wie KeePassXC).
     #[test]
     fn reconnect_keeps_keys() {
-        let mut be = Fake { open: true, assoc: vec![], saved: vec![] };
+        let mut be = Fake { open: true, ..Fake::default() };
         // Eigene clientID: die Tests laufen parallel und teilen sich die gemerkten Schlüssel.
         let mut c = Client { id: "wiederverbindung", ..Client::new() };
         let mut ses = Session::new("Firefox");

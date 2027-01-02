@@ -5,6 +5,7 @@
 //! KB_CVV, KB_NETWORK, KB_IBAN, KB_PHONE, KB_BANKLOGO (Logo-Name ohne .svg).
 #[path = "../i18n.rs"] #[allow(dead_code)] mod i18n;
 #[path = "../design.rs"] mod design;
+#[path = "../klickfeld.rs"] mod klickfeld;
 #[path = "../card.rs"] mod card;
 #[path = "../strichcode.rs"] #[allow(dead_code)] mod strichcode;
 #[path = "../templates.rs"] #[allow(dead_code)] mod templates;

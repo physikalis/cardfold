@@ -28,20 +28,43 @@ import java.util.regex.Pattern
  */
 class CardfoldAutofillService : AutofillService() {
 
-    private companion object { val ALLES: Pattern = Pattern.compile("(?s).*"); const val FREI = 3 }
+    private companion object { val ALLES: Pattern = Pattern.compile("(?s).*"); const val FREI = 3
+        // Codefelder. Die vier Muster stehen wortgleich in ios/safari/seite/felder.js (felder.test.mjs vergleicht sie).
+        val CODE_STARK = Regex("""totp|2fa|2fpin|2sv|two[-_ ]?f(a|act|ak)|two[-_ ]?step|zwei[-_ ]?faktor|doble[-_ ]?factor|dos[-_ ]?factores|authenticator|one[-_ ]?time[-_ ]?(code|pass|pin|pw|token)|ein(mal|weg)[-_ ]?(code|kode|kennwort|passwort|pin)|(^|[^a-zäöüß])(otp|tan|mfa|otc)([^a-zäöüß]|$)|(^|[^a-zäöüß]|sms|txt|user|input|mail|login)(otp|mfa)[-_ ]?(code|input|pin|pass|field|feld|value|token|digit)|(^|[^a-zäöüß])(sms|m|push|photo|foto|chip|i|e|mail|app|qr)[-_ ]?tan([^a-zäöüß]|$)|(^|[^a-zäöüß]|sms|push|photo|foto|txt)tan[-_ ]?(code|nummer|nr|eingabe|eingeben|feld|input|field|wert|value)|(auth|authentication|authentifizierungs?|autorisierungs|authorization|verify|verification|verifizierungs|verif|bestätigungs|bestaetigungs|login|anmelde|sms|email|e-mail|access|zugangs|freigabe)[-_ ]?(code|kode|token)|c[oó]digo de (verificaci[oó]n|autenticaci[oó]n|acceso|un solo uso|uso [uú]nico)|code de (v[eé]rification|validation)|clave (din[aá]mica|temporal)""")
+        val CODE_SCHWACH = Regex("""(^|[^a-zäöüß])(code|kode|c[oó]digo|token|challenge|verification|verificaci[oó]n|passcode|digits?|factor)([^a-zäöüß]|$)""")
+        val CODE_PRUEF = Regex("""security[-_ ]?code|sicherheitscode|c[oó]digo de seguridad""")
+        val CODE_NICHT = Regex("""post|plz|zip|promo|coupon|cup[oó]n|gutschein|voucher|rabatt|discount|descuento|(^|[^a-zäöüß])aktions|campaign|country|l[äa]nder|pa[ií]s|area|dial|vorwahl|captcha|refer|invit|einlad|empfehl|gift|geschenk|regalo|bar[-_ ]?code|qr[-_ ]?code|sort[-_ ]?code|swift|bic|iban|bank|produ|artikel|article|item|sku|color|colour|farb|source|lang|class|klasse|kurs|course|join|game|spiel|tax|steuer|station|airport|flug|flight|tracking|sendung|paket|reserv|buchung|booking|confirmation number|store|filial|branch|agent|partner|member|mitglied|kunden|customer|search|such|cvv|cvc|csc""")
+        /** „txtTanInput“ → „txt tan input“, damit Wortgrenzen auch in Kennungen gelten */
+        val KAMEL = Regex("([a-zäöü])([A-Z])")
+        /** Felder, die nur „MM“ und „JJ“ heißen, und Kennungen wie „username“ oder „login[email]“: Regeln wie in felder.js */
+        val MONAT = Regex("""\s*mm\s*"""); val JAHR = Regex("""\s*(jj|yy|aa){1,2}\s*""")
+        val KENNUNG = Regex("""(^|[\[._-])(user(_?name|_?id)?|login(_?name|_?id)?|e-?mail|benutzer(name|kennung)?|usuario)\]?$""")
+        fun worte(t: String?) = (t ?: "").replace(KAMEL, "$1 $2").lowercase()
+    }
 
     /** Schon vorhandene Zeichen je Feld bei der Anfrage. */
     private val laengen = HashMap<AutofillId, Int>()
 
-    /** Ein erkanntes Kartenfeld: Rolle, Autofill-Art, Auswahlliste (bei Listen), Höchstlänge, Hinweistexte. */
-    class CardField(val id: AutofillId, val role: String, val type: Int, val options: List<String>, val maxLen: Int, val text: String)
+    /**
+     * Ein erkanntes Kartenfeld: Rolle, Autofill-Art, Auswahlliste (bei Listen), Höchstlänge, Hinweistexte. Ist die Kartennummer
+     * auf mehrere Felder verteilt: ab welcher Ziffer dieses Feld beginnt und wie viele alle zusammen fassen.
+     */
+    class CardField(val id: AutofillId, val role: String, val type: Int, val options: List<String>, val maxLen: Int, val text: String, val ab: Int = 0, val summe: Int = 0)
+
+    /** Ein Textfeld der Seite mit seiner Kartenrolle (oder null) und den Platzhaltertexten, in Reihenfolge. */
+    class Textfeld(val id: AutofillId, val role: String?, val laenge: Int, val text: String, val platzhalter: List<String>)
 
     class Fields {
         var user: AutofillId? = null; var password: AutofillId? = null; var lastText: AutofillId? = null; var domain: String? = null
         /** Feld für den Zwei-Faktor-Code (Einmalcode) */
         var otp: AutofillId? = null
+        /** Kästchen für je eine Ziffer, in Reihenfolge (leer bei einem gewöhnlichen Codefeld) */
+        val stellen = mutableListOf<AutofillId>()
+        /** Mögliches Codefeld, das nur als einziges Textfeld gilt, und die Zahl der Textfelder */
+        var vielleicht: AutofillId? = null; var textfelder = 0
         var userValue: String? = null; var passwordValue: String? = null; var lastTextValue: String? = null
         val card = mutableListOf<CardField>()
+        val reihe = mutableListOf<Textfeld>()
         fun hasCardNumber() = card.any { it.role == "number" }
         /** Nummer einer Kunden-, Bonus- oder Mitgliedskarte */
         fun hasMember() = card.any { it.role == "member" }
@@ -74,12 +97,12 @@ class CardfoldAutofillService : AutofillService() {
         }
     }
 
-    /** Feld für einen Einmalcode (TOTP aus einer Authenticator-App, nicht der SMS-Code einer Bank im Kartenformular)? */
-    private fun isOtp(hints: List<String>, words: String): Boolean {
-        if (hints.any { it == "one-time-code" || it == "otp" || "otpcode" in it || it == "2faappotpcode" }) return true
-        return listOf("totp", "one-time", "onetime", "one_time", "otp_code", "otpcode", "otp-code", "2fa", "twofactor", "two-factor", "two_factor",
-            "mfa_code", "mfacode", "authenticator", "verification code", "verificationcode", "einmalcode", "einmal-code", "zwei-faktor",
-            "authentifizierungscode", "bestätigungscode").any { it in words } || Regex("(^|[^a-z])otp([^a-z]|$)").containsMatchIn(words)
+    /** 2 = sicher ein Einmalcode, 1 = nur mit Zahlenfeld oder als einziges Textfeld, 0 = nein. Regeln wie in ios/safari/seite/felder.js. */
+    private fun codeArt(hints: List<String>, words: String): Int {
+        if (hints.any { it == "one-time-code" || it == "otp" || "otpcode" in it || it == "2faappotpcode" }) return 2
+        if ("captcha" in words) return 0
+        if (CODE_STARK.containsMatchIn(words)) return 2
+        return if ((CODE_SCHWACH.containsMatchIn(words) || CODE_PRUEF.containsMatchIn(words)) && !CODE_NICHT.containsMatchIn(words)) 1 else 0
     }
 
     /**
@@ -97,32 +120,46 @@ class CardfoldAutofillService : AutofillService() {
         val attrs = n.htmlInfo?.attributes?.associate { (it.first ?: "").lowercase() to (it.second ?: "").lowercase() } ?: emptyMap()
         val htmlHints = (attrs["autocomplete"] ?: "").split(' ').filter { it.isNotEmpty() }
         val words = listOf(idEntry, hint, attrs["name"] ?: "", attrs["id"] ?: "", attrs["placeholder"] ?: "", attrs["aria-label"] ?: "").joinToString(" ")
+        val worte = listOf(worte(n.idEntry), worte(n.hint)).plus(listOf("name", "id", "placeholder", "aria-label").map { k -> worte(n.htmlInfo?.attributes?.firstOrNull { it.first.equals(k, true) }?.second) }).joinToString(" ")
+        val code = codeArt(hints + htmlHints, worte)
+        val laenge = attrs["maxlength"]?.toIntOrNull() ?: n.maxTextLength
         val cls = n.inputType and InputType.TYPE_MASK_CLASS
         val variation = n.inputType and InputType.TYPE_MASK_VARIATION
-        val htmlPw = attrs["type"] == "password"
+        // Ein Codefeld mit verdeckter Eingabe bekommt nie das Passwort.
+        val htmlPw = attrs["type"] == "password" && !(code == 2 && "current-password" !in htmlHints)
         val id = n.autofillId
         val textValue = n.autofillValue?.let { if (it.isText) it.textValue.toString() else null }
         if (id != null && textValue != null) laengen[id] = textValue.length
-        val isPw = hints.any { "password" in it } || htmlPw || htmlHints.any { "password" in it } || (cls == InputType.TYPE_CLASS_TEXT && variation in listOf(
+        val zahlenfeld = cls == InputType.TYPE_CLASS_NUMBER || cls == InputType.TYPE_CLASS_PHONE || attrs["type"] in listOf("tel", "number") || attrs["inputmode"] == "numeric" || laenge in 4..10
+        val istCode = code == 2 || (code == 1 && zahlenfeld)
+        val isPw = hints.any { "password" in it } || htmlPw || htmlHints.any { "password" in it } || (cls == InputType.TYPE_CLASS_TEXT && !(code == 2 && attrs["type"] == "password") && variation in listOf(
             InputType.TYPE_TEXT_VARIATION_PASSWORD, InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD, InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)) ||
             // PIN-Feld mit Zifferntastatur (Einmalcodes sehen oft genauso aus)
-            (cls == InputType.TYPE_CLASS_NUMBER && variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD && !isOtp(hints + htmlHints, words))
+            (cls == InputType.TYPE_CLASS_NUMBER && variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD && !istCode)
         val isUser = !isPw && (hints.any { "user" in it || "email" in it || "login" in it } || htmlHints.any { it == "username" || it == "email" } ||
             variation == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS || variation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS ||
-            listOf("user", "mail", "login", "benutzer").any { it in idEntry || it in hint })
+            listOf("user", "mail", "login", "benutzer").any { it in idEntry || it in hint } || KENNUNG.containsMatchIn(attrs["name"] ?: ""))
+        // „Sicherheitscode“ ist nur neben anderen Kartenfeldern (oder kurz) die Prüfnummer der Karte.
         val role = (if (id != null && n.autofillType != View.AUTOFILL_TYPE_NONE) cardRole(hints + htmlHints, words) else null)
+            .takeIf { it != "cvv" || code == 0 || "cc-csc" in htmlHints || laenge in 1..4 || f.card.any { c -> c.role != "cvv" && c.role != "member" } }
             .takeIf { it != "member" || (!isPw && !isUser && n.autofillType == View.AUTOFILL_TYPE_TEXT) }
+        if (id != null && n.autofillType == View.AUTOFILL_TYPE_TEXT)
+            f.reihe.add(Textfeld(id, role, laenge, words, listOf(hint, attrs["placeholder"] ?: "", attrs["aria-label"] ?: "")))
         if (role != null && id != null) {
             // Kundennummer vor einem Passwortfeld ist die Anmeldekennung (siehe unten).
             if (role == "member" && f.password == null) { f.lastText = id; f.lastTextValue = textValue }
             if (f.card.none { it.role == role }) {
                 val opts = n.autofillOptions?.map { it.toString() } ?: emptyList()
-                f.card.add(CardField(id, role, n.autofillType, opts, n.maxTextLength, words))
+                f.card.add(CardField(id, role, n.autofillType, opts, laenge, words))
             }
         } else {
             if (id != null && n.autofillType == View.AUTOFILL_TYPE_TEXT) {
+                f.textfelder++
+                if (!isPw && laenge == 1) f.stellen.add(id)
+                else if (!isPw && code == 1 && !istCode) f.vielleicht = id
                 when {
-                    !isPw && f.otp == null && isOtp(hints + htmlHints, words) -> f.otp = id
+                    !isPw && laenge == 1 -> {}
+                    !isPw && istCode -> if (f.otp == null) f.otp = id
                     isPw && f.password == null -> {
                         f.password = id; f.passwordValue = textValue
                         if (f.user == null) { f.user = f.lastText; f.userValue = f.lastTextValue; f.card.removeAll { it.role == "member" && it.id == f.user } }
@@ -146,9 +183,36 @@ class CardfoldAutofillService : AutofillService() {
         return null
     }
 
+    /** Kartennummer in Gruppen (4-4-4-4, 4-6-5 oder 4-4-4-4-3) und Ablauf als „MM“ und „JJ“ nebeneinander. */
+    private fun gruppen(f: Fields) {
+        val r = f.reihe
+        val erstes = r.indexOfFirst { it.role == "number" }
+        if (erstes >= 0) {
+            fun teil(i: Int) = r.getOrNull(i)?.let { it.laenge in 3..6 && (it.role == null || it.role == "number") } == true
+            var n = 0; var summe = 0
+            while (summe < 15 && teil(erstes + n)) summe += r[erstes + n++].laenge
+            if (summe == 16 && teil(erstes + n) && r[erstes + n].laenge == 3 && r[erstes + n].role == "number") summe += r[erstes + n++].laenge
+            if (n >= 3 && summe in listOf(15, 16, 19)) {
+                f.card.removeAll { it.role == "number" }
+                var ab = 0
+                for (x in r.subList(erstes, erstes + n)) { f.card.add(CardField(x.id, "number", View.AUTOFILL_TYPE_TEXT, emptyList(), x.laenge, x.text, ab, summe)); ab += x.laenge }
+            }
+        }
+        for ((m, j) in r.zipWithNext()) {
+            if (m.role != null || j.role != null || m.platzhalter.none { MONAT.matches(it) } || j.platzhalter.none { JAHR.matches(it) }) continue
+            if (f.card.any { it.role == "month" || it.role == "year" || it.role == "exp" }) break
+            f.card.add(CardField(m.id, "month", View.AUTOFILL_TYPE_TEXT, emptyList(), m.laenge, m.text))
+            f.card.add(CardField(j.id, "year", View.AUTOFILL_TYPE_TEXT, emptyList(), j.laenge, j.text))
+            break
+        }
+    }
+
     private fun fields(st: AssistStructure): Fields {
         val f = Fields()
         for (i in 0 until st.windowNodeCount) walk(st.getWindowNodeAt(i).rootViewNode, f)
+        if (f.stellen.size !in 4..8) f.stellen.clear() else if (f.otp == null) f.otp = f.stellen.first() else f.stellen.clear()
+        if (f.otp == null && f.password == null && f.textfelder == 1) f.otp = f.vielleicht
+        gruppen(f)
         return f
     }
 
@@ -209,6 +273,8 @@ class CardfoldAutofillService : AutofillService() {
                 .putExtra("roles", f.card.map { it.role }.toTypedArray())
                 .putExtra("types", f.card.map { it.type }.toIntArray())
                 .putExtra("maxLens", f.card.map { it.maxLen }.toIntArray())
+                .putExtra("ab", f.card.map { it.ab }.toIntArray())
+                .putExtra("summen", f.card.map { it.summe }.toIntArray())
                 .putExtra("texts", f.card.map { it.text }.toTypedArray())
                 .putExtra("options", f.card.map { it.options.joinToString("\u001F") }.toTypedArray())
             val pi = PendingIntent.getActivity(this, 2, intent, PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -222,7 +288,7 @@ class CardfoldAutofillService : AutofillService() {
         if (pw == null && otp != null) {
             // Seite nur mit Einmalcode (zweiter Schritt der Anmeldung): nach dem Entsperren die Codes anbieten.
             Log.i("cardfold", "Autofill-Anfrage (Zwei-Faktor): $pkg, Domain ${f.domain}")
-            val ids = arrayOf(otp)
+            val ids = if (f.stellen.isEmpty()) arrayOf(otp) else f.stellen.toTypedArray()
             val intent = Intent(this, AutofillAuthActivity::class.java)
                 .putExtra("mode", "otp")
                 .putExtra("ids", ids)
@@ -242,7 +308,7 @@ class CardfoldAutofillService : AutofillService() {
             .putExtra("domain", f.domain ?: "")
             .putExtra("hasUser", f.user != null)
         // Einmalcode auf derselben Seite: wird mit ausgefüllt
-        if (otp != null) intent.putExtra("otp", otp)
+        if (otp != null) intent.putExtra("otp", if (f.stellen.isEmpty()) arrayOf(otp) else f.stellen.toTypedArray())
         val pi = PendingIntent.getActivity(this, 1, intent,
             PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val r = antwort(ids, pi)

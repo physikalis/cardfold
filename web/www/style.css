@@ -124,7 +124,7 @@ a { color: var(--primary); }
 .note.ios { background: var(--sec-c); color: var(--on-surface); border-radius: 12px; padding: 10px 14px; }
 .update { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; gap: 12px; align-items: center; background: var(--surface-c); border: 1px solid var(--outline); border-radius: 24px; padding: 8px 8px 8px 18px; box-shadow: 0 4px 16px #0004; font-size: 14px; width: max-content; max-width: 94vw; }
 .update.warnung { padding: 12px 18px; border-color: var(--error, #ba1a1a); border-width: 2px; }
-.toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--on-surface); color: var(--surface); padding: 10px 18px; border-radius: 10px; font-size: 14px; }
+.toast { position: fixed; z-index: 60; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--on-surface); color: var(--surface); padding: 10px 18px; border-radius: 10px; font-size: 14px; }
 @media (max-width: 480px) { .top .lbl { display: none; } .top { gap: 8px; padding: 8px 12px; } .top strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .center { padding: 12px; } .panel { padding: 18px 16px; } .drop { flex-wrap: wrap; } }
 @media (max-width: 760px) {
   /* Am Handy wie in der App: Startseite und Eintrag sind eigene Seiten */
